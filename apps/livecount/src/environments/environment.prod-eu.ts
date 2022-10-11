@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -69,10 +69,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: true,
-    filters: false,
     mergeSplit: true,
     canvasRendering: false,
-    insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,

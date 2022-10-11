@@ -216,7 +216,7 @@
 
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
-                    <div *ngIf="adjustedDate"><label class="text-danger">Exisitng date is no longer valid and will be changed.</label></div>
+                    <div *ngIf="adjustedDate"><label class="text-danger">Existing date ({{formatDate(this.alert.notificationEndDate)}}) is no longer valid and will be changed.</label></div>
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"

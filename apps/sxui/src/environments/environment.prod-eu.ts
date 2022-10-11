@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -26,12 +26,13 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://euservices.trimbleplatform.com/procurementorder',
+  contractorIntegrationURI: 'https://cloud.api.trimble.com/topaz/contractor-integration/v3',
   productId: '',
   production: true,
   redirectUrl: '',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  showToasts: true,
+  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: '',

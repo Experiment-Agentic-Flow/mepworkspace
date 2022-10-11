@@ -20,7 +20,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -146,7 +146,28 @@ describe('SystemlevelTablesComponent', () => {
           isDefault: true
         }
       ]
-    }
+    },
+    {
+      type: 'keyQuantityTypes',
+      status: true,
+      name: 'libraries.systemLevelTables.tableName.keyQuantityTypes',
+      translationNeeded: true,
+      elements: [
+        {
+          id: '',
+          name: 'libraries.systemLevelTables.tableName.keyQuantityTypeTable',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/keyquantitytypetable',
+          isOnline: false,
+          focused: false,
+          translationNeeded: true,
+          isDefault: false,
+        },
+      ],
+    },
+
   ]
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -560,3 +581,4 @@ describe('SystemlevelTablesComponent', () => {
   });
 
 });
+

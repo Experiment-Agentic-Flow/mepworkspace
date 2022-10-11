@@ -68,6 +68,7 @@ import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
+import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -103,8 +104,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DataPersistence } from '@nrwl/angular';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -141,12 +142,12 @@ import {
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/annotations/data-access';
-import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -195,7 +196,8 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
-import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
+import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
+import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -276,6 +278,7 @@ const env = browserWindow['__environment'] || {};
     SharedWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
+    SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -333,6 +336,7 @@ const env = browserWindow['__environment'] || {};
     EcuiGraphicalTakeoffFeatureModule,
     SharedProjectsFeatureModule,
     SharedWorkBreakdownStructuresFeatureModule,
+    EcuiSharedTakeoffCalculatorFeatureModule,
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
@@ -340,7 +344,6 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
-    SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
@@ -375,8 +378,8 @@ export class AppModule {
       case 'en':
         cultureLanguage = 'en-US';
         break;
-      case 'nl':
-        cultureLanguage = 'nl-SX';
+      case 'de':
+        cultureLanguage = 'de';
         break;
       default:
         cultureLanguage = 'en-US';

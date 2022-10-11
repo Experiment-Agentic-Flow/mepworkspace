@@ -1,6 +1,6 @@
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -43,7 +43,7 @@ describe('OrderListComponent', () => {
       declarations: [
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(OrderListGridComponent)
+        MockComponent(OrderListGridComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -105,13 +105,16 @@ describe('OrderListComponent', () => {
           billingAddress: 'billing-address-1',
           bomName: 'bom-name-1',
           contactEmails: ['contact-email-1'],
+          hasSynced: true,
           id: 'id-1',
           internalNotes: 'internal-notes-1',
           isDigital: false,
           isEmailToSupplier: false,
           projectName: 'project-name-1',
+          projectId: 'project-id-1',
           purchaseOrderNo: 'purchase-order-no-1',
           requiredByDate: new Date(),
+          syncDateTime: new Date(),
           shippingAddress: 'shipping-address-1',
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-1',
@@ -123,13 +126,16 @@ describe('OrderListComponent', () => {
           billingAddress: 'billing-address-2',
           bomName: 'bom-name-2',
           contactEmails: ['contact-email-2'],
+          hasSynced: true,
           id: 'id-2',
           internalNotes: 'internal-notes-2',
           isDigital: false,
           isEmailToSupplier: false,
           projectName: 'project-name-2',
+          projectId: 'project-id-1',
           purchaseOrderNo: 'purchase-order-no-2',
           requiredByDate: new Date(),
+          syncDateTime: new Date(),
           shippingAddress: 'shipping-address-2',
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-2',

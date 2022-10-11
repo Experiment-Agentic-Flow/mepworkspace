@@ -80,7 +80,6 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EstimateFieldsLoader } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
@@ -96,7 +95,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private static readonly noneCtId = '0';
 
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
-  @ViewChild('filter') filterButton: IconButtonComponent;
+  // not using the filter feature for now
+  // @ViewChild('filter') filterButton: IconButtonComponent;
   @ViewChild('panelCostCentersEditor') panelCostCentersEditor: TextInputComponent;
   @ViewChild('chipPanelRow') chipPanelRow: ElementRef;
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
@@ -344,7 +344,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
-          const keyQuantityTypes = keyQuantityTypeDtos.map((kqtDto) => KeyQuantityType.fromDto(kqtDto));
+          const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
           
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
@@ -611,9 +611,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
       // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
       // may hide errors (like duplicate code) returned from server after collapsing.
-      if (this.showFilter) {
-        this.filterButton.buttonClicked();
-      }
+      // not using the filter feature for now but leaving code here for now
+      // if (this.showFilter) {
+      //    this.filterButton.buttonClicked();
+      //}
 
       const item = new ItemVM();
       item.libraryId = this.library.id;
@@ -1475,12 +1476,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
         this.importItems(ops);
         this.costLibraryItemsImportModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }

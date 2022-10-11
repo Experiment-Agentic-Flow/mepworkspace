@@ -2,7 +2,7 @@ using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Helpers;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;

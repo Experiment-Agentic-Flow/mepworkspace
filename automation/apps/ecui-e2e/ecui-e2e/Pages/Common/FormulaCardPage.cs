@@ -11,10 +11,10 @@ namespace ecui_e2e.Pages.Common
 {
   public class FormulaCardPage : BasePageModel
   {
-    private Formula _formula;
+    public Formula Formula;
     public FormulaCardPage(WebDriverManager webDriverManager, Formula formula) : base(webDriverManager)
     {
-      _formula = formula;
+      Formula = formula;
     }
 
     private By _byFormulaUnitComboInput = By.CssSelector("input[id*='formula-comboInput']");
@@ -26,17 +26,16 @@ namespace ecui_e2e.Pages.Common
     private IWebElement _formulaDefinitionInputField => WebDriver.FindElement(_byFormulaDefinitionInputField);
 
     public void ClickFormulaUnitComboInput() => ActionsHelper.Click(_formulaUnitComboInput);
-    public void WaitUntilFormulaDefinitionError() => WaitHelper.WaitUntilElementIsVisible(_byFormulaDefinitionErrorText);
     public void SelectAFormulaUnit(string unitName)
     {
-      _formula.FormulaUnit = unitName;
-      ActionsHelper.ClearAndSendKeys(_formulaUnitComboInput, unitName);
-      WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Enter);
+      Formula.FormulaUnit = unitName;
+      ActionsHelper.ClearAndSendKeys(_formulaUnitComboInput, Formula.FormulaUnit);
+      WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
     public string GetFormulaUnit() => ActionsHelper.ReturnAttributeValue(_formulaUnitComboInput, _byFormulaUnitComboInput, "title");
     public void DefineTheFormula(string formulaDefinition)
     {
-      _formula.FormulaDefinition = formulaDefinition;
+      Formula.FormulaDefinition = formulaDefinition;
       ActionsHelper.ClearAndSendKeys(_formulaDefinitionInputField, formulaDefinition);
     }
     public string GetFormulaDefinition() => ActionsHelper.ReturnAttributeValue(_formulaDefinitionInputField, _byFormulaDefinitionInputField, "value");
