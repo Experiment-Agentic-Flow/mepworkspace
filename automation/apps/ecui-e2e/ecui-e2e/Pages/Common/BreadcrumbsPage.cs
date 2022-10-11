@@ -15,9 +15,11 @@ namespace ecui_e2e.Pages.Common
     }
 
     private By _byBreadcrumbCLName = By.Id("bcrumb1");
+    private By _byBreadcrumb0 = By.Id("bcrumb0");
 
     private IWebElement _breadcrumbCLName => WebDriver.FindElement(_byBreadcrumbCLName);
-
+    private IWebElement _breadcrumb0 => WebDriver.FindElement(_byBreadcrumb0);
     public string GetTextFrom1stBreadcrumb() => ActionsHelper.ReturnText(_breadcrumbCLName, _byBreadcrumbCLName);
+    public void ClickBreadcrumbAt0thPosition() => _breadcrumb0.Click();
   }
 }

@@ -102,7 +102,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
     {
       if (expression == "unique")
       {
-        _wbsEditorPage.WorkBreakdown
         _wbsEditorPage.EnterWBSItemCode(_randomGeneratorHelper.RandomString(5));
       }
     }
