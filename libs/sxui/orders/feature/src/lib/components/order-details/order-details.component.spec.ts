@@ -8,7 +8,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -798,6 +798,57 @@ describe('OrderDetailsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
+    });
+
+    describe('Order Editability - Submitted Status >', () => {
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+      });
+
+      it('should disable erp job code input', () => {
+        const erpJobCode = fixture.debugElement.query(By.css(`input[name='erpJobCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(erpJobCode.disabled).toBeTruthy();
+      });
+
+      it('should disable gl code input', () => {
+        const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(glCode.disabled).toBeTruthy();
+      });
+
+      it('should disable vendor code input', () => {
+        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(vendorCode.disabled).toBeTruthy();
+      });
+
+      it('should disable required date input', () => {
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        expect(requiredDate.disabled).toBeTruthy();
+      });
+
+      it('should disable shipping address input', () => {
+        const shippingAddress = fixture.debugElement.query(By.css(`input[name='shippingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(shippingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable billing address input', () => {
+        const billingAddress = fixture.debugElement.query(By.css(`input[name='billingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(billingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable interanal notes input', () => {
+        const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
+          .nativeElement as HTMLTextAreaElement;
+        expect(internalNotes.disabled).toBeTruthy();
+      });
     });
 
     describe('Validation >', () => {

@@ -3,7 +3,7 @@ import { StateService } from '../application-services/state.service';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { NotifyDetachedWindowService } from './notify-detached-window.service';
 import { KnownAppWindow, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
 
 describe('NotifyDetachedWindowService', () => {
