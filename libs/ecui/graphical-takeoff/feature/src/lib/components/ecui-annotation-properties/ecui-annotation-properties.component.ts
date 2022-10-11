@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TakeoffQuantityResultService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -36,7 +36,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    private takeoffQuantityResultService: TakeoffQuantityResultService
+    private takeoffCalculatorService: TakeoffCalculatorService
   ) {}
 
   ngOnInit() {
@@ -123,11 +123,11 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
   onAdd(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value} );
+    this.takeoffCalculatorService.store('takeoffQuantityResult', {value} );
   }
 
   onSubtract(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value} );
+    this.takeoffCalculatorService.store('takeoffQuantityResult', {value} );
   }
 }
