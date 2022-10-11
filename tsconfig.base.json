@@ -125,6 +125,8 @@
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
+      "@hcworkspace/shared/platform/user-settings-data-access": ["libs/shared/platform/user-settings/data-access/src/index.ts"],
+      "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
       "@hcworkspace/shared-projects-desktop-ui/projects/data-access": [
         "libs/shared-projects-desktop-ui/projects/data-access/src/index.ts"
       ],
@@ -196,10 +198,6 @@
         "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
       ],
       "@hcworkspace/shared/data-sharing/util": ["libs/shared/data-sharing/util/src/index.ts"],
-      "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"],
-      "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"],
-      "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
-      "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
       "@hcworkspace/shared/estimating/annotations/data-access": [
         "libs/shared/estimating/annotations/data-access/src/index.ts"
       ],
@@ -211,18 +209,21 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/data-access": [
+        "libs/shared/estimating/drawings/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
-      "@hcworkspace/shared/estimating/user-settings/data-access": [
-        "libs/shared/estimating/user-settings/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/user-settings/feature": [
-        "libs/shared/estimating/user-settings/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/user-settings/model": ["libs/shared/estimating/user-settings/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": ["libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": ["libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/data-access": ["libs/shared/estimating/symbol-points/data-access/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],           
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
@@ -265,8 +266,6 @@
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
       "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],
       "@hcworkspace/shared/styles/model": ["libs/shared/styles/model/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/data-access": ["libs/shared/symbol-points/data-access/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/model": ["libs/shared/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],

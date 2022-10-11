@@ -149,7 +149,7 @@ export class ElementSelectorEffects {
           .getManufacturersAndProductLines(
             storeFilters.discipline,
             storeFilters.fitting,
-            storeEdit.CommonProperties && Object.keys(storeEdit.CommonProperties).length != 0
+            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
           )
           .pipe(
             map((manufacturerQueryResult) =>
@@ -245,7 +245,7 @@ export class ElementSelectorEffects {
             storeFilters.fitting,
             storeFilters.selectedProductLine,
             storeFilters.fittingsMap,
-            storeEdit.CommonProperties && Object.keys(storeEdit.CommonProperties).length != 0
+            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
           )
           .pipe(
             map((selectablePropertiesResult) =>

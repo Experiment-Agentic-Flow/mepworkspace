@@ -1,5 +1,5 @@
-import { DrawingsDataAccessConfig } from "@hcworkspace/shared/drawings/data-access";
-import { environment } from "../../environments/environment";
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { environment } from '../../environments/environment';
 
 export const drawingsConfig: DrawingsDataAccessConfig = {
   production: environment.production,
@@ -10,4 +10,4 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   annotationsURI: environment.annotationsURI,
   trimbleConversionURI: environment.trimbleConversionURI,
   trimbleNotificationsURI: environment.trimbleNotificationsURI,
-}
+};

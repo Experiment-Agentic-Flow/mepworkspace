@@ -157,7 +157,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to BOM', () => {
+  describe('Return to BOM Button', () => {
     it('should be first item in the toolbar', () => {
       initComponent();
 
@@ -184,13 +184,13 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to Orders', () => {
+  describe('Return to Orders Button', () => {
     it('should be first item in the toolbar', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras> {
-          finalUrl: '/orders/myorders'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/orders/myorders',
+        },
       });
 
       initComponent();
@@ -204,9 +204,9 @@ describe('OrdersComponent', () => {
     it('should navigate to MyOrders page when clicked', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras> {
-          finalUrl: '/orders/myorders'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/orders/myorders',
+        },
       });
 
       spyOn(router, 'navigate');
@@ -254,7 +254,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Delete Order', () => {
+  describe('Delete Order Button', () => {
     const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
 
     it('should provide id to identify delete order toolbar item', () => {
@@ -268,7 +268,7 @@ describe('OrdersComponent', () => {
       expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
     });
 
-    describe('Delete Order Click', () => {
+    describe('Delete Order Button Click', () => {
       it('should show the delete confirmation dialog', () => {
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -734,7 +734,7 @@ describe('OrdersComponent', () => {
 
         orderLinesSubject.next(validOrderLines);
         component.isOrderDetailsInvalid$.next(false);
-        component.isOrderEmailToSupplier$.next(true);
+        component.onOrderEmailToSupplierCheckChanged(true);
 
         component.onOrderLineEditingChanged(false);
 
@@ -808,6 +808,40 @@ describe('OrdersComponent', () => {
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
+
+        describe('Refresh Status Button', () => {
+          it('should not be visible when order is not digital and status is not submitted', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: false,
+              status: OrderStatusEnum.Draft,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+
+          it('should be visible when order is digital and status is submitted', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
       });
 
       describe('Digital', () => {
@@ -836,6 +870,59 @@ describe('OrdersComponent', () => {
 
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+
+        describe('Refresh Status', () => {
+          it('should be visible if the order has submitted status', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+
+          [
+            { orderStatus: OrderStatusEnum.Declined },
+            { orderStatus: OrderStatusEnum.Draft },
+            { orderStatus: OrderStatusEnum.Ordered },
+            { orderStatus: OrderStatusEnum.ChangesPending },
+          ].forEach(({ orderStatus }) => {
+            it('should not be visible if the order has not submitted status', () => {
+              const ordersFacade = TestBed.inject(OrdersFacade);
+              ordersFacade.order$ = of({ id: '1', isDigital: true, status: orderStatus } as OrderViewModel);
+              initComponent();
+
+              let emit: boolean;
+              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+              resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+              expect(emit).toBeTruthy();
+            });
+          });
+
+          it('should dispatch refresh status action if you click refresh status icon', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            spyOn(ordersFacade, 'refreshStatus');
+            initComponent();
+
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.itemClicked({});
+
+            expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+          });
         });
       });
 
@@ -1113,11 +1200,11 @@ describe('OrdersComponent', () => {
                 path: '/orders',
               },
             ],
-          }
+          },
         },
-        previousNavigation: <NavigationExtras> {
-          finalUrl: 'finalUrl-test'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: 'finalUrl-test',
+        },
       });
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
