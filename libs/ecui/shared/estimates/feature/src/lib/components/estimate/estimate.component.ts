@@ -178,7 +178,7 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
-import { TakeoffCalculatorComponent, TakeoffQuantityResultService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffQuantityResultService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -343,6 +343,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private undoRedoActiveEntryChangedSubject: Subscription;
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
+
+  variableLinkStatusChanged: TakeoffVariable;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -1014,15 +1016,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffQuantityResultService.changes$.subscribe((change) => {
-      let value: { resultValue: number; subtract: boolean };
-
-      if (change.value.hasOwnProperty('value')) {
-        value = JSON.parse(change.value.value);
-      } else {
-        value = JSON.parse(change.value);
+      if (change.key === 'variable') {
+        console.log('change key variable', change.value.value)
+        this.variableLinkStatusChanged = JSON.parse(change.value.value);
       }
-
-      this.onAddOrSubtract(value.resultValue, value.subtract);
+      
+      if (change.key === 'takeoffQuantityResult') {
+        let value: { resultValue: number; subtract: boolean };
+  
+        if (change.value.hasOwnProperty('value')) {
+          value = JSON.parse(change.value.value);
+        } else {
+          value = JSON.parse(change.value);
+        }
+  
+        this.onAddOrSubtract(value.resultValue, value.subtract);
+      }
     });
 
     // Clear undo/redo stack
@@ -2659,12 +2668,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onAdd(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffQuantityResultService.store({ value });
+    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value});
   }
 
   onSubtract(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffQuantityResultService.store({ value });
+    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value});
   }
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {

@@ -38,7 +38,7 @@
           </text-input>
         </div>
           <div class="col link-button">
-          <icon-button [icon]="'solid_link'" [id]="item.id + 'link-button'" [iconColor]="'#CBCDD6'" [pressedColor]="'#006638'" title="Press to link" pressedTitle="Linked" [pressed]="item.linked" [disabled]="!canLinkVariable" (onButton)="onLinkButtonClick(item)">
+          <icon-button [icon]="'solid_link'" [id]="item.id + 'link-button'" [iconColor]="'#CBCDD6'" [pressedColor]="'#006638'" title="Press to link" pressedTitle="Linked" [pressed]="item.linked" [disabled]="!canLinkVariable" [disabledColor]="!canLinkVariable && item.linked ? '#006638' : undefined" (onButton)="onLinkButtonClick(item)">
             </icon-button>
           </div>
           <div

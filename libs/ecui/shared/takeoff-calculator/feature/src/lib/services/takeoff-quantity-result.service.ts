@@ -6,7 +6,7 @@ import { share } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class TakeoffQuantityResultService implements OnDestroy {
-  key = 'takeoffQuantityResult';
+  takeoffQuantityResultKey = 'takeoffQuantityResult';
   private onSubject = new Subject<{ key: string; value: any }>();
   public changes$ = this.onSubject.asObservable().pipe(share());
 
@@ -18,14 +18,14 @@ export class TakeoffQuantityResultService implements OnDestroy {
     this.stop();
   }
 
-  public store(data: any): void {
-    localStorage.setItem(this.key, JSON.stringify(data));
-    this.onSubject.next({ key: this.key, value: data.value });
+  public store(key: string, data: any): void {
+    localStorage.setItem(key, JSON.stringify(data));
+    this.onSubject.next({ key: key, value: data.value });
   }
 
-  public clear() {
-    localStorage.removeItem(this.key);
-    this.onSubject.next({ key: this.key, value: null });
+  public clear(key: string) {
+    localStorage.removeItem(key);
+    this.onSubject.next({ key: key, value: null });
   }
 
   private start(): void {
@@ -33,7 +33,7 @@ export class TakeoffQuantityResultService implements OnDestroy {
   }
 
   private storageEventListener = (event: { key: string; newValue: string }) => {
-    if (event.key == this.key) {
+    if (event.key == this.takeoffQuantityResultKey || event.key == 'variable') {
       let v;
       try {
         v = JSON.parse(event.newValue);
