@@ -4,15 +4,13 @@ import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { filter, mapTo, take } from 'rxjs/operators';
-
-import { StateService } from '../application-services/state.service';
+import { mapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade, private stateService: StateService) { }
+  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) { }
 
   resolve() {
     this.projectsFacade.loadCustomerProjects();

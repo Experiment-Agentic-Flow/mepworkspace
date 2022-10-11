@@ -35,7 +35,6 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -102,7 +101,7 @@ import { TranslocoRootModule } from './transloco-root.module';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     TranslocoModule,

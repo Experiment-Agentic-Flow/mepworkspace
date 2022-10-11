@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -8,13 +7,6 @@ import { ProcurementProjectsStateService } from './procurement-projects-state.se
 
 describe('Service: ProjectsSharedStateService', () => {
   beforeEach(() => {
-    const LicenseFacadeStub = <any>{
-      license$: of({
-        accountId: '123456',
-        sku: 'TEST_SKU',
-        uuid: '111',
-      }),
-    };
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       sessionToken$: EMPTY,
     });
@@ -26,7 +18,6 @@ describe('Service: ProjectsSharedStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ProcurementProjectsStateService,
-        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
@@ -39,34 +30,21 @@ describe('Service: ProjectsSharedStateService', () => {
   });
 
   describe('licenseId$', () => {
-    it('should provide the license', () => {
+    it('has an undefined licenseId$ property', () => {
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      const emits = [];
-      subject.license$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual({
-        accountId: '123456',
-        sku: 'TEST_SKU',
-        uuid: '111',
-      });
+      expect(subject.license$).toBeUndefined();
     });
   });
 
   describe('userId$', () => {
-    it('should provide the userId$', () => {
-      const subject = TestBed.inject(ProcurementProjectsStateService);
-      const emits = [];
-      subject.userId$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual('111');
-    });
-
-    it('should provide undefined userId$ when license is undefined', () => {
-      const lFacadeStub = TestBed.inject(LicenseFacade);
-      lFacadeStub.license$ = of(null);
+    it('should provide the userId$ from the auth facade', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.userId$ = of(<any>{ userId: 'User id' });
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
       subject.userId$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toBeUndefined();
+      expect(emits[0]).toEqual({ userId: 'User id' });
     });
   });
 

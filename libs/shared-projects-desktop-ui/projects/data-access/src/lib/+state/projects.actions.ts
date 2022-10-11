@@ -5,8 +5,3 @@ export const setCustomersDirectConnectLicenseId = createAction(
   props<{ connectLicenseId: string }>()
 );
 
-const desktopProjectsActions = union({
-  setCustomersDirectConnectLicenseId
-});
-
-export type DesktopProjectsActionsUnion = typeof desktopProjectsActions;

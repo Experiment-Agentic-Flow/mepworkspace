@@ -1,8 +1,8 @@
-import * as fromProjects from './projects.actions';
+import * as DesktopProjectsActions from './projects.actions';
 
 describe('Projects Actions', () => {
   it('should return setCustomersDirectConnectLicenseId action', () => {
-    expect(fromProjects.setCustomersDirectConnectLicenseId({ connectLicenseId: '' }).type).toBe(
+    expect(DesktopProjectsActions.setCustomersDirectConnectLicenseId({ connectLicenseId: 'DummyLicense' }).type).toBe(
       '[Projects] Set Customers Direct Connect License Id'
     );
   });
