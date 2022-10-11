@@ -17,11 +17,11 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { environment } from '../../environments/environment';
 
 describe('SharedAnnotationStateService', () => {
