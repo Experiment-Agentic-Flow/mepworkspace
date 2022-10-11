@@ -39,14 +39,14 @@
     <div id="order-total-cost" fxLayout="column">
       <label class="theme-input-label">{{ t('totalCost') }}</label>
       <label class="order-total-value">{{
-        order?.totalOrderCost | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        orderTotalCost$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       }}</label>
     </div>
 
     <div id="order-total-quntity" fxLayout="column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>
       <label class="order-total-value">{{
-        order?.totalOrderQuantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        orderTotalQuantity$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       }}</label>
     </div>
   </div>

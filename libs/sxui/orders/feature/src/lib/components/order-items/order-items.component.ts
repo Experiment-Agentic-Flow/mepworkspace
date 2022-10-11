@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -45,6 +45,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -98,9 +100,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if(this.order?.hasSynced === true) {
+    if (this.order?.hasSynced === true) {
       this.isOrderSync = true;
-      this.syncDateTime =  this.order.syncDateTime;
+      this.syncDateTime = this.order.syncDateTime;
     } else {
       this.syncDateTime = undefined;
     }
@@ -204,7 +206,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
 
     result.afterClosed$
-      .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+      .pipe(
+        filter((isConfirmed) => !!isConfirmed),
+        take(1)
+      )
       .subscribe(() => {
         this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
@@ -213,17 +218,29 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        const orderNumber = this.order.purchaseOrderNo;
+          const orderNumber = this.order.purchaseOrderNo;
 
-        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
+          this.toastService.error(
+            this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
+          );
+        });
       });
-    });
   }
 
   private setVisibilityOfSyncButton() {
-    this.isSendToERPEnabled$ = combineLatest([this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map(order => order?.hasSynced))])
-      .pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+    this.isSendToERPEnabled$ = combineLatest([
+      this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
+    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
+
+  private calculateOrderTotal(field: string): Observable<number> {
+    return this.ordersFacade.orderLines$.pipe(
+      filter((orderLines) => orderLines?.length > 0),
+      switchMap((orderLines) =>
+        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
+      )
+    );
   }
 
   ngOnDestroy() {
