@@ -7,7 +7,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { StateService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';

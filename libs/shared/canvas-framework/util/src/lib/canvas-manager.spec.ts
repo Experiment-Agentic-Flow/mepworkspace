@@ -9,7 +9,7 @@ import {
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   ActionType,
   Annotation,
