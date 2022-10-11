@@ -233,8 +233,8 @@ namespace ecui_e2e.Steps.CostLibraries
       _item.ImageName = _memoImageTab.GetFileName();
     }
 
-    [When(@"refreshes the page")]
-    public void WhenRefreshesThePage()
+    [When(@"the cost library admin refreshes the page")]
+    public void WhenTheCostLibraryAdminRefreshesThePage()
     {
       _webDriverManager.WebDriver.Navigate().Refresh();
     }
