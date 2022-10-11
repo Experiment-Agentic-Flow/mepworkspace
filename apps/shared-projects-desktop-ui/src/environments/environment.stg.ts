@@ -1,13 +1,9 @@
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
-  applicationId: 'shared-projects-desktop-ui',
-  applicationName: 'shared-projects-desktop-ui',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: "",
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -17,7 +13,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: "",
   productId: "5691dc84-3ad8-488c-9dfb-f9c6f868252a",
   production: false,
   redirectUrl: "https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/login",
