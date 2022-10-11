@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
-import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
+import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {

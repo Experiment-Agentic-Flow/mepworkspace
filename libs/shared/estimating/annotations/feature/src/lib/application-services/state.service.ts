@@ -5,7 +5,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
 export abstract class StateService {

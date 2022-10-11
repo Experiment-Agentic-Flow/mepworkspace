@@ -16,11 +16,11 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { LinePatternType } from '@hcworkspace/shared/styles/model';
 
@@ -743,9 +743,9 @@ describe('SharedAnnotationStateService', () => {
   it('Should call editDrawingName and rename drawing through drawings service', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
-    
+
     const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.renameDrawing('drawingId','drawing1','drawing2');
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
 
     expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
   });
@@ -753,9 +753,9 @@ describe('SharedAnnotationStateService', () => {
   it('Should get drawingNameExists observable from drawings service', () => {
     const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
     const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-    
+
     const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.checkDrawingNameExistance('drawingId','drawing1');
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
