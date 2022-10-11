@@ -27,7 +27,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { Style } from '@hcworkspace/shared/styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;

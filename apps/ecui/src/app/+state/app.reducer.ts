@@ -7,8 +7,8 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/p
 import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
+import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';

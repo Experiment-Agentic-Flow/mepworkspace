@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
@@ -47,7 +47,7 @@ import * as OrchestrationActions from '../orchestration.actions';
 import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
