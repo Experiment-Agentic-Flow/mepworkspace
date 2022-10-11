@@ -8,7 +8,7 @@ import {
   MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -101,7 +101,9 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{

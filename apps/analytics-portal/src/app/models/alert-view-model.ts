@@ -34,5 +34,5 @@ export class AlertViewModel {
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
-  public alertsEmailSharing: EmailSharingModel[];
+  public emailSharing: EmailSharingModel[];
 }
