@@ -1,24 +1,26 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createScrollOptions,
+  MEPGridComponent,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -27,6 +29,12 @@ import { StateService } from '../../application-services/state.service';
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
+  @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
+    if (mepGrid) {
+      this.mepGrid = mepGrid;
+      this.isGridInitialized$.next(true);
+    }
+  }
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -34,6 +42,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
+  private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
 
   selectedOrderLines: OrderLineViewModel[];
@@ -47,6 +56,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   isSendToERPEnabled$: Observable<boolean>;
   orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
+  isGridInitialized$ = new BehaviorSubject(false);
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -72,6 +82,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.gridOptions.dataSource = this.selectedOrderLines;
       });
     });
+
+    combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
+      .pipe(
+        filter(([order, isGridInitialized]) => !!order && isGridInitialized),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([order, _]) => {
+        this.mepGrid.dxGrid.instance.beginUpdate();
+        this.setGridColumnEditing(order);
+        this.mepGrid.dxGrid.instance.endUpdate();
+      });
   }
 
   ngOnChanges(): void {
@@ -241,6 +262,21 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
       )
     );
+  }
+
+  private setGridColumnEditing(order: OrderViewModel) {
+    const isEditable = !(order.isDigital && order.status === OrderStatusEnum.Submitted);
+    const gridOptions = this.gridConfig.getGridOptions();
+    gridOptions.columns
+      .filter((column) => column.allowEditing)
+      .forEach((column) => {
+        this.mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
+        this.mepGrid.dxGrid.instance.columnOption(
+          column.dataField,
+          'cssClass',
+          addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
+        );
+      });
   }
 
   ngOnDestroy() {
