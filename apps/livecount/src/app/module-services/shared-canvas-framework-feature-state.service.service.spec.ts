@@ -6,7 +6,7 @@ import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framew
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { environment } from '../../environments/environment';
 import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
