@@ -36,7 +36,7 @@ describe('AlertsComponent', () => {
     dataStartDate: 'startDate',
     dataEndDate: 'endDate',
     notificationEndDate: 'notifEndDate',
-    alertsEmailSharing: null
+    emailSharing: null
   } as AlertViewModel;
 
   beforeEach(async () => {
@@ -86,7 +86,7 @@ describe('AlertsComponent', () => {
       dataStartDate: undefined,
       dataEndDate: undefined,
       notificationEndDate: undefined,
-      alertsEmailSharing: undefined
+      emailSharing: undefined
     }]);
   }));
 
