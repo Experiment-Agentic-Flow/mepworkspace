@@ -22,7 +22,6 @@ import { CommodityViewModel } from './commodity-view-model';
 import { CompanyViewModel } from './company-view-model';
 
 export class CreateAlertViewModel {
-  public alertDefinitionId: string;
   public trigger: AlertTrigger;
   public count: number;
   public monitor: AlertMonitor;
