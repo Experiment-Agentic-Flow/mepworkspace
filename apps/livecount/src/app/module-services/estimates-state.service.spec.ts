@@ -5,7 +5,7 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';

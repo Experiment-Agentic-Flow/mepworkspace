@@ -146,16 +146,11 @@ export class ElementSelectorShellComponent implements OnInit {
         );
       const parsingObject = { ...connectionTypes, ...categoryData };
       this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
-          
-      this.parsedValue = this.selectedProductLineName?.toLowerCase().includes(this.utilsService.unspecifiedPLS)?
-      JSON.stringify({
-          componentData: parsingObject,
-           // eslint-disable-next-line
-          trimble_id: this.foundTrimbleId,
-      }): JSON.stringify({
-          // eslint-disable-next-line
-          trimble_id: this.foundTrimbleId,
-        });
+      this.parsedValue = JSON.stringify({
+        // eslint-disable-next-line
+        trimble_id: this.foundTrimbleId,
+        ...parsingObject,
+      });
     });
   }
 
@@ -206,15 +201,33 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         if (window['newrelic']) {
-          const additionalParameters = UserConfig.TrimbleIdForEdit
-            ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
-            : { errorType: 'warning' };
+          const additionalParameters = this.getAdditionalParametersForNewRelic();
           window['newrelic'].noticeError(warning, additionalParameters);
         }
         this.handlerService.toggleWarning(warning);
         this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
       }
     });
+  }
+
+  private getAdditionalParametersForNewRelic() {
+    let additionalParameters: any = UserConfig.TrimbleIdForEdit
+      ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
+      : { errorType: 'warning' };
+
+    if (this.selectedManufacturerName) {
+      additionalParameters = { ...additionalParameters, manufacturer: this.selectedManufacturerName };
+    }
+    if (this.selectedProductLineName) {
+      additionalParameters = { ...additionalParameters, productLine: this.selectedProductLineName };
+    }
+    if (this.selectedProperties.length) {
+      this.selectedProperties.forEach((selectedProperty) => {
+        additionalParameters[selectedProperty.property] = selectedProperty.selectedValue.value;
+      });
+    }
+
+    return additionalParameters;
   }
 
   /**

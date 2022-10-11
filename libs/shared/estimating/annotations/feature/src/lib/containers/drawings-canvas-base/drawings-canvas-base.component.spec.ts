@@ -1,7 +1,7 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -9,6 +9,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  defaultKnownLength,
   DetachedMessage,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -54,8 +55,8 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -2770,6 +2771,33 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.pendingWorkspaceCalibration).toBe(data);
         expect(component.startCalibration).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('knownLength', () => {
+    it('if scales are available, uom should follow first scale', () => {
+      stateService.allScales$ = of([
+        {
+          drawingUoM: { isMetric: true, abbreviation: 'm', name: 'Test Metric UoM', id: 'test-metric-uom' },
+        } as Scale,
+      ]);
+
+      component.ngOnInit();
+
+      expect(component.knownLength.uom).toEqual({
+        isMetric: true,
+        abbreviation: 'm',
+        name: 'Test Metric UoM',
+        id: 'test-metric-uom',
+      });
+    });
+
+    it('if scales are not available, uom should use default value', () => {
+      stateService.allScales$ = of([]);
+
+      component.ngOnInit();
+
+      expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
     });
   });
 

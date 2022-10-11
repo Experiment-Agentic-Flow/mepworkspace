@@ -3,13 +3,14 @@ import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -646,9 +647,9 @@ describe('SharedAnnotationStateService', () => {
   it('Should call editDrawingName and rename drawing through drawings service', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
-    
+
     const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.renameDrawing('drawingId','drawing1','drawing2');
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
 
     expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
   });
@@ -656,9 +657,9 @@ describe('SharedAnnotationStateService', () => {
   it('Should get drawingNameExists observable from drawings service', () => {
     const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
     const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-    
+
     const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.checkDrawingNameExistance('drawingId','drawing1');
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });

@@ -21,7 +21,7 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -54,6 +54,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -83,6 +84,7 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
     DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,

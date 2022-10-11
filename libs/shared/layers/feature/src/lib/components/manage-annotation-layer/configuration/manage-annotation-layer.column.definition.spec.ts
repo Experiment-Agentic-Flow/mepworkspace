@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { MockModule } from 'ng-mocks';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 import { StateService } from '../../../application-services/state.service';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 
 
 describe('ManageAnnotationLayersGridColumnDefinition', () => {
