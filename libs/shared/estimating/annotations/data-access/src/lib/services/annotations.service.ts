@@ -12,7 +12,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
