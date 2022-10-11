@@ -1898,8 +1898,9 @@ describe('CanvasManager', () => {
       };
       spyResults.Selector.getObjectGroup = [groupObj2];
     });
+
     [true, false].forEach((isMetric) =>
-      it('should save objects with updated detail scale', () => {
+      it(`should save objects with updated detail scale when isMetric is set to ${ isMetric }`, () => {
         const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
         const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
         (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
