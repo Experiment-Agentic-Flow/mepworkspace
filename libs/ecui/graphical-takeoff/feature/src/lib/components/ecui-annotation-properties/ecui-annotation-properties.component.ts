@@ -123,11 +123,11 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
   onAdd(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffQuantityResultService.store({ value });
+    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value} );
   }
 
   onSubtract(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffQuantityResultService.store({ value });
+    this.takeoffQuantityResultService.store('takeoffQuantityResult', {value} );
   }
 }
