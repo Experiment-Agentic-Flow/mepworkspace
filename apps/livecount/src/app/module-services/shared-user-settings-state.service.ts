@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/user-settings/feature';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map, pluck } from 'rxjs/operators';
