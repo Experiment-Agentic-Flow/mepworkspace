@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
-import { UserAppData } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
@@ -32,15 +31,15 @@ export class UserSettingsService {
   }
 
   // User App Data
-  getUserAppData(): Observable<UserAppData> {
+  getUserAppData(): Observable<UserData> {
     return this.httpClient
-      .get<UserAppData>(this.env.applicationSettingsURI + '/userappdata')
+      .get<UserData>(this.env.applicationSettingsURI + '/userappdata')
       .pipe(catchError((error) => this.handleError('get User App Data', error)));
   }
 
-  saveUserAppData(data: UserAppData): Observable<UserAppData> {
+  saveUserAppData(data: UserData): Observable<UserData> {
     return this.httpClient
-      .post<UserAppData>(this.env.applicationSettingsURI + '/userappdata', { value: data })
+      .post<UserData>(this.env.applicationSettingsURI + '/userappdata', { value: data })
       .pipe(catchError((error) => this.handleError('save User App Data', error)));
   }
 
