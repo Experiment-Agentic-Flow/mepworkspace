@@ -38,3 +38,5 @@ export * from './lib/services/EstimateDataAccess';
 
 export * from './lib/views/DefaultTwineViews';
 export * from './lib/views/EstimateViewSortOrGroup';
+
+export * from './lib/application-services/state.service';
