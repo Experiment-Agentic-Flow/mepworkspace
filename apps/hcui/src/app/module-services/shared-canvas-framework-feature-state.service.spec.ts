@@ -5,11 +5,11 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
@@ -20,10 +20,8 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     licenseFacade = {
       featureFlagData$: of(),
     };
-    const sharedSettingsFacadeStub = <any>{
-      canvasSettings$: of(''),
-      polarSettings$: of(''),
-      saveUserSettings() {},
+    const sharedGraphicalTakeoffSettingsStateService = <any>{
+      userSettings$: of('')
     };
     const stylesFacadeStub = {};
     const layersFacadeStub = {
@@ -37,7 +35,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
+        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },

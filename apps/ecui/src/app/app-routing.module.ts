@@ -113,7 +113,9 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     canActivate: [...authGuards],
     data: {
       topBarElements: <TopBarElements>{
