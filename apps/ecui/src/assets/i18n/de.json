@@ -1801,7 +1801,7 @@
  "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
-    "takeoffCalculator": "nl - Takeoff Calculator",
+    "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
     "line-label": "nl - Line"

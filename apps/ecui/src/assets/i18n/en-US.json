@@ -1827,7 +1827,7 @@
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
-    "takeoffCalculator": "Takeoff Calculator",
+    "itemCalculator": "Item Calculator",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line"
