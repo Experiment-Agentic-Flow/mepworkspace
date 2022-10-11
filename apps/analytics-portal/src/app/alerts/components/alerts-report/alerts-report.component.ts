@@ -49,12 +49,13 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     public logService: LogService ) { }
 
   public get triggerType(): string {
-    if(this.alert.trigger === AlertTrigger.DAILY ||
-       this.alert.trigger === AlertTrigger.MONTHLY ||
-       this.alert.trigger === AlertTrigger.WEEKLY){
+    const triggerNum = +this.alert.trigger;
+    if(triggerNum === AlertTrigger.DAILY ||
+      triggerNum === AlertTrigger.MONTHLY ||
+      triggerNum === AlertTrigger.WEEKLY){
       return 'frequency';
     }
-    else if(this.alert.trigger === AlertTrigger.COUNT){
+    else if(triggerNum === AlertTrigger.COUNT){
       return 'count';
     }
     else{
@@ -63,22 +64,20 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get trigger(): string {
-    if(this.alert.trigger === AlertTrigger.COUNT) {
-      let counter = this.monitor;
-      counter = counter.substring(counter.indexOf(' '));
-      return this.alert.count + counter;
-    }
-    else if(this.alert.trigger === AlertTrigger.DAILY){
-      return 'Daily';
-    }
-    else if(this.alert.trigger === AlertTrigger.WEEKLY){
-      return 'Weekly';
-    }
-    else if(this.alert.trigger === AlertTrigger.MONTHLY){
-      return 'Monthly';
-    }
-    else{
-      return null;
+    const triggerNum = this.alert.trigger;
+    switch(triggerNum){
+      case AlertTrigger.COUNT:
+        let counter = this.monitor;
+        counter = counter.substring(counter.indexOf(' '));
+        return this.alert.count + counter;
+      case AlertTrigger.DAILY:
+        return 'Daily';
+      case AlertTrigger.WEEKLY:
+        return 'Weekly';
+      case AlertTrigger.MONTHLY:
+        return 'Monthly';
+      default:
+        return null;
     }
   }
 
@@ -149,9 +148,9 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       }
     }
 
-    if(this.alert.alertsEmailSharing !== null){
-      this.alert.alertsEmailSharing.forEach((a) => {
-        this.emails.push(a.email);
+    if(this.alert.emailSharing !== null){
+      this.alert.emailSharing.forEach((a) => {
+        if(!a.isDeleted) { this.emails.push(a.email); }
       });
     }
     this.expirationTimers.forEach(e => clearInterval(e));

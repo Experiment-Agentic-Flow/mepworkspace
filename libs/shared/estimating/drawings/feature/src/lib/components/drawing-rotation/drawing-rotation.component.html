@@ -1,0 +1,26 @@
+<div class="button-holder" [class.vertical]="stackVertical" *transloco="let t; read: 'drawingsFeature.takeoff'">
+  <div id="btnRotateLeftHolder" [title]="canRotate ? t('footer.rotateLeft') : t('footer.unableToRotate')">
+    <button
+      [ngClass]="{ 'btn-disabled': !canRotate }"
+      id="btnRotateLeft"
+      type="button"
+      class="btn btn-light"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="onRotationChanged(-90)"
+    >
+      <i class="ticons ticons-rotate_left{{ iconStyle === 'fa' ? '_alt' : '' }}"></i>
+    </button>
+  </div>
+  <div id="btnRotateRightHolder" [title]="canRotate ? t('footer.rotateRight') : t('footer.unableToRotate')">
+    <button
+      [ngClass]="{ 'btn-disabled': !canRotate }"
+      id="btnRotateRight"
+      type="button"
+      class="btn btn-light"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="onRotationChanged(90)"
+    >
+      <i class="ticons ticons-rotate_right{{ iconStyle === 'fa' ? '_alt' : '' }}"></i>
+    </button>
+  </div>
+</div>
