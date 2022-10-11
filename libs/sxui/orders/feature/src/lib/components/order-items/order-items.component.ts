@@ -78,6 +78,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
+
+      this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+        this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+        this.gridOptions.dataSource = this.selectedOrderLines;
+      });
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
@@ -315,7 +320,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   setGridColumnVisibility(order: OrderViewModel) {
     const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
-   
+
     columnsToBeVisible.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
     });
