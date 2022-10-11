@@ -4,8 +4,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';

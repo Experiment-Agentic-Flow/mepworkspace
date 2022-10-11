@@ -4,7 +4,7 @@ import {
   applicationSettingsFailure,
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {

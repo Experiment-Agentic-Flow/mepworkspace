@@ -4,7 +4,7 @@ import {
   updateApplicationSettingsLoading,
   applicationSettingsFailure,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';

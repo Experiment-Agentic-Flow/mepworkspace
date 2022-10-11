@@ -5,7 +5,7 @@ import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { environment } from '../../environments/environment';
 import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
