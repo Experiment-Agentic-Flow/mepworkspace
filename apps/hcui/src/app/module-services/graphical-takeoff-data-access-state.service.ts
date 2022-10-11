@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

@@ -26,8 +26,8 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
@@ -71,7 +71,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
-
 @NgModule({
   declarations: [AppComponent],
   providers: [

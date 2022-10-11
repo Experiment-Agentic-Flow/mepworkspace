@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;

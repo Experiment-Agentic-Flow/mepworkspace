@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/analytics-portal/",
   "sourceRoot": "apps/analytics-portal/src",
   "prefix": "app",
   "targets": {
@@ -85,7 +84,6 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          "extractCss": true,
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
@@ -115,7 +113,6 @@
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
-          "extractCss": true,
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
@@ -194,12 +191,10 @@
           "apps/analytics-portal/src/testing/mocks/mock-string.service.ts",
           "apps/analytics-portal/src/testing/mocks/mock-subscription.service.ts",
           "apps/analytics-portal/src/testing/mocks/mock-user.service.ts",
-          "apps/analytics-portal/src/testing/mocks/mock-version.service.ts"
+          "apps/analytics-portal/src/testing/mocks/mock-version.service.ts",
+          "apps/analytics-portal/src/testing/mocks/mock-life-cycle.service.ts"
         ],
-        "assets": [
-          "apps/analytics-portal/src/favicon.ico",
-          "apps/analytics-portal/src/assets"
-        ],
+        "assets": ["apps/analytics-portal/src/favicon.ico", "apps/analytics-portal/src/assets"],
         "styles": [
           "./node_modules/bootstrap/dist/css/bootstrap.min.css",
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
@@ -207,15 +202,15 @@
         ],
         "fileReplacements": []
       },
-      "outputs": ["testreports/analytics-portal"]
+      "outputs": ["testreports/analytics-portal"],
+      "stylePreprocessorOptions": {
+        "includePaths": "apps/analytics-portal"
+      }
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/analytics-portal/src/**/*.ts",
-          "apps/analytics-portal/src/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/analytics-portal/src/**/*.ts", "apps/analytics-portal/src/**/*.html"]
       }
     },
     "e2e": {

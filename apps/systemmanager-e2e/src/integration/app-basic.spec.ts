@@ -144,4 +144,8 @@ test.describe('System Manager basic tests', () => {
     expect(isDisabledSystemNameInput).toBe(false);
     expect(isDisabledSystemCodeInput).toBe(false);
   });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

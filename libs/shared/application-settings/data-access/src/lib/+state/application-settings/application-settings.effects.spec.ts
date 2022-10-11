@@ -7,10 +7,10 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import {
   ApplicationSettings,
   DiscriminatorIndustry,
@@ -23,6 +23,7 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ApplicationSettingsEffects } from './application-settings.effects';
 import * as ApplicationSettingsActions from './application-settings.actions';
+import { StateService } from '../../application-services/state.service';
 
 describe('ApplicationSettingsEffects', () => {
   let actions$: Observable<any>;
@@ -39,13 +40,13 @@ describe('ApplicationSettingsEffects', () => {
       buildSettings() {},
     };
 
+    const appSettingsStateService: StateService = <any>{
+      improveIndustrySelectionEnabled$: of(false),
+    };
+
     const toastServiceStub: ToastService = <any>{
       error() {},
       success() {},
-    };
-
-    const transLocoServiceStub: TranslocoService = <any>{
-      translate() {},
     };
 
     const logsFacadeStub: LogsFacade = <any>{
@@ -66,6 +67,7 @@ describe('ApplicationSettingsEffects', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         ApplicationSettingsEffects,
         {
@@ -76,9 +78,10 @@ describe('ApplicationSettingsEffects', () => {
             }),
         },
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
+        { provide: StateService, useFactory: () => appSettingsStateService },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
@@ -226,6 +229,35 @@ describe('ApplicationSettingsEffects', () => {
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
 
+    beforeEach(() => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+    });
+    it('should return a different toast message when Industry is updated successfully and user has the improveIndustrySelection feature flag', () => {
+      const euSettings: RegionalSettings = {};
+      const settings: ApplicationSettings = <any>{
+        region: 'UK',
+        industry: DiscriminatorIndustry.Mechanical,
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: true,
+      };
+
+      actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
+      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
+
+      const toastService = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastService, 'success');
+
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      const resultActions = [];
+      subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
+
+      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+      expect(toastServiceSpy).toHaveBeenCalledWith('en.region.industriesResetSuccessfully');
+    });
+
     it('should emit ApplicationSettingsError when an error happens', () => {
       const settings: ApplicationSettings = <any>{
         region: 'UK',
@@ -359,63 +391,6 @@ describe('ApplicationSettingsEffects', () => {
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(
         ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: expectedSettings })
-      );
-    });
-  });
-
-  describe('updateWbsForest$', () => {
-    it('should return SaveCompanyWbsForestSuccess action', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
-      const settings: ApplicationSettings = <any>{
-        region: 'UK',
-        industry: 'Mechanical',
-        tenant: 'customer accountId',
-        regionSettings: euSettings,
-        isEditMode: false,
-      };
-
-      actions$ = of(ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }));
-
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const serviceSpy = spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      const resultActions = [];
-      subject.updateWbsForest$.subscribe((res) => {
-        resultActions.push(res);
-        expect(res).toEqual(
-          ApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: settings })
-        );
-      });
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should catchError when an error happens', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
-      const settings: ApplicationSettings = <any>{
-        region: 'UK',
-        industry: 'Mechanical',
-        tenant: 'customer accountId',
-        regionSettings: euSettings,
-        isEditMode: false,
-      };
-
-      actions$ = hot('a', {
-        a: ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }),
-      });
-
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const error = 'error!';
-      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.updateWbsForest$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error: error }) })
       );
     });
   });

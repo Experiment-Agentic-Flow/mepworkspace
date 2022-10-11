@@ -38,6 +38,7 @@ describe('EditSpacerComponent', () => {
       spacerToEdit: new SimpleChange(undefined, new TotalsPageEditItem(), true)
     });
     // else path
+    component.focusByFieldName = "";
     component.ngOnChanges({
       focusByFieldName: new SimpleChange(undefined, undefined, true),
       spacerToEdit: new SimpleChange(undefined, undefined, true)

@@ -1,4 +1,4 @@
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Action } from '@ngrx/store';
 
 export enum CustomerActionTypes {

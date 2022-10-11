@@ -5,6 +5,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { MyOrdersComponent } from './my-orders.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('MyOrdersComponent', () => {
   let component: MyOrdersComponent;
@@ -26,6 +28,8 @@ describe('MyOrdersComponent', () => {
       });
 
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule,
+          TranslocoLocaleModule.init()],
         declarations: [ MyOrdersComponent ],
         providers: [
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
@@ -50,13 +54,16 @@ describe('MyOrdersComponent', () => {
           billingAddress: 'billing-address-1',
           bomName: 'bom-name-1',
           contactEmails: ['contact-email-1'],
+          hasSynced: true,
           id: 'id-1',
           internalNotes: 'internal-notes-1',
           isDigital: false,
           isEmailToSupplier: false,
           projectName: 'project-name-1',
+          projectId: 'project-id-1',
           purchaseOrderNo: 'purchase-order-no-1',
           requiredByDate: new Date(),
+          syncDateTime: new Date(),
           shippingAddress: 'shipping-address-1',
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-1',
@@ -68,13 +75,16 @@ describe('MyOrdersComponent', () => {
           billingAddress: 'billing-address-2',
           bomName: 'bom-name-2',
           contactEmails: ['contact-email-2'],
+          hasSynced: true,
           id: 'id-2',
           internalNotes: 'internal-notes-2',
           isDigital: false,
           isEmailToSupplier: false,
           projectName: 'project-name-2',
+          projectId: 'project-id-1',
           purchaseOrderNo: 'purchase-order-no-2',
           requiredByDate: new Date(),
+          syncDateTime: new Date(),
           shippingAddress: 'shipping-address-2',
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-2',

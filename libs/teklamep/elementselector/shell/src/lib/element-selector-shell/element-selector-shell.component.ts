@@ -12,7 +12,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
-import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
+import { SelectedItem, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 
@@ -55,6 +55,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
+    private readonly utilsService: UtilsService,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainsightKey = gainsightKey;
@@ -135,9 +136,20 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeSelectedItem.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
+      const connectionTypes = this.utilsService.getUnspecifiedPlsConnectionTypes();
+      const categoryData = this.utilsService
+        .getUnspecifiedPlsCategoryData()
+        .find(
+          (item) =>
+            item['type'] ===
+            this.selectedProperties.find((selectedItem) => selectedItem.property === 'type').selectedValue.value
+        );
+      const parsingObject = { ...connectionTypes, ...categoryData };
+      this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
       this.parsedValue = JSON.stringify({
         // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
+        ...parsingObject,
       });
     });
   }

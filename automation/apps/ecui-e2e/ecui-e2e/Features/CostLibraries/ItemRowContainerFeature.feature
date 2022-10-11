@@ -1,4 +1,3 @@
-@CostLibraries
 Feature: Cost Library Items
 
 Background:

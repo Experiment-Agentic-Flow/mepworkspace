@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/mep-license/model';
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -76,10 +76,8 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
-  filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
-  insertPoint: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;

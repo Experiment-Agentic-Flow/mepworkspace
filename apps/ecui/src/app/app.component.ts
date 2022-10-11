@@ -8,7 +8,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -19,6 +19,8 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
+import { environment } from "../environments/environment";
+
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -141,7 +143,9 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userName', this.userName);
         localStorage.setItem('userEmail', this.userEmail);
         localStorage.setItem('userId', x.uuid);
-
+        localStorage.setItem('environment_env', environment.env);
+        localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
+        
         if (lr) {
           this.aptrinsicService.initializeGainsight();
           // if (this.env.logRocketProjectId) {
@@ -168,7 +172,7 @@ export class AppComponent implements OnInit {
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
       // Commented out since translation isn't loaded successfully even if language is changed
-      //this.loadMenuItems();
+      this.loadMenuItems();
       localStorage.setItem('languageId', lang);
       document.title = this.translation.translate('appName');
     });

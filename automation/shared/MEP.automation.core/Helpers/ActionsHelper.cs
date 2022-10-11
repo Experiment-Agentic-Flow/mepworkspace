@@ -165,7 +165,6 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-
     public bool IsElementEnabled(IWebElement elementName)
     {
       try
