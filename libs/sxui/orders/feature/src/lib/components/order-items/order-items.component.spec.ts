@@ -776,6 +776,7 @@ describe('OrderItemsComponent', () => {
       ] as OrderLineViewModel[]);
 
       fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
     });
     it('should show total cost of order', () => {
@@ -785,7 +786,7 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should show total quantity of order', () => {
-      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quntity .order-total-value'))
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
