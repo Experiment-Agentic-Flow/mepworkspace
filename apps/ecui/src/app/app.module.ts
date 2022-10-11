@@ -135,11 +135,11 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';

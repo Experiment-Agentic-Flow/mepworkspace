@@ -50,7 +50,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';

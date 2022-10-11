@@ -19,7 +19,11 @@ import {
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
+import {
+  drawingRoutes,
+  DrawingsResolver,
+  TakeoffOptionsComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { LabEqDbTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -74,7 +78,11 @@ const appRoutes: Routes = [
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
   { path: 'labor/tables/:labeqdbId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
-  { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
+  {
+    path: 'libraries/cost/keyquantitytypetable',
+    component: KeyQuantityTypeTableComponent,
+    canActivate: [...authGuards],
+  },
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>
@@ -93,7 +101,7 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
     canActivate: [...authGuards],
-    resolve: [DrawingsResolver]
+    resolve: [DrawingsResolver],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {

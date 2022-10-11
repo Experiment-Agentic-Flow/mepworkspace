@@ -6,8 +6,8 @@ import {
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
