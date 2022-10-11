@@ -48,6 +48,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variable: Variable[];
   annotationLength: number;
 
+  @Input() canLinkVariable: boolean;
   @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
@@ -585,19 +586,21 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   onLinkButtonClick(variable: TakeoffVariable) {
-    variable.linked = !variable.linked;
-    if (variable.linked) {
-      variable.annotationGroupId = this.selectedAnnotationGroup.id;
-      this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-      this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-      variable.isReadOnly = true;
-    } else {
-      variable.textInputLogic.setValueDirect('');
-      variable.isReadOnly = false;
-      this.quantityResult.setValueDirect(0);
+    if (this.canLinkVariable) {
+      variable.linked = !variable.linked;
+      if (variable.linked) {
+        variable.annotationGroupId = this.selectedAnnotationGroup.id;
+        this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
+        this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+        variable.isReadOnly = true;
+      } else {
+        variable.textInputLogic.setValueDirect('');
+        variable.isReadOnly = false;
+        this.quantityResult.setValueDirect(0);
+      }
+  
+      this.unLinkVariable();
     }
-
-    this.unLinkVariable();
   }
 
   private unLinkVariable() {
