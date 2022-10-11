@@ -67,15 +67,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
-
-      this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-        this.gridOptions.dataSource = this.selectedOrderLines;
-      });
     });
   }
 
   ngOnChanges(): void {
+    this.setupDatasource();
     this.isOrderSynchronized();
   }
 
@@ -98,6 +94,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
+  }
+
+  setupDatasource(): void {
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+      this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+      if(this.gridOptions) {
+        this.gridOptions.dataSource = this.selectedOrderLines;
+      }
+    });
   }
 
   isOrderSynchronized(): void {
@@ -126,7 +131,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     let notification: MEPCellNotificationOptions;
 
     this.stateService.isSendToERPEnabled$.subscribe((result) => {
-      if(result) {
+      if(result && this.syncToERPButtonEnabled) {
         notification = redCellNotificationOptions;
         notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
         notification.visible = !(cell.data[cell.column.dataField]);

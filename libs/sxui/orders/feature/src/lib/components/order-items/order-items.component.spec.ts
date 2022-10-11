@@ -44,6 +44,40 @@ describe('OrderItemsComponent', () => {
     totalOrderQuantity: 10,
   } as OrderViewModel
 
+  const mockoOrderLines = [
+    {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      description: 'description-1',
+      id: 'id-1',
+      manufacturer: 'manufacturer-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+    },
+    {
+      bomLineId: 'bom-line-id-2',
+      catalogNumber: 'catalog-number-2',
+      componentId: 'component-id-2',
+      currency: 'USD',
+      description: 'description-2',
+      id: 'id-2',
+      manufacturer: 'manufacturer-2',
+      orderId: 'order-id-2',
+      quantity: 10,
+      size: 'size-2',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+      isDeleted: true,
+    },
+  ] as OrderLineViewModel[];
+
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = () => ({
@@ -205,11 +239,17 @@ describe('OrderItemsComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isSendToERPEnabled$ = of(true);
 
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.orderLines$ = of(mockoOrderLines);
+
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.syncToERPButtonEnabled = true;
+        component.ngOnChanges();
+
         const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
           data: { [`${columnDefinition.costCode.dataField}`]: costCodeValue },
           column: { dataField: columnDefinition.costCode.dataField },
@@ -226,11 +266,17 @@ describe('OrderItemsComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(true);
 
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(mockoOrderLines);
+
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      component.syncToERPButtonEnabled = true;
+      component.ngOnChanges();
+
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { [`${columnDefinition.costCode.dataField}`]: '123' },
         column: { dataField: columnDefinition.costCode.dataField },
@@ -246,11 +292,17 @@ describe('OrderItemsComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(false);
 
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(mockoOrderLines);
+
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      component.syncToERPButtonEnabled = false;
+      component.ngOnChanges();
+
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: '',
         column: { dataField: columnDefinition.costCode.dataField },
@@ -274,47 +326,16 @@ describe('OrderItemsComponent', () => {
 
   describe('Datasource', () => {
     it('should show order lines which are not deleted', () => {
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-        {
-          bomLineId: 'bom-line-id-2',
-          catalogNumber: 'catalog-number-2',
-          componentId: 'component-id-2',
-          currency: 'USD',
-          description: 'description-2',
-          id: 'id-2',
-          manufacturer: 'manufacturer-2',
-          orderId: 'order-id-2',
-          quantity: 10,
-          size: 'size-2',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-          isDeleted: true,
-        },
-      ] as OrderLineViewModel[];
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(orderLineViews);
+      ordersFacade.orderLines$ = of(mockoOrderLines);
 
       fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual([orderLineViews[0]]);
+      fixture.componentInstance.ngOnChanges();
+
+      expect(mepGrid.gridOptions.dataSource).toEqual([mockoOrderLines[0]]);
     });
   });
 
