@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
