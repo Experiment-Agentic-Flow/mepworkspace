@@ -5,7 +5,7 @@ import { share } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class TakeoffQuantityResultService implements OnDestroy {
+export class TakeoffCalculatorService implements OnDestroy {
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   private onSubject = new Subject<{ key: string; value: any }>();
   public changes$ = this.onSubject.asObservable().pipe(share());
