@@ -28,15 +28,15 @@ describe('AlertsComponent', () => {
 
   const fakeAlert: AlertViewModel = {
     alertDefinitionId: 'id',
-    trigger: AlertTrigger.Count,
+    trigger: AlertTrigger.COUNT,
     count: 2,
-    monitor: AlertMonitor.AdClick,
+    monitor: AlertMonitor.ADCLICKS,
     ads: ['ad1', 'ad2'],
     name: 'name',
     dataStartDate: 'startDate',
     dataEndDate: 'endDate',
     notificationEndDate: 'notifEndDate',
-    isNotifiedByEmail: false
+    emailSharing: null
   } as AlertViewModel;
 
   beforeEach(async () => {
@@ -86,7 +86,7 @@ describe('AlertsComponent', () => {
       dataStartDate: undefined,
       dataEndDate: undefined,
       notificationEndDate: undefined,
-      isNotifiedByEmail: undefined
+      emailSharing: undefined
     }]);
   }));
 

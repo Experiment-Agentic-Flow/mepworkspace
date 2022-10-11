@@ -8,11 +8,13 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
 
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('AnnotationFiltersPanelComponent', () => {
   let component: AnnotationFiltersPanelComponent;
   let fixture: ComponentFixture<AnnotationFiltersPanelComponent>;
   let annotationFiltersService: AnnotationFiltersService;
+  let annotationsFacade: AnnotationsFacade;
 
   const stateServiceStub = <any>{
     featureLayers$: of(true),
@@ -23,6 +25,10 @@ describe('AnnotationFiltersPanelComponent', () => {
     spyOnAllFunctions(annotationFiltersService);
     annotationFiltersService.baseFilters$ = of(new AnnotationFilterState());
 
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+    annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AnnotationFiltersPanelComponent],
@@ -30,6 +36,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationFiltersService, useFactory: () => annotationFiltersService },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     }).compileComponents();
   });
@@ -75,5 +82,32 @@ describe('AnnotationFiltersPanelComponent', () => {
         isDisabled: true,
       });
     });
+  });
+
+  describe('enableEstimatingFiltersToggled', () => {
+    [true, false].forEach((toggleValue) =>
+      it('should call updateAnnotationBaseFilters', () => {
+        const user: AnnotationBaseFilter = { id: 'id01', name: 'user', isChecked: true };
+        const layer: AnnotationBaseFilter = { id: 'id02', name: 'layer', isChecked: false };
+        const annotationType: AnnotationBaseFilter = { id: 'showNonTakeoff', name: 'showNonTakeoff', isChecked: true };
+
+        component.filterState = {
+          users: [user],
+          layers: [layer],
+          annotationTypes: [annotationType],
+          isDisabled: true,
+        };
+
+        component.toggleEstimationFilters(toggleValue);
+
+        expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledOnceWith(toggleValue);
+        expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({
+          users: [user],
+          layers: [layer],
+          annotationTypes: [annotationType],
+          isDisabled: true,
+        });
+      })
+    );
   });
 });

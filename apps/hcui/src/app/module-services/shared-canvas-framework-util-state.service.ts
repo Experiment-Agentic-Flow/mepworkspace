@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable } from 'rxjs';
@@ -17,6 +17,6 @@ export class SharedCanvasFrameworkUtilStateService extends StateService {
     super();
     this.renderSettings$ = sharedUserSettingsFacade.renderSettings$;
     this.canvasSettings$ = sharedUserSettingsFacade.canvasSettings$;
-    this.symbolPoints$ =  symbolPointsFacade.allSymbolPoints$;
+    this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }
 }

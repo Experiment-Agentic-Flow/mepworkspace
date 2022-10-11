@@ -89,6 +89,7 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
+  on(OrdersActions.sendOrder, (state, {order}) => ({...state, order})),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {
@@ -98,6 +99,15 @@ const ordersReducer = createReducer(
         status: status
       },
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted)
+    }
+  }),
+  on(OrdersActions.refreshStatus, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.ChangesPending
+      }
     }
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({

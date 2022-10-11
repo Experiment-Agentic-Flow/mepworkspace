@@ -4,12 +4,11 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { EMPTY, Observable, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -22,6 +21,8 @@ import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { View } from '@hcworkspace/shared/views/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;

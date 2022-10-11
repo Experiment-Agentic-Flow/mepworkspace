@@ -7,9 +7,15 @@ export interface AssemblyItemView {
   itemDescription: string;
   size: string;
   base: BaseType;
-  quantity: number;
+  quantity: Quantity;
   price: number;
   labor: number;
   priceLaborUnit: number;
   measureType: MeasureType;
+  hasMateria3DImage: boolean;
+}
+
+export interface Quantity {
+  value: number;
+  oldValue: number;
 }

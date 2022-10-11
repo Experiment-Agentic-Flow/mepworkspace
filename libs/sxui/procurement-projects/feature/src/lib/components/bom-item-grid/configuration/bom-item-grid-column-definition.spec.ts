@@ -185,4 +185,28 @@ describe('BomGridColumnDefinition', () => {
       expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue({} as BomLineModel)).toEqual(0);
     });
   });
+
+  describe('Outstanding Quantity', () => {
+    it('should show outstanding quantity of bomline based required and ordered quantity', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(
+        bomGridColumnDefinition.outstandingQuantity.calculateCellValue({
+          requiredQuantity: 8,
+          orders: [{ quantity: 1 }, { quantity: 2 }],
+        } as BomLineModel)
+      ).toEqual(5);
+    });
+
+    it('should show zero on outstanding quantity if ordered quantity more than required quantity', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(
+        bomGridColumnDefinition.outstandingQuantity.calculateCellValue({
+          requiredQuantity: 2,
+          orders: [{ quantity: 1 }, { quantity: 2 }],
+        } as BomLineModel)
+      ).toEqual(0);
+    });
+  });
 });

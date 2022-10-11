@@ -7,7 +7,7 @@ import {
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { LinkedViewStep } from '@hcworkspace/shared/views/model';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 @Injectable({
   providedIn: 'root',

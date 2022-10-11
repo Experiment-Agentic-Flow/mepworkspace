@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["jasmine"],
-    "target": "es2020"
+    "target": "es6"
   },
   "include": [],
   "files": [],

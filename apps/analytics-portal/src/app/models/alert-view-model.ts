@@ -20,6 +20,7 @@ import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 import { CommodityViewModel } from './commodity-view-model';
 import { CompanyViewModel } from './company-view-model';
+import { EmailSharingModel } from './email-sharing-model';
 
 export class AlertViewModel {
   public alertDefinitionId: string;
@@ -33,5 +34,5 @@ export class AlertViewModel {
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
-  isNotifiedByEmail: boolean;
+  public emailSharing: EmailSharingModel[];
 }
