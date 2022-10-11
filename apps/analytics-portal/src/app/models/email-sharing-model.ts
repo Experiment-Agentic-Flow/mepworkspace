@@ -20,5 +20,5 @@ export class EmailSharingModel {
     public email: string;
     public isDeleted: boolean;
     public sendWelcomeNotification: boolean;
-    public alertSharingGuid: boolean;
+    public alertSharingGuid: string;
   }

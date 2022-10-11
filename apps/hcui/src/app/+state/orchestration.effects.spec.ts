@@ -11,7 +11,7 @@ import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
@@ -20,7 +20,7 @@ import {
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';

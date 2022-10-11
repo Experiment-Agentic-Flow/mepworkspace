@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { DrawingGridColumnDefinition } from '@hcworkspace/shared/drawings/feature';
-import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
+import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
+import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 

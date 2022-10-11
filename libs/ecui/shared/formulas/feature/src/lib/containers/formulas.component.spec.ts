@@ -9,8 +9,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 //import { FormulaService } from '../services/formula.service';
 //import { formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { formulaRepositoryStub } from '../components/formula-row/formula-row.component.spec';
+import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { formulaRepositoryStub, formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRowComponent } from '../components/formula-row/formula-row.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockMatIconComponent } from '../components/edit-formula/edit-formula.component.spec';
@@ -36,8 +36,8 @@ describe('FormulasComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
-        //{ provide: FormulaService, useFactory: () => formulaServiceStub }
+        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+        { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
     }).overrideModule(MatIconModule, {
       remove: {
@@ -83,5 +83,15 @@ describe('FormulasComponent', () => {
     expect(component.allFormulas.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('delete Formula row',()=> {
+    const formula = new Formula();
+    formula.id = '1';
+    formula.name = 'test',
+    formula.unit = 'acre'
 
+    const spy = spyOn(component, 'showSnackbar');
+    component.deleteFormula(formula);
+    expect(spy).toHaveBeenCalled();
+  });
+  
 });
