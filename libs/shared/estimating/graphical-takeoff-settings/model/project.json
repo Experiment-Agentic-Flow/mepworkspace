@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/graphical-takeoff-settings/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/graphical-takeoff-settings/model/**/*.ts",
+          "libs/shared/estimating/graphical-takeoff-settings/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/graphical-takeoff-settings/model/src/test.ts",
+        "tsConfig": "libs/shared/estimating/graphical-takeoff-settings/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/graphical-takeoff-settings/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-canvas-user-settings-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
