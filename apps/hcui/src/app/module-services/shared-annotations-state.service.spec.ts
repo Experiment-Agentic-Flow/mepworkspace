@@ -9,10 +9,10 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
@@ -22,7 +22,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { View } from '@hcworkspace/shared/views/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;

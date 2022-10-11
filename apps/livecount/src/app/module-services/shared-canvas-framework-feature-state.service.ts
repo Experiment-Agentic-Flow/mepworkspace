@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -7,9 +7,9 @@ import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framewor
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import {
   CanvasSettings,

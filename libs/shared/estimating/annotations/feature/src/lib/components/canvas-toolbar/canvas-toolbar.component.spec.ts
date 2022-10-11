@@ -17,9 +17,9 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
-import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
