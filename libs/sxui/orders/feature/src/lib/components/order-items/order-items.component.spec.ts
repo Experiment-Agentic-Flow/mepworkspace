@@ -6,7 +6,12 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  addOrRemoveReadOnlyCSS,
+  MEPColumnOptions,
+  MEPGridComponent,
+  MEPToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
@@ -434,38 +439,6 @@ describe('OrderItemsComponent', () => {
         expect(toastService.error).toHaveBeenCalledWith('saveOrderQuantityUpdateFailed');
       });
     });
-
-    describe('Cell editing changed event', () => {
-      it('should emit an event to notify a cell is editing when a cell edit starts', () => {
-        component.editingChanged.emit = jasmine.createSpy('emit');
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.onEditingStart({} as any);
-
-        expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
-      });
-
-      it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
-        component.editingChanged.emit = jasmine.createSpy('emit');
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.onEditCanceled({} as any);
-
-        expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
-      });
-
-      it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
-        component.editingChanged.emit = jasmine.createSpy('emit');
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        mepGrid.gridOptions.onRowUpdated({} as any);
-
-        expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
-      });
-    });
   });
 
   describe('Sync to ERP button', () => {
@@ -789,6 +762,164 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quntity .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderQuantity.innerText).toEqual('30.00');
+    });
+  });
+  
+  describe('Cell editing changed event', () => {
+    it('should emit an event to notify a cell is editing when a cell edit starts', () => {
+      component.editingChanged.emit = jasmine.createSpy('emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onEditingStart({} as any);
+
+      expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
+      component.editingChanged.emit = jasmine.createSpy('emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onEditCanceled({} as any);
+
+      expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
+      component.editingChanged.emit = jasmine.createSpy('emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onRowUpdated({} as any);
+
+      expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('Grid Editability >', () => {
+    let orderSubject: Subject<OrderViewModel>;
+    let mepGrid: MEPGridComponent;
+    beforeEach(() => {
+      orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      const gridConfig = TestBed.inject(OrderItemsGridConfig);
+      spyOn(gridConfig, 'getGridOptions').and.returnValue({
+        height: '500px',
+        editing: {},
+        columns: [
+          {
+            dataField: 'costCode',
+            allowEditing: true,
+          },
+          {
+            dataField: 'quantity',
+            allowEditing: true,
+          },
+        ] as MEPColumnOptions[],
+        dataSource: [],
+        toolbarOptions: {} as MEPToolbarOptions,
+      });
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      mepGrid = {
+        dxGrid: {
+          instance: {
+            beginUpdate: () => {},
+            endUpdate: () => {},
+            columnOption: (id: string, optionName: string, optionValue: string) => {},
+          },
+        },
+      } as MEPGridComponent;
+      component.setGridInitialization = mepGrid;
+    });
+
+    describe('Disable Column Editing > Digital > Submitted Order >', () => {
+      it('should call begin update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      });
+
+      it('should not allow editing', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
+        expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
+      });
+
+      it('should add readonly css class', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined);
+        expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
+        expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+      });
+
+      it('should call end update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      });
+    });
+
+    describe('Enable Column Editing >', () => {
+      (
+        [
+          { isDigital: true, status: OrderStatusEnum.Draft },
+          { isDigital: true, status: OrderStatusEnum.Ordered },
+          { isDigital: true, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Draft },
+          { isDigital: false, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Ordered },
+          { isDigital: false, status: OrderStatusEnum.ChangesPending },
+        ] as OrderViewModel[]
+      ).forEach((order) => {
+        describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
+          it('should call begin update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+          });
+
+          it('should allow editing', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+            orderSubject.next(order);
+
+            expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', true]);
+            expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', true]);
+          });
+
+          it('should not add readonly css class', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+            orderSubject.next(order);
+
+            const readyOnlyCSS = addOrRemoveReadOnlyCSS(true, undefined);
+            expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
+            expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+          });
+
+          it('should call end update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+          });
+        });
+      });
     });
   });
 });
