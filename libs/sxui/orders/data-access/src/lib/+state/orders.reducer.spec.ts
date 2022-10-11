@@ -24,8 +24,6 @@ describe('Orders Reducer', () => {
     shippingAddress: 'shipping-address-1',
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
-    totalOrderCost: 100,
-    totalOrderQuantity: 10,
   } as OrderViewModel;
 
   const mockOrder2 = {
@@ -43,8 +41,6 @@ describe('Orders Reducer', () => {
     shippingAddress: 'shipping-address-2',
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
-    totalOrderCost: 100,
-    totalOrderQuantity: 10,
   } as OrderViewModel;
 
   const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
@@ -151,10 +147,6 @@ describe('Orders Reducer', () => {
 
       const result = reducer(
         {
-          order: {
-            totalOrderCost: 10,
-            totalOrderQuantity: 100,
-          },
           orderLines: [
             {
               id: '1',
@@ -172,31 +164,6 @@ describe('Orders Reducer', () => {
         },
         { id: '2' },
       ] as OrderLineViewModel[]);
-    });
-
-    it('should calculate total pirce and cost', () => {
-      const action = OrdersActions.deleteOrderLine({ id: '1' });
-
-      const result = reducer(
-        {
-          order: {
-            totalOrderCost: 30,
-            totalOrderQuantity: 300,
-          },
-          orderLines: [
-            {
-              id: '1',
-              quantity: 10,
-              totalPrice: 100,
-            },
-            { id: '2', quantity: 20, totalPrice: 200 },
-          ],
-        } as OrdersState,
-        action
-      );
-
-      expect(result.order.totalOrderQuantity).toEqual(20);
-      expect(result.order.totalOrderCost).toEqual(200);
     });
   });
 
@@ -335,36 +302,6 @@ describe('Orders Reducer', () => {
       expect(result.orderLines[0].totalPrice).toEqual(123);
     });
 
-    it('should update total cost of order and total quantity of order when recalculation was successful', () => {
-      const orderLines = [
-        {
-          id: 'id-1',
-          quantity: 1,
-          totalPrice: 1,
-          unitPrice: 10,
-          uom: 1,
-        },
-        {
-          id: 'id-1',
-          quantity: 3,
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ] as OrderLineViewModel[];
-      const action = OrdersActions.orderLineRecalculateSuccess({
-        lineId: 'id-1',
-        newQuantity: 2,
-        newTotalPrice: 123,
-      });
-
-      const originalState = { ...initialState, orderLines };
-      const result = reducer(originalState, action);
-
-      expect(result.order.totalOrderCost).toEqual(223);
-      expect(result.order.totalOrderQuantity).toEqual(5);
-    });
-
     it('should revert the line quantity to its old value when recalculation has failed', () => {
       const orderLines = [
         {
@@ -448,7 +385,7 @@ describe('Orders Reducer', () => {
       expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
     });
   });
-  
+
   describe('Send Order', () => {
     it('should set the order in state', () => {
       const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent' } as OrderEmailRequestModel;
@@ -467,7 +404,7 @@ describe('Orders Reducer', () => {
       const result = reducer(
         {
           order: {
-            status: OrderStatusEnum.Submitted
+            status: OrderStatusEnum.Submitted,
           } as OrderViewModel,
           orderLines: [{ id: '1' }, { id: '2' }],
         } as OrdersState,
@@ -475,6 +412,6 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.ChangesPending);
-    })
+    });
   });
 });

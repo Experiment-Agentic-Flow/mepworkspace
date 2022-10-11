@@ -724,7 +724,7 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).not.toHaveBeenCalled();
-        component.isSendToERPEnabled$.subscribe(val => {
+        component.isSendToERPEnabled$.subscribe((val) => {
           expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);
@@ -741,28 +741,54 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Order Totals', () => {
-    it('should show total cost of order', () => {
+    beforeEach(() => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of([
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-2',
+          quantity: 20,
+          size: 'size-2',
+          totalPrice: 400,
+          unitPrice: 20,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[]);
+
       fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
-
-      fixture.componentInstance.order = { totalOrderCost: 100, totalOrderQuantity: 10 } as OrderViewModel;
-      fixture.detectChanges();
-
+    });
+    it('should show total cost of order', () => {
       const totalOrderCost = fixture.debugElement.query(By.css('#order-total-cost .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderCost.innerText).toEqual('100.00');
+      expect(totalOrderCost.innerText).toEqual('500.00');
     });
 
     it('should show total quantity of order', () => {
-      fixture = TestBed.createComponent(OrderItemsComponent);
-      fixture.detectChanges();
-
-      fixture.componentInstance.order = { totalOrderCost: 100, totalOrderQuantity: 10 } as OrderViewModel;
-      fixture.detectChanges();
-
       const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quntity .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderQuantity.innerText).toEqual('10.00');
+      expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
   });
 });
