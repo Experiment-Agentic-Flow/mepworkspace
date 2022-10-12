@@ -11,6 +11,8 @@ import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeof
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './configuration/takeoff-selected-replacement-item-grid-column-definition';
 import { Subject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-selected-replacement-item-grid',
@@ -27,7 +29,7 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private gridConfig: TakeoffSelectedReplacementItemGridConfig) {
+  constructor(private gridConfig: TakeoffSelectedReplacementItemGridConfig, private stateService: StateService) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.extensionMethods = createExtensionMethods({
@@ -39,9 +41,12 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
     this.updateDataSource();
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.setupPriceLaborUnitEnabling();
+  }
 
   updateDataSource() {
+    console.log(this.selectedReplacementItem);
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -61,6 +66,18 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
         column.cssClass = addOrRemoveReadOnlyCSS(allowEditing, column.cssClass);
       });
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  setupPriceLaborUnitEnabling() {
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
+      if (enabled) {
+        this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'priceLaborUnit');
+      } else {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (column) => column.dataField !== 'priceQuantity' && column.dataField !== 'laborQuantity'
+        );
+      }
+    });
   }
 
   loadCellLookupData = (cell: { column: { dataField: string } }) => {

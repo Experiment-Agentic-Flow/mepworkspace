@@ -10,9 +10,9 @@ import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import * as OrchestrationActions from './orchestration.actions';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as StylesActions from '@hcworkspace/shared/styles/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import {
   ApplicationSettingsFacade,
@@ -30,7 +30,7 @@ import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';

@@ -8,14 +8,13 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -51,7 +50,7 @@ describe('OrderDetailsComponent', () => {
       imports: [
         FormsModule,
         TranslocoTestingModule,
-        ReactiveFormsModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(FlexLayoutModule),
         MockModule(NgSelectModule),
         MockModule(DxCheckBoxModule),
@@ -800,6 +799,57 @@ describe('OrderDetailsComponent', () => {
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
     });
 
+    describe('Order Editability - Submitted Status >', () => {
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+      });
+
+      it('should disable erp job code input', () => {
+        const erpJobCode = fixture.debugElement.query(By.css(`input[name='erpJobCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(erpJobCode.disabled).toBeTruthy();
+      });
+
+      it('should disable gl code input', () => {
+        const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(glCode.disabled).toBeTruthy();
+      });
+
+      it('should disable vendor code input', () => {
+        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(vendorCode.disabled).toBeTruthy();
+      });
+
+      it('should disable required date input', () => {
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        expect(requiredDate.disabled).toBeTruthy();
+      });
+
+      it('should disable shipping address input', () => {
+        const shippingAddress = fixture.debugElement.query(By.css(`input[name='shippingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(shippingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable billing address input', () => {
+        const billingAddress = fixture.debugElement.query(By.css(`input[name='billingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(billingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable interanal notes input', () => {
+        const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
+          .nativeElement as HTMLTextAreaElement;
+        expect(internalNotes.disabled).toBeTruthy();
+      });
+    });
+
     describe('Validation >', () => {
       beforeEach(() => {
         fixture.componentInstance.order = { isDigital: true, status: OrderStatusEnum.Draft } as any;
@@ -887,48 +937,42 @@ describe('OrderDetailsComponent', () => {
         });
 
         describe('Non-Draft Order >', () => {
-          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach((testOrderStatus) => {
-            it('should publish a validation passed if required fields are populated', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
+            (testOrderStatus) => {
+              it('should publish a validation passed if required fields are populated', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
 
-              // Act
-              component.orderForm.patchValue({
-                shippingAddress: 'address',
-                contactEmails: ['email'],
-                requiredByDate: new Date(),
+                // Act
+                component.orderForm.patchValue({
+                  shippingAddress: 'address',
+                  contactEmails: ['email'],
+                  requiredByDate: new Date(),
+                });
+
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: true });
               });
 
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: true });
-            });
+              it('should publish a validation failure if required fields are empty', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-            it('should publish a validation failure if required fields are empty', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                component.submit();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
-              component.submit();
-
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: false });
-            });
-          });
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: false });
+              });
+            }
+          );
         });
       });
     });
-  });
-
-  it('should set project address to selectedProjectAddress from stateService', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of({ name: 'test-project', address: { text: 'address' } } as ProjectResponse);
-    component.ngOnInit();
-
-    expect(component.selectedProjectAddress).toEqual('address');
   });
 
   describe('getStatusTranslation', () => {
