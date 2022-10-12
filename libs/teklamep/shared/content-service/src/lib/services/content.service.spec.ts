@@ -61,6 +61,7 @@ describe('ContentService', () => {
         values: ['elbow'],
       },
       fitting: 'elbow',
+      isBatchChanges:false
     },
     {
       fittingFilter: {
@@ -68,7 +69,16 @@ describe('ContentService', () => {
         values: ['saddle'],
       },
       fitting: 'saddle',
+      isBatchChanges:false
     },
+    {
+      fittingFilter: {
+        property: PropertyConstants.ProductType,
+        values: ['Rectangular duct'],
+      },
+      fitting: 'Rectangular duct',
+      isBatchChanges:true
+    }
   ].forEach((args) => {
     it('getManufacturersAndProductLines', async () => {
       const disciplineFilter: ViewBodyFilter = {
@@ -84,7 +94,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting).toPromise();
+      const result = await service.getManufacturersAndProductLines('', args.fitting, args.isBatchChanges).toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
@@ -101,7 +111,7 @@ describe('ContentService', () => {
     spyOn(service, 'getProductClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', 'elbow').toPromise();
+      await service.getManufacturersAndProductLines('', 'elbow',false).toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
@@ -116,6 +126,7 @@ describe('ContentService', () => {
           values: ['elbow'],
         },
         'elbow',
+        false
       ],
       [
         'Piping',
@@ -124,6 +135,7 @@ describe('ContentService', () => {
           values: ['pipe'],
         },
         'pipe',
+        false
       ],
       [
         'Sheet Metal',
@@ -132,6 +144,7 @@ describe('ContentService', () => {
           values: ['elbow'],
         },
         'elbow',
+        false
       ],
       [
         'Sheet Metal',
@@ -140,9 +153,19 @@ describe('ContentService', () => {
           values: ['saddle'],
         },
         'saddle',
+        false
+      ], 
+      [
+        'Sheet Metal',
+        {
+          property: PropertyConstants.ProductType,
+          values: ['Rectangular duct'],
+        },
+        'Rectangular duct',
+        true
       ]
     )
-    .it('getCollectionList', (discipline, fittingFilter, fitting) => {
+    .it('getCollectionList', (discipline, fittingFilter, fitting, isBatchChanges) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -157,7 +180,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, 'shape', productLine);
+      service.getCollectionList(fitting, discipline, 'shape', productLine, isBatchChanges);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
@@ -176,7 +199,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine, false).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -202,7 +225,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine, false ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);

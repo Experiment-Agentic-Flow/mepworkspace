@@ -8,11 +8,13 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { CIRCLE_STYLES, SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 const { GROUP_TYPE } = AnnotationsConstants;
+
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
   @Input() formGroup;

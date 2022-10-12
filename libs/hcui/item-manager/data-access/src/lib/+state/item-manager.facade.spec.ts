@@ -7,7 +7,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator, initFolderInfo } from '../models/item-manager.model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {

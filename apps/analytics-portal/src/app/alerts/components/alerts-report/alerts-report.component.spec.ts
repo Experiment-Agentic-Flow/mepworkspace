@@ -48,16 +48,16 @@ describe('AlertsReportComponent', () => {
     component.alert =  {
       alertDefinitionId: 'alert1',
       name: 'abra',
-      trigger: AlertTrigger.Count,
+      trigger: AlertTrigger.COUNT,
       count: 10,
-      monitor: AlertMonitor.AdClick,
+      monitor: AlertMonitor.ADCLICKS,
       ads: ['anad'],
       companies: [],
       commodities: [],
-      notificationEndDate: '2025/05/17',
-      dataStartDate: '2020/2/03',
-      dataEndDate: '2022/04/15',
-      isNotifiedByEmail: true
+      notificationEndDate: new Date(2025, 5, 17).toISOString(),
+      dataStartDate: new Date(2020, 2, 3).toISOString(),
+      dataEndDate: new Date(2022, 4, 15).toISOString(),
+      emailSharing: null
     };
     fixture.detectChanges();
   });
@@ -99,7 +99,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return frequency from triggerType when they trigger is daily', () => {
-    component.alert.trigger = AlertTrigger.Daily;
+    component.alert.trigger = AlertTrigger.DAILY;
     expect(component.triggerType).toEqual('frequency');
   });
 
@@ -109,24 +109,24 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return 10 Impressions from trigger for an alert monitor of AdImpressions and trigger of count', () => {
-    component.alert.trigger = AlertTrigger.Count;
-    component.alert.monitor = AlertMonitor.AdImpressions;
+    component.alert.trigger = AlertTrigger.COUNT;
+    component.alert.monitor = AlertMonitor.ADIMPRESSIONS;
     component.alert.count = 10;
     expect(component.trigger).toEqual('10 Impressions');
   });
 
   it('should return Daily from trigger for a trigger of Daily', () => {
-    component.alert.trigger = AlertTrigger.Daily;
+    component.alert.trigger = AlertTrigger.DAILY;
     expect(component.trigger).toEqual('Daily');
   });
 
   it('should return Weekly from trigger for a trigger of Weekly', () => {
-    component.alert.trigger = AlertTrigger.Weekly;
+    component.alert.trigger = AlertTrigger.WEEKLY;
     expect(component.trigger).toEqual('Weekly');
   });
 
   it('should return Monthly from trigger for a trigger of Monthly', () => {
-    component.alert.trigger = AlertTrigger.Monthly;
+    component.alert.trigger = AlertTrigger.MONTHLY;
     expect(component.trigger).toEqual('Monthly');
   });
 
@@ -136,22 +136,22 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return Ad Impressions for a monitor of AdImpressions', () => {
-    component.alert.monitor = AlertMonitor.AdImpressions;
+    component.alert.monitor = AlertMonitor.ADIMPRESSIONS;
     expect(component.monitor).toEqual('Ad Impressions');
   });
 
   it('should return Item Searches for a monitor of ItemSearches', () => {
-    component.alert.monitor = AlertMonitor.ItemSearches;
+    component.alert.monitor = AlertMonitor.SEARCH;
     expect(component.monitor).toEqual('Item Searches');
   });
 
   it('should return Model Downloads for a monitor of ModelDownloads', () => {
-    component.alert.monitor = AlertMonitor.ModelDownloads;
+    component.alert.monitor = AlertMonitor.MODELDOWNLOADS;
     expect(component.monitor).toEqual('Model Downloads');
   });
 
   it('should return Product Downloads for a monitor of ProductDownloads', () => {
-    component.alert.monitor = AlertMonitor.ProductDownloads;
+    component.alert.monitor = AlertMonitor.PRODUCTDOWNLOADS;
     expect(component.monitor).toEqual('Product Downloads');
   });
 
@@ -171,12 +171,12 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return /reports/ads for reportLink if monitor is adImpressions', () => {
-    component.alert.monitor = AlertMonitor.AdImpressions;
+    component.alert.monitor = AlertMonitor.ADIMPRESSIONS;
     expect(component.reportLink).toEqual('/reports/ads');
   });
 
   it('should return /reports for reportLink if monitor is not for ads', () => {
-    component.alert.monitor = AlertMonitor.ProductDownloads;
+    component.alert.monitor = AlertMonitor.PRODUCTDOWNLOADS;
     expect(component.reportLink).toEqual('/reports');
   });
 

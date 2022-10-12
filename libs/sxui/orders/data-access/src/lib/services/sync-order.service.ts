@@ -48,6 +48,14 @@ export class SyncOrderService {
     syncOrder.delivery = new Delivery();
     syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
+    const shipTo = new CivicAddress();
+    shipTo.address1 = 'adr1';
+    shipTo.address2 = 'adr2';
+    shipTo.city = 'city';
+    shipTo.country = 'country';
+    shipTo.postalCode = 'postalCode';
+    shipTo.stateProvince = 'stateService';
+    syncOrder.delivery.shipTo = shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();

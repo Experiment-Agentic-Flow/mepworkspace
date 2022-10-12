@@ -19,7 +19,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Component({
   selector: 'mep-add-takeoff',
