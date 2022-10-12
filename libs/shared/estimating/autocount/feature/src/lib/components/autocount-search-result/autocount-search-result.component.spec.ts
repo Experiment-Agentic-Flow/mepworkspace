@@ -20,9 +20,9 @@ import { AutocountResultMatchesComponent } from '../autocount-result-matches/aut
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { CropImageService } from '../../application-services/crop-image.service';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
-import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
