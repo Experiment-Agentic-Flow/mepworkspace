@@ -7,7 +7,7 @@ import {
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
@@ -209,7 +209,7 @@ export default class DataSerializer {
           }
         }
 
-        if (annotation.groupType === 'linkedView') {
+        if (annotation.groupType === CANVAS_OBJECT_GROUP_TYPE.linkedView) {
           viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
         }
 
