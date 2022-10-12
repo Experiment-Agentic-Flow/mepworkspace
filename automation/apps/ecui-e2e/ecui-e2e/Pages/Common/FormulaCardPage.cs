@@ -39,7 +39,10 @@ namespace ecui_e2e.Pages.Common
       ActionsHelper.ClearAndSendKeys(_formulaDefinitionInputField, formulaDefinition);
     }
     public string GetFormulaDefinition() => ActionsHelper.ReturnAttributeValue(_formulaDefinitionInputField, _byFormulaDefinitionInputField, "value");
-    public string GetFormulaDefinitionError() => ActionsHelper.ReturnAttributeValue(_formulaDefinitionErrorText, _byFormulaDefinitionErrorText, "value");
-
+    public string GetFormulaDefinitionError()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byFormulaDefinitionErrorText);
+      return ActionsHelper.ReturnAttributeValue(_formulaDefinitionErrorText, _byFormulaDefinitionErrorText, "value");
+    }
   }
 }
