@@ -23,7 +23,7 @@ describe('ConnectLicenseIdGuard', () => {
     guard = TestBed.inject(ConnectLicenseIdGuard);
     guard.window = <any>{
       location: {
-        _href: 'http://localhost/curentUrl',
+        _href: 'http://localhost/currentUrl',
         get href() {
           return this._href;
         },
@@ -45,7 +45,7 @@ describe('ConnectLicenseIdGuard', () => {
       let result = guard.canActivate({ queryParams: { licenseId } } as any);
 
       expect(projectsFacade.setCustomersDirectConnectLicenseId).toHaveBeenCalledWith(licenseId);
-      expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
+      expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeFalsy();
     });
 
@@ -55,7 +55,7 @@ describe('ConnectLicenseIdGuard', () => {
       let result = guard.canActivate({ queryParams: { licenseId } } as any);
 
       expect(projectsFacade.setCustomersDirectConnectLicenseId).not.toHaveBeenCalled();
-      expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
+      expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeFalsy();
     });
   });
