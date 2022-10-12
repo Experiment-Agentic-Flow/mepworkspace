@@ -20,6 +20,7 @@ describe('Assemblies Reducer', () => {
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
+      isSpinnerVisible: false
     };
   });
 
@@ -276,7 +277,7 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
-        assemblyItems: assemblyItems,
+        assemblyItems,
       });
     });
   });
@@ -291,6 +292,7 @@ describe('Assemblies Reducer', () => {
         priceLaborUnit: 3,
         size: '2',
         measureType: 'Count',
+        hasMateria3DImage: false,
       };
       initialState.topazItems = [
         {
@@ -301,6 +303,7 @@ describe('Assemblies Reducer', () => {
           priceLaborUnit: 3,
           size: '2',
           measureType: 'Count',
+          hasMateria3DImage: true,
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
@@ -317,6 +320,7 @@ describe('Assemblies Reducer', () => {
             priceLaborUnit: 3,
             size: '2',
             measureType: 'Count',
+            hasMateria3DImage: false,
           },
           {
             id: '2',
@@ -326,6 +330,7 @@ describe('Assemblies Reducer', () => {
             priceLaborUnit: 3,
             size: '2',
             measureType: 'Count',
+            hasMateria3DImage: true,
           },
         ],
       });
@@ -340,6 +345,7 @@ describe('Assemblies Reducer', () => {
         priceLaborUnit: 3,
         size: '2',
         measureType: 'Count',
+        hasMateria3DImage: true,
       };
       initialState.topazItems = [
         {
@@ -350,6 +356,7 @@ describe('Assemblies Reducer', () => {
           priceLaborUnit: 3,
           size: '2',
           measureType: 'Count',
+          hasMateria3DImage: true,
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
@@ -366,6 +373,7 @@ describe('Assemblies Reducer', () => {
             priceLaborUnit: 3,
             size: '2',
             measureType: 'Count',
+            hasMateria3DImage: true,
           },
         ],
       });
@@ -396,14 +404,66 @@ describe('Assemblies Reducer', () => {
       });
     });
   });
-
   describe('saveAssemblySuccess', () => {
     it('should set selectAssembly', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
 
       const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem, isSpinnerVisible: false });
+    });
+  });
+
+  describe('saveAssembly', () => {
+    it('should set isSpinnerVisible on true', () => {
+      const expectedItem = true;
+      const selectAssemblyAction = AssembliesActions.saveAssembly({name:'name'});
+
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+    });
+  });
+
+  describe('updateAssemblyItem', () => {
+    it('should update the quantity', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 20,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
     });
   });
 });

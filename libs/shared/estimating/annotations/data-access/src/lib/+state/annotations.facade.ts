@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+
 import {
   ActionType,
   AnnotationGroup,
@@ -21,6 +21,7 @@ import { map } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
+import { Scale } from '@hcworkspace/shared/scales/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
@@ -124,6 +125,7 @@ export class AnnotationsFacade {
   showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
+  isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -330,6 +332,10 @@ export class AnnotationsFacade {
 
   toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
     this.store.dispatch(AnnotationActions.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen));
+  }
+
+  toggleEstimatingFilters(isEstimatingFilteringEnabled: boolean) {
+    this.store.dispatch(AnnotationActions.toggleEstimatingFilters(isEstimatingFilteringEnabled));
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {

@@ -23,9 +23,9 @@ import { EmailSharingModel } from './email-sharing-model';
 
 export class GetAlertViewModel {
   public alertDefinitionId: string;
-  public trigger: AlertTrigger;
+  public trigger: string;
   public count: number;
-  public monitor: AlertMonitor;
+  public monitor: string;
   public ads: string[];
   public searchFilters: AlertSearchFiltersViewModel;
   public name: string;

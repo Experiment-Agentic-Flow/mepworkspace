@@ -8,15 +8,16 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{

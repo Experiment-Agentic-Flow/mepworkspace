@@ -6,8 +6,16 @@
   background-color: white;
   height: 100%;
   #order-items-grid-container {
-    height: 100%;
+    height: calc(100% - 95px);
   }
+}
+
+#order-items-title {
+  margin-bottom: 5px;
+}
+
+#order-items-subtitle {
+  font-size: 12px;
 }
 
 .sync-order-container {
@@ -19,6 +27,16 @@
 .sync-data-time {
   margin-top: 8px;
   font-size: 12px;
+}
+
+#order-items-totals {
+  .theme-input-label {
+    border-bottom: 0px;
+  }
+  
+  .order-total-value {
+    font-weight: bold;
+  }
 }
 
 :host ::ng-deep .dx-toolbar {

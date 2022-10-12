@@ -89,6 +89,7 @@ export * from './lib/components/spinner/spinner.component';
 export * from './lib/components/statusbar/statusbar.component';
 export * from './lib/components/table/table.component';
 export * from './lib/components/tabs/tabs.component';
+export * from './lib/components/toolbar/toolbar-helper';
 export * from './lib/components/modals/modal-adapter';
 export * from './lib/components/textinput/text-input-error/textinput-error.component';
 export * from './lib/components/textinput/logic/text-input-logic';
