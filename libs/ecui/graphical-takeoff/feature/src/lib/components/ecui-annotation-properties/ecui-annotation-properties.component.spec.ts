@@ -247,4 +247,20 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       });
     });
   });
+
+  it('should call store function on TC service when click on Add button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":false}' };
+    component.onAdd(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+  });
+
+  it('should call store function on TC service when click on Subtract button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":true}' };
+    component.onSubtract(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+  });
 });

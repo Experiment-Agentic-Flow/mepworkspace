@@ -36,7 +36,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    private takeoffCalculatorService: TakeoffCalculatorService
+    public takeoffCalculatorService: TakeoffCalculatorService
   ) {}
 
   ngOnInit() {
