@@ -17,6 +17,7 @@ test.describe('Element Selector edit tests', () => {
   const availableFittingId = 'f6824b8b-585a-4e6d-8623-9245bce6d42f'; // tee fitting
   const availablePipeId = '54ebaeea-ac84-4301-9918-880625ac816e';
   const wrongId = 'wrongId';
+  const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -28,6 +29,10 @@ test.describe('Element Selector edit tests', () => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId, 'true');
     await pageObject.navigateToUrl(computedUrl);
+  });
+
+  test('Test should check if the page is running', async ({ page }) => {
+    expect(page.url()).toContain(localhost);
   });
 
   [
@@ -123,7 +128,7 @@ test.describe('Element Selector edit tests', () => {
 
     expect(error).toBeDefined();
   });
-  
+
   test.afterEach(async () => {
     await pageObject.close();
   });

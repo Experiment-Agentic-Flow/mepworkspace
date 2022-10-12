@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -48,12 +48,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
+  isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
 
   constructor(
@@ -81,6 +84,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
+    this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
+      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    });
+
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
       .pipe(
         filter(([order, isGridInitialized]) => !!order && isGridInitialized),
@@ -89,6 +96,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(([order, _]) => {
         this.mepGrid.dxGrid.instance.beginUpdate();
         this.setGridColumnEditing(order);
+        this.setGridColumnVisibility(order);
+        this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
       });
   }
@@ -253,8 +262,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
+  private calculateOrderTotal(field: string): Observable<number> {
+    return this.ordersFacade.orderLines$.pipe(
+      filter((orderLines) => orderLines?.length > 0),
+      switchMap((orderLines) =>
+        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
+      )
+    );
+  }
+
   private setGridColumnEditing(order: OrderViewModel) {
-    const isEditable = !(order.isDigital && order.status === OrderStatusEnum.Submitted);
+    const isEditable = !(order.isDigital && (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending))
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
       .filter((column) => column.allowEditing)
@@ -266,6 +284,31 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
         );
       });
+  }
+
+  setGridColumnVisibility(order: OrderViewModel) {
+    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
+   
+    columnsToBeVisible.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
+    });
+  }
+
+  setGridColumnCaption(order: OrderViewModel) {
+    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToRename = ['totalPrice', 'quantity'];
+    const currentColumnsCaption = ['price', 'quantity'];
+    const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
+
+    columnsToRename.forEach((columnName, index) => {
+      const caption = isRenamed ? newColumnsCaption[index] : currentColumnsCaption[index];
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'caption',
+        this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
+      );
+    });
   }
 
   ngOnDestroy() {
