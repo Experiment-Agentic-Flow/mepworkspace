@@ -1,0 +1,291 @@
+<!--suppress ALL -->
+<form [formGroup]="createStyleForm">
+  <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
+    <div class="custom-style-content">
+      <div class="row">
+        <div class="form-group col">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('name') }}</label>
+          <input
+            type="text"
+            class="theme-input"
+            placeholder="{{ t('enterName') }}"
+            formControlName="name"
+            [mepUniqueItemName]="createStyleForm?.get('name').value"
+            [sourceListToCompare]="styles$"
+            trim="blur"
+          />
+          <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
+            {{ t('nameRequired') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.name.errors?.duplicateName"
+          >
+            {{ t('duplicateName') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6 point-styles">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
+          <dx-select-box
+            [dataSource]="allPointStyles"
+            formControlName="pointStyle"
+            fieldTemplate="field"
+            [dropDownOptions]="{ maxHeight: 200 }"
+          >
+            <div *dxTemplate="let data of 'field'" class="row point-style-field-container">
+              <mep-point-style-viewer
+                *ngIf="data"
+                class="col-1"
+                [circleStyle]="data.pointStyle"
+                [symbolPointId]="data.symbolPointId"
+                [fill]="'#000'"
+                [strokeColor]="'#000'"
+                [vertexStroke]="'#000'"
+                [strokeWidth]="3"
+                [radius]="7"
+                [linePattern]="linePattern"
+                [height]="25"
+                [width]="25"
+              >
+              </mep-point-style-viewer>
+              <div class="col">
+                <dx-text-box
+                  class="point-style-value"
+                  placeholder="{{ t('selectPointStyle') }}"
+                  [value]="data && data.label"
+                  [readOnly]="true"
+                ></dx-text-box>
+              </div>
+            </div>
+            <div *dxTemplate="let data of 'item'">
+              <div class="point-styles-container">
+                <mep-point-style-viewer
+                  [circleStyle]="data.pointStyle"
+                  [symbolPointId]="data.symbolPointId"
+                  [fill]="'#000'"
+                  [strokeColor]="'#000'"
+                  [vertexStroke]="'#000'"
+                  [strokeWidth]="3"
+                  [radius]="7"
+                  [linePattern]="linePattern"
+                  [height]="25"
+                  [width]="25"
+                ></mep-point-style-viewer>
+                <span class="point-style-label"> {{ data.label }} </span>
+              </div>
+            </div>
+          </dx-select-box>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.pointStyle.errors?.required"
+          >
+            {{ t('pointStyleRequired') }}
+          </label>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('linePattern') }}</label>
+          <dx-select-box
+            [dataSource]="linePatterns"
+            formControlName="linePattern"
+            placeholder="{{ t('selectLinePattern') }}"
+            displayExpr="label"
+            valueExpr="name"
+          >
+          </dx-select-box>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.linePattern.errors?.required"
+          >
+            {{ t('linePatternRequired') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
+          <input
+            type="number"
+            class="theme-input"
+            formControlName="pointSize"
+            placeholder="{{ t('enterPointSize') }}"
+            min="1"
+            max="200"
+            onkeydown="return event.keyCode !== 190"
+          />
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.pointSize.errors?.required"
+          >
+            {{ t('pointSizeRequired') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="
+              (this.submitted && this.formControls.pointSize.errors?.min) || this.formControls.pointSize.errors?.max
+            "
+          >
+            {{ t('pointSizeValidation') }}
+          </label>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('strokeWidth') }}</label>
+          <input
+            type="number"
+            class="theme-input"
+            formControlName="strokeWidth"
+            placeholder="{{ t('enterStrokeWidth') }}"
+            min="1"
+            max="50"
+            onkeydown="return event.keyCode !== 190"
+          />
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required"
+          >
+            {{ t('strokeWidthRequired') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="
+              (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
+            "
+          >
+            {{ t('strokeWidthValidation') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="theme-input-label">{{ t('pointText') }}</label>
+          <input
+            type="text"
+            class="theme-input"
+            formControlName="pointText"
+            placeholder="{{ t('enterPointText') }}"
+            maxlength="26"
+          />
+        </div>
+        <div class="form-group col-md-6">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('highlighterWidth') }}</label>
+          <input
+            type="number"
+            class="theme-input"
+            formControlName="highlighterWidth"
+            placeholder="{{ t('enterHighlighterWidth') }}"
+            min="1"
+            max="50"
+            onkeydown="return event.keyCode !== 190"
+          />
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.highlighterWidth.errors?.required"
+          >
+            {{ t('highlighterWidthRequired') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="
+              (this.submitted && this.formControls.highlighterWidth.errors?.min) ||
+              this.formControls.highlighterWidth.errors?.max
+            "
+          >
+            {{ t('highlighterValidation') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-11">
+          <label class="theme-input-label">{{ t('transparency') }}</label>
+          <input
+            type="range"
+            class="theme-input p-0"
+            (change)="onTransparencyChange($event)"
+            formControlName="transparency"
+            [(value)]="transparencyValue"
+            min="0"
+            max="80"
+          />
+        </div>
+        <div class="col-md-1 transparency-value label-font">
+          <span>{{ transparencyValue }}%</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3 pick-color">
+          <ng-template
+            [ngTemplateOutlet]="colorInput"
+            [ngTemplateOutletContext]="{ field: 'lineColor', position: 'top' }"
+          >
+          </ng-template>
+        </div>
+        <div class="col-md-3 pick-color">
+          <ng-template
+            [ngTemplateOutlet]="colorInput"
+            [ngTemplateOutletContext]="{ field: 'highlighterColor', position: 'top' }"
+          >
+          </ng-template>
+        </div>
+        <div class="col-md-3 pick-color">
+          <ng-template
+            [ngTemplateOutlet]="colorInput"
+            [ngTemplateOutletContext]="{ field: 'pointColor', position: 'top-left' }"
+          >
+          </ng-template>
+        </div>
+        <div class="col-md-3 pick-color">
+          <ng-template
+            [ngTemplateOutlet]="colorInput"
+            [ngTemplateOutletContext]="{ field: 'fillColor', position: 'top-left' }"
+          >
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="row" id="pointPreviewContainer">
+        <span id="pointPreviewText">{{ t('pointPreviewText') }}</span>
+        <mep-point-style-viewer
+          [circleStyle]="circleStyle"
+          [symbolPointId]="symbolPointId"
+          [fill]="fill"
+          [strokeColor]="vertexStroke"
+          [vertexStroke]="vertexStroke"
+          [strokeWidth]="strokeWidth"
+          [radius]="radius"
+          [linePattern]="linePattern"
+        ></mep-point-style-viewer>
+      </div>
+    </div>
+
+    <div class="buttons-section">
+      <button class="btn btn-secondary" (click)="onClose()">
+        {{ t('cancel') }}
+      </button>
+      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
+        {{ !style ? t('create') : t('save') }}
+      </button>
+    </div>
+
+    <ng-template #colorInput let-item="field" let-position="position">
+      <span>{{ t(item) }}</span>
+      <input
+        type="text"
+        class="colorPicker color-picker-box"
+        [formControlName]="item"
+        readonly
+        [colorPicker]="createStyleForm.get(item).value"
+        [cpPresetColors]="presetColors"
+        [value]="createStyleForm.get(item).value"
+        (colorPickerChange)="createStyleForm.get(item).setValue($event)"
+        [style.background]="createStyleForm.get(item).value"
+        [cpPosition]="position"
+      />
+    </ng-template>
+  </div>
+</form>
