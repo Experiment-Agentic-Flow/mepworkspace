@@ -26,7 +26,7 @@ export class AlertSetupComponent implements OnInit {
   @Input() alert = new AlertViewModel();
   @Output() returnEvent = new EventEmitter<any>();
 
-  public emailRegex = '^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$';
+  public emailRegex = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,10}$';
   public step = 1;
   public userEmail = '';
   public alertForm: FormGroup;
@@ -444,7 +444,7 @@ export class AlertSetupComponent implements OnInit {
 
     this.emails.forEach(element => {
 
-      console.log(element.match(this.emailRegex));
+      element = element.toLowerCase();
       if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
         this.validEmailList = false;
         invalidEntry = true;
