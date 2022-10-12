@@ -59,8 +59,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';

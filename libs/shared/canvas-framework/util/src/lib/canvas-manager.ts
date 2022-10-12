@@ -520,6 +520,7 @@ export class CanvasManager {
     if (ActiveCanvas.drawingId !== drawingId) {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
+        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
       });
       CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
@@ -539,6 +540,7 @@ export class CanvasManager {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
   }
+
   fitToViewport() {
     ActiveCanvas.fitToViewport();
   }

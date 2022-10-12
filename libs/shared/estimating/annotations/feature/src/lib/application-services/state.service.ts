@@ -2,7 +2,7 @@ import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimatin
 import { Scale } from '@hcworkspace/shared/scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Observable } from 'rxjs';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { View } from '@hcworkspace/shared/views/model';

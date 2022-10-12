@@ -352,6 +352,7 @@
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
+    "duplicateSuccess": "nl - Formula successfully duplicated",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
     "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
