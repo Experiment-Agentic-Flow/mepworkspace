@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { CommonModule } from '@angular/common';
 import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
