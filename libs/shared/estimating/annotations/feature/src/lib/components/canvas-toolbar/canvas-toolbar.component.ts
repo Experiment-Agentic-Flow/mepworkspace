@@ -3,10 +3,10 @@ import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ScaleType, Scale } from '@hcworkspace/shared/scales/model';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
-import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
-import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 
 @Component({
   selector: 'mep-canvas-toolbar',

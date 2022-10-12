@@ -16,6 +16,7 @@ import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CommodityViewModel } from '../../models/commodity-view-model';
 import { CompanyRole } from '../../models/company-role';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
+import { EmailSharingModel } from '../../models/email-sharing-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -103,6 +104,15 @@ export class AlertSetupComponent implements OnInit {
   ngOnInit(): void {
     this.userEmail = this.stateService.currentUser.email;
     this.emails = [this.userEmail];
+    let emailSharing;
+    if(this.alert.emailSharing !== undefined){
+      emailSharing = [];
+      if(this.alert.emailSharing !== null) {
+        this.alert.emailSharing.forEach((email) => {
+          emailSharing.push(email.email);
+        });
+      }
+    }
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -121,7 +131,7 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
         : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
-      alertsEmailSharing: new FormControl([this.userEmail])
+      alertsEmailSharing: new FormControl(emailSharing !== undefined?  emailSharing: [this.userEmail])
     });
 
     if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
@@ -236,11 +246,13 @@ export class AlertSetupComponent implements OnInit {
   submit(){
     this.stateService.showModalProgress('Submitting Alert...');
     const editing = this.alert.name !== undefined;
-    const alert =this.processNewAlert();
 
     if(editing){
+      const alert = this.processOldAlert();
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
+        alert.trigger = AlertTrigger[alert.trigger.toString()];
+        alert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(alert);
         this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
@@ -248,14 +260,18 @@ export class AlertSetupComponent implements OnInit {
       (err) => this.errorService.navigateToErrorPage());
     }
     else{
+      const alert = this.processNewAlert();
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
-        alert.alertDefinitionId = response.data;
         this.stateService.hideModalProgress();
-        this.setDateRange(alert);
         const alerts = this.stateService.alerts;
-        alerts.push(alert);
+        const newAlert = this.processOldAlert();
+        newAlert.alertDefinitionId = response.data;
+        newAlert.trigger = AlertTrigger[alert.trigger.toString()];
+        newAlert.monitor = AlertMonitor[alert.monitor.toString()];
+        this.setDateRange(newAlert);
+        alerts.push(newAlert);
         this.stateService.setAlerts(alerts);
-        this.returnEvent.emit(alert);
+        this.returnEvent.emit(newAlert);
       },
       (err) => this.errorService.navigateToErrorPage());
     }
@@ -321,9 +337,10 @@ export class AlertSetupComponent implements OnInit {
     this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
     if(count){
       this.alertForm.controls['start'].enable();
-      if(this.alert.dataStartDate === undefined){
+      if(this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT){
         this.alertForm.get('start').patchValue([new Date(moment()
          .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+         this.alertForm.get('start').updateValueAndValidity();
       }
       this.dateRangeRequired = true;
 
@@ -371,40 +388,97 @@ export class AlertSetupComponent implements OnInit {
     };
   }
 
-  // processAlertForCreation(){
-  //   const ret: CreateAlertViewModel = {
-  //     name: this.alertForm.value.alertName,
-  //     alertDefinitionId: this.alert.alertDefinitionId,
-  //     trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
-  //     count: this.alertForm.value.triggerCount,
-  //     monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-  //     ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-  //     companies: this.checkCompanies(),
-  //     commodities: this.sortCommodities(),
-  //     dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
-  //     dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
-  //     notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-  //     alertsEmailSharing: this.emails
-  //   };
-  // }
-
-  processNewAlert(): AlertViewModel{
-    const ret: AlertViewModel = {
+  processNewAlert(): CreateAlertViewModel{
+    const ret: CreateAlertViewModel = {
       name: this.alertForm.value.alertName,
-      alertDefinitionId: this.alert.alertDefinitionId,
-      trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
+      trigger: this.alertForm.value.triggerSelection as AlertTrigger,
       count: this.alertForm.value.triggerCount,
-      monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
+      monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
       companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: null
+      alertsEmailSharing: this.alertForm.value.alertsEmailSharing
     };
 
     return ret;
+  }
+
+  processOldAlert(): AlertViewModel{
+    const emailSharingList = this.processEmails();
+    const ret: AlertViewModel = {
+      name: this.alertForm.value.alertName,
+      alertDefinitionId: this.alert.alertDefinitionId,
+      trigger: this.alertForm.value.triggerSelection as AlertTrigger,
+      count: this.alertForm.value.triggerCount,
+      monitor: this.alertForm.value.monitorSelection as AlertMonitor,
+      ads: this.adSelection ? this.alertForm.value.selectedAds : null,
+      companies: this.checkCompanies(),
+      commodities: this.sortCommodities(),
+      dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
+      dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
+      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
+      emailSharing: emailSharingList
+    };
+
+    return ret;
+  }
+
+  processEmails(): EmailSharingModel[] {
+    const processedEmails: EmailSharingModel[] = [];
+    const existingEmails: EmailSharingModel[] = this.alert.emailSharing;
+    let enteredEmails: string[] = this.alertForm.value.alertsEmailSharing;
+    if(enteredEmails.length === 0) { return null; }
+    enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
+    enteredEmails = [...new Set(enteredEmails)];
+
+    const deletedEmails: EmailSharingModel[] = [];
+    const keptEmails: EmailSharingModel[] = [];
+    const newEmails: string[] = enteredEmails;
+    if(this.alert.emailSharing !== undefined &&
+        this.alert.emailSharing !== null){
+      //sort emails into 3 groups
+      existingEmails.forEach((email) => {
+        if(enteredEmails.indexOf(email.email.toLowerCase()) === -1){
+          deletedEmails.push(email);
+        }
+        else{
+          newEmails.splice(newEmails.indexOf(email.email.toLowerCase()), 1);
+          keptEmails.push(email);
+        }
+      });
+      //emails that will be deleted from the alert
+      deletedEmails.forEach((email) => {
+        processedEmails.push({
+          email: email.email,
+          alertSharingGuid: email.alertSharingGuid,
+          sendWelcomeNotification: false,
+          isDeleted: true
+        });
+      });
+    }
+    //emails that will stay in the alert
+    keptEmails.forEach((email) => {
+      processedEmails.push({
+        email: email.email,
+        alertSharingGuid: email.alertSharingGuid,
+        sendWelcomeNotification: email.sendWelcomeNotification,
+        isDeleted: false
+      });
+    });
+
+    enteredEmails.forEach((emailAddress) => {
+      processedEmails.push({
+        email: emailAddress,
+        alertSharingGuid: null,
+        sendWelcomeNotification: true,
+        isDeleted: false
+      });
+    });
+
+    return processedEmails;
   }
 
   convertToUtc(localDate: string) {
@@ -442,8 +516,6 @@ export class AlertSetupComponent implements OnInit {
     let invalidEntry = false;
 
     this.emails.forEach(element => {
-
-      console.log(element.match(this.emailRegex));
       if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
         this.validEmailList = false;
         invalidEntry = true;
