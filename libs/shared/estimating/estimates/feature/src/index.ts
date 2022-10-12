@@ -1,1 +1,1 @@
-export * from './lib/shared-estimates-feature.module';
+export * from './lib/shared-estimating-estimates-feature.module';

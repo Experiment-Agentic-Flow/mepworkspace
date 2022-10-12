@@ -150,6 +150,7 @@ describe('ElementSelectorShellComponent', () => {
       editComponent: undefined,
       commonProperties: {},
       isComponentLoading: false,
+      initialPreselection: false,
     },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',
@@ -389,21 +390,81 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   using
-    .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
-    .it('setTrimbleId', (returnedTrimbleId, buttonEnableState) => {
-      store.setState({
-        ...mockedState,
-        selectedItem: { ...mockedState.selectedItem, trimbleId: returnedTrimbleId },
-      });
-      component.currentError = undefined;
+    .cases(
+      ['', null, {}, [], { type: 'someType' }, false],
+      [
+        'generic unspecified',
+        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        { someOtherProperty: 'someOtherValue' },
+        [{ type: 'someType' }],
+        { type: 'someType' },
+        true,
+      ]
+    )
+    .it(
+      'setTrimbleId',
+      (
+        selectedPLs,
+        returnedTrimbleId,
+        getUnspecifiedConnectionTypesReturnValue,
+        getUnspecifiedCategoryDataReturnValue,
+        expectedTypeReturnValue,
+        buttonEnableState
+      ) => {
+        store.setState({
+          ...mockedState,
+          selectedItem: {
+            ...mockedState.selectedItem,
+            productLineName: selectedPLs,
+            trimbleId: returnedTrimbleId,
+          },
+        });
+        spyOn((component as any).utilsService, 'getUnspecifiedPlsConnectionTypes').and.returnValue(
+          getUnspecifiedConnectionTypesReturnValue
+        );
+        spyOn((component as any).utilsService, 'getUnspecifiedPlsCategoryData').and.returnValue(
+          getUnspecifiedCategoryDataReturnValue
+        );
+        component.currentError = undefined;
+        (component.selectedProperties = [
+          {
+            property: 'type',
+            selectedValue: {
+              disabled: false,
+              displayValue: '',
+              measureUnit: undefined,
+              value: 'someType',
+              softSelected: false,
+            },
+          },
+          {
+            property: 'someProperty',
+            selectedValue: {
+              disabled: false,
+              displayValue: '',
+              measureUnit: undefined,
+              value: 'value',
+              softSelected: false,
+            },
+          },
+        ]),
+          (component as any).setTrimbleId();
 
-      (component as any).setTrimbleId();
-
-      expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
-      expect(component.enablePrimaryButton).toEqual(buttonEnableState);
-      // eslint-disable-next-line
-      expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
-    });
+        expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+        expect(component.enablePrimaryButton).toEqual(buttonEnableState);
+        expect((component as any).utilsService.getUnspecifiedPlsConnectionTypes).toHaveBeenCalledTimes(1);
+        expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
+        // eslint-disable-next-line
+        expect(component.parsedValue).toEqual(
+          JSON.stringify({
+            trimble_id: returnedTrimbleId,
+            ...getUnspecifiedConnectionTypesReturnValue,
+            ...expectedTypeReturnValue,
+            someProperty: 'value',
+          })
+        );
+      }
+    );
 
   using
     .cases(
@@ -536,6 +597,58 @@ describe('ElementSelectorShellComponent', () => {
       //expect((component as any).handlerService.toggleWarning).toHaveBeenCalled();
       expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
     });
+
+  it('getAdditionalParametersForNewRelic', () => {
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue('someId');
+
+    component.selectedManufacturerName = 'manufacturerName';
+    component.selectedProductLineName = 'productLineName';
+    component.selectedProperties = [
+      {
+        property: 'someProperty1',
+        selectedValue: {
+          value: 'someValue1',
+          disabled: false,
+          displayValue: '',
+          measureUnit: null,
+          softSelected: false,
+        },
+      },
+      {
+        property: 'someProperty2',
+        selectedValue: {
+          value: 'someValue2',
+          disabled: false,
+          displayValue: '',
+          measureUnit: null,
+          softSelected: false,
+        },
+      },
+    ];
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+      issuedId: 'someId',
+      manufacturer: 'manufacturerName',
+      productLine: 'productLineName',
+      someProperty1: 'someValue1',
+      someProperty2: 'someValue2',
+    });
+  });
+
+  it('getAdditionalParametersForNewRelic - not edit mode', () => {
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(undefined);
+    component.selectedManufacturerName = undefined;
+    component.selectedProductLineName = undefined;
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+    });
+  });
 
   it('disableUiInteractions', () => {
     spyOn((component as any).storeSelectedItem, 'dispatch');

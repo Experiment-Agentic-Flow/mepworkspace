@@ -5,7 +5,7 @@ import { StylesActionTypes } from './styles.actions';
 import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { StylesFacade } from './styles.facade';
 
 @Injectable()

@@ -1,10 +1,10 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, BaseType } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -26,6 +26,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   currentCustomerId: string;
   assemblyName: string;
   assemblyItems: AssemblyItem[];
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -45,7 +46,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+      return this.viewerParent.nativeElement.appendChild(this.viewer);
     }
   }
 
@@ -56,25 +57,30 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
+    this.assetManager.subscribeItemUpdated();
 
     this.assetManager.addedItem$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
       .subscribe(([item, topazItems]) => {
-        if (topazItems.findIndex((topazItem) => topazItem.id === item.topazId) === -1) {
-          this.assembliesFacade.searchForTopazItems([item.topazId]);
+        if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+          this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
         }
 
         const assemblyItem: AssemblyItem = {
           id: item.id,
-          topazId: item.topazId,
-          quantity: 1,
-          base: 'Count',
+          topazId: item.assemblyItemData.sourceId,
+          quantity: item.assemblyItemData.quantity,
+          base: item.assemblyItemData.base as BaseType,
         };
         this.assembliesFacade.addAssemblyItem(assemblyItem);
       });
 
     this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
       this.assembliesFacade.deleteAssemblyItemSuccess(id);
+    });
+
+    this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
+      this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
     });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
@@ -84,6 +90,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.assemblyName = this.assemblyName || assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
+
+      this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
   }
 
   onValidateAssembly(e) {

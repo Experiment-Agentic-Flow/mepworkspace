@@ -24,6 +24,8 @@ export const environment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
+  laborEquipDatabasesURI: 'https://stg-services.trimbleplatform.ninja/laborequipdatabases',
+  laborEquipTradesURI: 'https://stg-services.trimbleplatform.ninja/laborequiptrades',
   unitURI: 'https://stg-services.trimbleplatform.ninja/units',
   wbsURI: 'https://stg-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
@@ -84,7 +86,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CA: '', UK: '', CH: '' },
+  regionLocales: { US: 'en-US', CH: 'de'},
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -96,7 +98,7 @@ export const environment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,

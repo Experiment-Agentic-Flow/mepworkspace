@@ -11,17 +11,13 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {
-  Catalog,
-  DiscriminatorIndustry,
-  ItemMeasureType,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -66,11 +62,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   public get isSubmitDisabled() {
-    return (
+    return Boolean(
       !this.quantityControl ||
-      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-      this.quantityControl.invalid ||
-      this.quantityControl.errors
+        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+        this.quantityControl.invalid ||
+        this.quantityControl.errors
     );
   }
 

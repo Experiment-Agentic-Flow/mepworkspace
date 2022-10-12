@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
@@ -16,6 +16,8 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() allFormulas: Formula[] = [];
   @Input() formula: Formula;
+
+  @Output() formulaDeleted = new EventEmitter<Formula>();
 
   moreItems: DropdownItem[] = [];
   debugtest = 1;
@@ -59,13 +61,7 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
   }
 
   deleteFormula(formula: Formula) {
-    this.formulaRepository.delete(formula.id).subscribe(
-      () => {
-        this.allFormulas.remove(formula);
-      }
-      // Commented out for coverage
-      //, error => console.log("Error deleting formula", error)
-    );
+    this.formulaDeleted.emit(formula);
   }
 
   onMoreMenuItem(menuItem: string, formula: Formula) {

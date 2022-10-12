@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state.service';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';

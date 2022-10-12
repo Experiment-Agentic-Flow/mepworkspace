@@ -400,7 +400,7 @@ describe('FavoriteItemsComponent', () => {
 
       const result = component.getRemoveItemTooltip();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.disabledButton');
       expect(result).toEqual("test");
     });
 
@@ -426,7 +426,7 @@ describe('FavoriteItemsComponent', () => {
 
       const result = component.getCreateItemTooltip();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.disabledButton');
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual("test");
     });
@@ -454,7 +454,7 @@ describe('FavoriteItemsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.addItemsButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.addItemsButton');
     });
 
     it('should have two toolbar items after setToolbarItems is called', () => {

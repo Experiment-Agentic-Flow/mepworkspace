@@ -110,4 +110,8 @@ test.describe('Content Browser basic tests', () => {
     expect(errorBorder).toEqual('1px solid rgb(213, 42, 51)');
     expect(await errorMessage.textContent()).toBe('An unknown error has occurred.');
   });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

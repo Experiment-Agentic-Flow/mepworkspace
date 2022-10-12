@@ -22,7 +22,6 @@ import { CommodityViewModel } from './commodity-view-model';
 import { CompanyViewModel } from './company-view-model';
 
 export class CreateAlertViewModel {
-  public alertDefinitionId: string;
   public trigger: AlertTrigger;
   public count: number;
   public monitor: AlertMonitor;
@@ -33,5 +32,5 @@ export class CreateAlertViewModel {
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
-  isNotifiedByEmail: boolean;
+  public alertsEmailSharing: string[];
 }

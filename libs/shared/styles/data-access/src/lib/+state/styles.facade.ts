@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { StylesPartialState } from './styles.reducer';
 import * as StylesActions from './styles.actions';
 import { stylesQuery } from './styles.selectors';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 
 @Injectable()
 export class StylesFacade {

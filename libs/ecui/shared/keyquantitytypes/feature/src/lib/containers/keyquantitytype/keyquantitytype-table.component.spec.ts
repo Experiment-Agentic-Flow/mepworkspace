@@ -176,18 +176,18 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.allKeyQuantityTypes = [row1, row2];
     component.selectedKeyQuantityType = row1;
 
-    let result = component.validateName(component.allKeyQuantityTypes, 1, "hello");
+    let result = component.validateName(row2, "hello");
     expect(result.errorCode).toBeFalsy();
 
-    result = component.validateName(component.allKeyQuantityTypes, 1, "test1");
+    result = component.validateName(row2, "test1");
     expect(result.errorCode).toBeTruthy();
 
     row1.isNewItem = true;
-    result = component.validateName(component.allKeyQuantityTypes, 0, " ");
+    result = component.validateName(row1, " ");
     expect(result.errorCode).toBeFalsy();
 
     row1.isNewItem = false;
-    result = component.validateName(component.allKeyQuantityTypes, 1, " ");
+    result = component.validateName(row2, " ");
     expect(result.errorCode).toBeTruthy();
 
   });
@@ -201,6 +201,10 @@ describe('KeyQuantityTypeTableComponent', () => {
 
     component.onRowClick(row1);
     expect(component.selectedKeyQuantityType === row1).toBeTruthy();
+
+    component.onNonRowClick();
+    expect(component.selectedKeyQuantityType === row1).toBeFalsy();
+
 
     let dto = new KeyQuantityTypeDto();
     dto.isDeleted = true;
@@ -216,5 +220,13 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component.emptyStateData).toBeFalsy();
   });
 
+  it("should execute findState and validateInputField methods", () => {
+    component.findState.getRowCount();
+    component.findState.getColumnCount();
+    component.findState.getFindStartAt();
+    component.findState.getCellTextAt(0, 0);
+    component.findState.textWasFoundAt(0, 0);
+    component.validateInputField.testChangedValue (row1, "name", "goodbye")
+  });
 
 });

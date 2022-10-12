@@ -304,35 +304,13 @@ describe('ProjectsComponent', () => {
 
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
-      component.selectedProject = <any>'123456';
+      component.selectedProject = { id:'123456'} as ProjectModel;
       const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
-    });
-
-    it('should hide the delete button if isDeleteHidden is true', () => {
-      component.isDeleteHidden = true;
-
-      component.ngOnInit();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.hideItem$.subscribe((value) => {
-        expect(value).toBeTruthy();
-      });
-    });
-
-    it('should not hide the delete button if isDeleteHidden is false', () => {
-      component.isDeleteHidden = false;
-
-      component.ngOnInit();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.hideItem$.subscribe((value) => {
-        expect(value).toBeFalsy();
-      });
+      expect(deleteSpy).toHaveBeenCalledWith(component.selectedProject);
     });
   });
 

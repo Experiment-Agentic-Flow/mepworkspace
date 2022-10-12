@@ -64,7 +64,9 @@ export class ElementSelectorEffects {
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
-              shapes: UserConfig.IsShapeGiven ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape) : shapesQueryResult,
+              shapes: UserConfig.IsShapeGiven
+                ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape)
+                : shapesQueryResult,
             });
           })
         )
@@ -143,17 +145,22 @@ export class ElementSelectorEffects {
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
-
-        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting).pipe(
-          map((manufacturerQueryResult) =>
-            manufacturerQueryResult.length !== 0
-              ? actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: false,
-                })
-              : noContentAction
+        return this.contentService
+          .getManufacturersAndProductLines(
+            storeFilters.discipline,
+            storeFilters.fitting,
+            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
           )
-        );
+          .pipe(
+            map((manufacturerQueryResult) =>
+              manufacturerQueryResult.length !== 0
+                ? actions.loadManufacturersSuccess({
+                    manufacturers: manufacturerQueryResult,
+                    noContent: false,
+                  })
+                : noContentAction
+            )
+          );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
@@ -226,15 +233,19 @@ export class ElementSelectorEffects {
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
-      withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([_, store]) =>
+      withLatestFrom(
+        this.store$.select((store) => store.filters),
+        this.store$.select((store) => store.editComponent)
+      ),
+      switchMap(([_, storeFilters, storeEdit]) =>
         this.utilService
           .getSelectableProperties(
-            store.discipline,
-            store.shape.name,
-            store.fitting,
-            store.selectedProductLine,
-            store.fittingsMap
+            storeFilters.discipline,
+            storeFilters.shape.name,
+            storeFilters.fitting,
+            storeFilters.selectedProductLine,
+            storeFilters.fittingsMap,
+            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
           )
           .pipe(
             map((selectablePropertiesResult) =>
@@ -258,8 +269,9 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getFittings)),
       map(([action, store]) => {
+        let mapKey = [...store.fittingsMap.keys()].find((key) => action.newFitting.includes(key));
         return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: store.fittingsMap.get(action.newFitting),
+          selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });
       })
     )
@@ -274,7 +286,7 @@ export class ElementSelectorEffects {
       withLatestFrom(this.store$.select((store) => store.editComponent)),
       switchMap(([action]) =>
         this.contentService.getProductById(action.id).pipe(
-             map((editComponentQueryResult) =>
+          map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({
                   editComponent: editComponentQueryResult,
@@ -326,10 +338,10 @@ export class ElementSelectorEffects {
     )
   );
 
-    /**
+  /**
    * get the correct list of Elements. if valueTosearch is found in the list, a list with this element will be return, else the list will be return
-   * @param listOfElemets 
-   * @param valueToSearch 
+   * @param listOfElemets
+   * @param valueToSearch
    */
   private getCorrectElements(listOfElemets: FilterItem[], valueToSearch: string): FilterItem[] {
     let element = listOfElemets.find((filterElement) => filterElement.id.toUpperCase() === valueToSearch.toUpperCase());

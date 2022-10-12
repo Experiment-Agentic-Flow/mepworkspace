@@ -625,6 +625,8 @@
       "labor": "Arbeit",
       "hrs": "Std",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -960,25 +962,6 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
-    "favorites": {
-      "library": "Bibliothek",
-      "assemblies": "Baugruppe",
-      "addItemsToList": "Artikel zur Liste hinzufügen",
-      "addItemsButton": "Artikel hinzufügen",
-      "addToListButton": "Zur Liste hinzufügen",
-      "createList": "Liste erstellen",
-      "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
-      "seed": {
-        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
-        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
-        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
-      },
-      "languages": {
-        "languageGermanSwitzerland": "Deutsch (Schweiz)",
-        "languageFrenchSwitzerland": "Französisch (Schweiz)"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",

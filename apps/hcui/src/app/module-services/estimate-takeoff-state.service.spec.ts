@@ -8,15 +8,16 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Currency } from '@ngneat/transloco-locale';
+import { ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -242,8 +243,8 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = 'testWbsNode';
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected as string));
+    const expected = <any>[{id: "1234" }];
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -266,15 +267,15 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const expected: Currency = 'narrow';
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected as Currency));
+    const expected: Currency = Currency.USD;
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.alive = true;
     const result = [];
     service.currencySymbol$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual(expected);
+    expect(result[0]).toEqual("$");
   });
 
   it('loadNodes() should call WbsFacade loadNodes', () => {
@@ -513,7 +514,7 @@ describe('EstimateTakeoffStateService', () => {
       annotations: [],
     };
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOnProperty(annotationsFacade, 'currentAnnotation$').and.returnValue(of(annotation));
+    spyOnProperty(annotationsFacade, 'currentAnnotation$').and.returnValue(of(<any>annotation));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];

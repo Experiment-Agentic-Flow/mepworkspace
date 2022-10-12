@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Output, Input, AfterViewInit, OnDestroy, ViewChild, AfterViewChecked, OnChanges, SimpleChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { 
-  SortingColumnHeadersLogic, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
-  SnackbarEntryMessageType, SnackbarService, EstimateItemNotifier, CommandRouter
+  UndoRedoToolbarHelper, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
+  SnackbarEntryMessageType, SnackbarService, EstimateItemNotifier, CommandRouter, TableGetRowInfo
 } from '@hcworkspace/ecui/ui-common';
 import { 
   DisplayCategory, FieldPath, SimpleColumnInfo, DataType, TranslationLanguageChanged, ValueToText, ConditionInfo, ValuesProvider, FormatParse, FocusHelper, 
@@ -14,7 +14,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
-import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
+//import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
 export enum BreadcrumbAction {
@@ -109,7 +109,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   get showEditSpacerPanel(): boolean { return this.totalsPageItem?.totalsPageItem && this.totalsPageItem.totalsPageItem.isSpacer; }
   get showEmptyPanel(): boolean { return ! (this.showEditMarkupPanel || this.showEditSubtotalPanel || this.showEditSpacerPanel); }
   private translationLanguageChanged: TranslationLanguageChanged;
-
+  public tableGetRowInfo: TableGetRowInfo;
   //selectedSubtotalIsNew = false;
   //selectedMarkupIsNew = false;
   //selectedSpacerIsNew = false;
@@ -209,6 +209,11 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     private translation: TranslocoService,private readonly _snackbarService: SnackbarService,private eiNotifier: EstimateItemNotifier) {
     this.undoRedoToolbarHelper = new UndoRedoToolbarHelper(this.translation);
 
+    this.tableGetRowInfo = new TableGetRowInfo();
+    this.tableGetRowInfo.getToggleInfo = (row: TotalsPageEditItem) => this.totalsPageItemGetRowToggleInfo(row);
+    this.tableGetRowInfo.getDisplayInfo = (row: TotalsPageEditItem) => this.getRowDisplayInfo(row);
+    this.tableGetRowInfo.getDragDropInfo = (row: TotalsPageEditItem) => this.getRowDragDropInfo(row);
+     
     //this.totalsPageItemColumnHeadersLogic = new SortingColumnHeadersLogic<TotalsPageEditItem>();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
@@ -315,12 +320,12 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     }
   }
 
-  totalsPageItemGetRowToggleInfo = (item: TotalsPageEditItem): { hideToggle: boolean; disableToggle: boolean; state: boolean; } => {
-    const info = { hideToggle: false, disableToggle: false, state: false };
+  totalsPageItemGetRowToggleInfo = (item: TotalsPageEditItem): { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean; } => {
+    const info = { hideToggle: false, disableToggle: false, toggleIsOn: false };
     const tpi = item.totalsPageItem;
 
     if (tpi.active)
-      info.state = true;
+      info.toggleIsOn = true;
 
     if (tpi.isNetCosts) {
       info.hideToggle = true;
@@ -331,9 +336,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     return info;
   };
 
-  getRowDragDropInfo = (item: number): {isRowToDrag: boolean} => {
+  getRowDragDropInfo = (tpei: TotalsPageEditItem): {isRowToDrag: boolean} => {
     const DragDropInfo = {isRowToDrag: false}
-    const tpei = this.totalsPageItemList[item];
 
     if (tpei && (tpei.totalsPageItem.isNetCosts || tpei.totalsPageItem.isGrandTotal)) {
       DragDropInfo.isRowToDrag = false;
@@ -343,9 +347,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     return DragDropInfo;
   }
 
-  getRowDisplayInfo = (item: number): {bkgdColor: string} => {
+  getRowDisplayInfo = (tpei: TotalsPageEditItem): {bkgdColor: string} => {
     const displayInfo = {bkgdColor: ""};
-    const tpei = this.totalsPageItemList[item];
 
     if (tpei && tpei.totalsPageItem.isSubtotal) {
       displayInfo.bkgdColor = "#f3f3f7";
