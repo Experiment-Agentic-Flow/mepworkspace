@@ -4,6 +4,7 @@ using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 
 namespace MEP.automation.settings.Helper
 {
@@ -34,6 +35,15 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
       _settingsStylePage.SendKeysHighlighterWidth(customStyleProperties.highlighterWidth);
+      _settingsStylePage.MoveTransparencySlider(customStyleProperties.transparencyTwentyPercent);
+      _settingsStylePage.ClickPickLineColorSelector();
+      _settingsStylePage.ClickPickLineColorRed();
+      _settingsStylePage.ClickPickHighlighterColorSelector();
+      _settingsStylePage.ClickPickHighlighterColorGreen();
+      _settingsStylePage.ClickPickPointColorSelector();
+      _settingsStylePage.ClickPickPointColorOrange();
+      _settingsStylePage.ClickPickFillColorSelector();
+      _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
     }
 
