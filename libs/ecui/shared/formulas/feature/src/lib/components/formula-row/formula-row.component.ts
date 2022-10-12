@@ -18,6 +18,7 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() formula: Formula;
 
   @Output() formulaDeleted = new EventEmitter<Formula>();
+  @Output() duplicatedFormula = new EventEmitter<Formula>();
 
   moreItems: DropdownItem[] = [];
   debugtest = 1;
@@ -55,6 +56,10 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     moreMenuItems.key = MoreKeys.Edit;
     this.moreItems.push(moreMenuItems);
 
+    moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
+    moreMenuItems.key = MoreKeys.Duplicate;
+    this.moreItems.push(moreMenuItems);
+
     moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
@@ -64,9 +69,15 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     this.formulaDeleted.emit(formula);
   }
 
+  duplicateFormula(formula: Formula) {
+    this.duplicatedFormula.emit(formula);
+  }
+
   onMoreMenuItem(menuItem: string, formula: Formula) {
     if (menuItem === MoreKeys.Delete) {
       this.deleteFormula(formula);
+    } else if (menuItem === MoreKeys.Duplicate) {
+      this.duplicateFormula(formula);
     }
     else if (menuItem === MoreKeys.Edit) {
 
