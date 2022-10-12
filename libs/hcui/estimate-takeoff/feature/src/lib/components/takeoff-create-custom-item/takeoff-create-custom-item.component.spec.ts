@@ -1600,7 +1600,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
-      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
       fixture.detectChanges();
       spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       component.isOpen = true;

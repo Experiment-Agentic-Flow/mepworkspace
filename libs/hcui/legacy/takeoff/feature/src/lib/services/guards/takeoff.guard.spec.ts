@@ -3,7 +3,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { TakeoffGuard } from './takeoff.guard';
 import { EMPTY, of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('Takeoff Guard', () => {
   beforeEach(() => {

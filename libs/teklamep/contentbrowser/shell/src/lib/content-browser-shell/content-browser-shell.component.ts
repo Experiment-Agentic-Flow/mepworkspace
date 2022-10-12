@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { SearchFilter, Suggestion, SuggestionGroup } from '@hcworkspace/teklamep/shared/search-bar';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import {
   ComponentPropertyPathConstants,
   PropertyConstants,
@@ -79,6 +79,7 @@ export class ContentBrowserShellComponent implements OnInit {
   private gainsightKey: string;
   private selectedItem: any;
   private currentWarning: { name: string; type: string };
+  private filterProperties: FilterProperties;
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
@@ -110,6 +111,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
+    this.setFilterProperties();
     if (UserConfig.FeatureFlags[UserConfig.showSearchBar]) {
       this.showSearchBar = true;
     }
@@ -169,9 +171,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.errorStore.pipe(select(fromSharedState.getWarning)).subscribe((warning) => {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
-        const additionalParameters = this.trimbleIdForEdit
-          ? { errorType: 'warning', issuedId: this.trimbleIdForEdit }
-          : { errorType: 'warning' };
+        const additionalParameters = this.getAdditionalParametersForNewRelic();
         window['newrelic'].noticeError(warning, additionalParameters);
         this.handlerService.toggleWarning(warning);
       } else if (!!this.currentWarning) {
@@ -181,11 +181,44 @@ export class ContentBrowserShellComponent implements OnInit {
     });
   }
 
+  /**
+   * Sets error
+   */
+  private setFilterProperties() {
+    this.contentBrowserFacade.filterProperties$.subscribe((properties) => (this.filterProperties = properties));
+  }
+
   selectionIndexChanged(index: number) {
     const selectedIds = this.selectedFilterIds.slice(0, index);
     this.contentBrowserFacade.updateSelectedFilters(selectedIds);
     this.contentBrowserFacade.changeSelectedEntity({});
     this.router.navigate(['/selector']);
+  }
+
+  private getAdditionalParametersForNewRelic() {
+    let additionalParameters: any = this.trimbleIdForEdit
+      ? { errorType: 'warning', issuedId: this.trimbleIdForEdit }
+      : { errorType: 'warning' };
+
+    if (this.filterProperties) {
+      if (this.filterProperties.manufacturers.length) {
+        additionalParameters = { ...additionalParameters, manufacturer: this.filterProperties.manufacturers.join() };
+      }
+      if (this.filterProperties.discipline) {
+        additionalParameters = { ...additionalParameters, discipline: this.filterProperties.discipline };
+      }
+      if (this.filterProperties.componentGroup) {
+        additionalParameters = { ...additionalParameters, componentGroup: this.filterProperties.componentGroup };
+      }
+      if (this.filterProperties.productType) {
+        additionalParameters = { ...additionalParameters, productType: this.filterProperties.productType };
+      }
+      const additionalFiltersWithValue = this.filterProperties.additionalFilters.filter((item) => item.hasValue());
+      additionalFiltersWithValue.forEach((item) => {
+        additionalParameters[item.name] = Array.isArray(item.value) ? item.value.join() : item.value;
+      });
+    }
+    return additionalParameters;
   }
 
   private setSelectedItem() {

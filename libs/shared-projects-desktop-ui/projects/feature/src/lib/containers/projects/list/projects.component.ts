@@ -83,6 +83,10 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.clearSelectedProjectUsers();
   }
 
+  onEditClick(event) {
+    this.projectsFacade.getProject(event);
+  }
+
   editProject(e) {
     this.projectsGrid.editProject();
   }
