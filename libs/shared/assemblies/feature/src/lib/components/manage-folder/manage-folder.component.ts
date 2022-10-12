@@ -50,8 +50,8 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(serverError => {
         if (serverError != null) {
-          const foderNameError = serverError.error?.errors["FolderName"];
-          this.errorKey = foderNameError ? `assemblies.manageFolder.${foderNameError[0]}` : null;
+          const folderNameError = serverError.error?.errors["FolderName"];
+          this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
         }
       });
   }
