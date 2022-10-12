@@ -1018,23 +1018,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
-      if (change.key === this.variableKey) {
-        this.variableLinkStatusChanged = JSON.parse(change.value.value);
-      }
-      
-      if (change.key === this.takeoffQuantityResultKey) {
-        let value: { resultValue: number; subtract: boolean };
-  
-        if (change.value.hasOwnProperty('value')) {
-          value = JSON.parse(change.value.value);
-        } else {
-          value = JSON.parse(change.value);
+      if (change.value) {
+        if (change.key === this.variableKey) {
+          this.variableLinkStatusChanged = JSON.parse(change.value.value);
         }
-  
-        this.onAddOrSubtract(value.resultValue, value.subtract);
+
+        if (change.key === this.takeoffQuantityResultKey) {
+          let value: { resultValue: number; subtract: boolean };
+
+          if (change.value.hasOwnProperty('value')) {
+            value = JSON.parse(change.value.value);
+          } else {
+            value = JSON.parse(change.value);
+          }
+
+          this.onAddOrSubtract(value.resultValue, value.subtract);
+        }
       }
     });
-
+    
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
@@ -2668,11 +2670,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   onAdd(result: number) {
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
     let value = JSON.stringify({ resultValue: result, subtract: false });
     this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onSubtract(result: number) {
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
     let value = JSON.stringify({ resultValue: result, subtract: true });
     this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
