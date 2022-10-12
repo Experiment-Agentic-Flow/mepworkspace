@@ -253,7 +253,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     let expected = { value: '{"resultValue":3,"subtract":false}' };
     component.onAdd(3);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
 
   it('should call store function on TC service when click on Subtract button ', () => {
@@ -261,6 +261,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     let expected = { value: '{"resultValue":3,"subtract":true}' };
     component.onSubtract(3);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
 });

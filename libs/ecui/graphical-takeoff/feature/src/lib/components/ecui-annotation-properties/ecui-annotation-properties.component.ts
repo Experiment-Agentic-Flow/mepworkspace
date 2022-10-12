@@ -32,6 +32,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   canApplyOutlineColor$: Observable<boolean>;
   canApplyLineColor$: Observable<boolean>;
   getLineLabel$: Observable<string>;
+  takeoffQuantityResultKey = 'takeoffQuantityResult';
+  variableKey = 'variable';
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -122,12 +124,16 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   }
 
   onAdd(result: number) {
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey);  
+    
     let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffCalculatorService.store('takeoffQuantityResult', {value} );
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value} );
   }
 
   onSubtract(result: number) {
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey);  
+
     let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffCalculatorService.store('takeoffQuantityResult', {value} );
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value} );
   }
 }

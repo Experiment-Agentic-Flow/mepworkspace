@@ -1260,6 +1260,18 @@ describe('EstimateComponent', () => {
       fixture.detectChanges();
       expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, true);
     });
+
+    it('should not call onAddOrSubtract function if change value is null after change detection', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: null };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).not.toHaveBeenCalled();
+    });
   });
 
   //TODO:
