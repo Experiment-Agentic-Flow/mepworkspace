@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
