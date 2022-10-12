@@ -20,7 +20,9 @@ describe('Content search transloco scope', () => {
             "search": "Search",
             "clear": "Clear",
             "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results"
+            "filterIconTooltip": "Filter Results",  
+            "searchButtonLabel": "Search"
+
           },
           "searchResults": {
             "noResultsText": "No results found",
@@ -47,7 +49,8 @@ describe('Content search transloco scope', () => {
             "search": "Search",
             "clear": "Clear",
             "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results"
+            "filterIconTooltip": "Filter Results",
+            "searchButtonLabel": "Search"
           },
           "searchResults": {
             "noResultsText": "No results found",
@@ -73,7 +76,8 @@ describe('Content search transloco scope', () => {
             "search": "Suchen",
             "clear": "Löschen",
             "searchTermRequired": "Suchbegriff erforderlich",
-            "filterIconTooltip": "Ergebnisse filtern"
+            "filterIconTooltip": "Ergebnisse filtern",
+            "searchButtonLabel": "Suchen"
           },
           "searchResults": {
             "noResultsText": "Keine Ergebnisse gefunden", 
@@ -99,7 +103,8 @@ describe('Content search transloco scope', () => {
             "search": "Rechercher",
             "clear": "Supprimer",
             "searchTermRequired": "Le terme recherché est requis",
-            "filterIconTooltip": "Filtrer les résultats"
+            "filterIconTooltip": "Filtrer les résultats",
+            "searchButtonLabel": "Rechercher"
           },
           "searchResults": {
             "noResultsText": "Aucun résultat trouvé",
