@@ -51,6 +51,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
           break;
         case "delete":
           _canvasContextMenuPage.ClickDeleteContextMenu();
+          break;
         case "multiPage":
           _canvasContextMenuPage.ClickMultiPageContextMenu();
           break;
