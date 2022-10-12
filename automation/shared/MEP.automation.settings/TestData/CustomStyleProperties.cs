@@ -9,7 +9,6 @@ namespace MEP.automation.settings.TestData
     public string pointType { get; set; }
     public string strokeWidth { get; set; }
     public string styleName { get; set; }
-
-
+    public int transparencyTwentyPercent { get; set; }
   }
 }

@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -60,7 +61,16 @@ namespace MEP.automation.graphicalTakeoff.Helper
       actions.Perform();
       _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyUp();
     }
+    public void DeleteAnnotationWithDelete(int xCoord, int yCoord)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xCoord, yCoord).KeyDown(Keys.Delete).Perform();
+    }
 
-
+    public void DeleteAnnotationWithShiftDelete(int xCoord, int yCoord)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xCoord, yCoord).KeyDown(Keys.Shift).SendKeys(Keys.Delete).Perform();
+    }
   }
 }

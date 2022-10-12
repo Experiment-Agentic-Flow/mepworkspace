@@ -883,11 +883,11 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
-    "fillColor": "#084a91",
-    "outlineColor": "#084a91",
-    "lineStyle": "Solid",
-    "strokeWidth": "3",
-    "transparency": "0%"
+    "fillColor": "#0000ff",
+    "outlineColor": "#ff9900",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10",
+    "transparency": "20%"
 
   },
   {
@@ -908,11 +908,11 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
-    "fillColor": "#084a91",
-    "outlineColor": "#084a91",
-    "lineStyle": "Solid",
-    "strokeWidth": "3",
-    "transparency": "0%"
+    "fillColor": "#0000ff",
+    "outlineColor": "#ff9900",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10",
+    "transparency": "20%"
   }
 ]
 

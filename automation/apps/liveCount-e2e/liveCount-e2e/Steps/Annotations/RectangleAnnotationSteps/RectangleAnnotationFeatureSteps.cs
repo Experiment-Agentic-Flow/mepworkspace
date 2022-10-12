@@ -19,14 +19,23 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
   [Binding]
   public class RectangleAnnotationFeatureSteps
   {
-    //Data
+    // Toaster Message Text
+    CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+
+    // Drawing Scale Data
     DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
     DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+
+    // Canvas Drawings Data
     CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+
+    // Annotation Properties Data
     AnnotationProperties annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[0];
     AnnotationProperties annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[1];
     AnnotationProperties annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[45];
     AnnotationProperties annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[46];
+
+    // Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
@@ -40,6 +49,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private SettingsStyleHelper _settingsStyleHelper;
     private HeaderPage _headerPage;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasToasterPage _canvasToasterPage;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -52,7 +63,9 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       WaitHelper waitHelper,
       SettingsStyleHelper settingsStyleHelper,
       HeaderPage headerPage,
-      CanvasLayerHelper canvasLayerHelper
+      CanvasLayerHelper canvasLayerHelper,
+      CanvasToasterPage canvasToasterPage,
+      CanvasContextMenuHelper canvasContextMenuHelper
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -65,6 +78,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _settingsStyleHelper = settingsStyleHelper;
       _headerPage = headerPage;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasToasterPage = canvasToasterPage;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
@@ -215,15 +230,33 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       }
     }
 
-    [Then(@"the estimator deletes the custom style")]
-    public void ThenTheEstimatorDeletesTheCustomStyle()
+    [When(@"the estimator deletes the annotation via delete key")]
+    public void WhenTheEstimatorDeletesTheAnnotationWithDeleteKey()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.DeleteStyleByName();
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord);
     }
 
+    [Then(@"the estimator validates the toaster")]
+    public void ThenTheEstimatorValidatesTheToaster()
+    {
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
 
+    [When(@"the estimator deletes the annotation via shift delete keys")]
+    public void WhenTheEstimatorDeletesTheAnnotationWithShiftDeleteKeys()
+    {
+      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord);
+    }
+
+    [When(@"the estimator deletes the annotation via context menu")]
+    public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
+    }
   }
 }
 
