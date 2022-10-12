@@ -31,7 +31,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ScaleType } from '@hcworkspace/shared/scales/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -1157,6 +1157,7 @@ describe('CanvasManager', () => {
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
       expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
     it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
@@ -1175,6 +1176,7 @@ describe('CanvasManager', () => {
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(ActiveCanvas.relativePan).toHaveBeenCalled();
     });
   });
 

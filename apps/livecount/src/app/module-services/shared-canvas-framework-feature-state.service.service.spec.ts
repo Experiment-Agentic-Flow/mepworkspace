@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { of } from 'rxjs';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { environment } from '../../environments/environment';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';

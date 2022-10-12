@@ -23,6 +23,8 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
+import { DxTooltipComponent } from 'devextreme-angular';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -114,7 +116,12 @@ describe('OrderItemsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
+      declarations: [
+        OrderItemsComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(ChipComponent),
+        MockComponent(DxTooltipComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
@@ -732,6 +739,59 @@ describe('OrderItemsComponent', () => {
     });
   });
 
+  describe('Order Totals', () => {
+    beforeEach(() => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of([
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-2',
+          quantity: 20,
+          size: 'size-2',
+          totalPrice: 400,
+          unitPrice: 20,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[]);
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+    it('should show total cost of order', () => {
+      const totalOrderCost = fixture.debugElement.query(By.css('#order-total-cost .order-total-value'))
+        .nativeElement as HTMLLabelElement;
+      expect(totalOrderCost.innerText).toEqual('500.00');
+    });
+
+    it('should show total quantity of order', () => {
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
+        .nativeElement as HTMLLabelElement;
+      expect(totalOrderQuantity.innerText).toEqual('30.00');
+    });
+  });
+  
   describe('Cell editing changed event', () => {
     it('should emit an event to notify a cell is editing when a cell edit starts', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
