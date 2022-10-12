@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/cor
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import {
+  defaultCreateToolbarItem,
   defaultSelectToolbarItem, MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -50,9 +51,35 @@ export class ProjectsComponent implements OnInit {
         }
       });
 
+    this.projectsGrid.setEmptyGridToolbarItems = () => {
+      this.setEmptyGridToolbarItems();
+    }
+
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
     };
+  }
+
+  setEmptyGridToolbarItems() {
+    this.projectsGrid.toolbarItems = [
+      {
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
+        },
+      },
+    ] as MEPToolbarItem[];
+    // if (this.additionalEmptyGridToolbarItems) {
+    //   this.additionalEmptyGridToolbarItems.forEach((item) => {
+    //     this.toolbarItems.unshift(item);
+    //   });
+    // }
+  }
+
+  getCreateText(): string {
+    return this.translocoService.translate('projects.createProject');
   }
 
   setToolbarOrder() {
@@ -94,6 +121,8 @@ export class ProjectsComponent implements OnInit {
   }
 
   createProject() {
+    this.projectsGrid.isNewProject = true;
+    this.projectsGrid.isManageProjectPopUpVisible = true;
     this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
     this.projectsFacade.setSelectedProjectEvent({ event: 'OnStartProjectCreate', projectId: undefined });
     this.projectsGrid.createProject();
