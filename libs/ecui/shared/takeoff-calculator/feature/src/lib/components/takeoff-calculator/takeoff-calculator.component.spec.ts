@@ -97,6 +97,14 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     component.variablesList = [];
     component.variablesList.push(takeoffVariable);
+
+    const repositoryByKey = new RepositoryByKey<UnitWithCode>("code");   
+    component.setUnitByCodeRepository = repositoryByKey;
+
+    const estimateItem = new EstimateItem('12', '1');
+    estimateItem.code = '1001',
+    estimateItem.description = 'Sample Estimate Item',
+    component.setEstimateItem = estimateItem;
     fixture.detectChanges();
   });
 
@@ -232,7 +240,6 @@ describe('TakeoffCalculatorComponent', () => {
 
     const repositoryByKey = new RepositoryByKey<UnitWithCode>("code");   
     component.setUnitByCodeRepository = repositoryByKey;
-    expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
     component.calculateQuantityResult(undefined);
 
     const variable1 = new Variable();

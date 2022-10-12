@@ -428,7 +428,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private readonly estimateItemFacade: EstimateItemsFacade,
-    private takeoffCalculatorService: TakeoffCalculatorService
+    public takeoffCalculatorService: TakeoffCalculatorService
   ) {
     // do this first
     if (this.licenseFacade) {
