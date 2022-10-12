@@ -20,6 +20,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byAddButton = By.Id("_modalSubmit");
+    private By _byAddNewButton = By.Id("_itemMgrAddNewDropDown");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byDeleteButton = By.Id("deleteButton");
@@ -72,6 +73,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterItemListName(string itemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, itemListName);
     public void EnterUpdatedFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
     public void EnterUpdatedItemListName(string editedItemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, editedItemListName);
+
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_folderNameDisplayed, _byFirstFolder);
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
@@ -80,11 +82,13 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForAddButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddButton);
 
+    public void WaitForAddNewButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddNewButton, Times.ONE_SECOND);
+
     public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
 
     public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigOrangerSpinner);
 
-    public void WaitForDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byDeleteButton);
+    public void WaitForDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byDeleteButton, Times.ONE_SECOND);
 
     public void WaitForSpinnerIconToBeInvisible() => ActionsHelper.IsElementInvisible(_bySpinner);
 
@@ -92,6 +96,6 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForYesDeleteButtonToBeEnabled() => ActionsHelper.IsElementEnabled(_yesDeleteButton);
 
-    public void WaitForYesDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byYesDeleteButton);
+    public void WaitForYesDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byYesDeleteButton, Times.ONE_SECOND);
   }
 }
