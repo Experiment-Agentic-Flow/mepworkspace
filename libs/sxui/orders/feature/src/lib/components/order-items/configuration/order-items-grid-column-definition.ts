@@ -50,14 +50,21 @@ export class OrderItemsGridColumnDefinitions {
       name: 'costCode',
       allowEditing: true,
       editorOptions: { format: '#0', step: 0, showClearButton: true },
-      validationRules: [
-        createRequiredRule({
-          type: 'required',
-          message: this.translocoService.translate(`${this.translationBaseSelector}.costCodeWarning`),
-        })
-      ],
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent,
+      },
       minWidth: 80
     });
+  }
+
+  get supplierPrice(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
+      dataField: 'supplierPrice',
+      name: 'supplierPrice',
+      visible: false,
+    })
   }
 
   get quantity() {
@@ -87,6 +94,24 @@ export class OrderItemsGridColumnDefinitions {
       allowFiltering: true,
       minWidth: 80,
     });
+  }
+
+  get supplierQuantity(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantity`),
+      dataField: 'supplierQuantity',
+      name: 'supplierQuantity',
+      visible: false,
+    })
+  }
+  
+  get resolution(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.resolution`),
+      dataField: 'resolution',
+      name: 'resolution',
+      visible: false,
+    })
   }
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
