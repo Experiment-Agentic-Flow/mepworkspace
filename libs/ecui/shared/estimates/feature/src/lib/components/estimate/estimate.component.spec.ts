@@ -9,8 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 
 import { EstimateComponent } from './estimate.component';
 // Long path
@@ -94,7 +94,7 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -140,7 +140,10 @@ export function estCompBeforeEachAsync() {
   const estimateItemFacadeStub = <any>{
     selectEstimateItem() {}
   }
-
+  let takeoffCalculatorService: TakeoffCalculatorService;
+  takeoffCalculatorService = MockService(TakeoffCalculatorService);
+  takeoffCalculatorService.changes$ = EMPTY;
+  
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -186,6 +189,7 @@ export function estCompBeforeEachAsync() {
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub},
+      { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -493,6 +497,9 @@ describe('EstimateComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
+
+  // TODO: Write unit tests for onAddOrSubtract
+  /*
   it('should add and subtract with takeoffqty value', () => {
     component.onAdd(11);
 
@@ -528,7 +535,7 @@ describe('EstimateComponent', () => {
     spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
     component.onAdd(11);
   });
-
+*/
   it('clear deleted WbsType', () => {
     let estimate = new Estimate('21', 'test 1');
     const wbsType = new WbsType('1', '1', 'test', 'code');
@@ -1194,7 +1201,79 @@ describe('EstimateComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  
+  describe('takeoffCalculatorService', () => {
+    function createComponent() {
+      fixture = TestBed.createComponent(EstimateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }
+
+    it('store function should be called when click on Add button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":false}' };
+      component.onAdd(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('store function should be called when click on Subtract button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":true}' };
+      component.onSubtract(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('changes should be detected whenever variable is changed', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      var change = { key: component.variableKey, value: { value: '{"linked":true}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.variableLinkStatusChanged.linked).toBe(true);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: { value: '{"resultValue":3,"subtract":false}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, false);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with subtract button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: '{"resultValue":3,"subtract":true}' };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, true);
+    });
+
+    it('should not call onAddOrSubtract function if change value is null after change detection', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: null };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).not.toHaveBeenCalled();
+    });
+  });
+
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();
