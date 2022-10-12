@@ -177,7 +177,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   editProject() {
-    this.editClickEvent.emit(this.selectedProject.id);
+    this.editClickEvent.emit(this.selectedProject.id); // Do we need this?
     this.isNewProject = false;
     this.isManageProjectPopUpVisible = true;
   }
