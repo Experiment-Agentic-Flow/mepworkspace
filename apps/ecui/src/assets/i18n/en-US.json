@@ -355,6 +355,7 @@
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
+    "duplicateSuccess": "Formula successfully duplicated",
     "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
     "namePlaceHolder": "Enter a Formula Name",
     "defaultNameFormat": "Formula [[index]]",
