@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
@@ -154,7 +155,13 @@ export class OrdersEffects {
       ofType(OrdersActions.sendOrder),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        return this.orderService.sendOrder(action.order, orderLines, action.emailRequest).pipe(
+        let response: Observable<boolean>;
+        if(action.order.isDigital) {
+          response = this.orderService.sendDigitalOrder(action.order, orderLines);
+        } else {
+          response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
+        }
+        return response.pipe(
           map((isSaved) => {
             if (isSaved) {
               return OrdersActions.sendOrderSuccess();

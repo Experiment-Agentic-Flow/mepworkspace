@@ -58,7 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -81,8 +80,6 @@ describe('EstimateTakeoffEffects', () => {
   describe('createAssembly$', () => {
     it('should call createAssembly() service method and dispatch createAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(of(assembly));
 
@@ -96,18 +93,17 @@ describe('EstimateTakeoffEffects', () => {
       effect.createAssembly$.subscribe((action) => emits.push(action));
       expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
 
-      expect(serviceSpy).toHaveBeenCalledWith(assembly, true);
+      expect(serviceSpy).toHaveBeenCalledWith(assembly);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
       actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
       );
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const errorMessage = { message: '500 Server error', status: 500 };
       const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
 
@@ -120,12 +116,13 @@ describe('EstimateTakeoffEffects', () => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
-      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
       actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
       );
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isPriceLaborSplitEnabled$ = of(true);
@@ -138,7 +135,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.createAssembly$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
-      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
     });
   });
 
@@ -272,7 +269,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345'], '12345');
+      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -655,7 +652,7 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }));
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -764,7 +761,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {

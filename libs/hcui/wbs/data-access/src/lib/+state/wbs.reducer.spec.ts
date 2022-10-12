@@ -2,8 +2,8 @@ import { initialState, wbsReducer, WbsState } from './wbs.reducer';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { using } from 'jasmine-test-cases';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {

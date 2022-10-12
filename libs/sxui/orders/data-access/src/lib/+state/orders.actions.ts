@@ -55,6 +55,8 @@ export const saveOrder = createAction('[Orders] Save Order', props<{ order: Orde
 
 export const sendOrder = createAction('[Orders] Send Order', props<{ order: OrderViewModel, emailRequest: OrderEmailRequestModel }>());
 
+export const refreshStatus = createAction('[Orders] Refresh Status');
+
 export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
