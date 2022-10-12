@@ -184,7 +184,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name A');
         expect(emits[0][1].name).toEqual('Name B');
@@ -211,7 +210,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name C');
         expect(emits[0][1].name).toEqual('Name D');
@@ -238,7 +236,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name D');
         expect(emits[0][1].name).toEqual('Name A');
@@ -265,7 +262,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name D');
         expect(emits[0][1].name).toEqual('Name C');
@@ -292,7 +288,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name B');
         expect(emits[0][1].name).toEqual('Name A');
@@ -319,7 +314,6 @@ describe('ScalesService', () => {
         const emits = [];
         subject.scales$.subscribe((e) => emits.push(e));
 
-        console.log(emits[0]);
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name B');
         expect(emits[0][1].name).toEqual('Name C');
