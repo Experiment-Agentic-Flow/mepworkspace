@@ -23,6 +23,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
+import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 @Component({
   selector: 'mep-orders',
@@ -34,6 +35,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
   @ViewChild('returnToOrders', { static: true }) returnToOrders: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
+  @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
@@ -475,6 +477,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+  }
+
+  onSyncOrderValidationChanged(event) {
+    if(event) {
+      this.orderItemsComponent.syncOrder();
+    }
+  }
+
+  onSyncOrder() {
+    this.orderDetailsComponent.submitSyncRequest();
   }
 
   ngOnDestroy(): void {

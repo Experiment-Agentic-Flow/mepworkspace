@@ -7,7 +7,7 @@
     <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
         *ngIf="isSendToERPEnabled$ | async"
-        (click)="syncOrder()"
+        (click)="syncOrderEvent()"
         id="btnSyncToERP"
         class="theme-button-outline action-item"
         [disabled]="!syncToERPButtonEnabled"
