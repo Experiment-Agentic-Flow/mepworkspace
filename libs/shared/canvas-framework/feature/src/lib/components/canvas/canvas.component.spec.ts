@@ -11,7 +11,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import {
   PointTexts,
   PolarSettings,
@@ -88,6 +88,7 @@ describe('CanvasComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.isCrossHairEnabled$ = of(false);
+    activeCanvasService.nextTakeoff$ = of(null);
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -1005,6 +1006,27 @@ describe('CanvasComponent', () => {
     fixture.detectChanges();
     expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
+
+  it('should call canvasManager disableAllTakeoff when nextTakeOff$ emits and isLinkToEstimatingStep is set to true', () => {
+    const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+    const activeCanvasService = TestBed.inject(ActiveCanvasService);
+    activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalledOnceWith(false);
+  });
+
+  [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
+    it('should call canvasManager disableAllTakeoff when nextTakeOff$ emits and isLinkToEstimatingStep is set to true', () => {
+      const activeCanvasService = TestBed.inject(ActiveCanvasService);
+      activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+    })
+  );
 
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
