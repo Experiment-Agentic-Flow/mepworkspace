@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
 
 @Component({

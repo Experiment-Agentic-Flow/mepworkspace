@@ -1,11 +1,11 @@
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/drawings/data-access';
-import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
+import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
+import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';

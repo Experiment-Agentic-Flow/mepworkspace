@@ -12,6 +12,8 @@ import { StateService } from 'apps/analytics-portal/src/app/services/state.servi
 import { Observable, Subscription } from 'rxjs';
 import { ErrorService } from '../services/error.service';
 import { ToastService } from '../services/toast.service';
+import { AlertTrigger } from '../models/alert-trigger';
+import { AlertMonitor } from '../models/alert-monitor';
 
 @Component({
   selector: 'app-alerts',
@@ -52,15 +54,12 @@ export class AlertsComponent implements OnInit, OnDestroy {
       const responseAlerts = response ? response.data : [];
       if(response !== null) {
         for(let i = 0; i < responseAlerts.length; i++) {
-
           const alert = response.data[i];
-
-
           alerts.push({
             alertDefinitionId: alert.alertDefinitionId,
-            trigger: alert.trigger,
+            trigger: AlertTrigger[alert.trigger],
             count: alert.count,
-            monitor: alert.monitor,
+            monitor: AlertMonitor[alert.monitor],
             ads: alert.ads,
             companies: alert.searchFilters.companies,
             commodities: alert.searchFilters.commodities,
@@ -68,10 +67,11 @@ export class AlertsComponent implements OnInit, OnDestroy {
             dataStartDate: alert.dataStartDate,
             dataEndDate: alert.dataEndDate,
             notificationEndDate: alert.notificationEndDate,
-            alertsEmailSharing: alert.emailSharing
+            emailSharing: alert.emailSharing
           });
         }
       }
+
       this.stateService.setAlerts(alerts? alerts: []);
       this.stateService.hideModalProgress();
     }, () =>{

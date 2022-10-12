@@ -3,7 +3,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
@@ -235,6 +235,17 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  
+  describe('drawingExportDisabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingExport: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.drawingExportDisabled$).toBeObservable(hot('a', { a: !value }));
       })
     );
   });

@@ -56,10 +56,11 @@ import {
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  toggleEstimatingFilters,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -84,7 +85,8 @@ export interface AnnotationsState {
   isCloneAndUnlinkAnnotationsError: boolean;
   showRenameCurrentDrawingForm: boolean;
   isDetailsPanelPinned: boolean;
-  showAnnotationDetailsPanel:boolean;
+  showAnnotationDetailsPanel: boolean;
+  isEstimatingFilteringEnabled: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -109,6 +111,7 @@ export const initialState: AnnotationsState = {
   showRenameCurrentDrawingForm: false,
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
+  isEstimatingFilteringEnabled: true,
 };
 
 export interface AnnotationsPartialState {
@@ -633,14 +636,21 @@ export function annotationsReducer(
       state = {
         ...state,
         isDetailsPanelPinned: action.isAnnotationDetailsPanelPinned,
-      }
+      };
       break;
     }
     case toggleAnnotationDetailsPanel.type: {
       state = {
         ...state,
         showAnnotationDetailsPanel: action.showAnnotationDetailsPanel,
-      }
+      };
+      break;
+    }
+    case toggleEstimatingFilters.type: {
+      state = {
+        ...state,
+        isEstimatingFilteringEnabled: action.isEstimatingFilteringEnabled,
+      };
       break;
     }
   }

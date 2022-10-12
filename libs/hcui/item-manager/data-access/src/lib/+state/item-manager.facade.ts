@@ -5,7 +5,7 @@ import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
-import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable()
 export class ItemManagerFacade {

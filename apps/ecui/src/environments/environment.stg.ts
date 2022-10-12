@@ -24,6 +24,8 @@ export const environment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
+  laborEquipDatabasesURI: 'https://stg-services.trimbleplatform.ninja/laborequipdatabases',
+  laborEquipTradesURI: 'https://stg-services.trimbleplatform.ninja/laborequiptrades',
   unitURI: 'https://stg-services.trimbleplatform.ninja/units',
   wbsURI: 'https://stg-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',

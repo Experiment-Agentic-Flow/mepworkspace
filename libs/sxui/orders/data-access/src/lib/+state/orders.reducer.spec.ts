@@ -1,15 +1,14 @@
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel
+  OrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
-import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
 describe('Orders Reducer', () => {
-
   const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
@@ -25,8 +24,6 @@ describe('Orders Reducer', () => {
     shippingAddress: 'shipping-address-1',
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10
   } as OrderViewModel;
 
   const mockOrder2 = {
@@ -44,14 +41,9 @@ describe('Orders Reducer', () => {
     shippingAddress: 'shipping-address-2',
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  } as OrderViewModel ;
+  } as OrderViewModel;
 
-  const mockOrderViews = [
-    mockOrder1,
-    mockOrder2
-  ] as OrderViewModel[];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
 
   const mockOrderLineViews = [
     {
@@ -95,8 +87,8 @@ describe('Orders Reducer', () => {
 
       const result = reducer(initialState, action);
 
-      expect(result.order.hasSynced).toBeTruthy()
-      expect(result.order.syncDateTime).toBeDefined()
+      expect(result.order.hasSynced).toBeTruthy();
+      expect(result.order.syncDateTime).toBeDefined();
     });
   });
 
@@ -182,7 +174,7 @@ describe('Orders Reducer', () => {
       const result = reducer(
         <OrdersState>{
           order: mockOrder1,
-          orderLines: mockOrderLineViews
+          orderLines: mockOrderLineViews,
         },
         action
       );
@@ -206,8 +198,8 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.loadOrders();
 
       const result = reducer(
-        <OrdersState> {
-          orders: mockOrderViews
+        <OrdersState>{
+          orders: mockOrderViews,
         },
         action
       );
@@ -238,8 +230,8 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.loadOrdersByProjectId({ projectId: '1' });
 
       const result = reducer(
-        <OrdersState> {
-          orders: mockOrderViews
+        <OrdersState>{
+          orders: mockOrderViews,
         },
         action
       );
@@ -351,7 +343,7 @@ describe('Orders Reducer', () => {
       const result = reducer(
         {
           order: {
-            status: OrderStatusEnum.Draft
+            status: OrderStatusEnum.Draft,
           } as OrderViewModel,
           orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
         } as OrdersState,
@@ -367,7 +359,7 @@ describe('Orders Reducer', () => {
       const result = reducer(
         {
           order: {
-            status: OrderStatusEnum.Draft
+            status: OrderStatusEnum.Draft,
           } as OrderViewModel,
           orderLines: [{ id: '1' }, { id: '2' }],
         } as OrdersState,
@@ -383,7 +375,7 @@ describe('Orders Reducer', () => {
       const result = reducer(
         {
           order: {
-            status: OrderStatusEnum.Ordered
+            status: OrderStatusEnum.Ordered,
           } as OrderViewModel,
           orderLines: [{ id: '1' }, { id: '2' }],
         } as OrdersState,
@@ -391,6 +383,35 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
+    });
+  });
+
+  describe('Send Order', () => {
+    it('should set the order in state', () => {
+      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent' } as OrderEmailRequestModel;
+      const action = OrdersActions.sendOrder({ order: mockOrder1, emailRequest: mockEmailRequest });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+  });
+
+  describe('Refresh Status', () => {
+    it('should set the status of the order to changes pending', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Submitted,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.ChangesPending);
     });
   });
 });

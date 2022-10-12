@@ -9,7 +9,7 @@ import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { BreadcrumbItem, EmptyStateData, FindCommandNames, FindState, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { BreadcrumbItem, EmptyStateData, ToolbarItem, FindToolbarHelper, FindState, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 //import { ToolbarHelper } from "@hcworkspace/ecui/shared/estimates/feature";
 
 export enum ButtonTypes {
@@ -29,41 +29,6 @@ export class TableGetRowInfo {
   getDisplayInfo: (dataItem: object) => { bkgdColor: string };
   getIconInfo: (dataItem: object) => { iconName: string; iconColor: string; };
 }  
-
-export class FindToolbarItem {
-  visible: boolean = true;
-  disabled: boolean = false;
-  checked: boolean = false;
-  toolTip: string = "";
-  constructor(public id: string, public icon: string, public cmdName: string, public isSvgIcon = false) {}
-}
-
-export class FindToolbarHelper {
-  protected readonly _findItems: FindToolbarItem[];
-  protected readonly _findItem: FindToolbarItem;
-  public findTextInputPlaceHolder: string;
-
-  get findItems() { 
-    return this._findItems.filter(it => it.visible); 
-  }
-  
-  get findItem() { 
-    return this._findItem;
-   }
-
-  constructor(public translation: TranslocoService) {
-    this._findItem = new FindToolbarItem('find', 'search', FindCommandNames.Find);
-
-    this._findItems = [
-      new FindToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
-      new FindToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new FindToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
-      new FindToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
-    ];
-
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
-  }
-}
 
 @Component({
   selector: 'twineworkspace-table',
@@ -163,7 +128,7 @@ export class TableComponent implements OnInit {
   @Output() findTextChanged = new EventEmitter<string>();
  
   columnHeadersLogic = new SortingColumnHeadersLogic<any>();
-  findItem: FindToolbarItem;
+  findItem: ToolbarItem;
   menuItems: DropdownItem[] = [];
   private digitWidth: number;
   public textInputFieldName: string;
@@ -355,7 +320,9 @@ export class TableComponent implements OnInit {
   }
 
   onRowClick(event: Event, row: object) {
-    event.stopPropagation();
+    if (this.notDraggable) {
+       event.stopPropagation();
+    }
     this.rowClick.emit(row);
   }
 
@@ -530,6 +497,53 @@ export class TableComponent implements OnInit {
     return this.translation ? this.translation.translate("enterNamePlaceholder") : "";
   }
 
+  // textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
+  //   let logic = this.getTextLogic(rowIndex);
+  //   let row = this._rowCollection[rowIndex];    
+  //   if (logic) {
+  //     logic.clearError();
+  //     let error = {errorCode: "", errorArgs: {}};
+  //     let newValue = logic.value;
+  //     if (this.validateInputField) {
+  //       error = this.validateInputField.testChangedValue(row, this.columnInfos[columnIndex].fieldName, newValue);
+  //       if (error && error.errorCode) {
+  //         logic.errorCode = error.errorCode;
+  //         logic.errorArgs = error.errorArgs;
+  //       } 
+  //     }
+
+  //   if (this.textEditChanged && ! error.errorCode)
+  //     this.textEditChanged.emit({rowIndex: rowIndex, newValue: logic.value});
+  //   }
+  // }
+
+  // isDisabledRow(rowIndex: number) {
+  //     let logic = this.getTextLogic(rowIndex);
+  //     if ( ! logic)
+  //         return false;
+
+  //     let thisRowHasAnError = !!logic.errorCode;
+  //     if (thisRowHasAnError)
+  //         return false;
+          
+  //     const anyErrors = this._rowCollection.any(elem => {
+  //         let index = this._rowCollection.indexOf(elem);
+  //         let logic = this.getTextLogic(index);
+  //         return !!logic.errorCode;
+  //       });
+
+  //     return anyErrors;
+  // }
+
+  textInputFocus(rowIndex: number, columnIndex: number) {
+    this.focusOnTextInput = true;
+  }
+
+  textInputFocusOut(rowIndex: number, columnIndex: number) {
+    this.focusOnTextInput = false;
+  }
+
+  
   textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
     let logic = this.getTextLogic(rowIndex);
     let row = this._rowCollection[rowIndex];    
@@ -559,22 +573,18 @@ export class TableComponent implements OnInit {
       if (thisRowHasAnError)
           return false;
           
-      const anyErrors = this._rowCollection.any(elem => {
+      const rowErrors = this._rowCollection.map(elem => {
           let index = this._rowCollection.indexOf(elem);
           let logic = this.getTextLogic(index);
-          return !!logic.errorCode;
+          return logic.errorCode;
         });
 
-      return anyErrors;
-  }
+      const disableThisRow = rowErrors.any(error => !!error);
+      
+      if (disableThisRow)
+        console.log("Disabling row " + rowIndex + " because of RowErrors: " + JSON.stringify(rowErrors));
 
-  textInputFocus(rowIndex: number, columnIndex: number) {
-    this.focusOnTextInput = true;
+      return disableThisRow;
   }
-
-  textInputFocusOut(rowIndex: number, columnIndex: number) {
-    this.focusOnTextInput = false;
-  }
-
 
 }

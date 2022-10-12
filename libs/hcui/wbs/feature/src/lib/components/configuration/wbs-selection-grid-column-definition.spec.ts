@@ -3,7 +3,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of } from 'rxjs';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsSelectionGridColumnDefinition } from './wbs-selection-grid-column-definition';
 
 describe('WbsSelectionGridColumnDefinition', () => {
