@@ -7,7 +7,7 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
 @Component({
