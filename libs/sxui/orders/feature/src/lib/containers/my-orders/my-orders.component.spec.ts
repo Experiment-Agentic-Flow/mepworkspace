@@ -1,46 +1,42 @@
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { MyOrdersComponent } from './my-orders.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 
 describe('MyOrdersComponent', () => {
   let component: MyOrdersComponent;
   let fixture: ComponentFixture<MyOrdersComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY,
-      });
+  beforeEach(waitForAsync(() => {
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
+      orders$: EMPTY,
+      orderLines$: EMPTY,
+      isLoadOrder$: EMPTY,
+      orderIds$: EMPTY,
+      ordersBreadcrumbs$: EMPTY,
+      orderSelected: () => {},
+      deleteOrder: () => {},
+      isDeleteOrderSuccess$: EMPTY,
+      isDeleteOrderFailure$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule,
-          TranslocoLocaleModule.init()],
-        declarations: [ MyOrdersComponent ],
-        providers: [
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
-        ]
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
+      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(MyOrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(MyOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -15,7 +15,6 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -53,7 +52,7 @@ describe('OrderDetailsComponent', () => {
       imports: [
         FormsModule,
         TranslocoTestingModule,
-        ReactiveFormsModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(FlexLayoutModule),
         MockModule(NgSelectModule),
         MockModule(DxCheckBoxModule),
@@ -1007,48 +1006,42 @@ describe('OrderDetailsComponent', () => {
         });
 
         describe('Non-Draft Order >', () => {
-          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach((testOrderStatus) => {
-            it('should publish a validation passed if required fields are populated', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
+            (testOrderStatus) => {
+              it('should publish a validation passed if required fields are populated', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
 
-              // Act
-              component.orderForm.patchValue({
-                shippingAddress: 'address',
-                contactEmails: ['email'],
-                requiredByDate: new Date(),
+                // Act
+                component.orderForm.patchValue({
+                  shippingAddress: 'address',
+                  contactEmails: ['email'],
+                  requiredByDate: new Date(),
+                });
+
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: true });
               });
 
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: true });
-            });
+              it('should publish a validation failure if required fields are empty', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-            it('should publish a validation failure if required fields are empty', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                component.submit();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
-              component.submit();
-
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: false });
-            });
-          });
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: false });
+              });
+            }
+          );
         });
       });
     });
-  });
-
-  it('should set project address to selectedProjectAddress from stateService', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of({ name: 'test-project', address: { text: 'address' } } as ProjectResponse);
-    component.ngOnInit();
-
-    expect(component.selectedProjectAddress).toEqual('address');
   });
 
   describe('getStatusTranslation', () => {
