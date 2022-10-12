@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/annotation-layers/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/annotation-layers/data-access/**/*.ts",
+          "libs/shared/estimating/annotation-layers/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/annotation-layers/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/annotation-layers/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/annotation-layers/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-annotation-layers-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
