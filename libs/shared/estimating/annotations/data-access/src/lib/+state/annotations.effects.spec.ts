@@ -24,13 +24,13 @@ import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService } from '../application-services/state.service';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { Scale } from '@hcworkspace/shared/scales/model';
-import { Style } from '@hcworkspace/shared/styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;

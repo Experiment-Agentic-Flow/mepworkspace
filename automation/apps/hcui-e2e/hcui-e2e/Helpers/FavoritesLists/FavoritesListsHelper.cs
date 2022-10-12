@@ -102,7 +102,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesLstName);
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickModalSubmit();
           break;
         }
@@ -143,7 +143,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickModalSubmit();
           i--;
           count--;
@@ -173,7 +173,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         try
         {
           WaitForAllThreeSpinnersToBeInvisible();
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           WaitForAllThreeSpinnersToBeInvisible();
           favoritesListsPage.WaitForCancelButtonToBeVisible();
           favoritesListsPage.ClickModalSubmit();
@@ -291,7 +291,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       favoritesListsPage.WaitCatalogNumberExists();
       favoritesListsPage.ClickFavoriteItemAt(0);
       WaitForAllThreeSpinnersToBeInvisible();
-      favoritesListsPage.ClickDeleteButton();
+      favoritesListsPage.ClickDeleteFavouriteItemButton();
       WaitForAllThreeSpinnersToBeInvisible();
     }
 
