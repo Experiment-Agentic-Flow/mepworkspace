@@ -46,7 +46,7 @@
 
           <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
-          <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
               {{ t('orderItems.requiredWarning') }}
             </p>
@@ -80,7 +80,7 @@
 
           <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
 
-          <dx-tooltip [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
               {{ t('orderItems.requiredWarning') }}
             </p>
@@ -123,7 +123,7 @@
 
           <input class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
-          <dx-tooltip [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
               {{ t('orderItems.requiredWarning') }}
             </p>
