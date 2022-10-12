@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

@@ -62,7 +62,7 @@ import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
 
 @Component({ selector: 'mat-icon', template: '<span></span>' })
-export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -258,7 +258,7 @@ describe('AddEstimateItemComponent', () => {
     const element = document.createElement('div');
     element.className = "show";
 
-    document.getElementById = jasmine.createSpy('spyy1').and.returnValue(element);
+    spyOn(document, 'getElementById').and.returnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });

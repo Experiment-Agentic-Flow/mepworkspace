@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HideSystemsService } from '../services/hide-systems.service';

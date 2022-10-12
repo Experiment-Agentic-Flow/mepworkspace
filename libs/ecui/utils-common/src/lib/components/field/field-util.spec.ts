@@ -192,7 +192,7 @@ describe('FieldUtils', () => {
   });
 
   it('comparisonLocale', () => {
-    FieldUtils.comparisonLocale = 'nl-SX';
+    FieldUtils.comparisonLocale = 'de';
     const value = FieldUtils.comparisonLocale;
     expect(value).toBe('en');
   });

@@ -1,10 +1,10 @@
 import { Injectable, NgZone } from '@angular/core';
-import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
   DrawingsActionTypes,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';

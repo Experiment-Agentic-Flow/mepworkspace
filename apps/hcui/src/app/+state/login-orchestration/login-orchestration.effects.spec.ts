@@ -33,8 +33,6 @@ import {
   selectRegionForApplicationSettings,
   saveApplicationSettingsSuccess,
   loadApplicationSettings,
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -56,10 +54,14 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -397,7 +399,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),          
+          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });

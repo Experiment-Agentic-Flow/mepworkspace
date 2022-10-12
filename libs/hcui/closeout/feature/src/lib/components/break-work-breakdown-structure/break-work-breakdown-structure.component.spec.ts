@@ -8,7 +8,9 @@ import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
 import { using } from 'jasmine-test-cases';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
+import { MockDirective } from 'ng-mocks';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
@@ -66,7 +68,11 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [BreakWorkBreakdownStructureComponent, SignedDecimalPipe],
+      declarations: [
+        BreakWorkBreakdownStructureComponent,
+        SignedDecimalPipe,
+        MockDirective(WorkBreakdownCategoryColorDirective),
+      ],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -283,53 +289,21 @@ describe('BreakWorkBreakdownStructureComponent', () => {
   });
 
   it('should set the proper color based on the selectedBreakdown', () => {
-    const estimateWbsTreeList = [
-      <WorkBreakdownTree>{
-        id: 'id1',
-        name: 'Work Breakdown',
-      },
-      <WorkBreakdownTree>{
-        id: 'id2',
-        name: 'WorkBreakdown2',
-      },
-      <WorkBreakdownTree>{
-        id: 'id3',
-        name: 'WorkBreakdown3',
-      },
-      <WorkBreakdownTree>{
-        id: 'id4',
-        name: 'WorkBreakdown4',
-      },
-    ];
-    const treeIdColors = [
-      {
-        treeId: 'id1',
-        color: 'red',
-      },
-      {
-        treeId: 'id2',
-        color: 'blue',
-      },
-      {
-        treeId: 'id3',
-        color: 'green',
-      },
-      {
-        treeId: 'id4',
-        color: 'yellow',
-      },
-    ];
-
-    const stateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(stateService, 'estimateWbsTreeList$').and.returnValue(of(estimateWbsTreeList));
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
-
     fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    component.workBreakdownTrees = [
+      <WorkBreakdownTree>{
+        id: 'id2',
+        name: 'Work Breakdown',
+        color: 'green',
+      },
+    ];
 
-    const result = component.getWorkBreakdownCategoryColor();
+    const divElment = fixture.debugElement.query(By.css('.left-border')).nativeElement;
+    const color = component.workBreakdownTrees.find((tree) => tree.name === divElment.getAttribute('ng-reflect-selected-breakdown')).color;
+    divElment.setAttribute('style.backgroundColor', color);
 
-    expect(result).toEqual(treeIdColors[0].color);
+    expect(divElment.getAttribute('style.backgroundColor')).toEqual('green');
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import Calculate from './calculate';
 
 /** The Connection class enables the user to connect one or more objects together

@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
-import { Key } from 'ts-key-enum';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
@@ -358,12 +358,12 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   onKeyUpWbsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         const ops = this.wbsImportOptions = this.wbsImportPopup.importOptions;
         this.importWbs(ops);
         this.wbsImportModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.wbsImportModal.hide();
         break;
     }

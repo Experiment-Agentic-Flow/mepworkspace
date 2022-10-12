@@ -1,8 +1,8 @@
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export abstract class CloseoutStateService {
   abstract allEstimates$: Observable<Estimate[]>;
@@ -13,6 +13,7 @@ export abstract class CloseoutStateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   abstract exportEstimate(selectedEstimateId: Estimate);
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;

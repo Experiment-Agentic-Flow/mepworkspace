@@ -113,6 +113,11 @@ export const loadToBeEditedComponentFail = createAction(
   props<{ errorObject: any; errorType: string }>()
 );
 
+export const changePropertiesTableInitialPreselectionState = createAction(
+  '[EditComponent] Change Properties Table Initial Preselection State',
+  props<{ preselectionState: boolean }>()
+);
+
 export const loadCommonProperties = createAction(
   '[CommonProperties] Load Common Properties',
   props<{ commonProperties: any }>()

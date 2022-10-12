@@ -3,7 +3,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { hot } from 'jasmine-marbles';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('ApplicationSettingsDataAccessStateService', () => {

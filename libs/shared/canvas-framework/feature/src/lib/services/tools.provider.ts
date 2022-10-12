@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -8,7 +8,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
@@ -597,7 +597,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('rename-drawing.svg'),
       enabled: true,
       active: false,
-      state: false
+      state: false,
     };
   }
 

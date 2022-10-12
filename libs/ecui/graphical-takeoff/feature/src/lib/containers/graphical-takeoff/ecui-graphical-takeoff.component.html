@@ -2,6 +2,7 @@
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container>
     <mep-drawings-canvas-base #canvasBase
+      [isAnnotationPropertiesVisible]="false"
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
@@ -10,8 +11,6 @@
     </mep-drawings-canvas-base>
     <mep-ecui-annotation-properties
       style.display="block"
-      [isOpen]="isAnnotationPropertiesOpen$ | async"
-      (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()"
       [unitByCodeRepository]="unitByCodeRepository"
       [selectedEstimateItem]="selectedEstimateItem"
       >

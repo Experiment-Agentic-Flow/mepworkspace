@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { BsSimpleModalComponent, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
@@ -97,6 +97,22 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
     return name;
   }
 
+  deleteFormula(formula: Formula) {
+    this.formulaRepository.delete(formula.id).subscribe(
+      () => {
+        const localizationMessage = this.translation.translate('costTypes.deleteSuccess');
+        this.showSnackbar(
+          localizationMessage,
+          SnackbarEntryMessageType.Success,
+          SnackbarEntryActionType.Undo,
+          formula,
+          this.onUndoDelete.bind(this)
+        );
+        this.allFormulas.remove(formula);
+      }
+    );
+  }
+
   addFormula() {
     //add a blank formula
     const formula = new Formula();
@@ -119,25 +135,32 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
     this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('formulas.breadcrumbTableName')));
   }
 
-  // onUndoDelete(data: FormulaDto) {
-  //   if (data) {
-  //     //TODO
-  //   }
-  // }
+  onUndoDelete(formula: Formula) {
+    if (formula) {
+      this.formulaRepository.restore(formula.id).subscribe(res => {
+        let data = res;
+        if (data) {
+          this.formulaRepository.add(data).subscribe(() => {
+            this.allFormulas.push(formula);
+          });
+        }
+      });
+    }
+  }  
 
-  // showSnackbar(
-  //   message: string,
-  //   messageType: SnackbarEntryMessageType,
-  //   actionType: SnackbarEntryActionType,
-  //   data?: any,
-  //   action?: any
-  // ) {
-  //   if (data && actionType !== SnackbarEntryActionType.None) {
-  //     this._snackbarService.show('formulas', messageType, message, actionType, data => action(data), data);
-  //   } else {
-  //     this._snackbarService.show('formulas', messageType, message, actionType);
-  //   }
-  // }
+  showSnackbar(
+    message: string,
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType,
+    data?: any,
+    action?: any
+  ) {
+    if (data && actionType !== SnackbarEntryActionType.None) {
+      this._snackbarService.show('formulas', messageType, message, actionType, data => action(data), data);
+    } else {
+      this._snackbarService.show('formulas', messageType, message, actionType);
+    }
+  }
 
   // showCantDeleteModal() {
   //   if (this.formulaCantDeleteModal) {

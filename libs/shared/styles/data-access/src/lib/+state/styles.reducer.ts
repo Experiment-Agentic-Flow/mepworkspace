@@ -1,4 +1,4 @@
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/styles/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
 

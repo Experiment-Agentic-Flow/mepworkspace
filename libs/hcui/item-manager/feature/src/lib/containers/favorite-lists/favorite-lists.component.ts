@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -115,6 +115,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
+        id: 'deleteFavoriteList',
         tooltipText: this.getDeleteItemTooltip(),
         disableItem$: this.menuItemDisabled$,
       }),
@@ -125,8 +126,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createFavoriteList',
         disableItem$: of(false),
-        text: this.translocoService.translate('itemManager.favorites.createList'),
+        text: this.translocoService.translate('itemManagerFeature.favorites.createList'),
       }),
     ] as MEPToolbarItem[];
 
@@ -145,14 +147,14 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   getEditItemTooltip(): string {
     if (this.selectedFavoriteList?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.editItemTooltip');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.editItemTooltip');
     }
     return this.translocoService.translate('toolbarTemplates.editItemTooltip');
   }
 
   getDeleteItemTooltip(): string {
     if (this.selectedFavoriteList?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.deleteItemTooltip');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.deleteItemTooltip');
     }
     return this.translocoService.translate('toolbarTemplates.deleteItemTooltip');
   }
@@ -161,11 +163,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.contentLanguages = [
       {
         language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageFrenchSwitzerland'),
+        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageFrenchSwitzerland'),
       },
       {
         language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate('itemManager.favorites.languages.languageGermanSwitzerland'),
+        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageGermanSwitzerland'),
       },
     ];
 
@@ -249,7 +251,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalParameters = {
       action: 'create',
       type: itemType,
-      title: this.translocoService.translate('itemManager.favorites.createList'),
+      title: this.translocoService.translate('itemManagerFeature.favorites.createList'),
       name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
@@ -270,7 +272,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.favouriteLists$,
-      duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
+      duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.favorites.duplicateNameMessage'),
     };
   }
 
@@ -284,7 +286,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalParameters = {
       action: 'edit',
       type: '',
-      title: this.translocoService.translate('itemManager.favorites.editList'),
+      title: this.translocoService.translate('itemManagerFeature.favorites.editList'),
       name: {
         label: this.translocoService.translate('name'),
         placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
@@ -305,7 +307,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.favouriteLists$,
-      duplicateNameErrorMessage: this.translocoService.translate('itemManager.favorites.duplicateNameMessage'),
+      duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.favorites.duplicateNameMessage'),
     };
   }
 

@@ -10,6 +10,25 @@
   }
 }
 
+#order-items-title {
+  margin-bottom: 5px;
+}
+
+#order-items-subtitle {
+  font-size: 12px;
+}
+
+.sync-order-container {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+}
+
+.sync-data-time {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
 :host ::ng-deep .dx-toolbar {
   .dx-toolbar-items-container {
     height: 32px !important;
@@ -18,5 +37,5 @@
 
 :host ::ng-deep #order-items-grid dx-data-grid {
   min-width: 100%;
-  min-height: calc(100% - 45px);
+  min-height: calc(100% - 55px);
 }
