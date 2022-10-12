@@ -209,6 +209,13 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawing-views/data-access": [
+        "libs/shared/estimating/drawing-views/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-views/feature": [
+        "libs/shared/estimating/drawing-views/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-views/model": ["libs/shared/estimating/drawing-views/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/data-access": [
         "libs/shared/estimating/drawings/data-access/src/index.ts"
       ],
@@ -293,9 +300,6 @@
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
-      "@hcworkspace/shared/views/data-access": ["libs/shared/views/data-access/src/index.ts"],
-      "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],
-      "@hcworkspace/shared/views/model": ["libs/shared/views/model/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
