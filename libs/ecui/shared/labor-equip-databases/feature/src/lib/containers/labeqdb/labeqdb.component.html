@@ -5,7 +5,7 @@
       <div id="labeqdbs-title" class="title">
         {{tl('labeqdbs.title')}}
       </div>
-      <div id="labeqdb-buttons" class="button-container">
+      <div id="labeqdb-buttons" class="button-container" (keydown)="buttonBarKeyDown($event)" (keyup)="buttonBarKeyUp($event)">
         <ng-container *ngIf="showFind">
           <div *ngIf="true" class="text-input-wrapper">
             <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
@@ -95,7 +95,8 @@
       <div class="row align-items-center w-100 m-0"
         *ngFor="let labEqDb of allLabEqDbs; let i = index">
         <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
-          (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)">
+          (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)"
+          (doubleClicked)="onDoubleClickRow($event)">
         </twineworkspace-labeqdb-row>
       </div>
     </div>
@@ -112,7 +113,7 @@
       <div class="col">
         <div class="row justify-content-between">
           <div class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewLabEqDbCancel()" tabindex="0" (keydown)="onCloseKeyDown($event)">
+          <div class="dialog-close col-auto" (click)="onNewLabEqDbCancel()" tabindex="0" (keydown)="onNewLabEqCloseKeyDown($event)">
             <div class="dialog-x">&times;</div>
           </div>
         </div>
