@@ -91,9 +91,12 @@
           ></icon-button>
         </div>
         <div class="button-wrapper">
-          <primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
-            (onButton)="onShowCreateModal(table.id, 'create')" [disabled]="snackBarIsOpen || hasLabEqDbError">
-          </primary-button>
+          <!--<primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
+            (onButton)="onShowCreateModal(table.id, 'create')" (onKeyUp)="onKeyUpCreate($event, table.id)" [disabled]="snackBarIsOpen || hasLabEqDbError">
+          </primary-button>-->
+          <button class="dialog-ok-button" (click)="onShowCreateModal(table.id, 'create')" (keydown)="onKeyDownCreate($event, table.id)">
+            {{'+ ' + tl('create')}}
+          </button>
         </div>
       </div>
     </div>
@@ -131,7 +134,7 @@
       <div class="col">
         <div class="row justify-content-between">
           <div id="new-record-dialog-title" class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewRecordCancel()" tabindex="0" (keydown)="onCloseKeyDown($event)">
+          <div class="dialog-close col-auto" (click)="onNewRecordCancel()" tabindex="0" (keydown)="onNewRecordCloseKeyDown($event)">
             <div class="dialog-x">&times;</div>
           </div>
         </div>
