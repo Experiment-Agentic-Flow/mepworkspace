@@ -21,6 +21,7 @@ export default class PatternSearchTool extends AnnotationTool {
   private mouseStartCoord: { x: number; y: number };
 
   constructor(
+    private patternUtilities: PatternUtils,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
@@ -132,7 +133,7 @@ export default class PatternSearchTool extends AnnotationTool {
       const workspace = this.workspaceUtil.getWorkspaceForAnnotation(this.rectangle);
 
       if (workspace) {
-        points = this.utilities.buildSubRegionPoints(workspace);
+        points = this.patternUtilities.buildSubRegionPoints(workspace);
         points = points.map((point) => Calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
       }
 

@@ -20,6 +20,12 @@ export default class Config {
   static readonly PNG_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
   static readonly SVG_IMAGE_DPI = 96;
 
+  // The drawing used to load at the center of the canvas with the size 300 with 150,
+  // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.
+  // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
+  static readonly DEFAULT_CENTER_TOP = 75;
+  static readonly DEFAULT_CENTER_LEFT = 150;
+
   static DRAWINGSCALE: Scale = Config.getDefaultScale();
 
   static isIsoScale(scaleId: string): boolean {

@@ -1,5 +1,7 @@
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   Count,
+  RepeatSearchTarget,
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchResult,
@@ -50,21 +52,21 @@ export const deletePatternSubSearchFailure = createAction(
 );
 export const repeatSearches = createAction(
   '[Autocount] Repeat Searches',
-  (searchIds: string[], targets: { fileUrl: string }[]) => ({
+  (searchIds: string[], targets: RepeatSearchTarget[]) => ({
     searchIds,
     targets,
   })
 );
 export const repeatSearchesSuccess = createAction(
   '[Autocount] Repeat Searches Success',
-  (searchIds: string[], targets: { fileUrl: string }[]) => ({
+  (searchIds: string[], targets: RepeatSearchTarget[]) => ({
     searchIds,
     targets,
   })
 );
 export const repeatSearchesFailure = createAction(
   '[Autocount] Repeat Searches Failure',
-  props<{ searchIds: string[]; targets: { fileUrl: string }[]; error: any }>()
+  props<{ searchIds: string[]; targets: RepeatSearchTarget[]; error: any }>()
 );
 
 export const rerunSearch = createAction(

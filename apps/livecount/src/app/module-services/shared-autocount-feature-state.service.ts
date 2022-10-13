@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { StateService } from '@hcworkspace/shared/estimating/autocount/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ export class SharedAutocountFeatureStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   activeDrawing$: Observable<Drawing>;
   allDrawings$: Observable<Drawing[]>;
-  allWorkspacesByEstimateId$: Observable<Annotation[]>
+  allWorkspacesByEstimateId$: Observable<Annotation[]>;
 
   constructor(
     drawingsFacade: DrawingsFacade,
@@ -28,12 +28,7 @@ export class SharedAutocountFeatureStateService extends StateService {
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
   }
 
-  getWorkspacesByEstimateIdAndGroupTypes(estimateId: string, groupTypes: string[]): Observable<Annotation[]> {
-    const workspaces = ['polygonWorkspace', 'rectangleWorkspace'];
-
-    return this.annotationsService.getAnnotationsByEstimateIdAndGroupTypes(
-      estimateId,
-      groupTypes
-    ) as Observable<Annotation[]>;
+  getWorkspacesByEstimateId(estimateId: string) {
+    return this.annotationsService.getWorkspacesByEstimateId(estimateId);
   }
 }

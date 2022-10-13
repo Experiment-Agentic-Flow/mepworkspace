@@ -12,7 +12,9 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
+const { GROUP_TYPE } = AnnotationsConstants;
 @Injectable({
   providedIn: 'root',
 })
@@ -128,14 +130,19 @@ export class AnnotationsService {
     );
   }
 
-  getAnnotationsByEstimateIdAndGroupTypes(estimateId: string, groupTypes: string[]) {
+  getWorkspacesByEstimateId(estimateId: string) {
+    const groupTypes = [GROUP_TYPE.polygonWorkspace, GROUP_TYPE.rectangleWorkspace];
+    return this.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes);
+  }
+
+  getAnnotationsByEstimateIdAndGroupTypes(estimateId: string, groupTypes: string[]): Observable<AnnotationGroup[]> {
     let params = new HttpParams();
 
     groupTypes.forEach((groupType: string) => {
       params = params.append('GroupTypes', groupType);
     });
 
-    return this.httpClient.get(`${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`, {
+    return this.httpClient.get<AnnotationGroup[]>(`${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`, {
       params,
     });
   }
