@@ -1,4 +1,3 @@
-import { SelectedProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
 import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -76,8 +75,6 @@ export const getProject = createAction('[Projects] Get Project', (projectId: str
 export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
 
 export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
-
-export const getSelectedProjectEvent = createAction('[Projects] Get Selected Project Event', props< {selectedProjectEvent: SelectedProject}>())
 
 const projectsActions = union({
   loadProjects,
