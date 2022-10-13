@@ -7,7 +7,6 @@ import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { of } from "rxjs";
 import { waitForAsync, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
@@ -17,7 +16,7 @@ import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-h
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
-import { ApplicationSettingsFacadeStub } from 'libs/ecui/application-settings/src/lib/+state/application-settings.facade.spec';
+import { StateService } from "../../../application-services/state.service";
 
 describe('transition', () => {
     let estimate: Estimate;
@@ -33,12 +32,20 @@ describe('transition', () => {
         getById(id: string) { return of(new FormulaDto()); }
       };
 
+      const stateServiceStub = <any>{
+        get userSettings$() {
+          return of({ value: { settings: { Views: <any>{} } } });
+        },
+        saveUserSettings: () => {}
+      };
+
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule],
             providers: [
-                TranslocoHelper.provide(), ApplicationSettingsFacadeStub.provide(),
+                TranslocoHelper.provide(),
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
+                { provide: StateService, useFactory: () => stateServiceStub },
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
             ]
         }).compileComponents();
@@ -48,7 +55,7 @@ describe('transition', () => {
         estimate = new Estimate("", "");
         //settingsServiceFacade = Inject(SettingsServiceFacade);
         const trans:TranslocoService = TestBed.inject(TranslocoService);
-        const settings:ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        const settings:StateService = TestBed.inject(StateService);
         const vil = new ViewInfoLoader(trans, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});

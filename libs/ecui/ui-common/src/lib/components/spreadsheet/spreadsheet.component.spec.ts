@@ -8,7 +8,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -96,11 +96,11 @@ describe(SpreadsheetComponent.name, () => {
   };
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+    const stateServiceStub = <any>{
+      get userSettings$() {
+        return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -133,7 +133,7 @@ describe(SpreadsheetComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }

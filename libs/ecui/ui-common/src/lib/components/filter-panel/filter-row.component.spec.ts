@@ -2,7 +2,6 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { of } from 'rxjs';
 
 import { FilterRowComponent } from './filter-row.component';
@@ -10,7 +9,7 @@ import { FilterModel } from './filter-model';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common";
-
+import { StateService } from "../../application-services/state.service";
 import { UiCommonModule, FilterChangeEvent, FilterChangeTypes, FieldChooserFieldInfo, ValueChecked, NoneCondition, ViewSettingsDto, ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 
@@ -19,11 +18,11 @@ describe('FilterRowComponent', () => {
   let fixture: ComponentFixture<FilterRowComponent>;
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
+    const stateServiceStub = <any>{
+      get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -32,7 +31,7 @@ describe('FilterRowComponent', () => {
       providers: [
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   }));
