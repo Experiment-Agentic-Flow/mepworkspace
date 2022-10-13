@@ -10,6 +10,8 @@ test.describe('Quick connector App - advanced tests', async () => {
   let pageObject: AppPage;
   let accessToken: string;
   const backgroundColor = 'background-color';
+  const sleepTime = 1000;
+  const visibilySleepTime = 2000;
   const clickColor = 'rgb(0, 95, 158)'; // dark blue
   const hoverColor = 'rgb(33, 124, 187)'; // light blue
   const availableConnections = 'Available connections';
@@ -33,6 +35,8 @@ test.describe('Quick connector App - advanced tests', async () => {
 
     await firstElement.hover();
 
+    await pageObject.waitTimeout(sleepTime);
+    
     const backgroundColor = await pageObject.getCssProperty(firstElement, 'background-color');
 
     expect(backgroundColor).toBe(hoverColor);
@@ -40,13 +44,16 @@ test.describe('Quick connector App - advanced tests', async () => {
 
   test('Test 02 - should be dark blue when click on the second element ', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
-    await expect(secondElement).toBeVisible();
+  
+    await expect(secondElement).toBeVisible({timeout: visibilySleepTime});
     await expect(secondElement).toBeEnabled();
 
     await secondElement.click();
 
-    const variabila = await pageObject.getCssProperty(secondElement,backgroundColor);
-    expect(variabila).toBe(clickColor);
+    await pageObject.waitTimeout(sleepTime);
+
+    const bgColor = await pageObject.getCssProperty(secondElement, backgroundColor);
+    expect(bgColor).toBe(clickColor);
   });
 
   test('Test 03 - should the Connect button be enabled after click on an element', async () => {
@@ -54,6 +61,8 @@ test.describe('Quick connector App - advanced tests', async () => {
     await expect(secondElement).toBeEnabled();
 
     await secondElement.click();
+
+    await pageObject.waitTimeout(sleepTime);
 
     const cancelButtonClasses = await pageObject.getCancelButton();
 
@@ -63,16 +72,17 @@ test.describe('Quick connector App - advanced tests', async () => {
   test('Test 04 - should display details of selected connection after click on the element', async () => {
     const firstElementIndex = 0;
     const firstElement = await pageObject.getEntityListEntry(firstElementIndex);
+    expect(firstElement).toBeVisible({timeout: visibilySleepTime});
     expect(firstElement).toBeEnabled();
 
     await firstElement.click();
+    await pageObject.waitTimeout(sleepTime);
 
     const elementsFromDetailArea = await pageObject.getPropertyValuesFromDetailArea(0);
-
     const elementsFromGridContainer = await pageObject.getPropertiesFromGridContainer(firstElementIndex);
-    expect(elementsFromGridContainer).toBeVisible();
-
     const elementsFromDetailAreaCount = await elementsFromDetailArea.count();
+
+    await pageObject.waitTimeout(sleepTime);
 
     for (let i = 0; i < elementsFromDetailAreaCount; i++) {
       expect(elementsFromDetailArea[i]).toBeDefined();
@@ -87,8 +97,10 @@ test.describe('Quick connector App - advanced tests', async () => {
 
     await thirdElement.click();
 
+    await pageObject.waitTimeout(sleepTime);
+
     for (let i = 0; i < 15; i++) {
-       await pageObject.pressKey('PageDown');
+      await pageObject.pressKey('PageDown');
     }
 
     const availableSolutionsCount = await (await pageObject.getElementsFromGridContainer()).count() - 1;
@@ -106,7 +118,7 @@ test.describe('Quick connector App - advanced tests', async () => {
     const selectedSolution = await pageObject.getWeb3dPanel();
 
     expect(selectedSolution).toBeDefined();
-    expect(await pageObject.getCssProperty(selectedSolution,"visibility")).not.toBe("collapse");
+    expect(await pageObject.getCssProperty(selectedSolution, "visibility")).not.toBe("collapse");
   });
 
   test('Test 07 - should display element-count with bigger font weight', async () => {
@@ -117,7 +129,7 @@ test.describe('Quick connector App - advanced tests', async () => {
 
     const elementCount = await pageObject.getElementCountForSelected();
 
-    expect(await pageObject.getCssProperty(elementCount,"font-weight")).toBe('700');
+    expect(await pageObject.getCssProperty(elementCount, "font-weight")).toBe('700');
   });
 
   test('Test 08 - should display element-description with smaller font weight', async () => {
@@ -128,6 +140,6 @@ test.describe('Quick connector App - advanced tests', async () => {
 
     const elementDescription = await pageObject.getElementDescriptionForSelected();
 
-    expect(await pageObject.getCssProperty(elementDescription,"font-weight")).toBe('400');
+    expect(await pageObject.getCssProperty(elementDescription, "font-weight")).toBe('400');
   });
 });
