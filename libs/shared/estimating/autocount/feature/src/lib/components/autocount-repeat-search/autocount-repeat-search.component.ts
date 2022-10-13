@@ -1,12 +1,13 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PatternUtils } from 'libs/shared/canvas-framework/util/src/lib/core/utilities.pattern';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-autocount-repeat-search',
@@ -19,19 +20,21 @@ export class AutocountRepeatSearchComponent {
 
   searchResults$: Observable<SearchResult[]>;
   allDrawings$: Observable<Drawing[]>;
-  allWorkspaces$: Observable<any>;
+  allWorkspaces: Annotation[];
 
   selectedSearches: Set<string>;
-  repeatData: { pngPath: string; workspace: Annotation }[];
-
-  hasWorkspaces: boolean = false;
-  estimateId: string;
+  repeatTargets: { pngPath: string; svgPath?: string; workspace?: Annotation }[];
 
   constructor(
     private autocountFacade: AutocountFacade,
     private stateService: StateService,
-    private searchResultService: SearchResultService
+    private searchResultService: SearchResultService,
+    private patternUtils: PatternUtils
   ) {
+    this.selectedSearches = new Set([]);
+    this.repeatTargets = [];
+    this.allWorkspaces = [];
+
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$.pipe(
       map((searches) => searches.filter((s) => s.isDone && s.isRepeatable))
     );
@@ -43,36 +46,39 @@ export class AutocountRepeatSearchComponent {
       )
     );
 
-    this.stateService.selectedEstimateId$.subscribe((estimateId) => {
+    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       if (estimateId) {
-        const workspaces = [];
-        this.allWorkspaces$ = this.stateService.getWorkspacesByEstimateIdAndGroupTypes(estimateId, workspaces).pipe(take(1));
+        this.getWorkspaces(estimateId);
       }
     });
+  }
 
-    this.selectedSearches = new Set([]);
-    this.repeatData = [];
+  private getWorkspaces(estimateId) {
+    this.stateService
+      .getWorkspacesByEstimateId(estimateId)
+      .pipe(take(1))
+      .subscribe((annotationWorkspaceDomainList: AnnotationGroup[]) => {
+        annotationWorkspaceDomainList.forEach((annotationWorkspaceDomain) => {
+          this.allWorkspaces = this.allWorkspaces.concat(annotationWorkspaceDomain.annotations);
+        });
+      });
   }
 
   onCancel() {
     this.reset();
   }
 
-  onSearch() {
-    const targets: { fileUrl: string; workspace: Annotation }[] = this.repeatData.map((repeatData) => {
-      return {
-        fileUrl: repeatData.pngPath,
-        workspace: repeatData.workspace,
-      };
-    });
-    this.autocountFacade.repeatSearches([...this.selectedSearches.values()], targets);
+  async onSearch() {
+    const requestTargetData = await this.patternUtils.buildRequestTargetData(this.repeatTargets);
+    this.autocountFacade.repeatSearches([...this.selectedSearches.values()], requestTargetData);
 
     this.reset();
   }
 
   private reset() {
+    this.close.emit();
     this.selectedSearches.clear();
-    this.repeatData.clear();
+    this.repeatTargets = [];
   }
 
   getSearchTitle(searchResult: SearchResult) {
@@ -87,19 +93,27 @@ export class AutocountRepeatSearchComponent {
     }
   }
 
-  onRepeatTargetItemClicked(drawing: Drawing, workspace: Annotation) {
-    // if (this.repeatData.has({ pngPath: drawing.pngPath, workspace })) {
-    //   this.repeatData.delete({ pngPath: drawing.pngPath, workspace });
-    // } else {
-    //   this.repeatData.add({ pngPath: drawing.pngPath, workspace });
-    // }
-
-    this.repeatData.find((data) => {
-      if (data.pngPath === drawing.pngPath && data.workspace.id === workspace.id) {
-        this.repeatData.remove(data);
-      }
+  onRepeatTargetItemClicked(drawing: Drawing, workspace?: Annotation) {
+    const index = this.repeatTargets.findIndex((data) => {
+      return (
+        data.pngPath === drawing.pngPath && data.svgPath === drawing.imagePath && data.workspace?.id === workspace?.id
+      );
     });
 
-    this.repeatData.push({ pngPath: drawing.pngPath, workspace });
+    if (index > -1) {
+      this.repeatTargets.splice(index, 1);
+    } else {
+      this.repeatTargets.push({
+        pngPath: drawing.pngPath,
+        svgPath: drawing.imagePath,
+        workspace,
+      });
+    }
+  }
+
+  checkTargetAlreadySelected(pngPath: string, workspace?: Annotation): boolean {
+    return this.repeatTargets.some((target) => {
+      return target.pngPath === pngPath && target.workspace === workspace;
+    });
   }
 }

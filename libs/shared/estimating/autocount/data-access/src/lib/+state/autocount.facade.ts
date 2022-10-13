@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
 import {
   Count,
+  RepeatSearchTarget,
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchTemplate,
@@ -61,7 +61,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, counts }));
   }
 
-  repeatSearches(searchIds: string[], targets: { fileUrl: string, workspace: Annotation }[]) {
+  repeatSearches(searchIds: string[], targets: RepeatSearchTarget[]) {
     this.store.dispatch(AutocountActions.repeatSearches(searchIds, targets));
   }
 
