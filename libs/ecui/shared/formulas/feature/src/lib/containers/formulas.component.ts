@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,8 @@ import { BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageTy
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'twineworkspace-formulas',
@@ -41,8 +43,8 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
     //load all the system formulas
     this.formulaRepository.getFormulas().subscribe(
       (data) => {
-        this.allFormulas = data;
-        this.allFormulas.sort((a,b) => FieldUtils.compareStrings(a.name, b.name));//a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()));
+        this.allFormulas = data;        
+        this.sortRows();
         this.columnHeadersLogic.rows = this.allFormulas;
       }
       // ,(error) => {
@@ -64,6 +66,10 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
     this.allFormulas = [...this.columnHeadersLogic.rows];
   }
 
+  sortRows() {
+    this.allFormulas.sort((a,b) => FieldUtils.compareStrings(a.name, b.name));
+  }
+
   // ngOnDestroy() {
   //   this._snackbarService.clearEntry();
   //   this.unsubscribe.next();
@@ -73,6 +79,26 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
   get hasFormulaError(): boolean {
     //TODO
     return false;
+  }
+
+  duplicatedFormula(formulaToDuplicate: Formula) {
+    const duplicateFormula = FormulasComponent.clone(formulaToDuplicate);
+    duplicateFormula.name = this.getDuplicateFormulaDescription(formulaToDuplicate.name);
+    const localizationMessage = this.translation.translate('formulas.duplicateSuccess');
+      this.formulaRepository.add(duplicateFormula).subscribe(
+        (result) => {         
+          const formula = Formula.fromDto(result);
+          this.formulaRepository.add(result).subscribe(() => {
+            this.allFormulas.push(formula);
+            this.sortRows();
+            this.showSnackbar(
+              localizationMessage,
+              SnackbarEntryMessageType.Success,
+              SnackbarEntryActionType.None
+            );
+          });
+        }
+      );
   }
 
   private uniqueFormulaName() {
@@ -100,7 +126,7 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
   deleteFormula(formula: Formula) {
     this.formulaRepository.delete(formula.id).subscribe(
       () => {
-        const localizationMessage = this.translation.translate('costTypes.deleteSuccess');
+        const localizationMessage = this.translation.translate('formulas.deleteSuccess');
         this.showSnackbar(
           localizationMessage,
           SnackbarEntryMessageType.Success,
@@ -142,6 +168,7 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
         if (data) {
           this.formulaRepository.add(data).subscribe(() => {
             this.allFormulas.push(formula);
+            this.sortRows();
           });
         }
       });
@@ -197,5 +224,51 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
       this._snackbarService.entry !== undefined
       /*&& this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo*/
     );
+  }
+
+  getDuplicateFormulaDescription(duplicateFormulaDescription: string): string {
+    let formulaName =
+      duplicateFormulaDescription.indexOf('Copy') === -1
+        ? 'Copy of ' + duplicateFormulaDescription
+        : duplicateFormulaDescription;
+    if (formulaName.indexOf('Copy') > -1) {
+      let number = 1;
+      let isFormulaAlreadyAvailable = this.allFormulas.findIndex(formula => formula.name === formulaName);
+      if (isFormulaAlreadyAvailable > -1) {
+        formulaName = formulaName.replace('Copy of', 'Copy ' + number.toString() + ' of');
+        const descArray = formulaName.split(' ');
+
+        if (formulaName.indexOf('Copy of') === -1) number = +descArray[1];
+        while (number) {
+          isFormulaAlreadyAvailable = this.allFormulas.findIndex(formula => formula.name === formulaName);
+          if (isFormulaAlreadyAvailable > -1) {
+            number++;
+          } else {
+            break;
+          }
+          descArray[1] = FormatParse.getFormattedNumberText(number, '');
+          formulaName = descArray.join(' ');
+        }
+      }
+    }
+
+    return formulaName;
+  }
+
+  static clone(formula: Formula): Formula {
+    let newFormula = new Formula();
+    newFormula = cloneDeep(formula);
+    newFormula.id = undefined;
+
+    if (newFormula.variables) {
+      newFormula.variables = formula.variables.map(v => {
+        const newAssemblyVariable = new Variable();
+        Object.assign(newAssemblyVariable, v);
+        newAssemblyVariable.id = Guid.create().toString();
+        return newAssemblyVariable;
+      });
+    }
+
+    return newFormula;
   }
 }

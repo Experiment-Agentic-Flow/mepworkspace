@@ -20,7 +20,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   manageFolderForm: FormGroup;
   isOnSubmit = false;
   parentFolder: AssemblyFolder;
-  invalidFolderName = false;
+  errorKey: string = null;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -28,7 +28,6 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(folder => this.parentFolder = folder);
@@ -39,23 +38,24 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     });
 
     this.assembliesFacade.saveFolderStatus$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(status => {
-       if(status == FolderStatusMode.Done){
-        this.closePopUp();
-       }
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(status => {
+        if (status == FolderStatusMode.Done) {
+          this.closePopUp();
+        }
 
-    });
+      });
 
     this.assembliesFacade.error$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(error => {
-       if(error != null){
-        this.invalidFolderName = true;
-       }
-
-    });
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(serverError => {
+        if (serverError != null) {
+          const folderNameError = serverError.error?.errors["FolderName"];
+          this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+        }
+      });
   }
+
   public get showWarningForInvalidFolderName() {
     return this.manageFolderForm.get('folderName').invalid && this.isOnSubmit;
   }
@@ -92,19 +92,19 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  onPopupHiding(){
+  onPopupHiding() {
     this.closePopUp();
-     this.assembliesFacade.resetError();
-     this.invalidFolderName = false;
+    this.assembliesFacade.resetError();
+    this.errorKey = null;
   }
 
-  onFolderNameKeyPress(){
+  onFolderNameKeyPress() {
     this.onResetError();
   }
 
-  onResetError(){
+  onResetError() {
     this.assembliesFacade.resetError();
-    this.invalidFolderName = false;
+    this.errorKey = null;
   }
 
 }

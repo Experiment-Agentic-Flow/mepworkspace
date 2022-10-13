@@ -100,6 +100,7 @@ export const environment = {
 
   reportIds: {
     manufacturer: {
+      contentHealth: '8095ecc5-0cc9-4812-9cc6-fb8b714ac0bc',
       ads: 'de2bac42-5bb5-4f20-a9d5-84bca31b9cad',
       itemSearch: '3fb53426-20f7-465f-838a-3a8f662137c9',
       downloads: 'f4989b6c-be46-4a92-a25f-da2a63e3f40a',
