@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Style } from '@hcworkspace/shared/styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -8,12 +8,12 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';

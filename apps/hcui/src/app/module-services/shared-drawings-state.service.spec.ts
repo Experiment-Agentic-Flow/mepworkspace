@@ -9,7 +9,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
