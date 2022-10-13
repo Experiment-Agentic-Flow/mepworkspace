@@ -4,6 +4,9 @@ import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/
 export class TakeoffVariable {
   variable: Variable;
   textInputLogic: TextInputLogic;
+  isReadOnly: boolean = false;
+  linked: boolean = false;
+  annotationGroupId: string;
 
   constructor(variable: Variable) {
     this.variable = variable;
