@@ -47,13 +47,9 @@ export class ProjectsComponent implements OnInit {
         this.selectedProjectId = selectedProjectId;
 
         if (allUserProjects.length < 1) {
-          this.projectsGrid.setEmptyGridToolbarItems();
+          this.setEmptyGridToolbarItems();
         }
       });
-
-    this.projectsGrid.setEmptyGridToolbarItems = () => {
-      this.setEmptyGridToolbarItems();
-    }
 
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
