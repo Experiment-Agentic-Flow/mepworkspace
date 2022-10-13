@@ -44,3 +44,27 @@
   textarea[disabled] {
     background-color: $col_gray_light;
   }
+
+  .link-button {
+    position: relative;
+    top: 19px;
+    width: 32px;
+    height: 32px;
+    display: inline-block;
+    margin-right: 16px;
+    padding: 5px;
+  }
+
+  .item-details {
+    padding-top: 20px;
+    font-family: 'Open Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.0015em;
+    color: #000000;
+  }
+  
