@@ -53,7 +53,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureLineItemAttachments$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
-  isDevAutomaticFittings$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;

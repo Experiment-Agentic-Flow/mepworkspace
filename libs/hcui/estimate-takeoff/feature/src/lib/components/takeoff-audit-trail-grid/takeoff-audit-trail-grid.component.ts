@@ -69,7 +69,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
-  isDevAutomaticFittings: boolean;
   isLineItemAttachmentsEnabled: boolean;
 
   @Input() dataSource: DataSource;
@@ -285,10 +284,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
-
-    this.stateService.isDevAutomaticFittings$.pipe(take(1)).subscribe((isDevAutomaticFittings) => {
-      this.isDevAutomaticFittings = isDevAutomaticFittings;
-    });
   }
 
   private addNoDataText(event: any) {
@@ -336,7 +331,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedRows.next(e.selectedRowsData || []);
 
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    if (this.isDevAutomaticFittings && selectedLineItem) {
+    if (selectedLineItem) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }
