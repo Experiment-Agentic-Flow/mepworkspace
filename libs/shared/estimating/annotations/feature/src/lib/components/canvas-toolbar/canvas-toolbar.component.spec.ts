@@ -6,8 +6,8 @@ import {
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
@@ -17,9 +17,9 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
-import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;

@@ -44,10 +44,11 @@
                 <div>
                   <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
                 </div>
-                <div id="takeoff-calculator-header">
-                    <h3 id="takeoff-calculator-title">{{ tl('takeoffCalculator') }}</h3>
+                <div id="item-calculator-header">
+                    <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                 </div>
                 <twineworkspace-takeoff-calculator  
+                [canLinkVariable]="true"
                 [unitByCodeRepository]="unitByCodeRepository"
                 [estimateItem]="selectedEstimateItem"
                 (onAdd)="onAdd($event)"

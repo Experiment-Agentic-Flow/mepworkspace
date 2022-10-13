@@ -6,7 +6,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';

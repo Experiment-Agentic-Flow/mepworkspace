@@ -93,7 +93,7 @@ libs/persist/                                                     @@EstimationGr
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/mep-license/	                                        @@EstimationGroup
-libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
+libs/shared/estimating/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
@@ -110,7 +110,7 @@ libs/shared/ui/src/lib/components/country-select/	                @@Bizet
 libs/shared/util/	                                                @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
 libs/shared/projects/	                                            @@Beethoven @@Phoenix
-libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
+libs/shared/estimating/annotation-layers/	                                              @@Panthers @@Phoenix @@Galaxy
 libs/shared-projects-desktop-ui/                                  @@Atom
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup

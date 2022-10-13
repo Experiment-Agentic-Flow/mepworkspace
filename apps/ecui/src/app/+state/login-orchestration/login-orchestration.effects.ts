@@ -8,7 +8,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from '../../app.constants';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
@@ -54,7 +54,8 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+       localStorage.removeItem("closeTabs");
+       return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
   );
@@ -103,6 +104,18 @@ export class LoginOrchestrationEffects {
         OrchestrationActions.doWorkBehindFeatureFlag(),
       ])
     )
+  );
+
+  loggedOut$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.LogoutSuccess),
+        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
+        tap(([action, _]) => {
+          localStorage.setItem("closeTabs","true");
+        })
+      ),
+    { dispatch: false }
   );
 
   sendGainSightInfo$ = createEffect(
