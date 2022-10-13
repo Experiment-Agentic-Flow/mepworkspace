@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('sxui/procurement-projects/data-access');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: join(__dirname, '../../../../testreports/sxui-procurement-projects-data-access'),
-      outputFile: 'sxui-procurement-projects-data-access.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/sxui-procurement-projects-data-access/coverage'),
       check: {
         emitWarning: false,
         global: {
