@@ -1,7 +1,6 @@
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',

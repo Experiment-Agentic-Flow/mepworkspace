@@ -3,9 +3,7 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SetToken} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
-  GetSession,
   MepAuthenticateFacade,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -47,13 +45,5 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.setToken$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['']);
-  });
-
-  it('should dispatch GetSession on clearApplicationSettings action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
-
-    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 });
