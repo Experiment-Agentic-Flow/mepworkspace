@@ -14,6 +14,8 @@ export class ProjectsService {
   }
 
   getCurrentUserRoleForAllProjects() {
+    //TODO - why do we have both this method and getAllProjects
+    //SS - My opinion is that /procurementsprojects should return directly what we need, we should not have direct calls to TC
     return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
   }
 
@@ -43,9 +45,5 @@ export class ProjectsService {
 
   deleteProject(projectId: string) {
     return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`);
-  }
-
-  getUsersConnectLicenses() {
-    return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
 }
