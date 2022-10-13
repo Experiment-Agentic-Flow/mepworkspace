@@ -497,45 +497,80 @@ describe('EstimateComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
-
-  // TODO: Write unit tests for onAddOrSubtract
-  /*
-  it('should add and subtract with takeoffqty value', () => {
-    component.onAdd(11);
-
+  it('should add takeoffqty result value to estimate grid takeoffqty cell for normal item', () => {
     component.estimate = new Estimate('1', 'test');
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
-    item.takeoffUnit = "acre";
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = item;
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = "acre";
 
-    component.onAdd(11);
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, false);
+    expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
+  });
 
-    component.onSubtract(2);
-    expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(14);
-
-    // Assm header
+  it('should subtract takeoffqty result value to estimate grid takeoffqty cell for Assembly header item', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
-    component.takeoffCalculatorEstimateItem.assemblyHeaderId = '4';
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
     component.takeoffCalculatorEstimateItem.childItems = [item];
 
     component.assemblyMemberCalculationResults = [new FormulaResult()];
     component.assemblyMemberCalculationResults[0].value = 6;
     component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
-    component.onAdd(11);
-
-    // Error
-    spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAdd(11);
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, true);
+    expect(component.takeoffCalculatorEstimateItem.isAssemblyHeader).toBe(true);
   });
-*/
+
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if got error on update item takeoff qty', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
+    component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+    component.takeoffCalculatorEstimateItem.childItems = [item];
+
+    component.assemblyMemberCalculationResults = [new FormulaResult()];
+    component.assemblyMemberCalculationResults[0].value = 6;
+    component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
+  });
+
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
+    component.takeoffCalculatorEstimateItem = undefined;
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
+  });
+
   it('clear deleted WbsType', () => {
     let estimate = new Estimate('21', 'test 1');
     const wbsType = new WbsType('1', '1', 'test', 'code');

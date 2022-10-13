@@ -48,6 +48,7 @@ describe('TakeoffCalculatorComponent', () => {
     annotationsFacade.annotationCount$ = EMPTY;
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
     annotationsFacade.annotationsSaved$ = EMPTY;
+    annotationsFacade.annotationGroups$ = EMPTY;
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
