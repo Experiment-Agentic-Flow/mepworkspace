@@ -7,7 +7,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_T
 import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { of, Subject } from 'rxjs';
@@ -25,7 +25,7 @@ describe('EstimateItemCommandExecuter', () => {
   let viewState: ViewState;
   let adapter: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
-  let settingsFacade: ApplicationSettingsFacade;
+  let stateServiceStub : StateService;
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
@@ -48,17 +48,15 @@ describe('EstimateItemCommandExecuter', () => {
     loadAll() { return of([]) },
   };
 
-  const applicationSettingsFacadeStub = <any>{
-    get userAppData$() {
+  const stateServiceMockStub = <any>{
+    get userSettings$() {
       return of({
-        value: {
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
           settings: { dontAskClipboardFF: false, Views: {} },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-        }
       });
     },
-    saveUserAppSettings: (value: any) => { }
+    saveUserSettings: (value: any) => { }
   };
 
   beforeEach(() => {
@@ -68,7 +66,7 @@ describe('EstimateItemCommandExecuter', () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibraryFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceMockStub },
       ]
     }).compileComponents();
   });
@@ -88,9 +86,9 @@ describe('EstimateItemCommandExecuter', () => {
     itemService = TestBed.inject(CostLibraryItemService);
     ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-    settingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    stateServiceStub = TestBed.inject(StateService);
 
-    subject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, settingsFacade);
+    subject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
   });
 
   it("should create", () => {
@@ -138,7 +136,7 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapter = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, settingsFacade);
+    let newSubject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
@@ -263,7 +261,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it('should set User AppData', () => {
-    const spy = spyOn(settingsFacade, 'saveUserAppSettings');
+    const spy = spyOn(stateServiceStub, 'saveUserSettings');
     subject.setUserAppData(['test']);
     expect(spy).toHaveBeenCalled();
 
@@ -272,7 +270,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it('should get User AppData', () => {
-    const spy = spyOnProperty(applicationSettingsFacadeStub, 'userAppData$').and.returnValue(
+    const spy = spyOnProperty(stateServiceStub, 'userSettings$').and.returnValue(
       of({
         value: {
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },

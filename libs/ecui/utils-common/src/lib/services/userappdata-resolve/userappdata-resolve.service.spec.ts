@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-
 import { UserAppDataResolverService } from './userappdata-resolve.service';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { of, Observable } from 'rxjs';
 
 describe('UserAppDataResolverService', () => {
   beforeEach(() => {
-    const applicationSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      get userAppDataLoaded$() {
+    const stateServiceStub: StateService = <any>{
+      get isUserSettingsLoaded$() {
         return of({});
       }
     };
@@ -15,7 +14,7 @@ describe('UserAppDataResolverService', () => {
     TestBed.configureTestingModule({
       providers: [
         UserAppDataResolverService,
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     });
   });
@@ -25,9 +24,9 @@ describe('UserAppDataResolverService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should call userAppDataLoaded$ on resolve', () => {
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    spyOnProperty(applicationSettingsFacade, 'userAppDataLoaded$').and.returnValue(of(true));
+  it('should call isUserSettingsLoaded$ on resolve', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isUserSettingsLoaded$').and.returnValue(of(true));
 
     const service: UserAppDataResolverService = TestBed.inject(UserAppDataResolverService);
     const emits = [];

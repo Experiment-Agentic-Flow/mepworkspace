@@ -4,7 +4,6 @@ import { GroupSortRowComponent } from './group-sort-row.component';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { of } from 'rxjs';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
 import { DataType } from "@hcworkspace/ecui/utils-common";
@@ -13,17 +12,17 @@ import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/fi
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { ViewSettingsDto, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { ViewSortOrGroup } from '../../spreadsheet/view/view-sortorgroup';
-
+import { StateService } from '../../../application-services/state.service';
 describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
+    const stateServiceStub = <any>{
+      get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -32,7 +31,7 @@ describe('GroupSortRowComponent', () => {
       providers: [
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   }));
