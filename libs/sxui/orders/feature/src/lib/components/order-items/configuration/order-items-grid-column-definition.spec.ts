@@ -51,6 +51,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
         expect: {
           dataField: 'totalPrice',
           name: 'totalPrice',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {
@@ -108,9 +109,4 @@ describe('OrderItemsGridColumnDefinitions', () => {
     expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
 
-  it('should have two decimal places for totalPrice column value', () => {
-    const definitions = TestBed.inject(OrderItemsGridColumnDefinitions);
-
-    expect(definitions.totalPrice.customizeText({ value: 2.1234 })).toEqual('2.12');
-  });
 });
