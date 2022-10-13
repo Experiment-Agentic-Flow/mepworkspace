@@ -9,20 +9,20 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Scale } from '@hcworkspace/shared/scales/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { environment } from '../../environments/environment';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -104,6 +104,12 @@ describe('SharedAnnotationStateService', () => {
     drawingNameExists() {},
   };
 
+  const sharedGraphicalTakeoffSettingsStateService = <any>{
+    canvasSettings$: of(),
+    keyboardShortcuts$: of(),
+    userSettings$ : of(),
+  };
+
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
     const userSettingsFacadeStub = {
@@ -121,7 +127,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: SharedUserSettingsFacade, useFactory: () => userSettingsFacadeStub },
+        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -626,8 +632,8 @@ describe('SharedAnnotationStateService', () => {
       [KEY_BINDING_ACTION.paste]: 'ctrl+v',
       [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
     };
-    const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
-    settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);
+    const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({ keyboardShortcuts: keyboardShortcuts });
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.keyboardShortcuts$.subscribe((res) => result.push(res));

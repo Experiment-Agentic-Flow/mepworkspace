@@ -1,10 +1,11 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -16,8 +17,6 @@ import { AnnotationPointTextComponent } from '../annotation-point-text/annotatio
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { create } from 'domain';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
@@ -33,7 +32,7 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule,],
+      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,
@@ -99,7 +98,7 @@ describe('AnnotationPropertiesComponent', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
       annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
       annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-      
+
       createComponent();
       component.ngOnInit();
 
@@ -336,17 +335,18 @@ describe('AnnotationPropertiesComponent', () => {
       );
     });
 
-    describe('assetPath()', () => {
-      beforeEach(() => {
+    describe('pinIconSrc', () => {
+      it('should be the correct url', () => {
         createComponent();
+        expect(component.pinIconSrc).toBe(`/assets/estimation/images/pin.svg`);
       });
-        it('assetPath() should return correct url', () => {
-          const fileName = 'fileName';
-          const assetPath = component.assetPath(fileName);
+    });
 
-          expect(assetPath).toBe(`/assets/estimation/images/${fileName}`);
-        }
-      );
+    describe('annotationIconSrc', () => {
+      it('should be the correct url', () => {
+        createComponent();
+        expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
+      });
     });
   });
 });

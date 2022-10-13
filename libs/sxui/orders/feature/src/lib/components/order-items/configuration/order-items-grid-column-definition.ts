@@ -40,6 +40,7 @@ export class OrderItemsGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
       dataField: 'totalPrice',
       name: 'totalPrice',
+      cellTemplate: 'precisionTwoCell',
     });
   }
 
@@ -50,12 +51,10 @@ export class OrderItemsGridColumnDefinitions {
       name: 'costCode',
       allowEditing: true,
       editorOptions: { format: '#0', step: 0, showClearButton: true },
-      validationRules: [
-        createRequiredRule({
-          type: 'required',
-          message: this.translocoService.translate(`${this.translationBaseSelector}.costCodeWarning`),
-        })
-      ],
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent,
+      },
       minWidth: 80
     });
   }

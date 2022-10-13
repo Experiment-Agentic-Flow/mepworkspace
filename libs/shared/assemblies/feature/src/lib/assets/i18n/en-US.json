@@ -69,7 +69,8 @@
       "folderNamePlaceholder": "Enter name",
       "createNewFolderSuccess": "New folder was successfully created",
       "createNewFolderFailure": "New folder was not added",
-      "invalidFolderName": "You entered an invalid name"
+      "invalidFolderName": "You entered an invalid name",
+      "uniqueFolderNameRequired": "Unique folder name is required"
     },
      "folderTree":{
       "searchPlaceholder": "Search entire assembly library"
