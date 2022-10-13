@@ -3,9 +3,15 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
+import 
+ * as  MepAuthenticateActionTypes
+ from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+
 import {
   GetSession,
+  MepAuthenticateEffects,
   MepAuthenticateFacade,
+  MepCredentialService,
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -16,12 +22,14 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { DataPersistence } from '@nrwl/angular';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -51,14 +59,30 @@ describe('LoginOrchestrationEffects', () => {
       aptrinsicIdentify() {},
     };
 
+    const mepCredentialService = {
+      logout: () => {},
+    };
+    const initialState = {
+      auth: {
+        token: {
+          uuid: 'abc',
+          email: 'email',
+          name: 'name',
+        },
+      },
+    };
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
+        MepAuthenticateEffects,
+        DataPersistence,
+        provideMockStore({ initialState }),
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: MepCredentialService, useFactory: () => mepCredentialService },      
         provideMockActions(() => actions$),
       ],
     });
@@ -346,6 +370,22 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
+     
+  });
+  it('should set closetabs = true on local storage when LogoutSuccess action is dispatched', (done) => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isAuthenticated$ = of(false);
+    mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
+    const subject = TestBed.inject(MepAuthenticateEffects);
+    localStorage.setItem = jasmine.createSpy('setItem');
+    actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
+    const emissions = [];
+    subject.loggedOut$.subscribe((result) => {
+      emissions.push(result);       
+      done();
+    });
+    getTestScheduler().flush();
+    expect(emissions[0]).toEqual([new MepAuthenticateActionTypes.LogoutSuccess({} as any), false]);
   });
 });
 // });

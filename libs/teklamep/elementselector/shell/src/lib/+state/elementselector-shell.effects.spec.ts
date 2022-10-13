@@ -34,7 +34,6 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
-
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
     error: ErrorState;
@@ -271,27 +270,31 @@ describe('ElementSelectorEffects', () => {
     );
   });
 
-  it('loadShapes$', () => {
-    spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
-
-    actions$ = hot('-a', {
-      a: actions.loadDisciplinesSuccess({
-        commonProperties: null,
-        editComponent: null,
-        disciplines: [],
-      }),
-    });
-
-    expect(esEffects.loadShapes$).toBeObservable(
-      hot('-a', {
-        a: actions.loadShapesSuccess({
+  using
+    .cases([null, undefined], [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }])
+    .it('loadShapes$', (editComponent, shape) => {
+      spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+      initialState.editComponent.editComponent = editComponent;
+      actions$ = hot('-a', {
+        a: actions.loadDisciplinesSuccess({
           commonProperties: null,
-          editComponent: null,
-          shapes: testShapes,
+          editComponent: editComponent,
+          disciplines: [],
         }),
-      })
-    );
-  });
+      });
+
+      expect(esEffects.loadShapes$).toBeObservable(
+        hot('-a', {
+          a: actions.loadShapesSuccess({
+            commonProperties: null,
+            editComponent: editComponent,
+            shapes: testShapes,
+            shape: shape,
+          }),
+        })
+      );
+      initialState.editComponent.editComponent = undefined;
+    });
 
   it('loadShapes$- given shape', () => {
     spyOnProperty(UserConfig, 'IsShapeGiven').and.returnValue(true);
@@ -312,6 +315,7 @@ describe('ElementSelectorEffects', () => {
           commonProperties: null,
           editComponent: null,
           shapes: testShapes,
+          shape:undefined
         }),
       })
     );
@@ -546,13 +550,13 @@ describe('ElementSelectorEffects', () => {
 
   using
     .cases(
-      [null, null, 'Tee'],
-      [{ product: { class: 'Elbow', type: '-' } }, null, 'elbow'],
-      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround']
+      [null, null, 'Tee', undefined],
+      [{ product: { class: 'Elbow', type: '-' }, attributes:{shape:"Rectangular"} }, null, 'elbow', "Rectangular"],
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround', undefined]
     )
-    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
+    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting, shape) => {
       actions$ = hot('-a', {
-        a: actions.loadShapesSuccess({ editComponent, commonProperties, shapes: [] }),
+        a: actions.loadShapesSuccess({ editComponent, commonProperties, shapes: [], shape:shape }),
       });
 
       const service = TestBed.inject(FiltersService);
@@ -581,7 +585,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [] }),
+      a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [], shape: undefined }),
     });
 
     const service = TestBed.inject(FiltersService);

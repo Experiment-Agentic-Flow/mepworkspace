@@ -57,16 +57,24 @@ export class ElementSelectorEffects {
   loadShapes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadDisciplinesSuccess, actions.changeDiscipline),
-      withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([action, store]) =>
-        this.filtersService.getAvailableShapes(store.discipline).pipe(
-          map((shapesQueryResult) => {
+      withLatestFrom(
+        this.store$.select((store) => store.filters),
+        this.store$.select((store) => store.editComponent)
+      ),
+      switchMap(([action, filtersStore, editStore]) =>
+        this.filtersService.getAvailableShapes(filtersStore.discipline).pipe(
+          map((shapesQueryResult) => {    
+            let shape: FilterItem =
+              editStore.editComponent != undefined
+                ? { name: editStore.editComponent.attributes?.shape, id: editStore.editComponent.attributes?.shape }
+                : undefined;
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
               shapes: UserConfig.IsShapeGiven
                 ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape)
                 : shapesQueryResult,
+              shape,
             });
           })
         )

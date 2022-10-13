@@ -1,11 +1,11 @@
-import { Component, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 //import { FormulaService } from '../../services/formula.service';
 import { Router } from '@angular/router';
-import { DropdownItem, MoreKeys, KeyboardEventKey, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem, MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
@@ -17,6 +17,9 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() allFormulas: Formula[] = [];
   @Input() formula: Formula;
 
+  @Output() formulaDeleted = new EventEmitter<Formula>();
+  @Output() duplicatedFormula = new EventEmitter<Formula>();
+
   moreItems: DropdownItem[] = [];
   debugtest = 1;
   private unsubscribe = new Subject<void>();
@@ -25,7 +28,6 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     //private formulaService: FormulaService,
     private formulaRepository: FormulaRepository,
-    private readonly _snackbarService: SnackbarService,
     private readonly router: Router)
   { }
 
@@ -54,30 +56,28 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     moreMenuItems.key = MoreKeys.Edit;
     this.moreItems.push(moreMenuItems);
 
+    moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
+    moreMenuItems.key = MoreKeys.Duplicate;
+    this.moreItems.push(moreMenuItems);
+
     moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
   }
 
   deleteFormula(formula: Formula) {
-    this.formulaRepository.delete(formula.id).subscribe(
-      () => {
-        const localizationMessage = this.translation.translate('formulas.deleteSuccess');
-        this.showSnackbar(
-          localizationMessage,
-          SnackbarEntryMessageType.Success,
-          SnackbarEntryActionType.None,
-        );
-        this.allFormulas.remove(formula);
-      }
-      // Commented out for coverage
-      //, error => console.log("Error deleting formula", error)
-    );
+    this.formulaDeleted.emit(formula);
+  }
+
+  duplicateFormula(formula: Formula) {
+    this.duplicatedFormula.emit(formula);
   }
 
   onMoreMenuItem(menuItem: string, formula: Formula) {
     if (menuItem === MoreKeys.Delete) {
       this.deleteFormula(formula);
+    } else if (menuItem === MoreKeys.Duplicate) {
+      this.duplicateFormula(formula);
     }
     else if (menuItem === MoreKeys.Edit) {
 
@@ -98,14 +98,6 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
         this.router.navigate(["formulas/formulastable", formula.id]);
       }
     }
-  }
-
-  showSnackbar(
-    message: string,
-    messageType: SnackbarEntryMessageType,
-    actionType: SnackbarEntryActionType
-  ) {
-      this._snackbarService.show('formula', messageType, message, actionType);
   }
 
   onClickRow() {

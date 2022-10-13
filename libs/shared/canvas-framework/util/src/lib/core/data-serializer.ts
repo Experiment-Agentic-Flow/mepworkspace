@@ -8,7 +8,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { LegendPosition } from '@hcworkspace/shared/drawings/model';
+import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
@@ -44,12 +44,12 @@ export default class DataSerializer {
    * @returns {objectsToSerialze}  as a JSON object array
    * returns new objects with rawShape in json format
    */
-  serializeAllObjects(objectsToSerialize: any) {
+  serializeAllObjects(objectsToSerialize: any[]) {
     let objects = [];
-    for (var obj in objectsToSerialize) {
-      const object = this.serializeObject(objectsToSerialize[obj]);
+    objectsToSerialize.forEach(obj => {
+      const object = this.serializeObject(obj);
       objects.push(object);
-    }
+    });
     return objects;
   }
 
