@@ -9,9 +9,9 @@ import { test } from '../../playwright.base';
 test.describe('Quick connector App - basic tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
-  const sleepTime = 1000;
   const fontStyle = 'font-style';
   const italic = 'italic';
+  const sleepTime = 1000;
   const quickConnectorTitle = 'Quick connector';
   const availableConnections = 'Available connections';
   const selectedConnection = 'Selected connection';
@@ -33,7 +33,7 @@ test.describe('Quick connector App - basic tests', () => {
 
   test('Test 01 - should check if the page is running', async ({ page }) => {
     const title = await page.title();
-
+    await pageObject.waitTimeout(sleepTime);
     expect(title).toBe(quickConnectorTitle);
   });
 
@@ -51,10 +51,10 @@ test.describe('Quick connector App - basic tests', () => {
 
   test('Test 04 - should be "Select a connection to preview" text on detail area', async () => {
     const element = await pageObject.getNoSelectTextSpan();
-    const font = await pageObject.getCssProperty(element, fontStyle);
+    const fStyle = await pageObject.getCssProperty(element, fontStyle);
 
     expect(await element.textContent()).toBe(selectConnectionToPreview);
-    expect(font).toBe(italic);
+    expect(fStyle).toBe(italic);
   });
 
   test('Test 05 - should check if the place button is disabled', async () => {
@@ -103,18 +103,18 @@ test.describe('Quick connector App - basic tests', () => {
     const selectedSolution = await pageObject.getWeb3dPanel();
 
     expect(selectedSolution).toBeDefined();
-    expect(await pageObject.getCssProperty(selectedSolution,'visibility')).toBe('collapse');
+    expect(await pageObject.getCssProperty(selectedSolution, 'visibility')).toBe('collapse');
   });
 
   test('Test 13 - should display element-count with bigger font weight', async () => {
     const elementCount = await pageObject.getElementCountFromGrid(0);
 
-    expect(await pageObject.getCssProperty(elementCount,'font-weight')).toBe('700');
+    expect(await pageObject.getCssProperty(elementCount, 'font-weight')).toBe('700');
   });
 
   test('Test 14 - should display element-description with smaller font weight', async () => {
     const elementDescription = await pageObject.getElementDescriptionFromGrid(0);
 
-    expect(await pageObject.getCssProperty(elementDescription,'font-weight')).toBe('400');
+    expect(await pageObject.getCssProperty(elementDescription, 'font-weight')).toBe('400');
   });
 });

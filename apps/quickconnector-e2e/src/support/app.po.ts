@@ -70,6 +70,10 @@ export class AppPage {
     });
   }
 
+  async waitTimeout(time: number){
+    await this.page.waitForTimeout(time);
+  }
+
   async pressKey(key: string) {
     await this.page.keyboard.press(key);
   }
