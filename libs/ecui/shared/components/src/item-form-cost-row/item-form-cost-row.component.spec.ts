@@ -15,11 +15,11 @@ import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs as WbsItem } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { Observable, of, throwError } from 'rxjs';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
-import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/estimates/feature';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
@@ -107,6 +107,7 @@ describe(ItemFormCostRowComponent.name, () => {
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
+      keyQuantityTypes: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
@@ -123,7 +124,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     const elem = document.createElement('div');
     elem.className = "show";
-    document.getElementById = jasmine.createSpy('spy').and.returnValue(elem);
+    spyOn(document, 'getElementById').and.returnValue(elem);
   });
 
   it('should create', () => {
@@ -300,6 +301,7 @@ describe(ItemFormCostRowComponent.name, () => {
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
+      keyQuantityTypes: [],
       formulas: [],
       units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
     };
@@ -339,6 +341,7 @@ describe(ItemFormCostRowComponent.name, () => {
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
+      keyQuantityTypes: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
@@ -434,7 +437,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
 
     component.fieldChanged = undefined;
-    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','',''), null);
+    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
 
     const costItem = new CostItem();
     costItem.conversionByUnitIsInverted = true;

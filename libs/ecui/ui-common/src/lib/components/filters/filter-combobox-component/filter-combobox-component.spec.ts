@@ -94,6 +94,26 @@ describe(FilterComboBoxComponent.name, () => {
       expect(component.isActiveState).toBe(true);
     });
 
+    it("else part for open drop down and close", () => {
+      component.filterSource = new FilterSource("role", "Role");
+      component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+      const item = new FilterItem()
+      item.found = true;
+      item.checked = false;
+      item.value = 'value';
+      const item1 = new FilterItem()
+      item1.found = true;
+      item1.checked = true;
+      item1.value = 'values';
+      component.filterSource.dispalySource = [item,item1];
+      component.id ="fcb"
+     
+      component.filterSource.updateFoundItems();
+      component.openDropDown();
+      fixture.detectChanges();
+      expect(component.isActiveState).toBe(true);
+    });
+
     it("can check onKeyUpFilterChecked2", () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
       spyOn(event, 'stopPropagation');

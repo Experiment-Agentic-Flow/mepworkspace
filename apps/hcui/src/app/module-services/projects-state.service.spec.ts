@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsFeatureStateService } from './projects-state.service';
-import { of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { of } from 'rxjs';
+import { ProjectsFeatureStateService } from './projects-state.service';
 
 describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{

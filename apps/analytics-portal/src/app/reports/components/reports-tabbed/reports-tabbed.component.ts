@@ -61,6 +61,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     report: EmbedReportViewModel;
     element: ElementRef;
     tooltip: string;
+    dormant: string;
   }[];
   public activeTab: any;
   public loading = false;
@@ -174,40 +175,40 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public createManufacturerTabs() {
     this.reportTabs = [
       {
+        title: 'Content Health', name:'contentHealth', disabled: false, report: null, element: null,
+        tooltip: 'Quality of your content data and its performance in searches', dormant: null
+      },
+      {
         title: 'Ads', name: 'ads', disabled: false, report: null, element: null,
-        tooltip: 'Search to Ads'
+        tooltip: 'Search to Ads', dormant: null
       },
       {
         title: 'Item Search', name: 'itemSearch', disabled: false, report: null, element: null,
-        tooltip: 'Search for Trade Service Item Search'
+        tooltip: 'Search for Trade Service Item Search', dormant: null
       },
       {
         title: 'Downloads', name: 'downloads', disabled: false, report: null, element: null,
-        tooltip: 'Where your customers are downloading your items'
+        tooltip: 'Where your customers are downloading your items', dormant: null
       }
     ];
     if(this.user.customerIsPremium){
       this.reportTabs = this.reportTabs.concat(
       [
         {
-          title: 'Market Share', name: 'marketShare', disabled: false, report: null, element: null,
-          tooltip: 'How you are benchmarking against your competitors'
-        },
-        {
           title: 'Estimates', name: 'estimates', disabled: false, report: null, element: null,
-          tooltip: 'Where your Customers are using your items prior to winning the job'
+          tooltip: 'Where your Customers are using your items prior to winning the job',
+          dormant: 'The next version of Construction Analytics is under development. ' +
+           'The tool will show Contractor content usage through the Trimble ecosystem, including our Estimation products.  ' +
+           'Please contact your account representative if you are interested in providing guidance on how this tool can ' +
+           'provide the maximum value to your business.'
         },
         {
           title: 'Quotes', name: 'quotes', disabled: false, report: null, element: null,
-          tooltip: 'Where your Customers are quoting your content to your Distributors'
-        },
-        {
-          title: 'Project Insights', name: 'projectInsights', disabled: false, report: null, element: null,
-          tooltip: 'Where your Customers are quoting your content to your Distributors'
+          tooltip: 'Where your Customers are quoting your content to your Distributors', dormant: null
         },
         {
           title: 'Models', name: 'models', disabled: false, report: null, element: null,
-          tooltip: 'Where your Customers are using your content when creating 3D models'
+          tooltip: 'Where your Customers are using your content when creating 3D models', dormant: null
         }
       ]
       );
@@ -216,24 +217,16 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.reportTabs = this.reportTabs.concat(
         [
           {
-            title: 'Market Share', name: 'marketShare', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
-          },
-          {
             title: 'Estimates', name: 'estimates', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
+            tooltip: 'Requires Premium', dormant: null
           },
           {
             title: 'Quotes', name: 'quotes', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
-          },
-          {
-            title: 'Project Insights', name: 'projectInsights', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
+            tooltip: 'Requires Premium', dormant: null
           },
           {
             title: 'Models', name: 'models', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
+            tooltip: 'Requires Premium', dormant: null
           }
         ]
         );
@@ -244,15 +237,15 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     this.reportTabs = [
       {
         title: 'SysQue', name: 'sysque', disabled: false, report: null, element: null,
-        tooltip: 'Click to go to SysQue Data'
+        tooltip: 'Click to go to SysQue Data', dormant: null
       },
       {
         title: 'MEPcontent', name: 'mepContent', disabled: false, report: null, element: null,
-        tooltip: 'Click to go to MEPcontent Data'
+        tooltip: 'Click to go to MEPcontent Data', dormant: null
       },
       {
         title: 'FabShop', name: 'fabShop', disabled: false, report: null, element: null,
-        tooltip: 'Click to go to FabShop Data'
+        tooltip: 'Click to go to FabShop Data', dormant: null
       }
     ];
   }
@@ -261,35 +254,35 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     this.reportTabs = [
       {
         title: 'Trimble Components', name: 'trimbleComponents', disabled: false, report: null, element: null,
-      	tooltip: 'Click to go to Trimble Components'
+      	tooltip: 'Click to go to Trimble Components', dormant: null
       },
       {
         title: 'Account Utility', name: 'accountUtility', disabled: false, report: null, element: null,
-	      tooltip: 'Click to go to Account Utility'
+	      tooltip: 'Click to go to Account Utility', dormant: null
       },
       {
         title: 'Site Analytics', name: 'siteAnalytics', disabled: false, report: null, element: null,
-      	tooltip: 'Click to go to Site Analytics'
+      	tooltip: 'Click to go to Site Analytics', dormant: null
       },
       {
         title: 'Login Data', name: 'loginData', disabled: false, report: null, element: null,
-      	tooltip: 'Click to go to Login Data'
+      	tooltip: 'Click to go to Login Data', dormant: null
       },
       {
         title: 'SysQue Activity', name: 'sysqueActivity', disabled: false,  report: null, element: null,
-	      tooltip: 'Click to go to SysQue Activity'
+	      tooltip: 'Click to go to SysQue Activity', dormant: null
       },
       {
         title: 'Raw Contribution', name: 'rawContribution', disabled: false, report: null, element: null,
-	    tooltip: 'Click to go to Raw Contribution'
+	    tooltip: 'Click to go to Raw Contribution', dormant: null
       },
       {
         title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', disabled: false, report: null, element: null,
-	    tooltip: 'Click to go to Manufacturer Gap Analysis'
+	    tooltip: 'Click to go to Manufacturer Gap Analysis', dormant: null
       },
       {
         title: 'QBR', name: 'qbr', disabled: false, report: null, element: null,
-	      tooltip: 'Click to go to QBR'
+	      tooltip: 'Click to go to QBR', dormant: null
       }
 	  ];
   }
@@ -362,6 +355,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public displayReport(callback: any = null): void {
+    if(this.activeTab.dormant !== null){
+      return;
+   }
     this.reportLayoutType = this.getReportLayoutType(window.innerWidth);
     if(!this.loading && !this.activeTab.report) {
       this.loading = true;
@@ -523,6 +519,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public async routeChange(tabName: string): Promise<any> {
     this.activeTab = this.reportTabs.find(obj => obj.name === tabName);
     this.router.navigate([tabName], { relativeTo: this.route });
+
     // displays report on first time
     if (!this.activeTab.report) {
       this.displayReport();

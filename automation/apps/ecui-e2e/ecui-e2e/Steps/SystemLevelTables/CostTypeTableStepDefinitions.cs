@@ -1,13 +1,12 @@
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
 using TechTalk.SpecFlow;
 using ecui_e2e.Pages.SystemLevelTables;
 using ecui_e2e.Pages.Common;
 using Xunit;
 using MEP.automation.core;
-using OpenQA.Selenium;
 using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.SystemLevelTables;
+using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Steps.SystemLevelTables
 {
@@ -21,9 +20,9 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private SpinnerContainerPage _spinnerContainerPage;
     private SnackbarPage _snackbarPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-    private CostTypeTableHelper _costTypeTableHelper;
+    private CostTypesHelper _costTypeTableHelper;
 
-    public CostTypeTableStepDefinitions(CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, CostTypeTableHelper costTypeTableHelper)
+    public CostTypeTableStepDefinitions(CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, CostTypesHelper costTypeTableHelper)
     {
       _costTypeTablePage = costTypeTablePage;
       _actionsHelper = actionsHelper;
@@ -46,7 +45,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [Given(@"the cost library admin clicked the \+Add button on the cost type table")]
+    [Given(@"the cost library admin clicked the Add button on the cost type table")]
     public void GivenTheCostLibraryAdminClickedTheAddButtonOnTheCostTypeTable()
     {
       _costTypeTablePage.ClickAddButton();

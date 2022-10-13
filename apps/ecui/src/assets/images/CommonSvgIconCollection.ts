@@ -196,6 +196,9 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "takeoff",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./icon-takeoff.svg")));
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+            "settings",
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./nav-settings.svg")));
         /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "equipment",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-equipment.svg")));

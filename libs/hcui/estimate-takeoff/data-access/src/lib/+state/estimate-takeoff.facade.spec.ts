@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateTakeoffFacade', () => {
@@ -430,24 +430,6 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
-    );
-  });
-
-  it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-    const lineItems = [{ id: '123' } as EstimateLineItem];
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    subject.saveTakeoff(lineItems, annotation);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
     );
   });
 

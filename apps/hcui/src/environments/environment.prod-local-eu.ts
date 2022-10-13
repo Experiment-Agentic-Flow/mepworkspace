@@ -1,10 +1,11 @@
-import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
-
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { IEnvironment } from './ienvironment';
 import { environment as prodEuEnvironment } from './environment.prod-eu';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
   type: 'prod',
@@ -50,10 +51,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: false,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,
@@ -92,7 +91,6 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
-  drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',

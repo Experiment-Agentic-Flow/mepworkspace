@@ -1,11 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -15,16 +18,28 @@ import { StateService } from '../../application-services/state.service';
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
+  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
 
+  selectedEstimateItem: EstimateItem;
   constructor(
     private stateService: StateService,
-    private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade,
-    private toastService: ToastService
+    public readonly unitRepository: UnitRepository
   ) {}
 
   ngOnInit(): void {
     this.stateService.cancelCurrentTakeoff();
+
+    this.unitRepository.getUnits().subscribe((units) => {
+      this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
+
+      this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
+        if (selectedEstimateItem) {
+          this.selectedEstimateItem = selectedEstimateItem;
+        }
+      });
+    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

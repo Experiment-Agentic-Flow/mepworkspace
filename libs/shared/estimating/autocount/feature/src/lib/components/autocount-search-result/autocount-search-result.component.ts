@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Match,
@@ -10,7 +10,7 @@ import {
   SecondarySearchArea,
   SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';

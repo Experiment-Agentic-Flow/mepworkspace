@@ -1,14 +1,16 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { OrderStatusService } from '../../services/order-status.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -17,105 +19,174 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @Input() syncOrderEnabled: boolean;
+  @Output() detailsChanged = new EventEmitter();
+  @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
+  @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
+  @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
+  @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
-  @Output() orderDetailsChanged = new EventEmitter();
-  @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
-  @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
-
-  contacts$ = of([]);
+  orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
+  OrderStatus = OrderStatusEnum;
+  selectedProjectAddress: string;
+  isOrderReadonly = false;
 
   private unsubscribe$ = new Subject();
-
-  get internalNotesControl() {
-    return this.orderForm?.get('internalNotes');
-  }
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
   }
+  get contactEmailsControl() {
+    return this.orderForm?.get('contactEmails');
+  }
+  get requiredByDateControl() {
+    return this.orderForm?.get('requiredByDate');
+  }
+  get shippingAddressControl() {
+    return this.orderForm?.get('shippingAddress');
+  }
+  get glCodeControl() {
+    return this.orderForm?.get('glCode');
+  }
+  get vendorCodeControl() {
+    return this.orderForm?.get('vendorCode');
+  }
+  get erpJobCodeControl() {
+    return this.orderForm?.get('erpJobCode');
+  }
+  get internalNotesControl() {
+    return this.orderForm?.get('internalNotes');
+  }
+  get orderStatus() {
+    return this.order.status;
+  }
+  get billingAddressControl() {
+    return this.orderForm?.get('billingAddress');
+  }
+
+  isSubmitted = false;
+  isSyncSubmitted = false;
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
-    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
-  ) {}
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private orderStatusService: OrderStatusService,
+    private stateService: StateService
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
+
+  submit() {
+    this.isSubmitted = true;
+    this.validate();
+  }
+
+  submitSyncRequest() {
+    this.isSyncSubmitted = true;
+    this.validateSyncRequest();
+    this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
+      && this.glCodeControl.valid && this.vendorCodeControl.valid);
+  }
 
   ngOnInit(): void {
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupOrderStatuses();
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.selectedProjectAddress = project.address?.text;
     });
 
     this.setupOrderForm();
 
-    this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((order) => {
+    this.orderContacts$ = this.ordersFacade.order$.pipe(
+      filter((order) => !!order),
+      map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
+    );
+
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
+      filter(([order, _]) => !!order),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.isOrderReadonly = this.order.isDigital && this.order.status === OrderStatusEnum.Submitted;
         this.resetForm();
+        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
       });
   }
 
-  onSelectedContactsChange(event) {
-    const contactEmails = event.map((contact) => contact.email);
+  onStatusChanged(_: any) {
+    this.isSyncSubmitted = false;
+    this.statusChanged.emit(this.order.status);
+    this.syncOrderValidationChnaged.emit(false);
+    this.validateSyncRequest();
+  }
+
+  onSelectedContactsChange(contacts) {
+    const contactEmails = contacts.map((contact) => contact.email);
     this.order.contactEmails = contactEmails;
-    const contactEmailsControl = this.orderForm.get('contactEmails');
-    contactEmailsControl.markAsDirty();
-    contactEmailsControl.setValue(contactEmails);
+    this.contactEmailsControl.markAsDirty();
+    this.contactEmailsControl.setValue(contactEmails);
   }
 
-  onIsEmailToSupplierCheckChange(event) {
-    this.orderEmailToSupplierCheckChanged.emit(event.value);
-  }
-
-  whitespaceValidator(control: AbstractControl) {
-    const value = control?.value?.toString() || '';
-    const isEmpty = value.trim() === '';
-    return isEmpty ? { whitespace: true } : null;
+  onIsEmailToSupplierCheckChange(e: { value: boolean }) {
+    this.isSubmitted = false;
+    this.emailToSupplierCheckChanged.emit(e.value);
+    this.validate();
   }
 
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-
-    return isEmpty ? { required: true } : null;
+    if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
+      return { required: true };
+    }
+    return null;
   }
 
-  private setupOrderStatuses() {
-    this.orderStatuses = [
-      {
-        key: OrderStatusEnum.Draft,
-        translation: this.translocoService.translateObject('orders.orderStatuses.draft'),
-      },
-      {
-        key: OrderStatusEnum.Submitted,
-        translation: this.translocoService.translateObject('orders.orderStatuses.submitted'),
-      },
-      {
-        key: OrderStatusEnum.Ordered,
-        translation: this.translocoService.translateObject('orders.orderStatuses.ordered'),
-      },
-      {
-        key: OrderStatusEnum.Declined,
-        translation: this.translocoService.translateObject('orders.orderStatuses.declined'),
-      },
-    ];
+  requiredValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
+
+    if (isEmpty && this.isFormValidationEnabled()) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  maxLenghtValidator(control: AbstractControl) {
+    const value = control?.value;
+    const validation = (typeof(value) === 'string' && value.length > 50);
+
+    if(validation && this.isFormValidationEnabled()) {
+      return { maxlength: true };
+    }
+
+    return null;
+  }
+
+  getStatusTranslation(statusKey) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
+    return orderStatus.translation;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 
   private setupOrderForm() {
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
-      contactEmails: [[], [this.contactEmailsValidator]],
-      requiredByDate: [null, Validators.required],
-      shippingAddress: [null, [this.whitespaceValidator]],
+      contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredValidator.bind(this)]],
+      shippingAddress: [null, [this.requiredValidator.bind(this)]],
+      billingAddress: null,
+      glCode: [null, [this.requiredValidator.bind(this)]],
+      vendorCode: [null, [this.requiredValidator.bind(this)]],
+      erpJobCode: [null, [this.requiredValidator.bind(this), this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
     });
 
@@ -125,32 +196,59 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.orderDetailsChanged.emit();
+        this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
+        this.order.contactEmails = this.contactEmailsControl.value;
+        this.order.requiredByDate = this.requiredByDateControl.value;
+        this.order.shippingAddress = this.shippingAddressControl.value;
+        this.order.internalNotes = this.internalNotesControl.value;
+        this.order.billingAddress = this.billingAddressControl.value;
+        this.order.erpJobCode = this.erpJobCodeControl.value;
+        this.order.glCode = this.glCodeControl.value;
+        this.order.vendorCode = this.vendorCodeControl.value;
+
+        this.detailsChanged.emit(this.order);
       });
 
-    this.orderForm.statusChanges
-      .pipe(
-        filter(() => !this.orderForm.pristine),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.orderRequiredDetailsValidationChanged.emit(this.orderForm.valid);
-      });
-  }
-
-  private resetForm() {
-    this.contactSelectComponent?.clearSelectedContacts();
-    this.orderForm.reset({
-      status: this.order.status,
-      isEmailToSupplier: this.order.isEmailToSupplier,
-      contactEmails: this.order.contactEmails,
-      requiredByDate: this.order.requiredByDate,
-      shippingAddress: this.order.shippingAddress,
-      internalNotes: this.order.internalNotes,
+    this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.validationChanged.emit({ isFormValid: this.orderForm.valid });
     });
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  private resetForm() {
+    this.isSubmitted = false;
+    this.contactSelectComponent?.clearSelectedContacts();
+    this.orderForm.markAsPristine();
+    this.orderForm.reset(
+      {
+        status: this.order.status,
+        isEmailToSupplier: this.order.isEmailToSupplier,
+        contactEmails: this.order.contactEmails,
+        requiredByDate: this.order.requiredByDate,
+        shippingAddress: this.order.shippingAddress,
+        billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
+        internalNotes: this.order.internalNotes,
+      },
+      { emitEvent: false }
+    );
+  }
+
+  private validateSyncRequest() {
+    this.erpJobCodeControl.updateValueAndValidity();
+    this.glCodeControl.updateValueAndValidity();
+    this.vendorCodeControl.updateValueAndValidity();
+  }
+
+  private validate() {
+    this.contactEmailsControl.updateValueAndValidity();
+    this.requiredByDateControl.updateValueAndValidity();
+    this.shippingAddressControl.updateValueAndValidity();
+  }
+
+  private isFormValidationEnabled() {
+    var validationEnabled =
+      (this.order.status && this.order.status !== OrderStatusEnum.Draft) ||
+      this.isEmailToSupplierControl?.value ||
+      this.order.isDigital;
+    return validationEnabled;
   }
 }

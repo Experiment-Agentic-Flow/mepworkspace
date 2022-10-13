@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsStateApiService } from './wbs-state.service';
 import { EMPTY, of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -13,7 +13,7 @@ describe('WbsStateService', () => {
   };
 
   const appSettingsFacadeStub = <any>{
-    companySettings$: EMPTY,
+    applicationSettings$: EMPTY,
   };
 
   const estimatesFacadeStub = <any>{
@@ -64,9 +64,9 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(<string>'testToken');
   });
 
-  it('should return companySettings$ from ApplicationSettingsFacade', () => {
+  it('should return applicationSettings$ from ApplicationSettingsFacade', () => {
     const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{});
+    appSettingsFacade.applicationSettings$ = of(<any>{});
 
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 

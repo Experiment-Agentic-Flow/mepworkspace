@@ -1,7 +1,4 @@
 @import '../../../../../shared/styles/colors.scss';
-.list-height {
-  height: auto !important;
-}
 
 .dx-fieldset {
   height: 100%;
@@ -9,7 +6,7 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  margin: 23px 12px 16px 22px;
+  margin: 0;
 
   .filter-label {
     height: 16px;
@@ -21,7 +18,7 @@
 
   ::ng-deep #gridContainer {
     height: 100%;
-    min-width: 350px;
+    min-width: 305px;
     min-height: 580px;
     border: 1px solid $col_gray_1;
     .dx-row:not(.dx-freespace-row) {
@@ -33,24 +30,27 @@
         }
       }
 
-      .image-container {
-        & > img {
-          height: 61px;
-          display: block;
-          padding-left: 11px;
-          padding-right: 20px;
-        }
-        font-family: "Segoe UI", "Open Sans", sans-serif;
-        font-size: 12px;
-      }
-
       .desc-container {
         vertical-align: middle;
         padding: 0;
-        font-size: 12px;
-        line-height: 16px;
-        font-family: 'Segoe UI', sans-serif;
-        width: 100%;
+        font-family: "Segoe UI";
+        line-height: 21px;
+        font-size: 11px;
+    
+        .text-overflow {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .element-count{
+          font-weight: 700;
+          margin-right: 5px;
+        }
+
+        .element-description{
+          font-weight: 400;
+        }
       }
 
       &.selected-item {
@@ -64,6 +64,10 @@
         border: none;
       }
 
+      .dx-row > td {
+        padding: 7px 21px 7px 16px;
+      }
+
       .dx-datagrid-nodata {
         color: $col_gray_3;
         font-family: Arial, 'Segoe UI', sans-serif;
@@ -72,4 +76,8 @@
       }
     }
   }
+}
+
+::ng-deep .dx-loadpanel-wrapper {
+  z-index:999 !important
 }

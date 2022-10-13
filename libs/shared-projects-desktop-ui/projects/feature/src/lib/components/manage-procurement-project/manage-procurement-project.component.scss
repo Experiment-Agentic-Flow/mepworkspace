@@ -1,0 +1,14 @@
+::ng-deep #projectForm div.form-group {
+  position: relative;
+  margin: 8px 0 0 0;
+
+  .clear-button {
+    top: 30px !important;
+  }
+}
+
+::ng-deep .manage-project-dialog {
+  ::ng-deep .dx-overlay-content {
+    width: 330px !important;
+  }
+}

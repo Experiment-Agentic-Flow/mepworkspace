@@ -1,0 +1,21 @@
+<div class="projects-view-container">
+  <mep-projects
+    #projectsGrid
+    id="projectsGrid"
+    (rowDbClickEvent)="onChildGridRowDblClick($event)"
+    (editClickEvent)="onEditClick($event)"
+    [isDeleteButtonHidden]="true"
+    [additionalGridToolbarItems]="additionalToolbarItems"
+    >
+    <mep-manage-project
+      manageProjectComponent
+      (close)="onCloseManageProjectPopup()"
+      [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
+      [isNewProject]="projectsGrid.isNewProject"
+    >
+      <mep-manage-procurement-project
+        manageProjectFirstColumnAdditionalFieldsUnderProjectName>
+      </mep-manage-procurement-project>
+    </mep-manage-project>
+  </mep-projects>
+</div>

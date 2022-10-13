@@ -63,7 +63,7 @@ export const environment = {
   portalVersionUrl: 'https://constructionanalytics.trimble.com/version.json',
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
-  reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/Service/Health',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
@@ -86,7 +86,6 @@ export const environment = {
     manufacturer: {
       ads: '9403cca0-1b9f-441c-9a0d-ea5b19337ac4',
       downloads: '37a92d11-0d22-4397-9f51-0cf1152b0b37',
-      marketShare: 'bcb4780d-a228-4a70-9e0f-b8426f2483f1',
       quoteLosses: '550ad986-637f-466b-8915-f740ac05485a',
       quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
       score: '98d9378e-2d10-4725-8e89-743ead57de1e',
@@ -97,13 +96,12 @@ export const environment = {
 
   reportIds: {
     manufacturer: {
+      contentHealth: '100959f7-e890-4f86-92ea-a53c591f8c6f',
       ads: '6228465f-4435-4f52-881e-82b3fefaab15',
       itemSearch: '812cce71-0ecc-4ae6-93dd-69d66957e563',
       downloads: '320285c3-cd08-4c58-a77a-82484efd8b34',
-      marketShare: '174b70f5-2f5f-4d36-9740-694621fd1a60',
       estimates: 'dad82167-2939-4c57-9018-19fb3d9e4c73',
       quotes: '505bc6fb-393c-46e0-969e-5e74b08df6c8',
-      projectInsights: '118264c2-34da-4078-9ee1-4a9292de07a4',
       models: '5f098fb4-23f7-40fa-898b-a287ee506b44'
     },
     contractor: {

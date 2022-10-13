@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {} from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -11,11 +10,36 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
+
+  const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+
+  function createUnitDto(code: string, name: string, unitTypeId?: string) {
+    const dto = new UnitDto();
+    dto.code = code;
+    dto.name = name;
+    dto.unitTypeId = unitTypeId;
+    return dto;
+  }
+
+  const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
+    [createUnitDto('unitCode', 'unitName', unitTypeDto.id), createUnitDto('m', 'Meter'), createUnitDto('ft', 'Feet')],
+    [unitTypeDto],
+    'Number'
+  );
+
+  const drawingsCanvasBaseComponent = {
+    isAnnotationPropertiesOpen$() {
+      return of(false);
+    },
+  };
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -25,14 +49,25 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {},
+      selectedEstimateItem$: of(),
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade);
+
+    const unitRepositoryStub = <any>{
+      getRepositoryByKey: () => {
+        return repositoryByKeyForUnits;
+      },
+      getUnits: () => {
+        return of([]);
+      },
+    };
 
     await TestBed.configureTestingModule({
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(EcuiAnnotationPropertiesComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
@@ -41,6 +76,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       ],
     }).compileComponents();
   });
@@ -48,6 +84,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
+    // component.canvasBase = drawingsCanvasBaseComponent as any;
     fixture.detectChanges();
   });
 

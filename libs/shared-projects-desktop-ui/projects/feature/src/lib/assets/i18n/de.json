@@ -1,0 +1,20 @@
+﻿{
+  "dateFormat": "dd.MM.yyyy",
+  "projectDetails": {
+    "startDate": "Startdatum",
+    "completionDate": "Abschlussdatum",
+    "createdOn": "Erstellt am",
+    "createdBy": "Erstellt von",
+    "address": "Adresse",
+    "suppliers": "Lieferanten"
+  },
+  "projects": "Projekte",
+  "estimator": "Kalkulator",
+  "projectManager": "Projektleiter",
+  "internalProjectId": "Interne Projekt-ID",
+  "accountProjectId": "Buchhaltung Projekt-ID",
+  "editProjectTooltip": "Projekt bearbeiten",
+  "createProject": "Projekt erstellen",
+  "selectProject": "Select Project",
+  "selectProjectTooltip" : "To select a project, select a row"
+}

@@ -3,6 +3,9 @@ import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -32,5 +35,9 @@ export class TakeoffOrchestratorFacade {
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  }
+
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.store.dispatch(TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup }));
   }
 }

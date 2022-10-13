@@ -1,11 +1,56 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <h3 id="order-items-title">{{ t('title') }}</h3>
+  <div fxLayout="row" class="title" fxLayoutAlign="space-between">
+    <div class="order-items-header">
+      <h3 id="order-items-title">{{ t('title') }}</h3>
+      <h4 *ngIf="isSubtitleVisible" id="order-items-subtitle">{{ t('subtitle') }}</h4>
+    </div>
+    <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
+      <button
+        *ngIf="isSendToERPEnabled$ | async"
+        (click)="syncOrderEvent()"
+        id="btnSyncToERP"
+        class="theme-button-outline action-item"
+        [disabled]="!syncToERPButtonEnabled"
+      >
+        {{ t('sendToERP') }}
+      </button>
+      <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <p>
+          {{ t('sendToERP') }}
+        </p>
+      </dx-tooltip>
+    </div>
+
+    <div *ngIf="!(isSendToERPEnabled$ | async) && isOrderSync" class="sync-order-container">
+      <mep-chip
+        text="{{ t('syncCompleted') }}"
+        [backgroundColor]="'#FFFFFF'"
+        [color]="'#006638'"
+        [borderColor]="'#1E8A44'"
+        [showClearButton]="false"
+      ></mep-chip>
+
+      <p class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+    </div>
+  </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">
     <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions"></mep-grid>
   </div>
 
-  <div id="order-items-totals">
-    <!-- Total cost of order and Total Quantity of order here -->
+  <div id="order-items-totals" fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="40px">
+    <div id="order-total-cost" fxLayout="column">
+      <label class="theme-input-label">{{ t('totalCost') }}</label>
+      <label class="order-total-value">{{
+        orderTotalCost$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      }}</label>
+    </div>
+
+    <div id="order-total-quantity" fxLayout="column">
+      <label class="theme-input-label">{{ t('totalQuantity') }}</label>
+      <label class="order-total-value">{{
+        orderTotalQuantity$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      }}</label>
+    </div>
   </div>
 </div>

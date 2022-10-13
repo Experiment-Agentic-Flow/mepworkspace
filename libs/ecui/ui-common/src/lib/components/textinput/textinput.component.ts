@@ -109,9 +109,12 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() focusout = new EventEmitter();
   @Output() editingComplete = new EventEmitter<boolean>();
   @Output() onKey = new EventEmitter<KeyboardEvent>();
+  @Output() keyDown = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
+  @Output() keyUp = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
   @Output() rightIconClick = new EventEmitter<any>();
   @Output() initialized = new EventEmitter();
   @Output() escape = new EventEmitter();
+  @Output() collapseDropdown = new EventEmitter();
 
   private _fieldChangeTimer: number | undefined;
   private changeDetectionRef: ChangeDetectorRef;
@@ -220,6 +223,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.setReadOnlyOnFocusIEFix(true);
     if(!this.isReadOnly) {
       this.textInput.focused = true;
+      this.input.nativeElement.select();
       this.focus.emit(this);
     }
     // this.input.nativeElement.focus();
@@ -234,6 +238,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
+      this.focusout.emit();
       this.compactSpaces();
       this.validateBlurAndClearFocus();
 
@@ -247,7 +252,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.setReadOnlyOnFocusIEFix(false);
         }
 
-        this.focusout.emit();
       } else {
         // on error, focus can be (optionally!) forced back to the input
         if (this.restoreFocusOnError) {
@@ -272,6 +276,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onKeyDown(event: KeyboardEvent) {
     //console.log("TextInput onKeyDown", event.key);
+
+    this.keyDown.emit(event);
 
     if (event.key == KeyboardEventKey.F3) {
       event.preventDefault();
@@ -313,6 +319,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   onKeyUp(event: KeyboardEvent) {
     //console.log("TextInput onKeyUp", event.key);
     this.onKey.emit(event);
+    this.keyUp.emit(event);
 
     if (this._fieldChangeTimer !== undefined) {
       //console.log("clear edit timer");
@@ -379,7 +386,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     } else if (isEscape) {
       if (this.escapeKeyReverts) {
+        event.stopImmediatePropagation();
         this.textInput.revertToOriginal();
+        this.collapseDropdown.emit();
       } else {
         this.escape.emit();
       }

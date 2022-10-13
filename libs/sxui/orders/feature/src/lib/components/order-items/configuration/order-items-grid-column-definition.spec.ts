@@ -40,10 +40,26 @@ describe('OrderItemsGridColumnDefinitions', () => {
         },
       },
       {
+        propertyName: 'costCode',
+        expect: {
+          dataField: 'costCode',
+          name: 'costCode',
+        },
+      },
+      {
         propertyName: 'totalPrice',
         expect: {
           dataField: 'totalPrice',
           name: 'totalPrice',
+          cellTemplate: 'precisionTwoCell',
+        },
+      },
+      {
+        propertyName: 'supplierPrice',
+        expect: {
+          dataField: 'supplierPrice',
+          name: 'supplierPrice',
+          visible: false,
         },
       },
       {
@@ -53,6 +69,22 @@ describe('OrderItemsGridColumnDefinitions', () => {
           alignment: 'right',
           name: 'quantity',
           dataType: 'number',
+        },
+      },
+      {
+        propertyName: 'supplierQuantity',
+        expect: {
+          dataField: 'supplierQuantity',
+          name: 'supplierQuantity',
+          visible: false,
+        },
+      },
+      {
+        propertyName: 'resolution',
+        expect: {
+          dataField: 'resolution',
+          name: 'resolution',
+          visible: false,
         },
       },
     ];
@@ -76,4 +108,5 @@ describe('OrderItemsGridColumnDefinitions', () => {
 
     expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
+
 });

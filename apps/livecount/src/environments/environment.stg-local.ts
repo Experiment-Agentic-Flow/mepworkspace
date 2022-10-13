@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'stg',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
@@ -28,7 +29,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingScalesURI: '',
@@ -65,10 +65,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: true,
-    filters: false,
     mergeSplit: true,
     canvasRendering: false,
-    insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,

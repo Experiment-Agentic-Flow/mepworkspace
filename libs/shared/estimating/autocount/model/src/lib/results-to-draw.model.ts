@@ -1,4 +1,4 @@
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MatchExtended } from './match-extended';
 
 export interface ResultsToDraw {

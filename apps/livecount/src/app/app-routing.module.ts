@@ -1,25 +1,25 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import {
   MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
+  MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
+import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
+import { NothingComponent } from './nothing/nothing.component';
 import { AccessGuard } from './services/guards/access.guard';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
-import { InvalidLicenseComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { NothingComponent } from './nothing/nothing.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -41,7 +41,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, CustomerSelectionGuard],
     resolve: { CustomerResolverService },
     data: {
       topBarElements: <TopBarElements>{
@@ -101,7 +101,9 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{
@@ -160,7 +162,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

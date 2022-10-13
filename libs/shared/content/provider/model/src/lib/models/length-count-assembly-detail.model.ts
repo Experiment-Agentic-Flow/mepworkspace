@@ -10,4 +10,5 @@ export interface LengthCountAssemblyDetail {
   tradeDiscipline?: string;
   components: LengthCountAssemblyComponent[];
   path?: string;
+  downloadUrl?: string;
 }

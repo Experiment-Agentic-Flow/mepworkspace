@@ -1,0 +1,579 @@
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Wbs as WbsVM,
+  EditingWbsRow,
+  WbsSettingsVM,
+  WbsTypeClients,
+  WbsItemsFacade,
+  WbsType,
+  WbsDto,
+  WbsTypeDto,
+  WbsTypeService
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Subject } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { ActivatedRoute, Router } from '@angular/router';
+import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
+import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  BreadcrumbItem,
+  SidePanelComponent,
+  SnackbarService,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  ImportOptions,
+  ImportPopupComponent,
+  BsComponentModalComponent
+} from '@hcworkspace/ecui/ui-common';
+import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+
+@Component({
+  selector: 'twineworkspace-wbs',
+  templateUrl: './wbs.component.html',
+  styleUrls: ['./wbs.component.scss']
+})
+export class WbsComponent implements OnInit, OnDestroy {
+  accept = FileHelper.acceptCtsvExts; // Alias
+  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  wbsTypes: WbsType[];
+  wbsHierarchy: WbsType;
+  wbsRows: EditingWbsRow[];
+  allWbsRows: EditingWbsRow[] = [];
+  isSidePanel: false;
+  wbsSettings = new WbsSettingsVM();
+  busy = false;
+  private unsubscribe = new Subject<void>();
+  title: string = 'Wbs System-Level Table';
+  keyQuantityTypes: KeyQuantityType[] = [];
+  showKeyQuantityTypes: boolean = true;
+  showUnits: boolean = true;
+  featureKeyQtyTypes = false;
+  featureWbsQtyAndUnit = false;
+
+  @Output() close = new EventEmitter<WbsType[]>();
+
+  @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
+  @ViewChild('wbsSettingsPanel') wbsSettingsPanel: WbsSettingsComponent;
+
+  wbsImportOptions = new ImportOptions();
+  @ViewChild('wbsImportModal') wbsImportModal: BsComponentModalComponent;
+  @ViewChild('wbsImportPopup') wbsImportPopup: ImportPopupComponent;
+
+  private _wbsTypeId: string;
+  @Input()
+  set wbsTypeId(id: string) {
+    this._wbsTypeId = id;
+    this.initWbsItems();
+  }
+  get wbsTypeId() : string {
+    return this._wbsTypeId;
+  }
+  @Input() wbsCreateCaller: string;
+  @Input() estimateDataAccess: EstimateDataAccess;
+
+  constructor(
+    private systemWbsesFacade: SystemwbsesFacade,
+    private wbsTypeService: WbsTypeService,
+    private keyQuantityTypeService: KeyQuantityTypeService,
+    private translation: TranslocoService,
+    private readonly _snackbarService: SnackbarService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private licenseFacade: LicenseFacade,
+    private wbsItemsFacade: WbsItemsFacade
+  ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.loadTranslations();
+  }
+
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+  loadTranslations() {
+    this.wbsImportOptions = new ImportOptions();
+    this.wbsImportOptions.title = this.translation.translate("wbs.import.importWBS");
+    this.wbsImportOptions.mapToListLabel = this.translation.translate("wbs.import.columnsFromYourData");
+    this.wbsImportOptions.mappedLabel = this.translation.translate("wbs.import.importFieldLabels");
+    this.wbsImportOptions.availableListLabel = this.translation.translate("wbs.import.fieldLabelOptions");
+  }
+
+  languageChanged() {
+    this.loadTranslations();
+  }
+
+  get nameCssColClass(): string {
+    if (this.showUnits && this.showKeyQuantityTypes)
+      return "col-4";
+
+    if (this.showUnits && ! this.showKeyQuantityTypes)
+      return "col-6";
+
+    if ( ! this.showUnits && this.showKeyQuantityTypes)
+      return "col-5";
+
+    return "col-7";
+  }
+
+  loadFeatureFlags() {
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureKeyQtyTypes = data.Twine_KeyQuantities;
+            this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
+
+            this.showUnits = this.featureWbsQtyAndUnit;
+            this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+          }
+        });
+      });
+    }
+  }
+
+
+
+
+  loadKeyQuantityTypes() {
+    if (this.keyQuantityTypeService) {
+      this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe((result: KeyQuantityTypeDto[]) => {
+        this.loadedKeyQuantityTypes(result);
+      },
+      error => {
+        console.log("getAllKeyQuantityTypes error: " + JSON.stringify(error));
+      });
+    }
+  }
+
+  loadedKeyQuantityTypes(result: KeyQuantityTypeDto[]) {
+    if (result && result.length)
+      this.keyQuantityTypes = result.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
+
+    //this.keyQuantityTypesAreLoaded = true;
+    this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+  }
+
+  private initWbsItems() {
+    EditingWbsRow.errorId = '';
+    this.busy = true;
+
+    //this.systemWbsesFacade.selectWbsTypes(this.wbsId);
+    this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
+      this.selectWbsTypes(result);
+    });
+
+    this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+      if (data !== undefined && data !== undefined) {
+        this.busy = false;
+        this.systemWbsesFacade.clearImportedItems();
+
+        // Reload after successful import
+        if (data === true) {
+          this.busy = true;
+          //this.systemWbsesFacade.selectWbsTypes(this.wbsId);
+          this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
+            this.selectWbsTypes(result);
+          });
+        }
+      }
+    });
+  }
+
+  ngOnInit() {
+    this.loadFeatureFlags();
+    this.loadKeyQuantityTypes();
+
+    EditingWbsRow.errorId = '';
+    if (this.wbsTypeId) {
+      this.initWbsItems();
+    }
+    else {
+      this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+        this.wbsTypeId = params['wbsId'];
+
+        if (this.wbsTypeId) {
+          this.initWbsItems();
+        }
+      });
+    }
+
+    this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
+      if (this.wbsHierarchy && updatedWbsType) {
+        if (this.wbsHierarchy.id === updatedWbsType.id) {
+          this.setBreadcrumbs(updatedWbsType.name);
+        }
+      }
+    });
+
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      if (this.wbsHierarchy) {
+        this.setBreadcrumbs(this.wbsHierarchy.name);
+      }
+    });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        if (this.wbsHierarchy) {
+          this.setBreadcrumbs(this.wbsHierarchy.name);
+        }
+      });
+
+    this.wbsItemsFacade.deletedWbsItem$.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
+      if (id) {
+        this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'));
+      }
+
+      this.wbsItemsFacade.clearWbsItemsState();
+    });
+
+    this.systemWbsesFacade.error$.subscribe(error => {
+      if (error) {
+        this.busy = false;
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+    this._snackbarService.clearEntry();
+  }
+
+  selectWbsTypes(selectedWbsTypes: WbsTypeDto[]) {
+    //this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
+      EditingWbsRow.errorId = '';
+      if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+        //this.wbsLoaded = true;
+        this.busy = false;
+        const selectedWbsTypeDtos = selectedWbsTypes.filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto));
+
+        this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
+
+        const wbsHierarchyDto = selectedWbsTypes.find(dto => WbsTypeDto.isHierarchyWbsType(dto));
+        this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
+        if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.system) {
+          // Fix inconsistent isOnline
+          this.wbsTypes.forEach(wt => wt.isOnline = this.wbsHierarchy.isOnline)
+        }
+        this.setBreadcrumbs(this.wbsHierarchy.name);
+
+        const wbses: WbsDto[] = [];
+        selectedWbsTypeDtos
+          .filter(t => t.wbses != undefined && t.wbses.length > 0)
+          .forEach(t => {
+            wbses.push(...t.wbses);
+          });
+
+        this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
+
+        if (this.wbsRows.length === 0) {
+          this.addLevel();
+        }
+
+        this.wbsImportOptions.availableFieldDisplayNames = [];
+        this.wbsImportOptions.availableFieldNames = [];
+        this.wbsImportOptions.mappedFieldNames = [];
+        const hierName = this.wbsHierarchy.name;
+        for (let ix = 0; ix < this.wbsTypes.length; ix++) {
+          const wt = this.wbsTypes[ix];
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Name");
+          this.wbsImportOptions.availableFieldNames.push(wt.code + ".code");
+          this.wbsImportOptions.availableFieldNames.push(wt.code + ".name");
+          this.wbsImportOptions.mappedFieldNames.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.mappedFieldNames.push(hierName + " " + wt.name + " Name");
+        }
+
+        // there is a better way to do this, see clickTitle
+        // if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
+        //   this.estimatesService
+        //     .getById(wbsHierarchyDto.clientId)
+        //     .pipe(takeUntil(this.unsubscribe))
+        //     .subscribe(estimateData => {
+        //       this.estimateInfo = estimateData;
+        //       this.setBreadcrumbs(this.wbsHierarchy.name);
+        //     });
+        // }
+      }
+  }
+
+  get hasWbsError(): boolean {
+    return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
+  }
+
+  wbsContainerStyleHeight(): string {
+    if (!this.wbsHierarchy.clientId)
+      return "calc(100vh - 290px)"; //for full screen system wbs
+
+    return "calc(100vh - 418px)"; //for estimate wbs side panel
+  }
+
+  addLevel() {
+    if (!this.hasWbsError) {
+      this.wbsRows.forEach(w => {
+        w.isExpanded = false;
+      });
+
+      const wbs = new WbsVM();
+      wbs.workBreakDownTypeId = this.wbsTypes[0].id;
+      wbs.parentWorkBreakDownId = null;
+      wbs.wbsType = this.wbsTypes[0];
+
+      const wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      wbsRow.levelNo = 1;
+      wbsRow.isRowSelected = true;
+      this.wbsRows.push(wbsRow);
+      this.allWbsRows.push(wbsRow);
+      EditingWbsRow.errorId = 'new';
+
+      setTimeout(() => {
+        if (wbsRow.codeInput && wbsRow.codeInput.input && wbsRow.codeInput.input.nativeElement) {
+          wbsRow.codeInput.input.nativeElement.focus();
+        }
+      }, 0);
+    }
+  }
+
+  get importText() {
+    return this.translation.translate('importButton');
+  }
+
+  get wbsImportModalStyle(): { [key: string]: string } {
+    let width = 990;
+    let height = 820;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
+  }
+
+  onKeyUpWbsImport(event: KeyboardEvent) {
+    switch (event.key) {
+      case KeyboardEventKey.Enter:
+        const ops = this.wbsImportOptions = this.wbsImportPopup.importOptions;
+        this.importWbs(ops);
+        this.wbsImportModal.hide();
+        break;
+      case KeyboardEventKey.Escape:
+        this.wbsImportModal.hide();
+        break;
+    }
+  }
+
+  showWbsImportModal() {
+    this.wbsImportModal.show();
+  }
+
+  closeWbsImportModal(options: ImportOptions) {
+    if (options) {
+      this.wbsImportOptions = options;
+      this.importWbs(options);
+    }
+    this.wbsImportModal.hide();
+  }
+
+  importWbs(options: ImportOptions) {
+    if (!options || ! options.file)
+      return;
+
+    const mappedFieldNames = [];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
+      let ixdisplay = -1;
+      if (mf) {
+        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+      }
+
+      if (ixdisplay >= 0) {
+        mappedFieldNames.push(options.availableFieldNames[ixdisplay]);
+      } else {
+        mappedFieldNames.push(""); // to maintain column order - this means don't import this column
+      }
+    };
+
+    const formData: FormData = new FormData();
+    formData.append('file', options.file, options.file.name);
+    formData.append('columns', mappedFieldNames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('hasHeaders', options.hasColumnHeadings.toString());
+
+    this.busy = true;
+    this.systemWbsesFacade.importItems(this.wbsTypeId, formData);
+    this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        // Clearing error to enable add level button
+        if (data === true) {
+          EditingWbsRow.errorId = '';
+          this.showSnackbar(this.translation.translate('wbs.itemsContainer.wbsImported'));
+        }
+        else if (data === false){
+          this.showSnackbar(this.translation.translate('wbs.itemsContainer.noWbsImported'), SnackbarEntryMessageType.Error);
+        }
+    });
+  }
+
+  waitingForService() {
+    return this.allWbsRows.any(wr => wr.isCreateSave || wr.isUpdateSave);
+  }
+
+  // This component is displayed on top of EC for estimate WBS and system alternate
+  breadcrumbClicked() {
+    if ( ! this.waitingForService()) {
+      this.exitPanel();
+    } else {
+      // wait up to 10 seconds, checking every half second
+      let maxWaitLoops = 20;
+      const millisecondDelay = 500;
+
+      const intervalId = window.setInterval(() => {
+        --maxWaitLoops;
+        if (maxWaitLoops <= 0 || ! this.waitingForService()) {
+          window.clearInterval(intervalId);
+          this.exitPanel();
+        }
+      }, millisecondDelay);
+    }
+  }
+
+  exitPanel() {
+    if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate || this.wbsCreateCaller === 'alternate') {
+      //should update wbs name, in case it is updated in wbs settings panel. So emit wbs hierarchy also
+      this.close.emit([this.wbsHierarchy,...this.wbsTypes]);
+    } else {
+      this.router.navigate(['/libraries/wbsType']);
+    }
+  }
+
+  setBreadcrumbs(libName: string) {
+    let clickTitle = this.estimateDataAccess?.estimate?.name ?? this.translation.translate('wbs.breadcrumbTitle');
+
+    this.breadcrumbItems.clear();
+
+    if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate) {
+      this.title = this.translation.translate('wbs.title-est');
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createClickItem(clickTitle, '')
+      );
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createLabelItem(libName)
+      );
+    } else {
+      this.title = this.translation.translate('wbs.title');
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createClickItem(clickTitle, '')
+      );
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createLabelItem(libName)
+      );
+    }
+  }
+
+  formWbses(wbses: WbsVM[]): EditingWbsRow[] {
+    const result: EditingWbsRow[] = [];
+
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId == undefined)
+      .sort(FieldUtils.compareCodeAndName)
+      .forEach(wbs => {
+        if ( ! wbs.isUnassigedWbsItem) {
+          const wbsVM = new WbsVM();
+          wbsVM.loadFromDto(wbs);
+          wbsVM.wbsType = this.wbsTypes[0];
+
+          const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          wbsRow.levelNo = 1;
+          result.push(wbsRow);
+          this.allWbsRows.push(wbsRow);
+
+          this.formWbes(wbses, wbsRow);
+        }
+      });
+
+    return result;
+  }
+
+  formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
+    wbses
+      .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
+      .sort(FieldUtils.compareCodeAndName)
+      .forEach(wbs => {
+        const wbsVM = new WbsVM();
+        wbsVM.loadFromDto(wbs);
+        wbsVM.parent = parentWbs.wbs;
+        wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
+
+        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        wbsRow.levelNo = parentWbs.levelNo + 1;
+        wbsRow.editingWbsRowParent = parentWbs;
+        parentWbs.children.push(wbsRow);
+        this.allWbsRows.push(wbsRow);
+
+        this.formWbes(wbses, wbsRow);
+      });
+  }
+
+  showSettings: boolean = false;
+
+  openSettings() {
+    if (this.settingsPanel) {
+      this.showSettings = true;
+
+      let lastModifiedDetails = [];
+      lastModifiedDetails = [this.wbsHierarchy, ...this.wbsTypes].map(h => {
+        return {
+          lastModified: h.lastModified,
+          lastModifiedBy: h.lastModifiedBy
+        };
+      });
+      lastModifiedDetails.push(
+        ...this.allWbsRows
+          .filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy)
+          .map(h => {
+            return {
+              lastModified: h.wbs.lastModified,
+              lastModifiedBy: h.wbs.lastModifiedBy
+            };
+          })
+      );
+      const item = lastModifiedDetails.max((item1, item2) => {
+        if (item1.lastModified > item2.lastModified) {
+          return 1;
+        } else if (item1.lastModified < item2.lastModified) {
+          return -1;
+        }
+        return 0;
+      });
+      this.wbsSettings.wbsHierarchy = this.wbsHierarchy;
+      this.wbsSettings.wbsTypes = this.wbsTypes;
+      this.wbsSettings.lastModified = item.lastModified;
+      this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+      this.wbsSettingsPanel.loadWbsSettingsData(this.wbsSettings, true);
+      this.settingsPanel.show();
+    }
+  }
+
+  onCloseSettings() {
+    this.showSettings = false;
+    const wbs = this.allWbsRows.find(w => w.wbsHasError);
+
+    if (wbs) {
+      wbs.setFocusOnErrorElement();
+    }
+  }
+
+  // Snackbar stuff
+  public showSnackbar(
+    messageId: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None
+  ) {
+    this._snackbarService.show('WBS Items', messageType, messageId, actionType);
+  }
+}

@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
+import { AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 import { createColumnOptions, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
+
   constructor(private translocoService: TranslocoService) {}
 
   itemDescription = createColumnOptions({
@@ -24,6 +26,7 @@ export class AssemblyDetailsGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
+    width: 90,
   });
 
   base = createColumnOptions({
@@ -38,7 +41,7 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   quantity = createColumnOptions({
-    dataField: 'quantity',
+    dataField: 'quantity.value',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
     allowResizing: false,
     allowSorting: false,
@@ -54,12 +57,27 @@ export class AssemblyDetailsGridColumnDefinition {
       createCustomRule({
         reevaluate: false,
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyQuantityMessage'),
-        validationCallback: this.validateQuantity
+        validationCallback: this.validateQuantity,
+      }),
+      createCustomRule({
+        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateQuantityForCountWith3D,
       })
     ],
   });
 
-  validateQuantity(eventArg) {
+  validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
+
+  }
+
+  validateQuantityForCountWith3D(eventArg): boolean {
+    const data: AssemblyItemView = eventArg.data;
+    if (data.measureType === 'Count' && data.hasMateria3DImage) {
+      return eventArg.value >= data.quantity.oldValue ;
+    }
+    return true;
   }
 }

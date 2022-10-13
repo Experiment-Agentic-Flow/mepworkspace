@@ -9,8 +9,8 @@ import {
   Output,
   SimpleChange,
 } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,
@@ -20,10 +20,14 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import {
+  PointTexts,
+  PolarSettings,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -243,18 +247,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
         if (propName === 'activeAnnotations') {
           this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
-            const selectedId = this.canvasManager.getMergedAnnotationId();
-            const clearSelection = !selectedId;
-
-            this.canvasManager.loadAnnotations(changedProp.currentValue, selectedId);
+            this.canvasManager.loadAnnotations(changedProp.currentValue);
             this.refreshLegend();
-            if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
-              // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-              this.canvasManager.clearSelection();
-            }
-
-            //Make sure that only selected after a merge
-            this.canvasManager.clearMergedAnnotationId();
           });
         }
 
@@ -337,6 +331,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.toggleLegend:
         this.toggleLegend();
+        break;
+      case COMMAND.toggleAddersAndElevations: // Handled by DrawingsCanvasBaseComponent onToolSelected()
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);

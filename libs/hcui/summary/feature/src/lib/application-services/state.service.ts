@@ -1,12 +1,14 @@
-import { Observable } from 'rxjs';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract alterActionContactStatus$: Observable<boolean>;

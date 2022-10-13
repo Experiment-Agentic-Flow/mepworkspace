@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -38,15 +37,14 @@ namespace ecui_e2e.Pages.Common
     public double GetProductivity(int index)
     {
       double productivity;
-      try
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out productivity))
       {
-        productivity = Convert.ToDouble(ActionsHelper.ReturnAttributeValue(_productivity.ElementAt(index), _byProductivity, "title"));
+        return productivity;
       }
-      catch (Exception)
+      else
       {
-        throw;
+        return 0;
       }
-      return productivity;
     }
 
     public void EnterRate(int index, double value) => ActionsHelper.SendKeys(_rate.ElementAt(index), value.ToString());
@@ -54,15 +52,14 @@ namespace ecui_e2e.Pages.Common
     public double GetRate(int index)
     {
       double rate;
-      try
+      if (Double.TryParse(ActionsHelper.ReturnAttributeValue(_unitCost.ElementAt(index), _byUnitCost, "title"), out rate))
       {
-        rate = Convert.ToDouble(ActionsHelper.ReturnAttributeValue(_rate.ElementAt(index), _byRate, "title"));
+        return rate;
       }
-      catch (Exception)
+      else
       {
-        throw;
+        return 0;
       }
-      return rate;
     }
 
     public double GetUnitCost(int index)

@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/contentbrowser",
   "sourceRoot": "apps/contentbrowser/src",
   "prefix": "mep",
   "targets": {
@@ -28,17 +27,12 @@
           },
           {
             "glob": "**/*",
-            "input": "webgl-viewer/images/",
-            "output": "/images/"
+            "input": "node_modules/@technology/web3d/images/",
+            "output": "/web3d/images/"
           },
           {
             "glob": "**/*",
-            "input": "webgl-viewer/fonts/",
-            "output": "/fonts/"
-          },
-          {
-            "glob": "**/*",
-            "input": "webgl-viewer-plugin-trimbim/dist/workers/",
+            "input": "node_modules/@technology/web3d-plugin-trimbim/dist/workers/",
             "output": "/dist/workers/"
           }
         ],
@@ -59,16 +53,9 @@
           "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/contentbrowser/src/styles"
-          ]
+          "includePaths": ["apps/contentbrowser/src/styles"]
         },
-        "allowedCommonJsDependencies": [
-          "devextreme",
-          "devextreme-angular",
-          "jquery",
-          "flat"
-        ],
+        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,
@@ -85,7 +72,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -95,8 +82,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -112,7 +99,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -122,8 +109,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -139,7 +126,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/dev/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -149,8 +136,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -166,7 +153,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -176,8 +163,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -193,7 +180,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -203,8 +190,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -220,7 +207,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/dev/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -230,8 +217,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -240,9 +227,7 @@
           ]
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -280,10 +265,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/contentbrowser/**/*.ts",
-          "apps/contentbrowser/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/contentbrowser/**/*.ts", "apps/contentbrowser/**/*.html"]
       }
     },
     "test": {
@@ -296,14 +278,9 @@
         "styles": [],
         "scripts": [],
         "assets": [],
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/contentbrowser"
-      ]
+      "outputs": ["testreports/contentbrowser"]
     }
   },
   "tags": []

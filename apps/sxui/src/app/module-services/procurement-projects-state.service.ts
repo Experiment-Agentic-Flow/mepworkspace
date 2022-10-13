@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { environment } from '../../environments/environment';
-import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,6 +28,7 @@ export class ProcurementProjectsStateService extends StateService {
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
   isCreateOrdersFailure$: Observable<any>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -48,6 +48,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
     this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
+    this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
   }
 
   loadMyDistributors() {

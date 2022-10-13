@@ -1,6 +1,6 @@
 import { Component, OnInit, ElementRef, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 
 export interface Ping {
   PingResponse: ClientVersion
@@ -39,17 +39,23 @@ export class UiVersionBannerComponent implements OnInit {
   hide = false;
   showInEnvironments = "develop, stg"
   client: ClientVersion;
+  versionTooltip = "";
   
-  // devs can increment this value to know for sure that their change got deployed to dev
-  developerVersion = "1.0.0.1";
+  // EstCon devs can add tickets here and QA can then hover over the banner version number and know for sure that a change got deployed to dev
+  deployedJiraTickets = "(" +
+                " MEPTW-4162! " +
+                // " MEPTW-4060 " +
+                ")";
 
+                
   constructor(
     private _locationProvider: BannerLocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
+    const environment_env = localStorage.getItem("environment_env");
 
-    if (environment.env !== "dev")
-      this.developerVersion = "";
+    if (environment_env === "dev")
+      this.versionTooltip = this.deployedJiraTickets;
   }
 
   ngOnInit() {

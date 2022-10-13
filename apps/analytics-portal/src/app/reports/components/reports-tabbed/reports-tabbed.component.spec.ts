@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { BsModalRef, BsModalService, ModalModule } from 'ngx-bootstrap/modal';
+import { BsModalRef, ModalModule } from 'ngx-bootstrap/modal';
 import { MockFactory } from '../../../../testing/mock-factory';
 import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
 import { MockErrorService } from '../../../../testing/mocks/mock-error.service';
@@ -28,6 +28,8 @@ import { ReportViewModel } from '../../../models/report-view-model';
 import { ErrorComponent } from '../../../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
+import { TabsModule } from 'ngx-bootstrap/tabs';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -36,7 +38,7 @@ describe('ReportsTabbedComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ ReportsTabbedComponent ],
-      providers: [BsModalService,
+      providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
         { provide: LogService, useClass: MockLogService },
@@ -46,11 +48,14 @@ describe('ReportsTabbedComponent', () => {
         { provide: StorageService, useClass: MockStorageService },
         { provide: UserService, useClass: MockUserService }
       ],
-      imports: [HttpClientModule, RouterTestingModule.withRoutes([
+      imports: [HttpClientModule,
+        TabsModule.forRoot(),
+        RouterTestingModule.withRoutes([
         {path: 'error', component: ErrorComponent},
         {path: 'dummy', component: ReportsTabbedComponent},
         {path: 'quotes', component: ReportsTabbedComponent}
-      ])]
+      ])],
+      schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();
   });
@@ -123,10 +128,10 @@ describe('ReportsTabbedComponent', () => {
     expect(component.isChildCustomerSelected).toEqual(false);
   });
 
-  it('should create 8 tabs when manufacturer role is selected', () => {
+  it('should create 6 tabs when manufacturer role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     component.createTabs();
-    expect(component.reportTabs.length).toEqual(8);
+    expect(component.reportTabs.length).toEqual(7);
   });
 
   it('should create 3 tabs when contractor role is selected', () => {

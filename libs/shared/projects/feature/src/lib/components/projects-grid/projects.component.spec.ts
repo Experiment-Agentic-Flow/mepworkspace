@@ -7,7 +7,6 @@ import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model'
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -73,10 +72,10 @@ describe('ProjectsComponent', () => {
     },
   ];
 
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub  {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
   }
 
   const projectsGridConfigStub = {
@@ -150,7 +149,7 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        MockDirective(BusyDirective),
+        MepSpinnerDirectiveStub,
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),
@@ -305,13 +304,13 @@ describe('ProjectsComponent', () => {
 
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
-      component.selectedProject = <any>'123456';
+      component.selectedProject = { id:'123456'} as ProjectModel;
       const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
+      expect(deleteSpy).toHaveBeenCalledWith(component.selectedProject);
     });
   });
 

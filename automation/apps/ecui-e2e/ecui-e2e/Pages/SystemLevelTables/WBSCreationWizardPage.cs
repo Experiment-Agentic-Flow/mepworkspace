@@ -1,5 +1,5 @@
+using ecui_e2e.Helper.CostLibraries;
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -16,9 +16,17 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
 
     private By _byWBSName = By.Id("name");
+    private By _byHierarchyLevelNameTextInputs = By.CssSelector("input[id*=wbsType]");
+
+    // IWebElement elements
 
     private IWebElement _wbsName => WebDriver.FindElement(_byWBSName);
     private IWebElement _createButton => WebDriver.FindElement(By.Id("createButton"));
+    private IWebElement _hierarchyLevelsTextInput => WebDriver.FindElement(By.Id("wbs-hierarchy-input"));
+
+    // IReadOnlyCollection<IWebElement> elements
+
+    private IReadOnlyCollection<IWebElement> _hierarchyLevelNameTextInputs => WebDriver.FindElements(_byHierarchyLevelNameTextInputs);
 
     public void ClickCreateButton() => ActionsHelper.Click(_createButton);
 
@@ -27,5 +35,46 @@ namespace ecui_e2e.Pages.SystemLevelTables
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byWBSName, "title", "");
       return ActionsHelper.ReturnAttributeValue(_wbsName, _byWBSName, "title");
     }
+
+    public void EditWBSName(string wbsName)
+    {
+      ActionsHelper.ClearAndSendKeys(_wbsName, wbsName);
+    }
+
+    public void EditHierarchyLevelsTextInput(int noOfHierarchyLevels)
+    {
+      ActionsHelper.ClearAndSendKeys(_hierarchyLevelsTextInput, noOfHierarchyLevels.ToString());
+    }
+
+    public void ChangeTheNumberOfHierarchyLevelsAndPressTabKey(int noOfHierarchyLevels)
+    {
+      EditHierarchyLevelsTextInput(noOfHierarchyLevels);
+      ActionsHelper.HitTabKey();
+      if (noOfHierarchyLevels <= 7 && noOfHierarchyLevels >= 1)
+      {
+        WaitHelper.WaitUntilCountIs(_byHierarchyLevelNameTextInputs, noOfHierarchyLevels);
+      }
+    }
+
+    public void EditHierarchyLevelNamesByIndex(int index, string levelName)
+    {
+      ActionsHelper.ClearAndSendKeys(_hierarchyLevelNameTextInputs.ElementAt(index), levelName);
+    }
+
+    public int GetCountOfHierarchyLevelNameTextInputs()
+    {
+      return _hierarchyLevelNameTextInputs.Count;
+    }
+
+    public void EditHierarchyLevelNames(List<string> levelNames)
+    {
+      int count = GetCountOfHierarchyLevelNameTextInputs();
+      for (int i = 0; i < count; i++)
+      {
+        EditHierarchyLevelNamesByIndex(i, levelNames[i]);
+      }
+    }
+
+    public List<string> GetWBSLevelNames() => ActionsHelper.ReturnAttributeValues(_hierarchyLevelNameTextInputs, _byHierarchyLevelNameTextInputs, "title");
   }
 }

@@ -1,9 +1,11 @@
 .primary-button, .primary-button:disabled {
     color: #FFFFFF;
+    border-radius: 2px;
 }
 
 .primary-button-small{
     color: black;
+    border-radius: 2px;
 }
 
 .primary-button {

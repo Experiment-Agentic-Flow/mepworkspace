@@ -2,11 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockDirective, MockService } from 'ng-mocks';
-import { NEVER, of, ReplaySubject } from 'rxjs';
+import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
 
@@ -87,13 +87,24 @@ describe('SetJobComponent', () => {
   it('should load customers if they are NOT already loaded', () => {
     customerFacade.loaded$ = of(false);
     initComponent();
-    expect(customerFacade.loadAll).toHaveBeenCalled();
+    expect(customerFacade.loadCustomers).toHaveBeenCalled();
   });
 
   it('should NOT load customers if they are already loaded', () => {
     customerFacade.loaded$ = of(true);
     initComponent();
-    expect(customerFacade.loadAll).not.toHaveBeenCalled();
+    expect(customerFacade.loadCustomers).not.toHaveBeenCalled();
+  });
+
+  it('should not load jobs or redirect if NOT given an id the route', () => {
+    activatedRoute_paramMap.next({
+      get: () => '',
+    } as Partial<ParamMap> as ParamMap);
+
+    initComponent();
+
+    expect(estimateDataService.getEstimateForUsersCustomers).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   describe('given an id in the route', () => {
@@ -103,10 +114,24 @@ describe('SetJobComponent', () => {
       } as Partial<ParamMap> as ParamMap);
     });
 
-    it('should not select next estimate if job was not found', () => {
-      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
+    it('should navigate to error page if getting the job throws an error', () => {
+      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(throwError(null));
+      spyOn(console, 'error');
+
       initComponent();
+
+      expect(console.error).toHaveBeenCalledWith('Failed to get estimate test-job-id');
       expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.API_ERROR}`], { replaceUrl: true });
+    });
+
+    it('should navigate to error page if job was not found', () => {
+      (estimateDataService.getEstimateForUsersCustomers as jasmine.Spy).and.returnValue(of(null));
+
+      initComponent();
+
+      expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.API_ERROR}`], { replaceUrl: true });
     });
 
     describe('if the job with that id has a customer assigned', () => {

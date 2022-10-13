@@ -6,7 +6,36 @@
   background-color: white;
   height: 100%;
   #order-items-grid-container {
-    height: 100%;
+    height: calc(100% - 95px);
+  }
+}
+
+#order-items-title {
+  margin-bottom: 5px;
+}
+
+#order-items-subtitle {
+  font-size: 12px;
+}
+
+.sync-order-container {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+}
+
+.sync-data-time {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+#order-items-totals {
+  .theme-input-label {
+    border-bottom: 0px;
+  }
+  
+  .order-total-value {
+    font-weight: bold;
   }
 }
 
@@ -18,5 +47,5 @@
 
 :host ::ng-deep #order-items-grid dx-data-grid {
   min-width: 100%;
-  min-height: calc(100% - 45px);
+  min-height: calc(100% - 55px);
 }

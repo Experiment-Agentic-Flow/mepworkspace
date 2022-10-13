@@ -1,23 +1,23 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-DWFABTWVGCBM-2-2',
   assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: '9eb2b003-271e-4a33-a81e-38ace55de9ae',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: '',
+  logRocketKey: 'nrtgow/crafttablestg',
   productId: 'c15509fe-8cfd-44f5-a7df-ea045a3e26dc',
   production: true,
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',
@@ -29,4 +29,5 @@ export const environment: IEnvironment = {
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_stg&response_type=code&redirect_uri=',
   type: 'stg',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
+  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
 };

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -780,8 +780,8 @@ describe('LegendProcessor', () => {
           expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
-            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending},
-          }  as Legend);
+            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
+          } as Legend);
         });
 
         it('should read legend options from active drawing if legend is already generated when toggled', async () => {
@@ -900,8 +900,8 @@ describe('LegendProcessor', () => {
           expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
-            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending},
-          }  as Legend);
+            sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
+          } as Legend);
         });
 
         it('should save legend if position is changed', async () => {

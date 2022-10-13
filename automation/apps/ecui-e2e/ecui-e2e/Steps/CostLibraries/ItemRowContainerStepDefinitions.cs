@@ -4,8 +4,7 @@ using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using Shouldly;
@@ -91,6 +90,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _itemsPage.EnterItemCodeForUndefinedRow(_item.Code);
     }
 
+    [When(@"presses the tab key")]
     [When(@"the admin hits the tab key")]
     public void WhenTheAdminHitsTheTabKey()
     {

@@ -1,5 +1,5 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -10,6 +10,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
+  orders: OrderViewModel[];
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
 }
@@ -21,6 +22,7 @@ export interface OrdersPartialState {
 export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
+  orders: [],
   orderLines: [],
   ordersBreadcrumbs: [],
 };
@@ -28,31 +30,52 @@ export const initialState: OrdersState = {
 const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
-  on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.loadOrdersByOrderIds, (state, { orderIds }) => ({ ...state, orderIds })),
+  on(OrdersActions.syncOrder, (state) => ({ ...state })),
+  on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
+    ...state,
+    order: { ...order, hasSynced: true, syncDateTime: new Date() },
+  })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],
     order: undefined,
     orderLines: [],
   })),
-  on(OrdersActions.deleteOrderLine, (state, { id }) => ({
-    ...state,
-    orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== id)],
-  })),
+  on(OrdersActions.deleteOrderLine, (state, { id }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === id);
+    orderLine.isDeleted = true;
+    return {
+      ...state,
+      orderLines: orderLines,
+    };
+  }),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
   on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
     ...state,
     order: orderView,
     orderLines: orderLineViews,
   })),
+  on(OrdersActions.loadOrders, (state) => ({ ...state, orders: [] })),
+  on(OrdersActions.loadOrdersSuccess, (state, action) => ({
+    ...state,
+    orders: action.orderViews,
+  })),
+  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders: [] })),
+  on(OrdersActions.loadOrdersByProjectIdSuccess, (state, action) => ({
+    ...state,
+    orders: action.orderViews,
+  })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
-    const orderLines = cloneDeep(state.orderLines);
+    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
+
     return {
       ...state,
-      orderLines: orderLines,
+      orderLines,
     };
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
@@ -61,8 +84,35 @@ const ordersReducer = createReducer(
     orderLine.quantity = oldQuantity;
     return {
       ...state,
-      orderLines: orderLines,
+      orderLines,
     };
+  }),
+  on(OrdersActions.saveOrderSuccess, (state) => {
+    return {
+      ...state,
+      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
+    };
+  }),
+  on(OrdersActions.sendOrder, (state, { order }) => ({ ...state, order })),
+  on(OrdersActions.sendOrderSuccess, (state) => {
+    const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: status,
+      },
+      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
+    };
+  }),
+  on(OrdersActions.refreshStatus, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.ChangesPending
+      }
+    }
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,

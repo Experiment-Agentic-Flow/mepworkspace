@@ -1,23 +1,15 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
-import DataSerializer from '../core/data-serializer';
-import Decoration from '../core/decoration';
+import Constants, { MODES } from '../config/constants';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
-import { PolarUtils } from '../core/utilities.polar';
-import PointGroupTool from './point-group';
+import { AnnotationTool } from './tool.annotation';
 
 /* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
-export default class PointGroupDrawingCompareTool extends PointGroupTool {
-  constructor(dataSerializer: DataSerializer, utilities: Utilities, decoration: Decoration) {
-    super(dataSerializer, utilities, decoration);
-  }
-
+export default class PointGroupDrawingCompareTool extends AnnotationTool {
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
@@ -33,12 +25,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     if (pointsForThisStep.length < 2) {
       let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
-        const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
-        pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
-      } else {
-        pCoords = ActiveCanvas.canvas.getPointer(event.e);
-      }
+      pCoords = ActiveCanvas.canvas.getPointer(event.e);
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
@@ -59,15 +46,41 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
   }
 
-  onKeyDown() {}
-
   isActive(): boolean {
-    return (
-      // TODO: if PointGroupDrawingCompareTool does not extend PointGroupTool (HON-17331) this can
-      // call super.isActive() for the conditions related to panning (which should apply to all tools)
-      !ActiveMode.isPanning &&
-      ActiveMode.mode.name !== MODES.pan &&
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare
-    );
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+  }
+
+  endRun() {
+    // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
+    this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    this.canvas.requestRenderAll();
+
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
+  }
+
+  protected getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare,
+      ordinal: 0,
+      counted: true,
+      decorationText: null,
+      takeoffId: null,
+      pointText: null,
+    };
+  }
+
+  protected resetToolState() {
+    super.resetToolState();
   }
 }
