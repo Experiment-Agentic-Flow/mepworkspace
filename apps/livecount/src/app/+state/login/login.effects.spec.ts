@@ -16,7 +16,7 @@ import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/sh
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { routerStub } from 'apps/livecount/stubs/angularStubs';

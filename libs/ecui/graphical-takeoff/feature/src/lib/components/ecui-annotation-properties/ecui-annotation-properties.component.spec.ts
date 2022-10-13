@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
@@ -16,18 +16,21 @@ import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
   let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let takeoffCalculatorService: TakeoffCalculatorService;
 
   const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, { annotationGroupType$: EMPTY, selectedAnnotationGroup$: EMPTY });
     spyOnAllFunctions(annotationsFacade);
+    takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    spyOnAllFunctions(takeoffCalculatorService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -46,6 +49,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       ],
     }).compileComponents();
   });
@@ -242,5 +246,21 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         expect(result[0]).toEqual(testCase.expected);
       });
     });
+  });
+
+  it('should call store function on TC service when click on Add button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":false}' };
+    component.onAdd(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
+  });
+
+  it('should call store function on TC service when click on Subtract button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":true}' };
+    component.onSubtract(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
 });

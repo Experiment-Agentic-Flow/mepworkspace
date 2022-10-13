@@ -1,9 +1,9 @@
-import { loadStyles } from '@hcworkspace/shared/styles/data-access';
+import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
 import * as SymbolPointsAction from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LayersAction from '@hcworkspace/shared/layers/data-access';
+import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 
 // OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
 // Each action with feature flag is described by the flag name, a typed action that represents the action dispatched in case a flag is true and a flag that indicates if the action was executed (initially set to false)
