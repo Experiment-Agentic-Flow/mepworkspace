@@ -9,8 +9,7 @@
             "search": "Suchen",
             "clear": "Löschen",
             "searchTermRequired": "Suchbegriff erforderlich",
-            "filterIconTooltip": "Ergebnisse filtern",
-            "searchButtonLabel": "Suchen"
+            "filterIconTooltip": "Ergebnisse filtern"
         },
         "searchResults": {
             "noResultsText": "Keine Ergebnisse gefunden",

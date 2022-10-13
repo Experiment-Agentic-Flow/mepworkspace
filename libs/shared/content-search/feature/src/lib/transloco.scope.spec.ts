@@ -20,8 +20,7 @@ describe('Content search transloco scope', () => {
             "search": "Search",
             "clear": "Clear",
             "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results",  
-            "searchButtonLabel": "Search"
+            "filterIconTooltip": "Filter Results"
 
           },
           "searchResults": {
@@ -31,7 +30,7 @@ describe('Content search transloco scope', () => {
               "message": "Use a keyword to begin searching"
             }
           },
-         
+
         }
       }));
     })
@@ -49,8 +48,7 @@ describe('Content search transloco scope', () => {
             "search": "Search",
             "clear": "Clear",
             "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results",
-            "searchButtonLabel": "Search"
+            "filterIconTooltip": "Filter Results"
           },
           "searchResults": {
             "noResultsText": "No results found",
@@ -76,11 +74,10 @@ describe('Content search transloco scope', () => {
             "search": "Suchen",
             "clear": "Löschen",
             "searchTermRequired": "Suchbegriff erforderlich",
-            "filterIconTooltip": "Ergebnisse filtern",
-            "searchButtonLabel": "Suchen"
+            "filterIconTooltip": "Ergebnisse filtern"
           },
           "searchResults": {
-            "noResultsText": "Keine Ergebnisse gefunden", 
+            "noResultsText": "Keine Ergebnisse gefunden",
             "beginYourSearch": {
               "title": "Starten Sie Ihre Suche",
               "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
@@ -103,8 +100,7 @@ describe('Content search transloco scope', () => {
             "search": "Rechercher",
             "clear": "Supprimer",
             "searchTermRequired": "Le terme recherché est requis",
-            "filterIconTooltip": "Filtrer les résultats",
-            "searchButtonLabel": "Rechercher"
+            "filterIconTooltip": "Filtrer les résultats"
           },
           "searchResults": {
             "noResultsText": "Aucun résultat trouvé",
