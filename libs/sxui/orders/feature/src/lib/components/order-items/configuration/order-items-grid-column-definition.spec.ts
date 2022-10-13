@@ -58,6 +58,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'supplierPrice',
         expect: {
           dataField: 'supplierPrice',
+          cellTemplate: 'precisionTwoCell',
           name: 'supplierPrice',
           visible: false,
         },
@@ -75,6 +76,8 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'supplierQuantity',
         expect: {
           dataField: 'supplierQuantity',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
           name: 'supplierQuantity',
           visible: false,
         },
