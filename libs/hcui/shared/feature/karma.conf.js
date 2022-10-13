@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('hcui/shared/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/hcui-shared-feature',
-      outputFile: 'hcui-shared-feature.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/hcui-shared-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
