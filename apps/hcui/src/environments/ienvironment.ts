@@ -1,7 +1,9 @@
-import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+  readonly applicationHome: string;
   readonly applicationId: string;
   readonly production: boolean;
   readonly type: string;
@@ -39,7 +41,6 @@ export interface IEnvironment {
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
-  readonly drawingConvertURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
@@ -118,10 +119,8 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
-  filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
-  insertPoint: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
@@ -137,6 +136,7 @@ interface IEnvironmentFeatures {
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  applicationHome = null;
   applicationId = null;
   production = null;
   type = null;
@@ -173,7 +173,6 @@ export class IEnvironmentTest implements IEnvironment {
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
-  drawingConvertURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   drawingScalesURI = null;

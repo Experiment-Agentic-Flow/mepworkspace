@@ -10,8 +10,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 //import { FormulaService } from '../../services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
-import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
@@ -19,7 +19,7 @@ import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acces
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'mat-icon', template: '<span></span>' })
-export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;

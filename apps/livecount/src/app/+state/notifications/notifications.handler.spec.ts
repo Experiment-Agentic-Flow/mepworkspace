@@ -1,16 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { ToolsProvider, StateService } from '@hcworkspace/shared/canvas-framework/feature';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { StateService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
@@ -18,7 +20,6 @@ import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
-import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;

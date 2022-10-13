@@ -1,0 +1,80 @@
+using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.LinkedLength.BasicDraw;
+using MEP.automation.core.Helpers;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
+{
+  [Binding]
+  class UndoLinkedManualCountFeatureSteps
+  {
+    //Coordinate Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+
+    //Annotation Properties Data - Imperial / Metric
+    Imperial commonLinkedManualCount = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedManualCount/Common/Common.json"))[0];
+    Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
+    Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
+    Imperial manualCountUndoPointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Undo/ImperialMetric.json"))[0];
+    Imperial manualCountCommonData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Common/Common.json"))[0];
+
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private WaitHelper _waitHelper;
+
+    public UndoLinkedManualCountFeatureSteps
+    (
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      WaitHelper waitHelper
+    )
+    {
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
+    }
+    [When(@"the estimator draws a five point linked manual count annotation on default layer with default style and remains in active draw")]
+    public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyleAndRemainsInActiveDraw()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+    }
+
+    [Then(@"the estimator validates the linked manual count with undo performed via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheLinkedManualCountWithUndoPerformedViaTheAnnotationPropertiesSidePanel()
+    {
+      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(commonLinkedManualCount.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(commonLinkedManualCount.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(manualCountUndoPointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+    }
+  }
+}

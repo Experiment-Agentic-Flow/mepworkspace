@@ -136,7 +136,7 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven, 
+        isDisciplineGiven,
         isShapeGiven,
         isEditMode,
         consent,
@@ -172,29 +172,6 @@ describe('UserConfig', () => {
         expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
       }
     );
-
-  using
-    .cases(
-      [
-        { productType: 'Elbow 45', type: 'test' },
-        { productType: 'elbow', type: 'test' },
-      ],
-      [
-        { productType: 'Concentric Reducer', type: 'test' },
-        { productType: 'reducer', type: 'test' },
-      ],
-      [
-        { productType: 'Tee', type: 'test' },
-        { productType: 'Tee', type: 'test' },
-      ]
-    )
-    .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
-      (UserConfig as any).commonProperties = commonProperties;
-
-      (UserConfig as any).mapCommonPropertiesProductType();
-
-      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
-    });
 
   using
     .cases(
@@ -261,11 +238,11 @@ describe('UserConfig', () => {
 
   using
     .cases(['true', true], ['', undefined])
-    .it('Set show bendable pipes from URL', (showBendablePipes, expectedShowBendablePipes) => {
+    .it('Set show search bar from URL', (showSearchBar, expectedShowSearchBar) => {
       (UserConfig as any).featureFlags = {};
-      const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
+      const params = new URL(`http://test.com/?showsearchbar=${showSearchBar}`);
       UserConfig.setBoundObject(params);
-      expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
+      expect(UserConfig.FeatureFlags[UserConfig.showSearchBar]).toEqual(expectedShowSearchBar);
     });
 
   using
@@ -284,6 +261,14 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?editmode=${editMode}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
+    });
+
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set clearCache mode from URL', (clearCache, expectedClearCache) => {
+      const params = new URL(`http://test.com/?clearcache=${clearCache}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.ClearCache).toEqual(expectedClearCache);
     });
 
   it('resetEditTrimbleId', () => {

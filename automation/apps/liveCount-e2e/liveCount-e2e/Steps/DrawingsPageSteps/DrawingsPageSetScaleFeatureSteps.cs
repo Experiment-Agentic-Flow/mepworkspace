@@ -1,30 +1,58 @@
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.core.Values;
+using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
-using Shouldly;
+using Xunit;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
   [Binding]
   class DrawingsPageSetScaleFeatureSteps
   {
+    // Data
+    CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
+    DefaultDrawingScales imperialDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[0];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    DefaultDrawingScales metricDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[1];
+
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
     public DrawingsPageSetScaleFeatureSteps
-      (
+    (
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       WaitHelper waitHelper
-      )
+    )
     {
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
+    }
+
+    [When(@"the estimator uploads single page drawing")]
+    public void WhenTheEstimatorUploadsSinglePageDrawing()
+    {
+      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
+    }
+
+    [When(@"the estimator uploads multiple page drawing")]
+    public void WhenTheEstimatorUploadsMultiplePageDrawing()
+    {
+      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.fourPageDrawing);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(canvasDrawings.fourPageDrawing);
     }
 
     [When(@"the estimator expands the Scale dropdown")]
@@ -36,41 +64,67 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      string[] ImperialDefaultScales = { "1/32\" = 1'", "1/16\" = 1'", "3/32\" = 1'", "1/8\" = 1'", "3/16\" = 1'", "1/4\" = 1'", "5/16\" = 1'", "3/8\" = 1'", "1/2\" = 1'", "5/8\" = 1'", "3/4\" = 1'", "7/8\" = 1'", "1\"=1'", "1\"=10'", "1\"=20'", "1\"=30'", "1\"=40'", "1\"=50'", "1\"=60'", "1\"=80'", "1\"=100'", "1 1/2\"=1'", "3\"=1'", "Not To Scale / Isometric"};
-      string[] MetricDefaultScales = { "1 : 2500", "1 : 2000", "1 : 1000", "1 : 500", "1 : 250", "1 : 200", "1 : 125", "1 : 100", "1 : 75", "1 : 50", "1 : 25", "1 : 20", "1 : 10", "1 : 5", "1 : 1", "Not To Scale / Isometric" };
+      
+      string[] ImperialDefaultScales = imperialDefaultScales.imperialDefaultScale;
+      string[] MetricDefaultScales = metricDefaultScales.metricDefaultScales;
+
+      _drawingsPage.ClickNonActivatedScalesComboBox();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(0);
 
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions().ShouldBe(ImperialDefaultScales);
+          Assert.Equal(ImperialDefaultScales, _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions());
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions().ShouldBe(MetricDefaultScales);
+          Assert.Equal(MetricDefaultScales, _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions());
           break;
         default:
           break;
       }
     }
 
-    [When(@"the estimator assigns a drawing (.*) by the scale dropdown")]
-    public void WhenIAssignADrawingByTheScaleDropdown(string scale)
-    {
-      _drawingsHelper.ClickScaleDropdownSelectScale(1, scale);
-    }
-
     [When(@"the estimator leaves and then returns to the Drawings page")]
     public void WhenILeaveAndThenReturnToTheDrawingsPage()
     {
       _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
     }
 
-    [Then(@"Assigned (.*) is retained for drawing")]
-    public void ThenAssignedIsRetainedForDrawing(string scale)
+    [Then(@"Scale assigned to single drawing for (.*) is retained")]
+    public void ThenScaleAssignedToSingleDrawingForIsRetained(string unitOfMeasure)
     {
-      _drawingsPage.IsScaleComboBoxPresent();
-      _drawingsPage.ClickDrawingScaleDropdownByIndex(1);
-      _drawingsPage.ReturnTextAssignedDrawingScale(0).ShouldBe(scale);
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(imperialScales.oneEighthToOne, _drawingsPage.ReturnTextAssignedDrawingScale(0));
+          break;
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricScales.oneTo500, _drawingsPage.ReturnTextAssignedDrawingScale(0));
+          break;
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [When(@"the estimator sets scale for all drawings for (.*)")]
+    public void WhenTheEstimatorSetsScaleForAllDrawingsFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _drawingsHelper.SetSingleScaleMultipleDrawings(imperialScales.oneEighthToOne);
+          break;
+        case "Metric (centimeters, meters)":
+          _drawingsHelper.SetSingleScaleMultipleDrawings(metricScales.oneTo500);
+          break;
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
     }
 
     [When(@"the estimator sets (.*) for all drawings")]
@@ -79,17 +133,30 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
     }
 
-    [Then(@"Assigned (.*) is retained for all drawings")]
-    public void ThenAssignedIsRetainedForAllDrawings(string scale)
+    [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
+    public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)
     {
-      string[] AssignedScale = { scale, scale, scale, scale };
-      _drawingsHelper.ReturnScaleTextAllDrawings().ShouldBe(AssignedScale);
+      string[] AssignedImperialScale = { imperialScales.oneEighthToOne, imperialScales.oneEighthToOne, imperialScales.oneEighthToOne, imperialScales.oneEighthToOne };
+      string[] AssignedMetricScale = { metricScales.oneTo500, metricScales.oneTo500, metricScales.oneTo500, metricScales.oneTo500 };
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(AssignedImperialScale, _drawingsHelper.ReturnScaleTextAllDrawings());
+          break;
+        case "Metric (centimeters, meters)":
+          Assert.Equal(AssignedMetricScale, _drawingsHelper.ReturnScaleTextAllDrawings());
+          break;
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
     }
 
     [Then(@"The set scale button is disabled")]
     public void ThenTheSetScaleButtonIsDisabled()
     {
-      _drawingsPage.IsSetScaleButtonDisabledVisible().ShouldBe(true);
+      Assert.True(_drawingsPage.IsSetScaleButtonDisabledVisible());
     }
   }
 }

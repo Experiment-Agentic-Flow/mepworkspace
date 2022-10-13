@@ -3,11 +3,17 @@ import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,6 +35,7 @@ export class ToolsService implements OnDestroy {
   private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
+  private enableAddersAndElevations = false;
   alive = true;
 
   constructor(
@@ -91,6 +98,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
       this.enableLinkedViewTool = enableLinkedViewTool;
+    });
+    stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
+      this.enableAddersAndElevations = enableAddersElevation;
     });
   }
 
@@ -414,37 +424,6 @@ export class ToolsService implements OnDestroy {
         hotkey: null,
         order: 18,
       },
-      // {
-      //   id:'99',
-      //   type: TOOL_TYPE.simple,
-      //   category: TOOL_CATEGORY.annotations,
-      //   command: COMMAND.convertSVGStringToObject,
-      //   commandArgs: '<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><polygon fill="#f45c42" stroke="#231F20" points="25.38379,478.72852 20.88379,478.72852 22.21729,444.89551 56.05029,445.89551 54.88379,479.89551 33.38379,479.06152 33.55029,476.89551 52.88379,477.56152 53.71729,447.89551 23.88379,446.89551 22.71729,476.22852 25.71729,476.72852 "/></svg>',
-      //   name: 'SVG TEST',
-      //   cssIcon: 'fas fa-user-ninja',
-      //   svgIcon: null, // '/img/link.svg',
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 99,
-      //   takeoff: true
-      // },
-      // {
-      //   // Linked View Annotation Tool
-      //   id: '17',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Linked View',
-      //   tool: { name: 'linkedView', isAddition: false, groupId: '' },
-      //   cssIcon: 'fas fa-link',
-      //   svgIcon: null, // '/img/link.svg',
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 20,
-      //   takeoff: true
-      // },
       {
         // Show/Hide Annotations
         id: 'canvasToolToggleAnnotations',
@@ -465,47 +444,7 @@ export class ToolsService implements OnDestroy {
         enabled: true,
         order: 21,
       },
-      // {
-      //   // Show/Hide Shadows
-      //   id: '19',
-      //   type: TOOL_TYPE.toggle,
-      //   command: COMMAND.toggleShadows,
-      //   category: TOOL_CATEGORY.modes,
-      //   name: 'Show Shadows',
-      //   cssIcon: 'fas fa-adjust',
-      //   offName: 'Show Shadows',
-      //   offCssIcon: 'fas fa-adjust',
-      //   offEnableTools: true,
-      //   onName: 'Hide Shadows',
-      //   onCssIcon: 'fa fa-circle',
-      //   onEnableTools: false,
-      //   state: false,
-      //   active: false,
-      //   hotkey: null,
-      //   enabled: false,
-      //   order: 22
-      // },
     ];
-    // if this is a 'pro' license, add Auto Count
-
-    // if (licenseType === 'pro') {
-
-    //   tools.push({
-    //     // Auto Count Annotation Tool
-    //     id: '22',
-    //     type: TOOL_TYPE.annotation,
-    //     command: COMMAND.drawAnnotation,
-    //     category: TOOL_CATEGORY.annotations,
-    //     name: 'Auto Count',
-    //     tool: { name: 'autocount' },
-    //     cssIcon: 'fas fa-search',
-    //     svgIcon: null,
-    //     enabled: true,
-    //     active: false,
-    //     hotkey: KEY_BINDING_ACTION.search,
-    //     order: 11
-    //   });
-    // }
 
     if (detached) {
       // need to remove takeoff Tools that require a signalR connection
@@ -650,6 +589,9 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.nextSelectedDrawing);
     tools.push(this.toolsProvider.openLayerSelector);
     tools.push(this.toolsProvider.openStyleSelector);
+    if (this.enableAddersAndElevations) {
+      tools.push(this.toolsProvider.toggleAddersAndElevations);
+    }
     return tools;
   }
 
@@ -658,6 +600,7 @@ export class ToolsService implements OnDestroy {
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
+    tools.push(this.toolsProvider.renameCurrentDrawing);
     return tools;
   }
 

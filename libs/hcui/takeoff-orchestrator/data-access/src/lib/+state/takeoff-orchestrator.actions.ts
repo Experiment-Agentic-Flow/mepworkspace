@@ -1,5 +1,5 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
@@ -16,8 +16,13 @@ export const takeoffCreated = createAction(
 export const takeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
-    takeoffErrorInformation: { descriptionNotUniqueError?: boolean };
+    takeoffErrorInformation: { descriptionNotUniqueError?: boolean, errorMessage?: string };
   }>()
+);
+
+export const saveTakeoff = createAction(
+  '[TakeoffOrchestrator] Save Takeoff',
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
 const takeoffOrchestratorActions = union({
@@ -25,6 +30,7 @@ const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
+  saveTakeoff
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

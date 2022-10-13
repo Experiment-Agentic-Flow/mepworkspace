@@ -128,6 +128,7 @@ describe('ESShell Reducer', () => {
     editComponent: {
       editComponent: undefined,
       isComponentLoading: true,
+      initialPreselection: false,
     },
     commonProperties: { commonProperties: {} },
     selectedItem: {
@@ -145,13 +146,14 @@ describe('ESShell Reducer', () => {
 
     using
       .cases(
-        [{} as any, initialEditComponentState.editComponent, true],
+        [{} as any, initialEditComponentState.editComponent, true, false],
         [
           ESActions.loadToBeEditedComponentSuccess({
             editComponent: newValue,
           }),
           newValue,
           false,
+          true,
         ],
         [
           ESActions.loadToBeEditedComponentFail({
@@ -160,12 +162,14 @@ describe('ESShell Reducer', () => {
           }),
           null,
           false,
+          false,
         ]
       )
-      .it('actions', (action, expectedEditComponent, expectedLoadingState) => {
+      .it('actions', (action, expectedEditComponent, expectedLoadingState, expectedInitialPreselection) => {
         const result = reducerEditComponent(initialEditComponentState, action);
         expect(result.editComponent).toBe(expectedEditComponent);
         expect(result.isComponentLoading).toBe(expectedLoadingState);
+        expect(result.initialPreselection).toBe(expectedInitialPreselection);
       });
   });
 

@@ -1,17 +1,17 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
-import { delay } from 'rxjs/operators';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { CountrySelectComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { RequestDistributorComponent } from './request-distributor.component';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
+import { CountrySelectComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
+import { delay } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { RequestDistributorComponent } from './request-distributor.component';
 
 describe('RequestDistributorComponent', () => {
   let component: RequestDistributorComponent;
@@ -19,7 +19,6 @@ describe('RequestDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const mockStateService = MockService(StateService, {
-    isRecommendDistributorsEnabled$: of(true),
     companyName$: of('test-company'),
 
     requestSupplierFromAddress: 'noreply@trimble.com',
@@ -43,7 +42,6 @@ describe('RequestDistributorComponent', () => {
       declarations: [
         RequestDistributorComponent,
         MockComponent(CountrySelectComponent),
-        MockDirective(BusyDirective),
         MockDirective(SpinnerDirective),
       ],
       providers: [

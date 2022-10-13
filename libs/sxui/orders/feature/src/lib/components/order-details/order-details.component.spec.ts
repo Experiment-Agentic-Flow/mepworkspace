@@ -1,70 +1,81 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, of, Subject } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { By } from '@angular/platform-browser';
+import { OrderStatusService } from '../../services/order-status.service';
+import { StateService } from '../../application-services/state.service';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
+  let orderBehaviorSubject$: Subject<OrderViewModel>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const mockedOrderStatuses = { draft: 'Draft', submitted: 'Submitted' };
+  beforeEach(waitForAsync(() => {
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const translocoServiceStub = {
-        translateObject() {
-          return mockedOrderStatuses;
-        },
-        config: {
-          availableLangs: ['en-GB', 'en-US'],
-          defaultLang: 'en-US',
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
+    });
 
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+    const orderStatusServiceStub = MockService(OrderStatusService, {
+      getOrderStatuses() {
+        return [
+          { key: OrderStatusEnum.Draft, translation: 'Draft' },
+          { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+          { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+          { key: OrderStatusEnum.Declined, translation: 'Declined' },
+          { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+        ];
+      },
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-      });
+    const stateServiceStub = MockService(StateService, {
+      selectedProject$: EMPTY,
+      isSendToERPEnabled$: EMPTY
+    });
 
-      TestBed.configureTestingModule({
-        declarations: [OrderDetailsComponent],
-        imports: [
-          TranslocoTestingModule,
-          ReactiveFormsModule,
-          MockModule(FlexLayoutModule),
-          MockModule(NgSelectModule),
-          MockModule(DxCheckBoxModule),
-          MockModule(DxDateBoxModule),
-          MockModule(SharedContactsUiModule),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [OrderDetailsComponent],
+      imports: [
+        FormsModule,
+        TranslocoTestingModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+        MockModule(FlexLayoutModule),
+        MockModule(NgSelectModule),
+        MockModule(DxCheckBoxModule),
+        MockModule(DxDateBoxModule),
+        MockModule(SharedContactsUiModule),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
+      ],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(OrderDetailsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    orderBehaviorSubject$ = new Subject<OrderViewModel>();
+    ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    orderBehaviorSubject$.next({} as any);
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -96,77 +107,200 @@ describe('OrderDetailsComponent', () => {
     expect(component.orderForm.get('contactEmails').markAsDirty).toHaveBeenCalled();
   });
 
+  it('onStatusChanged() should emit an orderStatusChanged event', () => {
+    spyOn(component.statusChanged, 'emit');
+
+    component.onStatusChanged({});
+
+    expect(component.statusChanged.emit).toHaveBeenCalled();
+  });
+
   it('should reset form after order details have been received', () => {
+    component.orderForm.reset = jasmine.createSpy('reset');
+
+    const requiredByDate = new Date();
+    orderBehaviorSubject$.next({
+      accountNo: 'account-no-1',
+      billingAddress: 'billing-address-1',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      hasSynced: true,
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      purchaseOrderNo: 'purchase-order-no-1',
+      requiredByDate,
+      syncDateTime: new Date(),
+      shippingAddress: 'shipping-address-1',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'supplier-name-1',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
+    });
+
+    expect(component.orderForm.reset).toHaveBeenCalledWith(
+      {
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: false,
+        contactEmails: ['contact-email-1'],
+        requiredByDate,
+        shippingAddress: 'shipping-address-1',
+        internalNotes: 'internal-notes-1',
+        billingAddress: 'billing-address-1',
+      },
+      jasmine.anything()
+    );
+  });
+
+  it('should show status as label for digital orders', () => {
     const orderSubject = new Subject<OrderViewModel>();
     const ordersFacade = TestBed.inject(OrdersFacade);
     ordersFacade.order$ = orderSubject.asObservable();
     fixture = TestBed.createComponent(OrderDetailsComponent);
     fixture.detectChanges();
+
     spyOn(fixture.componentInstance.orderForm, 'reset');
 
     const requiredByDate = new Date();
     orderSubject.next({
-      accountNo: 'account-no-1',
-      billingAddress: 'billing-address-1',
+      accountNo: 'account-no-2',
+      billingAddress: 'billing-address-2',
       bomName: 'bom-name-1',
-      contactEmails: ['contact-email-1'],
+      contactEmails: ['contact-email-2'],
+      hasSynced: true,
       id: 'id-1',
-      internalNotes: 'internal-notes-1',
+      internalNotes: 'internal-notes-2',
       isEmailToSupplier: false,
       projectName: 'project-name-1',
-      purchaseOrderNo: 'purchase-order-no-1',
+      projectId: 'project-id-1',
+      purchaseOrderNo: 'purchase-order-no-2',
       requiredByDate,
-      shippingAddress: 'shipping-address-1',
+      syncDateTime: new Date(),
+      shippingAddress: 'shipping-address-2',
       status: OrderStatusEnum.Draft,
-      supplierName: 'supplier-name-1',
+      supplierName: 'Trimble Dev Testing - Distributor 4',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      isDigital: true,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
-    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
-      status: OrderStatusEnum.Draft,
-      isEmailToSupplier: false,
-      contactEmails: ['contact-email-1'],
-      requiredByDate,
-      shippingAddress: 'shipping-address-1',
-      internalNotes: 'internal-notes-1',
-    });
+    const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith(
+      {
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: false,
+        contactEmails: ['contact-email-2'],
+        requiredByDate,
+        shippingAddress: 'shipping-address-2',
+        internalNotes: 'internal-notes-2',
+        billingAddress: 'billing-address-2',
+      },
+      jasmine.anything()
+    );
   });
 
-  it('should clear selected contacts after order details have been received', () => {
+  it('should show status as combo for non-digital orders', () => {
     const orderSubject = new Subject<OrderViewModel>();
     const ordersFacade = TestBed.inject(OrdersFacade);
     ordersFacade.order$ = orderSubject.asObservable();
     fixture = TestBed.createComponent(OrderDetailsComponent);
     fixture.detectChanges();
-    fixture.componentInstance.contactSelectComponent = <any>{
-      clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
-    };
+
+    spyOn(fixture.componentInstance.orderForm, 'reset');
 
     const requiredByDate = new Date();
     orderSubject.next({
+      accountNo: 'account-no-3',
+      billingAddress: 'billing-address-3',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-3'],
+      hasSynced: true,
+      id: 'id-1',
+      internalNotes: 'internal-notes-3',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      purchaseOrderNo: 'purchase-order-no-3',
+      requiredByDate,
+      syncDateTime: new Date(),
+      shippingAddress: 'shipping-address-3',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'Trimble Dev Testing - Distributor 3',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      isDigital: false,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
+    });
+
+    const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith(
+      {
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: false,
+        contactEmails: ['contact-email-3'],
+        requiredByDate,
+        shippingAddress: 'shipping-address-3',
+        internalNotes: 'internal-notes-3',
+        billingAddress: 'billing-address-3',
+      },
+      jasmine.anything()
+    );
+  });
+
+  it('should clear selected contacts after order details have been received', () => {
+    component.contactSelectComponent = {
+      clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
+      validateSelectedContacts: () => {},
+    } as any;
+
+    const requiredByDate = new Date();
+    orderBehaviorSubject$.next({
       accountNo: 'account-no-1',
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-1',
+      isDigital: false,
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-1',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-1',
       status: OrderStatusEnum.Draft,
       supplierName: 'supplier-name-1',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
-    expect(fixture.componentInstance.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
+    fixture.detectChanges();
+
+    expect(component.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
   });
 
   it('should emit order details changed event when the form is changed and is not pristine', () => {
-    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
+    const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
     component.orderForm.markAsDirty();
     component.internalNotesControl.setValue('x');
@@ -174,8 +308,8 @@ describe('OrderDetailsComponent', () => {
     expect(statusChangeSpy).toHaveBeenCalled();
   });
 
-  it('should not emit order details changed event when the form is changed but is pristine', () => {
-    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
+  it('should NOT emit order details changed event when the form is changed but is pristine', () => {
+    const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
     component.internalNotesControl.setValue('x');
 
@@ -183,7 +317,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should emit email to supplier check changed event when isEmailToSupplier checkbox is changed', () => {
-    const statusChangeSpy = spyOn(component.orderEmailToSupplierCheckChanged, 'emit');
+    const statusChangeSpy = spyOn(component.emailToSupplierCheckChanged, 'emit');
 
     component.onIsEmailToSupplierCheckChange({ value: true });
 
@@ -191,34 +325,141 @@ describe('OrderDetailsComponent', () => {
   });
 
   [
-    { contactEmails: [], requiredByDate: null, shippingAddress: null, valid: false },
     {
-      contactEmails: ['trimblecorp@net.com'],
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: [],
+      requiredByDate: null,
+      shippingAddress: null,
+      billingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: true,
+    },
+    {
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: null,
+      billingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: true,
+    },
+    {
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
-      shippingAddress: 'USA Westminster CO12',
+      shippingAddress: 'test',
+      glCode: null,
+      billingAddress: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: true,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: true,
+      contactEmails: [],
+      requiredByDate: null,
+      shippingAddress: null,
+      billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: null,
+      billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date(),
+      shippingAddress: null,
+      billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: 'test',
+      billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date(),
+      shippingAddress: 'test',
+      billingAddress: 'address',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true,
     },
   ].forEach((data) =>
-    it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
-      const statusChangeSpy = spyOn(component.orderRequiredDetailsValidationChanged, 'emit');
+    it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
+      component.validationChanged.emit = jasmine.createSpy('emit');
 
+      component.order.status = data.status;
       component.orderForm.markAsDirty();
-      component.orderForm.get('contactEmails').setValue(data.contactEmails);
-      component.orderForm.get('requiredByDate').setValue(data.requiredByDate);
-      component.orderForm.get('shippingAddress').setValue(data.shippingAddress);
+      component.isEmailToSupplierControl.setValue(data.isEmailToSupplier);
+      component.contactEmailsControl.setValue(data.contactEmails);
+      component.contactEmailsControl.setValue(data.contactEmails);
+      component.requiredByDateControl.setValue(data.requiredByDate);
+      component.shippingAddressControl.setValue(data.shippingAddress);
+      component.billingAddressControl.setValue(data.billingAddress);
+      component.glCodeControl.setValue(data.glCode);
+      component.vendorCodeControl.setValue(data.vendorCode);
+      component.erpJobCodeControl.setValue(data.erpJobCode);
 
-      expect(statusChangeSpy).toHaveBeenCalledWith(data.valid);
+      expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })
   );
 
   [
     { control: { value: 'abc' }, result: null },
-    { control: { value: ' ' }, result: { whitespace: true } },
-    { control: { value: '' }, result: { whitespace: true } },
-    { control: null, result: { whitespace: true } },
+    { control: { value: ' ' }, result: { required: true } },
+    { control: { value: '' }, result: { required: true } },
+    { control: null, result: { required: true } },
   ].forEach((data) => {
-    it('whitespacevalidator should validate empty or whitespace control values', () => {
-      expect(component.whitespaceValidator(<any>data.control)).toEqual(data.result);
+    it('requiredValidator should validate null, empty or whitespace control values', () => {
+      component.order = { status: OrderStatusEnum.Submitted } as any;
+      expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  [
+    { control: { value: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy' }, result: { maxlength: true } },
+    { control: { value: 'test' }, result: null },
+  ].forEach((data) => {
+    it('maxLenghtValidator should validate max length of input', () => {
+      component.order = { status: OrderStatusEnum.Submitted } as any;
+      expect(component.maxLenghtValidator(<any>data.control)).toEqual(data.result);
     });
   });
 
@@ -228,7 +469,620 @@ describe('OrderDetailsComponent', () => {
     { control: null, result: { required: true } },
   ].forEach((data) => {
     it('contactEmailsValidator should validate required control values', () => {
+      component.isEmailToSupplierControl.setValue(true);
+
       expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  [{ control: { value: new Date() }, result: null }].forEach((data) => {
+    it('requiredValidator should validate dates', () => {
+      expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  describe('Load Order', () => {
+    it('should populate the order form with the values from the order model', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+
+      const expected = {
+        id: 'order-2',
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: true,
+        contactEmails: ['contact-1@email.com'],
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping',
+        internalNotes: 'notes',
+        billingAddress: 'billingAddress',
+      } as OrderViewModel;
+
+      // Act
+      orderBehaviorSubject$.next(expected);
+
+      // Assert
+      expect(component.orderForm.reset).toHaveBeenCalledWith(
+        {
+          status: expected.status,
+          isEmailToSupplier: expected.isEmailToSupplier,
+          contactEmails: expected.contactEmails,
+          requiredByDate: expected.requiredByDate,
+          shippingAddress: expected.shippingAddress,
+          internalNotes: expected.internalNotes,
+          billingAddress: expected.billingAddress,
+        },
+        jasmine.anything()
+      );
+    });
+
+    it('should populate the order contacts', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+
+      const expected = {
+        id: 'order-2',
+        status: OrderStatusEnum.Draft,
+        contactEmails: ['contact-1@email.com', 'contact-2@email.com'],
+      } as OrderViewModel;
+
+      let actualContacts;
+      component.orderContacts$.subscribe((contacts) => (actualContacts = contacts));
+
+      // Act
+      orderBehaviorSubject$.next(expected);
+
+      // Assert
+      expect(actualContacts).toEqual([
+        { id: 'contact-1@email.com', email: 'contact-1@email.com' },
+        { id: 'contact-2@email.com', email: 'contact-2@email.com' },
+      ]);
+    });
+
+    it('should NOT trigger order details changed events', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+      component.orderForm.markAsPristine = jasmine.createSpy('markAsPristine');
+
+      component.orderForm.markAsDirty();
+      component.isEmailToSupplierControl.setValue(false);
+
+      // Act
+      orderBehaviorSubject$.next({ id: 'order-2', isEmailToSupplier: true } as any);
+
+      // Assert
+      expect(component.orderForm.markAsPristine).toHaveBeenCalledTimes(1);
+      expect(component.orderForm.reset).toHaveBeenCalledWith(jasmine.anything(), { emitEvent: false });
+    });
+  });
+
+  describe('Non Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: false } as any);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Submitted,
+        translation: 'Submitted',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Declined,
+        translation: 'Declined',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({ key: OrderStatusEnum.Draft, translation: 'Draft' });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Ordered,
+        translation: 'Ordered',
+      });
+      expect(fixture.componentInstance.orderStatuses).not.toContain({
+        key: OrderStatusEnum.ChangesPending,
+        translation: 'ChangedPending',
+      });
+    });
+
+    [{ isDigital: false }].forEach((data) => {
+      it('Email order supplier checkbox details should be available', () => {
+        const orderSubject = new Subject<OrderViewModel>();
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = orderSubject.asObservable();
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+
+        orderSubject.next({ isDigital: data.isDigital, status: OrderStatusEnum.Draft } as any);
+        fixture.detectChanges();
+
+        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
+        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeDefined();
+      });
+
+      it('Contacts selector should be available', () => {
+        const orderSubject = new Subject<OrderViewModel>();
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = orderSubject.asObservable();
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+        spyOn(fixture.componentInstance.orderForm, 'reset');
+
+        orderSubject.next({ isDigital: data.isDigital, status: OrderStatusEnum.Draft } as any);
+        fixture.detectChanges();
+
+        expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
+      });
+
+      describe('Validation >', () => {
+        const spyOrderFormGetControl = (fixture: ComponentFixture<OrderDetailsComponent>) => {
+          return spyOn(fixture.componentInstance.orderForm, 'get').and.callThrough();
+        };
+
+        describe('Required Field >', () => {
+          ['contact-email', 'required-date', 'shipping-address'].forEach((selector) => {
+            it('should display fields as required when the "email order" option has been checked', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
+                .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+            });
+
+            it('should NOT display fields as required when the "email order" option has not been checked', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: false } as any);
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
+                .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+            });
+          });
+        });
+
+        describe('Required Errors >', () => {
+          ['required-date', 'shipping-address'].forEach((selector) => {
+            it('should show validation errors when submitted and required fields are empty', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              fixture.componentInstance.submit();
+              fixture.detectChanges();
+
+              // Assert
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).not.toBe(null);
+              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+            });
+
+            it('should NOT show validation errors when submitted and required fields are populated', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.orderForm.patchValue({
+                shippingAddress: 'address',
+                contactEmails: ['email'],
+                requiredByDate: new Date(),
+              });
+              fixture.detectChanges();
+
+              // Assert
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).toBe(null);
+            });
+          });
+
+          ['erp-job-code', 'gl-code', 'vendor-code'].forEach((selector) => {
+            it('should display that fields are required', () => {
+              const stateService = TestBed.inject(StateService);
+              stateService.isSendToERPEnabled$ = of(true);
+
+              fixture = TestBed.createComponent(OrderDetailsComponent);
+              fixture.detectChanges();
+              spyOn(fixture.componentInstance.orderForm, 'reset');
+
+              fixture.componentInstance.syncOrderEnabled = true;
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
+                .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+            });
+
+            it('should show validation errors when form submitted and required fields are empty', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).not.toBe(null);
+              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+            })
+
+            it('should NOT show validation errors when submitted and required fields are populated', () => {
+              component.orderForm.patchValue({
+                glCode: 'goCode',
+                erpJobCode: 'erpJobCode',
+                vendorCode: 'vendorCode'
+              });
+
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).toBe(null);
+            });
+          });
+        });
+
+        describe('Emit Status >', () => {
+          describe('Draft Order >', () => {
+            it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
+              component.order.status = OrderStatusEnum.Draft;
+              fixture.detectChanges();
+
+              const emits = [];
+              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+              component.submit();
+
+              expect(emits.pop()).toEqual({ isFormValid: true });
+            });
+
+            it('should publish a validation failure if the email order option has been checked and required fields are empty', () => {
+              component.order.status = OrderStatusEnum.Draft;
+              fixture.detectChanges();
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              const emits = [];
+              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+              component.submit();
+
+              expect(emits.pop()).toEqual({ isFormValid: false });
+            });
+
+            it('should publish validation passed if the email order option has been checked and required fields are populated', () => {
+              component.order.status = OrderStatusEnum.Submitted;
+              fixture.detectChanges();
+
+              const emits = [];
+              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+
+              // Act
+              component.orderForm.patchValue({
+                shippingAddress: 'address',
+                contactEmails: ['email'],
+                requiredByDate: new Date(),
+              });
+
+              // Assert
+              expect(emits.pop()).toEqual({ isFormValid: true });
+            });
+          });
+
+          describe('Non-Draft Order >', () => {
+            [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
+              (testOrderStatus) => {
+                it('should publish a validation passed if required fields are populated', () => {
+                  component.order.status = testOrderStatus;
+                  fixture.detectChanges();
+
+                  const emits = [];
+                  component.validationChanged.subscribe((isValid) => emits.push(isValid));
+
+                  // Act
+                  component.orderForm.patchValue({
+                    shippingAddress: 'address',
+                    contactEmails: ['email'],
+                    requiredByDate: new Date(),
+                  });
+
+                  // Assert
+                  expect(emits.pop()).toEqual({ isFormValid: true });
+                });
+
+                it('should publish a validation failure if required fields are empty', () => {
+                  component.order.status = testOrderStatus;
+                  fixture.detectChanges();
+
+                  const emits = [];
+                  component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                  component.submit();
+
+                  // Assert
+                  expect(emits.pop()).toEqual({ isFormValid: false });
+                });
+              }
+            );
+          });
+        });
+      });
+    });
+  });
+
+  describe('Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as any);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Submitted,
+        translation: 'Submitted',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Declined,
+        translation: 'Declined',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({ key: OrderStatusEnum.Draft, translation: 'Draft' });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Ordered,
+        translation: 'Ordered',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.ChangesPending,
+        translation: 'ChangesPending',
+      });
+    });
+
+    it('Email order supplier checkbox details should not be available', async () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Draft } as any);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeNull();
+    });
+
+    it('Contacts selector should not be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.orderForm, 'reset');
+
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Draft } as any);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
+    });
+
+    describe('Order Editability - Submitted Status >', () => {
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+      });
+
+      it('should disable erp job code input', () => {
+        const erpJobCode = fixture.debugElement.query(By.css(`input[name='erpJobCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(erpJobCode.disabled).toBeTruthy();
+      });
+
+      it('should disable gl code input', () => {
+        const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(glCode.disabled).toBeTruthy();
+      });
+
+      it('should disable vendor code input', () => {
+        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(vendorCode.disabled).toBeTruthy();
+      });
+
+      it('should disable required date input', () => {
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        expect(requiredDate.disabled).toBeTruthy();
+      });
+
+      it('should disable shipping address input', () => {
+        const shippingAddress = fixture.debugElement.query(By.css(`input[name='shippingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(shippingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable billing address input', () => {
+        const billingAddress = fixture.debugElement.query(By.css(`input[name='billingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(billingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable interanal notes input', () => {
+        const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
+          .nativeElement as HTMLTextAreaElement;
+        expect(internalNotes.disabled).toBeTruthy();
+      });
+    });
+
+    describe('Validation >', () => {
+      beforeEach(() => {
+        fixture.componentInstance.order = { isDigital: true, status: OrderStatusEnum.Draft } as any;
+        fixture.detectChanges();
+      });
+
+      const spyOrderFormGetControl = (fixture: ComponentFixture<OrderDetailsComponent>) => {
+        return spyOn(fixture.componentInstance.orderForm, 'get').and.callThrough();
+      };
+
+      describe('Required Field >', () => {
+        ['required-date', 'shipping-address'].forEach((selector) => {
+          it('should display fields as required', () => {
+            fixture.detectChanges();
+
+            const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
+              .nativeElement as HTMLLabelElement;
+            expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+          });
+        });
+      });
+
+      describe('Required Errors >', () => {
+        ['required-date', 'shipping-address'].forEach((selector) => {
+          it('should show validation errors when form submitted and required fields are empty', () => {
+            // Act
+            fixture.componentInstance.submit();
+            fixture.detectChanges();
+
+            // Assert
+            const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+            expect(requiredDateLabel).not.toBe(null);
+            expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+          });
+
+          it('should NOT show validation errors when form is submitted and required fields are populated', () => {
+            // Act
+            component.orderForm.patchValue({
+              shippingAddress: 'address',
+              contactEmails: ['email'],
+              requiredByDate: new Date(),
+            });
+            fixture.detectChanges();
+
+            // Assert
+            const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+            expect(requiredDateLabel).toBe(null);
+          });
+        });
+      });
+
+      describe('Emit Status >', () => {
+        describe('Draft Order >', () => {
+          it('should publish a validation failure if required fields are empty', () => {
+            component.order.status = OrderStatusEnum.Draft;
+            fixture.detectChanges();
+            spyOrderFormGetControl(fixture)
+              .withArgs('isEmailToSupplier')
+              .and.returnValue({ value: true } as any);
+
+            const emits = [];
+            component.validationChanged.subscribe((isValid) => emits.push(isValid));
+            component.submit();
+
+            expect(emits.pop()).toEqual({ isFormValid: false });
+          });
+
+          it('should publish validation passed if required fields are populated', () => {
+            component.order.status = OrderStatusEnum.Submitted;
+            fixture.detectChanges();
+
+            const emits = [];
+            component.validationChanged.subscribe((isValid) => emits.push(isValid));
+
+            // Act
+            component.orderForm.patchValue({
+              shippingAddress: 'address',
+              contactEmails: ['email'],
+              requiredByDate: new Date(),
+            });
+
+            // Assert
+            expect(emits.pop()).toEqual({ isFormValid: true });
+          });
+        });
+
+        describe('Non-Draft Order >', () => {
+          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
+            (testOrderStatus) => {
+              it('should publish a validation passed if required fields are populated', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
+
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+
+                // Act
+                component.orderForm.patchValue({
+                  shippingAddress: 'address',
+                  contactEmails: ['email'],
+                  requiredByDate: new Date(),
+                });
+
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: true });
+              });
+
+              it('should publish a validation failure if required fields are empty', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
+
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                component.submit();
+
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: false });
+              });
+            }
+          );
+        });
+      });
+    });
+  });
+
+  describe('getStatusTranslation', () => {
+    beforeEach(() => {
+      component.orderStatuses = [
+        { key: OrderStatusEnum.Draft, translation: 'Draft' },
+        { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+        { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+        { key: OrderStatusEnum.Declined, translation: 'Declined' },
+        { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+      ];
+    });
+
+    it('should return translated text when order status is draft', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Draft);
+
+      expect(result).toEqual(OrderStatusEnum.Draft);
+    });
+
+    it('should return translated text when order status is submitted', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Submitted);
+
+      expect(result).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should return translated text when order status is ordered', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Ordered);
+
+      expect(result).toEqual(OrderStatusEnum.Ordered);
+    });
+
+    it('should return translated text when order status is declined', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Declined);
+
+      expect(result).toEqual(OrderStatusEnum.Declined);
+    });
+
+    it('should return translated text when order status is changes pending', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.ChangesPending);
+
+      expect(result).toEqual(OrderStatusEnum.ChangesPending);
     });
   });
 });

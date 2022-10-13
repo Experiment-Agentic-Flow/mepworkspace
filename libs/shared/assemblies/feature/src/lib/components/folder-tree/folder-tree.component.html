@@ -36,6 +36,9 @@
     (onRowCollapsed)="onRowCollapsed($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onContentReady)="onContentReady()"
+    [expandedRowKeys]="folderIdsToExpand"
+    [selectedRowKeys]="selectedFolderId"
+    (onCellClick)="onCellClick($event)"
   >
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>

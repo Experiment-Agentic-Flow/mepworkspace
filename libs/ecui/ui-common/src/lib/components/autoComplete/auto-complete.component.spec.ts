@@ -87,8 +87,9 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
+    const gotSuggestionsSpy = spyOn<any>(component,'gotSuggestions');
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
-
+    expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
     component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
     expect(component.textInput.errorCode).toBe("");
@@ -132,6 +133,7 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
     expect(component.textInput.errorCode).toBe('noMatchesFound');
+    
   })
 
   it('ngAfterViewInit', () => {
@@ -178,11 +180,15 @@ describe(AutoCompleteComponent.name, () => {
 
   it('on text input KeyDown', () => {
     component.keyIndex = -1;
+    component.tabPressed = true;
     component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
     expect(component.keyIndex).toBe(-1);
+    expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
     component.keyIndex = 1;
     component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
     expect(component.keyIndex).toBe(1);
+
+    component.tabPressed = false;
     const enterSuggestionSpy= spyOn<any>(component,'enterSuggestion');
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
@@ -290,6 +296,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('should select suggestion and hide dropdown with onKeyDownItem', () => {
+    let e: WheelEvent;
     let item: ISearchType;
     const provider = new UnitSearchProvider();
     const unit1 = new UnitDto();
@@ -306,13 +313,24 @@ describe(AutoCompleteComponent.name, () => {
     component.searchProvider = provider;
     item ={ toString:()=>'meter', getValue:()=> unit};
     component.onRowEnter(item);
+    component.onRowLeave(item);    
+    component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
-    const spy = spyOn(component, 'selectSuggestion')
+    let spy = spyOn(component, 'selectSuggestion')
     component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
     fixture.detectChanges();
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
-    component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
+    
+    component.escapeKeyReverts = true;
+    let event = { key: KeyboardEventKey.Escape } as KeyboardEvent;
+    const spy1 = spyOn(component.textInput,'revertToOriginal');
+    let editSpy = spyOn(component.editingComplete,'emit');
+    component.onKeyUpItem(event);
+    expect(spy1).toHaveBeenCalled();
+    expect(editSpy).toHaveBeenCalled();
+    component.onKeyDownItem(event, item);
+   
     component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
     expect(spy).toHaveBeenCalled();
@@ -382,14 +400,19 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('on Key Up Item, prevent event propagation',()=>{
+    component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+    const spy1 = spyOn(component.textInput,'revertToOriginal');
+    let spy = spyOn(component.editingComplete,'emit')
     component.onKeyUpItem(event);
+    expect(spy1).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
 
     event = { key: KeyboardEventKey.ArrowDown } as KeyboardEvent;
     component.onKeyUpItem(event);
 
     event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
-    const spy = spyOn(event,'preventDefault');
+    spy = spyOn(event,'preventDefault');
     component.onKeyUpItem(event);
 
     expect(spy).toHaveBeenCalled();

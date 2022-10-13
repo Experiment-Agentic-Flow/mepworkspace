@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CanvasRenderer } from './canvas-renderer';
-import { PointStyleRenderer, libs } from './point-style-renderer';
+import { libs, PointStyleRenderer } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 
 describe('Point Style Renderer', () => {
@@ -216,14 +216,14 @@ describe('Point Style Renderer', () => {
 
   describe('toSVG', () => {
     it('should return symbolPointRenderer svg result if symbol point', () => {
-      const mockRenderStyle = <any>{
+      const mockRenderStyle = {
         circleStyle: CIRCLE_STYLES.symbolPoint,
         symbolPointId: 'symbolPointId-1',
-        size: '',
-        fill: '',
-        stroke: { color: '' },
-        left: 0,
-        top: 0,
+        size: 1,
+        fill: 'test-fill',
+        stroke: { width: 2, color: 'test-stroke' },
+        left: 3,
+        top: 4,
       };
       const symbolPointRenderer = TestBed.inject(SymbolPointRenderer);
       const pointStyleRenderer = TestBed.inject(PointStyleRenderer);
@@ -232,7 +232,14 @@ describe('Point Style Renderer', () => {
       const result = pointStyleRenderer.toSVG(mockRenderStyle);
 
       expect(result).toBe('symbol-point-svg-result');
-      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(mockRenderStyle.symbolPointId, '', '', '', 0, 0);
+      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(
+        mockRenderStyle.symbolPointId,
+        1,
+        'test-fill',
+        'test-stroke',
+        3,
+        4
+      );
     });
 
     const mockSVGString = 'fake-serialized-svg';

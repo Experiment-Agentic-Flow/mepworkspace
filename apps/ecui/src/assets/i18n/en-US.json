@@ -7,6 +7,8 @@
   "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
+  "code": "Code",
+  "name": "Name",
   "owner": "Owner",
   "confirm": "confirm",
   "confirmButton": "Confirm",
@@ -23,7 +25,7 @@
   "move": "Move",
   "duplicate": "Duplicate",
   "default": "Default",
-  "undo": "UNDO",
+  "undo": "Undo",
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
@@ -51,6 +53,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "browse": "Browse",
+  "enterNamePlaceholder": "Enter a name",  
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -123,8 +126,12 @@
     "itemRowHeader": {
       "code": "Code",
       "description": "Description",
+      "unit": "Unit",
+      "keyQuantityType": "Key Quantity Type",
       "codePlaceholder": "Enter a code",
       "descriptionPlaceholder": "Enter a description",
+      "unitPlaceholder": "Optional Unit",
+      "keyQuantityTypePlaceholder": "Optional Key Quantity Type",
       "addSuccess": "WBS Item successfully added.",
       "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
       "level": "LEVEL"
@@ -160,8 +167,7 @@
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
+    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -176,8 +182,6 @@
     "cancelButton": "Previous",
     "previousButton": "Cancel",
     "nextButton": "Next",
-    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
-    "defaultAlternateName": "Alternate [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
@@ -211,9 +215,11 @@
       "newTable": "New Table",
       "tableName": {
         "costTypeTable": "Cost Type Table",
+        "keyQuantityTypeTable": "Key Quantity Type Table",
         "wbsTable": "Work Breakdown Structures (WBS)",
         "unitsTable": "Units Table",
         "costTypes": "Cost Types",
+        "keyQuantityTypes": "Key Quantity Types",
         "units": "Units",
         "formulas": "Formulas",
         "formulasTable": "Formulas Table"
@@ -240,13 +246,30 @@
       }
     }
   },
+  "keyQuantityTypes": {
+    "typeName": "Key Quantity Type",
+    "title": "Key Quantity Types System-Level Table",
+    "breadcrumbTitle": "System-Level Tables",
+    "breadcrumbTableName": "Key Quantity Type Table",
+    "addButton": "Add",
+    "addSuccess": "Key Quantity Type successfully added.",
+    "deleteSuccess": "Key Quantity Type successfully deleted",
+    "noRowsTitle": "No Key Quantity Types To Display",
+    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
+    "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
+    "keyQuantityTypesHeader": {
+      "keyQuantityType": "Key Quantity Type",
+      "dateModified": "Date Modified"
+    }
+  },  
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
+    "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
@@ -272,7 +295,7 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "Units",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -327,11 +350,12 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "Formulas",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
+    "duplicateSuccess": "Formula successfully duplicated",
     "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
     "namePlaceHolder": "Enter a Formula Name",
     "defaultNameFormat": "Formula [[index]]",
@@ -379,7 +403,7 @@
     "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
     "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
     "nameAlreadyExists": "This name is already in use by another {{assetType}}",
-    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "nameAlreadyExists2": "This name is already in use",
     "fieldIsRequired": "This field is required",
     "chipNameCannotBeBlank": "Name cannot be blank",
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
@@ -616,6 +640,7 @@
     "takeoffQuantityMultiplier": "Multiplier",
     "takeoffQuantityAdjusted": "Adjusted Quantity",
     "takeoffUnit": "Unit",
+    "keyQuantityType": "Key Quantity Type",
     "formulaId": "Formula Name",
     "costTypes": "Cost Types",
     "wbs": "WBS",
@@ -625,6 +650,7 @@
       "description": "Optional",
       "takeoffUnit": "Choose",
       "formulaName": "Choose",
+      "keyQuantityType": "Choose",
       "costTypes": "Select",
       "wbs": "Select one or more WBS"
     },
@@ -667,7 +693,7 @@
     "filterByValues": "Filter by Values",
     "selectAll": "Select All",
     "clear": "Clear",
-    "okButton": "Ok",
+    "okButton": "OK",
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
@@ -782,7 +808,9 @@
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
-        "2DTakeoff": "2D Takeoff"
+        "Takeoff2D": "2D Takeoff",
+        "pressToLink": "Press to link",
+        "linked": "Linked"
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -975,7 +1003,7 @@
       "printOption": {
         "title": "Print Options",
         "showGridlines": "Show gridlines on print:",
-        "okButton": "Ok",
+        "okButton": "OK",
         "cancelButton": "Cancel"
       },
       "alternate": {
@@ -986,6 +1014,7 @@
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "WBS Hierarchy: ",
         "estimateLevel": "Estimate Level",
+        "baseEstimateName": "Base Estimate",
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
@@ -998,6 +1027,7 @@
       "chooseCostCenterPopup":{
         "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "costCenterPlaceholder": "Select Cost Center",
@@ -1008,7 +1038,7 @@
       "deletedItemPopup":{
        "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
       },
-      "2DTakeoffPopup":{
+      "Takeoff2DPopup":{
         "title": "2D Takeoff Variable & Tool",
         "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "Remember My Choice For This Item",
@@ -1039,17 +1069,17 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "optionsLabel": "Option:",
-      "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
+      "optionsLabel": "Options:",
+      "includeItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
-      "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
-      "importTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
+      "includeEstWbs": "Import Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
       "noProjects":"No Projects to choose from",
-      "okButton": "Ok",
+      "okButton": "OK",
       "cancelButton": "Cancel"
     },
     "deleteEstimate": {
@@ -1060,7 +1090,15 @@
     },
     "duplicateEstimate": {
       "title": "Duplicate Estimate",
-      "para1": "Enter a new name for your duplicated estimate."
+      "optionsLabel": "Options",
+      "includeItemsAndAssemblies": "Duplicate Estimate Items and Assemblies",
+      "clearQuantities": "Clear Takeoff Quantities",
+      "includeEstWbs": "Duplicate Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Duplicate Totals Page Items (Markups, etc.)",
+      "nameLabel": "Name this new Estimate",
+      "namePlaceholder": "Give your duplicated estimate a new name",
+      "okButton": "OK",
+      "cancelButton": "Cancel"
     },
     "createEstimate": {
       "title": "Create New Estimate",
@@ -1187,6 +1225,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
+      "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "description": "Description",
       "code": "Code",
@@ -1506,11 +1545,11 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "spreadsheetFind.Find": "Find",
-      "spreadsheetFind.FindPrevious": "Find Previous",
-      "spreadsheetFind.FindNext": "Find Next",
-      "spreadsheetFind.FindMatchCase": "Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
+      "find.Find": "Find",
+      "find.FindPrevious": "Find Previous",
+      "find.FindNext": "Find Next",
+      "find.FindMatchCase": "Match Case",
+      "find.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
@@ -1518,7 +1557,7 @@
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "Find"
+      "find.FindTextInput": "Find"
     }
   },
 
@@ -1710,6 +1749,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1779,5 +1819,19 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases"
+  },
+  "labeqdbtables": {
+    "title": "Labor Database Tables"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "Annotation Properties",
+    "close": "Close",
+    "itemCalculator": "Item Calculator",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   }
 }

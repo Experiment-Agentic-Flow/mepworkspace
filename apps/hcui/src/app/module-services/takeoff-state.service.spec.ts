@@ -1,12 +1,11 @@
-import { ContentProviderFactory } from './../services/factories/content-provider.factory';
-import { EMPTY } from 'rxjs';
-import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { of } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EMPTY, of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
+import { ContentProviderFactory } from './../services/factories/content-provider.factory';
+import { TakeoffStateService } from './takeoff-state.service';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {

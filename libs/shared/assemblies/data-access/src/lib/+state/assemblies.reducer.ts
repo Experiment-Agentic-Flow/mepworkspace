@@ -1,4 +1,10 @@
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  FolderStatusMode,
+  TopazItem,
+} from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -12,6 +18,8 @@ export interface AssembliesState {
   selectedAssembly: Assembly;
   error: any;
   saveFolderStatus: string;
+  topazItems: TopazItem[];
+  isSpinnerVisible: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -25,6 +33,8 @@ export const initialState: AssembliesState = {
   selectedAssembly: null,
   error: null,
   saveFolderStatus: null,
+  topazItems: [],
+  isSpinnerVisible: false
 };
 
 const assembliesReducer = createReducer(
@@ -39,7 +49,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: [...uniqueFolders],
-    }
+    };
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
@@ -71,21 +81,15 @@ const assembliesReducer = createReducer(
     }),
   })),
 
-  on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [action.item, ...state.assemblyItems],
-  })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
-  })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [...action.items],
+    topazItems: [],
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
+    topazItems: [],
     selectedAssembly: null,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
@@ -133,7 +137,37 @@ const assembliesReducer = createReducer(
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
-  })
+  }),
+  on(AssembliesActions.addTopazItem, (state, action) => {
+    const allTopazItems: TopazItem[] = [action.topazItem, ...state.topazItems];
+    const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
+    return {
+      ...state,
+      topazItems: [...uniqueTopazItems],
+    };
+  }),
+  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+    ...state,
+    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.updateAssemblyItem, (state, action) => {
+    const updatedItems = state.assemblyItems.map((item) =>
+      item.id === action.id ? { ...item, quantity: action.quantity } : item
+    );
+    return {
+      ...state,
+      assemblyItems: updatedItems,
+    };
+  }),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.saveAssembly, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -16,7 +16,10 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { SearchFilter } from '@hcworkspace/teklamep/shared/search-bar';
 describe('ContentBrowserShellComponent', () => {
   let component: ContentBrowserShellComponent;
   let fixture: ComponentFixture<ContentBrowserShellComponent>;
@@ -132,10 +135,12 @@ describe('ContentBrowserShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TeklamepSharedDataSharingModule],
+      imports: [RouterTestingModule, TeklamepSharedDataSharingModule, HttpClientTestingModule],
       declarations: [ContentBrowserShellComponent],
       providers: [
         ErrorHandlerService,
+        ContentDataService,
+        { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
         provideMockStore({ initialState: mockedState }),
         {
           provide: AptrinsicService,
@@ -187,16 +192,17 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
-  it('ngOnInit - edit mode', () => {
+  it('ngOnInit - clear cache', () => {
     const trimbleIdMock = 'testId';
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(true);
+    spyOn((component as any).cacheService, 'clearCache');
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
       setErrorCode(param: string) {
@@ -212,6 +218,36 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
     expect(component.navbarDisabled).toEqual(false);
+    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('ngOnInit - edit mode', () => {
+    const trimbleIdMock = 'testId';
+    expect(component.primaryButtonTextName).toEqual('place');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setSelectedItem');
+    spyOn(component as any, 'setupDataSharing');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
+    spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(false);
+    spyOn((component as any).cacheService, 'clearCache');
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
+
+    component.ngOnInit();
+
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect(component.primaryButtonTextName).toEqual('edit');
+    expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
+    expect(component.navbarDisabled).toEqual(false);
+    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(0);
   });
 
   it('ngOnInit - disabled navbar on given productType and is not on edit mode', () => {
@@ -220,8 +256,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
@@ -309,6 +344,45 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(window['TEST'].setErrorCode).toHaveBeenCalledTimes(0);
     expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(1);
+  });
+
+  it('getAdditionalParametersForNewRelic', () => {
+    const testProperties: FilterProperties = {
+      componentGroup: 'someComponentGroup',
+      discipline: 'someDiscipline',
+      manufacturers: ['manufacturer1', 'manufacturer2'],
+      productType: 'someProductType',
+      additionalFilters: [
+        new AdditionalFilter('someName1', '', null, 0, ['someValue1', 'someValue2']),
+        new AdditionalFilter('someName2', '', null, 0, 'someValue3'),
+      ],
+    };
+
+    component.trimbleIdForEdit = 'someId';
+    (component as any).filterProperties = testProperties;
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+      issuedId: 'someId',
+      manufacturer: 'manufacturer1,manufacturer2',
+      discipline: 'someDiscipline',
+      componentGroup: 'someComponentGroup',
+      productType: 'someProductType',
+      someName1: 'someValue1,someValue2',
+      someName2: 'someValue3',
+    });
+  });
+
+  it('getAdditionalParametersForNewRelic - not edit mode', () => {
+    component.trimbleIdForEdit = undefined;
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+    });
   });
 
   it('setSelectedItem defined object', () => {
@@ -428,6 +502,114 @@ describe('ContentBrowserShellComponent', () => {
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
     expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
     expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
+  });
+
+  [
+    { index: 0, facadeFunction: 'LoadPreselectedManufacturer' },
+    { index: 1, facadeFunction: 'LoadPreselectedProductType' },
+    { index: 2, facadeFunction: 'LoadPreselectedComponentGroup' },
+  ].forEach((args) => {
+    it('test group function', () => {
+      const input = 'input';
+
+      const spy = spyOn((component as any).contentBrowserFacade, args.facadeFunction);
+
+      component.groups[args.index].callFunction(input);
+
+      expect(spy).toHaveBeenCalledWith(input);
+    });
+  });
+
+  it('search without filters and emptySearch results', async () => {
+    const searchValue = 'search';
+    const searchItems: SearchFilter[] = [];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of([]));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, []);
+    expect(result).toEqual([]);
+  });
+
+  it('search without filters and valid results', async () => {
+    const searchValue = 'manu';
+    const searchItems: SearchFilter[] = [];
+    const searchComponents = [
+      {
+        product: {
+          manufacturerName: 'manufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'otherManufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'otherManufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'notValid',
+        },
+      },
+    ];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of(searchComponents));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, []);
+    expect(result.length).toEqual(1);
+    expect(result[0].values.length).toEqual(2);
+    expect(result[0].values[0].value).toEqual('manufacturer');
+    expect(result[0].values[1].value).toEqual('otherManufacturer');
+  });
+
+  it('search with filters', async () => {
+    const searchValue = 'manu';
+    const searchItems: SearchFilter[] = [
+      {
+        filterProperty: 'property',
+        selectedValue: 'selectedValue',
+        items: [],
+        placeholder: 'placeholder',
+      },
+      {
+        filterProperty: 'property',
+        selectedValue: undefined,
+        items: [],
+        placeholder: 'placeholder',
+      },
+    ];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of([]));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, [
+      { property: 'property', values: ['selectedValue'] },
+    ]);
+    expect(result).toEqual([]);
+  });
+
+  it('select search option', () => {
+    const event = {
+      callFunction: (string: string) => {
+        return string;
+      },
+      value: 'test',
+    };
+
+    spyOn(event, 'callFunction');
+
+    component.selectSearchOption(event);
+
+    expect(event.callFunction).toHaveBeenCalledTimes(1);
+    expect(event.callFunction).toHaveBeenCalledWith(event.value);
   });
 
   it('close window', () => {

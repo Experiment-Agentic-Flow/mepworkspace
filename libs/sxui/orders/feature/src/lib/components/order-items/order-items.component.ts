@@ -1,23 +1,27 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createScrollOptions,
+  MEPGridComponent,
+  MEPCellNotificationOptions,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -25,15 +29,38 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
-export class OrderItemsComponent implements OnInit, OnDestroy {
+export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
+  @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
+    if (mepGrid) {
+      this.mepGrid = mepGrid;
+      this.isGridInitialized$.next(true);
+    }
+  }
+  @Input() syncToERPButtonEnabled = false;
+  @Input() order: OrderViewModel;
+
+  @Output() synOrderButtonClicked = new EventEmitter<boolean>();
+  @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
-  @Output() orderLineQuantityValidationChanged = new EventEmitter<boolean>();
+
+  private mepGrid: MEPGridComponent;
+  private unsubscribe$ = new Subject();
+
+  selectedOrderLines: OrderLineViewModel[];
+  syncDateTime: Date;
+  isOrderSync = false;
+  orderCanBeSync = false;
+  isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
+
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
-  private unsubscribe$ = new Subject();
+  isSendToERPEnabled$: Observable<boolean>;
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
+  isGridInitialized$ = new BehaviorSubject(false);
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -42,18 +69,45 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
-    private toastService: MepToastService
-  ) {}
+    private toastService: MepToastService,
+    private stateService: StateService
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupToolbar();
+      this.setVisibilityOfSyncButton();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+        this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+        this.gridOptions.dataSource = this.selectedOrderLines;
       });
     });
+
+    this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
+      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    });
+
+    combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
+      .pipe(
+        filter(([order, isGridInitialized]) => !!order && isGridInitialized),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([order, _]) => {
+        this.mepGrid.dxGrid.instance.beginUpdate();
+        this.setGridColumnEditing(order);
+        this.setGridColumnVisibility(order);
+        this.setGridColumnCaption(order);
+        this.mepGrid.dxGrid.instance.endUpdate();
+      });
+  }
+
+  ngOnChanges(): void {
+    this.setupDatasource();
+    this.isOrderSynchronized();
   }
 
   setupGridOptions(): void {
@@ -72,8 +126,27 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       showCellNotification: this.showCellNotification,
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
-    this.gridOptions.onRowValidating = this.onRowValidating;
-    this.gridOptions.onEditCanceled = this.onEditCanceled;
+    this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
+    this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
+    this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
+  }
+
+  setupDatasource(): void {
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+      this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+      if(this.gridOptions) {
+        this.gridOptions.dataSource = this.selectedOrderLines;
+      }
+    });
+  }
+
+  isOrderSynchronized(): void {
+    if (this.order?.hasSynced === true) {
+      this.isOrderSync = true;
+      this.syncDateTime = this.order.syncDateTime;
+    } else {
+      this.syncDateTime = undefined;
+    }
   }
 
   onSelectionChanged = (event) => {
@@ -84,8 +157,22 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     switch (cell.column.dataField) {
       case this.ordersColumnsDefinitions.quantity.dataField:
         return this.showQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.costCode.dataField:
+        return this.showCostCodeCellNotification(cell);
     }
   };
+
+  private showCostCodeCellNotification = (cell) => {
+    let notification: MEPCellNotificationOptions;
+
+    if(this.syncToERPButtonEnabled) {
+      notification = redCellNotificationOptions;
+      notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
+      notification.visible = !(cell.data[cell.column.dataField]);
+    }
+
+    return notification;
+  }
 
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
@@ -95,19 +182,25 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   };
 
   private onRowUpdating = (event) => {
-    this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
+    if (event.newData.quantity != undefined) {
+      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
+      this.orderLineChanged.emit(event.oldData.id);
+      this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
+      });
+    }
 
-    this.orderLineChanged.emit(event.oldData.id);
-  };
-
-  private onRowValidating = (event) => {
-    this.orderLineQuantityValidationChanged.emit(event.isValid);
+    if(event.newData.costCode != undefined) {
+      this.selectedOrderLines.forEach(orderLines => {
+        if(orderLines.id === event.oldData.id) {
+          orderLines.costCode = event.newData.costCode;
+        }
+      });
+    }
   };
 
   private onEditCanceled = (event) => {
-    if (event.changes.some((change) => change.data.hasOwnProperty('quantity'))) {
-      this.orderLineQuantityValidationChanged.emit(true);
-    }
+    this.editingChanged.emit(false);
   };
 
   private setupToolbar() {
@@ -158,6 +251,104 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
           this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
         );
       });
+  }
+
+  syncOrderEvent = (event: boolean) => {
+    this.synOrderButtonClicked.emit(event);
+  }
+
+  public syncOrder() {
+    this.orderCanBeSync = this.selectedOrderLines.every(orderLine => orderLine.costCode);
+
+    if(this.orderCanBeSync) {
+      const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
+      const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
+      const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
+      const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
+
+      const result = this.confirmationDialogService.customOkConfirmation(
+        confirmationDialogTitle,
+        confirmationDialogMessage,
+        confirmationDialogContinue,
+        confirmationDialogCancel,
+        false,
+        '400px'
+      );
+
+      result.afterClosed$
+        .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+        .subscribe(() => {
+          this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+
+          this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.syncDateTime = this.order.syncDateTime;
+          });
+
+          this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          const orderNumber = this.order.purchaseOrderNo;
+
+          this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
+        });
+      });
+    } else {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    }
+  }
+
+  private setVisibilityOfSyncButton() {
+    this.isSendToERPEnabled$ = combineLatest([
+      this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
+    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
+
+  private calculateOrderTotal(field: string): Observable<number> {
+    return this.ordersFacade.orderLines$.pipe(
+      filter((orderLines) => orderLines?.length > 0),
+      switchMap((orderLines) =>
+        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
+      )
+    );
+  }
+
+  private setGridColumnEditing(order: OrderViewModel) {
+    const isEditable = !(order.isDigital && (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending))
+    const gridOptions = this.gridConfig.getGridOptions();
+    gridOptions.columns
+      .filter((column) => column.allowEditing)
+      .forEach((column) => {
+        this.mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
+        this.mepGrid.dxGrid.instance.columnOption(
+          column.dataField,
+          'cssClass',
+          addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
+        );
+      });
+  }
+
+  setGridColumnVisibility(order: OrderViewModel) {
+    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
+
+    columnsToBeVisible.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
+    });
+  }
+
+  setGridColumnCaption(order: OrderViewModel) {
+    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToRename = ['totalPrice', 'quantity'];
+    const currentColumnsCaption = ['price', 'quantity'];
+    const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
+
+    columnsToRename.forEach((columnName, index) => {
+      const caption = isRenamed ? newColumnsCaption[index] : currentColumnsCaption[index];
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'caption',
+        this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
+      );
+    });
   }
 
   ngOnDestroy() {

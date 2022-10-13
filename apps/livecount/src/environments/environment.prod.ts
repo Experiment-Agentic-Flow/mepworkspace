@@ -1,9 +1,10 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'prod',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
@@ -19,7 +20,7 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
-  
+
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
@@ -30,7 +31,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
-  drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
@@ -70,10 +70,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: true,
-    filters: false,
     mergeSplit: true,
     canvasRendering: false,
-    insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,

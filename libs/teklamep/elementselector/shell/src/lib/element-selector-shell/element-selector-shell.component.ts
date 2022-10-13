@@ -12,8 +12,9 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
-import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
+import { SelectedItem, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -53,6 +54,8 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
+    private readonly cacheService: CacheService,
+    private readonly utilsService: UtilsService,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainsightKey = gainsightKey;
@@ -65,6 +68,10 @@ export class ElementSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
 
     this.setupDataSharing();
     this.setPrimaryButtonText();
@@ -93,7 +100,6 @@ export class ElementSelectorShellComponent implements OnInit {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
   }
-
 
   /**
    * Show the modal for collecting data and store the consent
@@ -130,9 +136,20 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeSelectedItem.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
+      const connectionTypes = this.utilsService.getUnspecifiedPlsConnectionTypes();
+      const categoryData = this.utilsService
+        .getUnspecifiedPlsCategoryData()
+        .find(
+          (item) =>
+            item['type'] ===
+            this.selectedProperties.find((selectedItem) => selectedItem.property === 'type').selectedValue.value
+        );
+      const parsingObject = { ...connectionTypes, ...categoryData };
+      this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
       this.parsedValue = JSON.stringify({
         // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
+        ...parsingObject,
       });
     });
   }
@@ -184,15 +201,33 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         if (window['newrelic']) {
-          const additionalParameters = UserConfig.TrimbleIdForEdit
-            ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
-            : { errorType: 'warning' };
+          const additionalParameters = this.getAdditionalParametersForNewRelic();
           window['newrelic'].noticeError(warning, additionalParameters);
         }
         this.handlerService.toggleWarning(warning);
         this.sendErrorHandlingInfo(warning.name, AptrinsicConstants.tagWarning);
       }
     });
+  }
+
+  private getAdditionalParametersForNewRelic() {
+    let additionalParameters: any = UserConfig.TrimbleIdForEdit
+      ? { errorType: 'warning', issuedId: UserConfig.TrimbleIdForEdit }
+      : { errorType: 'warning' };
+
+    if (this.selectedManufacturerName) {
+      additionalParameters = { ...additionalParameters, manufacturer: this.selectedManufacturerName };
+    }
+    if (this.selectedProductLineName) {
+      additionalParameters = { ...additionalParameters, productLine: this.selectedProductLineName };
+    }
+    if (this.selectedProperties.length) {
+      this.selectedProperties.forEach((selectedProperty) => {
+        additionalParameters[selectedProperty.property] = selectedProperty.selectedValue.value;
+      });
+    }
+
+    return additionalParameters;
   }
 
   /**

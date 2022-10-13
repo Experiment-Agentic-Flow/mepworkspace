@@ -16,7 +16,6 @@
                 <div class="drawing-select-holder">
                   <mep-drawing-select
                     (drawingSelectedEvent)="onDrawingSelected($event)"
-                    [showUploadDrawing]="showUploadDrawing$ | async"
                     [isDisabled]="runActive$ | async"
                     [manageDrawings]="isManageDrawingsAllowed$ | async"
                   >
@@ -119,7 +118,7 @@
             }"
           >
             <div
-              [mepBusy]="isLoadingParts"
+              [mepSpinner]="isLoadingParts"
               [ngClass]="{
                 'hide-data-grid': enableOST && !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
                 'grid-collapsed': enableOST && ticksheetCollapsed$ | async,

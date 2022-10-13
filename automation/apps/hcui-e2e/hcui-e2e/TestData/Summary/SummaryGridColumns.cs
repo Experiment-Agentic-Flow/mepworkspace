@@ -23,6 +23,9 @@ public enum SummaryGridColumns
   UpdatedDMCI,
   UpdatedTotalPriceCI,
   UpdatedTotalPriceOnFooterCI,
+  UpdatedADM,
+  UpdatedAssemblyTotalPrice,
+  UpdatedAssemblyTotalPriceOnFooter,
   UpdatedNP,
   UpdatedNPCI,
   UpdatedTotalPriceNPCI,
@@ -31,5 +34,11 @@ public enum SummaryGridColumns
   UpdatedTotalPriceOnFooterNP,
   UpdatedANP,
   UpdatedTotalPriceANP,
-  UpdatedTotalPriceOnFooterANP
+  UpdatedTotalPriceOnFooterANP,
+  UpdatedTotalLabor,
+  UpdatedTotalLaborOnFooter,
+  UpdatedTotalLaborCI,
+  UpdatedTotalLaborOnFooterCI,
+  UpdatedTotalLaborOnAFooter,
+  UpdatedTotalALabor,
 }

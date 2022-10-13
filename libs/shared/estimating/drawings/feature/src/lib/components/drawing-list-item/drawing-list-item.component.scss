@@ -1,0 +1,176 @@
+@import '../../../../../../../../../trimbleStyles/colors.scss';
+
+:host ::ng-deep .dx-list-item {
+  display: flex;
+
+  .dx-list-item-content {
+    order: 2;
+    align-self: center;
+  }
+
+  .dx-list-reorder-handle-container {
+    order: 1;
+    align-self: center;
+  }
+}
+
+.row {
+  margin: -15px;
+  padding: 15px 0;
+}
+
+.drawing-icons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+}
+
+.drawing-icons i {
+  color: #6a6976;
+  opacity: 0.5;
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.trimble-button {
+  cursor: pointer;
+  opacity: 0.5;
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.trimble-button-disabled {
+  pointer-events: none;
+  &:hover {
+    opacity: 0.5;
+  }
+}
+
+.trimble-pencil {
+  background-image: url('/assets/images/pencil_icon.svg');
+  background-repeat: no-repeat;
+  width: 12px;
+  height: 12px;
+  line-height: 1;
+  margin-left: 0.3em;
+  display: inline-block;
+}
+
+.drawing-values .row {
+  min-height: 22px;
+
+  [class^='col']:not(.drawing-name) {
+    padding: 3px 0 0 17px;
+  }
+
+  .drawing-name {
+    white-space: normal;
+
+    input {
+      width: 100%;
+    }
+
+    input.error {
+      border: 0.5px solid red;
+      outline-color: red;
+    }
+
+    div {
+      margin-top: 3px;
+      margin-left: 2px;
+    }
+  }
+}
+
+i.thumbnail-expand {
+  position: absolute;
+  transform: rotate(45deg);
+  font-size: 40px;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+.drawing-preview-thumbnail:hover i.thumbnail-expand,
+.drawing-preview-thumbnail-rotated:hover i.thumbnail-expand {
+  opacity: 1;
+  transition: opacity 0.3s linear;
+}
+
+.drawing-preview-thumbnail {
+  cursor: pointer;
+  max-height: 100px;
+}
+
+.drawing-preview-thumbnail-rotated {
+  cursor: pointer;
+  //max-width: 100px;
+}
+
+.drawing-converting-indicator {
+  opacity: 1 !important;
+}
+
+.drawing-values,
+.drawing-upload-date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.drawing-values {
+  padding: 0;
+  overflow: visible;
+  text-overflow: ellipsis;
+}
+
+.drawing-values .drawing-name,
+.drawing-values .drawing-name-editing {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.drawing-values .drawing-name-editing .text-danger {
+  position: absolute;
+  top: 0;
+  left: 8px;
+}
+
+.drawing-values .drawing-name-editing input {
+  margin: -10px 0 -10px 0;
+  height: 118px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  padding: 0 42px 0 8px;
+
+  &:focus {
+    outline: none !important;
+    border: 2px solid #ffd200;
+  }
+}
+
+.drawing-values .drawing-name-editing i.input-check-icon {
+  position: absolute;
+  right: 16px;
+  font-size: 24px;
+}
+
+.drawing-name-holder {
+  max-width: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.drawing-name-only {
+  max-width: 90%;
+  display: inline-block;
+  overflow: hidden;
+}

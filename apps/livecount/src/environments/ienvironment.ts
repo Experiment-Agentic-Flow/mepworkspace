@@ -1,9 +1,10 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   envType: string;
+  applicationHome: string;
   applicationId: string;
   readonly production: boolean;
   tpaasUrl: string;
@@ -22,7 +23,6 @@ export interface IEnvironment {
   readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
-  readonly drawingConvertURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
@@ -76,10 +76,8 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
-  filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
-  insertPoint: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
@@ -99,6 +97,7 @@ interface IEnvironmentFeatures {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   envType = null;
+  applicationHome = null;
   applicationId = null;
   production = null;
   tpaasUrl = null;
@@ -118,7 +117,6 @@ export class IEnvironmentTest implements IEnvironment {
   estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
-  drawingConvertURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   drawingScalesURI = null;

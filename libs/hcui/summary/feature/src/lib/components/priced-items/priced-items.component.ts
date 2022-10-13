@@ -16,7 +16,7 @@ import * as $ from 'jquery';
 import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   PricedItem,
@@ -74,6 +74,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   currentSelectBox: SelectBox;
   selectedPricedItemIds: string[] = [];
+  previousGroupInfo: GroupRowInfo;
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -190,7 +191,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.companySettings = companySettings;
     });
 
@@ -466,16 +467,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   };
 
-  isManuallyChanged(cell) {
-    if (cell.column.allowEditing) {
-      return cell.data[cell.column.dataField + 'ManuallyChanged'];
-    }
-    return false;
-  }
-
-  isWarningNecessary(cellInfo) {
-    return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
-  }
 
   isPriceChanged$(cell): Observable<boolean> {
     const res =
@@ -500,7 +491,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   isGroupSelected(e) {
     const groupInfo = this.groupRowState[e.key.toString()];
 
-    if (!groupInfo) return;
+    if (!groupInfo || groupInfo === this.previousGroupInfo) {
+      return;
+    }
+    this.previousGroupInfo = groupInfo;
 
     return this.selectedPricedItems$.pipe(take(1)).pipe(
       map((selectedRowKeys) => {

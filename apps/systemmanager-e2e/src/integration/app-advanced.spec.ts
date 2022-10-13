@@ -127,4 +127,8 @@ test.describe('System Manager advanced tests', () => {
 
     await expect(codeInput).toHaveAttribute(disabledButtonClass, 'true');
   });
+
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

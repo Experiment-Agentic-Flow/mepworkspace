@@ -22,7 +22,7 @@ import {
   SystemwbsesFacade,
   AssembliesFacade,
   AssemblyMemberItem
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryDto,
   CostCenterDto,
@@ -42,9 +42,9 @@ import {
   WbsHierarchy,
   Wbs,
   WbsType
-} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem, BrowserListItem, BrowserListWbsItem } from '@hcworkspace/ecui/estimates/data-access';
-import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AddEstimateTakeoffItem, BrowserListItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TextInputLogic } from '../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { HierarchicalItem } from '../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
@@ -58,10 +58,11 @@ import { UserAppDataViewModel, UserAppSettingsAddItemsToEstimateBrowser, UserDat
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
 import { ComponentCreatorService } from "libs/shared/content-search/feature/src/lib/services/component-creator.service";
 import { WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
-import { EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Guid } from 'guid-typescript';
 
 @Component({ selector: 'mat-icon', template: '<span></span>' })
-export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -257,7 +258,7 @@ describe('AddEstimateItemComponent', () => {
     const element = document.createElement('div');
     element.className = "show";
 
-    document.getElementById = jasmine.createSpy('spyy1').and.returnValue(element);
+    spyOn(document, 'getElementById').and.returnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });
@@ -2054,6 +2055,20 @@ describe('AddEstimateItemComponent', () => {
     component.showSnackbar("test");
     expect(component.allAssemblies.length).toEqual(0);
   })
+
+  it('should filter CL items or assemblies if WBS selected as none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(component.noneWbsId, true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).toHaveBeenCalled();
+  });
+
+  it('should not filter CL items or assemblies if WBS selected is not none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(Guid.create().toString(), true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).not.toHaveBeenCalled();
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

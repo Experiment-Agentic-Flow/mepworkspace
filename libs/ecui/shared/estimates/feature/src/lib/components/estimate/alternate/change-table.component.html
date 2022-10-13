@@ -1,0 +1,35 @@
+<div class="w-100 h-100" style="padding: 16px" *transloco="let tl; read: 'estimates.estimate.alternate'">
+    <div class="row">
+        <div id="'ct-title'" class="modal-title">{{tl('changeTableTitle')}}</div>
+    </div>
+
+    <div style="color: #252A2E; font-size: 14px; padding-top: 40px; padding-bottom: 16px">{{tl('changeWbs')}}</div>
+
+    <input-label [inputId]="'ct-label'" [label]="tl('wbsAlternate')" [alwaysShowLabel]="true"></input-label>
+    <bs-combo-box
+        id="'ct-combo'"
+        [itemsSource]="items"
+        textPath="name"
+        keyPath="id"
+        height="32px"
+        width="100%"
+        menuWidth="100%"
+        menuHeight="150px"
+        [placeholder]="tl('selectWbs')"
+        icon="arrow_drop_down"
+        iconColor="#363545"
+        iconSize="24px"
+        fontSize="14px"
+        [selectedValue]="selectedId"
+        (onItem)="itemChanged($event)"
+    >
+    </bs-combo-box>
+
+    <div id="ct-buttons" class="flex-row d-flex justify-content-between" style="margin-top: 32px; float: right;">
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px" class="pr-4"
+            height="32px" borderRadius="2px" isColorChanged="true" [id]="'ct-cancel'"></primary-button>
+    
+        <primary-button text="{{tl('changeButton')}}" title="{{tl('changeButton')}}" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
+            width="112px" height="32px" borderRadius="2px" [id]="'ct-ok'"></primary-button>
+    </div>
+</div>

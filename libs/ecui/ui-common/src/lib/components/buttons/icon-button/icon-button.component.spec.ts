@@ -5,6 +5,8 @@ import { TestHelper, MockMatIconComponent } from "libs/ecui/utils-common/src/lib
 import { IconButtonComponent } from "./icon-button.component"
 import { BaseButton } from "../base-button";
 import { KeyboardEventKey } from '../../common/keyboard';
+import { SimpleChange, SimpleChanges } from "@angular/core";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
 
 describe(IconButtonComponent.name, () => {
   let component: IconButtonComponent;
@@ -33,6 +35,9 @@ describe(IconButtonComponent.name, () => {
     component = fixture.componentInstance;
     component.id = "ib";
     component.icon = "navigation:settings";
+    component.disabled = false;
+    component.pressed = false;
+    component.clickCount = 0;
     fixture.detectChanges();
   });
 
@@ -40,99 +45,198 @@ describe(IconButtonComponent.name, () => {
     expect(component).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}Svg`]);
-  });
-
-  it('can click', () => {
-    expect(component.pressed).toBeFalsy();
-    component.buttonClicked();
-    fixture.detectChanges();
-    expect(component.pressed).toBeTruthy();
+    helper.mustHaveIds([`${component.id}Button`, `${component.id}IconDiv`]);
   });
 
   it('buttonClicked', () => {
     expect(component.pressed).toBeFalsy();
-    component.disabled = false;
-    component.pressedColor = 'black';
-    component.pressedIcon = 'test'
-    component.buttonClicked();
-    fixture.detectChanges();
-    expect(component.pressed).toBeTruthy();
-  });
-
-  it('buttonClicked() if disabled= true', () => {
-    expect(component.pressed).toBeFalsy();
+    component.clickCount = 0;
     component.disabled = true;
     component.buttonClicked();
     fixture.detectChanges();
-    expect(component.pressed).toBeFalsy();
+    expect(component.clickCount).toBe(0);
+
+    component.disabled = false;
+    component.clickCount = 0;
+    component.buttonClicked();
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.clickCount).toBe(1);
+  });
+
+  it('setRenderState, basic', () => {
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.iconColor).toBe(component.defaultColor);
+    expect(component.state.showHighlight).toBe(false);
+    expect(component.state.title).toBe(component.title);
+    expect(component.state.isSvgIcon).toBe(component.isSvgIcon);
+    expect(component.state.disabled).toBe(component.disabled);
+  });
+
+  it('setRenderState, iconColor', () => {
+    component.iconColor = "blue";
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.iconColor).toBe("blue");
+  });
+
+  it('setRenderState, pressed', () => {
+    component.pressed = true;
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.iconColor).toBe(component.defaultPressedColor);
+  });
+
+  it('setRenderState, pressed 2', () => {
+    component.pressed = true;
+    component.pressedColor = "red";
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.iconColor).toBe("red");
+  });
+
+  it('setRenderState, pressedTitle', () => {
+    component.pressed = true;
+    component.pressedTitle = "hello";
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.title).toBe("hello");
+  });
+
+  it('setRenderState, pressedIcon', () => {
+    component.pressed = true;
+    component.pressedIcon = "yes";
+    //fixture.detectChanges();
+    component.setRenderState();
+    expect(component.state.iconName).toBe("yes");
+  });
+
+  it('setRenderState, return default disabled color when no input from parent for disabled color', () => {
+    component.disabled = true;
+    component.disabledColor = undefined;
+    component.setRenderState();
+    expect(component.state.iconColor).toBe(component.defaultDisabledColor);
+  });
+
+  it('setRenderState, return given disabled color when have an input from parent for disabled color', () => {
+    component.disabled = true;
+    component.disabledColor = "#006638";
+    component.setRenderState();
+    expect(component.state.iconColor).toBe(component.disabledColor);
+  });
+
+  it('setRenderState, isCircular', () => {
+    component.focused = true;
+    component.isCircular = true;  
+    component.setRenderState();
+    expect(component.state.highlightClass).toBe(component.highlightCircleClass);
+
+    component.focused = true;
+    component.isCircular = false;  
+    component.setRenderState();
+    expect(component.state.highlightClass).toBe(component.highlightSquareClass);
   });
 
   it('onFocusOut', () => {
-    component.pressedCircle = false;
-    component.pressed = false;
+    component.focused = true;
     component.onFocusOut();
-    fixture.detectChanges();
-    expect(component.focusing).toBeFalsy();
+    expect(component.focused).toBeFalsy();
 
-    component.pressedCircle = true;
-    component.pressed = true;
+    component.focused = false;
     component.onFocusOut();
-    fixture.detectChanges();
-    expect(component.focusing).toBeFalsy();
+    expect(component.focused).toBeFalsy();
+
   });
 
   it('onFocus', () => {
-    component.pressedCircle = false;
-    component.pressed = false;
+    component.focused = false;
     component.onFocus();
-    fixture.detectChanges();
-    expect(component.focusing).toBeTruthy();
+    expect(component.focused).toBeTruthy();
+
+    component.focused = true;
+    component.onFocus();
+    expect(component.focused).toBeTruthy();
   });
-  it('onFocus() else part', () => {
-    component.pressedCircle = true;
-    component.pressed = true;
-    component.onFocus();
-    fixture.detectChanges();
-    expect(component.focusing).toBeFalsy();
+
+  it('onFocusOut', () => {
+    component.focused = true;
+    component.onFocusOut();
+    expect(component.focused).toBeFalsy();
+
+    component.focused = false;
+    component.onFocusOut();
+    expect(component.focused).toBeFalsy();
+
   });
 
   it('onMouseOver', () => {
-    component.pressedCircle = false;
-    component.pressed = false;
+    component.hovering = false;
     component.onMouseOver();
-    fixture.detectChanges();
     expect(component.hovering).toBeTruthy();
-  });
 
-  it('onMouseOver else part', () => {
-    component.pressedCircle = true;
-    component.pressed = true;
+    component.hovering = true;
     component.onMouseOver();
-    fixture.detectChanges();
+    expect(component.hovering).toBeTruthy();
+
+    component.hovering = false;
+    component.disabled = true;
+    component.onMouseOver();
     expect(component.hovering).toBeFalsy();
+    
   });
 
   it('onMouseLeave', () => {
-    component.pressedCircle = false;
-    component.pressed = false;
+    component.hovering = true;
     component.onMouseLeave();
-    fixture.detectChanges();
     expect(component.hovering).toBeFalsy();
 
-    component.pressedCircle = true;
-    component.pressed = true;
+    component.hovering = false;
     component.onMouseLeave();
-    fixture.detectChanges();
     expect(component.hovering).toBeFalsy();
+
+    component.hovering = true;
+    component.disabled = true;
+    component.onMouseLeave();
+    expect(component.hovering).toBeTruthy();
+    
   });
 
-  it('ngOnInit', () => {
-    component.pressedIcon = 'left';
-    component.pressed = true;
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.showIcon).toBe('left');
+  // it('ngOnInit', () => {
+
+  // });
+
+  it('onKeyUpItem', () => {
+    let eventEnter ={ key: KeyboardEventKey.Enter } as KeyboardEvent;
+    let eventSpace ={ key: KeyboardEventKey.Space } as KeyboardEvent;
+    let eventTab ={ key: KeyboardEventKey.Tab } as KeyboardEvent;
+
+    component.clickCount = 0;
+    component.onKeyUpItem(eventEnter, "");
+    component.onKeyUpItem(eventSpace, "");
+    component.onKeyUpItem(eventTab, "");
+    expect(component.clickCount).toBe(2);
+  });
+  
+
+  it('ngOnChanges', () => {
+    let changes: SimpleChanges = {};
+    let disabledKey = FieldPath.nameof<IconButtonComponent>("disabled");
+    let pressedKey = FieldPath.nameof<IconButtonComponent>("pressed");
+
+    component.ngOnChanges(undefined);  
+    component.ngOnChanges(changes);  
+
+    changes[pressedKey] = new SimpleChange(false, true, true);
+    component.ngOnChanges(changes);  
+
+    changes[disabledKey] = new SimpleChange(true, false, true);
+    component.ngOnChanges(changes);  
+
+    component.focused = true;
+    changes[disabledKey] = new SimpleChange(false, true, true);
+    component.ngOnChanges(changes);  
+    expect(component.focused).toBe(false);  
   });
 
 

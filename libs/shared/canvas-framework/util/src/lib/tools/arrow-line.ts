@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';

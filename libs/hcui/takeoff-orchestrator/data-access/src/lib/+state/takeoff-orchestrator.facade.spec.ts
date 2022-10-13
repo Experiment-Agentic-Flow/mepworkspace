@@ -3,6 +3,9 @@ import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.f
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('Service: TakeoffOrchestrator', () => {
   const configStub = {
@@ -61,5 +64,23 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+  });
+
+  it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const lineItems = [{ id: '123' } as EstimateLineItem];
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    subject.saveTakeoff(lineItems, annotation);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
+    );
   });
 });

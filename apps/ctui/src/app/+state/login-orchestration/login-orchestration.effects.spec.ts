@@ -1,25 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
-  GetSession,
-  MepAuthenticateFacade,
-  SessionAcquired,
-  TokenParserService,
+    GetSession,
+    MepAuthenticateFacade,
+    SessionAcquired,
+    TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -29,7 +29,7 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
     const appSettingsFacadeStub: ApplicationSettingsFacade = {
-      companySettings$: of(),
+      applicationSettings$: of(),
     } as any;
 
     const aptrinsicServiceStub = {
@@ -224,10 +224,10 @@ describe('LoginOrchestrationEffects', () => {
       accountId: 'account-id',
       uuid: 'uuid',
       expires: new Date(),
-      productSku: ''
-    }
+      productSku: '',
+    };
 
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({license: trimbleLicense}) });
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })

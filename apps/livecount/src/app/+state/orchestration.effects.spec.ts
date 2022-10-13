@@ -3,27 +3,26 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseActions, LicenseFacade, CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import * as OrchestrationActions from './orchestration.actions';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as StylesActions from '@hcworkspace/shared/styles/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import {
   ApplicationSettingsFacade,
-  AppSettingsActionTypes,
-  ClearCompanySettings,
-  CompanySettingsLoaded,
-  CompanySettingsSaved,
-  LoadCompanySettings,
-  SelectRegionForCompanySettings,
-  UpdateCompanySettingsLoading,
-} from '@hcworkspace/application-settings';
+  clearApplicationSettings,
+  loadApplicationSettings,
+  loadApplicationSettingsSuccess,
+  saveApplicationSettingsSuccess,
+  selectRegionForApplicationSettings,
+  updateApplicationSettingsLoading,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -31,10 +30,10 @@ import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
-} from '@hcworkspace/shared/drawings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -62,13 +61,13 @@ describe('Orchestration effects', () => {
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(),
+      applicationSettings$: of(),
     };
-    
+
     const aptrinsicServiceStub = {
       aptrinsicIdentify() {},
     };
-    
+
     const tokenParserService = {
       decodeJwtClaims() {},
     };
@@ -104,7 +103,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+      expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
     });
   });
 
@@ -112,7 +111,7 @@ describe('Orchestration effects', () => {
     it('should dispatch ClearCompanySettings on loadLicenseSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
-      expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
+      expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: clearApplicationSettings() }));
     });
   });
 
@@ -121,13 +120,15 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
-      actions$ = hot('a', { a: new CompanySettingsLoaded({ region } as CompanySettings) });
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region } as ApplicationSettings }),
+      });
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: OrchestrationActions.sendGainsightInfo(),
           b: LicenseActions.loadFeatureFlagsByGroup({ region }),
-          c: new UpdateCompanySettingsLoading(true),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
     });
@@ -136,13 +137,15 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
-      actions$ = hot('a', { a: new CompanySettingsSaved({ region } as CompanySettings) });
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region } as CompanySettings }),
+      });
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: OrchestrationActions.sendGainsightInfo(),
           b: LicenseActions.loadFeatureFlagsByGroup({ region }),
-          c: new UpdateCompanySettingsLoading(true),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
     });
@@ -151,7 +154,7 @@ describe('Orchestration effects', () => {
   describe('selectRegion$', () => {
     it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
+      actions$ = hot('a', { a: selectRegionForApplicationSettings() });
       expect(subject.selectRegion$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToRegion() }));
     });
   });
@@ -161,7 +164,7 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: OrchestrationActions.navigateToHome });
       expect(subject.updateCompanySettingsLoading$).toBeObservable(
-        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
     });
   });
@@ -506,7 +509,7 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -549,7 +552,7 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -594,7 +597,7 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);

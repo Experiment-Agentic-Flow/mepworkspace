@@ -10,9 +10,9 @@ export const findArrayInAnotherArray = (firstArray: any[], secondArray: any[]) =
   if (!firstArray || firstArray.length < 1 || !secondArray || secondArray.length < 1) {
     return [];
   }
-  return firstArray.filter(i => {
-    return secondArray.some(j => {
-      return !Object.keys(j).some(prop => {
+  return firstArray.filter((i) => {
+    return secondArray.some((j) => {
+      return !Object.keys(j).some((prop) => {
         return i[prop] !== j[prop];
       });
     });
@@ -102,7 +102,7 @@ export const compareSplitWords = (firstArray: string[], secondArray: string[], n
   // we go on with the pairs and make comparisons
   for (const [first, second] of zip(firstArray, secondArray)) {
     // when we compare different size arrays last elements in larger arrays are compared with undefined values
-    if (first === undefined) {
+    if (second === undefined) {
       result *= 1;
     }
     // we compare string values alphabetically and number values based on their numerical value

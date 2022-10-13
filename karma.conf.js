@@ -34,9 +34,13 @@ module.exports = (libPath) => {
       require('karma-coverage'),
       require('karma-verbose-reporter'),
       require('karma-junit-reporter'),
+      require('karma-jasmine-order-reporter'),
       require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
+      jasmine: {
+        //seed: '04793',
+      },
       clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
 
@@ -60,7 +64,7 @@ module.exports = (libPath) => {
           subdir: 'html',
         },
       },
-      fixWebpackSourcePaths: true,
+
       skipFilesWithNoCoverage: true,
       check: {
         emitWarning: false,
@@ -72,17 +76,19 @@ module.exports = (libPath) => {
         },
       },
     },
-    reporters: ['progress', 'junit', 'coverage'],
+    reporters: ['progress', 'junit', 'coverage', 'jasmine-order'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
     browserNoActivityTimeout: 60000,
-    failOnEmptyTestSuite: false,
+    failOnEmptyTestSuite: true,
     singleRun: false,
     captureTimeout: 120000,
     browserDisconnectTolerance: 1,
     browserDisconnectTimeout: 200000,
+    browserSocketTimeout: 8 * 60 * 40000,
+    pingTimeout: 8 * 60 * 40000,
     browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {

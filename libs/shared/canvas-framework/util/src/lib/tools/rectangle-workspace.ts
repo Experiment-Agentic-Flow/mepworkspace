@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
@@ -53,8 +53,7 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
       if (coords.x === this.mouseStartCoord.x && coords.y === this.mouseStartCoord.y) {
         this.canvas.remove(this.rectangle);
         this.canvas.requestRenderAll();
-      }
-      else {
+      } else {
         this.rectangle.detailScale = Config.DRAWINGSCALE;
         this.rectangle.setCoords();
         this.endWorkspaceRun(this.rectangle);

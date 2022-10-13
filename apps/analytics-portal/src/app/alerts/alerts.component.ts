@@ -12,6 +12,8 @@ import { StateService } from 'apps/analytics-portal/src/app/services/state.servi
 import { Observable, Subscription } from 'rxjs';
 import { ErrorService } from '../services/error.service';
 import { ToastService } from '../services/toast.service';
+import { AlertTrigger } from '../models/alert-trigger';
+import { AlertMonitor } from '../models/alert-monitor';
 
 @Component({
   selector: 'app-alerts',
@@ -27,6 +29,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public selectedItem: AlertViewModel = null;
   public hasItems = false;
   public isCreating = false;
+  public editing = false;
   public subscriptions: Subscription[] = [];
 
   constructor(public stateService: StateService,
@@ -54,9 +57,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
           const alert = response.data[i];
           alerts.push({
             alertDefinitionId: alert.alertDefinitionId,
-            trigger: alert.trigger,
+            trigger: AlertTrigger[alert.trigger],
             count: alert.count,
-            monitor: alert.monitor,
+            monitor: AlertMonitor[alert.monitor],
             ads: alert.ads,
             companies: alert.searchFilters.companies,
             commodities: alert.searchFilters.commodities,
@@ -64,10 +67,11 @@ export class AlertsComponent implements OnInit, OnDestroy {
             dataStartDate: alert.dataStartDate,
             dataEndDate: alert.dataEndDate,
             notificationEndDate: alert.notificationEndDate,
-            isNotifiedByEmail: alert.isNotifiedByEmail
+            emailSharing: alert.emailSharing
           });
         }
       }
+
       this.stateService.setAlerts(alerts? alerts: []);
       this.stateService.hideModalProgress();
     }, () =>{
@@ -98,6 +102,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   public editAlert() {
+    this.editing = true;
     this.isCreating = true;
   }
 
@@ -111,13 +116,15 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   disableEditorComponent(alert: AlertViewModel){
+    let successMsg = 'Alert successfully created!';
+    if(this.editing) {
+      successMsg = 'Alert changes saved!';
+    }
     this.isCreating = false;
+    this.editing = false;
     this.selectedItem = alert;
     if (alert !== null){
-      const alerts = this.stateService.alerts;
-      alerts.push(alert);
-      this.stateService.setAlerts(alerts);
-      this.toastService.success('Alert successfully created!');
+      this.toastService.success(successMsg);
     }
   }
 }

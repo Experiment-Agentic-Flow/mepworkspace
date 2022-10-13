@@ -36,7 +36,7 @@ describe('ServiceHelper', () => {
     const componentId = 'componentId';
     const expectedResult = `${(helper as any).contentDiscoveryServiceBaseUrl}Components/${componentId}`;
 
-    const result = (helper as any).getComponentUrl(componentId);
+    const result = helper.getComponentUrl(componentId);
 
     expect(result).toEqual(expectedResult);
   });
@@ -47,7 +47,17 @@ describe('ServiceHelper', () => {
       (helper as any).viewServiceBaseUrl
     }ProductClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
 
-    const result = (helper as any).getProductClassificationUrl(classifyBy);
+    const result = helper.getProductClassificationUrl(classifyBy);
+
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('getComponentsSearchUrl', async () => {
+    const expectedResult = `${
+      (helper as any).contentDiscoveryServiceBaseUrl
+    }ComponentSearches?pagesize=100&pagenumber=1`;
+
+    const result = helper.getComponentsSearchUrl();
 
     expect(result).toEqual(expectedResult);
   });
@@ -63,7 +73,7 @@ describe('ServiceHelper', () => {
   it('getViewDeletionUrl', async () => {
     const viewId = 'viewId';
     const expectedResult = `${(helper as any).viewServiceBaseUrl}ComponentViews/${viewId}`;
-    const result = (helper as any).getViewDeletionUrl(viewId);
+    const result = helper.getViewDeletionUrl(viewId);
 
     expect(result).toEqual(expectedResult);
   });
@@ -75,7 +85,7 @@ describe('ServiceHelper', () => {
       const expectedResult = `${
         (helper as any).viewServiceBaseUrl
       }ComponentViews/${viewId}/ComponentFilters?fields=${fieldsQuery}`;
-      const result = (helper as any).getViewFiltersUrl(viewId, filterFields);
+      const result = helper.getViewFiltersUrl(viewId, filterFields);
 
       expect(result).toEqual(expectedResult);
     });
@@ -87,7 +97,7 @@ describe('ServiceHelper', () => {
     const expectedResult = `${
       (helper as any).viewServiceBaseUrl
     }ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${pageNumber}`;
-    const result = (helper as any).getComponentsUrl(viewId, pageNumber, pageSize);
+    const result = helper.getComponentsUrl(viewId, pageNumber, pageSize);
 
     expect(result).toEqual(expectedResult);
   });
@@ -100,7 +110,7 @@ describe('ServiceHelper', () => {
     }ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${
       (helper as any).firstPage
     }`;
-    const result = (helper as any).getComponentsUrl(viewId);
+    const result = helper.getComponentsUrl(viewId);
 
     expect(result).toEqual(expectedResult);
   });
@@ -108,7 +118,7 @@ describe('ServiceHelper', () => {
   it('getFilesUrl', async () => {
     const fileIds = ['file1', 'file2'];
     const expectedResult = `${(helper as any).filesServiceBaseUrl}Files?FileIds=,${fileIds[0]},${fileIds[1]}`;
-    const result = (helper as any).getFilesUrl(fileIds);
+    const result = helper.getFilesUrl(fileIds);
 
     expect(result).toEqual(expectedResult);
   });
@@ -118,14 +128,14 @@ describe('ServiceHelper', () => {
       { property: 'property1', values: ['prop1Value1'] },
       { property: 'property2', values: ['prop2Value1', 'prop2Value2'] },
     ];
-    const expectedResult = '1972419121';
-    const result = (helper as any).composeViewName(viewFilters);
+    const expectedResult = '1978657680';
+    const result = helper.composeViewName(viewFilters);
 
     expect(result).toEqual(expectedResult);
 
     const viewFilters2 = [...viewFilters];
     viewFilters2[0].values[0] = 'prop1Value2';
-    const result2 = (helper as any).composeViewName(viewFilters2);
+    const result2 = helper.composeViewName(viewFilters2);
 
     expect(result2).not.toEqual(expectedResult);
   });
@@ -140,9 +150,26 @@ describe('ServiceHelper', () => {
 
     const jsonString = JSON.stringify(viewBodyFilters[0]);
 
-    const result = (helper as any).createViewBodyParameters(viewBodyFilters);
+    const result = helper.createViewBodyParameters(viewBodyFilters);
 
     expect(result.includes(jsonString)).toBeTruthy();
+  });
+
+  it('createSearchBodyParameters', async () => {
+    const searchValue = 'VeryLongAndUniqueSearchValue';
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    const jsonString = JSON.stringify(viewBodyFilters[0]);
+
+    const result = helper.createSearchBodyParameters(searchValue, viewBodyFilters);
+
+    expect(result.includes(jsonString)).toBeTruthy();
+    expect(result.includes(searchValue)).toBeTruthy();
   });
 
   it('createComponentsBodyParameters', async () => {
@@ -162,7 +189,7 @@ describe('ServiceHelper', () => {
     const jsonString1 = JSON.stringify(componentsBodyFilters[0]);
     const jsonString2 = JSON.stringify(componentsBodyFilters[1]);
 
-    const result = (helper as any).createComponentsBodyParameters(componentsBodyFilters);
+    const result = helper.createComponentsBodyParameters(componentsBodyFilters);
 
     expect(result.includes(jsonString1)).toBeTruthy();
     expect(result.includes(jsonString2)).toBeTruthy();
@@ -173,15 +200,15 @@ describe('ServiceHelper', () => {
 
     const jsonString = JSON.stringify(componentsBodyFilters[0]);
 
-    const result = (helper as any).createComponentsBodyParameters([]);
+    const result = helper.createComponentsBodyParameters([]);
 
     expect(result.includes(jsonString)).toBeTruthy();
   });
 
   it('createComponentsBodyParametersInvalidFilters', async () => {
-    const viewBodyFilters: ViewBodyFilter[] = undefined;
+    const viewBodyFilters: ComponentBodyFilter[] = undefined;
 
-    const result = (helper as any).createComponentsBodyParameters(viewBodyFilters);
+    const result = helper.createComponentsBodyParameters(viewBodyFilters);
 
     expect(result).toEqual('');
   });
@@ -191,7 +218,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn((helper as any).httpClient, 'get').and.callFake(() => {});
 
-    (helper as any).httpGet(url);
+    helper.httpGet(url);
 
     expect(spy).toHaveBeenCalledWith(url);
   });
@@ -202,7 +229,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn((helper as any).httpClient, 'post').and.callFake(() => {});
 
-    (helper as any).httpPost(url, bodyParameters);
+    helper.httpPost(url, bodyParameters);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -212,7 +239,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn((helper as any).httpClient, 'delete').and.callFake(() => {});
 
-    (helper as any).httpDelete(url);
+    helper.httpDelete(url);
 
     expect(spy).toHaveBeenCalledWith(url);
   });
@@ -225,9 +252,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn(helper as any, 'httpPost').and.returnValue(of(data));
 
-    const result = await (helper as any)
-      .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
-      .toPromise();
+    const result = await helper.getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 }).toPromise();
 
     expect(spy).toHaveBeenCalledWith(expectedUrl, bodyParameters);
     expect(result.data).toEqual(data.items);
@@ -245,9 +270,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn(helper as any, 'httpGet').and.returnValue(of(data));
 
-    const result = await (helper as any)
-      .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
-      .toPromise();
+    const result = await helper.getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 }).toPromise();
 
     expect(spy).toHaveBeenCalledWith(expectedUrl);
     expect(result.data).toEqual(data.items);
@@ -264,9 +287,7 @@ describe('ServiceHelper', () => {
 
     const spy = spyOn(helper as any, 'httpPost').and.returnValue(of(undefined));
 
-    const result = await (helper as any)
-      .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
-      .toPromise();
+    const result = await helper.getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 }).toPromise();
 
     expect(spy).toHaveBeenCalledWith(expectedUrl, bodyParameters);
     expect(result.data).toEqual([]);
@@ -284,10 +305,10 @@ describe('ServiceHelper', () => {
     const spy = spyOn(helper as any, 'getJoinedRequests').and.returnValue(of(data));
     spyOn(helper as any, 'batchGetJoinedRequests').and.callThrough();
 
-    const result = await (helper as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+    const result = await helper.batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
 
     expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
-    expect((helper as any).batchGetJoinedRequests).toHaveBeenCalledTimes(1);
+    expect(helper.batchGetJoinedRequests).toHaveBeenCalledTimes(1);
   });
 
   it('batchGetJoinedRequestsRecursive', async () => {
@@ -302,10 +323,10 @@ describe('ServiceHelper', () => {
     const spy = spyOn(helper as any, 'getJoinedRequests').and.callFake(dataFunction);
     spyOn(helper as any, 'batchGetJoinedRequests').and.callThrough();
 
-    const result = await (helper as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+    const result = await helper.batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
 
     expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
-    expect((helper as any).batchGetJoinedRequests).toHaveBeenCalledTimes(2);
+    expect(helper.batchGetJoinedRequests).toHaveBeenCalledTimes(2);
   });
 
   it('batchGet', async () => {
@@ -315,10 +336,10 @@ describe('ServiceHelper', () => {
     const spy = spyOn(helper as any, 'getOnePage').and.returnValue(of(data));
     spyOn(helper as any, 'batchGet').and.callThrough();
 
-    const result = await (helper as any).batchGet(params).toPromise();
+    const result = await helper.batchGet(params).toPromise();
 
     expect(spy).toHaveBeenCalledWith(params);
-    expect((helper as any).batchGet).toHaveBeenCalledTimes(1);
+    expect(helper.batchGet).toHaveBeenCalledTimes(1);
   });
 
   it('batchGetRecursive', async () => {
@@ -329,13 +350,13 @@ describe('ServiceHelper', () => {
       return of({ nextParams: { pageToken: token } });
     };
 
-    const spy = spyOn(helper as any, 'getOnePage').and.callFake(dataFunction);
-    spyOn(helper as any, 'batchGet').and.callThrough();
+    const spy = spyOn(helper, 'getOnePage').and.callFake(dataFunction);
+    spyOn(helper, 'batchGet').and.callThrough();
 
-    await (helper as any).batchGet(params).toPromise();
+    await helper.batchGet(params).toPromise();
 
     expect(spy).toHaveBeenCalledTimes(2);
-    expect((helper as any).batchGet).toHaveBeenCalledTimes(2);
+    expect(helper.batchGet).toHaveBeenCalledTimes(2);
   });
 
   it('getBatchDataNullData', async () => {
@@ -343,11 +364,11 @@ describe('ServiceHelper', () => {
     const bodyParameters = 'bodyParameters';
     const data = { data: null };
 
-    const spy = spyOn(helper as any, 'batchGet').and.returnValue(of(data, data));
+    const spy = spyOn(helper, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (helper as any)
+    const result = await helper
       .getBatchData(
-        (helper as any).batchGet({
+        helper.batchGet({
           url,
           bodyParameters,
           pageToken: false,
@@ -366,11 +387,11 @@ describe('ServiceHelper', () => {
     const testData = 'testData';
     const data = { data: [testData] };
 
-    const spy = spyOn(helper as any, 'batchGet').and.returnValue(of(data, data));
+    const spy = spyOn(helper, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (helper as any)
+    const result = await helper
       .getBatchData(
-        (helper as any).batchGet({
+        helper.batchGet({
           url,
           bodyParameters,
           pageToken: false,
@@ -395,7 +416,7 @@ describe('ServiceHelper', () => {
     .it('getJoinedRequests', async (requests, expectedData, expectedMoreRequestsValue) => {
       const numberOfConcurrentReqeusts = 2;
 
-      const result = await (helper as any).getJoinedRequests(requests, numberOfConcurrentReqeusts).toPromise();
+      const result = await helper.getJoinedRequests(requests, numberOfConcurrentReqeusts).toPromise();
 
       expect(result).toEqual({ data: expectedData, moreRequests: expectedMoreRequestsValue });
     });

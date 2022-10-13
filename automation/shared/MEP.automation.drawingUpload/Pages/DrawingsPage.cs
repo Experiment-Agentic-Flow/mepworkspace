@@ -1,11 +1,9 @@
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
 using MEP.automation.core.Values;
-using System;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -21,7 +19,7 @@ namespace MEP.automation.drawingUpload.Pages
     }
 
     // By Elements
-    private By _byAssignedDrawingScale = By.CssSelector("[aria-selected=\"true\"]");
+    private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");

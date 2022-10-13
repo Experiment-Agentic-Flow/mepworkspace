@@ -1,10 +1,11 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { fabric } from 'fabric';
+import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { AnnotationTool } from './tool.annotation';
 
 /** Sticky Note Tool
  *  Tool that allows the user to enter some notes and change the font and color of said note
@@ -14,44 +15,39 @@ import Utilities from '../core/utilities';
  *
  *
  */
-export default class StickyNoteTool {
-  static bindToolStickyNote() {
-    var mouseState: any;
-    var sticky: any;
-    var mouseStartCoord: any;
+export default class StickyNoteTool extends AnnotationTool {
+  private sticky: fabric.StickyNote;
+  private mouseStartCoord: any;
 
-    var options = {
+  protected getDefaultOptions() {
+    return {
       groupId: '',
-      groupType: 'stickyNote',
+      groupType: AnnotationsConstants.GROUP_TYPE.stickyNote,
     };
+  }
 
-    var isStickyNote = function () {
-      return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan && !ActiveMode.isPanning;
-    };
+  isActive(): boolean {
+    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.stickyNote;
+  }
 
-    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
-      if (isStickyNote()) {
-        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
-        mouseState = 'down';
-        options.groupId = ObjectUtils.generateGuid();
-        sticky = ObjectFactory.buildStickyNote(options, mouseStartCoord.y, mouseStartCoord.x, 300, 500);
-        sticky.setCoords();
-        ActiveCanvas.foregroundCanvas.add(sticky);
-      }
-    });
+  onMouseDown(ev: IEvent<Event>): void {
+    this.mouseStartCoord = this.canvas.getPointer(ev.e);
+    this.options.groupId = ObjectUtils.generateGuid();
+    this.sticky = ObjectFactory.buildStickyNote(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 300, 500);
+    this.sticky.setCoords();
+    this.canvas.add(this.sticky);
+  }
 
-    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event) {
-      if (isStickyNote()) {
-        mouseState = 'up';
-        if (sticky) {
-          sticky.setCoords();
-          ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.newObjectAdded, sticky);
-          Utilities.resetActiveTool();
-          sticky.canvas?.setActiveObject(sticky);
-          sticky.enterEditing();
-          sticky.selectAll();
-        }
-      }
-    });
+  onMouseUp(ev: IEvent<Event>): void {
+    if (!this.sticky) {
+      return;
+    }
+    this.sticky.setCoords();
+
+    this.canvas.fire(Constants.EVENTS.newObjectAdded, this.sticky);
+    this.resetToolState();
+    this.sticky.canvas?.setActiveObject(this.sticky);
+    this.sticky.enterEditing();
+    this.sticky.selectAll();
   }
 }

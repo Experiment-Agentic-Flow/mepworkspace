@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { Scale } from '@hcworkspace/shared/scales/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
@@ -93,6 +93,28 @@ describe('NotificationsSender', () => {
       notificationsSender.ngOnDestroy();
       sendMessage.calls.reset();
       selectedIdSubject.next('drawing-id3');
+      expect(sendMessage).not.toHaveBeenCalled();
+    });
+
+    it('should NOT send "setDrawingActive" if NO drawing is selected', () => {
+      const selectedIdSubject = new Subject<string>();
+      drawingsFacade.selectedId$ = selectedIdSubject;
+
+      notificationsSender.initialize(sendMessage);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      selectedIdSubject.next(null);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      sendMessage.calls.reset();
+      selectedIdSubject.next('drawing-id2');
+      expect(sendMessage).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'drawing-id2' },
+      });
+
+      sendMessage.calls.reset();
+      selectedIdSubject.next(null);
       expect(sendMessage).not.toHaveBeenCalled();
     });
 

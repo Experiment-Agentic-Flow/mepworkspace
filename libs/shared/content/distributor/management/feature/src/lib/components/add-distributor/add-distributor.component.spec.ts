@@ -51,10 +51,6 @@ describe('AddDistributorComponent', () => {
         searchDistributors: () => EMPTY,
       });
 
-      const stateServiceStub = MockService(StateService, <any>{
-        isRecommendDistributorsEnabled$: of(false),
-      });
-
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
         declarations: [
@@ -69,7 +65,6 @@ describe('AddDistributorComponent', () => {
           { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
           { provide: Router, useFactory: () => MockService(Router) },
         ],
       }).compileComponents();
@@ -137,34 +132,6 @@ describe('AddDistributorComponent', () => {
   });
 
   describe('Recommend Supplier', () => {
-    it('should show the Recommend Supplier button when user has the required Feature Flag', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isRecommendDistributorsEnabled$ = of(true);
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      fixture.detectChanges();
-
-      let emit;
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.toolbarOptions.items
-        .find((i) => i.id === 'recommendSupplier')
-        .hideItem$.subscribe((hide) => (emit = hide));
-
-      expect(emit).toBeFalsy();
-    });
-
-    it('should hide the Recommend Supplier button when user does NOT have the required Feature Flag', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      fixture.detectChanges();
-
-      let emit;
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.toolbarOptions.items
-        .find((i) => i.id === 'recommendSupplier')
-        .hideItem$.subscribe((hide) => (emit = hide));
-
-      expect(emit).toBeTruthy();
-    });
-
     it('should route to the Recommend Supplier page when the Recommend Supplier button is clicked', () => {
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
@@ -183,7 +150,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
         .and.returnValue('To add a connection, select a row first' as any);
 
@@ -228,7 +195,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.addDistributors.addConnection')
         .and.returnValue('Add Connection' as any);
 
