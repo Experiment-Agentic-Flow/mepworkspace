@@ -71,11 +71,6 @@ export class ProjectsComponent implements OnInit {
         },
       },
     ] as MEPToolbarItem[];
-    // if (this.additionalEmptyGridToolbarItems) {
-    //   this.additionalEmptyGridToolbarItems.forEach((item) => {
-    //     this.toolbarItems.unshift(item);
-    //   });
-    // }
   }
 
   getCreateText(): string {
@@ -121,8 +116,6 @@ export class ProjectsComponent implements OnInit {
   }
 
   createProject() {
-    this.projectsGrid.isNewProject = true;
-    this.projectsGrid.isManageProjectPopUpVisible = true;
     this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
     this.projectsFacade.setSelectedProjectEvent({ event: 'OnStartProjectCreate', projectId: undefined });
     this.projectsGrid.createProject();
