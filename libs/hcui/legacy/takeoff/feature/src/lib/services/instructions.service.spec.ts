@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { InstructionsService } from './instructions.service';
 import { of } from 'rxjs';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { Scale } from '@hcworkspace/shared/scales/model';
 

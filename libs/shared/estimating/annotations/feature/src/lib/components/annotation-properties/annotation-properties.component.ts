@@ -24,6 +24,9 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   isOpen$: Observable<boolean>;
   showNoSelectedAnnotationMessage: boolean;
 
+  readonly pinIconSrc = this.assetPath('pin.svg');
+  readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
+
   constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
@@ -143,7 +146,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     this.annotationsFacade.pinAnnotationDetailsPanel(!this.pinState);
   }
 
-  assetPath(fileName: string) {
+  private assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;
   }

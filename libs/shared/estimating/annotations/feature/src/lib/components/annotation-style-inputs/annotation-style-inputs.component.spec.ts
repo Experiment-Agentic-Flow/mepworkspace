@@ -3,16 +3,16 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/styles/model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
-import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
+import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Directive({ selector: '[formGroup]' })

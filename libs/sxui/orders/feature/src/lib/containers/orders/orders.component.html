@@ -11,10 +11,12 @@
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
       <mep-sxui-order-details
+        (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
         (detailsChanged)="onOrderDetailsChanged($event)"
         (statusChanged)="onOrderStatusChanged($event)"
         (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
+        [syncOrderEnabled]="orderStatusIsOrdered"
       ></mep-sxui-order-details>
     </div>
 
@@ -22,6 +24,7 @@
       <mep-sxui-order-items
         [order]="order"
         [syncToERPButtonEnabled]="orderStatusIsOrdered"
+        (synOrderButtonClicked)="onSyncOrder()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"

@@ -20,6 +20,7 @@ describe('Assemblies Reducer', () => {
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
+      isSpinnerVisible: false
     };
   });
 
@@ -403,14 +404,23 @@ describe('Assemblies Reducer', () => {
       });
     });
   });
-
   describe('saveAssemblySuccess', () => {
     it('should set selectAssembly', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
 
       const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem, isSpinnerVisible: false });
+    });
+  });
+
+  describe('saveAssembly', () => {
+    it('should set isSpinnerVisible on true', () => {
+      const expectedItem = true;
+      const selectAssemblyAction = AssembliesActions.saveAssembly({name:'name'});
+
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
     });
   });
 

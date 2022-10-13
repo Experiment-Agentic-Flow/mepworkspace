@@ -20,7 +20,7 @@
           <svg-icon
             class="pin-svg-icon"
             [ngClass]="{ 'pin-svg-icon-active': pinState }"
-            [src]="assetPath('pin.svg')"
+            [src]="pinIconSrc"
           ></svg-icon>
         </button>
       </div>
@@ -33,7 +33,7 @@
     <ng-template #panelContent>
       <div class="no-annotation-selected-message-container" *ngIf="showNoSelectedAnnotationMessage">
         <div class="no-annotation-selected-message">
-          <svg-icon class="svg-icon" [src]="assetPath('annotation-graphical.svg')"></svg-icon>
+          <svg-icon class="svg-icon" [src]="annotationIconSrc"></svg-icon>
           <span class="title">{{ t('annotationDetails') }}</span>
           <span class="message"> {{ t('selectAnyAnnotation') }} </span>
         </div>
