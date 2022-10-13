@@ -31,6 +31,7 @@ export class LabEqDbRowComponent implements OnInit {
   @Input() selectedId: string;
   @Output() rowSelected = new EventEmitter<string>();
   @Output() nameChanged = new EventEmitter<TrackableChangeUpdate>();
+  @Output() doubleClicked = new EventEmitter<string>();
   @ViewChild('textInput') textInput: TextInputComponent;
 
   nameLogic = new TextInputLogic();
@@ -68,6 +69,11 @@ export class LabEqDbRowComponent implements OnInit {
   onClick(event: MouseEvent) {
     this.rowSelected.emit(this.labEqDb.id);
     this.textInput.doFocus();
+    event.stopPropagation();
+  }
+
+  onDoubleClick(event: MouseEvent) {
+    this.doubleClicked.emit(this.labEqDb.id);
     event.stopPropagation();
   }
 }

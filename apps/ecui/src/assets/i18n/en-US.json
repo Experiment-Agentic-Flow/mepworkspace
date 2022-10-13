@@ -1826,6 +1826,9 @@
   "labeqdbtables": {
     "title": "Labor Database Tables"
   },
+  "labeqratetable": {
+    "title": "Labor Rate Table"
+  },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
