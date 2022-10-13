@@ -21,7 +21,7 @@ import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -88,7 +88,7 @@ describe('CanvasComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.isCrossHairEnabled$ = of(false);
-    activeCanvasService.nextTakeoff$ = of(null);
+    activeCanvasService.nextTakeoff$ = EMPTY;
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -1009,21 +1009,21 @@ describe('CanvasComponent', () => {
 
   it('should call canvasManager disableAllTakeoff when nextTakeOff$ emits and isLinkToEstimatingStep is set to true', () => {
     const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-    const activeCanvasService = TestBed.inject(ActiveCanvasService);
     activeCanvasService.nextTakeoff$ = of(nextTakeOff);
 
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalledOnceWith(false);
+    expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
   });
 
   [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
-    it('should call canvasManager disableAllTakeoff when nextTakeOff$ emits and isLinkToEstimatingStep is set to true', () => {
-      const activeCanvasService = TestBed.inject(ActiveCanvasService);
+    it('should call canvasManager enableAllTakeoff when nextTakeOff$ emits and there is no value or isLinkToEstimatingStep is set to false', () => {
       activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
 
       component.ngOnInit();
       fixture.detectChanges();
+      expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
       expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
     })
   );
@@ -1031,7 +1031,6 @@ describe('CanvasComponent', () => {
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, () => {
-        const activeCanvasService = TestBed.inject(ActiveCanvasService);
         activeCanvasService.isCrossHairEnabled$ = of(status);
         component.ngOnInit();
         expect(component.isCrosshairEnabled).toBe(status);
