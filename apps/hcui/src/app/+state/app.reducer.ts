@@ -1,5 +1,5 @@
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
@@ -21,9 +21,9 @@ import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
-import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
+import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 export interface AppState {

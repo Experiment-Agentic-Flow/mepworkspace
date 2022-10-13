@@ -18,7 +18,7 @@ import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
 import { AlertViewModel } from '../../models/alert-view-model';
-import { BsDatepickerInputDirective } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerInputDirective, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { MockDirective } from 'ng-mocks';
 
 describe('AlertSetupComponent', () => {
@@ -34,7 +34,7 @@ describe('AlertSetupComponent', () => {
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
       ],
-      imports: [ReactiveFormsModule]
+      imports: [ReactiveFormsModule, BsDatepickerModule.forRoot()]
     })
     .compileComponents();
   });

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
-import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
+import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -28,7 +28,7 @@ import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/d
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
