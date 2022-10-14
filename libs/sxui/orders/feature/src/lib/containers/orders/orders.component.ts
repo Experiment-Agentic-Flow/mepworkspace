@@ -32,8 +32,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
-  @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
-  @ViewChild('returnToOrders', { static: true }) returnToOrders: TemplateRef<any>;
+  @ViewChild('returnTo', { static: true }) returnTo: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
   @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
 
@@ -44,6 +43,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private contractorContactDetails: string;
   private numberOfItems: string;
   private previousRoute: string;
+  private backText: string;
+  private backRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
   private readonly myOrdersUrl = '/orders/myorders';
 
@@ -71,11 +72,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService,
-    private orderTemplateService: OrderTemplateService
+    private orderTemplateService: OrderTemplateService,
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
     this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+
+    this.backText = this.router.getCurrentNavigation()?.extras.state.returnToText;
+    this.backRoute = this.router.getCurrentNavigation()?.extras.state.previousRoute;
 
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
@@ -150,6 +154,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   performReturnToOrders() {
     this.router.navigate([this.previousRoute]);
+  }
+
+  performReturnTo() {
+    this.router.navigate([this.backRoute]);
   }
 
   onOrderLineEditingChanged(isEditing: boolean) {
@@ -244,17 +252,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersToolbarItems = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'return-to-bom',
+        id: 'return-to',
         location: 'before',
-        htmlTemplateRef: this.returnToBom,
-        hideItem$: of(this.previousRoute === this.myOrdersUrl),
-      },
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'return-to-orders',
-        location: 'before',
-        htmlTemplateRef: this.returnToOrders,
-        hideItem$: of(this.previousRoute !== this.myOrdersUrl),
+        htmlTemplateRef: this.returnTo
       },
       {
         ...defaultCustomHtmlToolbarItem,
