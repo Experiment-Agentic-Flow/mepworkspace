@@ -39,6 +39,7 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
       dataField: 'totalPrice',
+      alignment: 'right',
       name: 'totalPrice',
       cellTemplate: 'precisionTwoCell',
     });
@@ -64,6 +65,7 @@ export class OrderItemsGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
       cellTemplate: 'precisionTwoCell',
       dataField: 'supplierPrice',
+      alignment: 'right',
       name: 'supplierPrice',
       visible: false,
     })
