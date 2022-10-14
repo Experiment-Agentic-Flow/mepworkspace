@@ -2,6 +2,7 @@ import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
+import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -43,8 +44,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private contractorContactDetails: string;
   private numberOfItems: string;
   private previousRoute: string;
-  private backText: string;
-  private backRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
   private readonly myOrdersUrl = '/orders/myorders';
 
@@ -69,6 +68,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private stateService: StateService,
     private router: Router,
     private route: ActivatedRoute,
+    private location: Location,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService,
@@ -77,9 +77,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
     this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
-
-    this.backText = this.router.getCurrentNavigation()?.extras.state.returnToText;
-    this.backRoute = this.router.getCurrentNavigation()?.extras.state.previousRoute;
 
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
@@ -152,12 +149,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
   }
 
-  performReturnToOrders() {
-    this.router.navigate([this.previousRoute]);
-  }
-
-  performReturnTo() {
-    this.router.navigate([this.backRoute]);
+  return() {
+    this.location.back();
   }
 
   onOrderLineEditingChanged(isEditing: boolean) {

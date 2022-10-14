@@ -38,7 +38,7 @@
 </ng-template>
 
 <ng-template #returnTo>
-  <span class="return-to" (click)="performReturnTo()">
-    &lt;&nbsp;<span class="underline-text">{{ backText }}</span>
+  <span class="return-to" *transloco="let t; read: 'orders'" (click)="return()">
+    &lt;&nbsp;<span class="underline-text">{{ t('back') }}</span>
   </span>
 </ng-template>
