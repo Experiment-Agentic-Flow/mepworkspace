@@ -174,7 +174,6 @@ export class EstimateLineItemService {
         return this.onBeforeSend(method, options, requestOptions);
       },
       loadUrl: loadUrl,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       errorHandler: (error) => errorHandlerWithMethod(error),
     };
