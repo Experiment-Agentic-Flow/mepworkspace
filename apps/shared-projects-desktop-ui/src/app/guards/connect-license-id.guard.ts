@@ -19,6 +19,6 @@ export class ConnectLicenseIdGuard implements CanActivate {
       this.projectsFacade.setCustomersDirectConnectLicenseId(licenseId);
     }
 
-    return false;
+    return true;
   }
 }
