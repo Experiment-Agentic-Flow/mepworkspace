@@ -52,36 +52,43 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
+
     this.assetManager.fitGridToView().then(() => {
       this.add3dViewer();
     });
-    this.assetManager.subscribeItemInserted();
-    this.assetManager.subscribeItemDeleted();
-    this.assetManager.subscribeItemUpdated();
 
-    this.assetManager.addedItem$
+    // this.assetManager.subscribeItemInserted();
+    // this.assetManager.subscribeItemDeleted();
+    // this.assetManager.subscribeItemUpdated();
+    this.assetManager.assemblyItemsUpdated();
+
+    this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-      .subscribe(([item, topazItems]) => {
-        if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-          this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
-        }
+      .subscribe(([items, topazItems]) => {
+        const assemblyItems = [];
+        for (const item of items) {
+          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+            this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
+          }
 
-        const assemblyItem: AssemblyItem = {
-          id: item.id,
-          topazId: item.assemblyItemData.sourceId,
-          quantity: item.assemblyItemData.quantity,
-          base: item.assemblyItemData.base as BaseType,
-        };
-        this.assembliesFacade.addAssemblyItem(assemblyItem);
+          const assemblyItem: AssemblyItem = {
+            id: item.id,
+            topazId: item.assemblyItemData.sourceId,
+            quantity: item.assemblyItemData.quantity,
+            base: item.assemblyItemData.base as BaseType,
+          };
+          assemblyItems.push(assemblyItem);
+        }
+        this.assembliesFacade.updateAssemblyItems(assemblyItems);
       });
 
-    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
-      this.assembliesFacade.deleteAssemblyItemSuccess(id);
-    });
+    // this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
+    //   this.assembliesFacade.deleteAssemblyItemSuccess(id);
+    // });
 
-    this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
-    });
+    // this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
+    //   this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
+    // });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -91,7 +98,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.isAssemblyValid = this.isValidAssembly();
       });
 
-      this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+    this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
   }
 
   onValidateAssembly(e) {

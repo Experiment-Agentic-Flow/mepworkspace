@@ -7,7 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -42,7 +42,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.isSpinnerVisible = true;
@@ -59,10 +59,12 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
     this.setToolbarItems();
 
-    this.assembliesFacade.selectedFolder$.pipe(
-      withLatestFrom(this.assembliesFacade.folders$),
-      takeUntil(this.unsubscribe$),
-      filter(([selectedFolder, folders]) => (Boolean(folders) && Boolean(selectedFolder))))
+    this.assembliesFacade.selectedFolder$
+      .pipe(
+        withLatestFrom(this.assembliesFacade.folders$),
+        takeUntil(this.unsubscribe$),
+        filter(([selectedFolder, folders]) => Boolean(folders) && Boolean(selectedFolder))
+      )
       .subscribe(([selectedFolder, folders]) => {
         if (this.selectedFolder.value?.id !== selectedFolder.id) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
@@ -92,7 +94,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   onCellClick(e) {
     //if raw is already selected and Ctrl key is also pressed, stop propagation of the event and 'onSelectionChanged' won't be fired
     //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
-    if (e.row.isSelected && e.event.ctrlKey) {
+    if (e.row?.isSelected && e.event.ctrlKey) {
       e.event.stopImmediatePropagation();
     }
   }

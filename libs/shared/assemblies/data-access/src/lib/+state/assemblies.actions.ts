@@ -98,6 +98,10 @@ export const updateAssemblyItem = createAction(
   '[Assemblies] Update Assembly Item',
   props<{ id: string; quantity: number }>()
 );
+export const updateAssemblyItems = createAction(
+  '[Assemblies] Update Assembly Items',
+  props<{ assemblyItems: AssemblyItem[] }>()
+);
 
 export const searchForTopazItems = createAction('[Assemblies] Search Topaz Items', props<{ topazIds: string[] }>());
 export const searchForTopazItemsSuccess = createAction('[Assemblies] Search Topaz Items Success');
