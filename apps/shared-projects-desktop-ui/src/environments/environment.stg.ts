@@ -1,5 +1,3 @@
-import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
-
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -14,7 +12,6 @@ export const environment: IEnvironment = {
   productId: "5691dc84-3ad8-488c-9dfb-f9c6f868252a",
   production: false,
   redirectUrl: "https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/login",
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
