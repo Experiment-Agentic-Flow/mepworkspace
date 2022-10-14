@@ -44,12 +44,12 @@ export default class DataSerializer {
    * @returns {objectsToSerialze}  as a JSON object array
    * returns new objects with rawShape in json format
    */
-  serializeAllObjects(objectsToSerialize: any) {
+  serializeAllObjects(objectsToSerialize: any[]) {
     let objects = [];
-    for (var obj in objectsToSerialize) {
-      const object = this.serializeObject(objectsToSerialize[obj]);
+    objectsToSerialize.forEach(obj => {
+      const object = this.serializeObject(obj);
       objects.push(object);
-    }
+    });
     return objects;
   }
 

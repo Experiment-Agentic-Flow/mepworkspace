@@ -89,6 +89,11 @@ export class LabEqDbTableComponent implements OnInit {
     this.selectedLabEqDbId = id;
   }
 
+  onDoubleClickRow(id: string) {
+    this.selectedLabEqDbId = id;
+    this.editSelectedLabEqDb();
+  }
+
   isLabEqDbNameUnique(name: string): boolean {
     const found = this.allLabEqDbs.find(db => db.name === name);
     return found === undefined;
@@ -113,7 +118,17 @@ export class LabEqDbTableComponent implements OnInit {
     return "";
   }
 
-  onCloseKeyDown(event) {
+  buttonBarKeyDown(event: KeyboardEvent) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  buttonBarKeyUp(event: KeyboardEvent) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  onNewLabEqCloseKeyDown(event) {
     switch (event.key) {
       case "Enter":
       case " ":

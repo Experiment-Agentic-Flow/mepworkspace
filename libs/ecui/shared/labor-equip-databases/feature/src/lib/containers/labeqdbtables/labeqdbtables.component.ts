@@ -225,7 +225,7 @@ export class LabEqDbTablesComponent implements OnInit {
     const tableId = TableId.trades;
     let error = "";
 
-    if (!code) {
+    if (!code && !validateOnly) {
       error = "Code must not be blank";
     }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqTradeDto>("code"), code)) {
@@ -268,7 +268,7 @@ export class LabEqDbTablesComponent implements OnInit {
     const tableId = TableId.ratetables;
     let error = "";
 
-    if (!name) {
+    if (!name && !validateOnly) {
       error = "Name must not be blank";
     }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqRateTableDto>("name"), name)) {
@@ -309,7 +309,7 @@ export class LabEqDbTablesComponent implements OnInit {
     const tableId = TableId.crews;
     let error = "";
 
-    if (!code) {
+    if (!code && !validateOnly) {
       error = "Code must not be blank";
     }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqCrewDto>("code"), code)) {
@@ -352,7 +352,7 @@ export class LabEqDbTablesComponent implements OnInit {
     const tableId = TableId.blends;
     let error = "";
 
-    if (!name) {
+    if (!name && !validateOnly) {
       error = "Name must not be blank";
     }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqBlendedRateTableDto>("name"), name)) {
@@ -390,6 +390,8 @@ export class LabEqDbTablesComponent implements OnInit {
   }
 
   createOrEditRecord(tableId: string, code: string, name: string, validateOnly = false): string {
+    code = code?.trim();
+    name = name?.trim();
     let error = "";
     switch (tableId) {
       case TableId.trades:
@@ -412,7 +414,7 @@ export class LabEqDbTablesComponent implements OnInit {
     return error;
   }
 
-  onCloseNewRecordKeyDown(event) {
+  onNewRecordCloseKeyDown(event) {
     switch (event.key) {
       case "Enter":
       case " ":
@@ -662,7 +664,7 @@ export class LabEqDbTablesComponent implements OnInit {
   }
   
   editSelectedRecord(tableId: string) {
-    //if (tableId == TableId.trades) 
+    if (tableId == TableId.trades)
     {
       const table = this.tables.find(t => t.id == tableId);
       const record = table.items.find(i => i["id"] == table.selectedId);
@@ -681,9 +683,9 @@ export class LabEqDbTablesComponent implements OnInit {
             nameinput.value = record["name"];
         }
       }, 1);
+    } else if (tableId == TableId.ratetables) {
+      this.router.navigate(['labor/ratetable', this.tables[1].selectedId]);
     }
-
-    //TODO: navigate to other table type's selected record page
   }
 
   private blankOutNewRecordForm() {
@@ -699,8 +701,10 @@ export class LabEqDbTablesComponent implements OnInit {
 
     for (let ix = 0; ix < inputIds.length; ix++) {
       let input = document.getElementById(inputIds[ix]) as HTMLInputElement;
-      if (input)
+      if (input) {
         input.value = "";
+        input.style.borderBottomColor = "#009AD9";
+      }
     }
 
     for (let ix = 0; ix < divIds.length; ix++) {
@@ -712,6 +716,35 @@ export class LabEqDbTablesComponent implements OnInit {
 
   private setNewRecordCodeError(error: string) {
     const div = document.getElementById("new-record-code-error") as HTMLElement;
+    const input = document.getElementById("new-record-code-input") as HTMLElement;
+
+    if (div) {
+      if (error) {
+        div.style.backgroundColor = "white";
+      }
+      else {
+        div.style.backgroundColor = "transparent";
+      }
+
+      div.innerText = error;
+    }
+
+    if (input) {
+      if (error) {
+        input.style.borderBottomColor = "red";
+      }
+      else {
+        input.style.borderBottomColor = "#009AD9";
+      }
+
+      div.innerText = error;
+    }
+  }
+
+  private setNewRecordNameError(error: string) {
+    const div = document.getElementById("new-record-name-error") as HTMLElement;
+    const input = document.getElementById("new-record-name-input") as HTMLElement;
+
     if (div) {
       if (error)
         div.style.backgroundColor = "white";
@@ -720,15 +753,14 @@ export class LabEqDbTablesComponent implements OnInit {
 
       div.innerText = error;
     }
-  }
 
-  private setNewRecordNameError(error: string) {
-    const div = document.getElementById("new-record-name-error") as HTMLElement;
-    if (div) {
-      if (error)
-        div.style.backgroundColor = "white";
-      else
-        div.style.backgroundColor = "transparent";
+    if (input) {
+      if (error) {
+        input.style.borderBottomColor = "red";
+      }
+      else {
+        input.style.borderBottomColor = "#009AD9";
+      }
 
       div.innerText = error;
     }
@@ -758,6 +790,14 @@ export class LabEqDbTablesComponent implements OnInit {
           input.focus();
       }
     }, 1);
+  }
+
+  onKeyDownCreate(event: KeyboardEvent, tableId: string) {
+    if (event.key == " " || event.key == "Enter") {
+      this.onShowCreateModal(tableId, "create");
+    }
+    event.stopPropagation();
+    event.preventDefault();
   }
 
   onChangeNewRecordCode() {
