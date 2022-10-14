@@ -34,7 +34,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is created")]
     public void ThenTheFolderIsCreated()
     {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), (_itemLibrary.FolderName));
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
@@ -52,7 +52,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"all the folders are deleted")]
     public void ThenAllTheFoldersAreDeleted()
     {
-      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), (_noItemFound));
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
     [When(@"the estimator edits a folder")]
@@ -67,7 +67,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is edited")]
     public void ThenTheFolderIsEdited()
     {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), (_updatedItem.FolderName));
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
@@ -83,7 +83,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the item list is created")]
     public void ThenTheItemListIsCreated()
     {
-      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), (_itemLibrary.ItemListName));
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
@@ -101,7 +101,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"all the item lists are deleted")]
     public void ThenAllTheItemListsAreDeleted()
     {
-      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), (_noItemFound));
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
     [When(@"the estimator edits an item list")]
@@ -116,7 +116,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the item list is edited")]
     public void ThenTheItemListIsEdited()
     {
-      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), (_updatedItem.ItemListName));
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _updatedItem.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
