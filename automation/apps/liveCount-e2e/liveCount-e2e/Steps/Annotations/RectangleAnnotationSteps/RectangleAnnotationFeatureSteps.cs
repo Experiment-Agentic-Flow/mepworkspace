@@ -38,6 +38,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     // Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -237,7 +239,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         xy85CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord,
       };
-      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords); 
     }
 
     [Then(@"the estimator validates the toaster")]
@@ -249,13 +251,42 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator deletes the annotation via shift delete keys")]
     public void WhenTheEstimatorDeletesTheAnnotationWithShiftDeleteKeys()
     {
-      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord);
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord,
+      };
+
+      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
     }
 
     [When(@"the estimator deletes the annotation via context menu")]
     public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
+    }
+
+    [When(@"the estimator moves the annotation to a new location, leaves and returns to the canvas")]
+    public void WhenTheEstimatorMovesTheAnnotationToANewLocationLeavesAndReturnsToTheCanvas()
+    {
+      int[] xyCoordsSelectAnnotation = {
+        xy250CanvasCoordinates.xCoord,
+        xy300CanvasCoordinates.yCoord,
+      };
+
+      int[] xyCoordsMoveAnnotation = {
+        xy85CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,
+        xy300CanvasCoordinates.yCoord,
+      };
+
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsMoveAnnotation);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
     }
   }
 }
