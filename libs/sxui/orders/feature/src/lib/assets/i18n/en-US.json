@@ -59,7 +59,7 @@
     "costCode": "Cost Code",
     "requiredWarning": "Required to sync to ERP",
     "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
-    "costCodeItemsWarning": "Please complete the cost code all purchase order items",
+    "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Submitted Price",
     "supplierPrice": "Supplier Price",
     "quantity": "Qty",
