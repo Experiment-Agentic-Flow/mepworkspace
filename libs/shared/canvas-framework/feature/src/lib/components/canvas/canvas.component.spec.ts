@@ -27,6 +27,7 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
+import { notDeepStrictEqual } from 'assert';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -1007,9 +1008,21 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
   });
 
-  it('should call canvasManager disableAllTakeoff when nextTakeOff$ emits and isLinkToEstimatingStep is set to true', () => {
+  it('should do nothing when nexttakeoff is emitted and detached window is used', () => {
     const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
     activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+    component.detachedMode = true;
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+    expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+  });
+
+  it('should enable takeoff linked annotations if is in link to estimating step', () => {
+    const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+    activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+    component.detachedMode = false;
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -1018,8 +1031,9 @@ describe('CanvasComponent', () => {
   });
 
   [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
-    it('should call canvasManager enableAllTakeoff when nextTakeOff$ emits and there is no value or isLinkToEstimatingStep is set to false', () => {
+    it('should enable takeoff linked annotations if NOT in link to estimating step', () => {
       activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
+      component.detachedMode = false;
 
       component.ngOnInit();
       fixture.detectChanges();
