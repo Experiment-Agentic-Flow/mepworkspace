@@ -37,8 +37,8 @@
   <mep-sxui-order-selection (orderSelected)="onOrderSelected($event)" #orderSelection></mep-sxui-order-selection>
 </ng-template>
 
-<ng-template #returnTo>
-  <span class="return-to" *transloco="let t; read: 'orders'" (click)="return()">
+<ng-template #return>
+  <span class="return" *transloco="let t; read: 'orders'" (click)="return()">
     &lt;&nbsp;<span class="underline-text">{{ t('back') }}</span>
   </span>
 </ng-template>
