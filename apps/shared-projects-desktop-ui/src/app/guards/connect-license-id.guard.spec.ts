@@ -46,7 +46,7 @@ describe('ConnectLicenseIdGuard', () => {
 
       expect(projectsFacade.setCustomersDirectConnectLicenseId).toHaveBeenCalledWith(licenseId);
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
-      expect(result).toBeFalsy();
+      expect(result).toBeTruthy();
     });
 
     it('should not activate the route if the license id is undefined', () => {
@@ -56,7 +56,7 @@ describe('ConnectLicenseIdGuard', () => {
 
       expect(projectsFacade.setCustomersDirectConnectLicenseId).not.toHaveBeenCalled();
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
-      expect(result).toBeFalsy();
+      expect(result).toBeTruthy();
     });
   });
 });
