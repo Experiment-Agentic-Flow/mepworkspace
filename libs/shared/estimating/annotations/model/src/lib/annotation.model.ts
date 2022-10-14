@@ -75,6 +75,7 @@ export interface Annotation {
   transformMatrix: string;
   type: string;
   description?: string;
+  customDescription?: string;
   userName?: string;
   version?: number;
   vertexStroke?: string;
@@ -138,4 +139,5 @@ export interface AnnotationPropertiesToUpdate {
   symbolPointId?: string;
   radius?: number;
   linePattern?: any;
+  customDescription?: any;
 }

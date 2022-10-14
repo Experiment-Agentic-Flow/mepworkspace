@@ -33,6 +33,19 @@
           />
           <span class="include-in-length-text">{{ t('includeInLength') }}</span>
         </div>
+        <form [formGroup]="descriptionForm">
+          <div class="annotation-details col" *ngIf="canApplyCustomDescription$ | async">
+            <label class="theme-input-label">{{ t('customDescription') }}</label>
+            <input
+              id="description-input"
+              type="text"
+              class="theme-input"
+              (keyup)="onChangeCustomDescriptionText($event.target.value)"
+              placeholder="{{ t('enterDescription') }}"
+              formControlName="customDescription"
+            />
+          </div>
+        </form>
       </div>
       <div class="annotation-details">
         <label>{{ t('user') }}: </label>

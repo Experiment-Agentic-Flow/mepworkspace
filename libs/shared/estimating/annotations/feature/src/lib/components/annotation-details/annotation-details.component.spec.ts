@@ -1,11 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -14,6 +16,7 @@ import { AnnotationDetailsComponent } from './annotation-details.component';
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
   let fixture: ComponentFixture<AnnotationDetailsComponent>;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   const stateServiceStub = {
     featureAnnotationProperties$: of(),
@@ -26,6 +29,7 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
     selectedAnnotationSegmentsCount$: of(),
+    updateAnnotationProperties() {},
     selectedAnnotationNoteTextChanged() {},
     selectedAnnotationWorkspaceLabelChanged() {},
     selectedAnnotationWorkspaceDetailScaleChanged() {},
@@ -41,6 +45,8 @@ describe('AnnotationDetailsComponent', () => {
   };
 
   beforeEach(async () => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [AnnotationDetailsComponent],
@@ -48,6 +54,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -246,6 +253,43 @@ describe('AnnotationDetailsComponent', () => {
       expect(component.detailScale.value).toEqual(null);
     });
   });
+
+  it('selectedAnnotationGroup$ should set customDescription if user types an input', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of({
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: [{ customDescription: 'inputTestAnnotation' }],
+      customDescription: 'inputTestAnnotationGroup',
+    } as AnnotationGroup);
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+      expect(component.customDescription.value).toEqual('inputTestAnnotationGroup');
+    });
+  });
+
+  it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of({
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: [{ customDescription: null }],
+      customDescription: null,
+    } as AnnotationGroup);
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
+      expect(component.customDescription.value).toEqual(null);
+    });
+  });
+
   it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', () => {
     const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -264,30 +308,30 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('should call updateNoteTextValue to update note text', () => {
-    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
-    const component = fixture.componentInstance;
-    spyOn(component, 'onChangeNoteText').and.callThrough();
-    const text = 'note test';
-    component.previousNoteTextValue = 'test';
-    component.updateNoteTextValue$ = of(text);
-    component.onChangeNoteText(text);
-    fixture.detectChanges();
+  describe('updateCustomDescriptionTextValue$', () => {
+    it('should update the value from description section after 1000ms if user types an input', fakeAsync(() => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      const customDescription = 'descriptionTest';
 
-    expect(component.onChangeNoteText).toHaveBeenCalled();
-  });
+      spyOn(annotationsFacade, 'updateAnnotationProperties');
 
-  it('should not call updateNoteTextValue when previousNoteTextValue is same as text ', () => {
-    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
-    const component = fixture.componentInstance;
-    spyOn(component, 'onChangeNoteText').and.callThrough();
-    const text = 'test';
-    component.previousNoteTextValue = 'test';
+      fixture.detectChanges();
+      component.onChangeCustomDescriptionText(customDescription);
 
-    component.onChangeNoteText(text);
-    fixture.detectChanges();
+      tick(1);
 
-    expect(component.onChangeNoteText).toHaveBeenCalled();
+      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
+        jasmine.objectContaining({ customDescription: customDescription })
+      );
+
+      tick(1000);
+
+      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
+        jasmine.objectContaining({ customDescription: customDescription })
+      );
+    }));
   });
 
   it('annotationType$ should return type of the annotation', () => {
@@ -522,5 +566,28 @@ describe('AnnotationDetailsComponent', () => {
         });
       }
     );
+  });
+
+  describe('canApplyCustomDescription', () => {
+    [true, false].forEach((isTakeoff) => {
+      it(`should ${isTakeoff ? 'allow' : 'NOT allow'} description section in side panel`, (done) => {
+        const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+        spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(isTakeoff);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          id: 'gid',
+          annotations: [{}],
+        } as AnnotationGroup);
+
+        const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.canApplyCustomDescription$.subscribe((allowed) => {
+          expect(allowed).toEqual(isTakeoff);
+          done();
+        });
+      });
+    });
   });
 });
