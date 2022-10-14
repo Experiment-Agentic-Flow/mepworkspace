@@ -201,7 +201,7 @@ describe('OrdersComponent', () => {
       expect(component.displayBreadcrumb).toEqual(false);
     });
 
-    it('should navigate to MyOrders page when clicked', () => {
+    it('should navigate back from current location when clicked', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
         previousNavigation: <NavigationExtras>{
@@ -212,7 +212,7 @@ describe('OrdersComponent', () => {
       spyOn(router, 'navigate');
       initComponent();
 
-      component.performReturnToOrders();
+      component.return();
 
       expect(router.navigate).toHaveBeenCalledWith(['/orders/myorders']);
     });
