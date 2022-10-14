@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -28,6 +30,8 @@ import { OrderTemplateService } from '../../services/order-template.service';
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
+  let location: SpyLocation;
+
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
@@ -98,6 +102,7 @@ describe('OrdersComponent', () => {
         { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
+        { provide: Location, useClass: SpyLocation },
       ],
     }).compileComponents();
   }));
@@ -202,19 +207,13 @@ describe('OrdersComponent', () => {
     });
 
     it('should navigate back from current location when clicked', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
-          finalUrl: '/orders/myorders',
-        },
-      });
-
-      spyOn(router, 'navigate');
+      const location = TestBed.inject(Location);
+      spyOn(location, 'back');
       initComponent();
 
       component.return();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/orders/myorders']);
+      expect(location.back).toHaveBeenCalled();
     });
   });
 
