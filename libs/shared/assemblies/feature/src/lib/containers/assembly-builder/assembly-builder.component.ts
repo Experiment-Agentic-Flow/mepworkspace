@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterContentInit,
+  AfterViewChecked,
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/assemblies/model';
@@ -15,7 +24,7 @@ export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -44,22 +53,24 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
+  ngAfterViewInit(): void {
+    this.add3dViewer();
+  }
+
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      return this.viewerParent.nativeElement.appendChild(this.viewer);
+      this.viewerParent.nativeElement.appendChild(this.viewer);
+
+      //temporary fix - the viewer needs to be appended before the grid can be fit to the view
+      setTimeout(() => {
+        this.assetManager.fitGridToView();
+      }, 1);
     }
   }
 
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
 
-    this.assetManager.fitGridToView().then(() => {
-      this.add3dViewer();
-    });
-
-    // this.assetManager.subscribeItemInserted();
-    // this.assetManager.subscribeItemDeleted();
-    // this.assetManager.subscribeItemUpdated();
     this.assetManager.assemblyItemsUpdated();
 
     this.assetManager.updatedItems$
