@@ -115,19 +115,19 @@ export class LabEqDbTablesComponent implements OnInit {
         this.translation.translate('labeqdb.title');
       });
 
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-      this.labeqdbId = params['labeqdbId'];
-      if (this.labeqdbId) {
-        this.init(this.labeqdbId);
-      }
-    });
+    // this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+    //   this.labeqdbId = params['labeqdbId'];
+    //   if (this.labeqdbId) {
+    //     this.init(this.labeqdbId);
+    //   }
+    // });
 
     //TODO: load all the tables
     this.tablesLoaded = true;
 
   }
 
-  init(labeqdbId: string) {
+//  init(labeqdbId: string) {
     //TODO
     // this.labeqTradesFacade.loadAllLabEqTrades(labeqdbId);
 
@@ -138,7 +138,7 @@ export class LabEqDbTablesComponent implements OnInit {
     //   },
     //   (error) => console.log('Error getting Trades', error)
     // );
-  }
+//  }
 
   toggleFind(tableId: string) {
     const table = this.tables.find(t => t.id == tableId);
