@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import sortBy from 'lodash/sortBy';
 
 @Injectable({

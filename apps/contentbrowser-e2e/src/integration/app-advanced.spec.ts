@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, Locator } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 import { ClassNames } from '../support/class-constants';
@@ -169,5 +169,23 @@ test.describe('Content Browser advanced tests', () => {
       expect(firstFilterEntryValue).toBe(` ${firstInputValue} `);
       expect(secondFilterEntryValue).toBe(` ${secondInputValue} `);
     }
+  });
+
+  test('Test if 3DViewer and Image content exists when selecting an entity', async () => {
+    await pageObject.clickEntityListEntry(0);
+    const web3DViewer = await pageObject.getWeb3DViewer();
+
+    expect(web3DViewer).toBeDefined();
+
+    const imageButton = await pageObject.getImageButton();
+    await imageButton.click();
+    const image = await pageObject.getImage();
+    const src = await image.getAttribute('src');
+
+    expect(src.length).toBeGreaterThan(0);
+  });
+
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

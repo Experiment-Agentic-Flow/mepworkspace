@@ -18,7 +18,7 @@ export class SyncOrderService {
     syncOrder.number = order.purchaseOrderNo.toString();
     syncOrder.orderDate = new Date().toLocaleDateString();
     syncOrder.orderStatus = "Confirmed";
-    syncOrder.glCode = '1515';
+    syncOrder.glCode = order.glCode;
 
     // Cost Fields
     syncOrder.cost = new Cost();
@@ -36,18 +36,26 @@ export class SyncOrderService {
     syncOrder.project = new Project();
     syncOrder.project.projectId = order.projectId;
     syncOrder.project.name = order.projectName;
-    syncOrder.project.number = 'CTP001';
+    syncOrder.project.number = order.erpJobCode;
 
     // Distributor Fields
     syncOrder.distributor = new Distributor();
-    syncOrder.distributor.distributorId = '500';
+    syncOrder.distributor.distributorId = order.vendorCode;
     syncOrder.distributor.name = order.supplierName;
     syncOrder.distributor.contactEmail = order.contactEmails[0];
 
     //Delivery Fields
     syncOrder.delivery = new Delivery();
-    syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleDateString() : null;
+    syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
+    const shipTo = new CivicAddress();
+    shipTo.address1 = 'adr1';
+    shipTo.address2 = 'adr2';
+    shipTo.city = 'city';
+    shipTo.country = 'country';
+    shipTo.postalCode = 'postalCode';
+    shipTo.stateProvince = 'stateService';
+    syncOrder.delivery.shipTo = shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();
@@ -80,7 +88,7 @@ export class SyncOrderService {
 
     // Items WorkBreakDown Fields
     syncOrder.items[index].workBreakDown = new WorkBreakDown();
-    syncOrder.items[index].workBreakDown.costCode = '050100';
+    syncOrder.items[index].workBreakDown.costCode = item.costCode;
     syncOrder.items[index].workBreakDown.phase = 'phase';
 
     // Items Reference Fields

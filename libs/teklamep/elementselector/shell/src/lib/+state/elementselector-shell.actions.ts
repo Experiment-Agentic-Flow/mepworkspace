@@ -28,7 +28,7 @@ export const loadDisciplinesSuccess = createAction(
  */
 export const loadShapesSuccess = createAction(
   '[Filters] Load shapes',
-  props<{ editComponent: any; commonProperties: any; shapes: FilterItem[] }>()
+  props<{ editComponent: any; commonProperties: any; shapes: FilterItem[], shape:FilterItem }>()
 );
 
 /**
@@ -111,6 +111,11 @@ export const loadToBeEditedComponentSuccess = createAction(
 export const loadToBeEditedComponentFail = createAction(
   '[EditComponent] Load Edit Component Fail',
   props<{ errorObject: any; errorType: string }>()
+);
+
+export const changePropertiesTableInitialPreselectionState = createAction(
+  '[EditComponent] Change Properties Table Initial Preselection State',
+  props<{ preselectionState: boolean }>()
 );
 
 export const loadCommonProperties = createAction(

@@ -1,5 +1,9 @@
-import { DrawingCount } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -1352,7 +1356,7 @@ describe('ConnectedLineTool', () => {
         const continueRunCallBack = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .map((call) => call.args[0])
-          .find(c => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
+          .find((c) => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
 
         const runInfo = continueRunCallBack.data.runInfo as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();

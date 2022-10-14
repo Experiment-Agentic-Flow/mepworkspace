@@ -20,6 +20,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Guid } from 'guid-typescript';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -42,13 +43,14 @@ export class LabEqDbTableComponent implements OnInit {
   matchwholeword = false;
   
   constructor(
-    public LabEqDbService: LabEqDbService,
-    public LabEqDbfacade: LabEqDbsFacade,
+    //public labEqDbService: LabEqDbService,
+    public labEqDbFacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
-    private licenseFacade: LicenseFacade
-  ) {
+    private licenseFacade: LicenseFacade,
+    private readonly router: Router)
+  {
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
@@ -87,6 +89,11 @@ export class LabEqDbTableComponent implements OnInit {
     this.selectedLabEqDbId = id;
   }
 
+  onDoubleClickRow(id: string) {
+    this.selectedLabEqDbId = id;
+    this.editSelectedLabEqDb();
+  }
+
   isLabEqDbNameUnique(name: string): boolean {
     const found = this.allLabEqDbs.find(db => db.name === name);
     return found === undefined;
@@ -111,7 +118,17 @@ export class LabEqDbTableComponent implements OnInit {
     return "";
   }
 
-  onCloseKeyDown(event) {
+  buttonBarKeyDown(event: KeyboardEvent) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  buttonBarKeyUp(event: KeyboardEvent) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  onNewLabEqCloseKeyDown(event) {
     switch (event.key) {
       case "Enter":
       case " ":
@@ -309,7 +326,8 @@ export class LabEqDbTableComponent implements OnInit {
   }
   
   editSelectedLabEqDb() {
-    //TODO: navigate to the selected labeqdb's tables page
+    if (this.selectedLabEqDbId)
+      this.router.navigate(['labor/tables', this.selectedLabEqDbId]);
   }
 
   private blankOutNewLabEqDbName() {

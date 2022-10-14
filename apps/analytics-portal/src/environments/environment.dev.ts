@@ -86,7 +86,6 @@ export const environment = {
     manufacturer: {
       ads: '427f0abf-9fed-4bab-81af-de208703ca79',
       downloads: '966fa176-7b2b-45a1-b44f-e219ca3c31d0',
-      marketShare: '676df841-8d4d-40d0-aaf5-d979642932fd',
       quoteLosses: '9497e9d8-52b3-49cb-8505-fe133d66a4c9',
       quoteWins: '9de0234c-86ba-4cf9-8147-4a375b3f8bfe',
       score: '982a1de6-2a10-4a48-82ef-de3e1c46d147',
@@ -97,6 +96,7 @@ export const environment = {
 
   reportIds: {
     manufacturer: {
+      contentHealth: '646356fb-9af8-4006-81f7-1afe5c337a85',
       ads: 'ec6c80b0-2485-4efc-8349-4af41533c32f',
       itemSearch: 'c1f8a74c-6e1f-4ec0-8ee6-91b05b1b7995',
       downloads: '3b77eb2a-dd05-4068-a315-7aa55c693de3',

@@ -106,6 +106,20 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
         },
       },
+      {
+        propertyName: 'priceUnit',
+        expected: {
+          dataField: 'priceQuantity',
+          alignment: 'right',
+        },
+      },
+      {
+        propertyName: 'laborUnit',
+        expected: {
+          dataField: 'laborQuantity',
+          alignment: 'right',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TableComponent, ButtonTypes } from './table.component';
+import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
@@ -12,7 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
-import { TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -81,7 +81,6 @@ describe('TableComponent', () => {
   it('should have inputs for column headers and row collections', () => {
     const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
-    component.initialSortFieldName = rowData.data;
     component.setRowCollection = [rowData];
     component.setSelectedRow = rowData;
     expect(component.isSelectedRow(rowData)).toBeTruthy();
@@ -134,20 +133,18 @@ describe('TableComponent', () => {
     item = new AssemblyMember();
     item.id = '4';
     component.columnHeadersLogic.rows.push(item);
-    component.onRowKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
-    component.textInputFocus(1,1);
+    component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
     
-    component.onRowKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent, item);
-    component.textInputFocusOut(1,1);
+    component.notDraggable = true;
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}  };
+    const eventSpy = spyOn(event, 'stopPropagation');
+    component.onRowKeyUp( event as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
-
-    const spy1 = spyOn(component.rowClick, 'emit');
-    component.onRowKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent, item);
-    expect(spy1).toHaveBeenCalled();
+    expect(eventSpy).toHaveBeenCalled();
 
     const spy = spyOn(component.onMoreMenuItem, 'emit');
-    component.onRowKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent, item);
+    component.onRowKeyUp({ key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {}  } as KeyboardEvent, item);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -171,15 +168,16 @@ describe('TableComponent', () => {
     const item = {};
     expect(component.getMoremenuVisible(item)).toBeTruthy();
 
-    const data: { hideToggle: boolean; disableToggle: boolean; state: boolean } = {
+    const data: { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean } = {
       hideToggle: false,
       disableToggle: false,
-      state: false
+      toggleIsOn: false
     };
-    component.getRowToggleInfo = () => data;
-    expect(component.getRowToggleInfo(item).disableToggle).toBeFalsy();
-    expect(component.getRowToggleInfo(item).hideToggle).toBeFalsy();
-    expect(component.getRowToggleInfo(item).state).toBeFalsy();
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getToggleInfo = () => data;
+    expect(component.getRowInfo.getToggleInfo(item).disableToggle).toBeFalsy();
+    expect(component.getRowInfo.getToggleInfo(item).hideToggle).toBeFalsy();
+    expect(component.getRowInfo.getToggleInfo(item).toggleIsOn).toBeFalsy();
     expect(component.getMoremenuVisible(item)).toBeTruthy();
   });
 
@@ -191,7 +189,8 @@ describe('TableComponent', () => {
 
     colData.displayAsIcon = true;
 
-    component.getIconInfo = () => undefined;
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getIconInfo = () => undefined;
     component.getColumnIconName({}, colData);
     expect(component.getIconColor({})).toEqual('');
 
@@ -199,19 +198,19 @@ describe('TableComponent', () => {
     component.getColumnIconName({}, colData);
     expect(component.getIconColor({})).toEqual('');
 
-    component.getIconInfo = () => data;
+    component.getRowInfo.getIconInfo = () => data;
     expect(component.getIconColor({})).toEqual('error');
 
-    component.customGetFieldValue = ({}, fieldName: 'feildName') => {};
+    component.getRowInfo.getFieldValue = ({}, fieldName: 'feildName') => {};
     component.getColumnIconName({}, colData);
     expect(component.isIconColumn(colData)).toBeTruthy();
-    component.customGetFieldValue = undefined;
+    component.getRowInfo.getFieldValue = undefined;
     expect(component.getFormattedFieldText({}, colData)).toBe('');
 
     colData.valueToTextMap = [];
     expect(component.getFormattedFieldText({}, colData)).toBe('');
 
-    component.customGetFieldValue = () => {
+    component.getRowInfo.getFieldValue = () => {
       return true;
     };
     expect(component.getFieldValue({}, '')).toBeTruthy();
@@ -238,20 +237,21 @@ describe('TableComponent', () => {
     component.columnHeadersLogic.rows.push(item);
     component.toggleClicked(item);
 
-    component.getRowToggleInfo = () => {
-      return { hideToggle: true, disableToggle: false, state: true };
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: true, disableToggle: false, toggleIsOn: true };
     };
     component.toggleClicked(item);
 
-    component.getRowToggleInfo = () => {
-      return { hideToggle: false, disableToggle: false, state: true };
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: false, toggleIsOn: true };
     };
     component.columnHeadersLogic.rows[0].totalsPageItem.active = true;
     component.toggleClicked(item);
     expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
 
-    component.getRowToggleInfo = () => {
-      return { hideToggle: false, disableToggle: false, state: false };
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: false, toggleIsOn: false };
     };
     component.toggleClicked(item);
     expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
@@ -265,7 +265,8 @@ describe('TableComponent', () => {
     expect(component.isDraggable(1)).toBeFalsy();
 
     const data: { isRowToDrag: boolean } = { isRowToDrag: true };
-    component.getRowDragDropInfo = () => data;
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getDragDropInfo = () => data;
     expect(component.isDraggable(0)).toBeTruthy();
   });
 
@@ -276,27 +277,26 @@ describe('TableComponent', () => {
 
     expect(component.getDragCursor(1)).toBe('move');
 
+    component.getRowInfo = new TableGetRowInfo();
     const data: { isRowToDrag: boolean } = { isRowToDrag: true };
-    component.getRowDragDropInfo = () => data;
+    component.getRowInfo.getDragDropInfo = () => data;
     expect(component.getDragCursor(0)).toBe('move');
 
     const info: { isRowToDrag: boolean } = { isRowToDrag: false };
-    component.getRowDragDropInfo = () => info;
+    component.getRowInfo.getDragDropInfo = () => info;
     expect(component.getDragCursor(0)).toBeFalsy();
-
-    component.notDraggable = true;
-    expect(component.getDragCursor(0)).toBe(''); 
   });
 
   it('get row display info', () => {
     expect(component.bkgdColor(1)).toBe('');
 
     const data: { bkgdColor: string } = { bkgdColor: '#000000' };
-    component.getRowDisplayInfo = () => data;
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getDisplayInfo = () => data;
     expect(component.bkgdColor(1)).toBe('#000000');
 
     const info: { bkgdColor: string } = undefined;
-    component.getRowDisplayInfo = () => info;
+    component.getRowInfo.getDisplayInfo = () => info;
     expect(component.bkgdColor(1)).toBe('');
   });
 
@@ -305,8 +305,9 @@ describe('TableComponent', () => {
     expect(component.getToggleVisible(new TotalsPageEditItem())).toBeFalsy();
     expect(component.getToggleDisabled(new TotalsPageEditItem())).toBeFalsy();
 
-    component.getRowToggleInfo = () => {
-      return { hideToggle: false, disableToggle: true, state: true };
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: true, toggleIsOn: true };
     };
     expect(component.getToggleState(new TotalsPageEditItem())).toBeTruthy();
     expect(component.getToggleVisible(new TotalsPageEditItem())).toBeTruthy();
@@ -347,7 +348,6 @@ describe('TableComponent', () => {
 
   it('initializeTextInputRows', () => {
     const rowData = { id: "1", data: 'abc' };
-    component.textInputFieldName = "data"; 
     component.setRowCollection = [];
 
     component.initializeTextInputRows();
@@ -366,7 +366,6 @@ describe('TableComponent', () => {
     expect(component.columnInfos.length).toBe(0);
  
     component.initializeTextInputRows();
-    component.initialSortFieldName = 'data';
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
 
@@ -399,11 +398,6 @@ describe('TableComponent', () => {
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
     expect(component.textColumnMaxLength(0)).toBe(undefined);
-    
-    colData.maxLengthOrValue = 1;    
-    component.textInputFieldName = "data";  
-    expect(component.textColumnMaxLength(0)).toBe(1);
-
 
     component.initializeTextInputRows();
     expect(component.columnInfos.length).toBe(1);
@@ -420,24 +414,50 @@ describe('TableComponent', () => {
 
   it('textInputEditComplete', () => {
     const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
-    const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
     component.setRowCollection = [rowData];
     component.textInputFieldName = "data";    
     component.setColumnInfos = [colData];
     component.initializeTextInputRows();
 
     component.textInputEditComplete({} as Event, 0, 0);
-    //component.textInputEditComplete({} as Event, 0, 0);
+    component.validateInputField = new TableValidateInputField();
+
+    let error = { errorCode: "", errorArgs: {}};
+    component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: "def") => { return error;};
+
+    component.textInputEditComplete({} as Event, 0, 0);
+
+    error = { errorCode: "oops", errorArgs: {}};
+    component.textInputEditComplete({} as Event, 0, 0);
+
   });
 
   it('isDisabledRow', () => {
+    const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
+    component.setRowCollection = [rowData];
+    component.textInputFieldName = "data";    
+    component.setColumnInfos = [colData];
+    component.initializeTextInputRows();
+
     let result = component.isDisabledRow(0);
     expect(result).toBe(false);    
   });
 
+  it('focusOnTextInput', () => {
+    component.focusOnTextInput = false;
+    component.textInputFocus(0, 0);
+    expect(component.focusOnTextInput).toBeTruthy();    
+    component.textInputFocusOut(0, 0);
+    expect(component.focusOnTextInput).toBeFalsy();    
+  });
+
+  
+
   it('textColumnPlaceholder', () => {
     let result = component.textColumnPlaceholder(0);
-    expect(result).toBeFalsy();    
+    expect(result).toBeTruthy();    
   });
 
   it('isTextColumn', () => {
@@ -450,15 +470,9 @@ describe('TableComponent', () => {
     component.setTextInputFieldName = "data";    
     result = component.isTextColumn(colData);
     expect(result).toBeFalsy();    
-  });  
-
-  it('set initial sort field Name', () => {
-    component.setInitialSortFieldName = '';
-    expect(component.initialSortFieldName).toBe(''); 
-
-    component.setInitialSortFieldName = "data";
-    expect(component.initialSortFieldName).toBe('data');    
   });
+
+  
 
   afterAll(() => {
     TestBed.resetTestingModule();

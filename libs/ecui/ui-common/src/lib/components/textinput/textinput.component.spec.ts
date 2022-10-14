@@ -98,10 +98,12 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     comp.title = 'title';
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
 
     comp.escapeKeyReverts = true;
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    let spy = spyOn(comp.collapseDropdown,'emit');
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
 
     comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
         key: KeyboardEventKey.Alt
@@ -114,7 +116,7 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.F4 } as KeyboardEvent);
 
     comp.simulateNextInputControlOnEnter = false;
-    const spy = spyOn(comp.focusout, 'emit');
+    spy = spyOn(comp.focusout, 'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     // I don't understand why this would be an error.
     // Is this unit test just here to get code coverage?

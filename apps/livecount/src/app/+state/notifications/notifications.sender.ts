@@ -1,13 +1,13 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
-import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 @Injectable({
   providedIn: 'root',

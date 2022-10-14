@@ -31,6 +31,10 @@ import {
   ImportEstimateData,
 } from '../../components/import-estimate/import-estimate.component';
 import {
+  DuplicateEstimateComponent,
+  DuplicateEstimateData,
+} from '../../components/duplicate-estimate/duplicate-estimate.component';
+import {
   BsConfirmModalComponent,
   ConfirmModalData,
 } from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
@@ -40,7 +44,6 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { TextInputErrorCodes } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { SortingColumnHeadersLogic } from 'libs/ecui/ui-common/src/lib/components/sorting-column-header/sorting-column-header.component';
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
@@ -48,11 +51,12 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { BreadcrumbItem, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Guid } from "guid-typescript";
 
 class DuplicatingEstimate {
-  constructor(public sourceEstimate: MEPEstimateDto, public name: string, public isImport: boolean) {}
   errorCode: string;
+
+  constructor(public sourceEstimate: MEPEstimateDto, public name: string) {
+  }
 }
 
 @Component({
@@ -64,6 +68,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
   @ViewChild('importModal') importModal: BsComponentModalComponent;
   @ViewChild('importPopup') importPopup: ImportEstimateComponent;
+  @ViewChild('duplicateModal') duplicateModal: BsComponentModalComponent;
+  @ViewChild('duplicatePopup') duplicatePopup: DuplicateEstimateComponent;
 
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   menuItems: DropdownItem[] = [];
@@ -94,11 +100,15 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   // Estimate duplication
   private userName: string;
-  // TODO: Retry
+  
   duplicatingEstimate: DuplicatingEstimate;
 
-  // Estimate import
-  importData = new ImportEstimateData();
+  // create this just before we invoke the duplicate modal
+  duplicateData: DuplicateEstimateData;
+
+  // create this just before we invoke the import modal
+  importData: ImportEstimateData;
+
   private allEstimates: MEPEstimateDto[]; // Backup during init
 
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -199,7 +209,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
         if (this.duplicatingEstimate)
-          this.duplicateEstimateData(estimateId);
+          this.duplicateEstimateFromData(estimateId);
       }
     });
 
@@ -238,7 +248,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             break;
           case 'create':
             if (error.message === 'estimateAlreadyExists') {
-              if (this.duplicatingEstimate) this.duplicatingEstimate.errorCode = 'estimateAlreadyExists';
+              if (this.duplicatingEstimate) 
+                this.duplicatingEstimate.errorCode = 'estimateAlreadyExists';
             } else {
               console.log('Error occured while duplicating estimate', error.message);
             }
@@ -351,7 +362,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
     this.addMenuItems.push(dditem);
     dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
-    dditem.action = () => this.showImportModal();
+    dditem.action = () => { this.importData = undefined; this.duplicateData = undefined; this.showImportModal(); };
     this.addMenuItems.push(dditem);
 
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
@@ -540,6 +551,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   moreClicked(id: string, key: string) {
+    this.importData = undefined;
+    this.duplicateData = undefined;
+
     switch (key) {
       case MoreKeys.Delete:
         this.getAllHierarchyWbsTypes().subscribe((allWbsTypes) => {
@@ -554,8 +568,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         const est = this.estimates.mustFind((es) => es.id === id);
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
-        this.duplicatingEstimate = new DuplicatingEstimate(est, newName, false);
-        this.showDuplicatePopup();
+                
+        this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
+        this.showDuplicateModal();
         break;
 
       case EstimatesComponent.moveKey:
@@ -570,17 +585,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       case MoreKeys.Delete:
         this.removeEstimate(event.id);
         break;
-      case MoreKeys.Duplicate:
-        this.duplicatingEstimate.name = this.confirmModal.value;
-        this.duplicateEstimate(this.duplicatingEstimate.sourceEstimate.projectId);
-        break;
+      // case MoreKeys.Duplicate:
+      //   this.duplicatingEstimate.name = this.duplicatePopup.data.name;
+      //   this.duplicateEstimate(this.duplicatingEstimate.sourceEstimate.projectId);
+      //   break;
     }
   }
 
   confirmCancel() {
-    if (this.confirmWhat === MoreKeys.Duplicate) {
-      this.duplicatingEstimate = undefined;
-    }
+    // if (this.confirmWhat === MoreKeys.Duplicate) {
+    //   this.duplicatingEstimate = undefined;
+    // }
     this.confirmWhat = undefined;
   }
 
@@ -681,54 +696,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     if (folder) this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
   }
 
-  private showDuplicatePopup() {
-    this.confirmWhat = MoreKeys.Duplicate;
-
-    const modalData = new ConfirmModalData();
-    modalData.width = '360px';
-    modalData.inputLength = MEPEstimateDto.constraints.name.maxLength + 1;
-
-    modalData.title = this.translation.translate('estimates.duplicateEstimate.title');
-    modalData.paragraphs = [this.translation.translate('estimates.duplicateEstimate.para1')];
-
-    modalData.okText = this.translation.translate('ok');
-    modalData.confirmText = FieldUtils.toLocaleLowerCase(modalData.okText);
-    modalData.cancelText = this.translation.translate('cancel');
-
-    modalData.validatorKey = (logic): boolean => {
-      if (logic.value && logic.value.length > MEPEstimateDto.constraints.name.maxLength) {
-        logic.errorCode = TextInputErrorCodes.FieldMustBeFewerChars;
-        logic.errorArgs = { maxLength: MEPEstimateDto.constraints.name.maxLength };
-        return false;
-      }
-      logic.errorCode = '';
-      return true;
-    };
-
-    modalData.validatorBlur = (logic): boolean => {
-      if (!logic.hasValue || logic.value.trim() === '') {
-        logic.errorCode = TextInputErrorCodes.FieldIsRequired;
-        return false;
-      }
-
-      const lower = FieldUtils.toLocaleLowerCase(logic.value);
-      if (this.estimates.any((p) => FieldUtils.toLocaleLowerCase(p.name) === lower && p.isDeleted !== true)) {
-        logic.errorCode = 'estimateAlreadyExists';
-        return false;
-      }
-
-      if (!modalData.validatorKey(logic)) 
-        return false;
-
-      logic.errorCode = '';
-      return true;
-    };
-
-    this.confirmModal.init(modalData);
-    this.confirmModal.value = this.duplicatingEstimate.name;
-    this.confirmModal.show();
-  }
-
   private duplicateEstimate(projectId: string) {
     let payload: MEPEstimateCustomPayload;
 
@@ -746,7 +713,27 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.createEstimate(createDto);
   }
 
-  duplicateEstimateData(newId: string) {
+  duplicateEstimateFromData(newId: string) {
+    let includeItems = true;
+    let includeTotalsPageItems = true;
+    let clearQuantities = false;
+    let includeWbses = true;
+    
+    if (this.importData && this.importData.isImport) {
+      includeItems = this.importData.includeItems;
+      includeTotalsPageItems = this.importData.includeTotalsPageItems;
+      clearQuantities = this.importData.clearQuantities;
+      includeWbses = this.importData.includeWbses;
+    } else if (this.duplicateData) {
+      includeItems = this.duplicateData.includeItems;
+      includeTotalsPageItems = this.duplicateData.includeTotalsPageItems;
+      clearQuantities = this.duplicateData.clearQuantities;
+      includeWbses = this.duplicateData.includeWbses;
+    }
+
+    this.importData = undefined;
+    this.duplicateData = undefined;
+
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
     let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
     if ( ! newEst) {
@@ -757,7 +744,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       newEst.modifiedDate = newEst.createdDate;
       newEst.estimatorName = this.userName;
       newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-      const project = this.projects.firstOrDefault((projectId) => projectId.id === this.duplicatingEstimate.sourceEstimate.projectId);
+      const project = this.projects.firstOrDefault((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
       if (project) {
         newEst.projectName = project.name;
       }
@@ -787,41 +774,43 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           }
         );
 
-        if (this.duplicatingEstimate.isImport) {
-          cloner.includeItems = this.importData.includeItems;
-          cloner.includeTotalsPageItems = this.importData.includeTotalsPageItems;
-          cloner.clearQuantities = this.importData.clearQuantities;
-          cloner.includeWbses = this.importData.includeWbses;
-        }
+        cloner.includeItems = includeItems;
+        cloner.includeTotalsPageItems = includeTotalsPageItems;
+        cloner.clearQuantities = clearQuantities;
+        cloner.includeWbses = includeWbses;
         cloner.duplicate();
       }
     );
   }
 
   get importModalStyle(): { [key: string]: string } {
+    const panelHeight = this.importData ? this.importData.panelHeight : 0;
     return {
       width: '400px',
       left: 'calc(50% - 200px)',
-      height: this.importData.panelHeight + 'px',
-      top: `calc(50% - ${this.importData.panelHeight / 2}px)`,
+      height: panelHeight + 'px',
+      top: `calc(50% - ${panelHeight / 2}px)`,
     };
   }
 
   showImportModal(isImport: boolean = true) {
+    this.importData = new ImportEstimateData();
     this.importData.init(this.projectId);
     this.importData.isImport = isImport;
-    this.importPopup.init(
-      this.importData,
-      this.projects.filter((pr) => pr.id !== (this.projectId ? this.projectId : this.moveEstimate.projectId)),
-      this.allEstimates
-    );
-    this.importModal.show();
+    if (this.importPopup) {
+      this.importPopup.init(
+        this.importData,
+        this.projects.filter((pr) => pr.id !== (this.projectId ? this.projectId : this.moveEstimate.projectId)),
+        this.allEstimates
+      );
+      this.importModal.show();
+    }
   }
 
   closeImportModal(save: boolean) {
     if (save) {
       if (this.projectId && this.importData.sourceEstimate) {
-        this.duplicatingEstimate = new DuplicatingEstimate(this.importData.sourceEstimate, this.importData.name, true);
+        this.duplicatingEstimate = new DuplicatingEstimate(this.importData.sourceEstimate, this.importData.name);
         this.duplicateEstimate(this.projectId);
       } else {
         this.moveEstimate.projectId = this.importData.sourceProjectId;
@@ -832,8 +821,41 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       if (!this.projectId) {
         this.moveEstimate = undefined;
       }
+      
+      this.duplicatingEstimate = undefined;      
     }
+
     this.importModal.hide();
+  }
+
+  get duplicateModalStyle(): { [key: string]: string } {
+    const panelHeight = this.duplicateData ? this.duplicateData.panelHeight : 0;
+    return {
+      width: '400px',
+      left: 'calc(50% - 200px)',
+      height: panelHeight + 'px',
+      top: `calc(50% - ${panelHeight / 2}px)`,
+    };
+  }
+
+  showDuplicateModal() {
+    this.duplicateData = new DuplicateEstimateData();    
+    this.duplicateData.init(this.duplicatingEstimate.sourceEstimate);
+    if (this.duplicatePopup && this.duplicatePopup.init) {
+      this.duplicatePopup.init(this.duplicateData, this.allEstimates);
+      this.duplicateModal.show();
+    }
+  }
+
+  closeDuplicateModal(save: boolean) {
+    if (save) {
+      this.duplicatingEstimate = new DuplicatingEstimate(this.duplicateData.sourceEstimate, this.duplicateData.name);
+      this.duplicateEstimate(this.projectId);
+    } else {
+      this.duplicatingEstimate = undefined;      
+    }
+
+    this.duplicateModal.hide();
   }
 
   closeAlert() {

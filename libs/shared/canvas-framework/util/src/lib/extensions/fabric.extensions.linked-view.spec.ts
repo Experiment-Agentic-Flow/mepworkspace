@@ -1,25 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import { SvgRenderer } from '../renderers/svg-renderer';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
 
 describe('fabricExtensionsLinkedView', () => {
   let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
 
-  const svgRendererStub = {
-    cachedSVGsByUrl: [],
-    setCanvasContext() {},
-    renderFromCacheByUrl(url, size, fill, strokeColor, callback) {
-      callback();
-    },
-    cacheByUrl() {},
-    _cacheByUrl(svgUrl) {},
-    renderSvgGroup(svgGroup, size, fill, strokeColor) {},
-  };
+  let svgRenderer: SvgRenderer;
 
   beforeEach(() => {
+    svgRenderer = MockService(SvgRenderer);
+
     fabricExtensionsLinkedView = TestBed.configureTestingModule({
-      providers: [{ provide: SvgRenderer, useFactory: () => svgRendererStub }],
+      providers: [{ provide: SvgRenderer, useFactory: () => svgRenderer }],
     }).inject(FabricExtensionsLinkedView);
 
     fabricExtensionsLinkedView.initialize();
@@ -40,14 +34,14 @@ describe('fabricExtensionsLinkedView', () => {
 
   describe('_render', () => {
     it('should render the svg file', () => {
-      spyOn(svgRendererStub, 'setCanvasContext');
-      spyOn(svgRendererStub, 'renderFromCacheByUrl');
+      spyOn(svgRenderer, 'setCanvasContext');
+      spyOn(svgRenderer, 'renderFromCacheByUrl');
 
       const linkedView = new fabric.LinkedView();
       linkedView._render(<any>{ id: '1234' });
 
-      expect(svgRendererStub.setCanvasContext).toHaveBeenCalledWith({ id: '1234' });
-      expect(svgRendererStub.renderFromCacheByUrl).toHaveBeenCalledWith(
+      expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith({ id: '1234' });
+      expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
         '/assets/estimation/images/play2.svg',
         25,
         '#009ad9',
@@ -57,9 +51,9 @@ describe('fabricExtensionsLinkedView', () => {
     });
 
     it('should log a warning to the console if the linkedView isnt cached', () => {
-      spyOn(svgRendererStub, 'setCanvasContext').and.throwError('not cached');
+      spyOn(svgRenderer, 'setCanvasContext').and.throwError('not cached');
       spyOn(console, 'warn');
-      spyOn(svgRendererStub, 'renderFromCacheByUrl');
+      spyOn(svgRenderer, 'renderFromCacheByUrl');
 
       fabricExtensionsLinkedView.initialize();
       const linkedView = new fabric.LinkedView();

@@ -128,6 +128,27 @@ input[type="text"][data-error-message] {
   border-bottom: 3px solid #e72b2d;
 }
 
+.form-group {
+  padding-right: 15px !important;
+  margin-bottom: 1rem !important;
+}
+
+mep-point-style-viewer[class*="col-1"] {
+  margin-left: 15px;
+}
+
+.point-style-value {
+  padding-left: 15px !important;
+}
+
+div.dx-texteditor-input-container > input[type="text"] {
+  border: 0;
+}
+
+div.dx-texteditor-input-container > input[type="text"]:focus {
+  border-bottom: 0;
+}
+
 .form-control {
   padding: 0;
 }

@@ -10,7 +10,9 @@ export class SvgRenderer {
 
   constructor(private requestUtilService: RequestUtils) {}
 
-  setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
+  setCanvasContext(canvasContext) {
+    this.ctx = canvasContext;
+  }
 
   renderFromCacheByUrl(
     svgUrl,
