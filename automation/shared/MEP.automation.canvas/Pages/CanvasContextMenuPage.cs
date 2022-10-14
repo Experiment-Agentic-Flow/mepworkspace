@@ -49,6 +49,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickPasteContextMenu() => ActionsHelper.Click(PasteContextMenu);
     public void ClickSplitContextMenu() => ActionsHelper.Click(SplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(UndoContextMenu);
-    public void ClickDeleteContextMenu() => ActionsHelper.Click(UndoContextMenu);
+    public void ClickDeleteContextMenu() => ActionsHelper.Click(DeleteContextMenu);
   }
 }

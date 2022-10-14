@@ -14,7 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     // By Elements
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byLayerDropdown = By.Id("layer-selector");
-    private By _byAnnotationType = By.ClassName("annotation-type");
+    private By _byAnnotationType = By.CssSelector(".annotation-type");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byAreaQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(1) > span");
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
