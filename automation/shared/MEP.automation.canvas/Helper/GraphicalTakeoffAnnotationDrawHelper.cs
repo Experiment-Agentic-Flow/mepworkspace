@@ -1,10 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.Helper;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
-using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -44,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         break;
       }
     }
+
     public void EndRunViaEnterKey()
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);

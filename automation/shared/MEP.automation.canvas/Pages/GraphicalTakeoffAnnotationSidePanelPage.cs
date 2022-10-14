@@ -26,6 +26,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _newSearchAutoCountButton = By.Id("newSearchButton");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
+    private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
+    private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
@@ -42,6 +44,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
     private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
     private IWebElement TotalManualCount => WebDriver.FindElement(_byTotalManualCount);
+    private IWebElement WorkspaceNameField => WebDriver.FindElement(_byWorkspaceNameField);
+    private IWebElement WorkspaceScaleField => WebDriver.FindElement(_byWorkspaceScaleField);
 
     // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _styleDropdown);
@@ -59,5 +63,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(TotalManualCount, _byTotalManualCount);
+    public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(WorkspaceNameField, _byWorkspaceNameField, "value");
+    public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(WorkspaceScaleField, _byWorkspaceScaleField);
   }
 }
