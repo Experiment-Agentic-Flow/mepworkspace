@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 export class ProcurementProjectsStateService extends StateService {
   applicationName = "TODO"; // What is this used for
 
-  license$: undefined; //TODO
+  license$: undefined; // Not used, needed only by the shared Project Resolver (which is not in use)
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
 
