@@ -40,6 +40,7 @@ export class OrderItemsGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
       dataField: 'totalPrice',
       name: 'totalPrice',
+      cellTemplate: 'precisionTwoCell',
     });
   }
 
