@@ -17,8 +17,7 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
 
-    const authenticateFacadeStub = {
-      logout: () => {},
+    const authenticateFacadeStub = { //TODO needed?
     } as any;
 
     TestBed.configureTestingModule({

@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Component, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -11,13 +10,8 @@ export class AppComponent implements OnDestroy {
   title = 'Projects Desktop';
   private unsubscribe = new Subject();
 
-  constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
-
-  logout() {
-    this.mepAuthenticateFacade.logout();
-  }
+  constructor() 
+  {}
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
