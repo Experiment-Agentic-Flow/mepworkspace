@@ -19,10 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class PurchaseOrderCellTemplateComponent{
 
-  constructor(
-    private router: Router,
-    private stateService: StateService,
-    private translocoService: TranslocoService){
+  constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService){
   }
 
   public navigateToOrders(orderId: string){
@@ -46,25 +43,13 @@ export class PurchaseOrderCellTemplateComponent{
       }),
       take(1)
     ).subscribe((breadCrumbs) => {
-      const currentPageUrl = this.router.routerState.snapshot.url;
-      const returnToText = this.getReturnToText(currentPageUrl);
       this.router.navigate(['/orders'],
       {
         queryParams: {orderIds: [orderId]},
         state: {
-          returnToText: returnToText,
-          previousRoute: currentPageUrl,
           breadCrumbs: [...breadCrumbs]
         }
       });
     });
-  }
-
-  private getReturnToText(currentPageUrl: string) {
-    if(currentPageUrl === '/orders/orderlist') {
-      return this.translocoService.translateObject('orders.orders');
-    }
-    //have to handle it differently
-    return this.translocoService.translateObject('orders.orders');
   }
 }
