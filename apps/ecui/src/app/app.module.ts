@@ -81,7 +81,10 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedLabEqDbDataAccessModule, SharedLabEqTradesDataAccessModule} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  SharedLabEqDbDataAccessModule,
+  SharedLabEqTradesDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -171,13 +174,13 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { stylesConfig } from './module-configs/styles.config';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/layers/data-access';
-import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { layersConfig } from './module-configs/layers.config';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -189,7 +192,7 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/views/data-access';
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';

@@ -139,8 +139,8 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/layers/data-access';
-import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
@@ -158,7 +158,7 @@ import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-ac
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
 import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { HcuiAutomaticFittingsDataAccessModule } from '@hcworkspace/hcui/automatic-fittings/data-access';
@@ -172,7 +172,7 @@ import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/views/data-access';
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import {
