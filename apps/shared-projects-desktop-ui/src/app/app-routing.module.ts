@@ -12,14 +12,14 @@ import { ConnectLicenseIdGuard } from './guards/connect-license-id.guard'
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard, ConnectLicenseIdGuard] },
+  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [ConnectLicenseIdGuard, MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'projects', redirectTo: '', pathMatch: 'full' },
   {
     path: '',
     loadChildren: () =>
       import('@hcworkspace/shared-projects-desktop-ui/projects/feature').then((m) => m.SharedProjectsDesktopUiProjectsFeatureModule),
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [ConnectLicenseIdGuard, MepAuthenticateGuard],
     resolve: { ProjectsResolverService },
     data: {
       topBarElements: {
