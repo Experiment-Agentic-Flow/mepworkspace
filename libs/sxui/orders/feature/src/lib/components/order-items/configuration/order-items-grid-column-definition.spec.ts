@@ -51,6 +51,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
         expect: {
           dataField: 'totalPrice',
           name: 'totalPrice',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {
@@ -107,4 +108,5 @@ describe('OrderItemsGridColumnDefinitions', () => {
 
     expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
+
 });

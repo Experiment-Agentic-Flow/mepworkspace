@@ -38,6 +38,7 @@ import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.co
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
+import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
 
 describe('LabEqDbTablesComponent', () => {
   let component: LabEqDbTablesComponent;
@@ -112,7 +113,9 @@ describe('LabEqDbTablesComponent', () => {
         BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([
+          { path: 'labor/ratetable/1', component: LabEqRateTableComponent }
+        ]),
         MatIconModule,
         FormsModule,
         HttpClientModule,
@@ -344,7 +347,7 @@ describe('LabEqDbTablesComponent', () => {
   it('should onNewRecordCancel', () => {
     const onNewRecordCancel = spyOn(component, "onNewRecordCancel");
     const event = new KeyboardEvent("keydown", {key: "Enter"});
-    component.onCloseNewRecordKeyDown(event);
+    component.onNewRecordCloseKeyDown(event);
     expect(onNewRecordCancel).toHaveBeenCalled();
   });
 
