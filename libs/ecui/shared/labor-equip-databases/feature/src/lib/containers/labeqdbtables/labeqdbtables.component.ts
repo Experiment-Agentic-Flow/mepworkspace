@@ -40,8 +40,8 @@ export class LabEqDbTablesComponent implements OnInit {
   tableIdForCreateOrEditDialog: string;
   dialogMode: "create" | "edit" = "create";
   showCodeFieldForNew = true;
-  codeMaxLength = "40";
-  nameMaxLength = "80";
+  codeMaxLength = 40;
+  nameMaxLength = 80;
 
   private ngUnsubscrbe = new Subject();
   
@@ -228,11 +228,22 @@ export class LabEqDbTablesComponent implements OnInit {
     if (!code && !validateOnly) {
       error = "Code must not be blank";
     }
+    else if (code.length > this.codeMaxLength) {
+      error = "Code must be " + this.codeMaxLength + " characters or less";
+    }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqTradeDto>("code"), code)) {
       error = "Code must be unique";
     }
     
     this.setNewRecordCodeError(error);
+
+    if (name.length > this.nameMaxLength) {
+      error = "Name must be " + this.nameMaxLength + " characters or less";
+      this.setNewRecordNameError(error);
+    }
+    else {
+      this.setNewRecordNameError("");
+    }
 
     if (error) {
       return error;
@@ -270,6 +281,9 @@ export class LabEqDbTablesComponent implements OnInit {
 
     if (!name && !validateOnly) {
       error = "Name must not be blank";
+    }
+    else if (name.length > this.nameMaxLength) {
+      error = "Name must be " + this.nameMaxLength + " characters or less";
     }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqRateTableDto>("name"), name)) {
       error = "Name must be unique";
@@ -312,11 +326,22 @@ export class LabEqDbTablesComponent implements OnInit {
     if (!code && !validateOnly) {
       error = "Code must not be blank";
     }
+    else if (code.length > this.codeMaxLength) {
+      error = "Code must be " + this.codeMaxLength + " characters or less";
+    }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqCrewDto>("code"), code)) {
       error = "Code must be unique";
     }
 
     this.setNewRecordCodeError(error);
+
+    if (name.length > this.nameMaxLength) {
+      error = "Name must be " + this.nameMaxLength + " characters or less";
+      this.setNewRecordNameError(error);
+    }
+    else {
+      this.setNewRecordNameError("");
+    }
 
     if (error) {
       return error;
@@ -355,8 +380,11 @@ export class LabEqDbTablesComponent implements OnInit {
     if (!name && !validateOnly) {
       error = "Name must not be blank";
     }
+    else if (name.length > this.nameMaxLength) {
+      error = "Name must be " + this.nameMaxLength + " characters or less";
+    }
     else if (! this.isFieldValueUnique(tableId, nameof<LabEqBlendedRateTableDto>("name"), name)) {
-      error = "Code must be unique";
+      error = "Name must be unique";
     }
 
     this.setNewRecordNameError(error);
