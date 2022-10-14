@@ -26,9 +26,13 @@ export class BomComponent implements OnDestroy {
   }
 
   onCreateOrdersSuccess() {
+    const currentPageUrl = this.router.routerState.snapshot.url;
+    const returnToText = this.translocoService.translateObject('orders.returnToBOM');
     this.bomBreadcrumbsService.breadcrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {
         state: {
+          returnToText: returnToText,
+          previousRoute: currentPageUrl,
           breadCrumbs: [...breadCrumbs],
         },
       });
