@@ -43,8 +43,7 @@ export class PurchaseOrderCellTemplateComponent{
       }),
       take(1)
     ).subscribe((breadCrumbs) => {
-      this.router.navigate(['/orders'],
-      {
+      this.router.navigate(['/orders'], {
         queryParams: {orderIds: [orderId]},
         state: {
           breadCrumbs: [...breadCrumbs]
