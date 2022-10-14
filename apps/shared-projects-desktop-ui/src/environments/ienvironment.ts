@@ -1,5 +1,3 @@
-import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
-
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly authenticationURI: string;
@@ -13,7 +11,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
-  readonly regionLocales: LocalesRecord; //TODO why are these needed?
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly type: string;
@@ -33,7 +30,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   production = null;
   redirectUrl = null;
-  regionLocales = null;
   showToasts = null;
   tpaasUrl = null;
   type = null;

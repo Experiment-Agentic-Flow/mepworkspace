@@ -10,5 +10,5 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   authorizationURI: environment.authorizationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
-  logRocketKey: '', //TODO
+  logRocketKey: '', //TODO - Unsure where this would be used, no side-effects found so far
 };
