@@ -54,6 +54,7 @@ export class FabricExtensionsObject {
           'multiPageId',
           'subJobId',
           'description',
+          'customDescription',
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };

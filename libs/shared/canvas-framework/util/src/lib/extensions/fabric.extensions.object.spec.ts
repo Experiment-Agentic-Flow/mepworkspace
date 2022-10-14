@@ -127,6 +127,7 @@ describe('FabricExtensionsObject', () => {
         'multiPageId',
         'subJobId',
         'description',
+        'customDescription',
       ];
 
       const fabricObject = new fabric.Object();
