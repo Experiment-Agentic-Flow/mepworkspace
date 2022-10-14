@@ -20,9 +20,8 @@ import {
   RoundShape,
   SelectableProperties,
 } from '..';
-import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { BehaviorSubject, of } from 'rxjs';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { of } from 'rxjs';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -106,7 +105,8 @@ describe('UtilsService', () => {
         shape,
         input.category,
         'test',
-        pipeFittingsCategories
+        pipeFittingsCategories, 
+        false
       );
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
@@ -114,31 +114,15 @@ describe('UtilsService', () => {
     });
 
   [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
+    { productLine: null, fitting: 'fitting',isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:true },
   ].forEach((args) => {
     it('getSelectableProperties null productLine or fitting', async () => {
       spyOn((utilService as any).contentService, 'getCollectionList');
 
       const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories)
-        .toPromise();
-
-      expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
-      expect(result.selectableItems).toEqual({});
-      expect(result.components).toEqual([]);
-    });
-  });
-
-  [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
-  ].forEach((args) => {
-    it('getSelectableProperties null productLine or fitting', async () => {
-      spyOn((utilService as any).contentService, 'getCollectionList');
-
-      const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories)
+        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, args.isBatchChanges)
         .toPromise();
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
@@ -158,7 +142,7 @@ describe('UtilsService', () => {
     );
 
     const result = await utilService
-      .getSelectableProperties('discipline', 'shape', 'category', 'unspecifiedpls', pipeFittingsCategories)
+      .getSelectableProperties('discipline', 'shape', 'category', 'unspecifiedpls', pipeFittingsCategories, false)
       .toPromise();
 
     expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);

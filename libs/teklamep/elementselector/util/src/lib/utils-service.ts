@@ -8,9 +8,8 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { category, ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { map, switchMap } from 'rxjs/operators';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class UtilsService {
@@ -39,9 +38,11 @@ export class UtilsService {
     shape: string,
     fitting: string,
     productLine: string,
-    fittingsMap: Map<string, Property[]>
+    fittingsMap: Map<string, Property[]>,
+    isBatchChanges: boolean
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const properties = fittingsMap.get(fitting);
+    let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
+    const properties = fittingsMap.get(mapKey);
     let components = [];
 
     if (!productLine || !fitting) {
@@ -52,7 +53,7 @@ export class UtilsService {
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
       return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, shape, productLine),
+        this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges),
         this.contentService.getDimensionsForUnspecifiedPLs(fitting),
       ]).pipe(
         map(([componentsData, dimensions]) => {
@@ -65,7 +66,7 @@ export class UtilsService {
       );
     }
 
-    return this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
+    return this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges).pipe(
       map((data) => {
         components = data;
 

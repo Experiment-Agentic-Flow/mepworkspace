@@ -68,6 +68,8 @@ import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
+import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
+import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -79,7 +81,10 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  SharedLabEqDbDataAccessModule,
+  SharedLabEqTradesDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -133,44 +138,49 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/annotations/data-access';
-import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  SharedAnnotationsFeatureModule,
+  StateService as SharedAnnotationsStateServiceInterface,
+} from '@hcworkspace/shared/estimating/annotations/feature';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
-import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  SharedCanvasFrameworkFeatureModule,
+  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
+} from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
-import { EcuiGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import {
-  SharedUserSettingsDataAccessModule,
-  StateService as SharedUserSettingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/user-settings/feature';
+  EcuiGraphicalTakeoffFeatureModule,
+  StateService as GraphicalTakeoffStateServiceInterface,
+} from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { userSettingsConfig } from './module-configs/user-settings.config';
-import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
-import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { stylesConfig } from './module-configs/styles.config';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/layers/data-access';
-import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { layersConfig } from './module-configs/layers.config';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -182,11 +192,11 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/views/data-access';
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -195,7 +205,7 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
-import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
+import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -246,11 +256,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedCanvasFrameworkUtilStateServiceInterface,
       useExisting: SharedCanvasFrameworkUtilStateService,
     },
-    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    {
-      provide: SharedUserSettingsDataAccessStateServiceInterface,
-      useExisting: SharedUserSettingsDataAccessStateService,
-    },
+    { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
@@ -277,6 +283,8 @@ const env = browserWindow['__environment'] || {};
     SharedWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
+    SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
+    SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -342,7 +350,6 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
-    SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,

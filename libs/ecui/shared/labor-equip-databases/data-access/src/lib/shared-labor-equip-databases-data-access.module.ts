@@ -1,12 +1,13 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LabEqDbsFacade } from './+state/labeqdb.facade';
 import { StoreModule } from '@ngrx/store';
 import { initialLabEqDbState, LABEQDBS_FEATURE_KEY, LabEqDbsReducer } from './+state/labeqdb.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { LabEqDbsEffects } from './+state/labeqdb.effects';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LabEqDbsFacade } from './+state/labeqdb.facade';
+import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config';
 import { LabEqDbService } from './services/labeqdbs.service';
+import { LabEqDbDto } from './models/dto/labeqdbdto';
 
 @NgModule({
   imports: [
@@ -14,14 +15,18 @@ import { LabEqDbService } from './services/labeqdbs.service';
     StoreModule.forFeature(LABEQDBS_FEATURE_KEY, LabEqDbsReducer, { initialState: initialLabEqDbState }),
     EffectsModule.forFeature([LabEqDbsEffects])
   ],
-  providers: [LabEqDbsFacade, LabEqDbService]
-
+  providers: [
+    LabEqDbsFacade, LabEqDbService,
+  ],
+  exports: [
+    LabEqDbService, LabEqDbDto
+  ]
 })
 export class SharedLabEqDbDataAccessModule {
-  static forRoot(config: CostLibraryConfig): ModuleWithProviders<SharedLabEqDbDataAccessModule> {
+  static forRoot(config: LaborEquipDatabasesConfig): ModuleWithProviders<SharedLabEqDbDataAccessModule> {
     return {
       ngModule: SharedLabEqDbDataAccessModule,
-      providers: [{ provide: CostLibraryConfig, useValue: config }]
+      providers: [{ provide: LaborEquipDatabasesConfig, useValue: config }]
     };
   }
 }

@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -13,7 +13,7 @@ import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.c
 @Component({
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
-  styleUrls: ['./scales-settings.component.scss']
+  styleUrls: ['./scales-settings.component.scss'],
 })
 export class ScalesSettingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -45,12 +45,16 @@ export class ScalesSettingsComponent implements OnInit {
     this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
 
-    combineLatest([this.stateService.region$, this.scalesFacade.scales$]).pipe(
-      takeWhile(() => this.alive),
-      map(([region, scalesData]) => (region && region !== 'US' && region !== 'CA')
-        ? scalesData.filter(d => d.scaleType !== ScaleType.Imperial )
-        : scalesData)
-    ).subscribe((scales) => this.gridOptions.dataSource = scales);
+    combineLatest([this.stateService.region$, this.scalesFacade.scales$])
+      .pipe(
+        takeWhile(() => this.alive),
+        map(([region, scalesData]) =>
+          region && region !== 'US' && region !== 'CA'
+            ? scalesData.filter((d) => d.scaleType !== ScaleType.Imperial)
+            : scalesData
+        )
+      )
+      .subscribe((scales) => (this.gridOptions.dataSource = scales));
   }
 
   private configureGridOptions() {
@@ -59,6 +63,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.paging.enabled = true;
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.sorting.mode = 'single';
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.searchPanel = {
@@ -75,7 +80,7 @@ export class ScalesSettingsComponent implements OnInit {
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const index = items.findIndex(item => item.name === 'searchPanel');
+    const index = items.findIndex((item) => item.name === 'searchPanel');
     items[index].location = 'before';
 
     items.unshift(
@@ -84,18 +89,19 @@ export class ScalesSettingsComponent implements OnInit {
         template: 'deleteAction',
         disableItem$: this.disableDeleteScale$,
         tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => this.deleteScale()
+        itemClicked: (_) => this.deleteScale(),
       },
       {
         location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('scalesFeature.newScales.createScale'),
-        itemClicked: (_) => this.createScale()
-      });
+        itemClicked: (_) => this.createScale(),
+      }
+    );
   }
 
   onScaleCreated(scale) {
-    const abbrLookUp = { "Feet": "Ft", "Inches": "In", "Meters": "m", "Centimeters": "cm" };
+    const abbrLookUp = { Feet: 'Ft', Inches: 'In', Meters: 'm', Centimeters: 'cm' };
     const createdScale: Scale = {
       id: null,
       name: scale.name,
@@ -104,8 +110,8 @@ export class ScalesSettingsComponent implements OnInit {
       screenUoM: {
         id: Guid.create().toString(),
         name: scale.screenLengthUoM.label,
-        abbreviation:  abbrLookUp[scale.screenLengthUoM.label],
-        isMetric: this.isMetric(scale.screenLengthUoM.label)
+        abbreviation: abbrLookUp[scale.screenLengthUoM.label],
+        isMetric: this.isMetric(scale.screenLengthUoM.label),
       },
       drawingLength: scale.drawingLength,
       drawingUnitType: scale.drawingLengthUoM.name,
@@ -113,9 +119,9 @@ export class ScalesSettingsComponent implements OnInit {
         id: Guid.create().toString(),
         name: scale.drawingLengthUoM.label,
         abbreviation: abbrLookUp[scale.drawingLengthUoM.label],
-        isMetric: this.isMetric(scale.drawingLengthUoM.label)
+        isMetric: this.isMetric(scale.drawingLengthUoM.label),
       },
-      scaleType: ScaleType.Custom
+      scaleType: ScaleType.Custom,
     };
     this.scalesFacade.createScale(createdScale);
   }
@@ -129,7 +135,7 @@ export class ScalesSettingsComponent implements OnInit {
       dataGrid.deselectRows(keys);
     }
     this.selectionChangedRaised = false;
-  }
+  };
 
   onSelectionChanged(event) {
     this.selectionChangedRaised = true;
@@ -154,12 +160,11 @@ export class ScalesSettingsComponent implements OnInit {
 
   deleteScale() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.scalesFacade.deleteScale();
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });
   }
-
 }

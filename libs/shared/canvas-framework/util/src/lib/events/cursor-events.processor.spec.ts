@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
@@ -13,7 +13,6 @@ import CallbackInvoker from '../core/callback-invoker';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
-
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
@@ -221,8 +220,8 @@ describe('CursorEventsProcessor', () => {
 
     it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
       ActiveRun.inProgress = false;
-      const target = {groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
-      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY)
+      const target = { groupType: AnnotationsConstants.GROUP_TYPE.linkedView };
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
       const args = {
         name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
         type: 'notify',
@@ -230,8 +229,8 @@ describe('CursorEventsProcessor', () => {
           tooltipInfo: {
             object: target,
             display: true,
-            coords
-          }
+            coords,
+          },
         },
       };
       subject.onMouseOver(mouseEvent, target);
@@ -240,7 +239,10 @@ describe('CursorEventsProcessor', () => {
 
     it('should not invoke callback if mouse is over linkedView and run is progress', () => {
       ActiveRun.inProgress = true;
-      const target = {specialType: DecorationSpecialTypes.linkDecoration, groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
+      const target = {
+        specialType: DecorationSpecialTypes.linkDecoration,
+        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+      };
       subject.onMouseOver(mouseEvent, target);
       expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });

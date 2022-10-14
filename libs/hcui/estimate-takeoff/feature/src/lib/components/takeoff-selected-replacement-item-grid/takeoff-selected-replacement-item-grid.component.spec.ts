@@ -4,6 +4,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
 import { TakeoffSelectedReplacementItemGridComponent } from './takeoff-selected-replacement-item-grid.component';
 
@@ -37,6 +39,10 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       options: getMockGridOptions(),
     };
 
+    const stateServiceStub = {
+      splitPriceAndLaborUnitEnabled$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       declarations: [
         TakeoffSelectedReplacementItemGridComponent,
@@ -44,7 +50,10 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         MockDirective(MEPTemplateDirective),
         MockDirective(SpinnerDirective),
       ],
-      providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }],
+      providers: [
+        { provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     })
       .overrideComponent(TakeoffSelectedReplacementItemGridComponent, {
         set: { providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useValue: gridConfigStub }] },
@@ -78,6 +87,50 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions).toBeDefined();
       expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
+    });
+
+    it('should display price unit and labor unit columns instead of combined one when splitting feature is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.columns = [
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborQuantity' },
+        { dataField: 'priceLaborUnit' },
+      ];
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      expect(mepGrid.gridOptions).toBeDefined();
+      expect(mepGrid.gridOptions.columns).toEqual(
+        jasmine.arrayContaining([{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }])
+      );
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'priceLaborUnit')).toBeUndefined();
+    });
+
+    it('should display price labor unit column insteaf of separated ones when splitting feature is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions.columns = [
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborQuantity' },
+        { dataField: 'priceLaborUnit' },
+      ];
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      expect(mepGrid.gridOptions).toBeDefined();
+      expect(mepGrid.gridOptions.columns).not.toEqual(
+        jasmine.arrayContaining([{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }])
+      );
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'priceLaborUnit')).toBeDefined();
     });
   });
 

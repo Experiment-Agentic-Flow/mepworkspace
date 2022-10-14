@@ -13,7 +13,7 @@ import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/sh
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -27,7 +27,8 @@ import {
   BsSimpleModalComponent,
   TextInputErrorComponent,
   MoreMenuComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  IconButtonComponent
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -36,6 +37,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
 
 describe('LabEqDbTableComponent', () => {
   let component: LabEqDbTableComponent;
@@ -105,10 +107,14 @@ describe('LabEqDbTableComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, BsComponentModalComponent ],
+      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, 
+        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
+        BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([
+          { path: 'labor/tables/1', component: LabEqDbTableComponent }
+        ]),
         MatIconModule,
         FormsModule,
         HttpClientModule,
@@ -121,7 +127,7 @@ describe('LabEqDbTableComponent', () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/LabEqDbs' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
@@ -237,7 +243,7 @@ describe('LabEqDbTableComponent', () => {
   it('should onCloseKeyDown', () => {
     const onNewLabEqDbCancel = spyOn(component, "onNewLabEqDbCancel");
     const event = new KeyboardEvent("keydown", {key: "Enter"});
-    component.onCloseKeyDown(event);
+    component.onNewLabEqCloseKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 

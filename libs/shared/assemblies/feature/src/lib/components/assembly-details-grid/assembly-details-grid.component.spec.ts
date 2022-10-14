@@ -164,13 +164,14 @@ describe('AssemblyDetailsGridComponent', () => {
           id: '1',
           topazId: '12345677',
           base: 'Count',
-          quantity: 1,
-          itemDescription: 'descr',
+          quantity: { value: 1, oldValue: 1 },
+          itemDescription: 'desc',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
-          measureType: 'Count'
+          measureType: 'Count',
+          hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -179,12 +180,13 @@ describe('AssemblyDetailsGridComponent', () => {
       assembliesFacadeStub.topazItems$ = of([
         {
           id: '12345677',
-          itemDescription: 'descr',
+          itemDescription: 'desc',
           size: '1/2',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
-          measureType: 'Count'
+          measureType: 'Count',
+          hasMateria3DImage: true,
         } as TopazItem,
       ]);
 
@@ -330,6 +332,53 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
       expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
+      const event = {
+        isValid: true,
+        data: {
+          id: '1',
+          measureType: 'Count',
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdated(event);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+    });
+
+    it('should update quantity.oldValue with quantity.value on row updated event', () => {
+      const event = {
+        isValid: true,
+        data: {
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdated(event);
+      expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
+    });
+  });
+  describe('onKeyDown', () => {
+    it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
+      const event = {
+        event:{
+          key:'Escape'
+        }
+      };
+      const spy = spyOn(component.validateAssembly, 'emit');
+      component.gridOptions.onKeyDown(event as any);
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 });

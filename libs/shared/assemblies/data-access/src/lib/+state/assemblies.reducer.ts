@@ -1,4 +1,10 @@
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  FolderStatusMode,
+  TopazItem,
+} from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -13,6 +19,7 @@ export interface AssembliesState {
   error: any;
   saveFolderStatus: string;
   topazItems: TopazItem[];
+  isSpinnerVisible: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -27,6 +34,7 @@ export const initialState: AssembliesState = {
   error: null,
   saveFolderStatus: null,
   topazItems: [],
+  isSpinnerVisible: false
 };
 
 const assembliesReducer = createReducer(
@@ -76,12 +84,12 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
-    topazItems:[]
+    topazItems: [],
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
-    topazItems:[],
+    topazItems: [],
     selectedAssembly: null,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
@@ -142,9 +150,23 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),
+  on(AssembliesActions.updateAssemblyItem, (state, action) => {
+    const updatedItems = state.assemblyItems.map((item) =>
+      item.id === action.id ? { ...item, quantity: action.quantity } : item
+    );
+    return {
+      ...state,
+      assemblyItems: updatedItems,
+    };
+  }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.saveAssembly, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
   }))
 );
 
