@@ -5,7 +5,6 @@ import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -26,18 +25,6 @@ const routes: Routes = [
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
-  },
-  {
-    path: 'logout',
-    component: LogoutComponent,
-    data: {
-      topBarElements: {
-        isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,

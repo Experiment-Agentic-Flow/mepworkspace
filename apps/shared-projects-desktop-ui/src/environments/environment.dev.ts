@@ -8,7 +8,6 @@ export const environment: IEnvironment = {
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects',
   loggerURI: '',
-  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: '4ecf2337-31e7-4461-b76e-75030032c312',
   production: false,
   redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',

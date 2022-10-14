@@ -22,7 +22,6 @@ describe('AppComponent', () => {
             MockService(MepAuthenticateFacade, {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
-              logout: () => true,
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
