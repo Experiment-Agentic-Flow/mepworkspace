@@ -1800,7 +1800,10 @@
   "labeqdbtables": {
     "title": "nl - Labor Database Tables"
   },
- "canvasSidePanel": {
+  "labeqratetable": {
+    "title": "nl - Labor Rate Table"
+  },
+  "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
     "itemCalculator": "nl - Item Calculator",
