@@ -164,8 +164,8 @@ describe('LabEqDbTableComponent', () => {
     allLabEqDbDtos.push(labEqDb);
 
     component.allLabEqDbs = allLabEqDbDtos;
-    component.matchcase = false;
-    component.matchwholeword = false;
+    component.matchCase = false;
+    component.matchWholeWord = false;
 
     fixture.detectChanges();
   });
@@ -274,30 +274,30 @@ describe('LabEqDbTableComponent', () => {
     component.doFindNext("Tes");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
+    component.matchWholeWord = true;
     component.doFindNext("Tes");
     expect(component.selectedLabEqDbId).toBe("1");
 
     component.doFindNext("Test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
-    component.matchcase = true;
+    component.matchWholeWord = true;
+    component.matchCase = true;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = false;
-    component.matchcase = true;
+    component.matchWholeWord = false;
+    component.matchCase = true;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = false;
-    component.matchcase = false;
+    component.matchWholeWord = false;
+    component.matchCase = false;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
-    component.matchcase = false;
+    component.matchWholeWord = true;
+    component.matchCase = false;
     component.doFindNext("2");
     expect(component.selectedLabEqDbId).toBe("2");
 
@@ -326,30 +326,30 @@ describe('LabEqDbTableComponent', () => {
     component.doFindPrevious("Tes");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
+    component.matchWholeWord = true;
     component.doFindPrevious("Tes");
     expect(component.selectedLabEqDbId).toBe("2");
 
     component.doFindPrevious("Test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
-    component.matchcase = true;
+    component.matchWholeWord = true;
+    component.matchCase = true;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = false;
-    component.matchcase = true;
+    component.matchWholeWord = false;
+    component.matchCase = true;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = false;
-    component.matchcase = false;
+    component.matchWholeWord = false;
+    component.matchCase = false;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
-    component.matchcase = false;
+    component.matchWholeWord = true;
+    component.matchCase = false;
     component.doFindPrevious("1");
     expect(component.selectedLabEqDbId).toBe("1");
 
@@ -441,16 +441,16 @@ describe('LabEqDbTableComponent', () => {
 
   it('should onmatchcaseClick', () => {
     component.onmatchcaseClick();
-    expect(component.matchcase).toBe(true);
+    expect(component.matchCase).toBe(true);
     component.onmatchcaseClick();
-    expect(component.matchcase).toBe(false);
+    expect(component.matchCase).toBe(false);
   });
 
   it('should onmatchwholewordClick', () => {
     component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(true);
+    expect(component.matchWholeWord).toBe(true);
     component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(false);
+    expect(component.matchWholeWord).toBe(false);
   });
 
   it('should onShowCreateModal', () => {
