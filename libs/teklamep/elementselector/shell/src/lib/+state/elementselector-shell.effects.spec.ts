@@ -271,13 +271,27 @@ describe('ElementSelectorEffects', () => {
   });
 
   using
-    .cases([null, undefined], [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }])
-    .it('loadShapes$', (editComponent, shape) => {
+    .cases(
+      [null, undefined, undefined],
+      [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }, undefined],
+      [undefined, { id: 'Rectangular', name: 'Rectangular' }, { shape: 'Rectangular' }],
+      [undefined, undefined, { shape: undefined }]
+    )
+    .it('loadShapes$', (editComponent, expectedShape, commonProperties) => {
       spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
-      initialState.editComponent.editComponent = editComponent;
+
+      store.setState({
+        ...initialState,
+        editComponent: {
+          ...initialState.editComponent,
+          editComponent,
+          commonProperties
+        },
+      });
+
       actions$ = hot('-a', {
         a: actions.loadDisciplinesSuccess({
-          commonProperties: null,
+          commonProperties: commonProperties,
           editComponent: editComponent,
           disciplines: [],
         }),
@@ -286,14 +300,13 @@ describe('ElementSelectorEffects', () => {
       expect(esEffects.loadShapes$).toBeObservable(
         hot('-a', {
           a: actions.loadShapesSuccess({
-            commonProperties: null,
+            commonProperties: commonProperties,
             editComponent: editComponent,
             shapes: testShapes,
-            shape: shape,
+            shape: expectedShape,
           }),
         })
       );
-      initialState.editComponent.editComponent = undefined;
     });
 
   it('loadShapes$- given shape', () => {

@@ -63,11 +63,24 @@ export class ElementSelectorEffects {
       ),
       switchMap(([action, filtersStore, editStore]) =>
         this.filtersService.getAvailableShapes(filtersStore.discipline).pipe(
-          map((shapesQueryResult) => {    
-            let shape: FilterItem =
-              editStore.editComponent != undefined
-                ? { name: editStore.editComponent.attributes?.shape, id: editStore.editComponent.attributes?.shape }
-                : undefined;
+          map((shapesQueryResult) => {
+            let shape: FilterItem = undefined;
+            if (
+              editStore.editComponent != undefined &&
+              editStore.editComponent.attributes != undefined &&
+              editStore.editComponent.attributes.shape != undefined
+            ) {
+              shape = {
+                name: editStore.editComponent.attributes.shape,
+                id: editStore.editComponent.attributes.shape,
+              };
+            }
+            if (editStore.commonProperties != undefined && editStore.commonProperties.shape != undefined) {
+              shape = {
+                name: editStore.commonProperties.shape,
+                id: editStore.commonProperties.shape,
+              };
+            }
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
@@ -79,7 +92,9 @@ export class ElementSelectorEffects {
           })
         )
       ),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
+      catchError((err) => {
+        return of(sharedActions.displayError({ newError: err }));
+      })
     )
   );
 
