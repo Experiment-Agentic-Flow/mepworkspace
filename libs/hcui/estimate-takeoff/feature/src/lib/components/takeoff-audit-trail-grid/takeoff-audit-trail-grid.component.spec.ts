@@ -92,6 +92,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const estimateTakeoffFacadeStub = <any>{
       isAuditTrailLoaded$: EMPTY,
+      deleteLineItem() {}
     };
 
     const columnDefinitionsStub = {
@@ -493,8 +494,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: () => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
         },
@@ -508,11 +507,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRow();
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalledWith(1);
       expect(removeRowSpy).toHaveBeenCalledWith({ id: '123456' });
     });
 
-    it('should not get selected Rows Data and emit a removeRow event if hasGraphicalTakeoff is false', () => {
+    it('should not get selected Rows Data and call deleteLineItem if hasGraphicalTakeoff is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -529,8 +527,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: () => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
         },
       };
@@ -538,12 +534,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       component.hasGraphicalTakeoff = false;
       const removeRowSpy = spyOn(component.removeRow, 'emit');
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const deleteLineItemSpy = spyOn(estimateTakeoffFacade, 'deleteLineItem');
       fixture.detectChanges();
 
       component.deleteSelectedRow();
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).not.toHaveBeenCalled();
-      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+      expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
       expect(removeRowSpy).not.toHaveBeenCalled();
     });
   });
@@ -809,34 +807,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(translateSpy).toHaveBeenCalledWith('estimateTakeoff.selectItemToDeleteAuditTrailButtonTooltip');
-    });
-
-    it('should call deleteRow() on the delete audit trail item button click if it is a non-graphical takeoff', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
-        },
-      });
-      component.isAlive = false;
-      component.hasGraphicalTakeoff = false;
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getRowIndexByKey: () => 1,
-          deleteRow: jasmine.createSpy('deleteRow'),
-        },
-      };
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
     });
 
     it('should call removeRow on the delete audit trail item button click if it is a non-graphical takeoff', () => {
