@@ -1,7 +1,7 @@
 @CalibrateRectangularWorkspaceAnnotation
 Feature: Calibrate Rectangular Workspace Annotation
 
-@CalibrateRectangularWorkspace
+@ignore @CalibrateRectangularWorkspace
 Scenario: Draw a rectangular workspace with default name and calibrated scale on default layer and style 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -15,7 +15,7 @@ Scenario: Draw a rectangular workspace with default name and calibrated scale on
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@CalibrateRectangularWorkspace
+@ignore @CalibrateRectangularWorkspace
 Scenario: Draw a rectangular workspace with default name and calibrated scale on custom layer and style 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -29,7 +29,7 @@ Scenario: Draw a rectangular workspace with default name and calibrated scale on
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@CalibrateRectangularWorkspace
+@ignore @CalibrateRectangularWorkspace
 Scenario: Calibrate an existing placed rectangular workspace with default name and scale on default layer and style 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -43,7 +43,7 @@ Scenario: Calibrate an existing placed rectangular workspace with default name a
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@CalibrateRectangularWorkspace
+@ignore @CalibrateRectangularWorkspace
 Scenario: Calibrate an existing placed rectangular workspace which contains an unlinked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -58,7 +58,7 @@ Scenario: Calibrate an existing placed rectangular workspace which contains an u
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @CalibrateRectangularWorkspace
+ @ignore @CalibrateRectangularWorkspace
 Scenario: Calibrate an existing placed rectangular workspace which contains a linked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
