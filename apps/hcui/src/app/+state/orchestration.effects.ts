@@ -115,7 +115,7 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(ProjectsActions.createProjectSuccess),
         tap((action: any) => {
-          this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
+          this.router.navigate([`./${action.payload.id}/estimates`], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }

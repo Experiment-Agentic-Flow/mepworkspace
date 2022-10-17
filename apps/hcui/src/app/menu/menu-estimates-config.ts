@@ -82,7 +82,7 @@ export class MenuEstimatesConfig {
     const estimatesLink$ = this.projectsFacade.selectedProjectId$.pipe(
       map((selectedProjectId) => {
         const estimatesMenu = this.menuDefinition.estimates();
-        estimatesMenu.link += `/${selectedProjectId}`;
+        estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
         return [estimatesMenu];
       })
     );
