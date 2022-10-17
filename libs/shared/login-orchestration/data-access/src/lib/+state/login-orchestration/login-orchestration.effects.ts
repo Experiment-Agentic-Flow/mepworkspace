@@ -16,6 +16,7 @@ import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -106,7 +107,8 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license?.productSku ?? license?.sku;
           userFields.RegionNameCustom = companySettings.region;
-          userFields.IndustrySettingCustom = companySettings.industry;
+          userFields.IsElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
+          userFields.IsMechanicalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Mechanical);
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();
