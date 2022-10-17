@@ -103,8 +103,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Input("variableLinkStatus") set setVariableLinkStatus(variable: any) {
     if (variable) {
       this.variablesList.forEach((v) => {
-        if (v.id == variable.variable.variable.id) {
-          v.linked = variable.variable.linked;
+        if (v.id == variable.variable.id) {
+          v.linked = variable.linked;
         }
       });
 
@@ -618,17 +618,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
       variable.linked = !variable.linked;
-      let value = JSON.stringify({ variable });
-      this.takeoffCalculatorService.store('variable', { value });
 
       if (variable.linked) {
         variable.annotationGroupId = this.selectedAnnotationGroup.id;
+        variable.drawingId = this.selectedAnnotationGroup.drawingId;
         this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
         this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
         variable.isReadOnly = true;
       } else {
         variable.textInputLogic.setValueDirect('');
         variable.isReadOnly = false;
+        variable.annotationGroupId = null;
+        variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
         this.takeoffCalculatorValues.forEach((value) => {
           if (value.name == variable.variable.name) {
@@ -636,6 +637,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           }
         });
       }
+
+      let value = JSON.stringify({ variable });
+      this.takeoffCalculatorService.store('variable', { value });
 
       this.unlinkTakeoffs();
     }
