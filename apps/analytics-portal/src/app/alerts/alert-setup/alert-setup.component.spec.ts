@@ -729,4 +729,29 @@ describe('AlertSetupComponent', () => {
     component.validateEmailList();
     expect(component.validEmailList).toBeTrue();
   });
+
+  it('should set largeSelectAll to true if the catalog is large enough', () => {
+    component.catalogNumberSelect = [];
+    for (let index = 0; index < 100001; index++) {
+      component.catalogNumberSelect.push({
+        catalogCode: index.toString(),
+        commodity: (index % 1000).toString()
+      });
+    }
+    component.selectAllCatalogs();
+    expect(component.largeSelectAll).toBeTrue();
+    component.catalogNumberSelect = [];
+  });
+
+  it('should set largeSelectAll to false when clearing catalogs', () => {
+    component.largeSelectAll = true;
+    component.clearAllCatalogs();
+    expect(component.largeSelectAll).toBeFalse();
+  });
+
+  it('should not allow catalogs to be removed when largeSelectAll is true', () => {
+    component.largeSelectAll = true;
+    component.removeCatalog();
+    expect(component.alertForm.value.catalogNumbers.length).toEqual(1);
+  });
 });
