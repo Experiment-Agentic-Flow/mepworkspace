@@ -85,9 +85,6 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevAutomaticFittings$() {
-        return EMPTY;
-      },
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
