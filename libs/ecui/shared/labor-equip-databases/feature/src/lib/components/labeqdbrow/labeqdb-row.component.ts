@@ -50,7 +50,7 @@ export class LabEqDbRowComponent implements OnInit {
 
   saveOrUpdate() {
     //TODO
-    const newName = this.nameLogic.value;
+    const newName = this.nameLogic.value.trim();
     const newDate = new Date();
 
     let change = new TrackableChangeUpdate(this.labEqDb.id, this.labEqDb.id, TypeId.LabEqDatabase, nameof<LabEqDbDto>("name"), this.labEqDb.name, newName);
