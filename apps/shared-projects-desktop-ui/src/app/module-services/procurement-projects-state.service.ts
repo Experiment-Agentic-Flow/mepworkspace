@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class ProcurementProjectsStateService extends StateService {
-  applicationName = "TODO"; // What is this used for
+  applicationName = ""; // This seems to be used (based on history) for "publishing items for pricing", so not related with our app.
 
   license$: undefined; // Not used, needed only by the shared Project Resolver (which is not in use)
   userId$: Observable<string>;
