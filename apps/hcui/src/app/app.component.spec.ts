@@ -20,10 +20,10 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import {
-  LogRocketService,
   MepAuthenticateFacade,
   SessionToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
