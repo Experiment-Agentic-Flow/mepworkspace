@@ -162,33 +162,6 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to BOM Button', () => {
-    it('should be first item in the toolbar', () => {
-      initComponent();
-
-      const returnToBOM = component.ordersToolbarItems[0];
-
-      expect(returnToBOM.location).toEqual('before');
-      expect(component.displayBreadcrumb).toEqual(true);
-    });
-
-    it('should navigate to BOM when clicked', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-      initComponent();
-      component.breadCrumbs = [
-        { name: '', path: '/bom' },
-        { name: '', path: '/orders' },
-      ];
-
-      // Act
-      component.performReturnToBom();
-
-      // Assert
-      expect(router.navigate).toHaveBeenCalledWith(['/bom']);
-    });
-  });
-
   describe('Return to Orders Button', () => {
     it('should be first item in the toolbar', () => {
       const router = TestBed.inject(Router);
@@ -211,7 +184,7 @@ describe('OrdersComponent', () => {
       spyOn(location, 'back');
       initComponent();
 
-      component.return();
+      component.navigateToPreviousPage();
 
       expect(location.back).toHaveBeenCalled();
     });
@@ -446,14 +419,10 @@ describe('OrdersComponent', () => {
         });
 
         it('should return previous page when all orders have been deleted', () => {
-          const router = TestBed.inject(Router);
-          spyOn(router, 'navigate');
+          const location = TestBed.inject(Location);
+          spyOn(location, 'back');
 
           initComponent();
-          component.breadCrumbs = [
-            { name: '', path: '/bom' },
-            { name: '', path: '/orders' },
-          ];
 
           orderIdsSubject.next(['1']);
           orderSubject.next(<OrderViewModel>{ id: '1' });
@@ -461,7 +430,7 @@ describe('OrdersComponent', () => {
           getDeleteOrderToolbarItem().itemClicked({});
           deleteSuccessSubject.next();
 
-          expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+          expect(location.back).toHaveBeenCalled();
         });
       });
 
