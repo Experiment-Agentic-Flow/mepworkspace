@@ -82,7 +82,10 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedLabEqDbDataAccessModule, SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  SharedLabEqDbDataAccessModule,
+  SharedLabEqTradesDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -190,7 +193,7 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/views/data-access';
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';

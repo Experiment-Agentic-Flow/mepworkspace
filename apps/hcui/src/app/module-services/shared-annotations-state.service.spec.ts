@@ -14,12 +14,12 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -103,11 +103,11 @@ describe('SharedAnnotationStateService', () => {
     getDrawingsForEstimate() {},
     drawingNameExists() {},
   };
-  
+
   const sharedGraphicalTakeoffSettingsStateService = <any>{
     canvasSettings$: of(),
     keyboardShortcuts$: of(),
-    userSettings$ : of(),
+    userSettings$: of(),
   };
 
   beforeEach(() => {
@@ -127,7 +127,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

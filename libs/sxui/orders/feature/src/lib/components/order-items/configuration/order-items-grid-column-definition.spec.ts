@@ -50,13 +50,17 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'totalPrice',
         expect: {
           dataField: 'totalPrice',
+          alignment: 'right',
           name: 'totalPrice',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {
         propertyName: 'supplierPrice',
         expect: {
           dataField: 'supplierPrice',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
           name: 'supplierPrice',
           visible: false,
         },
@@ -74,6 +78,8 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'supplierQuantity',
         expect: {
           dataField: 'supplierQuantity',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
           name: 'supplierQuantity',
           visible: false,
         },
@@ -107,4 +113,5 @@ describe('OrderItemsGridColumnDefinitions', () => {
 
     expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
+
 });

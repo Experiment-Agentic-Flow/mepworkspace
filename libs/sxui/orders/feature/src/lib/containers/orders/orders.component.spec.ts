@@ -1367,4 +1367,22 @@ describe('OrdersComponent', () => {
       expect(component.orderStatusIsOrdered).toBeFalsy();
     });
   });
+
+  describe('SyncOrderValidation', () => {
+    it('should call the syncOrder function from OrderDetail component', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+
+      const orderItemsComponent = fixture.debugElement
+      .query(By.directive(OrderItemsComponent))
+      .injector.get(OrderItemsComponent);
+
+      component.orderItemsComponent = orderItemsComponent;
+
+      const result = spyOn(component.orderItemsComponent , 'syncOrder');
+      component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    })
+  });
 });
