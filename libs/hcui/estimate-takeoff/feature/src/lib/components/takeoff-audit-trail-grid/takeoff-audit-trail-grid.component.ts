@@ -73,7 +73,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
 
   @Input() dataSource: DataSource;
-  @Input() hasGraphicalTakeoff: boolean;
   @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
@@ -343,10 +342,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     //Let Graphical takeoff handle deleting the row
-    if (this.hasGraphicalTakeoff) {
-      const selectedRowsData = dxGridInstance.getSelectedRowsData();
+    if (selectedRowsData[0].annotationGroupId) {
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
@@ -390,7 +389,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowRemoved(e) {
     const itemDescription = e.data.itemDescription;
 
-    if (!this.hasGraphicalTakeoff) {
+    if (!e.data.annotationGroupId) {
       this.toastService.createToast(
         this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }),
         'success'
