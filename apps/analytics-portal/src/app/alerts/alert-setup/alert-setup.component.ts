@@ -45,13 +45,14 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
+  public hideCatalogs: CatalogViewModel[] = [];
   public emails: string[];
   public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
-  public allCatalogsSelected = false;
   public allCompaniesSelected = false;
   public adjustedDate = false;
+  public largeSelectAll = false;
 
 
   constructor(
@@ -220,8 +221,8 @@ export class AlertSetupComponent implements OnInit {
             a.uniqueId = a.commodity + a.catalogCode;
           });
           this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
-          this.loadMore();
+          this.hideCatalogs = this.catalogNumberSelect;
+          this.loadInitialCatalogBuffer();
           this.stateService.hideModalProgress();
           if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
             if(this.alert.commodities.length === 0){
@@ -241,6 +242,11 @@ export class AlertSetupComponent implements OnInit {
       }
     };
     this.step = nextstep;
+  }
+
+  loadInitialCatalogBuffer() {
+    this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
+    this.loadMore();
   }
 
   submit(){
@@ -591,7 +597,7 @@ export class AlertSetupComponent implements OnInit {
     }
     // All selected to empty array
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
-    if(selectedCatalogs.length === this.catalogNumberSelect.length){
+    if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
       return [];
     }
     // Catalog numbers into lists under commodity names
@@ -618,9 +624,34 @@ export class AlertSetupComponent implements OnInit {
   }
 
   selectAllCatalogs() {
-    this.alertForm.patchValue({
-        catalogNumbers: this.catalogNumberSelect
+    const largeListThreshhold = 100000;
+    if(this.catalogNumberSelect.length > largeListThreshhold){
+      this.largeSelectAll = true;
+      this.catalogNumberBuffer = [];
+      this.catalogNumberSelect = [];
+      this.alertForm.patchValue({
+        catalogNumbers: ['']
       });
+    }
+    else{
+      this.alertForm.patchValue({
+          catalogNumbers: this.catalogNumberSelect
+        });
+    }
+  }
+
+  removeCatalog() {
+    if(this.largeSelectAll){
+      this.alertForm.patchValue({
+        catalogNumbers: ['']
+      });
+    }
+  }
+
+  clearAllCatalogs() {
+    this.largeSelectAll = false;
+    this.catalogNumberSelect = this.hideCatalogs;
+    this.loadInitialCatalogBuffer();
   }
 
   selectAllCompanies() {
