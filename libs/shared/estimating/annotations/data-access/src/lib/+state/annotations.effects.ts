@@ -232,6 +232,31 @@ export class AnnotationsEffects {
     )
   );
 
+  updateLinkedViewAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateLinkedViewAnnotation),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.linkedView.user) {
+          action.linkedView.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView, action.viewport).pipe(
+          map((linkedViewAnnotationGroups) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateLinkedViewAnnotationError());
+          })
+        );
+      })
+    )
+  );
+
   saveLinkedViewAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveLinkedViewAnnotations),
