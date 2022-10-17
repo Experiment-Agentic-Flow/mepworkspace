@@ -21,11 +21,10 @@ module.exports = function (config) {
         global: {
           statements: 93,
           branches: 90,
-          functions: 83,
+          functions: 85,
           lines: 93,
         },
       },
     },
   });
 };
-
