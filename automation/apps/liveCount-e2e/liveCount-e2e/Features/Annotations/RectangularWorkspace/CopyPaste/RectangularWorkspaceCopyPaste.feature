@@ -1,7 +1,7 @@
 @CopypasteRectangularWorkspaceAnnotation
 Feature: Copy and Paste Rectangular Workspace Annotation
 
-@copyPasteDrawRectangularWorkspaceDefaultLayerStyleSameDrawing
+@ignore @copyPasteDrawRectangularWorkspaceDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a rectangular workspace on same drawing with default name and scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -16,7 +16,7 @@ Scenario: Copy Paste a rectangular workspace on same drawing with default name a
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteDrawRectangularWorkspaceCustomLayerStyleSameDrawing
+ @ignore @copyPasteDrawRectangularWorkspaceCustomLayerStyleSameDrawing
 Scenario: Copy Paste a rectangular workspace on same drawing with default name and scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -31,7 +31,7 @@ Scenario: Copy Paste a rectangular workspace on same drawing with default name a
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteDrawRectangularWorkspaceCustomNameAndScaleSameDrawing
+ @ignore @copyPasteDrawRectangularWorkspaceCustomNameAndScaleSameDrawing
 Scenario: Copy Paste a rectangular workspace on same drawing with custom name and custom scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -47,7 +47,7 @@ Scenario: Copy Paste a rectangular workspace on same drawing with custom name an
     | LcSelenium     | Metric (centimeters, meters) |
 
 
-  @copyPasteDrawRectangularWorkspaceDefaultLayerStyleSameDrawing
+  @ignore @copyPasteDrawRectangularWorkspaceDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a rectangular workspace on different drawing with default name and scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -62,7 +62,7 @@ Scenario: Copy Paste a rectangular workspace on different drawing with default n
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteDrawRectangularWorkspaceCustomLayerStyleDifferentDrawing
+ @ignore @copyPasteDrawRectangularWorkspaceCustomLayerStyleDifferentDrawing
 Scenario: Copy Paste a rectangular workspace on different drawing with default name and scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -77,7 +77,7 @@ Scenario: Copy Paste a rectangular workspace on different drawing with default n
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteDrawRectangularWorkspaceCustomNameAndScaledifferentDrawing
+ @ignore @copyPasteDrawRectangularWorkspaceCustomNameAndScaledifferentDrawing
 Scenario: Copy Paste a rectangular workspace on different drawing with custom name and custom scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
