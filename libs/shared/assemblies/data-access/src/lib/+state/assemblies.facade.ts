@@ -84,6 +84,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
+  updateAssemblyItems(assemblyItems: AssemblyItem[]) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
+  }
+
   updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
     this.store.dispatch(AssembliesActions.updateAssemblyItemIn3D({ id, measureType, quantity }));
   }
