@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
   NextDrawing,

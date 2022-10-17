@@ -22,13 +22,8 @@ import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys'
 import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import {
-  Catalog,
-  Region,
-  DiscriminatorIndustry,
-  Discriminator,
-} from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Catalog, Region, DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   StateService,
   TakeoffFacade,

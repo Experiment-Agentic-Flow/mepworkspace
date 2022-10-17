@@ -9,7 +9,7 @@ import {
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';

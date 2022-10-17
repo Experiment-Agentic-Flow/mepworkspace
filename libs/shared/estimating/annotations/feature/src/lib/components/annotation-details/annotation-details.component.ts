@@ -12,7 +12,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Component({
   selector: 'mep-annotation-details',

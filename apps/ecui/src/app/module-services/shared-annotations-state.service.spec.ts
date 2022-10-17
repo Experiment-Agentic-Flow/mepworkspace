@@ -8,9 +8,9 @@ import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access'
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -107,7 +107,7 @@ describe('SharedAnnotationStateService', () => {
   const sharedGraphicalTakeoffSettingsStateService = <any>{
     canvasSettings$: of(),
     keyboardShortcuts$: of(),
-    userSettings$ : of(),
+    userSettings$: of(),
   };
 
   beforeEach(() => {
@@ -127,7 +127,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

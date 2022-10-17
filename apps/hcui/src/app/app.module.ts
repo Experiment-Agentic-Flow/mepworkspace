@@ -154,8 +154,8 @@ import {
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
-import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
 import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';

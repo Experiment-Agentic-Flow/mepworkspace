@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -148,7 +148,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
-          totalArea: 32.45
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -524,7 +524,7 @@ describe('NotificationsSender', () => {
         expect(sendMessage).not.toHaveBeenCalled();
       });
 
-      it('should do nothing if window is detached', () => {        
+      it('should do nothing if window is detached', () => {
         (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
 
         const takeoffId = 'takeoffId';
@@ -538,7 +538,6 @@ describe('NotificationsSender', () => {
         selectedAnnotationGroupSubject.next(annotationGroup);
         //annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
         expect(sendMessage).not.toHaveBeenCalled();
-
       });
     });
   });

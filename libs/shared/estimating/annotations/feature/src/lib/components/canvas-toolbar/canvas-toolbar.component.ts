@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { ScaleType, Scale } from '@hcworkspace/shared/scales/model';
+import { ScaleType, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';

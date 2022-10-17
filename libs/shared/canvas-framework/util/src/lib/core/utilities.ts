@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,

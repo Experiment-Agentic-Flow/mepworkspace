@@ -3,9 +3,7 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
-import 
- * as  MepAuthenticateActionTypes
- from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as MepAuthenticateActionTypes from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 import {
   GetSession,
@@ -15,7 +13,12 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, CustomerActions, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  CustomerFacade,
+  CustomerActions,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
@@ -23,7 +26,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
@@ -54,7 +57,7 @@ describe('LoginOrchestrationEffects', () => {
         return EMPTY;
       },
     };
-    
+
     const aptrinsicServiceStub = {
       aptrinsicIdentify() {},
     };
@@ -82,7 +85,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
-        { provide: MepCredentialService, useFactory: () => mepCredentialService },      
+        { provide: MepCredentialService, useFactory: () => mepCredentialService },
         provideMockActions(() => actions$),
       ],
     });
@@ -262,7 +265,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
+      );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -301,7 +306,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
+      );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -342,7 +349,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
+      );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -370,7 +379,6 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
-     
   });
   it('should set closetabs = true on local storage when LogoutSuccess action is dispatched', (done) => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -381,7 +389,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
     const emissions = [];
     subject.loggedOut$.subscribe((result) => {
-      emissions.push(result);       
+      emissions.push(result);
       done();
     });
     getTestScheduler().flush();

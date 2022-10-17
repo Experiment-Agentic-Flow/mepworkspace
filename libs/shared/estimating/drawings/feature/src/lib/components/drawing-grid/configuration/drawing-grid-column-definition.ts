@@ -10,7 +10,7 @@ import {
   ThumbnailCellTemplateComponent,
   HasAnnotationsCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/drawings/ui';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';

@@ -1,4 +1,4 @@
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export default class ObjectsHelper {
   static getOldScale() {
