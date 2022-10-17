@@ -29,6 +29,8 @@ import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/m
 import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+
 
 @Injectable()
 export class OrchestrationEffects {
@@ -239,7 +241,8 @@ export class OrchestrationEffects {
           // userFields.plan = license.productSku;
           userFields.subscriptionId = license.productSku;
           userFields.RegionNameCustom = companySettings.region;
-          userFields.IndustrySettingCustom = companySettings.industry;
+          userFields.IsElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
+          userFields.IsMechanicalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Mechanical);
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();
