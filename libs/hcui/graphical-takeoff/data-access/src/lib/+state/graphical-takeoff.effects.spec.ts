@@ -24,9 +24,6 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       enableDetachedWindows$: of(true),
-      get featureDevAutomaticFittings$() {
-        return of(false);
-      },
       notifyActiveAnnotationsUpdated() {},
     };
 

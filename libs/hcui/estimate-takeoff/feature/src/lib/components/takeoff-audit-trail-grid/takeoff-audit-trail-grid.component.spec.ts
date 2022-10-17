@@ -63,7 +63,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
-      isDevAutomaticFittings$: of(),
       get currencySymbol$() {
         return of('US');
       },
