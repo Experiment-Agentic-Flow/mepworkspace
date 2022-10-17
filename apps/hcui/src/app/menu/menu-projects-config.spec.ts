@@ -163,7 +163,7 @@ describe('MenuProjectsConfig', () => {
     });
 
     expect(emissions[0].menuTop.length).toEqual(4);
-    expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
+    expect(emissions[0].menuTop[2].link).toEqual('/123456/estimates');
     expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
