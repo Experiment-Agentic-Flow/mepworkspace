@@ -7,6 +7,7 @@ export class TakeoffVariable {
   isReadOnly: boolean = false;
   linked: boolean = false;
   annotationGroupId: string;
+  drawingId: string;
 
   constructor(variable: Variable) {
     this.variable = variable;

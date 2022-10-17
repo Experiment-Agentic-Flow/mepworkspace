@@ -64,7 +64,8 @@ import {
   TrackableChange,
   ChangeType,
   FieldUtils,
-  TwineException
+  TwineException,
+  CanvasLink
 } from '@hcworkspace/ecui/utils-common';
 import { BsSimpleModalComponent, FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
@@ -345,9 +346,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  variableLinkStatusChanged: TakeoffVariable;
+  variableLinkChanges: TakeoffVariable;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  selectedEstimateItem: EstimateItem;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -1025,10 +1027,38 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
+    this.estimateItemFacade.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateItem) => {
+      this.selectedEstimateItem = estimateItem;
+    });
+
+
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
         if (change.key === this.variableKey) {
-          this.variableLinkStatusChanged = JSON.parse(change.value.value);
+          this.variableLinkChanges = JSON.parse(change.value.value).variable;
+
+          let canvasLink = new CanvasLink();
+          canvasLink.annotationId = this.variableLinkChanges.annotationGroupId;
+          canvasLink.drawingId = this.variableLinkChanges.drawingId;
+          canvasLink.variableId = this.variableLinkChanges.variable.id;
+
+          let trackableChangeUpdate = new TrackableChangeUpdate(
+            this.selectedEstimateItem.id,
+            this.selectedEstimateItem.id,
+            EstimateItem.typeId,
+            'canvasLink',
+            undefined,
+            canvasLink
+          );
+          //this.estimateDataAccess.writeToHistory([trackableChange]);
+
+          this.estimateDataAccess.updateItem(
+            EstimateItem.typeId,
+            this.selectedEstimateItem,
+            'canvasLink',
+            trackableChangeUpdate,
+            ChangeMethod.CanvasLink
+          );
         }
 
         if (change.key === this.takeoffQuantityResultKey) {

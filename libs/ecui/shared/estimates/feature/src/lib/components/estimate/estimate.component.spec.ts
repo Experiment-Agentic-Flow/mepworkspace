@@ -1320,7 +1320,7 @@ describe('EstimateComponent', () => {
 
       component.ngOnInit();
       fixture.detectChanges();
-      expect(component.variableLinkStatusChanged.linked).toBe(true);
+      expect(component.variableLinkChanges.linked).toBe(true);
     });
 
     it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
