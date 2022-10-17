@@ -33,7 +33,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
-  @ViewChild('returnTo', { static: true }) returnTo: TemplateRef<any>;
+  @ViewChild('backToPreviousPage', { static: true }) backToPreviousPage: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
   @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
 
@@ -145,11 +145,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  performReturnToBom() {
-    this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
-  }
-
-  return() {
+  navigateToPreviousPage() {
     this.location.back();
   }
 
@@ -245,9 +241,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersToolbarItems = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'return-to',
+        id: 'back-to-previous-page',
         location: 'before',
-        htmlTemplateRef: this.returnTo
+        htmlTemplateRef: this.backToPreviousPage
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -353,7 +349,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
       } else {
-        this.performReturnToBom();
+        this.navigateToPreviousPage();
       }
     });
 
