@@ -39,7 +39,9 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
       dataField: 'totalPrice',
+      alignment: 'right',
       name: 'totalPrice',
+      cellTemplate: 'precisionTwoCell',
     });
   }
 
@@ -50,12 +52,10 @@ export class OrderItemsGridColumnDefinitions {
       name: 'costCode',
       allowEditing: true,
       editorOptions: { format: '#0', step: 0, showClearButton: true },
-      validationRules: [
-        createRequiredRule({
-          type: 'required',
-          message: this.translocoService.translate(`${this.translationBaseSelector}.costCodeWarning`),
-        })
-      ],
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent,
+      },
       minWidth: 80
     });
   }
@@ -63,7 +63,9 @@ export class OrderItemsGridColumnDefinitions {
   get supplierPrice(){
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
+      cellTemplate: 'precisionTwoCell',
       dataField: 'supplierPrice',
+      alignment: 'right',
       name: 'supplierPrice',
       visible: false,
     })
@@ -101,7 +103,9 @@ export class OrderItemsGridColumnDefinitions {
   get supplierQuantity(){
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantity`),
+      cellTemplate: 'precisionTwoCell',
       dataField: 'supplierQuantity',
+      alignment: 'right',
       name: 'supplierQuantity',
       visible: false,
     })

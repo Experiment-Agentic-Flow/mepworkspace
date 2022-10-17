@@ -7,7 +7,7 @@ import {
   CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -19,19 +19,19 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ScaleType } from '@hcworkspace/shared/scales/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -1157,6 +1157,7 @@ describe('CanvasManager', () => {
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
       expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
     it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
@@ -1175,6 +1176,7 @@ describe('CanvasManager', () => {
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(ActiveCanvas.relativePan).toHaveBeenCalled();
     });
   });
 
@@ -1899,22 +1901,24 @@ describe('CanvasManager', () => {
       spyResults.Selector.getObjectGroup = [groupObj2];
     });
 
-    it('should save objects with updated detail scale', () => {
-      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
-      const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
-      (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValues([rectangleWorkspace]);
-      const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric: true } } };
-      canvasManager.updateObjectDetailScale(properties);
+    [true, false].forEach((isMetric) =>
+      it(`should save objects with updated detail scale when isMetric is set to ${ isMetric }`, () => {
+        const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
+        const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
+        (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
+        (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValues([rectangleWorkspace]);
+        const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric } } };
+        canvasManager.updateObjectDetailScale(properties);
 
-      groupObj2.dirty = true;
-      const expectedObjectsToSave = groupObj2;
+        groupObj2.dirty = true;
+        const expectedObjectsToSave = groupObj2;
 
-      expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
+        expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric } } });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+        expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      })
+    );
 
     it('should not allow to save objects if group id is undefined', () => {
       const properties = { groupId: undefined };
@@ -3355,7 +3359,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-   it(`should adjust the images position if revised image transformation is only an x and y change, 
+    it(`should adjust the images position if revised image transformation is only an x and y change,
       set the canvas size to the sum of the width of original image width and revised image width if the width is greater than the height
       set the viewport to the image with the largest width
       `, fakeAsync(() => {

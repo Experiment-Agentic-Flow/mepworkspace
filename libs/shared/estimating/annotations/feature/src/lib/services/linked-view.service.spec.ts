@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinkedViewStep } from '@hcworkspace/shared/views/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { LinkedViewService } from './linked-view.service';
