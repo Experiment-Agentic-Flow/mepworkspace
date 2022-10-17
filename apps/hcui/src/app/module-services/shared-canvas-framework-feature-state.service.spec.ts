@@ -3,14 +3,14 @@ import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;

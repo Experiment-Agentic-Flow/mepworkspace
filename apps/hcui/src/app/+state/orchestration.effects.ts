@@ -1,6 +1,6 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -115,7 +115,7 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(ProjectsActions.createProjectSuccess),
         tap((action: any) => {
-          this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
+          this.router.navigate([`./${action.payload.id}/estimates`], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }

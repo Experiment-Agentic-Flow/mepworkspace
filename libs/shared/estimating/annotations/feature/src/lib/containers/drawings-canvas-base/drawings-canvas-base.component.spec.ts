@@ -59,8 +59,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
@@ -2297,7 +2297,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
+        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
         const annotationGroup = {
           id: 'group_123',
           drawingId: 'draw_123',
@@ -2311,7 +2311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
           data: {
             linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-            viewData: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+            viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
           },
         } as CanvasCallback;
 

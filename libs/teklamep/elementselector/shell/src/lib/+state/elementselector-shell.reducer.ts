@@ -5,7 +5,7 @@
 import { Action, createReducer, on, createFeatureSelector, createSelector } from '@ngrx/store';
 import * as ESActions from './elementselector-shell.actions';
 import { Property, Manufacturer, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
-import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
+import { RoundShape, SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 
@@ -82,8 +82,8 @@ export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   availableDisciplines: [],
   shape: {
-    id: 'Round',
-    name: 'Round',
+    id: RoundShape,
+    name: RoundShape,
   },
   availableShapes: [],
   fitting: '',
@@ -345,10 +345,10 @@ const filtersReducer = createReducer(
   ),
   on(
     ESActions.loadShapesSuccess,
-    (state, { shapes }): FiltersState => ({
+    (state, { shapes, shape }): FiltersState => ({
       ...state,
       availableShapes: shapes,
-      shape: shapes[0],
+      shape: shape != undefined ? shape : shapes[0],
     })
   ),
   on(

@@ -1,4 +1,4 @@
-﻿import { LinePatternType } from '@hcworkspace/shared/styles/model';
+﻿import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 export const linePatternMap = {
   [LinePatternType.Solid]: {name: 'Solid', strokeDashArray: null },

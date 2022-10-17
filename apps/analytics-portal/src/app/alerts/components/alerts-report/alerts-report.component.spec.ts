@@ -54,9 +54,9 @@ describe('AlertsReportComponent', () => {
       ads: ['anad'],
       companies: [],
       commodities: [],
-      notificationEndDate: '2025/05/17',
-      dataStartDate: '2020/2/03',
-      dataEndDate: '2022/04/15',
+      notificationEndDate: new Date(2025, 5, 17).toISOString(),
+      dataStartDate: new Date(2020, 2, 3).toISOString(),
+      dataEndDate: new Date(2022, 4, 15).toISOString(),
       emailSharing: null
     };
     fixture.detectChanges();
