@@ -6,7 +6,6 @@ import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -306,6 +305,28 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.text.value).toBe(data.annotations[0].text);
     });
+  });
+
+  describe('updateNoteTextValue$', () => {
+    it('should update the value from note after 1000ms if user types an input', fakeAsync(() => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+      const component = fixture.componentInstance;
+      const noteText = 'noteTest';
+
+      spyOn(annotationsFacade, 'selectedAnnotationNoteTextChanged');
+
+      fixture.detectChanges();
+      component.onChangeNoteText(noteText);
+
+      tick(1);
+
+      expect(annotationsFacade.selectedAnnotationNoteTextChanged).not.toHaveBeenCalledWith(noteText);
+
+      tick(1000);
+
+      expect(annotationsFacade.selectedAnnotationNoteTextChanged).toHaveBeenCalledWith(noteText);
+    }));
   });
 
   describe('updateCustomDescriptionTextValue$', () => {
