@@ -23,13 +23,14 @@ import {
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
-import { forkJoin, Observable, of } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+import { takeUntil } from 'rxjs/operators';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -168,10 +169,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   public statusTextCalculating = "";
 
   private translationLanguageChanged: TranslationLanguageChanged;
-
+  private unsubscribe = new Subject();
+  
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = "Unit";
   selectedAnnotationGroup: AnnotationGroup;
+  annotationGroups: AnnotationGroup[];
 
   constructor(
     private translation: TranslocoService,
@@ -190,19 +193,29 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       formulaEngineService
     );
 
-    this.annotationsFacade.annotationLength$.subscribe((length) => {
+    this.annotationsFacade.annotationLength$.pipe(takeUntil(this.unsubscribe)).subscribe((length) => {
       this.annotationLength = length;
     });
 
-    this.annotationsFacade.annotationCount$.subscribe((count) => {
+    this.annotationsFacade.annotationCount$.pipe(takeUntil(this.unsubscribe)).subscribe((count) => {
       this.annotationCount = count;
     });
 
-    this.annotationsFacade.selectedAnnotationGroup$.subscribe((annotationGroup) => {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       this.selectedAnnotationGroup = annotationGroup;
     });
 
-    this.annotationsFacade.annotationsSaved$.subscribe((annotationsSaved) => {
+    this.annotationsFacade.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    });
+
+    this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationsSaved) => {
+      if (!this.selectedAnnotationGroup) {
+        this.selectedAnnotationGroup = this.annotationGroups.find(
+          (annotationGroup) => annotationGroup.id === annotationsSaved.annotationGroupIds[0]
+        );
+      }
+
       if (this.variablesList) {
         this.updateLinkedVariableValues(annotationsSaved.annotationGroupIds[0]);
       }
@@ -655,6 +668,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
     if (this.annotationCount) {
       return this.annotationCount.counted;
+    } else if (this.selectedAnnotationGroup?.annotations[0].groupType === "pointGroup"){
+      return this.selectedAnnotationGroup?.annotations.length;
     }
 
     if (this.selectedAnnotationGroup?.annotations[0].area) {
