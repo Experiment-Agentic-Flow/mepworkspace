@@ -179,8 +179,8 @@ export default class Utilities {
       object.lockScalingY = true;
       object.hasRotatingPoint = false;
       object.hasControls = false;
-      object.lockMovementX = true;
-      object.lockMovementY = true;
+      object.lockMovementX = false;
+      object.lockMovementY = false;
     }
   }
 

@@ -1099,12 +1099,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             existingGroup
           ),
           {
-            a: event.data.viewData.zoomValue,
+            a: event.data.viewport.zoomValue,
             b: 0,
             c: 0,
-            d: event.data.viewData.zoomValue,
-            tx: event.data.viewData.absolutePanX,
-            ty: event.data.viewData.absolutePanY,
+            d: event.data.viewport.zoomValue,
+            tx: event.data.viewport.absolutePanX,
+            ty: event.data.viewport.absolutePanY,
           }
         );
         break;
