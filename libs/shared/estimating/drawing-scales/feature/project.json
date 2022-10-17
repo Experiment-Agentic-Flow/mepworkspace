@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/drawing-scales/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/drawing-scales/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-scales-feature"]
+      "outputs": ["testreports/shared-estimating-drawing-scales-feature"]
     }
   },
   "generators": {
