@@ -19,14 +19,13 @@ export class NavigationStateService implements StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
-    this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
     this.headerText$ = of();
   }
 
   logout() {
-    this.mepAuthenticationFacade.logout();
+    // We don't have the logout functionality, but we still need "Navigation" and have to implement this method
   }
 
   getHeaderIcon() {

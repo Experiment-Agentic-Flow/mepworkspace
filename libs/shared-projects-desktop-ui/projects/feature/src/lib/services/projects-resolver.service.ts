@@ -13,7 +13,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
   constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) { }
 
   resolve() {
-    // TODO - resolve() is called twice, causing the projects to be loaded twice (which doubles the most expensive API call)
+    // resolve() is called twice, causing the projects to be loaded twice (which doubles the most expensive API call)
+    // TODO - to be handled in MEPCSF-130
     this.projectsFacade.loadCustomerProjects();
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess), mapTo(true));

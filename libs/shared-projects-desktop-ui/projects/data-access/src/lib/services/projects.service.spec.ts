@@ -142,28 +142,6 @@ describe('ProjectsService', () => {
     });
   });
 
-  describe('deleteProject', () => {
-    it('should delete the project', () => {
-      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.extendedProjectsURI = 'http://projects.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
-
-      const results = [];
-      subject.deleteProject('123456').subscribe((result) => results.push(result));
-
-      const request = httpTestingController.expectOne('http://projects.service/procurementprojects/123456');
-      request.flush('');
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual('');
-
-      expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual('http://projects.service/procurementprojects/123456');
-    });
-  });
-
   describe('getUsersForProject', () => {
     it('should return the users for the current project', () => {
       const users = <any>[{ id: 'abc1' }, { id: 'def2' }, { id: 'ghi3' }];
