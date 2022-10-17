@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',

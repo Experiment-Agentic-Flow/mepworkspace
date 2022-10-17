@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';

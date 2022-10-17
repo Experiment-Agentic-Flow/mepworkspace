@@ -6,7 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { Injectable } from '@angular/core';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',

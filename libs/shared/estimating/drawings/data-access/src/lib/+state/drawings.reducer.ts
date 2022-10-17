@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/scales/model';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
