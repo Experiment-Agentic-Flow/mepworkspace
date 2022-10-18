@@ -87,6 +87,11 @@ export class LoginOrchestrationEffects {
           this.stateService.license$
         ),
         map(([_, sessionToken, customer, companySettings, license]) => {
+           //Instantiate selectedIndustries if not set
+           if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+            companySettings.selectedIndustries = [companySettings.industry];
+          } 
+
           const userFields = new GainsightUser();
           let userDetails;
           try {
@@ -107,8 +112,9 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license?.productSku ?? license?.sku;
           userFields.RegionNameCustom = companySettings.region;
-          userFields.IsElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
-          userFields.IsMechanicalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Mechanical);
+
+          userFields.isElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
+          userFields.isMechanicalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Mechanical);
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();
