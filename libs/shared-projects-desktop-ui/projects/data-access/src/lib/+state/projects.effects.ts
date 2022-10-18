@@ -60,7 +60,6 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         }),
         catchError((error) => {
           this.messageHandler.sendRequest('OnError', [ error.message ]);
-          this.projectsFacade.setSelectedProjectEvent({ event: 'OnError', projectId: undefined });
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
           return of(ProjectsActions.createProjectError());
         }))
@@ -121,7 +120,6 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         }),
         catchError((error) => {
           this.messageHandler.sendRequest('OnError', [ error.message ]);
-          this.projectsFacade.setSelectedProjectEvent({ event: 'OnError', projectId: undefined });
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
           return of(ProjectsActions.editProjectError());
         })

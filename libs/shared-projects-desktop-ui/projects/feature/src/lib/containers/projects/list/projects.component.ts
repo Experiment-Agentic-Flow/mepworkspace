@@ -103,7 +103,6 @@ export class ProjectsComponent implements OnInit {
 
   onEditClick(event) {
     this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
-    this.projectsFacade.setSelectedProjectEvent({ event: 'OnStartProjectEdit', projectId: this.selectedProjectId});
     this.projectsFacade.getProject(event);
   }
 
@@ -113,7 +112,6 @@ export class ProjectsComponent implements OnInit {
 
   createProject() {
     this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
-    this.projectsFacade.setSelectedProjectEvent({ event: 'OnStartProjectCreate', projectId: undefined });
     this.projectsGrid.createProject();
   }
 

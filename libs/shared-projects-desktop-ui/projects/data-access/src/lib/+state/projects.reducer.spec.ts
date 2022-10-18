@@ -3,8 +3,8 @@ import * as DesktopProjectsActions from './projects.actions';
 import { reducer } from './projects.reducer';
 
 describe('Desktop Projects Reducer', () => {
-  describe('loadProjectMyDistributors ', () => {
-    it('Should set myDistributors', () => {
+  describe('setSelectedProjectEvent ', () => {
+    it('Should set selectedProjectEvent', () => {
       const initialState = {
         selectedProjectEvent: undefined,
       };
@@ -15,12 +15,11 @@ describe('Desktop Projects Reducer', () => {
       };
 
       // Act
-      //const action = DesktopProjectsActions.getSelectedProjectEvent(selectedProjectEvent);
-      const newState = reducer(initialState as any, undefined);
+      const action = DesktopProjectsActions.setSelectedProjectEvent({ selectedProjectEvent: selectedProjectEvent });
+      const newState = reducer(initialState as any, action);
 
       // Assert
       expect(newState.selectedProjectEvent).toEqual(selectedProjectEvent);
-      //expect(newState.myDistributors[0]).toEqual({ name: 'First Distributor', relationshipId: '1' } as any);
     });
   });
 });

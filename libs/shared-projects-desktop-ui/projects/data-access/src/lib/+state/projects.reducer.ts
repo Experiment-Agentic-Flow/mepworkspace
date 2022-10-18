@@ -36,8 +36,5 @@ export const reducer = (state: SharedProjectsDesktopUiProjectsState | undefined,
     ...baseProjectsState, 
     selectedProjectEvent: state.selectedProjectEvent
   };
-  console.log('projects reducer');
-  console.log('ui state', state);
-  console.log('reducer action', action);
   return projectsReducer(SharedProjectsDesktopUiProjectState, action);
 };
