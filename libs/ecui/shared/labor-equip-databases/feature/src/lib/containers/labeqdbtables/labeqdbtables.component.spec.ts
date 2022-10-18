@@ -181,7 +181,13 @@ describe('LabEqDbTablesComponent', () => {
     component.tableIdForCreateOrEditDialog = TableId.trades;
 
     expect(component.tables[0].items.length).toBe(2);
-    let error = component.createOrEditRecord(TableId.trades, "carp", "Carpenter");
+
+    let error = component.createOrEditRecord(TableId.trades, "", "", true);
+    expect(error).toBeFalsy();
+    error = component.createOrEditRecord(TableId.trades, "", "", false);
+    expect(error).toBeTruthy();
+
+    error = component.createOrEditRecord(TableId.trades, "carp", "Carpenter");
     expect(component.tables[0].items.length).toBe(3);
     expect(error).toBeFalsy();
 
@@ -204,6 +210,10 @@ describe('LabEqDbTablesComponent', () => {
     expect(component.tables[0].items.length).toBe(3);
     expect(component.tables[0].items[0]["code"]).toBe("carp2");
     expect(component.tables[0].items[0]["name"]).toBe("Carpenter");
+
+    error = component.createOrEditRecord(TableId.trades, "12345678901234567890123456789012345678901234567890", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    expect(error).toBeTruthy();
+    expect(component.tables[0].items.length).toBe(3);
   });
 
   it('should createOrEditRecord crews', () => {
@@ -211,7 +221,12 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[2].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.crews, "carp", "Carpentry");
+    let error = component.createOrEditRecord(TableId.crews, "", "", true);
+    expect(error).toBeFalsy();
+    error = component.createOrEditRecord(TableId.crews, "", "", false);
+    expect(error).toBeTruthy();
+
+    error = component.createOrEditRecord(TableId.crews, "carp", "Carpentry");
     expect(component.tables[2].items.length).toBe(1);
     expect(error).toBeFalsy();
 
@@ -236,6 +251,10 @@ describe('LabEqDbTablesComponent', () => {
     expect(component.tables[2].items.length).toBe(2);
     expect(component.tables[2].items[1]["code"]).toBe("carp2");
     expect(component.tables[2].items[1]["name"]).toBe("Carpenter");
+
+    error = component.createOrEditRecord(TableId.crews, "12345678901234567890123456789012345678901234567890", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    expect(error).toBeTruthy();
+    expect(component.tables[0].items.length).toBe(2);
   });
 
   it('should createOrEditRecord ratetables', () => {
@@ -243,7 +262,12 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[1].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates");
+    let error = component.createOrEditRecord(TableId.ratetables, "", "", true);
+    expect(error).toBeFalsy();
+    error = component.createOrEditRecord(TableId.ratetables, "", "", false);
+    expect(error).toBeTruthy();
+
+    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates");
     expect(component.tables[1].items.length).toBe(1);
     expect(error).toBeFalsy();
 
@@ -268,6 +292,10 @@ describe('LabEqDbTablesComponent', () => {
     expect(error).toBeFalsy();
     expect(component.tables[1].items.length).toBe(2);
     expect(component.tables[1].items[1]["name"]).toBe("2022 RS Means Standard Labor Rates - In House");
+
+    error = component.createOrEditRecord(TableId.ratetables, "", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    expect(error).toBeTruthy();
+    expect(component.tables[0].items.length).toBe(2);
   });
 
   it('should createOrEditRecord blends', () => {
@@ -275,7 +303,12 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[3].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.blends, "", "10 Hours");
+    let error = component.createOrEditRecord(TableId.blends, "", "", true);
+    expect(error).toBeFalsy();
+    error = component.createOrEditRecord(TableId.blends, "", "", false);
+    expect(error).toBeTruthy();
+
+    error = component.createOrEditRecord(TableId.blends, "", "10 Hours");
     expect(component.tables[3].items.length).toBe(1);
     expect(error).toBeFalsy();
 
@@ -300,6 +333,10 @@ describe('LabEqDbTablesComponent', () => {
     expect(error).toBeFalsy();
     expect(component.tables[3].items.length).toBe(2);
     expect(component.tables[3].items[1]["name"]).toBe("Holiday Pay");
+
+    error = component.createOrEditRecord(TableId.blends, "", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    expect(error).toBeTruthy();
+    expect(component.tables[0].items.length).toBe(2);
   });
 
   it('should editSelectedRecord', () => {

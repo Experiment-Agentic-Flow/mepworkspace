@@ -1,28 +1,31 @@
-import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
 
 describe('ScalesService', () => {
-  let stateServiceStub: StateService = <any>{
-    allScales$: of([]),
-    allNewScales$: of([]),
-    allCalibratedScales$: of([]),
-    selectedDrawing$: of(<any>{}),
-    activeDrawingScale$: of(<any>{}),
-    isometricScale$: of(false),
-    isMetric$: of(),
-    userId$: of('user-id'),
-  };
+  let stateServiceStub: StateService;
+  let isometricScaleServiceStub;
 
-  const isometricScaleServiceStub = <any>{
-    getIsoScale() {},
-    getIsoMetricScale() {},
-  };
+  beforeEach(() => {
+    stateServiceStub = <any>{
+      allScales$: of([]),
+      allNewScales$: of([]),
+      allCalibratedScales$: of([]),
+      selectedDrawing$: of(<any>{}),
+      activeDrawingScale$: of(<any>{}),
+      isometricScale$: of(false),
+      isMetric$: of(),
+      userId$: of('user-id'),
+    };
 
-  beforeEach(() =>
+    isometricScaleServiceStub = <any>{
+      getIsoScale() {},
+      getIsoMetricScale() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -31,8 +34,8 @@ describe('ScalesService', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
       ],
-    })
-  );
+    });
+  });
 
   it('should be created', () => {
     const service: ScalesService = TestBed.inject(ScalesService);
@@ -40,53 +43,53 @@ describe('ScalesService', () => {
   });
 
   describe('scales$', () => {
-    const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name' }];
-    const oldScalesMock$ = of(oldScalesMock);
-    stateServiceStub.isometricScale$ = of(true);
-    stateServiceStub.isMetric$ = of(true);
-    const newScalesMock = <any[]>[
-      {
-        id: '132558',
-        name: '1/39 = 1',
-        screenLength: 1,
-        screenLengthUoM: 'Inches',
-        drawingLength: 5,
-        drawingUoM: null,
-        category: 'Metric',
-        scaleType: 'Metric',
-      },
-    ];
-
-    const newScalesMock$ = of(newScalesMock);
-
     beforeEach(() => {
+      const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name' }];
+      const oldScalesMock$ = of(oldScalesMock);
+      stateServiceStub.isometricScale$ = of(true);
+      stateServiceStub.isMetric$ = of(true);
+      const newScalesMock = <any[]>[
+        {
+          id: '132558',
+          name: '1/39 = 1',
+          screenLength: 1,
+          screenLengthUoM: 'Inches',
+          drawingLength: 5,
+          drawingUoM: null,
+          category: 'Metric',
+          scaleType: 'Metric',
+        },
+      ];
+      const newScalesMock$ = of(newScalesMock);
       stateServiceStub.allNewScales$ = newScalesMock$;
       stateServiceStub.allScales$ = oldScalesMock$;
       stateServiceStub.allCalibratedScales$ = of([]);
     });
 
-    it('should return the new scales', () => {
+    it('should return the new scales', (done) => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.scales$.subscribe((e) => emits.push(e));
 
-      expect(emits[0].length).toEqual(2);
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(2);
+        done();
+      });
     });
 
-    it('should return the new scales & drawing scale', () => {
+    it('should return the new scales & drawing scale', (done) => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.scales$.subscribe((e) => emits.push(e));
 
-      expect(emits[0].length).toEqual(3);
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(3);
+        done();
+      });
     });
 
-    it('should return the new scales + the orphaned old scale', () => {
+    it('should return the new scales + the orphaned old scale', (done) => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: 'old-scaleId',
@@ -94,22 +97,23 @@ describe('ScalesService', () => {
       });
 
       const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.scales$.subscribe((e) => emits.push(e));
-
-      expect(emits[0].length).toEqual(3);
-      expect(emits[0].some((scale) => scale.id === 'old-scaleId')).toBe(true);
-      expect(emits[0].some((scale) => scale.id === '132558')).toBe(true);
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(3);
+        expect(e.some((scale) => scale.id === 'old-scaleId')).toBe(true);
+        expect(e.some((scale) => scale.id === '132558')).toBe(true);
+        done();
+      });
     });
 
-    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', () => {
+    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', (done) => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.scales$.subscribe((e) => emits.push(e));
 
-      expect(emits[0].length).toEqual(3);
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(3);
+        done();
+      });
     });
 
     describe('sorting', () => {
@@ -152,7 +156,8 @@ describe('ScalesService', () => {
       });
 
       it('should sort by ascending name if no user customization is found', () => {
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem');
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -178,7 +183,8 @@ describe('ScalesService', () => {
             { name: 'drawingLength' },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -205,7 +211,8 @@ describe('ScalesService', () => {
             { name: 'drawingLength' },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -232,7 +239,8 @@ describe('ScalesService', () => {
             },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -259,7 +267,8 @@ describe('ScalesService', () => {
             { name: 'drawingLength' },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -286,7 +295,8 @@ describe('ScalesService', () => {
             { name: 'drawingLength' },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -313,7 +323,8 @@ describe('ScalesService', () => {
             },
           ],
         };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -323,7 +334,7 @@ describe('ScalesService', () => {
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name B');
         expect(emits[0][1].name).toEqual('Name C');
-        expect(emits[0][2].name).toEqual('Name A');
+        expect(emits[0][2].name).toEqual('Name A'); 
         expect(emits[0][3].name).toEqual('Name D');
         expect(emits[0][4]).toEqual(undefined); // Isometric scale
       });

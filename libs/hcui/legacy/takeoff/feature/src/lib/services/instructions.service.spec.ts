@@ -3,7 +3,7 @@ import { InstructionsService } from './instructions.service';
 import { of } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('InstructionsService', () => {
   let takeoffFacadeStub: TakeoffFacade;
