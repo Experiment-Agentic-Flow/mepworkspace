@@ -1,0 +1,52 @@
+import { Inject, Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as LogRocket from 'logrocket';
+import { filter, withLatestFrom } from 'rxjs/operators';
+import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.config';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LogRocketService {
+  public logRocketKey: string;
+
+  constructor(
+    @Inject(LogRocketDataAccessConfig) private env: LogRocketDataAccessConfig,
+    private mepAuthenticateFacade: MepAuthenticateFacade
+  ) {
+    this.logRocketKey = env.logRocketKey;
+  }
+
+  initLogRocket() {
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          const userName = x.name;
+          const userEmail = x.email;
+
+          LogRocket.init(this.logRocketKey, {
+            network: {
+              requestSanitizer: (request) => this.requestSanitizer(request)
+            },
+          });
+
+          LogRocket.identify(userName, { name: userName, email: userEmail });
+        }
+      });
+  }
+
+  requestSanitizer(request){
+    const myreq = <any>request;
+
+    if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+      // ignore the request response pair
+      return null;
+    }
+    // otherwise log the request normally
+    return request;
+  }
+}
