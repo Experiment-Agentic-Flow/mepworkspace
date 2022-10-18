@@ -10,6 +10,7 @@ import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
+import { unspecifiedCategoriesMap } from './util-data';
 
 @Injectable()
 export class UtilsService {
@@ -22,6 +23,7 @@ export class UtilsService {
   ]);
 
   readonly unspecifiedPLS = 'unspecified';
+
 
   unspecifiedPlsConnectionTypes: Record<string, string> = {};
   unspecifiedPlsCategoryData: Record<string, string>[] = [];
@@ -45,6 +47,7 @@ export class UtilsService {
     const properties = fittingsMap.get(mapKey);
     let components = [];
 
+
     if (!productLine || !fitting) {
       return of({ components, selectableItems: {} });
     }
@@ -54,7 +57,7 @@ export class UtilsService {
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
       return forkJoin([
         this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges),
-        this.contentService.getDimensionsForUnspecifiedPLs(fitting),
+        this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategoriesMap[mapKey]),
       ]).pipe(
         map(([componentsData, dimensions]) => {
           this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
@@ -221,13 +224,15 @@ export class UtilsService {
 
     (Object.keys(dimensions.openings) as Array<string>).forEach((opening) => {
       let openingProperty = properties.find((property) => property.propertyName === opening);
-      if (!selectableItems[openingProperty.propertyName]) {
-        selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
-      }
+      if (openingProperty != undefined) {
+        if (!selectableItems[openingProperty.propertyName]) {
+          selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
+        }
 
-      dimensions.openings[opening].forEach((openingValue) => {
-        selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
-      });
+        dimensions.openings[opening].forEach((openingValue) => {
+          selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
+        });
+      }
     });
 
     properties.forEach((prop) => {
