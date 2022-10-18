@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
