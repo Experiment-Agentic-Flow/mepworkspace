@@ -50,7 +50,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         hasMateria3DImage:item.data.modelSources?.find(cont => cont === "materia") !== undefined
       };
 
-      this.assembliesFacade.addTopazItem(topazItem);
+      this.assembliesFacade.addTopazItem([topazItem]);
       this.assembliesFacade.addAssemblyItemIn3D(topazItem);
     });
   }

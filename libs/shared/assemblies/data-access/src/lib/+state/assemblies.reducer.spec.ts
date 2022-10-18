@@ -306,7 +306,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -359,7 +359,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
