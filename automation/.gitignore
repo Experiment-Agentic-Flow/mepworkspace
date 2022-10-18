@@ -403,3 +403,9 @@ FodyWeavers.xsd
 
 # feature.cs files
 *.feature.cs
+
+# json files with credentials
+DevEnv.json
+StgEnv.json
+LocalEnv.json
+AppExecutionEnv.json
