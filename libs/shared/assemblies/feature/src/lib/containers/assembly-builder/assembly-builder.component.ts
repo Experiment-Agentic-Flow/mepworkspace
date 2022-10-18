@@ -77,9 +77,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
       .subscribe(([items, topazItems]) => {
         const assemblyItems = [];
+        const searchForTopazItems = [];
         for (const item of items) {
           if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-            this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
+            searchForTopazItems.push(item.assemblyItemData.sourceId);
           }
 
           const assemblyItem: AssemblyItem = {
@@ -90,16 +91,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
           };
           assemblyItems.push(assemblyItem);
         }
+
+        if(searchForTopazItems.length > 0){
+          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+        }
+
         this.assembliesFacade.updateAssemblyItems(assemblyItems);
+
+
       });
 
-    // this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
-    //   this.assembliesFacade.deleteAssemblyItemSuccess(id);
-    // });
-
-    // this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-    //   this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
-    // });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))

@@ -277,9 +277,9 @@ describe('AssembliesFacade', () => {
         measureType: 'Count',
         hasMateria3DImage: false,
       };
-      subject.addTopazItem(topazItem);
+      subject.addTopazItem([topazItem]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItem }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({topazItems: [topazItem] }));
     });
   });
 
