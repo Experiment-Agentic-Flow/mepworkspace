@@ -1,5 +1,4 @@
 using MEP.automation.core;
-//using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 
 namespace analyticsPortal_e2e.Pages
@@ -71,7 +70,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");     // (analytcisScoreTitleCSS, "Analytics Score");
+        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");  //(analytcisScoreTitleCSS, "Analytics Score");
       }
       catch
       {

@@ -67,12 +67,10 @@ namespace analyticsPortal_e2e.Steps
       string testRole = _scenarioContext.Get<string>("user");
       if (_webDriverManager.IsWebDriverLoggedin(testRole))
       {
-        Thread.Sleep(1000);
         _uICommonPage.MenuBtnClickableWait();
         _uICommonPage.ClickLogoutButton();
         Thread.Sleep(1000);
       }
-
     }
 
     [Given(@"Start login process for '(.*)' from public Home page")]
@@ -84,7 +82,7 @@ namespace analyticsPortal_e2e.Steps
       _caLoginHelper.StartByClickingSigninButton();
       _caLoginHelper.LoginAs(login.UserName, login.Password);
       _scenarioContext.Add("user", role);
-      _output.WriteLine(" current URL= " + _modusNavHelper.GetUrl());
+      _output.WriteLine(" current URL= " + _webDriverManager.WebDriver.Url);
     }
 
     [When(@"User navigates to (.*) page in CA")]

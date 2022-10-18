@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-//using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -61,6 +60,12 @@ namespace analyticsPortal_e2e.Pages
     public void ClickHelpButton() => helpButton.Click();
     public void ClickLogoutButton() => logoutButton.Click();
 
+    public void clickHomeButton() => homeButton.Click();
+    public void clickReportsButton() => reportsButton.Click();
+    public void clickContactsButton() => contactsButton.Click();
+    public void clickAlertsButton() => alertsButton.Click();
+    public void clickHelpButton() => helpButton.Click();
+
     public bool IsHomeButtonDisplayed()
     {
       bool isDisplayed;
@@ -88,9 +93,13 @@ namespace analyticsPortal_e2e.Pages
     }
 
     public void MenuBtnClickableWait2()
-    {
+      {
       _waitHelper.WaitUntilElementToBeClickable(menuButton, 30000);     // 
     }
+
+    public void clickTileMyProfile() => profileButton.Click();
+    private void pressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
+    //public void EnterUserName(string usrName) => userNameTextbox.SendKeys(usrName);
 
   }
 }

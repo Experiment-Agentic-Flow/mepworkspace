@@ -1,7 +1,7 @@
 using MEP.automation.core;
-//using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using System;
 
 namespace analyticsPortal_e2e.Pages
@@ -9,6 +9,7 @@ namespace analyticsPortal_e2e.Pages
   class ContactsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+    private WebDriverWait _webDriverWait;
     public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -34,6 +35,7 @@ namespace analyticsPortal_e2e.Pages
       try
       {
         isDisplayed = ActionsHelper.IsElementTextPresent(ContactsPageTitleText, "Contacts");
+        //var textDisplayed = ActionsHelper.ReturnText(analytcisScoreTitleCSS, ContactsPageTitleText);
       }
       catch
       {

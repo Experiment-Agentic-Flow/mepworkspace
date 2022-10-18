@@ -60,6 +60,7 @@ namespace analyticsPortal_e2e.Hooks
         }
         else                                                                            // if User already logged in, this re-uses the browser window
         {
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/home");
           new Pages.UICommonPage(webDriverManager).MenuBtnClickableWait();
         }
@@ -92,7 +93,6 @@ namespace analyticsPortal_e2e.Hooks
           new CALoginHelper(webDriverManager, output).WaitForLoginToFinish();
           new UICommonPage(webDriverManager).ClickLogoutButton();
         }
-
       }
 
       output.WriteLine("LOGINTEST: Starting Logintest Scenario: " + scenarioContext.ScenarioInfo.Title);
