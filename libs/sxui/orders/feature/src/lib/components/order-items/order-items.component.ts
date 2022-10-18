@@ -186,7 +186,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showSupplierQuantityCellNotification = (cell) => {
-    console.log(cell.data);
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
