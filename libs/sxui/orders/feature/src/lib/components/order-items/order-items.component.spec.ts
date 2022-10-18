@@ -86,12 +86,12 @@ describe('OrderItemsComponent', () => {
   ] as OrderLineViewModel[];
 
   beforeEach(waitForAsync(() => {
-      const mockGridOptions = () => ({
-        height: '500px',
-        editing: {},
-        columns: [{}] as any,
-        dataSource: [],
-      });
+    const mockGridOptions = () => ({
+      height: '500px',
+      editing: {},
+      columns: [{}] as any,
+      dataSource: [],
+    });
 
     const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
       getGridOptions: () => mockGridOptions(),
@@ -101,26 +101,29 @@ describe('OrderItemsComponent', () => {
       isSendToERPEnabled$: EMPTY,
     });
 
-      const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
-        id: {
-          dataField: 'id',
-        },
-        description: {
-          dataField: 'description',
-        },
-        totalPrice: {
-          dataField: 'totalPrice',
-        },
-        costCode: {
-          dataField: 'costCode',
-        },
-        quantity: {
-          dataField: 'quantity',
-        },
-        size: {
-          dataField: 'size',
-        },
-      });
+    const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
+      id: {
+        dataField: 'id',
+      },
+      description: {
+        dataField: 'description',
+      },
+      totalPrice: {
+        dataField: 'totalPrice',
+      },
+      costCode: {
+        dataField: 'costCode',
+      },
+      quantity: {
+        dataField: 'quantity',
+      },
+      supplierQuantity: {
+        dataField: 'supplierQuantity',
+      },
+      size: {
+        dataField: 'size',
+      },
+    });
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       orderLines$: EMPTY,
@@ -256,7 +259,8 @@ describe('OrderItemsComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         component.syncToERPButtonEnabled = true;
         component.ngOnChanges();
 
@@ -321,14 +325,46 @@ describe('OrderItemsComponent', () => {
       expect(result).toEqual(undefined);
     });
 
+    it('should show warning notification if order item supplier quantity value is zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.supplierQuantity.dataField = 'supplierQuantity';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.supplierQuantity.dataField}`]: 0 },
+        column: { dataField: columnDefinition.supplierQuantity.dataField },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should hide warning notification if order item supplier quantity value is greater than zero', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.supplierQuantity.dataField = 'supplierQuantity';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.supplierQuantity.dataField}`]: 1 },
+        column: { dataField: columnDefinition.supplierQuantity.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
     it('should assign selected order item to selectedRow$ subject when a grid row is selected', waitForAsync(() => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
 
       component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
-      }));
-    });
+    }));
+  });
 
   describe('Order items Subtitle', () => {
     [
@@ -562,7 +598,7 @@ describe('OrderItemsComponent', () => {
           id: 'test-id',
           unitPrice: 100,
           uom: 1,
-          quantity: 1
+          quantity: 1,
         },
       };
       const orderLineViews = [
@@ -580,7 +616,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 100,
           unitPrice: 10,
           uom: 1,
-        }
+        },
       ] as OrderLineViewModel[];
       component.selectedOrderLines = orderLineViews;
 
@@ -707,8 +743,8 @@ describe('OrderItemsComponent', () => {
           size: 'size-1',
           totalPrice: 100,
           unitPrice: 10,
-          uom: 1
-        }
+          uom: 1,
+        },
       ] as OrderLineViewModel[];
 
       component.selectedOrderLines = orderLineViews;
@@ -719,7 +755,8 @@ describe('OrderItemsComponent', () => {
       expect(toastService.error).toHaveBeenCalledWith(
         'Please complete the cost code for all purchase order items',
         null,
-        3000);
+        3000
+      );
     });
   });
 
@@ -864,8 +901,8 @@ describe('OrderItemsComponent', () => {
           totalPrice: 100,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-code-test'
-        }
+          costCode: 'cost-code-test',
+        },
       ] as OrderLineViewModel[];
 
       ordersFacade.order$ = of(mockOrder);
@@ -905,14 +942,14 @@ describe('OrderItemsComponent', () => {
 
       it('should display error-toast message', () => {
         const translocoService = TestBed.inject(TranslocoService);
-          spyOn(translocoService, 'translate')
-          .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.purchaseOrderNo})
+        spyOn(translocoService, 'translate')
+          .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.purchaseOrderNo })
           .and.returnValue('Purchase Order purchase-order-no-1 sync failed');
 
         isSyncOrderFailureSubject.next(true);
         fixture.detectChanges();
 
-        component.isSendToERPEnabled$.subscribe(val => {
+        component.isSendToERPEnabled$.subscribe((val) => {
           expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);
@@ -998,7 +1035,7 @@ describe('OrderItemsComponent', () => {
       expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
   });
-  
+
   describe('Cell editing changed event', () => {
     it('should emit an event to notify a cell is editing when a cell edit starts', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
@@ -1025,6 +1062,60 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onRowUpdated({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('On row prepared', () => {
+    let component: OrderItemsComponent;
+    let event: any;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      event = <any>{
+        cells: [
+          {
+            column: {
+              dataField: 'quantity',
+            },
+            value: 10,
+          },
+          {
+            column: {
+              dataField: 'supplierQuantity',
+            },
+            value: 0,
+          },
+        ],
+        rowElement: {
+          cells: [
+            {
+              style: {
+                textDecoration: '',
+              },
+            },
+          ],
+        },
+      };
+    });
+
+    it('should set text decoration to line-through of all columns of the order item that has zero supplier quantity', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onRowPrepared(event);
+
+      expect(event.rowElement.cells[0].style.textDecoration).toEqual('line-through');
+    });
+
+    it('should not set text decoration of all columns of the order item that has supplier quantity greater than zero', () => {
+      event.cells[1].value = 10;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onRowPrepared(event);
+
+      expect(event.rowElement.cells[0].style.textDecoration).toEqual('');
     });
   });
 

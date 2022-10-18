@@ -70,7 +70,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService
+    private stateService: StateService,
+    private orderItemsGridColumnDefinitions: OrderItemsGridColumnDefinitions
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -129,12 +130,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
   }
 
   setupDatasource(): void {
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
       this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-      if(this.gridOptions) {
+      if (this.gridOptions) {
         this.gridOptions.dataSource = this.selectedOrderLines;
       }
     });
@@ -157,6 +159,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     switch (cell.column.dataField) {
       case this.ordersColumnsDefinitions.quantity.dataField:
         return this.showQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.supplierQuantity.dataField:
+        return this.showSupplierQuantityCellNotification(cell);
       case this.ordersColumnsDefinitions.costCode.dataField:
         return this.showCostCodeCellNotification(cell);
     }
@@ -165,18 +169,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showCostCodeCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions;
 
-    if(this.syncToERPButtonEnabled) {
+    if (this.syncToERPButtonEnabled) {
       notification = redCellNotificationOptions;
-      notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
-      notification.visible = !(cell.data[cell.column.dataField]);
+      notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`);
+      notification.visible = !cell.data[cell.column.dataField];
     }
 
     return notification;
-  }
+  };
 
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
+  };
+
+  private showSupplierQuantityCellNotification = (cell) => {
+    console.log(cell.data);
+    const notification = redCellNotificationOptions;
+    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   };
@@ -190,14 +202,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
 
-    if(event.newData.costCode != undefined) {
-      this.selectedOrderLines.forEach(orderLines => {
-        if(orderLines.id === event.oldData.id) {
+    if (event.newData.costCode != undefined) {
+      this.selectedOrderLines.forEach((orderLines) => {
+        if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
       });
     }
   };
+
+  private onRowPrepared(event: { rowElement: any; cells: any[] }) {
+    const isSupplierQuantityZero = event.cells.some(
+      (cell) =>
+        cell.column.dataField === this.orderItemsGridColumnDefinitions.supplierQuantity.dataField && cell.value === 0
+    );
+    if (isSupplierQuantityZero) {
+      Array.from(event.rowElement.cells).forEach((cell: any) => {
+        cell.style.textDecoration = 'line-through';
+      });
+    }
+  }
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
@@ -255,12 +279,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   syncOrderEvent = (event: boolean) => {
     this.synOrderButtonClicked.emit(event);
-  }
+  };
 
   public syncOrder() {
-    this.orderCanBeSync = this.selectedOrderLines.every(orderLine => orderLine.costCode);
+    this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(this.orderCanBeSync) {
+    if (this.orderCanBeSync) {
       const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
       const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
       const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
@@ -276,7 +300,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       );
 
       result.afterClosed$
-        .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+        .pipe(
+          filter((isConfirmed) => !!isConfirmed),
+          take(1)
+        )
         .subscribe(() => {
           this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
@@ -285,13 +312,19 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          const orderNumber = this.order.purchaseOrderNo;
+            const orderNumber = this.order.purchaseOrderNo;
 
-          this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
+            this.toastService.error(
+              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
+            );
+          });
         });
-      });
     } else {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
     }
   }
 
@@ -312,7 +345,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private setGridColumnEditing(order: OrderViewModel) {
-    const isEditable = !(order.isDigital && (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending))
+    const isEditable = !(
+      order.isDigital &&
+      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending)
+    );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
       .filter((column) => column.allowEditing)
