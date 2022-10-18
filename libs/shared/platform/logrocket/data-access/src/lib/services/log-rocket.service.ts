@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as LogRocket from 'logrocket';
 import { filter, withLatestFrom } from 'rxjs/operators';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
-import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
+import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.config';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,7 @@ export class LogRocketService {
   public logRocketKey: string;
 
   constructor(
-    @Inject(MepAuthenticateDataAccessConfig) private env: MepAuthenticateDataAccessConfig,
+    @Inject(LogRocketDataAccessConfig) private env: LogRocketDataAccessConfig,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     this.logRocketKey = env.logRocketKey;
@@ -30,22 +30,23 @@ export class LogRocketService {
 
           LogRocket.init(this.logRocketKey, {
             network: {
-              requestSanitizer: (request) => {
-                const myreq = <any>request;
-
-                if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
-                  // ignore the request response pair
-                  return null;
-                }
-
-                // otherwise log the request normally
-                return request;
-              },
+              requestSanitizer: (request) => this.requestSanitizer(request)
             },
           });
 
           LogRocket.identify(userName, { name: userName, email: userEmail });
         }
       });
+  }
+
+  requestSanitizer(request){
+    const myreq = <any>request;
+
+    if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+      // ignore the request response pair
+      return null;
+    }
+    // otherwise log the request normally
+    return request;
   }
 }

@@ -22,6 +22,7 @@ import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()

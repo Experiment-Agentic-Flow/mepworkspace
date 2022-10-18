@@ -170,6 +170,7 @@
     "shared-navigation-data-access": "libs/shared/navigation/data-access",
     "shared-navigation-feature": "libs/shared/navigation/feature",
     "shared-navigation-model": "libs/shared/navigation/model",
+    "shared-platform-logrocket-data-access": "libs/shared/platform/logrocket/data-access",
     "shared-platform-mep-authenticate-data-access": "libs/shared/platform/mep-authenticate/data-access",
     "shared-platform-mep-authenticate-feature": "libs/shared/platform/mep-authenticate/feature",
     "shared-platform-mep-contacts-data-access": "libs/shared/platform/mep-contacts/data-access",

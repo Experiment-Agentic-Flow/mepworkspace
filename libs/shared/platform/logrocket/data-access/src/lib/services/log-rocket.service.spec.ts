@@ -1,23 +1,24 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
-import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
+
 import * as LogRocket from 'logrocket';
 import { LogRocketService } from './log-rocket.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.config';
 
 describe('LogRocketService', () => {
   let service: LogRocketService;
-  let configStub: MepAuthenticateDataAccessConfig;
+  let configStub: LogRocketDataAccessConfig;
 
   beforeEach(() => {
     configStub = {
-      logRocketKey: 'logRocketKeyId',
-    } as MepAuthenticateDataAccessConfig;
+      logRocketKey: 'nrtgow/truest',
+    } as LogRocketDataAccessConfig;
     TestBed.configureTestingModule({
       providers: [
         LogRocketService,
-        { provide: MepAuthenticateDataAccessConfig, useValue: configStub },
+        { provide: LogRocketDataAccessConfig, useValue: configStub },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
@@ -49,9 +50,9 @@ describe('LogRocketService', () => {
     mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
 
     const service: LogRocketService = TestBed.inject(LogRocketService);
-
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
+    service.logRocketKey = 'nrtgow/truest';
+    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
+    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
     service.initLogRocket();
 
     expect(initSpy).toHaveBeenCalled();
@@ -73,11 +74,28 @@ describe('LogRocketService', () => {
 
     const service: LogRocketService = TestBed.inject(LogRocketService);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
+    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
+    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
     service.initLogRocket();
 
     expect(initSpy).not.toHaveBeenCalled();
     expect(identifySpy).not.toHaveBeenCalled();
+  });
+
+  it('should return null  when requestSanitizer is called with url with aptrinsic ', () => {
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+    
+    const request = { url: 'data/aptrinsic' };
+    const result = service.requestSanitizer(request);
+
+    expect(result).toEqual(null);
+  });
+
+  it('should return the request when requestSanitizer is called', () => {
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+    const request = { url: 'data/test' };
+    const result = service.requestSanitizer(request);
+
+    expect(result).toEqual(request);
   });
 });

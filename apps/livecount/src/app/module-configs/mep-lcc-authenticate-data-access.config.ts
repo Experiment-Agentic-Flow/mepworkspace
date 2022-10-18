@@ -10,5 +10,4 @@ export const mepLccAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig
   consumerKey: environment.consumerKey,
   logoutUrl: environment.logoutUrl,
   tpaasUrl: environment.tpaasUrl,
-  logRocketKey: environment.logRocketKey,
 };
