@@ -42,7 +42,8 @@ namespace analyticsPortal_e2e.Hooks
       else
       {
         output.WriteLine($"ORIG Starting webdriver for Construction Analytics:  {featureContext.FeatureInfo.Title}");
-        webDriverManager.StartWebDriver(scenarioRegionIndustry, 1100, 750);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 750);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))              // if User is not logged in, this logs User in
         {
@@ -83,7 +84,8 @@ namespace analyticsPortal_e2e.Hooks
       else
       {
         output.WriteLine($"LOGINTEST: Starting webdriver for Construction Analytics:  {featureContext.FeatureInfo.Title}, role= {scenarioRegionIndustry}" );
-        webDriverManager.StartWebDriver(scenarioRegionIndustry, 1400, 825);  
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 800);
 
         if (webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))              // if User is logged in, this logs User out
         {
