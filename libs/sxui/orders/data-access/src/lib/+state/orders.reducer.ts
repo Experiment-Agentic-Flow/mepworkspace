@@ -106,13 +106,16 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.refreshStatus, (state) => {
+    const orderLines = cloneDeep(state.orderLines);
+    setupMockSupplierValues(orderLines);
     return {
       ...state,
       order: {
         ...state.order,
-        status: OrderStatusEnum.ChangesPending
-      }
-    }
+        status: OrderStatusEnum.ChangesPending,
+      },
+      orderLines,
+    };
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
@@ -122,4 +125,32 @@ const ordersReducer = createReducer(
 
 export function reducer(state: OrdersState | undefined, action: Action) {
   return ordersReducer(state, action);
+}
+
+function setupMockSupplierValues(orderLines: OrderLineViewModel[]) {
+  const mockValue = 1;
+  orderLines.forEach((order: OrderLineViewModel, index) => {
+    switch (index) {
+      case 1:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = 0;
+        break;
+      case 2:
+        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierQuantity = order.quantity;
+        break;
+      case 3:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = order.quantity - mockValue;
+        break;
+      case 4:
+        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierQuantity = order.quantity - mockValue;
+        break;
+      default:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = order.quantity;
+        break;
+    }
+  });
 }
