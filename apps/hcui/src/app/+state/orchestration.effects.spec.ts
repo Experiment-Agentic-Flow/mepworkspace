@@ -1066,7 +1066,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess and saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess and setLastUsedWorkBreakdowns on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -1085,11 +1085,14 @@ describe('Orchestration effects', () => {
       const effect = TestBed.inject(OrchestrationEffects);
 
       expect(effect.takeoffWithSagaCreated$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+          c: WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: estimateLineItem,
+          })
         })
       );
     });
