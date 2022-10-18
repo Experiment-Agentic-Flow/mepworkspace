@@ -85,6 +85,7 @@ import { ProcurementProjectsStateService } from './module-services/procurement-p
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -96,7 +97,7 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -203,6 +204,7 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],

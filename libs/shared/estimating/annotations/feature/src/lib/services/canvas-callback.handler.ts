@@ -107,14 +107,15 @@ export class CanvasCallbackHandler {
         ) {
           dataHandlerOptions.saveNewIsometricCallback(event.data);
         } else {
-          const { objects, groupCount, options, takeoffIdsToDelete } = event.data;
+          const { objects, groupCount, options, takeoffIdsToDelete, viewport } = event.data;
           this.saveAnnotationObjects(
             objects,
             groupCount,
             options,
             takeoffIdsToDelete,
             dataHandlerOptions,
-            activeDrawingId
+            activeDrawingId,
+            viewport
           );
         }
         break;
@@ -153,7 +154,8 @@ export class CanvasCallbackHandler {
     options,
     takeoffIdsToDelete: string[],
     dataHandlerOptions: DataHandlerOptions,
-    activeDrawingId: string
+    activeDrawingId: string,
+    viewport?: any
   ) {
     if (objects?.length < 1) {
       return;
@@ -176,7 +178,19 @@ export class CanvasCallbackHandler {
       } else {
         this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
       }
-    } else {
+    }else if (annotationGroup.annotations[0].groupType === "linkedView"){
+      const transform =  
+      {
+        a: viewport.zoomValue,
+        b: 0,
+        c: 0,
+        d: viewport.zoomValue,
+        tx: viewport.absolutePanX,
+        ty: viewport.absolutePanY,
+      }
+      this.annotationsFacade.updateLinkedViewAnnotation(annotationGroup, transform);
+    } 
+    else {
       this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
     }
   }

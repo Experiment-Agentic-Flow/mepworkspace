@@ -6,7 +6,8 @@ import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -111,15 +112,15 @@ export class AppComponent implements OnInit {
     });
     window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
       if(event.key == "closeTabs" && event.newValue == "true"){
-        window.close();      
+        window.close();
       }
     });
     window.addEventListener('beforeunload', ()=>{
       /** Setting to close all opened tabs when closing the window */
-       localStorage.setItem(this.closeTabs,"true");   
+       localStorage.setItem(this.closeTabs,"true");
       });
     window.addEventListener('unload', ()=>{
-      localStorage.removeItem(this.closeTabs);     
+      localStorage.removeItem(this.closeTabs);
       });
   }
 
@@ -428,7 +429,7 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    this.mepAuthenticateFacade.logout();    
+    this.mepAuthenticateFacade.logout();
   }
 
   setLanguage(lang: string) {
