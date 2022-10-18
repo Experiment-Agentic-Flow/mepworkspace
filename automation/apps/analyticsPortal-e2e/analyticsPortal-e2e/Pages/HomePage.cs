@@ -1,12 +1,10 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 
 namespace analyticsPortal_e2e.Pages
 {
   class HomePage : BasePageModel
   {
-
     public HomePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -16,6 +14,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byMyProfileCard = By.CssSelector("div.card > img[alt='My Profile']");
     private By _byDefaultTitlePBI = By.CssSelector("h2#defaultTitle");
     private By _byAboutInfoCloseButton = By.CssSelector("div > app-about > div.modal-footer > button");
+    private By _byMfgModusContent = By.CssSelector("div.modus-content");
     private IWebElement myProfileCard => WebDriver.FindElement(_byMyProfileCard);
     private IWebElement gotoReportsButton => WebDriver.FindElement(By.Id("reportsLink"));                // Internal, Contractor users
     private IWebElement gotoContactsButton => WebDriver.FindElement(By.CssSelector("div > a[href='/contacts']"));    // Contractor user
@@ -39,16 +38,15 @@ namespace analyticsPortal_e2e.Pages
 
 
     // Methods to access elements
-    public bool WaitForMyProfileCardToDisplay() => ActionsHelper.IsElementDisplayed(myProfileCard, 3000);
-    public void clickGoToReportsButton() => gotoReportsButton.Click();
-
-    public void clickShowAboutInfoButton() => showAboutInfoButton.Click();
-    public void clickTileMyProfile() => showMyProfileButton.Click();
-    public void pressEscapeKeyShowMyProfile() => showMyProfileButton.SendKeys(Keys.Escape);
-    //public void EnterUserName(string usrName) => userNameTextbox.SendKeys(usrName);
+    public bool WaitForMyProfileCardToDisplay() => ActionsHelper.IsElementDisplayed(myProfileCard);
+    public void ClickGoToReportsButton() => gotoReportsButton.Click();
+    public void ClickShowAboutInfoButton() => showAboutInfoButton.Click();
+    public void ClickTileMyProfile() => showMyProfileButton.Click();
+    public void PressEscapeKeyShowMyProfile() => showMyProfileButton.SendKeys(Keys.Escape);
     public void WaitForPowerBILoadingImageToClose() => ActionsHelper.IsElementInvisible(_byPBILoadingImg, 10000);
-    private void pressEscapeKeyShowAboutInfoKey() => showAboutInfoButton.SendKeys(Keys.Escape);
-    private void pressCloseAboutInfoButton() => aboutInfoCloseButton.Click();
+    private void PressEscapeKeyShowAboutInfoKey() => showAboutInfoButton.SendKeys(Keys.Escape);
+    private void PressCloseAboutInfoButton() => aboutInfoCloseButton.Click();
+    public void WaitForHomePageContentToDisplay() => WaitHelper.WaitUntilElementIsVisible(_byMfgModusContent, 10000);
 
     public bool IsGoToReportsButtonDisplayed()            // Contractor User
     {
@@ -57,7 +55,6 @@ namespace analyticsPortal_e2e.Pages
       try
       {
         isDisplayed = ActionsHelper.IsElementDisplayed(gotoReportsButton);
-        //var textDisplayed = ActionsHelper.ReturnText(analyticsScoreTitleCSS, _byAnalyticsScoreCSS);
       }
       catch
       {
@@ -73,7 +70,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");     // (analytcisScoreTitleCSS, "Analytics Score");
+        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");  //(analytcisScoreTitleCSS, "Analytics Score");
       }
       catch
       {
@@ -90,10 +87,6 @@ namespace analyticsPortal_e2e.Pages
       try
       {
         isDisplayed = ActionsHelper.IsElementEnabled(showAboutInfoButton);
-        clickShowAboutInfoButton();
-        pressCloseAboutInfoButton();
-
-        //var textDisplayed = ActionsHelper.ReturnText(analyticsScoreTitleCSS, _byAnalyticsScoreCSS);
       }
       catch
       {
@@ -101,7 +94,6 @@ namespace analyticsPortal_e2e.Pages
       }
       return isDisplayed;
     }
-
 
   }
 }

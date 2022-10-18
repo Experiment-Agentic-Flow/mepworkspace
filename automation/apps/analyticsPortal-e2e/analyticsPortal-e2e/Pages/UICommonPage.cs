@@ -1,9 +1,11 @@
 using MEP.automation.core;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using System.Threading;
+using System;
+using SeleniumExtras.WaitHelpers;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -20,10 +22,12 @@ namespace analyticsPortal_e2e.Pages
 
     private By _byCATopHeader = By.Id("ca-header");
     private By _byCALogoTopHeader = By.CssSelector("#logoLink > a");
+    private By _byCALogoId = By.Id("logoLink");
     private By _byMenuButton = By.CssSelector("#menuButton > a");
+    private By _byMenuBtnDiv = By.CssSelector("#menuButton");
     private By _byHomeButton = By.CssSelector("#mainSidebar a[href='/home'] > span > i");
     private By _byHomeButtonText = By.CssSelector("#mainSidebar a[href='/home']");
-    private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");         //  li > a[href = '/reports'] > span > i
+    private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");  
     private By _byReportsButtonText = By.CssSelector("li > a[href = '/reports']");
     private By _byContactsButton = By.CssSelector("li > a[href = '/contacts'] > span > i");
     private By _byContactsButtonText = By.CssSelector("li > a[href = '/contacts']");
@@ -32,6 +36,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byHelpButton = By.CssSelector("li > a[href = '/help'] > span");
     private By _byHelpButtonText = By.CssSelector("li > a[href = '/help'] > span > em");
     private By _byProfileButton = By.CssSelector("#profileButton > a");
+    private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div > div.body-text:nth-child(1)");
+    private By _byProfileCancelButton = By.CssSelector("button.btn.btn-outline-dark");
     private By _byLogoutButton = By.CssSelector("#logoutButton > a");
 
     private IWebElement menuButton => WebDriver.FindElement(_byMenuButton);
@@ -42,9 +48,17 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement helpButton => WebDriver.FindElement(_byHelpButton);
     private IWebElement profileButton => WebDriver.FindElement(_byProfileButton);
     private IWebElement logoutButton => WebDriver.FindElement(_byLogoutButton);
+    private IWebElement emailAddress => WebDriver.FindElement(_byProfileEmailAddress);
+    private IWebElement myProfileCancelButton => WebDriver.FindElement(_byProfileCancelButton);
 
 
     // Methods to access elements
+    public void ClickHomeButton() => homeButton.Click();
+    public void ClickReportsButton() => reportsButton.Click();
+    public void ClickContactsButton() => contactsButton.Click();
+    public void ClickAlertsButton() => alertsButton.Click();
+    public void ClickHelpButton() => helpButton.Click();
+    public void ClickLogoutButton() => logoutButton.Click();
 
     public void clickHomeButton() => homeButton.Click();
     public void clickReportsButton() => reportsButton.Click();
@@ -66,35 +80,21 @@ namespace analyticsPortal_e2e.Pages
       return isDisplayed;
     }
 
-    private void NavigateTo(string nextPage)
+    public void ClickMyProfile() => profileButton.Click();
+    public void PressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
+    public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(emailAddress, _byProfileEmailAddress);
+    public void ClickMyProfileCancelButton() => myProfileCancelButton.Click();
+
+
+    public void MenuBtnClickableWait()
     {
-      Thread.Sleep(2000);
-      switch (nextPage)
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
+      wait.Until(ExpectedConditions.ElementToBeClickable(_byMenuButton));
+    }
+
+    public void MenuBtnClickableWait2()
       {
-        case "Home":
-          homeButton.Click();
-          _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-          break;
-        case "Reports":
-          reportsButton.Click();
-          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          break;
-        case "Contacts":
-          contactsButton.Click();
-          _waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
-          break;
-        case "Alerts":
-          alertsButton.Click();
-          _waitHelper.WaitUntilUrlContains("alerts", Times.MINUTE);
-          break;
-        case "Help":
-          helpButton.Click();
-          _waitHelper.WaitUntilUrlContains("help", Times.MINUTE);
-          break;
-        default:
-          //_output.WriteLine("Invalid page");
-          break;
-      }
+      _waitHelper.WaitUntilElementToBeClickable(menuButton, 30000);     // 
     }
 
     public void clickTileMyProfile() => profileButton.Click();

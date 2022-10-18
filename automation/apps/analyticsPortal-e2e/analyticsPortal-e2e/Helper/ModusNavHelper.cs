@@ -1,6 +1,6 @@
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -17,79 +17,84 @@ namespace analyticsPortal_e2e.Helper
     private WebDriverWait _webDriverWait;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private readonly UICommonPage _uiCommonPage;
+    private readonly UICommonPage _uICommonPage;
     private readonly PublicHomePage _publicHomePage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly ContactsPage _contactsPage;
     private readonly AlertsPage _alertsPage;
     private readonly HelpPage _helpPage;
+    private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
 
     public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _uiCommonPage = new UICommonPage(_webDriverManager);
+      _uICommonPage = new UICommonPage(_webDriverManager);
       _publicHomePage = new PublicHomePage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _contactsPage = new ContactsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
+      _tidPage = new TidPage(_webDriverManager);
       _output = output;
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    public void StartByClickingSigninButton() => _publicHomePage.ClickSigninButton();
-    public void StartByClickingLearnAboutMFGlink() => _publicHomePage.ClickLearnAboutManufacturersLink();
-
-    public void page_load_complete()
+    public void gotoPage(string viewPage)
     {
-      _webDriverWait.Until(d => ((IJavaScriptExecutor)d).ExecuteScript("return document.readyState").Equals("complete"));
-      IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
-      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
-      wait.Until(wd => js.ExecuteScript("return document.readyState").ToString() == "complete");
+      IWebElement link = WaitAndFindElement(By.LinkText(viewPage));
+      link.Click();
+    }
+
+    private IWebElement WaitAndFindElement(By locator)
+    {
+      return _webDriverWait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
     }
 
     public void NavigateToPage(string nextPage)
     {
 
+      _uICommonPage.MenuBtnClickableWait();
+
       switch (nextPage)
       {
         case "HomeMFG":
-          _uiCommonPage.clickHomeButton();
+          _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForPowerBILoadingImageToClose();    
           break;
         case "HomeINT":                                    
         case "HomeCTR":                                     
-          _uiCommonPage.clickHomeButton();
+          _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForMyProfileCardToDisplay();
           break;
         case "ReportsMFG":
         case "ReportsCTR":
         case "ReportsINT":
-          _uiCommonPage.clickReportsButton();
+          _uICommonPage.ClickReportsButton();
           _waitHelper.WaitUntilUrlContains("reports");
           _reportsPage.WaitForLoadingDataModalToClose();
           _reportsPage.WaitForReportsPageTitleToDisplay();
           break;
         case "Contacts":
-          _uiCommonPage.clickContactsButton();
+          _uICommonPage.ClickContactsButton();
           _waitHelper.WaitUntilUrlContains("contacts");
+          _contactsPage.WaitForGettingContactsModalToBeVisible();
           _contactsPage.WaitForGettingContactsModalToClose();
           break;
         case "Alerts":
-          _uiCommonPage.clickAlertsButton();
+          _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
-          _uiCommonPage.clickHelpButton();
+          _uICommonPage.ClickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
           _helpPage.WaitForContactInformationCardToDisplay();
           break;
@@ -97,7 +102,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("Invalid page");
           break;
       }
-      Thread.Sleep(2000);
+      Thread.Sleep(1000);
     }
 
     public bool VerifyPageLoaded(string targetPage)
@@ -147,7 +152,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void DefaultPageLoaded(string userRole)
     {
-      _publicHomePage.WaitForSignInLogoToBeInvisibile();
 
       switch (userRole)
       {
@@ -165,6 +169,7 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
     }
+
 
   }
 }

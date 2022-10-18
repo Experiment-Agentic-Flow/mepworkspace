@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -14,7 +13,6 @@ namespace analyticsPortal_e2e.Pages
     public AlertsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
     //  Elements

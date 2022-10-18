@@ -1,8 +1,9 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
 using System;
 
 namespace analyticsPortal_e2e.Pages
@@ -11,16 +12,20 @@ namespace analyticsPortal_e2e.Pages
   {
     private WebDriverManager _webDriverManager;
     private WebDriverWait _webDriverWait;
+    private WaitHelper _waitHelper;
 
     public PublicHomePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     // Elements
     private By _byAcquiringSignInSpinner = By.CssSelector("app-login > div > p.card-caption");
-    private By _bySigninLoadingAnimationLogo = By.CssSelector("divloader > img[alt='Loading Animation']");
+    private By _bySigninLoadingAnimationLogo = By.CssSelector("div.loader > img[alt='Loading Animation']");
+    private By _pCardCaption = By.CssSelector("p.card-caption");
+
     private By _bySigninLink = By.CssSelector(".trimble-logo + a");
     private By _byTopBannerPageTitle = By.CssSelector("a[title='Home']");
     private By _byTrimbleLogo = By.CssSelector("app-unauthenticated-header div.trimble-logo");
@@ -39,7 +44,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byTrimbleMEPLinkedInLink = By.CssSelector("li.email > a");
     private By _byPrivacyPolicyLink = By.XPath("//a[text()='Privacy Policy']");
 
-    private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_bySigninLoadingAnimationLogo);
+    private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_pCardCaption);
     private IWebElement caLogin => WebDriver.FindElement(_bySigninLink);
     private IWebElement topBannerPageTitle => WebDriver.FindElement(_byTopBannerPageTitle);
 
@@ -47,8 +52,16 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement learnAboutManufacturersLink => WebDriver.FindElement(_byLearnAboutManufacturers);
 
     // Methods to access elements
-    public void WaitForSignInLogoToBeInvisibile() => ActionsHelper.IsElementInvisible(_bySigninLoadingAnimationLogo);
+    public void WaitForSignInLogoToBeVisible() => ActionsHelper.IsElementTextPresent(signinLoadingAnimationLogo, "Acquiring User Information...");
+    public void WaitForSignInLogoToBeInvisible() => ActionsHelper.IsElementInvisible(_bySigninLoadingAnimationLogo);
+    public void WaitForSignInLinkToBeVisible() => ActionsHelper.IsElementTextPresent(caLogin, "Sign In", 8000);
+    public void SignInLinkClickableWait()
+    {
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
+      wait.Until(ExpectedConditions.ElementToBeClickable(caLogin));
+    }
     public void ClickSigninButton() => caLogin.Click();
+
     public void ClickLearnAboutContractorsLink() => learnAboutContractorsLink.Click();
     public void ClickLearnAboutManufacturersLink() => learnAboutManufacturersLink.Click();
     public string getPageTitle => WebDriver.Title;
