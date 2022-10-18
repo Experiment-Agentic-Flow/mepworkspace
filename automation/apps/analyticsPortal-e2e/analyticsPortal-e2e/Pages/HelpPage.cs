@@ -1,9 +1,6 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -17,7 +14,6 @@ namespace analyticsPortal_e2e.Pages
     public HelpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
     //   HELP page elements 
