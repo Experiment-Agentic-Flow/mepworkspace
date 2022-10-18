@@ -8,7 +8,6 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Threading;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -16,16 +15,11 @@ namespace analyticsPortal_e2e.Helper
   [ExcludeFromCodeCoverage]
   class CALoginHelper
   {
-    private WebDriverWait _webDriverWait;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private readonly UICommonPage _uiCommonPage;
+    private readonly UICommonPage _uICommonPage;
     private readonly PublicHomePage _publicHomePage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
-    private readonly ContactsPage _contactsPage;
-    private readonly AlertsPage _alertsPage;
-    private readonly HelpPage _helpPage;
     private readonly TidPage _tidPage;
     private readonly ModusNavHelper _modusNavHelper;
     private ITestOutputHelper _output;
@@ -34,18 +28,13 @@ namespace analyticsPortal_e2e.Helper
     public CALoginHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
-      _uiCommonPage = new UICommonPage(_webDriverManager);
+      _uICommonPage = new UICommonPage(_webDriverManager);
       _publicHomePage = new PublicHomePage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
-      _contactsPage = new ContactsPage(_webDriverManager);
-      _alertsPage = new AlertsPage(_webDriverManager);
-      _helpPage = new HelpPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
-      _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
       _loginHelper = new LoginHelper(_webDriverManager);
     }
 
@@ -55,15 +44,15 @@ namespace analyticsPortal_e2e.Helper
     {
       _publicHomePage.WaitForSignInLogoToBeInvisible();
       _reportsPage.WaitForLoadingDataModalToClose();
-      _uiCommonPage.MenuBtnClickableWait();
+      _uICommonPage.MenuBtnClickableWait();
       _reportsPage.WaitForReportsPageTitleToDisplay();
 
     }
 
     public void WaitForLoginToFinish()
     {
-      _output.WriteLine("^^^ GivenLoggedInAsUser() > current URL= " + _modusNavHelper.GetUrl());
-      _uiCommonPage.MenuBtnClickableWait();
+      //_output.WriteLine("^^^ GivenLoggedInAsUser() > current URL= " +  _webDriverManager.WebDriver.Url); 
+      _uICommonPage.MenuBtnClickableWait();
 
       if (_webDriverManager.WebDriver.Url.Contains("reports"))
       {

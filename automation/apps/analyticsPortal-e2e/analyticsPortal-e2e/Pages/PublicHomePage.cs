@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-//using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -48,6 +47,7 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_pCardCaption);
     private IWebElement caLogin => WebDriver.FindElement(_bySigninLink);
     private IWebElement topBannerPageTitle => WebDriver.FindElement(_byTopBannerPageTitle);
+
     private IWebElement learnAboutContractorsLink => WebDriver.FindElement(_byLearnAboutContractors);
     private IWebElement learnAboutManufacturersLink => WebDriver.FindElement(_byLearnAboutManufacturers);
 
@@ -65,7 +65,7 @@ namespace analyticsPortal_e2e.Pages
     public void ClickLearnAboutContractorsLink() => learnAboutContractorsLink.Click();
     public void ClickLearnAboutManufacturersLink() => learnAboutManufacturersLink.Click();
     public string getPageTitle => WebDriver.Title;
- 
+
     public bool WaitForAuthenticatedLoginToFinish()      
     {
       bool isDisplayed;
@@ -93,6 +93,23 @@ namespace analyticsPortal_e2e.Pages
       return combinedResult;
     }
 
+
+
+    public string GetUrl()
+    {
+      return WebDriver.Url;
+    }
+
+    public void gotoPage(string viewPage)
+    {
+      IWebElement link = WaitAndFindElement(By.LinkText(viewPage));
+      link.Click();
+    }
+
+    private IWebElement WaitAndFindElement(By locator)
+    {
+      return _webDriverWait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
+    }
 
   }
 }

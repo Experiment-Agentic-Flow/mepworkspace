@@ -1,6 +1,5 @@
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
-//using MEP.automation.core.Pages;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
@@ -44,11 +43,6 @@ namespace analyticsPortal_e2e.Helper
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    public string GetUrl()
-    {
-      return _webDriverManager.WebDriver.Url;
-    }
-
     public void gotoPage(string viewPage)
     {
       IWebElement link = WaitAndFindElement(By.LinkText(viewPage));
@@ -73,7 +67,7 @@ namespace analyticsPortal_e2e.Helper
           _homePage.WaitForPowerBILoadingImageToClose();    
           break;
         case "HomeINT":                                    
-        case "HomeCTR":
+        case "HomeCTR":                                     
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForMyProfileCardToDisplay();
@@ -158,8 +152,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void DefaultPageLoaded(string userRole)
     {
-      _publicHomePage.WaitForSignInLogoToBeInvisible();
-      _uICommonPage.MenuBtnClickableWait();
 
       switch (userRole)
       {

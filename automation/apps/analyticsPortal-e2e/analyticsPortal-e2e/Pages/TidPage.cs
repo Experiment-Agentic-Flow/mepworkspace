@@ -5,11 +5,8 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using analyticsPortal_e2e.Helper;
 using MEP.automation.core;
-//using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using System.Threading;
-//using MEP.automation.core.Helper;
-
 
 namespace analyticsPortal_e2e.Pages
 {
