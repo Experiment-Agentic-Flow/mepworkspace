@@ -78,7 +78,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     });
 
     this.descriptionForm = formBuilder.group({
-      customDescription: ['', [Validators.required]],
+      customDescription: [''],
     });
 
     this.updateNoteForm = formBuilder.group({
@@ -208,9 +208,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChangeCustomDescriptionText(description: string) {
-    if (description) {
       this.updateCustomDescriptionTextValue.next(description);
-    }
   }
 
   canDisplayAreaAndPerimeter() {
