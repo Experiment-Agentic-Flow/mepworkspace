@@ -2,12 +2,12 @@ import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScalesService } from './scales.service';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{
