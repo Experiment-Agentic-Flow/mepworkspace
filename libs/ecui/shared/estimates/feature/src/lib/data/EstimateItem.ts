@@ -9,7 +9,7 @@ import { WbsType } from "./WbsType";
 import { WbsItem } from "./WbsItem";
 import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
-import { DataType, FieldChange, nameof  } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldChange, nameof, CanvasLink} from "@hcworkspace/ecui/utils-common";
 import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewGroupRow, ViewGroupEndRow, ViewRow } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row";
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec";
@@ -44,6 +44,8 @@ export class EstimateItemBase extends EstimatingEntity {
 
     code: string;
     description: string;
+
+    canvasLinks: CanvasLink[];
 
     //takeoffQuantity: number;
     protected _takeoffQuantity: number;
@@ -480,6 +482,7 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("createdOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
+        defaultObject[EstimateItem.nameof("canvasLinks")] = [];
 
         Object.assign(defaultRec, defaultObject);
         EstimateItem.defaultEstimateItem = defaultRec;

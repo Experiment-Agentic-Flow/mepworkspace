@@ -620,7 +620,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       variable.linked = !variable.linked;
 
       if (variable.linked) {
-        variable.annotationGroupId = this.selectedAnnotationGroup.id;
+        variable.annotationId = this.selectedAnnotationGroup.id;
         variable.drawingId = this.selectedAnnotationGroup.drawingId;
         this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
         this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
@@ -628,7 +628,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       } else {
         variable.textInputLogic.setValueDirect('');
         variable.isReadOnly = false;
-        variable.annotationGroupId = null;
+        variable.annotationId = null;
         variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
         this.takeoffCalculatorValues.forEach((value) => {
@@ -656,7 +656,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   updateLinkedVariableValues(annotationGroupId: string) {
     this.variablesList.forEach((variable) => {
-      if (variable.annotationGroupId === annotationGroupId && variable.linked) {
+      if (variable.annotationId === annotationGroupId && variable.linked) {
         variable.textInputLogic.setValueDirect(this.getAnnotationValue() ?? '');
 
         // to calculate quantity result

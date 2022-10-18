@@ -1035,30 +1035,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
         if (change.key === this.variableKey) {
+          let oldValue = new CanvasLink();
+          if (this.variableLinkChanges) {
+            oldValue.annotationId = this.variableLinkChanges.annotationId;
+            oldValue.drawingId = this.variableLinkChanges.drawingId;
+            oldValue.variableId = this.variableLinkChanges.variable.id;
+          } else {
+            oldValue = null;
+          }
+
           this.variableLinkChanges = JSON.parse(change.value.value).variable;
 
           let canvasLink = new CanvasLink();
-          canvasLink.annotationId = this.variableLinkChanges.annotationGroupId;
+          canvasLink.annotationId = this.variableLinkChanges.annotationId;
           canvasLink.drawingId = this.variableLinkChanges.drawingId;
           canvasLink.variableId = this.variableLinkChanges.variable.id;
 
-          let trackableChangeUpdate = new TrackableChangeUpdate(
-            this.selectedEstimateItem.id,
-            this.selectedEstimateItem.id,
-            EstimateItem.typeId,
-            'canvasLink',
-            undefined,
-            canvasLink
-          );
-          //this.estimateDataAccess.writeToHistory([trackableChange]);
+          const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
 
-          this.estimateDataAccess.updateItem(
+          let trackableChangeUpdate = new TrackableChangeUpdate(
+            estimateItem.id,
+            estimateItem.id,
             EstimateItem.typeId,
-            this.selectedEstimateItem,
-            'canvasLink',
-            trackableChangeUpdate,
-            ChangeMethod.CanvasLink
+            EstimateItem.nameof("canvasLinks"),
+            oldValue ? [oldValue] : null,
+            [canvasLink]
           );
+          trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+
+          this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
 
         if (change.key === this.takeoffQuantityResultKey) {
