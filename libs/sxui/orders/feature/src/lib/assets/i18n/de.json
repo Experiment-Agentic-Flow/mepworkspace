@@ -62,6 +62,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Angegebener Preis",
     "supplierPrice": "Lieferantenpreis",
+    "supplierPriceDifferentTooltip": "Der Lieferantenpreis für diesen Artikel weicht von dem angegebenen Preis ab",
     "quantity": "Menge",
     "submittedQuantity": "Angegebene Menge",
     "supplierQuantity": "Lieferant Menge",
@@ -69,7 +70,8 @@
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
-    "supplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
+    "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
+    "supplierQuantityDifferentTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",

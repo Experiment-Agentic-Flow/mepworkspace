@@ -12,6 +12,7 @@ import {
   MEPCellNotificationOptions,
   MEPGridOptions,
   redCellNotificationOptions,
+  amberCellNotificationOption,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -161,6 +162,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         return this.showQuantityCellNotification(cell);
       case this.ordersColumnsDefinitions.supplierQuantity.dataField:
         return this.showSupplierQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.supplierPrice.dataField:
+        return this.showSupplierPriceCellNotification(cell);
       case this.ordersColumnsDefinitions.costCode.dataField:
         return this.showCostCodeCellNotification(cell);
     }
@@ -178,7 +181,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     return notification;
   };
 
-
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
@@ -187,9 +189,35 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showSupplierQuantityCellNotification = (cell) => {
-    const notification = redCellNotificationOptions;
-    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantityTooltip`);
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    let notification: MEPCellNotificationOptions;
+    const isSupplierQuantityExisting = cell.data[cell.column.dataField] > 0;
+    const isSupplierQuantityDifferentThanRequested = cell.data['supplierQuantity'] >= cell.data['quantity'];
+
+    if (!isSupplierQuantityExisting) {
+      notification = redCellNotificationOptions;
+      notification.tooltip = this.translocoService.translate(
+        `${this.translationBaseSelector}.noSupplierQuantityTooltip`
+      );
+      notification.visible = !isSupplierQuantityExisting;
+    } else if (!isSupplierQuantityDifferentThanRequested) {
+      notification = amberCellNotificationOption;
+      notification.notificationCssClass = 'notification';
+      notification.tooltip = this.translocoService.translate(
+        `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
+      );
+      notification.visible = !isSupplierQuantityDifferentThanRequested;
+    }
+
+    return notification;
+  };
+
+  private showSupplierPriceCellNotification = (cell) => {
+    const notification = amberCellNotificationOption;
+    notification.notificationCssClass = 'notification';
+    notification.tooltip = this.translocoService.translate(
+      `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
+    );
+    notification.visible = cell.data['supplierPrice'] !== cell.data['totalPrice'] && cell.data['supplierQuantity'] > 0;
     return notification;
   };
 
