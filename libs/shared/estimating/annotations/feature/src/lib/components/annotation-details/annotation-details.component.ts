@@ -1,19 +1,19 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
-const { GROUP_TYPE } = AnnotationsConstants;
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+
 @Component({
   selector: 'mep-annotation-details',
   templateUrl: './annotation-details.component.html',

@@ -12,7 +12,7 @@ import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;

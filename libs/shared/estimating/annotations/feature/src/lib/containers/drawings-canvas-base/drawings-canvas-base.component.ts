@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -44,7 +44,7 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
