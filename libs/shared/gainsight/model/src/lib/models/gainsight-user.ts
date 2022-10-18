@@ -8,6 +8,6 @@ export class GainsightUser {
   subscriptionId: string;
   RegionNameCustom: string;
   BrowserLanguage: string;
-  IsElectricalUser: boolean;
-  IsMechanicalUser: boolean;
+  isElectricalUser: boolean;
+  isMechanicalUser: boolean;
 }
