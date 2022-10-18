@@ -14,6 +14,7 @@ namespace MEP.automation.project.Pages
     private By _byCancelButton = By.Id("btnCancelProject");
     private By _byDescription = By.Id("projectDescription");   
     private By _byEndDate = By.Id("endDate");
+    private By _byInternalProjectId = By.Id("internalProjectId");
     private By _byInviteEmail = By.Id("emailDisplayValue");
     private By _byName = By.Id("projectName");
     private By _byPagePopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
@@ -26,6 +27,7 @@ namespace MEP.automation.project.Pages
     private IWebElement _cancelButton => WebDriver.FindElement(_byCancelButton);
     private IWebElement _description => WebDriver.FindElement(_byDescription);
     private IWebElement _endDate => WebDriver.FindElement(_byEndDate).FindElement(_byTextInput);
+    private IWebElement _internalProjectId => WebDriver.FindElement(_byInternalProjectId);
     private IWebElement _inviteEmail => WebDriver.FindElement(_byInviteEmail);
     private IWebElement _name => WebDriver.FindElement(_byName);
     private IWebElement _saveButton => WebDriver.FindElement(_bySaveButton);
@@ -43,11 +45,15 @@ namespace MEP.automation.project.Pages
 
     public string ReturnEndDate() => ActionsHelper.ReturnAttributeValue(_endDate, _byTextInput, "value");
 
+    public string ReturnInternalProjectId() => ActionsHelper.ReturnAttributeValue(_internalProjectId, _byInternalProjectId, "value");
+
     public string ReturnInviteEmail() => ActionsHelper.ReturnText(_inviteEmail, _byInviteEmail);    
 
     public string ReturnName() => ActionsHelper.ReturnAttributeValue(_name, _byName, "value");
 
     public string ReturnStartDate() => ActionsHelper.ReturnAttributeValue(_startDate, _byTextInput, "value");
+
+    public void WaitUntilInternalProjectIdIsVisible() => ActionsHelper.IsElementVisible(_byInternalProjectId);
 
     public void WaitUntilInviteEmailIsVisible() => ActionsHelper.IsElementVisible(_byInviteEmail);
 
