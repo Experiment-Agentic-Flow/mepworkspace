@@ -2297,7 +2297,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
+        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
         const annotationGroup = {
           id: 'group_123',
           drawingId: 'draw_123',
@@ -2311,7 +2311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
           data: {
             linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-            viewData: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+            viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
           },
         } as CanvasCallback;
 

@@ -21,6 +21,7 @@ import { map } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/scales/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -312,6 +313,10 @@ export class AnnotationsFacade {
 
   saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
+
+  updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix) {
+    this.store.dispatch(AnnotationActions.updateLinkedViewAnnotation(linkedViewAnnotationGroup,viewport));
   }
 
   deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {

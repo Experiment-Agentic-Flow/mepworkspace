@@ -115,7 +115,7 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(ProjectsActions.createProjectSuccess),
         tap((action: any) => {
-          this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
+          this.router.navigate([`./${action.payload.id}/estimates`], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }
@@ -340,7 +340,10 @@ export class OrchestrationEffects {
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+          return TakeoffOrchestratorActions.saveTakeoff({
+            lineItems: lineItemsToCreate,
+            annotationGroup: annotationGroup,
+          });
         }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
@@ -451,6 +454,9 @@ export class OrchestrationEffects {
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+          WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: action.takeoffInformation.estimateLineItems[0],
+          })
         ];
       })
     )
