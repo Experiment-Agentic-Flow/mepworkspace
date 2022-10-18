@@ -14,6 +14,7 @@
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
   "editProjectTooltip": "Edit Project",
+  "editProjectDisabledTooltip": "To edit a project, select a project",
   "createProject": "Create Project",
   "selectProject": "Select Project",
   "selectProjectTooltip" : "To select a project, select a row"
