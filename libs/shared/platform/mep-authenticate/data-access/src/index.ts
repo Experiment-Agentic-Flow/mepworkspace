@@ -18,4 +18,3 @@ export * from './lib/services/httpintercept.service';
 export * from './lib/models/authorization-claims.model';
 export * from './lib/models/session-response.model';
 export * from './lib/models/session-token.model';
-export * from './lib/services/log-rocket.service';
