@@ -8,8 +8,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import {
   Discipline,
-  ductCategories,
   ductFittingsCategories,
+  ductRectangularCategories,
+  ductRoundCategories,
   pipeCategories,
   RectangularShape,
   RoundShape,
@@ -66,15 +67,15 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RoundShape, name: RoundShape },
-      fitting: 'pipe',
-      expectedCategories: pipeCategories,
+      fitting: 'Duct Round',
+      expectedCategories: ductRoundCategories,
     },
     {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RectangularShape, name: RectangularShape },
       fitting: 'duct',
-      expectedCategories: ductCategories,
+      expectedCategories: ductRectangularCategories,
     },
     {
       openMode: OpenMode.ForFittings,
