@@ -13,15 +13,15 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-legacy-ipaddress',
       outputFile: 'shared-legacy-ipaddress.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-legacy-ipaddress/coverage'),
-      thresholds: {
+      check: {
         global: {
           branches: 100,
           functions: 93,
-          lines: 97,
-          statements: 98,
+          lines: 95,
+          statements: 96,
         },
       },
     },

@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 
 import { RepriceComponent } from './reprice.component';
 import { RepriceMode } from './helpers/reprice-mode';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe('RepriceComponent', () => {
   let component: RepriceComponent;
@@ -25,9 +27,19 @@ describe('RepriceComponent', () => {
       },
     };
     await TestBed.configureTestingModule({
+      imports: [MatIconModule],
       declarations: [RepriceComponent],
       providers: [{ provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }],
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   });
 
   beforeEach(() => {

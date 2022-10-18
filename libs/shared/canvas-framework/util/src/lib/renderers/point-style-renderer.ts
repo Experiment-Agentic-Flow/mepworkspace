@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasRenderer } from './canvas-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 import * as C2S from 'canvas2svg';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 export const libs = {
   Canvas2SVG: C2S,
 };
@@ -84,7 +84,7 @@ export class PointStyleRenderer {
 
   toSVG(renderStyle: {
     circleStyle: string;
-    symbolPointId: string;
+    symbolPointId?: string;
     size: number;
     fill: string;
     stroke: { width: number; color: string };
@@ -92,14 +92,22 @@ export class PointStyleRenderer {
     top: number;
   }): string {
     const { circleStyle, symbolPointId, size, fill, stroke, left, top } = renderStyle;
+
+    if (circleStyle === CIRCLE_STYLES.symbolPoint) {
+      try {
+        return this.symbolPointRenderer.toSVG(symbolPointId, size, fill, stroke.color, left, top);
+      } catch (err) {
+        console.error(`Failed to render symbol point to svg: "${err}"`);
+        // continue to default canvas render
+      }
+    }
+
     const width = left * 2;
     const height = top * 2;
     const ctx = new libs.Canvas2SVG(width, height);
     this.canvasRenderer.setCanvasContext(ctx);
 
     switch (circleStyle) {
-      case CIRCLE_STYLES.symbolPoint:
-        return this.symbolPointRenderer.toSVG(symbolPointId, size, fill, stroke.color, left, top);
       case CIRCLE_STYLES.circleOutline:
         this.canvasRenderer.renderTransparentCircle(size / 2, { x: left, y: top });
         this.canvasRenderer.renderCircleOutline(size / 2, stroke, { x: left, y: top });

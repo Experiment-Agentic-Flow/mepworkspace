@@ -1,0 +1,242 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
+import { BehaviorSubject, of } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
+import { TrimbleNotificationsService, signalR } from './trimble-notifications.service';
+
+describe('TrimbleNotificationsService', () => {
+  let drawingsConfig: DrawingsDataAccessConfig;
+  let stateService: StateService;
+  let trimbleNotificationsService: TrimbleNotificationsService;
+
+  let hubConnectionBuilder: HubConnectionBuilder;
+  let hubConnection: HubConnection;
+
+  beforeEach(() => {
+    drawingsConfig = {
+      trimbleNotificationsURI: 'trimble-notifications-uri',
+    } as DrawingsDataAccessConfig;
+
+    stateService = {
+      currentUserId$: of('current-user-id'),
+      authToken$: of('current-auth-token'),
+    } as StateService;
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        TrimbleNotificationsService,
+        { provide: DrawingsDataAccessConfig, useValue: drawingsConfig },
+        { provide: StateService, useValue: stateService },
+      ],
+    });
+    trimbleNotificationsService = TestBed.inject(TrimbleNotificationsService);
+
+    hubConnection = {
+      start: jasmine.createSpy('start').and.callFake(function () {
+        return Promise.resolve();
+      }),
+      on: jasmine.createSpy('on').and.callFake(function () {}),
+      onclose: jasmine.createSpy('onclose').and.callFake(function () {}),
+      off: jasmine.createSpy('off').and.callFake(function () {}),
+    } as Partial<HubConnection> as HubConnection;
+    hubConnectionBuilder = {
+      withUrl: jasmine.createSpy('withUrl').and.callFake(function () {
+        return this;
+      }),
+      configureLogging: jasmine.createSpy('configureLogging').and.callFake(function () {
+        return this;
+      }),
+      build: jasmine.createSpy('build').and.callFake(function () {
+        return { ...hubConnection };
+      }),
+    } as Partial<HubConnectionBuilder> as HubConnectionBuilder;
+    signalR.HubConnectionBuilder = jasmine.createSpy().and.callFake(function () {
+      Object.assign(this, hubConnectionBuilder);
+      return this;
+    }) as any;
+  });
+
+  describe('startConnection()', () => {
+    it('should build and start the connection for the active user', () => {
+      trimbleNotificationsService.startConnection();
+
+      expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'trimble-notifications-uri/notification?userId=current-user-id&authToken=current-auth-token',
+      ]);
+      expect(hubConnectionBuilder.withUrl).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
+      expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledWith(LogLevel.Information);
+      expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
+
+      expect(hubConnection.start).toHaveBeenCalled();
+      expect(hubConnection.on).toHaveBeenCalled();
+      expect(hubConnection.onclose).toHaveBeenCalled();
+    });
+
+    it('should not build a new connection if already connecting', () => {
+      Object.assign(hubConnection, { state: HubConnectionState.Connecting });
+      trimbleNotificationsService.startConnection();
+      trimbleNotificationsService.startConnection();
+
+      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not build a new connection if already connected', () => {
+      Object.assign(hubConnection, { state: HubConnectionState.Connected });
+      trimbleNotificationsService.startConnection();
+      trimbleNotificationsService.startConnection();
+
+      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not build a new connection until current user id and auth token are defined', () => {
+      stateService.currentUserId$ = new BehaviorSubject<string>(undefined);
+      stateService.authToken$ = new BehaviorSubject<string>(undefined);
+
+      trimbleNotificationsService.startConnection();
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.currentUserId$ as BehaviorSubject<string>).next('valid-user-id');
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.authToken$ as BehaviorSubject<string>).next('valid-auth-token');
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
+        'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token'
+      );
+    });
+
+    it('should build a new connection if disconnected', () => {
+      Object.assign(hubConnection, { state: HubConnectionState.Disconnected });
+      trimbleNotificationsService.startConnection();
+      trimbleNotificationsService.startConnection();
+
+      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should log a connection start error', (done) => {
+      (hubConnection.start as jasmine.Spy).and.callFake(() => {
+        return Promise.reject('😢');
+      });
+      spyOn(console, 'error');
+
+      trimbleNotificationsService.startConnection();
+
+      // queue microtask to assert only after start rejects
+      queueMicrotask(() => {
+        expect(console.error).toHaveBeenCalledWith('😢');
+        done();
+      });
+    });
+
+    it('should restart connection on close', () => {
+      trimbleNotificationsService.startConnection();
+      const [onCloseCallback] = (hubConnection.onclose as jasmine.Spy).calls.mostRecent().args;
+      spyOn(trimbleNotificationsService, 'startConnection');
+
+      onCloseCallback();
+
+      expect((hubConnection.off as jasmine.Spy).calls.argsFor(0)).toEqual(['Notify']);
+      expect(hubConnection.off).toHaveBeenCalledBefore(trimbleNotificationsService.startConnection as jasmine.Spy);
+    });
+
+    it('should emit drawingCreated notifications for converted file', (done) => {
+      trimbleNotificationsService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+        expect(args.drawingId).toBe('test-drawing-id');
+        expect(args.estimateId).toBe('test-estimate-id');
+        expect(args.isFileConverted).toBe(true);
+        done();
+      });
+
+      trimbleNotificationsService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'drawing.created',
+        group: 'current-user-id',
+        parameters: {
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+          isFileConverted: 'True',
+        },
+        service: 'MEP.Drawing',
+      });
+    });
+
+    it('should emit drawingCreated notifications for not-converted file', (done) => {
+      trimbleNotificationsService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+        expect(args.drawingId).toBe('test-drawing-id');
+        expect(args.estimateId).toBe('test-estimate-id');
+        expect(args.isFileConverted).toBe(false);
+        done();
+      });
+
+      trimbleNotificationsService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'drawing.created',
+        group: 'current-user-id',
+        parameters: {
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+          isFileConverted: 'False',
+        },
+        service: 'MEP.Drawing',
+      });
+    });
+
+    it('should emit conversionError notifications', (done) => {
+      trimbleNotificationsService.conversionError$.pipe(take(1)).subscribe((args) => {
+        expect(args.drawingId).toBe('test-drawing-id');
+        expect(args.estimateId).toBe('test-estimate-id');
+        done();
+      });
+
+      trimbleNotificationsService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'conversion.error',
+        group: 'current-user-id',
+        parameters: {
+          drawingId: 'test-drawing-id',
+          jobId: 'test-estimate-id',
+        },
+        service: '"Trimble.Conversion"',
+      });
+    });
+
+    it('should log invalid notifications', () => {
+      trimbleNotificationsService.startConnection();
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+      spyOn(console, 'warn');
+
+      onNotify(null);
+
+      expect(console.warn).toHaveBeenCalledWith('Invalid SignalR notification message.');
+    });
+
+    it('should log unknown notifications', () => {
+      trimbleNotificationsService.startConnection();
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+      spyOn(console, 'debug');
+
+      onNotify({
+        command: 'unknown.command.name',
+      });
+
+      expect(console.debug).toHaveBeenCalledWith('Unknown SignalR notification command.');
+    });
+  });
+});

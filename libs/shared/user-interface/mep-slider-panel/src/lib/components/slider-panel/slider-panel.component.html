@@ -1,5 +1,15 @@
 <div *ngIf="isOpen && grayBackground" class="gray-background"></div>
 <div
+  id="additional-button-area"
+  #additionalButton
+  [style.margin-top]="panelTopPosition ? panelTopPosition : null"
+  class="additional-button-area"
+  [style.right]="slideDirection === 'right' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
+  [style.left]="slideDirection === 'left' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
+>
+  <ng-template [ngTemplateOutlet]="additionalButtonTemplate"></ng-template>
+</div>
+<div
   #panel
   id="sidePanel"
   [style.width]="panelWidth + 'px'"
@@ -11,23 +21,27 @@
   <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth + 'px'">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
-      <button id="closePanel" type="button" class="btn close-icon-holder" (click)="closePanel()" [attr.title]="closePanelTitle">
+      <button
+        id="closePanel"
+        type="button"
+        class="btn close-icon-holder"
+        (click)="closePanel()"
+        [attr.title]="closePanelTitle"
+      >
         <i class="ticons ticons-content_close"></i>
       </button>
     </div>
   </div>
-  <div class="panel-content"
+  <div
+    class="panel-content"
     [mepSpinner]="showMepBusy"
     [mepSpinnerSize]="mepBusySize"
-    [mepSpinnerPosition]="mepBusyPosition">
+    [mepSpinnerPosition]="mepBusyPosition"
+  >
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
-  <div
-    [style.width]="panelWidth + 'px'"
-    class="panel-footer"
-    *ngIf="panelFooter"
-    [hidden]="isFooterHidden">
+  <div [style.width]="panelWidth + 'px'" class="panel-footer" *ngIf="panelFooter" [hidden]="isFooterHidden">
     <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
   </div>
 </div>

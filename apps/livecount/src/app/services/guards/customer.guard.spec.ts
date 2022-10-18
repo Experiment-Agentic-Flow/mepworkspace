@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
-import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
 import { customerFacadeStub } from './../../../../stubs/servicesStubs';
 
 import { ROUTE_PATHS } from '../../app.constants';

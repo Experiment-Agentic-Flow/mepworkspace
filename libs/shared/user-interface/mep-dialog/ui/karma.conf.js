@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-user-interface-mep-dialog-ui',
       outputFile: 'shared-user-interface-mep-dialog-ui.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-user-interface-mep-dialog-ui/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

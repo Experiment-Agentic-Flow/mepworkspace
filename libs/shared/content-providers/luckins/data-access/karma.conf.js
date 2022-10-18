@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-content-providers-luckins-data-access',
       outputFile: 'shared-content-providers-luckins-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-content-providers-luckins-data-access/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

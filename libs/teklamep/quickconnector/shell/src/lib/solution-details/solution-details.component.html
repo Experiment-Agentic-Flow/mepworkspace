@@ -1,43 +1,28 @@
-<div class="dx-fieldset list-height details-container" *transloco="let t">
-    <div class="selected-label">
-      <label>{{ t(selectedSolutionLabel) }}</label>
+<div class="details-container" *transloco="let t">
+  <div class="selected-label">
+    <label>{{ t(selectedSolutionLabel) }}</label>
+  </div>
+
+  <div class="solution-container">
+    <div [ngClass]="{ hideContainer: !isSelectedSolution }" class="selected-solution-div">
+      <div class="container-width">
+        <div class="web3d-div">
+          <div (auxclick)="focusCamera()" id="web3d-viewer" class="component-view" #viewerParent></div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedSolution" class="no-margin properties-div">
+          <div *ngFor="let element of selectedSolution.uniqueArticleData">
+            <div class="text-overflow">
+              <span *ngIf="element.count > 0" class="element-count">{{element.count}} {{element.category}},</span>
+              <span class="element-description">{{element.descriptionToDisplay}}</span>
+            </div>
+          </div>
+      </div>
     </div>
-  
-    <div class="solution-container">
-      <div *ngIf="selectedSolution" class="selected-solution-div">
-        <div class="container-width">
-          <div class="img-div">
-            <img
-              class="component-view"
-              alt="no image"
-              [src]="selectedSolution.image"
-            />
-          </div>
-        </div>
-  
-        <div class="no-margin properties-div">
-          <div
-            class="flex-row"
-            *ngFor="let element of selectedSolution.uniqueArticleData"
-          >
-            <div
-              class="col-sm-12 no-padding-right label-text property-line-height prop-quantity"
-            >
-              {{ element.count }}
-            </div>
-            <div
-              class="col-sm-12 text-overflow property-line-height prop-description"
-              placement="left"
-            >
-              {{ element.descriptionToDisplay }}
-            </div>
-          </div>
-        </div>
-      </div>
-  
-      <div *ngIf="!selectedSolution" class="no-selection-container">
-        <span class="no-select-text">{{ t(selectSolutionLabel) }}</span>
-      </div>
+
+    <div *ngIf="!selectedSolution" class="no-selection-container">
+      <span class="no-select-text">{{ t(selectSolutionLabel) }}</span>
     </div>
   </div>
-  
+</div>

@@ -132,13 +132,7 @@ export class ConditionUtils {
         if ( ! value)
             return "";
 
-        const locale = FieldUtils.comparisonLocale;
-        if (locale === "en" || locale.startsWith("en-"))
-            value = value.toLowerCase();
-        else
-            value = value.toLocaleLowerCase(locale);
-
-        return value;
+        return FieldUtils.toLocaleLowerCase(value);
     }
 
     /**

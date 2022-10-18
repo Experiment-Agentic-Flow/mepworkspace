@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -24,16 +24,22 @@ export const environment: IEnvironment = {
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
+  logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://services.trimbleplatform.com/procurementorder',
+  contractorIntegrationURI: 'https://cloud.api.trimble.com/topaz/contractor-integration/v3',
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  showToasts: true,
+  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',
   type: 'prod',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'tod_moore@trimble.com',
+  requestSupplierToName: 'Tod Moore',
 };

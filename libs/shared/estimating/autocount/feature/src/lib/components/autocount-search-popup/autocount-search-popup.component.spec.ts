@@ -6,7 +6,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea, RepeatSearchOptions, RepeatSearchSource, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -540,12 +540,13 @@ describe('AutocountSearchPopupComponent', () => {
 
     it('if secondary, should emit editSearchArea event with secondary area', () => {
       spyOn(component.editSearchArea, 'emit');
-      const secondarySearchArea = {
+      const secondarySearchArea: SecondarySearchArea = {
         searchId: 'parent-search-id',
         centerX: 8,
         centerY: 9,
         height: 2,
         width: 3,
+        orientation: 45,
       };
       component.init('', { secondarySearchArea } as PatternSearchArea, 0);
 

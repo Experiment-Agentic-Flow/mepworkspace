@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyFolderResponse, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -24,7 +24,7 @@ describe('AssembliesService', () => {
       const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
-        name: '123W'
+        name: '123W',
       } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolderR);
@@ -40,7 +40,7 @@ describe('AssembliesService', () => {
       const assemblyFolderR = {
         id: '122sd-rr-4f-wwsf-6',
         path: 'ctuiRoot/Electrical/123W',
-        name: '123W'
+        name: '123W',
       } as AssemblyFolderResponse;
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
       const result = assembliesService.mapAssemblyFolderResponseToAssemblyFolder(
@@ -59,7 +59,7 @@ describe('AssembliesService', () => {
   describe('getFoldersByParentId', () => {
     it('should get assemblies folders by parent id', () => {
       const assembliesFolders: AssemblyFolderResponse[] = [
-        { id: '123', path: 'Folder1', name: 'Folder1'},
+        { id: '123', path: 'Folder1', name: 'Folder1' },
         { id: '1234', path: 'Folder1/Folder2', name: 'Folder2' },
       ] as any;
 
@@ -72,7 +72,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getFoldersByParentId('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/123-tt894-sjjf-3756');
+      const request = httpTestingController.expectOne('http://asset.service/folders/123-tt894-sjjf-3756');
       request.flush(assembliesFolders);
 
       expect(request.request.method).toEqual('GET');
@@ -97,7 +97,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://asset.service/file/files/folderId');
+      const request = httpTestingController.expectOne('http://asset.service/files/folder/folderId');
       request.flush(assemblies);
 
       expect(request.request.method).toEqual('GET');
@@ -128,7 +128,7 @@ describe('AssembliesService', () => {
       assembliesService.deleteAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/file/files/delete?fileId=123-tt894-sjjf-3756'
+        'http://customassemblies.service/files/123-tt894-sjjf-3756'
       );
       request.flush('');
 
@@ -148,7 +148,7 @@ describe('AssembliesService', () => {
 
       assembliesService.addNewFolder('new', '123').subscribe();
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/create');
+      const request = httpTestingController.expectOne('http://asset.service/folders');
 
       expect(request.request.method).toEqual('POST');
     });
@@ -162,9 +162,9 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.addNewFolder('new', '123').subscribe((res) => result.push(res));;
+      assembliesService.addNewFolder('new', '123').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/create');
+      const request = httpTestingController.expectOne('http://asset.service/folders');
       request.flush(resultFolder);
 
       expect(request.request.method).toEqual('POST');
@@ -187,7 +187,7 @@ describe('AssembliesService', () => {
       assembliesService.deleteAssembliesFolder('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/folder/folders/delete?folderId=123-tt894-sjjf-3756'
+        'http://customassemblies.service/folders?folderId=123-tt894-sjjf-3756'
       );
       request.flush('');
 

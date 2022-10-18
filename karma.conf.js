@@ -14,13 +14,17 @@ module.exports = () => {
       require('karma-jasmine'),
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
-      require('karma-coverage-istanbul-reporter'),
+      require('karma-coverage'),
       require('karma-verbose-reporter'),
       require('karma-junit-reporter'),
-      require('@angular-devkit/build-angular/plugins/karma')
+      require('karma-jasmine-order-reporter'),
+      require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
-      clearContext: false // leave Jasmine Spec Runner output visible in browser
+      jasmine: {
+        //seed: '04793',
+      },
+      clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
 
     junitReporter: {
@@ -31,40 +35,43 @@ module.exports = () => {
       nameFormatter: undefined,
       classNameFormatter: undefined,
       properties: {},
-      xmlVersion: null
+      xmlVersion: null,
     },
 
-    coverageIstanbulReporter: {
+    coverageReporter: {
       dir: 'testreports/appname/coverage',
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      subdir: '.',
+      reporters: [{ type: 'html' }, { type: 'lcovonly' }, { type: 'clover' }, { type: 'text-summary' }],
       'report-config': {
         html: {
-          subdir: 'html'
-        }
+          subdir: 'html',
+        },
       },
-      fixWebpackSourcePaths: true,
+
       skipFilesWithNoCoverage: true,
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 85,
           branches: 85,
           functions: 85,
-          lines: 85
-        }
-      }
+          lines: 85,
+        },
+      },
     },
-    reporters: ['progress', 'junit'],
+    reporters: ['progress', 'junit', 'coverage', 'jasmine-order'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
     browserNoActivityTimeout: 60000,
-    failOnEmptyTestSuite: false,
+    failOnEmptyTestSuite: true,
     singleRun: false,
     captureTimeout: 120000,
     browserDisconnectTolerance: 1,
     browserDisconnectTimeout: 200000,
+    browserSocketTimeout: 8 * 60 * 40000,
+    pingTimeout: 8 * 60 * 40000,
     browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {
@@ -75,9 +82,9 @@ module.exports = () => {
           '--headless',
           '--disable-gpu',
           '--remote-debugging-port=9222',
-          '--disable-dev-shm-usage'
-        ]
-      }
-    }
+          '--disable-dev-shm-usage',
+        ],
+      },
+    },
   };
 };

@@ -3,8 +3,8 @@ Feature: DeleteSubContractors
 
 @Ignore
 Scenario: Delete newly added quote
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -26,8 +26,8 @@ Scenario: Delete newly added quote
 
 @Ignore
 Scenario: Delete newly added sub-contractor group
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -49,8 +49,8 @@ Scenario: Delete newly added sub-contractor group
 
 @Ignore
 Scenario: Delete used quote
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

@@ -2,10 +2,10 @@ import { Injectable } from "@angular/core";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
-import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/projects/data-access";
+import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { DefaultTwineViews } from "@hcworkspace/ecui/estimates/feature";
+import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this

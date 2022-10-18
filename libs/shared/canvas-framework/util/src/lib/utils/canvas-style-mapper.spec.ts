@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from './canvas-style-mapper';
 
 describe('CanvasStyleMapper', () => {

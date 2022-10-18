@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
 
@@ -65,21 +64,6 @@ export const deleteTakeoffFailure = createAction(
 
 export const deleteTakeoffCommandSent = createAction('[GraphicalTakeoff] Delete Takeoff Canvas Command Sent');
 
-export const generateAutomaticFittings = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings',
-  props<{ estimateLineItem: EstimateLineItem }>()
-);
-
-export const generateAutomaticFittingsSuccess = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings Success',
-  props<{ estimateLineItem: EstimateLineItem; automaticFittings: EstimateLineItem[] }>()
-);
-
-export const generateAutomaticFittingsFailure = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings Failure',
-  props<{ error: any }>()
-);
-
 export const deleteLineItemsByAnnotationGroup = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotation Group',
   props<{ itemIds: string[]; fittingId: string }>()
@@ -91,4 +75,12 @@ export const deleteLineItemsByAnnotations = createAction(
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }>()
+);
+
+export const saveTakeoffBySagaCompleted = createAction(
+  '[GraphicalTakeoff] Save Takeoff By Saga Completed'
+);
+
+export const initializeStateForSagaTakeoff = createAction(
+  '[GraphicalTakeoff] Initialize State For Saga Takeoff'
 );

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TermsStateService } from './terms-state.service';
 

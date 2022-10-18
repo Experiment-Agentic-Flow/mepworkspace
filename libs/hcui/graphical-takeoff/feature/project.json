@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/graphical-takeoff/feature",
   "sourceRoot": "libs/hcui/graphical-takeoff/feature/src",
   "prefix": "mep",
   "targets": {

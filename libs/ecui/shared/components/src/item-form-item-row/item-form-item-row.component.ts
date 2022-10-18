@@ -26,9 +26,9 @@ import {
   ItemUpdate,
   CostItem as CostItemLike,
   WbsItem
-} from '@hcworkspace/ecui/shared/cost-library/feature';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
-import { CostItem as EstimateCostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
+} from 'libs/ecui/shared/cost-library/feature/src/lib/item-row';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
+import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -37,6 +37,7 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
@@ -124,9 +125,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemColumnInfos')))
       this.columnInfos = this.getColumnInfosForItem();
 
-    if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) this.initFromInputs();
+    if (keys.any(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) 
+      this.initFromInputs();
 
-    if (this.item && keys.any(key => key === nameof<ItemFormItemRowComponent>('updated$'))) this.initFromUpdated();
+    if (this.item && keys.any(key => key === nameof<ItemFormItemRowComponent>('updated$'))) 
+      this.initFromUpdated();
   }
 
   languageChanged() {
@@ -232,7 +235,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
   // it is not enough to do this just on ngInit.
   initFromInputs() {
-    if (!this.itemRow.collections.formulas) this.itemRow.collections.formulas = [];
+    if (!this.itemRow.collections.formulas) 
+      this.itemRow.collections.formulas = [];
+    
     if (this.item) {
       const entries: DataEntryInfo[] = [];
       if (this.item instanceof CLItem) {
@@ -304,7 +309,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           // Special handling required for columns that display a field of a linked record of a different type.
           // Here the Item's fieldname is formulaId, but we display, and select, from a list of Formula.names.
-          if (entry.fieldName === nameof<Item>('formulaId')) {
+          if (entry.fieldName === nameof<Item>("formulaId")) {
             // It is a shame we have to put special case behavior buried in here. Maybe there is somewhere else this could go?
             if (
               this.itemRow.item instanceof EstimateItem &&
@@ -315,8 +320,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               entry.nonEditable = true;
             }
 
-            value = '';
-            if (this.itemRow.collections.formulas && this.itemRow.item.formulaId && this.itemRow.item.formulaId !== '') {
+            value = "";
+            if (this.itemRow.collections.formulas && this.itemRow.item.formulaId && this.itemRow.item.formulaId !== "") {
               const formula = this.itemRow.collections.formulas.find(f => f.id === this.itemRow.item.formulaId);
               if (formula) {
                 value = formula.name;
@@ -324,11 +329,19 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 this.updateItem(entry.fieldName, value);
               }
             }
-          } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
-            if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== '') {
-              const unit = this.itemRow.collections.units.find(f => f.code === this.itemRow.item.takeoffUnit);
+          } else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
+            if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
+              const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
               if (!unit) {
-                value = '';
+                value = "";
+                this.updateItem(entry.fieldName, value);
+              }
+            }
+          } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
+            if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
+              const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
+              if (!kqt) {
+                value = "";
                 this.updateItem(entry.fieldName, value);
               }
             }
@@ -365,6 +378,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             logic.setUpFormulas(this.itemRow.collections.formulas);
           } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
             logic.setUpUnits(this.itemRow.collections.units);
+          } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
+            logic.setUpKeyQuantityTypes(this.itemRow.collections.keyQuantityTypes);
           } else if (this.isEstimateItem && entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
@@ -412,6 +427,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
             logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
           }
+          if (entry.fieldName === nameof<Item>('description')) {
+            logic.showPlaceHolders = false;
+         }
 
           this.dataEntryLogics.push(logic);
         }
@@ -476,6 +494,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           newValue = formulaId;
         } else {
           newValue = newValue !== '' ? (newValue as Formula).id : newValue;
+        }
+      } else if (fieldName === nameof<Item>("keyQuantityType")) {
+        // in this case, the formula object is passed in newValue
+        // for updating, newValue must be the actual field value: the id of the formula
+        if (typeof newValue === 'string') {
+          const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name.trim() === newValue.trim());
+          newValue = kqt ? kqt.name : "";
+        } else {
+          newValue = newValue !== '' ? (newValue as KeyQuantityType).name : newValue;
         }
       }
 
@@ -683,7 +710,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any) {
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.itemRow.typeId, fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
     if (arguments.length > 1)
         trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
         
@@ -1224,9 +1251,19 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'center',
-      width: '12%',
+      width: '8%',
       dataEntryMode: DataEntryMode.AutoComplete,
       rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
+    },
+    {
+      fieldDisplayName: 'Key Quantity Type',
+      fieldName: FieldPath.nameof<Item>('keyQuantityType'),
+      dataType: DataType.String,
+      format: '',
+      align: 'center',
+      width: '12%',
+      dataEntryMode: DataEntryMode.AutoComplete,
+      rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
     },
     {
       fieldDisplayName: 'Formula',
@@ -1234,7 +1271,7 @@ class ItemFormRowColumns {
       dataType: DataType.String,
       format: '',
       align: 'left',
-      width: '18%',
+      width: '12%',
       dataEntryMode: DataEntryMode.AutoComplete
     }, //250
     {
@@ -1243,7 +1280,7 @@ class ItemFormRowColumns {
       dataType: DataType.Boolean,
       format: '',
       align: 'center',
-      width: '10%',
+      width: '8%',
       dataEntryMode: DataEntryMode.CustomCheckBox
     },
     /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
@@ -1327,6 +1364,16 @@ class ItemFormRowColumns {
       rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
     },
     {
+      fieldDisplayName: 'Key Quantity Type',
+      fieldName: FieldPath.nameof<EstimateItem>('keyQuantityType'),
+      dataType: DataType.String,
+      format: '',
+      align: 'center',
+      width: '12%',
+      dataEntryMode: DataEntryMode.AutoComplete,
+      rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
+    },
+    {
       fieldDisplayName: 'Formula',
       fieldName: FieldPath.nameof<EstimateItem>('formulaId'),
       dataType: DataType.String,
@@ -1358,35 +1405,20 @@ class ItemFormRowColumns {
 
   //static columnInfos: Map<string, object>;
   static getColumnInfo(itemRow: ItemRow): ColumnInfo[] {
-    // TODO: get these from somewhere else
+    let columnInfo: ColumnInfo[] = []; 
 
     //if ( ! this.itemColumnInfos)
     if (itemRow.item instanceof CLItem) {
-      return ItemFormRowColumns.columnInfosDefaults;
+      columnInfo = ItemFormRowColumns.columnInfosDefaults;
     } else {
-      return ItemFormRowColumns.columnInfosEstimateDefaults;
+      columnInfo = ItemFormRowColumns.columnInfosEstimateDefaults;
     }
-    /*
-            const columnInfosSubSet = [];
-            this.itemColumnInfos.forEach(ici => {
-                const match = ItemFormItemRowComponent.columnInfosDefaults.firstOrDefault(ci => ci.fieldName === ici.fieldName);
-                if (match) {
-                    const copy = {fieldDisplayName: match.fieldDisplayName, width: match.width};
-                    Object.assign(copy, match);
-                    if (ici.fieldDisplayName != undefined)
-                        copy.fieldDisplayName = ici.fieldDisplayName;
-                    if (ici.width != undefined && typeof ici.width === "number")
-                        copy.width = ici.width;
 
-                    columnInfosSubSet.push(copy);
-                }
-            })
+    if ( ! itemRow.collections.keyQuantityTypes || itemRow.collections.keyQuantityTypes.length === 0) {
+      columnInfo = columnInfo.filter(ci => ci.fieldName !== FieldPath.nameof<Item>("keyQuantityType"));
+    }
 
-            return columnInfosSubSet;
-    */
+    return columnInfo;
   }
 }
 
-// export class TaxableOptions {
-//     static list = [{id: "Yes", name: "Yes"}, {id: "No", name: "No"}, ];
-// }

@@ -1,0 +1,96 @@
+<div *transloco="let tl; read: 'estimates.estimate.manageTotalsPage'" class="justify-content-between" style="width: 96%; margin-left: 10px;">
+  <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 16px;">
+    <div id="edit-subtotal-title" class="edit-subtotal-title">
+      {{ titleLabel | uppercase }}
+    </div>
+  </div>
+  <div class="row justify-content-between textinput">
+    <div class="col">
+      <text-input
+        [id]="'subtotalName'"
+        [textInput]="subtotalNameLogic"
+        [includeMagicLabel]="true"
+        label="{{ tl('columns.name') }}"
+        placeHolder=""
+        [maxLength]="subtotalNameMax + 1"
+        [title]="toolTipSubtotalName"
+        [isBubbleErrorToolTip]="true"
+        [isCssMedium]="true"
+        [alwaysShowLabel]="true"
+        (editingComplete)="onNameChange()"
+        [restoreFocusOnError]="false"
+      >
+      </text-input>
+    </div>
+  </div>
+    <!-- According to 2846 commented this -->
+  <!-- <div *ngIf="showApplyTo" class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
+    <div class="col">
+      <auto-complete
+        rightIconIsMaterial="true"
+        [rightIcon]="'arrow_drop_down'"
+        iconSize="24px"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [id]="'apply-subtotals-combo'"
+        label="{{ tl('applyTo') }}"
+        [title]="toolTipApplySubtotalLogic"
+        [includeMagicLabel]="true"
+        [alwaysShowLabel]="true"
+        placeHolder="{{ tl('applyToPlaceholder') }}"
+        [textInput]="subtotalApplyToLogic"
+        [searchProvider]="subtotalSearchProvider"
+        [escapeKeyReverts]="applySubtotalEscKeyReverts"
+        [overrideCss]="true"
+        (suggestionSelected)="onSubtotalApplyToSelected($event)"
+        [isBubbleErrorToolTip]="true"
+        (suggestionEntered)="onSubtotalApplyToEntered()"
+      >
+      </auto-complete>
+    </div>
+  </div> -->
+  <div *ngIf="showType" class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
+    <div class="row radioButton">
+      <div class="col-auto">
+        <div class="row">
+          <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, true)">
+            <input
+              id="compoundingRadioButton"
+              type="radio"
+              class="cursor-pointer"
+              [checked]="compoundingSelected"
+              (click)="onRadioButtonSelected(true)"
+              tabindex="-1"
+            />
+          </div>
+          <div class="col-auto centerVertical">
+            <label for="compoundingRadioButton" class="compound-simple ml-2 mb-0">{{
+              tl('compounding')
+            }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="col-auto ml-4">
+        <div class="row">
+          <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, false)">
+            <input
+              id="simpleRadioButton"
+              type="radio"
+              class="cursor-pointer"
+              [checked]="!compoundingSelected"
+              (click)="onRadioButtonSelected(false)"
+              tabindex="-1"
+            />
+          </div>
+          <div class="col-auto centerVertical">
+            <label for="simpleRadioButton" class="compound-simple ml-2 mb-0">{{
+              tl('simple')
+            }}</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

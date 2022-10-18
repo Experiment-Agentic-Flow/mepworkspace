@@ -1,0 +1,358 @@
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
+import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { MODES } from '../config/constants';
+import Calculate from '../core/calculate';
+import CallbackInvoker from '../core/callback-invoker';
+import Connection, { ObjectConnection } from '../core/connection';
+import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
+import { PolarUtils } from '../core/utilities.polar';
+import CalibrateScaleTool from './calibrate-scale';
+
+describe('CalibrateScaleTool', () => {
+  let calibrateScaleTool: CalibrateScaleTool;
+  let connection: Connection;
+  let canvas: fabric.Canvas;
+
+  beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
+    spyOn(ObjectFactory, 'buildLine').and.callFake((options, points) =>
+      Object.assign(
+        {
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+          setCoords: jasmine.createSpy('obj.setCoords'),
+        },
+        options,
+        {
+          x1: points[0],
+          y1: points[1],
+          x2: points[2],
+          y2: points[3],
+        }
+      )
+    );
+    spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
+      Object.assign(
+        {
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+          setCoords: jasmine.createSpy('obj.setCoords'),
+        },
+        options,
+        { left, top }
+      )
+    );
+
+    spyOn(PolarUtils, 'getPointerOrPolarCoords');
+    spyOn(Calculate, 'getLineLength');
+
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeNotify');
+    spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
+
+    spyOn(Utilities, 'resetActiveTool');
+
+    canvas = FabricCanvasMock.getCanvas();
+    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+      x: e.clientX,
+      y: e.clientY,
+    }));
+
+    calibrateScaleTool = new CalibrateScaleTool(connection);
+    calibrateScaleTool.initialize(canvas);
+
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
+    ActiveCanvas.calibratingScale = true;
+    ActiveCanvas.knownLength = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
+  });
+
+  describe('isActive', () => {
+    it('should return true if isPanning is false, mode is different then pan and calibratingScale is true', () => {
+      const result = calibrateScaleTool.isActive();
+
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if calibratingScale is false', () => {
+      ActiveCanvas.calibratingScale = false;
+      const result = calibrateScaleTool.isActive();
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if isPanning is true', () => {
+      ActiveMode.isPanning = true;
+      const result = calibrateScaleTool.isActive();
+
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if mode is pan', () => {
+      ActiveMode.mode.name = MODES.pan;
+      const result = calibrateScaleTool.isActive();
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('onMouseUp', () => {
+    it('should do nothing if pressing right click', () => {
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 2, clientX: 100, clientY: 400 }) });
+
+      expect(canvas.add).not.toHaveBeenCalled();
+    });
+
+    it('should add line and two circles after two left clicks', () => {
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+
+      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+
+      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+
+      expect(canvas.add).toHaveBeenCalledWith(line);
+      expect(canvas.add).toHaveBeenCalledWith(circle1);
+      expect(canvas.add).toHaveBeenCalledWith(circle2);
+    });
+
+    it('should connect line to two circles after two left clicks', () => {
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+
+      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line }];
+
+      expect(connection.connect).toHaveBeenCalledWith(circle1, connectionStart, true);
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+
+      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      expect(connection.connect).toHaveBeenCalledWith(circle2, connectionEnd, true);
+    });
+
+    it('should set scaleX and scaleY on line', () => {
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+
+      expect(line.set).toHaveBeenCalledWith('scaleX', 1);
+      expect(line.set).toHaveBeenCalledWith('scaleY', 1);
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMouseMove', () => {
+    it('should do nothing if left click was not pressed', () => {
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
+      expect(Calculate.getLineLength).not.toHaveBeenCalled();
+    });
+
+    it('should change line coords when mouse move after one left click', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+
+      expect(line.set).toHaveBeenCalledWith({ x2: 2, y2: 3 });
+      expect(line.rawLength).toBe(4);
+      expect(line.setCoords).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onObjectModified', () => {
+    it('should recalculate the line when object is modified', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(5);
+      calibrateScaleTool.onObjectModified();
+
+      expect(line.rawLength).toBe(5);
+    });
+  });
+
+  describe('cleanupCalibration', () => {
+    it('should clean up the elements from the canvas and invoke with calibrationCompleteCallBack name', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
+      const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
+
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
+      const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
+
+      calibrateScaleTool.cleanupCalibration();
+
+      const calibratingScale = ActiveCanvas.calibratingScale;
+      expect(calibratingScale).toBe(false);
+
+      expect(canvas.remove).toHaveBeenCalledWith(circle1);
+      expect(canvas.remove).toHaveBeenCalledWith(circle2);
+      expect(canvas.remove).toHaveBeenCalledWith(line);
+      expect(canvas.remove).toHaveBeenCalledTimes(3);
+
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith('calibrationCompleteCallBack');
+
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should create a new line after cleaning up calibration', () => {
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.cleanupCalibration();
+
+      (ObjectFactory.buildLine as jasmine.Spy).calls.reset();
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+
+      expect(ObjectFactory.buildLine).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('calculate', () => {
+    it('should call invokePresentCalibratedScaleCallBack with null if have undefined knownLength', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      ActiveCanvas.knownLength = undefined;
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+    });
+
+    it('should call invokePresentCalibratedScaleCallBack with null if have null knownLength', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      ActiveCanvas.knownLength = null;
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+    });
+
+    it('should call invokePresentCalibratedScaleCallBack with null if knownLength value is not entered', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      ActiveCanvas.knownLength.uom = {
+        abbreviation: 'ft',
+        id: '57868145abcf3357ba547073',
+        isMetric: true,
+        name: 'Feet',
+      };
+      ActiveCanvas.knownLength.value = undefined;
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+    });
+
+    it('should call invokePresentCalibratedScaleCallBack with null if nothing was drawn', () => {
+      ActiveCanvas.knownLength.uom = {
+        abbreviation: 'ft',
+        id: '57868145abcf3357ba547073',
+        isMetric: false,
+        name: 'Feet',
+      };
+      ActiveCanvas.knownLength.value = 4;
+
+      calibrateScaleTool.calculateCalibration();
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+    });
+
+    it('should call invokePresentCalibratedScaleCallBack with a non null value', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      ActiveCanvas.knownLength.uom = {
+        abbreviation: 'ft',
+        id: '57868145abcf3357ba547073',
+        isMetric: false,
+        name: 'Feet',
+      };
+      ActiveCanvas.knownLength.value = 4;
+      let simplifiedScaleLength = 0.6;
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+
+      const calculatedScale = {
+        screenLength: 1,
+        screenUoM: ActiveCanvas.knownLength.uom,
+        drawingLength: +simplifiedScaleLength.toFixed(2),
+        drawingUoM: ActiveCanvas.knownLength.uom,
+        scaleType: ScaleType.Calibrated,
+      };
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+    });
+
+    it('should multiply the line with the value for cm', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      ActiveCanvas.knownLength.uom = {
+        abbreviation: 'ft',
+        id: '57868145abcf3357ba547073',
+        isMetric: true,
+        name: 'Feet',
+      };
+      ActiveCanvas.knownLength.value = 4;
+      let simplifiedScaleLength = 0.24;
+
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+
+      const calculatedScale = {
+        screenLength: 1,
+        screenUoM: ActiveCanvas.knownLength.uom,
+        drawingLength: +simplifiedScaleLength.toFixed(2),
+        drawingUoM: ActiveCanvas.knownLength.uom,
+        scaleType: ScaleType.Calibrated,
+      };
+
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+    });
+  });
+});

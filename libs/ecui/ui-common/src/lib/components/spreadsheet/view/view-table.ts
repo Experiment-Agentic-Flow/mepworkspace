@@ -268,7 +268,13 @@ export class ViewTable {
     }
 
     public getRowIndexFromId(id: string): number {
-        for (let ix = 0; ix < this._rows.length; ++ix) {
+        if (!id.startsWith("@") && id.length < 8) {
+            // The actual row index was stored in the id for undoable changes
+            // because row ids don't persist.
+            return parseInt(id, 10);
+        }
+
+       for (let ix = 0; ix < this._rows.length; ++ix) {
             if (this._rows[ix].dataItem.id === id) {
                 return ix;
             }
@@ -378,9 +384,10 @@ export class ViewTable {
             for (let ix = 0; ix < sorts.length; ++ix) {
                 // create places to hold total for tailtoals records, but not headtoatals cuz we work from top to bottom
                 if (sorts[ix].grouping === GroupMode.HeadingsAndTailTotals || sorts[ix].grouping === GroupMode.TailTotals) {
-                    workingRecs[ix] = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
+                    workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
                     workingRecs[ix].groupType = ViewRecGroupType.TailTotal;
                     workingRecs[ix].level = ix;
+                    workingRecs[ix].sorts = sorts;
                 }
             }
 
@@ -426,7 +433,11 @@ export class ViewTable {
 
                     this.zeroOutTotals(item);
                     workingHeadTotalRecs[itemLevel] = item;
-                    workingRecs[itemLevel] = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem);
+           
+                    workingRecs[itemLevel] = this._groupRowFactory(false, this._groupRowFactoryParams, item);
+                    workingRecs[itemLevel].groupType = ViewRecGroupType.HeadTotal;
+                    workingRecs[itemLevel].level = itemLevel;
+                    workingRecs[itemLevel].sorts = sorts;                    
                 } else if (item.groupType === ViewRecGroupType.ParentHeader) {
                     const itemLevel = 0;//item.level;
 
@@ -497,7 +508,7 @@ export class ViewTable {
         const viewRecs = dataRows.map(row => row.dataItem);
         //const totalsFields = this._totalsFields;
         const numberOfRecs = viewRecs.length;
-        const temp = this._groupRowFactory(true, this._groupRowFactoryParams, numberOfRecs? viewRecs[0] : undefined);
+        const temp = this._groupRowFactory(false, this._groupRowFactoryParams, numberOfRecs? viewRecs[0] : undefined);
 
         temp.groupType = ViewRecGroupType.TailTotal;
         this.clone(temp, totalsOut);
@@ -577,12 +588,10 @@ export class ViewTable {
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let isUnassigned = false;
                                 const valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
-                                // if (groupDescripOrName.testUnassigned) {
-                                //     isUnassigned = groupDescripOrName.testUnassigned(valueTest);
-                                // } else {
-                                    isUnassigned = !valueTest;
-                                //}
-
+                                isUnassigned = !!valueTest;  // a falsy value is typically "unassigned" 
+                                if (groupDescripOrName.truthyValueMeansUnassigned)
+                                  isUnassigned = ! isUnassigned; // however, user of the grid might have a case where a truthy value is "unassigned"
+                                  
                                 if (isUnassigned)
                                     value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             }
@@ -1133,8 +1142,9 @@ export class ViewTable {
     private addToTotals(toRec: object, fromRec: object): void {
         if (this._objectTotalsAddSubtractZero)
             this._objectTotalsAddSubtractZero(toRec, fromRec, AddSubtractZero.Add);
-        else
-            this.addSubtractZeroTotals(toRec, fromRec, AddSubtractZero.Add);
+
+        if (this.totalingFieldNames)
+            this.addSubtractZeroTotals(this.totalingFieldNames, toRec, fromRec, AddSubtractZero.Add);
     }
     /* TODO: Uncomment if needed
     private subtractFromTotals(toRec: object, fromRec: object): void {
@@ -1148,8 +1158,9 @@ export class ViewTable {
 
         if (this._objectTotalsAddSubtractZero)
             this._objectTotalsAddSubtractZero(toRec, undefined, AddSubtractZero.Zero);
-        else
-            this.addSubtractZeroTotals(toRec, undefined, AddSubtractZero.Zero);
+        
+        if (this.totalingFieldNames)
+            this.addSubtractZeroTotals(this.totalingFieldNames, toRec, undefined, AddSubtractZero.Zero);
     }
 
     private copyTotals(toRec: object, fromRec: object): void {
@@ -1162,19 +1173,18 @@ export class ViewTable {
             this._objectTotalsCompleteNotify(rec);
     }
 
-    private addSubtractZeroTotals(toRec: object, fromRec: object, mode: AddSubtractZero): void {
-        const totalingFieldNames = this._totalingFieldNames;
+    private addSubtractZeroTotals(totalingFieldNames: string[], toRec: object, fromRec: object, mode: AddSubtractZero): void {
 
         if (totalingFieldNames) {
             totalingFieldNames.forEach(fieldName => {
                 this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
             });
-        } else if (fromRec) {
-            Object.keys(fromRec).forEach(fieldName => {
-                const value = fromRec[fieldName];
-                if (typeof value === "number")
-                    this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
-            });
+        // } else if (fromRec) {
+        //     Object.keys(fromRec).forEach(fieldName => {
+        //         const value = fromRec[fieldName];
+        //         if (typeof value === "number")
+        //             this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
+        //     });
         }
     }
 

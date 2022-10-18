@@ -1,3 +1,5 @@
+import { FieldUtils } from "../field/field-utils";
+
 export class FileHelper {
   // TC supports these extensions png, bmp, jpg/jpeg, gif, tif/tiff, but only Safari displays tif
   private static readonly imageExts = ['png', 'jpg', 'jpeg', 'gif', 'bmp'];
@@ -7,7 +9,7 @@ export class FileHelper {
   static getFileExt(filename: string): string | undefined {
     // filename: model.skp
     let ext = filename.split('.').pop();
-    if (ext) ext = ext.toLowerCase();
+    if (ext) ext = FieldUtils.toLocaleLowerCase(ext);
     return ext;
   }
 

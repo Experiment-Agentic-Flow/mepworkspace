@@ -12,7 +12,7 @@ import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { MockService } from 'ng-mocks';
 
 describe('Item Manager Effects', () => {

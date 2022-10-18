@@ -27,6 +27,8 @@ import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { combineLatest } from 'rxjs';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -36,6 +38,7 @@ import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 export class TreeViewComponent implements OnInit {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
+    private readonly propsStore: Store<fromESState.SelectablePropertiesState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
@@ -61,13 +64,14 @@ export class TreeViewComponent implements OnInit {
   isComponentLoading = false;
   private isSelection = false;
   private initialPreselection = false;
+  private firstSelectablePropsLoad = false;
 
   /**
    * on init
    */
   ngOnInit() {
     this.initialPreselection = true;
-
+    this.firstSelectablePropsLoad = true;
     this.storeEditComponent.pipe(select(fromESState.getEditComponentLoadingStatus)).subscribe((result) => {
       this.isComponentLoading = result;
     });
@@ -97,12 +101,23 @@ export class TreeViewComponent implements OnInit {
       }
     });
 
-    this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)).subscribe((showState) => {
-      if (showState) {
+    combineLatest([
+      this.propsStore.pipe(select(fromESState.getSelectablePropertiesLoadingScreen)),
+      this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)),
+    ]).subscribe(([selectablePropsLoadingState, treeViewLoadingState]) => {
+      if (treeViewLoadingState) {
         this.manufacturers = [];
         this.deselectElement();
       }
-      this.showLoadingScreenOnTreeView = showState;
+
+      // if is edit mode we should show loading till the selectable propertis are loaded only first time
+      this.showLoadingScreenOnTreeView =
+        UserConfig.IsEditMode && this.firstSelectablePropsLoad ? selectablePropsLoadingState : treeViewLoadingState;
+
+      // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false
+      if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
+        this.firstSelectablePropsLoad = false;
+      }
     });
   }
 
@@ -186,6 +201,13 @@ export class TreeViewComponent implements OnInit {
             productLine: itemData.name,
           })
         );
+        if (!this.initialPreselection) {
+          this.storeEditComponent.dispatch(
+            fromESShellAction.changePropertiesTableInitialPreselectionState({
+              preselectionState: false,
+            })
+          );
+        }
       }
     }
   }
@@ -290,6 +312,7 @@ export class TreeViewComponent implements OnInit {
    */
   noProductLines(): boolean {
     return (
+      this.showLoadingScreenOnTreeView ||
       this.manufacturers.length === 0 ||
       this.manufacturers.find((manufacturer) => manufacturer.productLineList.length > 0) === undefined
     );

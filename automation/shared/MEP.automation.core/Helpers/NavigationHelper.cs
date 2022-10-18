@@ -1,5 +1,5 @@
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using System.Threading;
 

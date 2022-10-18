@@ -1,6 +1,7 @@
+import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
-import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
@@ -53,6 +54,61 @@ export default class ActiveCanvas {
     ActiveCanvas.foregroundCanvas.requestRenderAll();
   }
 
+  static fitToViewport() {
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.fitImageToViewport(backgroundImage);
+  }
+
+  static fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
+    if (!image) {
+      return;
+    }
+
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
+
+    // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
+    ActiveCanvas.setZoom(1);
+
+    const imgCoordinates = image.calcCoords(true);
+    const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
+
+    const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);
+
+    if (centerDrawing) {
+      // TODO: remove absoluteOffsetX and zoomedTakeoffListWidth when possible. This is the "audit trail" in old graphical takeoff.
+      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
+
+      const zoomedViewPortWidth = viewport.width / zoom;
+      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - boundingBox.width) / 2 + zoomedTakeoffListWidth;
+      const panX = boundingBox.left - offsetX;
+      const panY = boundingBox.top;
+
+      const panToLocation = new fabric.Point(panX, panY);
+
+      // move the viewport so that top-left of viewport matches the given canvas coordinates
+      ActiveCanvas.absolutePan(panToLocation);
+    }
+
+    ActiveCanvas.setZoom(zoom);
+  }
+
+  private static determineZoom(height: number, width: number, viewport: any, zoom: number) {
+    const isPortrait = height > width;
+    if (isPortrait) {
+      zoom = viewport.height / height;
+    } else {
+      zoom = viewport.width / width;
+      const newHeight = height * zoom;
+      if (newHeight > viewport.height) {
+        zoom = viewport.height / height;
+      }
+    }
+    return zoom;
+  }
+
   static locked = false;
 
   static processEvent = {
@@ -67,7 +123,6 @@ export default class ActiveCanvas {
   static detachedWindowSelect = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
-  static uomList: any = null;
 
   static drawingId: string;
   static drawingName: string;

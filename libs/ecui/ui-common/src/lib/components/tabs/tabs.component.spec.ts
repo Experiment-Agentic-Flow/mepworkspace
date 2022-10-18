@@ -1,9 +1,9 @@
 import { Component, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 import { TabComponent, TabsComponent } from './tabs.component';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 describe(TabsComponent.name, () => {
@@ -14,7 +14,16 @@ describe(TabsComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [TabComponent, TabsComponent],
       imports: [MatIconModule]
-    });
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -3,4 +3,5 @@ import { environment } from '../../environments/environment';
 
 export const ordersDataAccessConfig: OrdersDataAccessConfig = {
   procurementOrderURI: environment.procurementOrderURI,
+  contractorIntegrationURI: environment.contractorIntegrationURI
 };

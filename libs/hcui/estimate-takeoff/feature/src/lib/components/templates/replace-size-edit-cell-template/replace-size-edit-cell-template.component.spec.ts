@@ -50,8 +50,8 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
     expect(component.selectedItemData).toEqual(estimateLineItem);
   });
 
-  it('should call "setSelectedLineItemSize" from EstimateTakeoffFacade on onSizeChanged', () => {
-    const size = '1/4';
+  it('should call "setSelectedLineItemSize" from EstimateTakeoffFacade on onSizeChanged and set sizeString', () => {
+    const size = { value: '1/4' };
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const setSelectedLineItemSizeSpy = spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
 
@@ -62,7 +62,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
     component.onSizeChanged(size);
 
     expect(setSelectedLineItemSizeSpy).toHaveBeenCalledTimes(1);
-    expect(setSelectedLineItemSizeSpy).toHaveBeenCalledWith(size);
+    expect(setSelectedLineItemSizeSpy).toHaveBeenCalledWith(size.value);
   });
 
   [

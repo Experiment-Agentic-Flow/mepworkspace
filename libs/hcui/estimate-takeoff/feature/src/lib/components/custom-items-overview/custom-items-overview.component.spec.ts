@@ -15,53 +15,52 @@ import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffCreateCustomItemComponent } from '../../components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffCommittedEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 describe('CustomItemsOverviewComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const stateServiceStub = MockService(StateService, {
-        selectedEstimateId$: EMPTY,
-        accessToken$: EMPTY,
-        wbsLastCreatedNode$: EMPTY,
-        currencySymbol$: EMPTY,
-        isEUContent$: EMPTY,
-        estimateIndustry$: EMPTY,
-        isSwissRegion$: EMPTY,
-        featureServerSideCalculations$: EMPTY,
-        selectedDrawing$: EMPTY,
-      });
+  beforeEach(waitForAsync(() => {
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimateId$: EMPTY,
+      accessToken$: EMPTY,
+      wbsLastCreatedNode$: EMPTY,
+      currencySymbol$: EMPTY,
+      isEUContent$: EMPTY,
+      estimateIndustry$: EMPTY,
+      isSwissRegion$: EMPTY,
+      featureServerSideCalculations$: EMPTY,
+      selectedDrawing$: EMPTY,
+    });
 
-      const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
-        isLineItemCreated$: EMPTY,
-        isLineItemError$: EMPTY,
-        isLineItemDescriptionUniqueError$: EMPTY,
-      });
+    const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+      isLineItemCreated$: EMPTY,
+      isLineItemError$: EMPTY,
+      isLineItemDescriptionUniqueError$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [
-          CustomItemsOverviewComponent,
-          MockComponent(TakeoffCreateCustomItemComponent),
-          MockComponent(TakeoffAddItemComponent),
-          MockComponent(CustomItemGridComponent),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(TakeoffReplaceItemComponent),
-        ],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => MockService(EstimateLineItemService) },
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ToastService, useFactory: () => MockService(ToastService) },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [
+        CustomItemsOverviewComponent,
+        MockComponent(TakeoffCreateCustomItemComponent),
+        MockComponent(TakeoffAddItemComponent),
+        MockComponent(CustomItemGridComponent),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(TakeoffReplaceItemComponent),
+      ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => MockService(EstimateLineItemService) },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -345,6 +344,9 @@ describe('CustomItemsOverviewComponent', () => {
 
     describe('onTakeoffCommitted', () => {
       it('should emit an event while takeoff custom item is committed', () => {
+        let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
+          shouldSaveAnnotation: false,
+        };
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
@@ -354,9 +356,9 @@ describe('CustomItemsOverviewComponent', () => {
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
-        takeoffAddItemComponent.takeoffCommitted.emit();
+        takeoffAddItemComponent.takeoffCommitted.emit(takeoffCommittedEventArgs);
 
-        expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith(takeoffCommittedEventArgs);
       });
     });
 

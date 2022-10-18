@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaService } from './formula.service';
 import { FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';

@@ -1,3 +1,4 @@
 export abstract class AssemblyLibraryDataAccessConfig {
-  assemblyLibraryAssembliesURI: string;
+  assemblyServiceURI: string;
+  assetServiceURI: string;
 }

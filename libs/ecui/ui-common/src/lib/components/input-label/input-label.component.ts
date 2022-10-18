@@ -14,6 +14,7 @@ export class InputLabelComponent {
     @Input() label: string;
     @Input() isCssMedium = false;
     @Input() alwaysShowLabel = false;
+    @Input() asterisk = false;
 
     get showMagicLabel(): boolean {
         return this.alwaysShowLabel || this.hasValue;

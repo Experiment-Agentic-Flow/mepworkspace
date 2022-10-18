@@ -33,7 +33,8 @@ export class PanelToolbarHelper {
         item = new PanelToolbarItem();
         item.name = PtbItemNames.groupSort;
         item.caption = 'Group / Sort';
-        item.icon = 'add_circle';
+        item.icon = 'common:grouping';
+        item.isSvgIcon = true;
         this.items.push(item);
 
         item = new PanelToolbarItem();
@@ -46,7 +47,8 @@ export class PanelToolbarHelper {
         item.name = PtbItemNames.takeoffCalculator;
         item.caption = 'Takeoff Calculator';
         // TODO: The template is a bit clunky to display .svg icons, so fix it
-        item.icon = 'calculate';
+        item.icon = "common:takeoffcalculator";
+        item.isSvgIcon = true;
         this.items.push(item);
 
         item = new PanelToolbarItem();
@@ -58,7 +60,8 @@ export class PanelToolbarHelper {
         item = new PanelToolbarItem();
         item.name = PtbItemNames.alternate;
         item.caption = 'Alternate';
-        item.icon = 'alternate';
+        item.icon = 'common:alternate';
+        item.isSvgIcon = true;
         this.items.push(item);
     }
 

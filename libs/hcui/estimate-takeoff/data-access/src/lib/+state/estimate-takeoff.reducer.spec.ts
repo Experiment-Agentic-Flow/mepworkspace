@@ -1038,4 +1038,115 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isEstimateItemError).toBe(false);
     });
   });
+
+  describe('saveLineItemsBySagaSuccess', () => {
+    it('should clear the currently selected estimate line item and the line item to create', () => {
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+        lineItemToCreate: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+      expect(updatedState.lineItemToCreate).toBeUndefined();
+    });
+
+    it('should set the isEstimateItemCreated on true and isLineItemDescriptionUniqueError on false', () => {
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
+      };
+
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess({ lineItems: [item] });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(true);
+      expect(result.isLineItemDescriptionUniqueError).toBe(false);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
+  describe('initializeStateForSagaTakeoff', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when initializeStateForSagaTakeoff()', () => {
+      const action = EstimateTakeoffActions.initializeStateForSagaTakeoff();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: true,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('retryStateForSagaTakeoff', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when retryStateForSagaTakeoff()', () => {
+      const action = EstimateTakeoffActions.retryStateForSagaTakeoff();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: true,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('saveTakeoffBySagaError', () => {
+    it('should set the isEstimateItemCreated on false and isEstimateItemError on true when saveTakeoffBySagaError()', () => {
+      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: false,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(true);
+    });
+
+    it('should clear the line item to create', () => {
+      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        lineItemToCreate: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.lineItemToCreate).toBeUndefined();
+    });
+  });
 });

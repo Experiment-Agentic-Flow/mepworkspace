@@ -28,10 +28,9 @@ import {
   AssemblyType,
   CatalogTranslated,
   ItemMeasureType,
-  OriginTranslated,
-  WbsNode,
-  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
+import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -336,15 +335,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    if (this.isDevAutomaticFittings) {
-      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    if (this.isDevAutomaticFittings && selectedLineItem) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }
 
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedRows.value[0].id);
 
     //Let Graphical takeoff handle deleting the row
     if (this.hasGraphicalTakeoff) {
@@ -353,7 +351,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
     } else {
-      dxGridInstance.deleteRow(selectedRowIndex);
+      this.estimateTakeoffFacade.deleteLineItem(this.selectedRows.value[0].id);
     }
   }
 

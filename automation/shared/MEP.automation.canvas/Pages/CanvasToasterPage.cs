@@ -1,0 +1,26 @@
+using MEP.automation.core;
+using OpenQA.Selenium;
+
+
+namespace MEP.automation.graphicalTakeoff.Pages
+{
+  public class CanvasToasterPage : BasePageModel
+  {
+    private WebDriverManager _webDriverManager;
+    public CanvasToasterPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    {
+      _webDriverManager = WebDriverManager;
+    }
+
+    // By Elements
+    private By _byToasterMessageBox = By.CssSelector("[class= \"dx-toast-message\"]");
+
+    // IWebElement elements
+    private IWebElement ToasterMessageBox => WebDriver.FindElement(_byToasterMessageBox);
+
+    // Methods
+    public string ReturnTextToasterMessageBox() => ActionsHelper.ReturnText(ToasterMessageBox, _byToasterMessageBox);
+
+  }
+}
+

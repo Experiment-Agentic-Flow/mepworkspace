@@ -4,12 +4,13 @@
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
-  <div *ngIf="cell.data[cell.column.dataField]">
+  <div *ngIf="cell.data[cell.column.dataField]" id="cellDataFiled">
     <mep-chip
       [id]="wbsTag"
-      [text]="getNodeName(cell)"
+      [text]="cell.data[cell.column.dataField]"
+      [title]="cell.data[cell.column.dataField]"
       [showClearButton]="false"
-      [color]="getColor(cell)"
+      [color]="extensionMethods.loadWbsLookUpData(cell)?.color" 
       [backgroundColor]="white"
     ></mep-chip>
   </div>

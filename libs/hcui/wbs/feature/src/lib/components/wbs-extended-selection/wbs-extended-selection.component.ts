@@ -6,7 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
@@ -97,6 +97,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowPrepared = this.onRowPrepared;
     this.gridOptions.filterRow.visible = true;
+    this.gridOptions.cellHintEnabled = true;
   }
 
   updateDataSource() {
@@ -136,6 +137,18 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.isRepaint = true;
     }
     this.openDropDown.next(true);
+
+    this.setPopupWidth(e);
+  }
+
+  // set width of wbs dropdown
+  private setPopupWidth(e: any) {
+    if (this.isSimpleMode) {
+      let popup = e.component.content();
+      const maxWidth = '300px';
+      popup.parentNode.style.width = maxWidth;
+      popup.style.width = maxWidth;
+    }
   }
 
   onManageWbsClicked() {

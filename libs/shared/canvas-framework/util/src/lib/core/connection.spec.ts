@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 

@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { StateService } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 

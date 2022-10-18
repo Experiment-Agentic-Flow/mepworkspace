@@ -1,4 +1,4 @@
-<div id="itemLibraryContainer" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div id="itemLibraryContainer" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <mep-itemmanager-content-pane
     *ngIf="isDataLoaded && childFolders && childFolders.length > 0; else showNoItems"
     [folders]="folders"

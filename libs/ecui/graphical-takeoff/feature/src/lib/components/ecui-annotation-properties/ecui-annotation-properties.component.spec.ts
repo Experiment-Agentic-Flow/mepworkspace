@@ -1,0 +1,266 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
+import { AnnotationColorComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-color/annotation-color.component';
+import { AnnotationDetailsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-details/annotation-details.component';
+import { AnnotationPointTextComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-point-text/annotation-point-text.component';
+import { AnnotationStyleInputsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
+import { AnnotationStyleComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { hot } from 'jasmine-marbles';
+
+import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+
+describe('EcuiAnnotationPropertiesComponent', () => {
+  let component: EcuiAnnotationPropertiesComponent;
+  let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
+  let annotationsFacade: AnnotationsFacade;
+  let takeoffCalculatorService: TakeoffCalculatorService;
+
+  const { GROUP_TYPE } = AnnotationsConstants;
+
+  beforeEach(async () => {
+    annotationsFacade = MockService(AnnotationsFacade, { annotationGroupType$: EMPTY, selectedAnnotationGroup$: EMPTY });
+    spyOnAllFunctions(annotationsFacade);
+    takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    spyOnAllFunctions(takeoffCalculatorService);
+
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [
+        EcuiAnnotationPropertiesComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(AnnotationStyleComponent),
+        MockComponent(AnnotationColorComponent),
+        MockComponent(AnnotationPointTextComponent),
+        MockComponent(AnnotationLayerComponent),
+        MockComponent(AnnotationDetailsComponent),
+        MockComponent(AnnotationStyleInputsComponent),
+        MockComponent(AnnotationAdderElevationComponent),
+        MockComponent(TakeoffCalculatorComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+      ],
+    }).compileComponents();
+  });
+  beforeEach(() => {
+    fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
+  describe('isAnnotationPropertiesOpen', () => {
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, () => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+
+        createComponent();
+        component.ngOnInit();
+
+        const emits = [];
+        component.isOpen$.subscribe((value) => {
+          emits.push(value);
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(
+          annotationGroup &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+        );
+      })
+    );
+  });
+
+  describe('canApplyFillColor$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.rectangle, expected: true },
+      { groupType: GROUP_TYPE.circle, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, expected: true },
+      { groupType: GROUP_TYPE.searchResults, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+
+        createComponent();
+
+        const result = [];
+        component.canApplyFillColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  describe('canApplyOutlineColor$', () => {
+    [
+      { groupType: GROUP_TYPE.circle, expected: true },
+      { groupType: GROUP_TYPE.pointGroup, expected: true },
+      { groupType: GROUP_TYPE.searchResults, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+      { groupType: GROUP_TYPE.dimensionLine, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+
+        createComponent();
+
+        const result = [];
+        component.canApplyOutlineColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  describe('canApplyLineColor$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.rectangle, expected: true },
+      { groupType: GROUP_TYPE.connectedLine, expected: true },
+      { groupType: GROUP_TYPE.arrow, expected: true },
+      { groupType: GROUP_TYPE.dimensionLine, expected: true },
+      { groupType: GROUP_TYPE.circle, expected: false },
+      { groupType: GROUP_TYPE.pointGroup, expected: false },
+      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: GROUP_TYPE.polygonCircle, expected: false },
+      { groupType: GROUP_TYPE.highlighter, expected: false },
+      { groupType: GROUP_TYPE.highlighterLine, expected: false },
+      { groupType: GROUP_TYPE.linkedView, expected: false },
+      { groupType: GROUP_TYPE.searchBox, expected: false },
+      { groupType: GROUP_TYPE.stickyNote, expected: false },
+      { groupType: GROUP_TYPE.legend, expected: false },
+      { groupType: GROUP_TYPE.searchResults, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+
+        createComponent();
+
+        const result = [];
+        component.canApplyLineColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  describe('getLineLabel$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
+    ].forEach((testCase) => {
+      it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+
+        createComponent();
+
+        const result = [];
+        component.getLineLabel$.subscribe((label) => result.push(label));
+        expect(result[0]).toEqual(testCase.expected);
+      });
+    });
+  });
+
+  it('should call store function on TC service when click on Add button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":false}' };
+    component.onAdd(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
+  });
+
+  it('should call store function on TC service when click on Subtract button ', () => {
+    createComponent();
+    let expected = { value: '{"resultValue":3,"subtract":true}' };
+    component.onSubtract(3);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
+  });
+});

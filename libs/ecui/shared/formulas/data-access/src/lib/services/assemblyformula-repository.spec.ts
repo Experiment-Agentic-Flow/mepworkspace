@@ -5,7 +5,7 @@ import { AssemblyFormulaRepository } from './assemblyformula-repository';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   CostLibraryConfig
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryAssemblyService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -43,43 +43,39 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   // TODO: this needs more work to process the observable
-  it('should add', done => {
+  it('should add', () => {
     const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
     const repository: AssemblyFormulaRepository = new AssemblyFormulaRepository(service);
 
     repository.addAssembly(assembly);
     expect(repository.repositoryCount).toBe(1 + assembly.members.length);
-    done();
   });
 
   // TODO: this needs more work to process the observable
-  it('should get assembly', done => {
+  it('should get assembly', () => {
     const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
     const repository: AssemblyFormulaRepository = new AssemblyFormulaRepository(service);
 
     repository.addAssembly(assembly);
     let observable$ = repository.getAssemblyFormulaById('1');
     expect(observable$).toBeTruthy();
-    done();
 
     repository.reset();
     observable$ = repository.getAssemblyFormulaById('1');
     expect(observable$).toBeTruthy();
-    done();
   });
 
   // TODO: this needs more work to process the observable
-  it('should get assembly member', done => {
+  it('should get assembly member', () => {
     const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
     const repository: AssemblyFormulaRepository = new AssemblyFormulaRepository(service);
 
     repository.addAssembly(assembly);
     const observable$ = repository.getAssemblyMemberFormulaById('1', 'm1');
     expect(observable$).toBeTruthy();
-    done();
   });
 
-  it('should throw error when getting assembly member', done => {
+  it('should throw error when getting assembly member', () => {
     const repository: AssemblyFormulaRepository = new AssemblyFormulaRepository(undefined);
 
     spyOn(TestBed.inject(CostLibraryAssemblyService), 'getById').and.returnValue(throwError('error'));
@@ -88,7 +84,6 @@ describe('AssemblyFormulaRepository', () => {
 
     repository.getAssemblyFormulaById(undefined);
     expect(repository.showSnackbar).toBeTruthy();
-    done();
   });
 
   it('should show the snackbar', () => {
@@ -105,14 +100,13 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   // TODO: this needs more work to process the observable
-  it('should delete', done => {
+  it('should delete', () => {
     const service: CostLibraryAssemblyService = TestBed.inject(CostLibraryAssemblyService);
     const repository: AssemblyFormulaRepository = new AssemblyFormulaRepository(service);
 
     repository.addAssembly(assembly);
     repository.deleteAssembly(assembly);
     expect(repository.repositoryCount).toBe(0);
-    done();
   });
 
   // TODO: this needs more work to process the observable

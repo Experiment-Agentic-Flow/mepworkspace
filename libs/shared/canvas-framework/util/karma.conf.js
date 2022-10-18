@@ -13,15 +13,15 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/shared-canvas-framework-util',
       outputFile: 'shared-canvas-framework-util.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-canvas-framework-util/coverage'),
-      thresholds: {
+      check: {
         global: {
-          statements: 77,
-          branches: 72,
-          functions: 79,
-          lines: 77,
+          statements: 79,
+          branches: 74,
+          functions: 81,
+          lines: 79,
         }
       }
     }

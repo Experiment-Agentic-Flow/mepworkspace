@@ -4,11 +4,11 @@ Feature: PinnedViews
 
 @ignore
 Scenario: a unique name is entered and the Save button is pressed
-	Given the user for <regionIndustry> has logged in
-  And User Uploads a Drawing and sets scale
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator Uploads a Drawing and sets scale
   And Navigates to Canvas
   And opens the Views slider
-	When the user enters a unique name is entered and the Save button is pressed
+	When the estimator enters a unique name is entered and the Save button is pressed
   Then the current view of the canvas is saved
   And it is attached to the text that is entered into the Name field
   And the name of the saved view appears at the bottom of the list of saved views just below the filter field (newest at the bottom of the list)
@@ -30,10 +30,10 @@ Scenario: a unique name is entered and the Save button is pressed
 
 @ignore
 Scenario: scroll bar displayed when view list panel full
-	Given the user for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
   When the view list panel space is full of view names
   Then a scroll bar appears on the view list 
-  And the user can scroll up/scroll down
+  And the estimator can scroll up/scroll down
 
 	Examples:
 		| regionIndustry |
@@ -48,8 +48,8 @@ Scenario: scroll bar displayed when view list panel full
 
 @ignore
 Scenario: new view added when view list panel full
-	Given the user for <regionIndustry> has logged in
-  When the user adds a new view name
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator adds a new view name
   And the view list panel is full
   Then the name is added to the bottom of the list
   And the list is automatically scrolled to the bottom so the new name is visible 
@@ -67,8 +67,8 @@ Scenario: new view added when view list panel full
 
 @ignore
 Scenario: long view name added
-	Given the user for <regionIndustry> has logged in
-  When the user adds a new long view name
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator adds a new long view name
   Then the long view name only take up one line in the view list
   And  ... is visible at the end of the view name in the view list
 
@@ -84,9 +84,9 @@ Scenario: long view name added
 		| USMech         |
 
 @ignore
-Scenario: user hovers over long view name added
-	Given the user for <regionIndustry> has logged in
-  When the user hovers over a long view name in the view list
+Scenario: estimator hovers over long view name added
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator hovers over a long view name in the view list
   Then the long view name can be seen fully
 
 	Examples:
@@ -102,7 +102,7 @@ Scenario: user hovers over long view name added
 
 @ignore
 Scenario: Empty field name shows placeholder text
-	Given the user for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
   When the Save Current Views field is empty
   Then placeholder text is displayed that reads "Enter name"
 
@@ -119,7 +119,7 @@ Scenario: Empty field name shows placeholder text
 
 @ignore
 Scenario: Duplicate name entered
-	Given the user for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
   When a duplicate name is entered into the Save Current Views field 
   And the "Save" button is pressed
   Then a red warning message is shown just below the Name field per screenshot with the text "Please enter a unique name"
@@ -137,7 +137,7 @@ Scenario: Duplicate name entered
 
 @ignore
 Scenario: Unique name entered
-	Given the user for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
   When a unique name is entered into the Save Current Views field 
   And the "Save" button is pressed
   Then no warning message is shown
@@ -155,7 +155,7 @@ Scenario: Unique name entered
 
 @ignore
 Scenario: Uniqueness is case sensitive
-	Given the user for <regionIndustry> has logged in
+	Given the estimator for <regionIndustry> has logged in
   When a name is entered
   And it is the same as an existing View Name 
   And one or more of the characters is in a different case to the existing name
@@ -175,11 +175,11 @@ Scenario: Uniqueness is case sensitive
 
 @ignore
 Scenario: pinned view on same drawing selected
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
   When a takeoff is currently in process
-  And the user opens the Views slider
-  And the user selects a pinned view from the list
+  And the estimator opens the Views slider
+  And the estimator selects a pinned view from the list
   And the selected pinned view is on the same drawing
   Then the takeoff remains active
 
@@ -196,11 +196,11 @@ Scenario: pinned view on same drawing selected
 
 @ignore
 Scenario: pinned view on another drawing selected
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
   When a takeoff is currently in process
-  And the user opens the Views slider
-  And the user selects a pinned view from the list
+  And the estimator opens the Views slider
+  And the estimator selects a pinned view from the list
   And the selected pinned view is on another drawing
   Then the view is shown and the takeoff is terminated
 
@@ -217,9 +217,9 @@ Scenario: pinned view on another drawing selected
 
 @ignore
 Scenario: Delete icon displayed
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user hovers over the row of a view name 
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator hovers over the row of a view name 
   Then the delete icon appears per the mockup
   And the delete icon is always active when visible
 
@@ -236,8 +236,8 @@ Scenario: Delete icon displayed
 
 @ignore
 Scenario: Long view name truncated
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
   When the View name is long 
   And the Delete icon is visible in the View panel
   Then the view name is truncated
@@ -255,9 +255,9 @@ Scenario: Long view name truncated
 
 @ignore
 Scenario: Delete tooltip
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user hovers over the delete icon
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator hovers over the delete icon
   Then a rollover/tooltip is displayed with the text "Delete"
 
 	Examples:
@@ -273,9 +273,9 @@ Scenario: Delete tooltip
 
 @ignore
 Scenario: Delete icon pressed
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user presses the Delete icon
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator presses the Delete icon
   Then the view name is deleted from the list
   And all view names below the deleted view name all move up one spot on the list 
   And the order of the view list is not changed
@@ -293,10 +293,10 @@ Scenario: Delete icon pressed
 
 @ignore
 Scenario: Delete from filtered list
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
   When the list is filtered
-  And the user presses the Delete icon
+  And the estimator presses the Delete icon
   Then the view name is deleted from the list
 
 	Examples:
@@ -311,12 +311,12 @@ Scenario: Delete from filtered list
 		| USMech         |
 
 @ignore
-Scenario: user enters matching text in filter
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user enters text in the filter field
+Scenario: estimator enters matching text in filter
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator enters text in the filter field
   And the filter text matches a part or all of a name of a view in the list 
-  Then that name will be shown to the user
+  Then that name will be shown to the estimator
 
 	Examples:
 		| regionIndustry |
@@ -330,12 +330,12 @@ Scenario: user enters matching text in filter
 		| USMech         |
 
 @ignore
-Scenario: user enters no matching text in filter
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user enters text in the filter field
+Scenario: estimator enters no matching text in filter
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator enters text in the filter field
   And the filter text does not matche any part of a name of a view in the list 
-  Then that name will not be shown to the user
+  Then that name will not be shown to the estimator
 
 	Examples:
 		| regionIndustry |
@@ -349,11 +349,11 @@ Scenario: user enters no matching text in filter
 		| USMech         |
 
 @ignore
-Scenario: user uses filter field
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user user the filter field
-  Then Filter results do not impact the order that view names are shown to the user
+Scenario: estimator uses filter field
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator uses the filter field
+  Then Filter results do not impact the order that view names are shown to the estimator
   And View names in the filtered list can still be selected
 
 	Examples:
@@ -369,9 +369,9 @@ Scenario: user uses filter field
 
 @ignore
 Scenario: a View name is selected from the list
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user selects a View name from the list by clicking on its name
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator selects a View name from the list by clicking on its name
   Then it is highlighted in the list via a slightly darker background color
   And the view shown on the canvas is changed to show the view that was attached to the selected View name
 
@@ -388,9 +388,9 @@ Scenario: a View name is selected from the list
 
 @ignore
 Scenario: a View name is selected from the list for a different drawing
-	Given the user for <regionIndustry> has logged in
-  And the user has added several Pinned Views
-  When the user selects a View name from the list by clicking on its name
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has added several Pinned Views
+  When the estimator selects a View name from the list by clicking on its name
   And the selected view is attached to another drawing
   Then the correct drawing is opened in the canvas 
   And the correct view is shown on the correct drawing on the canvas

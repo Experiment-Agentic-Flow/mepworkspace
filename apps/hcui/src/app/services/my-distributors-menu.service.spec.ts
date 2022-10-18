@@ -3,10 +3,11 @@ import { of, EMPTY } from 'rxjs';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
-  CompanySettingsService,
-} from '@hcworkspace/application-settings';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettingsService } from 'libs/shared/application-settings/data-access/src/lib/services/application-settings.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade, CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyDistributorsMenuService } from './my-distributors-menu.service';
@@ -22,8 +23,8 @@ describe('MyDistributorsMenuService', () => {
     },
   };
 
-  const companySettingsServiceStub = {
-    getCompanySettings() {
+  const applicationSettingsServiceStub = {
+    getApplicationSettings() {
       return of({ region: 'UK', industry: DiscriminatorIndustry.Electrical });
     },
   };
@@ -35,8 +36,8 @@ describe('MyDistributorsMenuService', () => {
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         {
-          provide: CompanySettingsService,
-          useFactory: () => MockService(CompanySettingsService, <any>companySettingsServiceStub),
+          provide: ApplicationSettingsService,
+          useFactory: () => MockService(ApplicationSettingsService, <any>applicationSettingsServiceStub),
         },
         {
           provide: LicenseFacade,
@@ -237,9 +238,9 @@ describe('MyDistributorsMenuService', () => {
       licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
       customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
-      const companySettingsService = TestBed.inject(CompanySettingsService);
-      const toReturnData: CompanySettings = <any>{ region: testCase.region, industry: testCase.industry };
-      spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
+      const companySettingsService = TestBed.inject(ApplicationSettingsService);
+      const toReturnData: ApplicationSettings = <any>{ region: testCase.region, industry: testCase.industry };
+      spyOn(companySettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject(MyDistributorsMenuService);
 

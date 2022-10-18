@@ -3,8 +3,8 @@ Feature: FavoritesLists
 
 @Favorites
 Scenario: Create Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user creates a favorites list
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a favorites list
 	Then the favorites list is created
 
    Examples:
@@ -20,8 +20,8 @@ Scenario: Create Favorites List
 
     
   Scenario: Delete all Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user deletes all favorites lists
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator deletes all favorites lists
 	Then all the favorites lists are deleted
 
    Examples:
@@ -37,8 +37,8 @@ Scenario: Create Favorites List
 
  
 Scenario: Edit a Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user edits a Favorites List
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator edits a Favorites List
 	Then the favorites list is edited
 
    Examples:
@@ -53,8 +53,8 @@ Scenario: Edit a Favorites List
 #		| USMech         |
 
 Scenario: Add items to Favorites List
-  Given the user for <regionIndustry> has logged in
-  When the user adds items to a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds items to a Favorites List
   Then the items are added to the Favorites List
 
    Examples:
@@ -69,9 +69,9 @@ Scenario: Add items to Favorites List
 #		| USMech         |
 
 Scenario: Delete items from  Favorites List
-  Given the user for <regionIndustry> has logged in
-  And the user adds items to a Favorites List
-  When the user deletes items from a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds items to a Favorites List
+  When the estimator deletes items from a Favorites List
   Then the items are deleted from the Favorites List
 
    Examples:

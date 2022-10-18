@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ElementRef } from '@angular/core';
+import { Component, ElementRef, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -22,7 +22,7 @@ import {
   SystemwbsesFacade,
   AssembliesFacade,
   AssemblyMemberItem
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryDto,
   CostCenterDto,
@@ -42,9 +42,9 @@ import {
   WbsHierarchy,
   Wbs,
   WbsType
-} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem, BrowserListItem, BrowserListWbsItem } from '@hcworkspace/ecui/estimates/data-access';
-import { EstimateService } from '@hcworkspace/ecui/estimates/data-access';
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AddEstimateTakeoffItem, BrowserListItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
 import { TextInputLogic } from '../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { HierarchicalItem } from '../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
@@ -57,16 +57,17 @@ import { Router } from '@angular/router';
 import { UserAppDataViewModel, UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
 import { ComponentCreatorService } from "libs/shared/content-search/feature/src/lib/services/component-creator.service";
-import { DomSanitizer } from '@angular/platform-browser';
 import { WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
-import { EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Guid } from 'guid-typescript';
+
+@Component({ selector: 'mat-icon', template: '<span></span>' })
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
   let fixture: ComponentFixture<AddEstimateItemComponent>;
-  let iconRegistry;
-  let sanitizer;
-
+ 
   const costLibraryServiceStub = <any>{
     getLibraryForSpreadsheet(id: string) {
       return of({ items: undefined });
@@ -238,20 +239,26 @@ describe('AddEstimateItemComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
-    iconRegistry = TestBed.get(MatIconRegistry);
-    sanitizer = TestBed.get(DomSanitizer);
-    iconRegistry.addSvgIcon('common:emptystateitem', sanitizer.bypassSecurityTrustResourceUrl('apps\ecui\src\assets\images\common-empty-state-item.svg'));
-
+  
     fixture = TestBed.createComponent(AddEstimateItemComponent);
     component = fixture.componentInstance;
     const element = document.createElement('div');
     element.className = "show";
 
-    document.getElementById = jasmine.createSpy('spyy1').and.returnValue(element);
+    spyOn(document, 'getElementById').and.returnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });
@@ -2048,6 +2055,20 @@ describe('AddEstimateItemComponent', () => {
     component.showSnackbar("test");
     expect(component.allAssemblies.length).toEqual(0);
   })
+
+  it('should filter CL items or assemblies if WBS selected as none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(component.noneWbsId, true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).toHaveBeenCalled();
+  });
+
+  it('should not filter CL items or assemblies if WBS selected is not none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(Guid.create().toString(), true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).not.toHaveBeenCalled();
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

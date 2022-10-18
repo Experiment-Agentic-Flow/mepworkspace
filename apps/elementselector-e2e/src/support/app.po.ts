@@ -7,6 +7,9 @@ import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
   readonly stringEmpty = '';
+  readonly fittingId ="#fitting";
+  readonly shapeId="#shape";
+  readonly disciplineId="#discipline"
   readonly url: string;
   readonly username: string;
   readonly password: string;
@@ -29,14 +32,18 @@ export class AppPage {
     productType?: string,
     trimbleId?: string,
     editMode?: string,
-    batchChangeProperties?: any,
+    discipline?:string,
+    shape?:string,
+    batchChangeProperties?: any
   ) {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += productType ? 'openmode=' + productType + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
-    url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;
+    url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;   
+    url += discipline ? 'discipline=' + discipline + '&' : this.stringEmpty;
+    url += shape ? 'shape=' + shape + '&' : this.stringEmpty;
     for (const [key, value] of Object?.entries(batchChangeProperties ?? {})) {
       url += key + '=' + value + '&';
     }
@@ -50,6 +57,10 @@ export class AppPage {
         await this.page.goto(url);
       }
     });
+  }
+
+  async close() {
+    await this.page.close();
   }
 
   async getAccessToken() {
@@ -105,20 +116,12 @@ export class AppPage {
     return await this.waitForLocator('.filter-list .dx-field');
   }
 
-  async getShapeFilter() {
-    return await this.waitForLocator('#shape');
+  async getFilter(id:string) {
+    return await this.waitForLocator(id);
   }
 
-  async getFittingFilter() {
-    return await this.waitForLocator('#fiiting');
-  }
-
-  async getDisciplineFilterInput() {
-    return await this.waitForLocator('#discipline .dx-texteditor-container input');
-  }
-
-  async getFittingFilterInput() {
-    return await this.waitForLocator('#fiiting .dx-texteditor-container input');
+  async getFilterInput(id:string) {
+    return await this.waitForLocator(`${id} .dx-texteditor-container input`);
   }
 
   async getAllFilterItems() {
@@ -126,11 +129,11 @@ export class AppPage {
   }
 
   async getFittingsSelectBox() {
-    return await this.waitForLocator('dx-select-box#fiiting');
+    return await this.waitForLocator('dx-select-box#fitting');
   }
 
   async clickFittingsClearButton() {
-    const clearButton = await this.waitForLocator('#fiiting .dx-clear-button-area');
+    const clearButton = await this.waitForLocator('#fitting .dx-clear-button-area');
     await clearButton.click();
   }
 
@@ -229,6 +232,14 @@ export class AppPage {
 
   async getFirstEnabledPropertyOfColumn(index: number) {
     return (await this.getEnabledPropertiesListElements(index)).first();
+  }
+
+  async getProductLinesLoadingScreen() {
+    return await this.waitForLocator('#tree-view-loadingscreen');
+  }
+
+  async getSelectablePropsLoadingScreen(index: number) {
+    return await this.waitForLocator('#loadingscreen-selectableProps' + index);
   }
 
   async selectFirstPropertyOfColumn(index: number) {

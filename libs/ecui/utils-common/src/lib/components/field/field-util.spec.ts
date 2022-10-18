@@ -192,7 +192,7 @@ describe('FieldUtils', () => {
   });
 
   it('comparisonLocale', () => {
-    FieldUtils.comparisonLocale = 'nl-SX';
+    FieldUtils.comparisonLocale = 'de';
     const value = FieldUtils.comparisonLocale;
     expect(value).toBe('en');
   });
@@ -302,4 +302,114 @@ describe('FieldUtils', () => {
     expect(FieldUtils.getFieldValue(data, 'id')).toEqual('1');
     expect(FieldUtils.getFieldValue(data, 'name')).toEqual('name');
   });
+
+  it("getCopyOfName", () => {
+    let result: string;
+
+    result = FieldUtils.getCopyOfName("hello", ["name1","name2"], 100, "copy [[name]]", "copy [[count]] [[name]]");
+    expect(result).toEqual("copy hello");
+
+    result = FieldUtils.getCopyOfName("hello", ["name1","copy hello"], 100, "copy [[name]]", "copy [[count]] [[name]]");
+    expect(result).toEqual("copy 2 hello");
+
+    result = FieldUtils.getCopyOfName("hello", ["copy 2 hello","copy hello"], 100, "copy [[name]]", "copy [[count]] [[name]]");
+    expect(result).toEqual("copy 3 hello");
+
+    result = FieldUtils.getCopyOfName("hello", ["copy 2 hello","copy hello"], 100, "copy [[name!]]", "copy [[count!]] [[name!]]", "[[name!]]", "[[count!]]");
+    expect(result).toEqual("copy 3 hello");
+
+    result = FieldUtils.getCopyOfName("hello", ["name1","name2"], 8, "copy [[name]]", "copy [[count]] [[name]]");
+    expect(result).toEqual("copy hel");
+
+    // result = FieldUtils.getCopyOfName("hello", ["copy 2 hello","copy hello"], 8, "copy [[name]]", "copy [[count]] [[name]]");
+    // expect(result).toEqual("copy 3 h");
+
+  });
+
+  it("shortenWbsFieldDisplayName", () => {
+    let result: string;
+
+    result = FieldUtils.shortenWbsFieldDisplayName("My Wbs: Level 1", "Level");
+    expect(result).toEqual("My Wbs 1");
+
+    result = FieldUtils.shortenWbsFieldDisplayName("My Wbs: My Wbs 1");
+    expect(result).toEqual("My Wbs 1");
+  });
+
+  it("sameLocaleLowerCase", () => {
+    let result: boolean;
+
+    result = FieldUtils.sameLocaleLowerCase("a", "A");
+    expect(result).toEqual(true);
+
+    result = FieldUtils.sameLocaleLowerCase("a", "b");
+    expect(result).toEqual(false);
+
+    result = FieldUtils.sameLocaleLowerCase(undefined, "A");
+    expect(result).toEqual(false);
+
+    result = FieldUtils.sameLocaleLowerCase(undefined, undefined);
+    expect(result).toEqual(true);
+
+  });
+
+  it("toLocaleLowerCase", () => {
+    let result: string;
+
+    result = FieldUtils.toLocaleLowerCase("A");
+    expect(result).toEqual("a");
+  });
+
+  it("toLocaleUpperCase", () => {
+    let result: string;
+
+    result = FieldUtils.toLocaleUpperCase("a");
+    expect(result).toEqual("A");
+  });
+
+  it("combinePathArrays", () => {
+    let result: string[];
+
+    result = FieldUtils.combinePathArrays(["A"], ["A"]);
+    expect(result.length).toEqual(1);
+
+    result = FieldUtils.combinePathArrays(["A"], ["B"]);
+    expect(result.length).toEqual(2);
+
+    result = FieldUtils.combinePathArrays("A" as unknown as string[], "A" as unknown as string[]);
+    expect(result.length).toEqual(0);
+
+    result = FieldUtils.combinePathArrays(undefined, undefined);
+    expect(result.length).toEqual(0);
+
+  });
+  
+  it('should findTextIn', () => {
+    let found = FieldUtils.findTextIn("hello", "hell", false, false);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "hell", false, true);
+    expect(found).toBe(false);
+
+    found = FieldUtils.findTextIn("hell o", "hell", false, true);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "Hell", true, false);
+    expect(found).toBe(false);
+});
+
+  it('should findTextIn', () => {
+    let found = FieldUtils.findTextIn("hello", "hell", false, false);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "hell", false, true);
+    expect(found).toBe(false);
+
+    found = FieldUtils.findTextIn("hell o", "hell", false, true);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "Hell", true, false);
+    expect(found).toBe(false);
+});
+
 });

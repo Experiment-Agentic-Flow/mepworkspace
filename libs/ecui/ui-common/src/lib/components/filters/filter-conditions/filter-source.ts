@@ -157,7 +157,7 @@ export function updateConditionTexts(translation: TranslocoService) {
     const values = Object.values(FilterConditionTypes);
     for (let i = 0; i < values.length / 2; i++) {
         const value = values[i];
-        const text = translation.translate(`filter.FCT_${value}`);
+        const text = translation.translate(`filterCriteria.FCT_${value}`);
         FilterConditionTypeUtils.filterConditionInfos[value].text = text;
     }
     FilterSource.blanks = translation.translate('filterBlank');

@@ -1,0 +1,37 @@
+{
+  "favorites": {
+    "library": "Library",
+    "assemblies": "Assemblies",
+    "addItemsToList": "Add Items To List",
+    "addItemsButton": "Add Items",
+    "addToListButton": "Add To List",
+    "createList": "Create List",
+    "editList": "Edit List",
+    "duplicateNameMessage": "Please enter a unique favourite list name.",
+    "seed": {
+      "editItemTooltip": "Trimble-provided lists cannot be edited",
+      "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
+      "disabledButton": "Trimble-provided lists cannot be updated"
+    },
+    "languages": {
+      "languageGermanSwitzerland": "German (Switzerland)",
+      "languageFrenchSwitzerland": "French (Switzerland)"
+    }
+  },
+  "itemList": {
+    "description": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "sizeString": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labour",
+    "pricePer": "Price / Labour Unit",
+    "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalogue Number",
+    "itemSource": "Item Source",
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labour Unit"
+  }
+}

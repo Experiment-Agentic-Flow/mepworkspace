@@ -1,30 +1,30 @@
 import { Injectable } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '@hcworkspace/shared/annotations/feature';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { View } from '@hcworkspace/shared/views/model';
-import { combineLatest, Observable } from 'rxjs';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -57,6 +57,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
+  showFlyoutForCurrentRun$ = of(true);
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -86,7 +87,7 @@ export class SharedAnnotationStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade,
-    private userSettingsFacade: SharedUserSettingsFacade,
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private layersFacade: LayersFacade,
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
@@ -136,16 +137,10 @@ export class SharedAnnotationStateService extends StateService {
       map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
     );
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
-    this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
-      map(([layer, styleId]) => {
-        if (layer?.metadata?.styleReferenceId) {
-          styleId = layer.metadata.styleReferenceId;
-          return styleId;
-        }
-        return styleId;
-      })
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
-    this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
+
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
 
     this.selectedOrDefaultStyle$ = combineLatest([
@@ -169,7 +164,9 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
-    this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
+    this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((usersettings) => usersettings?.keyboardShortcuts as KeyboardShortcuts)
+    );
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
@@ -216,5 +213,12 @@ export class SharedAnnotationStateService extends StateService {
 
   getDrawingsForEstimate(estimateId: string) {
     return this.drawingService.getDrawingsForEstimate(estimateId);
+  }
+
+  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
+    this.drawingService.drawingNameExists(estimateId, drawingName);
+
+  renameDrawing(drawingId: string, newName: string, oldName: string) {
+    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 }

@@ -114,4 +114,10 @@ describe('BuildingDataSearchAdapter', () => {
       });
     });
   });
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
 });

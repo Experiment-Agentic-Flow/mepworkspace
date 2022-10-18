@@ -1,5 +1,10 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderViewModel
+} from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createOrders = createAction(
@@ -10,6 +15,15 @@ export const createOrders = createAction(
 export const createOrdersSuccess = createAction('[Orders] Create Orders Success', props<{ orderIds: string[] }>());
 
 export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
+
+export const syncOrder = createAction(
+  '[Orders] Sync Order',
+  props<{ order: OrderViewModel, orderLines: OrderLineViewModel[] }>()
+);
+
+export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderViewModel }>());
+
+export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
 
 export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
 
@@ -27,6 +41,43 @@ export const loadOrderSuccess = createAction(
 );
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
+
+export const loadOrders = createAction('[Orders] Load Orders');
+
+export const loadOrdersSuccess = createAction(
+  '[Orders] Load Orders Success',
+  props<{ orderViews: OrderViewModel[] }>()
+);
+
+export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
+
+export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
+
+export const sendOrder = createAction('[Orders] Send Order', props<{ order: OrderViewModel, emailRequest: OrderEmailRequestModel }>());
+
+export const refreshStatus = createAction('[Orders] Refresh Status');
+
+export const saveOrderSuccess = createAction('[Orders] Save Order Success');
+
+export const saveOrderFailure = createAction('[Orders] Save Order Failure');
+
+export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
+
+export const loadOrdersByProjectId = createAction(
+  '[Orders] Load Orders By ProjectId',
+  props<{ projectId: string }>()
+  );
+
+export const loadOrdersByProjectIdSuccess = createAction(
+  '[Orders] Load Orders By ProjectId Success',
+  props<{ orderViews: OrderViewModel[] }>()
+);
+
+export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+
+export const sendOrderSuccess = createAction('[Orders] Send Order Success');
+
+export const sendOrderFailure = createAction('[Orders] Send Order Failure');
 
 export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
 

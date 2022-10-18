@@ -1,15 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import {
-  LogRocketService,
-  MepAuthenticateFacade,
-  SessionToken,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -43,7 +40,7 @@ const customerFacadeStub = <any>{
 };
 
 const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-  companySettings$: of(),
+  applicationSettings$: of(),
 };
 
 describe('AppComponent', () => {
@@ -162,42 +159,5 @@ describe('AppComponent', () => {
     const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
-  });
-
-  it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
-
-    const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).not.toHaveBeenCalled();
-  });
-
-  it('should enable gainsight tracking when logging is enabled and send user and account details to aptrinsicIdentify ', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
-      name: 'Test-Name',
-      email: 'Test-Email',
-    });
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).toHaveBeenCalled();
   });
 });

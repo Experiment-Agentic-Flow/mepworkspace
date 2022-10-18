@@ -1,7 +1,7 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import {
   LicenseLoadError,
@@ -24,21 +24,19 @@ import {
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
-} from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
 import {
-  ClearCompanySettings,
-  LoadCompanySettings,
-  SelectRegionForCompanySettings,
-  CompanySettingsSaved,
-  ApplicationSettingsError,
-  UpdateCompanySettingsLoading,
+  clearApplicationSettings,
+  applicationSettingsFailure,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-  SaveCompanyWbsForestSuccess,
-} from '@hcworkspace/application-settings';
+  updateApplicationSettingsLoading,
+  selectRegionForApplicationSettings,
+  saveApplicationSettingsSuccess,
+  loadApplicationSettings,
+} from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -56,9 +54,14 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -94,7 +97,7 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(),
+      applicationSettings$: of(),
     };
 
     const aptrinsicServiceStub = {
@@ -184,7 +187,7 @@ describe('LoginOrchestrationEffects', () => {
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
@@ -193,12 +196,11 @@ describe('LoginOrchestrationEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      const applicationSettingsError: ApplicationSettingsError = new ApplicationSettingsError('');
-      actions$ = hot('a', { a: applicationSettingsError });
+      actions$ = hot('a', { a: applicationSettingsFailure });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
@@ -278,18 +280,18 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
 
-  it('should dispatch ClearCompanySettings on LicenseCheckedOut action', () => {
+  it('should dispatch clearApplicationSettings on LicenseCheckedOut action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
 
-    expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
+    expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: clearApplicationSettings() }));
   });
 
-  it('should dispatch GetSession on ClearCompanySettings action', () => {
+  it('should dispatch GetSession on clearApplicationSettings action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new ClearCompanySettings() });
+    actions$ = hot('a', { a: clearApplicationSettings() });
 
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
@@ -306,12 +308,12 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should redirect to region page on SelectRegionForCompanySettings action', () => {
+  it('should redirect to region page on selectRegionForApplicationSettings action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
+    actions$ = hot('a', { a: selectRegionForApplicationSettings() });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
@@ -321,13 +323,14 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = 'UK';
-    actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
+    // actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ region: payload }) });
+    actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ applicationSettings: { region: payload } }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(abc)', {
         a: OrchestrationActions.sendGainsightInfo(),
         b: new LoadFeatureFlagsByGroup(payload),
-        c: new UpdateCompanySettingsLoading(true),
+        c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
   });
@@ -339,7 +342,9 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
-    expect(subject.navigateToHome$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.navigateToHome$).toBeObservable(
+      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+    );
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
@@ -369,13 +374,13 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
-    expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+    expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
     it('should dispatch SaveCompanyWbsForest', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ estimationSettings: null });
+      appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
 
       const treeResponse: WbsTreeResponse = <any>{
         id: '1234',
@@ -384,7 +389,7 @@ describe('LoginOrchestrationEffects', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: 'testForestId',
       };
-      const expectedCompanySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
+      const expectedApplicationSettings: ApplicationSettings = <any>{ estimationSettings: estimationSettings };
 
       actions$ = hot('a', {
         a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse, additionalTreesToCreate: [] }),
@@ -394,7 +399,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: new SaveCompanyWbsForest(expectedCompanySettings),
+          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });
@@ -403,7 +408,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('updateWbsForestAndAdditionalTrees$', () => {
     it('should dispatch SaveCompanyWbsForest', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ estimationSettings: null });
+      appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
 
       const forestId = 'testForestId';
       const existingTree: WbsTreeResponse = <any>{
@@ -413,7 +418,7 @@ describe('LoginOrchestrationEffects', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: forestId,
       };
-      const expectedCompanySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
+      const expectedApplicationSettings: ApplicationSettings = <any>{ estimationSettings: estimationSettings };
 
       actions$ = hot('a', {
         a: WbsActions.updateWbsForestAndTrees({
@@ -427,7 +432,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
         hot('a', {
-          a: new SaveCompanyWbsForest(expectedCompanySettings),
+          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });
@@ -480,7 +485,7 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -523,7 +528,7 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -568,7 +573,7 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -611,7 +616,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('saveCompanyWbsForestSuccess$', () => {
     it('should dispatch checkAdditionalTreesForForest on SaveCompanyWbsForestSuccess action', () => {
       actions$ = hot('a', {
-        a: new SaveCompanyWbsForestSuccess(<any>{}),
+        a: saveApplicationWbsForestSuccess(<any>{}),
       });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);

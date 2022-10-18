@@ -8,6 +8,14 @@ describe('UniqueItemNameDirective', () => {
   });
 
   describe('validate', () => {
+    it('should pass validation if the current item name is falsy', () => {
+      const subject = new UniqueItemNameDirective();
+      subject.originalItemName = 'item-name';
+      const emits = [];
+      subject.validate(<any>{ value: null }).subscribe((x) => emits.push(x));
+      expect(emits[0]).toBeNull();
+    });
+
     it('should pass validation is the current item name is the same as the original item name', () => {
       const subject = new UniqueItemNameDirective();
       subject.originalItemName = 'item-name';

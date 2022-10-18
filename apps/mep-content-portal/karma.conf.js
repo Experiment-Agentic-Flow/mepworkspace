@@ -13,10 +13,10 @@ module.exports = function(config) {
       outputDir: '../../testreports/mep-content-portal',
       outputFile: 'mep-content-portal.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/mep-content-portal/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 75,

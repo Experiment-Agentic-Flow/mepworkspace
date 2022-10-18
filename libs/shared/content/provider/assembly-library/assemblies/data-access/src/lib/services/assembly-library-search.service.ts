@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { take, concatMap, map, switchMap } from 'rxjs/operators';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { map, switchMap } from 'rxjs/operators';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 @Injectable({
   providedIn: 'root',
 })
@@ -12,58 +14,45 @@ export class AssemblyLibrarySearchService {
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private topazSearchService: TopazSearchService
+    private discoverySearchService: DiscoverySearchService
   ) {}
 
   getAssembliesByKeywordSearch(
-    pageNumber: number,
-    pageSize: number,
-    searchWord: string
-  ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
+    resultSetsize: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
 
-    return of({
-      pageNumber: 1,
-      pageSize: 4,
-      sort: [],
-      itemCount: 4,
-      totalPages: 1,
-      totalItems: 4,
-      items: [
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070602",        
-          name: "3\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070607",
-          name: "1\" RMC Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId:"01020002-0200-0500-0001-000404070604",
-          name: "4\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070507",
-          name: "1\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        }
-      ]
-    });
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/files/search?searchString=${searchString}&size=${resultSetsize}&verbose=false`).pipe(
+      map((response) => {
+      const searchResponse: AssemblyLibrarySearchResponse = {
+        totalItems: response.count,
+        items: response.files.map(fileItem => this.mapFileToAssembly(fileItem))
+      }
+
+      return searchResponse;
+    }))
+  }
+
+  private mapFileToAssembly(file): LengthCountAssemblyDetail{
+    let mappedData = <LengthCountAssemblyDetail>{};
+  
+    mappedData.assemblyId = file.id;
+    mappedData.name = file.assetName;
+    mappedData.assemblyType = file.assetType;
+    mappedData.path = file.path;
+    mappedData.downloadUrl = file.downloadUrl;
+    mappedData.components = [];
+
+    return mappedData;
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {
    return this.getAssembly(assemblyId).pipe(
     switchMap((assembly) => {
       const componentList = assembly.components.map(component => component.componentId)
-      return this.topazSearchService.getMulitpleItemsDetails(componentList).pipe(
+      return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
       map(items => {
-        const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.componentId === component.componentId), component));
+        const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.id === component.componentId), component));
 
         assembly.components = assemblyComponents;
         return assembly;
@@ -72,79 +61,48 @@ export class AssemblyLibrarySearchService {
     }));
   }
 
-  mapItemDetailsToAssemblyComponent(itemDetails, assemblyComponentSummary){
+  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemViewModel, assemblyComponentSummary){
     if (!itemDetails){
       throw new Error("item details not found"); 
     }
   
     let mappedData = <LengthCountAssemblyComponent>{};
   
-    mappedData.componentId = itemDetails.componentId;
-    mappedData.componentName = itemDetails.componentName;
-    mappedData.calculationType = itemDetails.measureType;
+    mappedData.componentId = itemDetails.id;
+    mappedData.componentName = itemDetails.size;
+    //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
+    //This is to stop being unable to commit takeoff
+    mappedData.calculationType = "Count";
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
-    mappedData.catalogNumber = itemDetails.catalogNumber;
-    mappedData.productName = itemDetails.productName;
+    mappedData.catalogNumber = itemDetails.usCatalogueNumber;
+    mappedData.productName = itemDetails.longDescription;
     mappedData.componentGroup = itemDetails.componentGroup;
-    mappedData.productClass = itemDetails.productClass;
+    mappedData.productClass = itemDetails.itemType;
     mappedData.productType = itemDetails.productType;
     mappedData.productLine = itemDetails.productLine;
-    mappedData.material = itemDetails.material;
+    mappedData.material = itemDetails.materialName;
     mappedData.manufacturerName = itemDetails.manufacturerName;
 
-    if ('traser' in itemDetails) {
-      mappedData.pricing = <any>{
-        provider: "traser",
-        list: Number(itemDetails.traser.listPrice),
-        currency: itemDetails.traser.currency,
-        uom: itemDetails.traser.uom?.trim(),
-        uomQuantity: Number(itemDetails.traser.uomQuantity),
-      }
+    mappedData.pricing = <any>{
+      provider: "traser",
+      list: Number(itemDetails.netPrice),
+      uom: itemDetails.pricePerUnit,
+      uomQuantity: Number(itemDetails.priceQuantity),
+      currency: itemDetails.currency
     }
     
-    if ('accubid' in itemDetails) {
-      mappedData.labor = <any>{
-        provider: "accubid",
-        value: Number(itemDetails.accubid.accubidLabor),
-        uom: itemDetails.accubid.uom?.trim(),
-        uomQuantity: Number(itemDetails.accubid.uomQuantity)
-      }
+    mappedData.labor = <any>{
+      provider: "accubid",
+      value: Number(itemDetails.trimbleLabor),
+      uom: itemDetails.laborUnit,
+      uomQuantity: Number(itemDetails.laborQuantity)
     }
+
     return mappedData;
   }
 
   getAssembly(assemblyId): Observable<any>{
-    return of({
-      assemblyId: "01020002-0200-0500-0001-000404070507",
-      assemblyType: "C",
-      group: "Single Supports & Drop Hangers",
-      subGroup: "Strut Clamp - Strut / Anchor (Count)",
-      name: "1\" EMT Strut Clamp to Strut on Concrete",
-      continent: "NA",
-      countryCodes: [
-          "US"
-      ],
-      tradeDisciplines: [
-          "Electrical"
-      ],
-      components: [
-        {
-          componentId: "503a3d7a-ca50-4218-b2fb-6962ff7154ec",
-          quantity: 1,
-          frequency: 1,
-        },
-        {
-          componentId: "c562041d-7894-4996-bba7-8d31b3f23459",
-          quantity: 0.2,
-          frequency: 1,
-        },
-        {
-          componentId: "ec3b6a65-903c-4461-9c46-a9989d802429",
-          quantity: 1,
-          frequency: 1,
-        }
-      ]
-    })
+    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assembly/${assemblyId}`);
   }
 }

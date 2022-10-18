@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'afe7527a-f0ca-423a-811e-6ea70e998386',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   loggerURI: '',
@@ -24,9 +24,10 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //"http://localhost:50010/termsofservices";
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_local&response_type=code&redirect_uri=',
   type: 'dev',
-  topazURI:'https://dev-topaz.mepdevelopment.net/consumer/v3',
+  topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
+  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
 };

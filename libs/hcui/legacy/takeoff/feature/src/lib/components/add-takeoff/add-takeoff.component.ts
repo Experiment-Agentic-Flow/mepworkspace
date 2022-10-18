@@ -11,7 +11,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -19,7 +19,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Component({
   selector: 'mep-add-takeoff',

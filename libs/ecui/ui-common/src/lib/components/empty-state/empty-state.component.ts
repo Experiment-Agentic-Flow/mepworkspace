@@ -17,4 +17,14 @@ export class EmptyStateComponent {
     @Input() innerText: string;
     // Can have style but not class
     @Input() innerHtml: string;
+    @Input() backgroundColor: string = "#EEF3F6";
+}
+
+// optional way to pass state info
+export class EmptyStateData {
+  title: string;
+  icon: string;
+  innerText: string;
+  innerHtml: string;
+  isHorizontal: boolean = false;
 }

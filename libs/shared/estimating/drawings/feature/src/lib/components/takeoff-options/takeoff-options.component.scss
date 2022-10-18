@@ -1,0 +1,72 @@
+@import 'trimbleThemes/hcui/theme';
+
+#takeoff {
+  margin-top: 24px;
+}
+.card-body {
+  background: transparent;
+  height: 100%;
+}
+
+.takeoff-options-card {
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.takeoff-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.takeoff-holder {
+  margin: -7px;
+  padding: 20px 0 24px 0;
+}
+
+.card.takeoff-options .card-body {
+  padding: 24px;
+  padding-bottom: 0;
+}
+
+.continueLink {
+  height: 0px;
+}
+
+.takeoff-continue-wrapper {
+  padding: 20px;
+  margin: 1px;
+  flex-direction: column;
+
+  .takeoff-continue-container {
+    order: 0;
+    text-align: center;
+    height: 200px;
+    background-image: url('/assets/images/pdf-icon.svg');
+    background-repeat: no-repeat;
+    background-position: 50% 10%;
+    background-size: auto 75%;
+    margin-bottom: 5px;
+  }
+}
+
+.takeoff-without-wrapper {
+  padding: 20px;
+  margin: 1px;
+  flex-direction: column;
+
+  .takeoff-without-container {
+    order: 0;
+    text-align: center;
+    height: 200px;
+    background-image: url('/assets/images/takeoff_without_drawing.svg');
+    background-repeat: no-repeat;
+    background-position: 50% 10%;
+    background-size: auto 75%;
+    margin-bottom: 5px;
+  }
+}
+
+.takeoff-large {
+  text-align: center;
+  max-width: 1000px;
+  margin: auto;
+}

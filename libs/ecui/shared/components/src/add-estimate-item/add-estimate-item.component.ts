@@ -8,23 +8,23 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import {
   CostLibrariesFacade,
   AssembliesFacade,
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   ItemDto,
   CostLibraryService,
   CostLibraryDto,
   CostCenterDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsTypeClients, WbsTypeDto, WbsDto, WbsType, WbsHierarchy, Wbs } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsTypeClients, WbsTypeDto, WbsDto, WbsType, WbsHierarchy, Wbs } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
 //TODO: import should be start with '@hcworkspace/ecui/'
-import { WbsTypeService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
-import { WbsService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service';
-import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsTypeService } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
+import { WbsService } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service';
+import { BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   AddEstimateTakeoffItem,
   BrowserListWbsItem,
-} from '@hcworkspace/ecui/estimates/data-access';
+} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ChangeType, FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import {
   TextInputLogic,
@@ -43,7 +43,7 @@ import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { CostLibrary } from "libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
+import { CostLibrary } from "libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
 import { UserAppSettingManager } from "../user-appsettings/user-appsettings-manager";
 import { UserDataModelValue } from "../models/user-app-data-model";
 
@@ -723,7 +723,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.wbses = [];
     this.flatWbses = [];
 
-    if (wbsHierarchyId) {
+    if (wbsHierarchyId !== this.noneWbsId) {
       const wbsHierarchy = this.wbsHierarchiesAndNone.find((wh) => wh.id === wbsHierarchyId);
       if (wbsHierarchy) {
         const selectedWbsTypes = wbsHierarchy.wbsTypes;//this.allWbsTypes.filter(wt => wt.rootWorkBreakDownTypeId == wbsType.rootWorkBreakDownTypeId);
@@ -733,9 +733,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         });
         this.organizeByWbsSetSelectedWbsTypes(selectedWbsTypes);
         this.subjectCount.next(++this.count);
-      } else {
-        this.filterCostLibraryItemsOrAssemblies();
       }
+    } else {
+      this.filterCostLibraryItemsOrAssemblies();
     }
 
     // write out the change to this.selectedWbsHierarchyId
@@ -1538,8 +1538,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   searchInWbs(searchText: string) {
     const searchList: BrowserListWbsItem[] = this.flatWbses.filter(
       (x) =>
-        x.name.toLowerCase().includes(searchText.toLowerCase()) ||
-        x.code.toLowerCase().includes(searchText.toLowerCase())
+        FieldUtils.toLocaleLowerCase(x.name).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+        FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
     );
 
     const searchResult: { id: string; name: string; iconName: string }[] = [];
@@ -1560,11 +1560,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const searchData = this.costLibraryItems.filter((item) => {
       if (item.description && item.code)
         return (
-          item.description.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.code.toLowerCase().includes(searchText.toLowerCase())
+          FieldUtils.toLocaleLowerCase(item.description).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+          FieldUtils.toLocaleLowerCase(item.code).includes(FieldUtils.toLocaleLowerCase(searchText))
         );
       else {
-        return item.code.toLowerCase().includes(searchText.toLowerCase());
+        return FieldUtils.toLocaleLowerCase(item.code).includes(FieldUtils.toLocaleLowerCase(searchText));
       }
     });
     const wbsLeafNodes: { id: string; name: string; iconName: string }[] = [];
@@ -1626,14 +1626,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const searchData: AssemblyDto[] = assemblies.filter((x) => {
       if (x.description && x.code)
         return (
-          x.description.toLowerCase().includes(searchText.toLowerCase()) ||
-          x.code.toLowerCase().includes(searchText.toLowerCase())
+          FieldUtils.toLocaleLowerCase(x.description).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+          FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
         );
       else {
         return x.description
-          ? x.description.toLowerCase().includes(searchText.toLowerCase())
+          ? FieldUtils.toLocaleLowerCase(x.description).includes(FieldUtils.toLocaleLowerCase(searchText))
           : x.code
-          ? x.code.toLowerCase().includes(searchText.toLowerCase())
+          ? FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
           : '';
       }
     });

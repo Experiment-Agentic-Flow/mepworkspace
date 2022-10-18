@@ -18,8 +18,8 @@ namespace hcui_e2e.Steps.NavigationSteps
       _navigationHelper = navigationHelper;
     }
 
-    [When(@"the user clicks on Summary link")]
-    public void WhenTheUserClicksOnSummaryLink()
+    [When(@"the estimator clicks on Summary link")]
+    public void WhenTheEstimatorClicksOnSummaryLink()
     {
       _navigationMenuPage.ClickSummaryLink();
     }

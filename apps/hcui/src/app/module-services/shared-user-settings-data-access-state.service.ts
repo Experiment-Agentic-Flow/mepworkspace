@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/user-settings/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { of } from 'rxjs';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SharedUserSettingsDataAccessStateService extends StateService {
+export class SharedUserSettingsDataAccessStateService {
   defaultKeyboardShortcuts$ = of({
     [KEY_BINDING_ACTION.pan]: 'p',
     [KEY_BINDING_ACTION.select]: 's',
@@ -29,5 +28,6 @@ export class SharedUserSettingsDataAccessStateService extends StateService {
     [KEY_BINDING_ACTION.nextSelectedDrawing]: 'right',
     [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
     [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
+    // [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'space',
   });
 }

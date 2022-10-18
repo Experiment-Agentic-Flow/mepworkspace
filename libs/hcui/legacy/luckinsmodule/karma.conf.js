@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/hcui-legacy-luckinsmodule',
       outputFile: 'hcui-legacy-luckinsmodule.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-legacy-luckinsmodule/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 90,
           branches: 90,

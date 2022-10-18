@@ -1,5 +1,5 @@
 import { ContactsState, contactsReducer } from './contacts.reducer';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactsActionTypes, deleteContactSuccess } from './contacts.actions';
 import { createAction, props } from '@ngrx/store';
 

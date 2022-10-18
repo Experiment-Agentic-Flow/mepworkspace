@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -16,6 +16,7 @@ describe('PanZoomEventsProcessor', () => {
     spyOn(ActiveCanvas, 'relativePan');
     spyOn(ActiveCanvas, 'zoomToPoint');
     spyOn(ActiveCanvas, 'requestRenderAll');
+    spyOn(ActiveCanvas, 'fitToViewport');
 
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
@@ -81,7 +82,7 @@ describe('PanZoomEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.cancelSelection).toHaveBeenCalled();
     });
-    
+
     it('should disable group selector when use mouse wheel', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.middle,
@@ -161,6 +162,58 @@ describe('PanZoomEventsProcessor', () => {
       expect(ActiveMode.isPanning).toBe(false);
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
+
+    it(`should not fit to window if mouse middle not pressed`, () => {
+      const e = new MouseEvent('click', {
+        button: MOUSE_EVENT_BUTTON.left,
+      });
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
+    });
+
+    it(`should not fit to window if mouse middle was pressed once`, () => {
+      const e = new MouseEvent('click', {
+        button: MOUSE_EVENT_BUTTON.middle,
+      });
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
+    });
+
+    it(`should fit to window if mouse middle was pressed two times in the range of 300 milliseconds`, fakeAsync(() => {
+      const e = new MouseEvent('click', {
+        button: MOUSE_EVENT_BUTTON.middle,
+      });
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
+
+      tick(200);
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+
+      flush();
+    }));
+
+    it(`should not fit to window if mouse middle was pressed two times in more than 300 milliseconds`, fakeAsync(() => {
+      const e = new MouseEvent('click', {
+        button: MOUSE_EVENT_BUTTON.middle,
+      });
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
+
+      tick(300);
+
+      panZoomEventsProcessor.onMouseDownBefore(e);
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
+
+      flush();
+    }));
   });
 
   describe('onMouseUp', () => {
@@ -226,7 +279,7 @@ describe('PanZoomEventsProcessor', () => {
       panZoomEventsProcessor.onMouseUpAfter();
 
       expect(ActiveMode.isPanning).toBe(false);
-    })
+    });
   });
 
   describe('onMouseMove', () => {
@@ -344,12 +397,12 @@ describe('PanZoomEventsProcessor', () => {
 
   describe('onMouseWheel', () => {
     it('should not zoom to point if delta is not defined', () => {
-      const e = ({
+      const e = {
         offsetX: 2,
         offsetY: 3,
         preventDefault: jasmine.createSpy(),
         stopPropagation: jasmine.createSpy(),
-      } as any) as WheelEvent;
+      } as any as WheelEvent;
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);
@@ -358,13 +411,13 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should zoom to point if wheelDelta is not defined, but detail is defined', () => {
-      const e = ({
+      const e = {
         offsetX: 2,
         offsetY: 3,
         detail: 2,
         preventDefault: jasmine.createSpy(),
         stopPropagation: jasmine.createSpy(),
-      } as any) as WheelEvent;
+      } as any as WheelEvent;
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);
@@ -373,13 +426,13 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should zoom to point if wheelDelta is defined', () => {
-      const e = ({
+      const e = {
         offsetX: 2,
         offsetY: 3,
         wheelDelta: -120,
         preventDefault: jasmine.createSpy(),
         stopPropagation: jasmine.createSpy(),
-      } as any) as WheelEvent;
+      } as any as WheelEvent;
       (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(3);
 
       panZoomEventsProcessor.onMouseWheel(e);

@@ -85,4 +85,16 @@ describe('OkCancelButtonsComponent', () => {
     expect(window[component.boundObjectName].boundMethodNameSecondaryButton).toHaveBeenCalledTimes(1);
     expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
   });
+
+  it('secondaryBoundMethod - with parent window', () => {
+    component.boundObjectName = 'boundObjectName';
+    window[component.boundObjectName] = undefined;
+
+    spyOn(component.secondaryMethod, 'emit').and.callThrough();
+    spyOn(window.parent, 'postMessage').and.callThrough();
+    component.secondaryBoundMethod();
+
+    expect(window.parent.postMessage).toHaveBeenCalledTimes(1);
+    expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
+  });
 });

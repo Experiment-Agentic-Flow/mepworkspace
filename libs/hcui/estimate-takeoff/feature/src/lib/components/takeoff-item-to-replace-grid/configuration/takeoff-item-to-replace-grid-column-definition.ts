@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  createColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { MeasureTypeCellTemplateComponent, PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+  MeasureTypeCellTemplateComponent,
+  PriceLaborUnitCellTemplateComponent,
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -66,5 +67,17 @@ export class TakeoffItemToReplaceGridColumnDefinition {
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
+  });
+
+  priceUnit = createColumnOptions({
+    dataField: 'priceQuantity',
+    alignment: 'right',
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceUnit'),
+  });
+
+  laborUnit = createColumnOptions({
+    dataField: 'laborQuantity',
+    alignment: 'right',
+    caption: this.translocoService.translate('estimateTakeoff.grid.laborUnit'),
   });
 }

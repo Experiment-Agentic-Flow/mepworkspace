@@ -19,7 +19,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @Output() bomDblClick = new EventEmitter<BomModel>();
-  
+
   private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
 
@@ -41,9 +41,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
+    this.gridOptions.noDataText = `${this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData')}`
 
     this.gridOptions.onRowDblClick = (e) => this.onBomRowDblClick(e);
   }
@@ -56,22 +54,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
     this.bomDblClick.emit(e.data);
-  }
-
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-
-    if (noDataSpan.length > 0) {
-      const replaceNoDataSpan = document.createElement('span');
-      replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData')}`
-      );
-
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
-    }
   }
 
   ngOnDestroy(): void {

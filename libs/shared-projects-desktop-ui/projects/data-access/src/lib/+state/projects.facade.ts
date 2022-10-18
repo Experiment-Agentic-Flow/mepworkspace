@@ -1,0 +1,16 @@
+import { Injectable } from '@angular/core';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { Store } from '@ngrx/store';
+import * as fromProjects from './projects.reducer';
+
+@Injectable()
+export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
+  constructor(protected store: Store<fromProjects.ProjectsPartialState>) {
+    super(store);
+  }
+
+  getProject(projectId: string) {
+    this.store.dispatch(ProjectsActions.getProject(projectId));
+  }
+
+}

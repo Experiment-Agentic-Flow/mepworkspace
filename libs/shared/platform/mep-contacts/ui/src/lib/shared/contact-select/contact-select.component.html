@@ -7,6 +7,7 @@
           'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true,
           'hide-dropdown': hideDropdown
         }"
+        [ngModel]="selectedContacts"
         [items]="sortedContacts$ | async"
         [addTag]="addTag"
         [multiple]="true"
@@ -67,10 +68,11 @@
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
     </label>
     <label
-      *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError"
+      data-test-error="required"
+      *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError && isRequired"
       class="t-input-error-message"
     >
-      {{ t('pleaseAddContact') }}
+      {{ t('emailAddressRequired') }}
     </label>
   </div>
 </div>

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })

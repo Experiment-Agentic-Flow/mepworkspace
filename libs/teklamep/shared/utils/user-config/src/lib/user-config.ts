@@ -17,20 +17,15 @@ export enum OpenMode {
   ForEquipment = 'forequipment',
 }
 
-export enum Discipline {
-  /// Piping
-  Piping = 'Piping',
-  /// Ventilation
-  Ventilation = 'Ventilation',
-}
-
 @Injectable()
 export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
+  private static readonly wpfShapeUrlParam = 'shape';
 
-  private static openMode: string = OpenMode.ForFittings.toString();
-  private static discipline: string = Discipline.Piping.toString();
+  private static openMode = OpenMode.ForFittings.toString();
+  private static discipline = UserConfig.stringEmpty;
+  private static shape = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -41,11 +36,13 @@ export class UserConfig {
   private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
-  private static isDisciplineGiven: boolean = false;
-  private static isEditMode: boolean = false;
+  private static isDisciplineGiven = false;
+  private static isShapeGiven = false;
+  private static isEditMode = false;
   private static consent = UserConfig.stringEmpty;
   private static content = UserConfig.stringEmpty;
   private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static clearCache = false;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -57,9 +54,21 @@ export class UserConfig {
     'diameter2',
     'diameter3Description',
     'diameter3',
+    'width1',
+    'width1Description',
+    'height1',
+    'height1Description',
+    'width2',
+    'width2Description',
+    'height2',
+    'height2Description',
+    'width3',
+    'width3Description',
+    'height3',
+    'height3Description',
   ];
 
-  public static showBendablePipes = 'ShowBendablePipes';
+  public static showSearchBar = 'ShowSearchBar';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -75,6 +84,10 @@ export class UserConfig {
 
   static get Discipline(): string {
     return UserConfig.discipline;
+  }
+
+  static get Shape(): string {
+    return UserConfig.shape;
   }
 
   static get PreselectedProductType(): string {
@@ -141,6 +154,14 @@ export class UserConfig {
     return UserConfig.isDisciplineGiven;
   }
 
+  static get IsShapeGiven(): boolean {
+    return UserConfig.isShapeGiven;
+  }
+
+  static get ClearCache(): boolean {
+    return UserConfig.clearCache;
+  }
+
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
@@ -160,8 +181,6 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
-    this.mapCommonPropertiesProductType();
-
     return this.resultBoundObjectName;
   }
 
@@ -170,7 +189,7 @@ export class UserConfig {
    * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
-    const showbendablepipes = 'showbendablepipes';
+    const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
@@ -178,6 +197,7 @@ export class UserConfig {
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
     const editmode = 'editmode';
+    const clearCache = 'clearcache';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -209,6 +229,14 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
       : undefined;
 
+    this.isShapeGiven = !!params.searchParams.get(this.wpfShapeUrlParam);
+
+    this.shape = this.isShapeGiven
+      ? params.searchParams.get(this.wpfShapeUrlParam).toString().toLowerCase()
+      : undefined;
+
+    this.clearCache = params.searchParams.get(clearCache) === 'true';
+
     this.commonProperties = {};
 
     for (const property of this.possibleCommonProperties) {
@@ -227,24 +255,8 @@ export class UserConfig {
 
     this.preselectedDiscipline = undefined;
 
-    if (params.searchParams.get(showbendablepipes)) {
-      this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
-    }
-  }
-
-  /**
-   * maps common properties product type
-   */
-  private static mapCommonPropertiesProductType() {
-    for (const [key, _] of Object.entries(this.commonProperties)) {
-      const property = this.commonProperties[key].toLowerCase();
-      if (key === 'productType') {
-        if (property.includes('elbow')) {
-          this.commonProperties[key] = 'elbow';
-        } else if (property.includes('reducer')) {
-          this.commonProperties[key] = 'reducer';
-        }
-      }
+    if (params.searchParams.get(showSearchBar)) {
+      this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
     }
   }
 
@@ -276,7 +288,15 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
+
+    this.isShapeGiven =
+      !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
+      !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
+
+    this.shape = this.isShapeGiven
+      ? window[this.InputObjectName][this.wpfShapeUrlParam].toString().toLowerCase()
+      : undefined;
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]

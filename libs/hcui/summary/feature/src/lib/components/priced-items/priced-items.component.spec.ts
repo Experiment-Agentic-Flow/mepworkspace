@@ -1,9 +1,12 @@
 import { of, BehaviorSubject } from 'rxjs';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { PricedItemsComponent } from './priced-items.component';
-import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxoExportTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ApplyDiscountComponent } from '../apply-discount/apply-discount.component';
-import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from '@angular/core';
+import { Directive, Input, Pipe, PipeTransform, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { PricedItemsOrderService } from '../../services/priced-items-order.service';
 import { PricedItemViewModel } from './priced-item.view-model';
@@ -11,18 +14,18 @@ import { StateService } from '../../application-services/state.service';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { FormsModule } from '@angular/forms';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { PricedItem, PriceUpdateStatus, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 @Directive({
@@ -101,7 +104,7 @@ describe('Priced items component', () => {
       };
 
       const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       };
 
       TestBed.configureTestingModule({
@@ -113,7 +116,7 @@ describe('Priced items component', () => {
           LocaleFormatterPipeStub,
           MepGroupingTestDoubleComponent,
           PriceUpdateTestDoubleComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           MockComponent(SendQuoteComponent),
           MockDirective(FeatureToggleDirective),
         ],
@@ -257,9 +260,9 @@ describe('Priced items component', () => {
     model.addItem(<any>{ id: '1' });
     model.addItem(<any>{ id: '2' });
 
-    subject.dataSourceUpdating({ vendor: "Sears" }, model);
+    subject.dataSourceUpdating({ vendor: 'Sears' }, model);
 
-    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], "Sears");
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(['1', '2'], 'Sears');
   });
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
@@ -413,7 +416,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -430,7 +433,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -448,7 +451,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -465,7 +468,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -546,7 +549,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           beginUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -564,7 +567,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -582,7 +585,7 @@ describe('Priced items component', () => {
       const eventData = {
         component: {
           endUpdate() {},
-          columnOption(param1, param2, param3) { },
+          columnOption(param1, param2, param3) {},
         },
       };
       const optionsSpy = spyOn(eventData.component, 'columnOption');
@@ -649,131 +652,6 @@ describe('Priced items component', () => {
 
     // Assert
     expect(result).toEqual('100.000');
-  });
-
-  describe('isWarningNecessary', () => {
-    it('should return true if datafield is netPrice and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: undefined,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(true);
-    });
-
-    it('should return true if datafield is netPrice and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(true);
-    });
-
-    it('should return true if datafield is laborHours and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: undefined,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(true);
-    });
-
-    it('should return true if datafield is laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(true);
-    });
-
-    it('should return false if datafield is laborHours and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 1,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(false);
-    });
-
-    it('should return false if datafield is netPrice and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 1,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(false);
-    });
-
-    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'other',
-          },
-        })
-      ).toEqual(false);
-    });
-  });
-
-  describe('isManuallyChanged', () => {
-    it('should return false if cell is not editable', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
-    });
-
-    it('should return false if cell is editable but value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isManuallyChanged({
-          data: {
-            field: 10,
-            fieldManuallyChanged: false,
-          },
-          column: {
-            allowEditing: true,
-            dataField: 'field',
-          },
-        })
-      ).toEqual(false);
-    });
-
-    it('should return true if cell is editable and value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isManuallyChanged({
-          data: {
-            field: 20,
-            fieldManuallyChanged: true,
-          },
-          column: {
-            allowEditing: true,
-            dataField: 'field',
-          },
-        })
-      ).toEqual(true);
-    });
   });
 
   describe('isPriceChanged$', () => {
@@ -1248,6 +1126,18 @@ describe('Priced items component', () => {
       const emits = [];
       subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((v) => emits.push(v));
       expect(emits).toEqual([undefined]);
+    });
+
+    it('should return undefined when groupInfo and previousGroupInfo are same', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.selectedPricedItemIds$ = of(['1']);
+
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } };
+      subject.previousGroupInfo = subject.groupRowState['Chilled water'];
+
+      const result = subject.isGroupSelected({ key: ['Chilled water'] });
+      expect(result).toBeUndefined();
     });
   });
 

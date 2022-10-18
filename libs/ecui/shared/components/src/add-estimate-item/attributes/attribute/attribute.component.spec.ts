@@ -1,9 +1,9 @@
 import { AttributeComponent } from "./attribute.component";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
-import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
+import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { FormsModule } from "@angular/forms";
-import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/estimates/data-access";
+import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 import { ElementRef } from "@angular/core";
 
@@ -214,7 +214,7 @@ describe('AttributeComponent', () => {
     setupComponent();
     const elem = document.createElement("div");
     elem.appendChild(document.createElement('div'));
-    document.getElementById = jasmine.createSpy('spy1').and.returnValue(elem as any);
+    spyOn(document, 'getElementById').and.returnValue(elem as any);
 
     fixture.detectChanges();
   });
@@ -583,6 +583,7 @@ it('should find First Complete Path', () => {
 })
 
 afterAll(() => {
+  fixture.destroy();
   TestBed.resetTestingModule();
 });
 });

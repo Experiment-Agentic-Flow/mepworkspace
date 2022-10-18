@@ -15,15 +15,15 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
   ApplicationSettingsConfig,
-} from '@hcworkspace/application-settings';
+} from '@hcworkspace/shared/application-settings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import {
-  LogRocketService,
   MepAuthenticateFacade,
   SessionToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -51,7 +51,7 @@ describe('AppComponent', () => {
     };
 
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
-      companySettings$: of(<CompanySettings>{}),
+      applicationSettings$: of(<CompanySettings>{}),
     };
 
     const navigationFacadeStub = {
@@ -209,7 +209,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<CompanySettings>{ region: 'UK' });
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
@@ -222,7 +222,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<CompanySettings>{});
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');

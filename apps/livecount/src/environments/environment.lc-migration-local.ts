@@ -1,10 +1,11 @@
 import { IEnvironment } from './ienvironment';
-import { environment as locEnvironment } from "./environment";
+import { environment as locEnvironment } from './environment';
 
 export const environment: IEnvironment = {
   ...locEnvironment,
   ...{
     envType: 'dev',
+    applicationHome: 'assemblies',
     applicationId: 'livecount-next',
     production: false,
 
@@ -18,6 +19,6 @@ export const environment: IEnvironment = {
     get estimateDataURI() {
       return 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/estimate';
       // return 'http://localhost:50013/estimatedata/estimate';
-    }
-  }
+    },
+  },
 };

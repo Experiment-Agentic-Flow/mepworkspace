@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
-import { Wbs as WbsItem } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -7,9 +7,8 @@ import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, Co
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
-import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/twineui/estimates/feature/src/lib/data/CostItem";
-import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
-import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
+import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
+import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
@@ -18,6 +17,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 
 @Component({
     // tslint:disable-next-line: component-selector
@@ -561,7 +561,7 @@ class ItemFormCostRowColumns {
             if ( ! fieldDisplayName) {
                 const costTypeDisplaysThisField = !!CostType.displayNameFromFieldName(costType, fieldName);
                 if (costTypeDisplaysThisField) {
-                    const capitalizeFieldName = fieldName.substr(0, 1).toUpperCase() + fieldName.substr(1);
+                    const capitalizeFieldName = FieldUtils.toLocaleUpperCase(fieldName.substr(0, 1)) + fieldName.substr(1);
                     const transLocoKey = "fieldDisplayNames.costType." + costType.costCategory + capitalizeFieldName;
 
                     fieldDisplayName = translation.translate(transLocoKey);

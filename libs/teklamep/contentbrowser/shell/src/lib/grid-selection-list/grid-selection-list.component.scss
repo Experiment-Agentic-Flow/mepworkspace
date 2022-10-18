@@ -8,6 +8,9 @@
   padding: 8px;
   background-color: white;
   border: 1px solid $col_gray_1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $col_gray_scrollbar;
 
   .selection-button {
     margin: 8px;
@@ -37,4 +40,20 @@
   .selection-button:focus-visible {
     outline: none;
   }
+
+  .loading-container {
+    width: 60%;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $col_gray_scrollbar;
+}
+
+::-webkit-scrollbar-track {
+  background: $col_gray_0;
 }

@@ -1,0 +1,97 @@
+import { Injectable } from '@angular/core';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class SharedDrawingsStateService extends StateService {
+  enableMultiSelection$: Observable<boolean> = of(false);
+  enableReordering$: Observable<boolean> = of(false);
+  userId$: Observable<string>;
+  accessToken$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
+  physicalDrawings$: Observable<PhysicalDrawing[]>;
+  featureFlags$: Observable<any>;
+  featureServerlessConversion$: Observable<boolean>;
+  selectedEstimate$: Observable<Estimate>;
+  selectedEstimateLoaded$: Observable<boolean>;
+  isSelectedEstimateImperial$: Observable<boolean>;
+  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
+  selectedPhysicalDrawingId$: Observable<string>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
+  enableDetachedWindows$: Observable<boolean>;
+  drawingExportDisabled$: Observable<boolean>;
+
+  constructor(
+    // private takeoffService: TakeoffService,
+    private licenseFacade: LicenseFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private annotationsFacade: AnnotationsFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private estimatesFacade: EstimatesFacade,
+    private config: DrawingsDataAccessConfig
+  ) {
+    super();
+    const environmentFeatures = environment.features;
+    this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.accessToken$ = this.mepAuthenticateFacade.token$;
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+    // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
+    this.featureFlags$ = this.licenseFacade.featureFlagData$;
+    // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    // this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
+    // this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
+    // this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
+    this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_ServerlessConversion)
+    );
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = of(false);
+    this.enableDetachedWindows$ = of(false);
+    this.drawingExportDisabled$ = of(true);
+  }
+
+  canDeleteDrawing(id: string): Observable<boolean> {
+    // TODO: the takeoffService will be injected on Graphical takeoff component
+    // return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
+    return of(false);
+  }
+
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
+  }
+
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+  }
+
+  clearSession() {
+    this.mepAuthenticateFacade.clearSession();
+  }
+
+  clearToken() {
+    this.mepAuthenticateFacade.clearToken();
+  }
+
+  saveEstimate(estimate: MEPEstimateDto) {
+    // this.estimatesFacade.updateEstimate(estimate);
+  }
+
+  loadEstimate(id: string) {
+    //this.estimatesFacade.loadEstimate(id);
+  }
+
+  selectPhysicalDrawing(drawingId: string) {
+    // this.estimatesFacade.selectPhysicalDrawing(drawingId);
+  }
+}

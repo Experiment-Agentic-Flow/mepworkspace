@@ -1,32 +1,26 @@
-import { WbsConfig } from './../config/wbsConfig';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { WbsOrganizerService } from '../services/wbs.organizer.service';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { WbsEffects } from './wbs.effects';
-import { cold, hot } from 'jasmine-marbles';
-import * as WbsActions from './wbs.actions';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import * as TC from 'trimble-connect-sdk';
-import { WbsService } from '../services/wbs.service';
-import { WbsReferenceData } from '../models/wbsReferenceData';
-import {
-  DiscriminatorIndustry,
-  EstimationSettings,
-  Region,
-  Tier,
-  WbsNode,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from './wbs.facade';
-import { WbsStateService } from '../application-services/wbs-state.service';
-import { ListNodesResponse, ListTreesResponse, NodeResponse, OrgChangesetResponseInline } from 'trimble-connect-sdk';
-import { using } from 'jasmine-test-cases';
+import { RouterTestingModule } from '@angular/router/testing';
+import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoService } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, hot } from 'jasmine-marbles';
+import { using } from 'jasmine-test-cases';
+import { EMPTY, of, throwError } from 'rxjs';
+import * as TC from 'trimble-connect-sdk';
+import { ListNodesResponse, ListTreesResponse, NodeResponse, OrgChangesetResponseInline } from 'trimble-connect-sdk';
+import { WbsStateService } from '../application-services/wbs-state.service';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsOrganizerService } from '../services/wbs.organizer.service';
+import { WbsService } from '../services/wbs.service';
+import { WbsConfig } from './../config/wbsConfig';
+import * as WbsActions from './wbs.actions';
+import { WbsEffects } from './wbs.effects';
+import { WbsFacade } from './wbs.facade';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -47,6 +41,10 @@ describe('WbsEffects', () => {
 
   const logsFacadeStub = <any>{
     saveLog() {},
+  };
+
+  const toasterServiceStub = <any>{
+    error() {},
   };
 
   let wbsServiceStub: WbsService = <any>{
@@ -94,6 +92,7 @@ describe('WbsEffects', () => {
       providers: [
         WbsEffects,
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: WbsService, useFactory: () => wbsServiceStub },
@@ -623,7 +622,7 @@ describe('WbsEffects', () => {
         expect(createNodeSpy).toHaveBeenCalledTimes(1);
       });
 
-    it('should throw an Error when service response is not OK', () => {
+    it('should show a toaster and log it to console when service response is not OK', () => {
       const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{
         data: {},
         response: <any>{ ok: false, status: 500, statusText: 'error' },
@@ -631,13 +630,13 @@ describe('WbsEffects', () => {
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(of(serviceResponse));
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
 
       actions$ = hot('a', { a: WbsActions.createNode({ node: <any>{} }) });
 
       const translocoService = TestBed.inject(TranslocoService);
-      const fakeError = `Failed to create Work Breakdown value ${serviceResponse.response.status} ${serviceResponse.response.statusText}`;
+      const fakeError = 'Failed to add tag';
       spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
       effects = TestBed.inject(WbsEffects);
@@ -645,7 +644,27 @@ describe('WbsEffects', () => {
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(createNodeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+
+    it('should show a toaster and log it to console when service throws an Error', () => {
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(throwError({ error: 400 }));
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
+
+      actions$ = hot('a', { a: WbsActions.createNode({ node: <any>{} }) });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to add tag';
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(createNodeSpy).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });
 
@@ -1241,7 +1260,7 @@ describe('WbsEffects', () => {
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should throw an Error when service response is not OK', () => {
+    it('should show a toaster with fail to delete and log it in console when service response is not OK', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
 
@@ -1262,14 +1281,14 @@ describe('WbsEffects', () => {
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
       });
 
-      const fakeError = `Failed to update Work Breakdown data ${serviceResponse.response.status} ${serviceResponse.response.statusText}`;
+      const fakeError = 'Failed to delete tag';
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue(fakeError);
 
@@ -1278,7 +1297,121 @@ describe('WbsEffects', () => {
       expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+
+    it('should show a toaster with fail to add and log it in console when service response is not OK', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: false,
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<OrgChangesetResponseInline> = <any>{
+        data: {},
+        response: <any>{ ok: false, status: 500, statusText: 'error' },
+      };
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: 'forestId', treeId: 'treeId' }),
+      });
+
+      const fakeError = 'Failed to add tag';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+
+    it('should show a toaster with fail to add and log it in console when service throws an Error', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: null,
+          treeId: null,
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: false,
+        },
+      ];
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(
+        throwError({ error: 400 })
+      );
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: null, treeId: null }),
+      });
+
+      const fakeError = 'Failed to add tag';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+
+    it('should show a toaster with fail to delete and log it in console when service throws an Error', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+
+      const wbsNodes: WbsNode[] = [
+        {
+          forestId: null,
+          treeId: null,
+          id: 'nodeId',
+          nodeName: 'nodeName',
+          deleted: true,
+        },
+      ];
+
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(wbsOrganizerService, 'bulkUpdateNodes').and.returnValue(
+        throwError({ error: 400 })
+      );
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: null, treeId: null }),
+      });
+
+      const fakeError = 'Failed to delete tag';
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });
 

@@ -1,15 +1,17 @@
-<div class="component-wrapper">
-  <img class="top-image" src="{{ imagePath }}" />
-  <!-- <img class="logo" src="./assetss/Trimble_Globe_Earth.png"/> -->
-  <p class="title-text">{{ title }}</p>
-  <div class="text-container">
-    <p class="text-wrapper">{{ text }}</p>
-  </div>
-  <div class="form-group">
-    <div class="custom-control custom-checkbox">
-      <input type="checkbox" checked class="custom-control-input" id="acceptedCheckbox" [(ngModel)]="accepted" />
-      <label class="custom-control-label" for="acceptedCheckbox">I Accept</label>
+<div class="component-container">
+  <div class="component-background"></div>
+  <div class="component-wrapper">
+    <img class="top-image" src="{{ imagePath }}" />
+    <p class="title-text">{{ title }}</p>
+    <div class="text-container">
+      <p class="text-wrapper">{{ text }}</p>
     </div>
-    <button type="submit" class="btn btn-primary" (click)="submit()">{{ buttonText }}</button>
+    <div class="form-group">
+      <div class="custom-control custom-checkbox">
+        <input type="checkbox" checked class="custom-control-input" id="acceptedCheckbox" [(ngModel)]="accepted" />
+        <label class="custom-control-label" for="acceptedCheckbox">I Accept</label>
+      </div>
+      <button type="submit" class="btn btn-primary" (click)="submit()">{{ buttonText }}</button>
+    </div>
   </div>
 </div>

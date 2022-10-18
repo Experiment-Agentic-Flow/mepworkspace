@@ -3,10 +3,10 @@ import * as $ from 'jquery';
 import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { Injectable } from '@angular/core';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -68,7 +68,7 @@ export default class Decoration {
   static drawLink(options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
     properties.specialType = DecorationSpecialTypes.linkDecoration;
-    properties.supportHover= true;
+    properties.supportHover = true;
     properties.fill = '#FFBE00';
     properties.stroke = '#FFBE00';
     properties.strokeWidth = 2;
@@ -76,7 +76,7 @@ export default class Decoration {
     properties.originX = 'center';
     properties.originY = 'center';
 
-    const path = `M ${ options.position === 'left' ? 31 : 45} 30 L 38 23 L 38 38 z`;
+    const path = `M ${options.position === 'left' ? 31 : 45} 30 L 38 23 L 38 38 z`;
     return new fabric.Path(path, properties);
   }
 
@@ -136,10 +136,10 @@ export default class Decoration {
 
     object.updateDecorations ||= (updateText: boolean) => {
       object.decorations.forEach((decoration: any) => {
-          const point = this.getDecorationBindingPoint(object, decoration);
-          const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
+        const point = this.getDecorationBindingPoint(object, decoration);
+        const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
-          decoration.set({ left: point.x, top: point.y, text });
+        decoration.set({ left: point.x, top: point.y, text });
       });
     };
 
@@ -149,12 +149,21 @@ export default class Decoration {
         if (!object.visible) {
           //if object is not visible we really shouldnt be showing the decoration
           showDecoration = false;
-        } else if (decoration.persist && Config.showAdderAndElevation && [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(decoration.specialType)) {
+        } else if (
+          decoration.persist &&
+          Config.showAdderAndElevation &&
+          [DecorationSpecialTypes.adderDecoration, DecorationSpecialTypes.elevationDecoration].includes(
+            decoration.specialType
+          )
+        ) {
           showDecoration = true;
-        } else if (decoration.persist && Config.showPointText && decoration.specialType === DecorationSpecialTypes.textDecoration) {
+        } else if (
+          decoration.persist &&
+          Config.showPointText &&
+          decoration.specialType === DecorationSpecialTypes.textDecoration
+        ) {
           showDecoration = true;
-        }
-        else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
+        } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
           showDecoration = true;
         }
 
@@ -165,7 +174,7 @@ export default class Decoration {
         }
       });
 
-      if(show) {
+      if (show) {
         object.updateDecorations(true);
       }
 
@@ -180,7 +189,10 @@ export default class Decoration {
         const { counted, adder, elevation } = object;
         if (counted || adder > 0 || elevation > 0 || decoration.persist) {
           let visible = true;
-          if (decoration.specialType === DecorationSpecialTypes.adderDecoration || decoration.specialType === DecorationSpecialTypes.elevationDecoration) {
+          if (
+            decoration.specialType === DecorationSpecialTypes.adderDecoration ||
+            decoration.specialType === DecorationSpecialTypes.elevationDecoration
+          ) {
             visible = Boolean(Config.showAdderAndElevation || object.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
             visible = Boolean(Config.showPointText);

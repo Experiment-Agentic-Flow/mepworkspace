@@ -6,6 +6,7 @@ import { TestHelper, MockMatIconComponent } from "libs/ecui/utils-common/src/lib
 import { BsDropdownComponent } from "./bs-dropdown.component"
 import { Router } from "@angular/router";
 import { DropdownItem } from "./base-dropdown/base-dropdown";
+import { expireMcaaToken } from "@hcworkspace/hcui/mcaa/data-access";
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;
@@ -41,7 +42,10 @@ describe(BsDropdownComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}List`, `${component.id}Svg`]);
+    helper.mustHaveIds([`${component.id}Button`, `${component.id}List`]);
+    let fontIcon = helper.getElementById(`${component.id}FontIcon`);
+    let svgIcon = helper.getElementById(`${component.id}FontIcon`);
+    expect(!!fontIcon || !!svgIcon).toBeTruthy;
   });
 
   it('should create with given text', () => {

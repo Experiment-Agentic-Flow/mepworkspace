@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Catalog, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
 import { StateService } from '../application-services/state.service';
 
@@ -168,12 +169,12 @@ export class FavoritesService {
 
   private createDiscoveryNAElectricalFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.fittingEntryID,
+      sourceId: searchItemData.id,
       source: Catalog.TopazNaElectrical,
       sortOrder: sortOrder,
-      description: searchItemData.longDescription,
+      description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,
-      catalogNumber: searchItemData.usCatalogueNumber,
+      catalogNumber: searchItemData.catalogNumber,
       itemType: searchItemData.itemType,
       size: searchItemData.size,
     };

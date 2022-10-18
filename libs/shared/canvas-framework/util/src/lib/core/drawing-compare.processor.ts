@@ -1,9 +1,17 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationGroup,
+  DrawingCompareConfig,
+  ImageConfig,
+  ImageName,
+  ManualAlignStep,
+  OriginalImageConfig,
+  RevisedImageConfig,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,20 +23,21 @@ export class DrawingCompareProcessor {
     drawings: DrawingCompareConfig,
     transformMatrix: TransformMatrix
   ): [OriginalImageConfig, RevisedImageConfig] {
-    const center = this.getCanvasCenter();
+    const DEFAULT_CENTER_TOP = 0;
+    const DEFAULT_CENTER_LEFT = 0;
 
     const { originalDrawing, revisedDrawing } = drawings;
 
     const originalImageConfig = new OriginalImageConfig(
-      center.top,
-      center.left,
+      DEFAULT_CENTER_TOP,
+      DEFAULT_CENTER_LEFT,
       originalDrawing.imagePath || originalDrawing.pngPath,
       originalDrawing.transformMatrix,
       originalDrawing.rotation || 0
     );
     const revisedImageConfig = new RevisedImageConfig(
-      center.top,
-      center.left,
+      DEFAULT_CENTER_TOP,
+      DEFAULT_CENTER_LEFT,
       revisedDrawing.imagePath || revisedDrawing.pngPath,
       transformMatrix
     );
@@ -39,10 +48,6 @@ export class DrawingCompareProcessor {
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
 
-    if (imageConfig.transformMatrix) {
-      const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
-      (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
-    }
     image.setOptions(imageConfig.options);
 
     const result = new Promise<fabric.Image>((resolve, reject) => {

@@ -16,12 +16,9 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/ui-common/**/*.ts",
-          "libs/ecui/ui-common/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/ui-common/**/*.ts", "libs/ecui/ui-common/**/*.html"]
       }
     }
   },
-  "schematics": {}
+  "generators": {}
 }

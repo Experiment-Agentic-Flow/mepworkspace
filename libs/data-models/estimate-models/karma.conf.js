@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../testreports/estimate-models',
       outputFile: 'estimate-models.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../testreports/estimate-models/coverage')
     }
   });

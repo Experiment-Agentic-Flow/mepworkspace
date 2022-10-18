@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
@@ -14,11 +14,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TakeoffDataModel, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffDataModel } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { InstructionsService } from '../../services/instructions.service';
-import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommandRequest, CANVAS_OBJECT_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -33,11 +33,11 @@ class MepTicksheetTotalsTestDoubleComponent {
 @Component({ template: '' })
 class FakeComponent {}
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-  @Input() mepBusyPosition;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+  @Input() mepSpinnerPosition;
 }
 
 class SanitizerStub {}
@@ -122,7 +122,7 @@ describe('DetachedTicksheetComponent', () => {
           MepTicksheetTotalsTestDoubleComponent,
           MockComponent(TakeoffTicksheetComponent),
           FakeComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

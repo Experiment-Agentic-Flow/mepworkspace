@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Observable } from 'rxjs';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +29,7 @@ export class GraphicalTakeoffDataAccessStateService {
     );
   }
 
-  notifyDetachedWindows() {
-    this.notifyDetachedWindowService.notifyDetachedWindows();
+  notifyActiveAnnotationsUpdated() {
+    this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 }

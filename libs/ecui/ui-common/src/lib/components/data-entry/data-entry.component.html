@@ -63,16 +63,17 @@
     inputId="{{id}}"
     [hasValue]="logic.hasValue"
     [alwaysShowLabel]="logic.alwaysShowLabel"
+    [asterisk]="false"
   ></input-label>
   <div [ngClass]="'combo-box-no-border'">
     <bs-combo-box
       [id]="id"
-      [fontSize]="'14px'"
+      fontSize="14px"
       [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
       [disabled]="disabled"
       [isCssNoBorder]="logic.noBorder"
-      fontIcon="true"
-      [icon]="'arrow_drop_down'"
+      [isSvgIcon]="false"
+      icon="arrow_drop_down"
       iconSize="24px"
       height="37px"
       width="100%"
@@ -109,10 +110,10 @@
     ></input-label>
     <bs-check-box-combo-box
       id="{{id}}"
-      fontIcon="true"
-      [icon]="'arrow_drop_down'"
+      [isSvgIcon]="false"
+      icon="arrow_drop_down"
       iconSize="24px"
-      [fontSize]="'14px'"
+      fontSize="14px"
       height="36px"
       width="100%"
       menuWidth="100%"

@@ -7,13 +7,14 @@ import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { ContentService, FilterItem, Property, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
-import { OpenMode, Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   RoundShape,
   ductCategories,
   pipeCategories,
   RectangularShape,
   shapesFittings,
+  Discipline,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { map } from 'rxjs/internal/operators/map';
 
@@ -22,7 +23,8 @@ import { map } from 'rxjs/internal/operators/map';
 })
 export class FiltersService {
   constructor(private readonly contentService: ContentService) {}
-
+  
+ // TODO: get dinamic from topaz 
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesMap: Map<string, Property[]>;
 
@@ -37,6 +39,7 @@ export class FiltersService {
     return of({ categoriesMap, defaultFitting });
   }
 
+  // TODO: get dinamic from topaz 
   getAvailableShapes(discipline: string): Observable<FilterItem[]> {
     let shapesList = [];
     if (discipline === Discipline.Piping) {

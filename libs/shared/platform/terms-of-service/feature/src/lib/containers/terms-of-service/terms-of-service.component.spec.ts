@@ -18,10 +18,10 @@ class TermsViewComponent {
   @Input() pdfConfig: PdfViewerConfig;
 }
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 describe('TermsOfServiceComponent', () => {
@@ -40,7 +40,7 @@ describe('TermsOfServiceComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [TermsOfServiceComponent, BusyStubDirective, MockComponent(TermsViewComponent)],
+      declarations: [TermsOfServiceComponent, MepSpinnerDirectiveStub, MockComponent(TermsViewComponent)],
       providers: [
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

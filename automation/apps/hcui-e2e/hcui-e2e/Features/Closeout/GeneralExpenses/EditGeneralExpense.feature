@@ -3,8 +3,8 @@ Feature: EditGeneralExpense
 
 @Ignore
 Scenario: Edit values for existing general expense
-  Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
 	And the estimator adds values for existing general expense
   When the estimator edits the quantity for existing general expense
@@ -25,8 +25,8 @@ Scenario: Edit values for existing general expense
 
 @Ignore
 Scenario: Edit by adding a new general expense
-  Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
 	And the estimator adds values for existing general expense
   When the estimator edits by adding a new general expense

@@ -4,7 +4,7 @@ import { loadSites } from './sites.actions';
 import { SitesState } from './sites.reducer';
 import { sitesQuery } from './sites.selectors';
 import * as SitesActions from './sites.actions';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 
 @Injectable()
 export class SitesFacade {

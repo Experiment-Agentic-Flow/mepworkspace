@@ -10,6 +10,10 @@ export class DxTreeListTestDoubleComponent {
   @Input() showRowLines;
   @Input() showBorders;
   @Input() onDragChange;
+  @Input() noDataText;
+  @Input() showColumnHeaders;
+  @Input() selectedRowKeys;
+  @Input() expandedRowKeys;
 
   instance = {
     getDataSource() {

@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentDistributorManagementStateService extends StateService {
-  isRecommendDistributorsEnabled$: Observable<boolean>;
-
   companyName$: Observable<string>;
 
   requestSupplierFromAddress: string;
@@ -13,10 +14,14 @@ export class SharedContentDistributorManagementStateService extends StateService
   requestSupplierToAddress: string;
   requestSupplierToName: string;
 
-  constructor() {
+  constructor(customerFacade: CustomerFacade) {
     super();
 
-    this.isRecommendDistributorsEnabled$ = of(false);
-    this.companyName$ = EMPTY;
+    this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
+
+    this.requestSupplierFromAddress = environment.requestSupplierFromAddress;
+    this.requestSupplierFromName = environment.requestSupplierFromName;
+    this.requestSupplierToAddress = environment.requestSupplierToAddress;
+    this.requestSupplierToName = environment.requestSupplierToName;
   }
 }

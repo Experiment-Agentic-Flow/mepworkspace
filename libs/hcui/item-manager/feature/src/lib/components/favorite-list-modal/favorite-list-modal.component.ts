@@ -4,7 +4,7 @@ import { NgModel } from '@angular/forms';
 @Component({
   selector: 'mep-favorite-list-modal',
   templateUrl: './favorite-list-modal.component.html',
-  styleUrls: ['./favorite-list-modal.component.scss']
+  styleUrls: ['./favorite-list-modal.component.scss'],
 })
 export class FavoriteListModalComponent implements OnInit {
   @Input() formData: any;
@@ -14,8 +14,8 @@ export class FavoriteListModalComponent implements OnInit {
   @ViewChild('itemName') itemName: NgModel;
 
   showLanguageSelection;
-  
-  constructor() { }
+
+  constructor() {}
 
   ngOnInit(): void {
     this.showLanguageSelection = !!this.formData.language;
@@ -34,5 +34,4 @@ export class FavoriteListModalComponent implements OnInit {
     }
     this.formData.primaryCallback(this.formData);
   }
-
 }

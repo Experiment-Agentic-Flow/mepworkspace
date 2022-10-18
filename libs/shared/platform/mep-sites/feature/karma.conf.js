@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-platform-mep-sites-feature',
       outputFile: 'shared-platform-mep-sites-feature.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-sites-feature/coverage'),
-      thresholds: {
+      check: {
         global: {
           functions: 99,
           statements: 99,

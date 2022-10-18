@@ -23,6 +23,46 @@
     // xy300CanvasCoordinates
     "xCoord": 300,
     "yCoord": 300
+  },
+  {
+    // xy150CanvasCoordinates
+    "xCoord": 150,
+    "yCoord": 150
+  },
+  {
+    // xy290CanvasCoordinates
+    "xCoord": 290,
+    "yCoord": 290
+  },
+  {
+    // xy325CanvasCoordinates
+    "xCoord": 325,
+    "yCoord": 325
+  },
+  {
+    // xy350CanvasCoordinates
+    "xCoord": 350,
+    "yCoord": 350
+  },
+  {
+    // xy360CanvasCoordinates
+    "xCoord": 360,
+    "yCoord": 360
+  },
+  {
+    // xy80CanvasCoordinates
+    "xCoord": 80,
+    "yCoord": 80
+  },
+  {
+    // xy90CanvasCoordinates
+    "xCoord": 90,
+    "yCoord": 90
+  },
+  {
+    // xy105CanvasCoordinates
+    "xCoord": 105,
+    "yCoord": 105
   }
 ]
 

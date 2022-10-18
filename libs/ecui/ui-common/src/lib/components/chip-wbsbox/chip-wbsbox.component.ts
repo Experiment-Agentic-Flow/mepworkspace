@@ -314,7 +314,7 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
 
       if (this.items && this.items.length > 0) {
         const existingItems = this.items.find(x => x.text === value);
-        const caseSensitiveItems = this.items.any(p => p.text.toLowerCase() === value.toLowerCase());
+        const caseSensitiveItems = this.items.any(p => FieldUtils.sameLocaleLowerCase(p.text, value));
 
         if (!existingItems && !caseSensitiveItems) {
           if (!this.textInput.hasError) {

@@ -37,7 +37,7 @@ export class EstimateLineItemSummaryService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${requestOptions.estimateId}`,
-      updateUrl: `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
 
@@ -54,7 +54,7 @@ export class EstimateLineItemSummaryService {
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
-        '/estimatelineitem/records/summary/notifications?estimateID=' +
+        '/summary/records/notifications?estimateID=' +
         estimateId
     );
   }
@@ -91,7 +91,7 @@ export class EstimateLineItemSummaryService {
     updates: EstimateLineItemPriceUpdate[]
   ): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.summaryConfig.estimateLineItemURI}/estimatelineitem/records/priceupdate/${estimateId}`,
+      `${this.summaryConfig.estimateLineItemURI}/summary/priceupdate/${estimateId}`,
       updates
     );
   }

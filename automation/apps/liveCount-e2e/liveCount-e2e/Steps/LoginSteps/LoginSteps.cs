@@ -2,13 +2,12 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 2)]
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 
 namespace liveCount_e2e.Steps.LoginSteps
 {
@@ -44,7 +43,7 @@ namespace liveCount_e2e.Steps.LoginSteps
       waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
 
       string URL = _jobsHelper.GetUrl();
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
     }
 
     [Given(@"the jobs list page has loaded")]
@@ -71,7 +70,7 @@ namespace liveCount_e2e.Steps.LoginSteps
     public void ThenTheUserRemainOnJobsListPage()
     {
       string URL = _jobsHelper.GetUrl();
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
     }
 
     [When(@"the estimator completes the signout process")]

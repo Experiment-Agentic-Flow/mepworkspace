@@ -3,7 +3,7 @@ using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -18,10 +18,10 @@ namespace ecui_e2e
     private SystemLevelTablesMenuPage _systemLevelTablesMenuPage;
     private ScenarioContext _scenarioContext;
     private WBSCreationWizardPage _wbsCreationWizardPage;
-    private WBSCreationWizardHelper _wbsCreationWizardHelper;
+    private WBSHelper _wbsCreationWizardHelper;
     private BreadcrumbsPage _breadcrumbsPage;
 
-    public WBSCreationWizardStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, SystemLevelTablesMenuPage systemLevelTablesMenuPage, ScenarioContext scenairocontext, WBSCreationWizardPage wbsCreationWizardPage, WBSCreationWizardHelper wbsCreationWizardHelper, BreadcrumbsPage breadcrumbsPage)
+    public WBSCreationWizardStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, SystemLevelTablesMenuPage systemLevelTablesMenuPage, ScenarioContext scenairocontext, WBSCreationWizardPage wbsCreationWizardPage, WBSHelper wbsCreationWizardHelper, BreadcrumbsPage breadcrumbsPage)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
@@ -42,10 +42,10 @@ namespace ecui_e2e
       }
     }
 
-    [When(@"the user clicks the Create button")]
+    [When(@"the user clicks the Create button in the WBS creation wizard")]
     public void WhenTheUserClicksTheCreateButton()
     {
-      _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName().ToUpper();
+      _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName();
       _wbsCreationWizardHelper.ClickCreateButton();
     }
 

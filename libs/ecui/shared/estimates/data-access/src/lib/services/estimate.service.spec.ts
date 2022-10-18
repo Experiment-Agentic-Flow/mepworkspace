@@ -1,0 +1,213 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientModule } from "@angular/common/http"
+
+import { EstimatesConfig } from '../config/estimate.config';
+import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { EstimateService } from './estimate.service';
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { of } from 'rxjs';
+import { Currency } from '@hcworkspace/ecui/utils-common';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+
+const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
+
+describe(EstimateService.name, () => {
+  const estimate = (
+    id: string,
+    name: string = '',
+    estimatorName: string = '',
+    createdDate: Date = undefined,
+    modifiedDate: Date = undefined,
+    customPayload: string = '',
+    isDeleted: boolean = true,
+    projectId: string,
+    // shared estimate models
+    estimateid: string, // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+    dueDate: Date,
+    measurementSystem: MeasurementSystem,
+    laborUnits: LaborUnits,
+    priceUpdateAvailable: Boolean,
+    datePriceUpdateAvailable: Date,
+    physicalDrawings: PhysicalDrawing[],
+    currency: Currency,
+    mcaaLaborChosen: boolean,
+    region: Region,
+    industry: DiscriminatorIndustry,
+    status: EstimateStatus,
+    contentLanguage: string,
+    isModelBased: boolean,
+    firstDrawingRotation?: number,
+    firstDrawingThumbUri?: string,
+    version?: number,
+    subJobs?: SubJob[],
+  ): MEPEstimateDto => ({
+    id,
+    name: name || `name-${id}`,
+    estimatorName,
+    createdDate,
+    modifiedDate,
+    customPayload,
+    isDeleted,
+    projectId,
+    estimateid,
+    dueDate,
+    measurementSystem,
+    laborUnits,
+    priceUpdateAvailable,
+    datePriceUpdateAvailable,
+    physicalDrawings,
+    currency,
+    mcaaLaborChosen,
+    region,
+    industry,
+    status,
+    contentLanguage,
+    isModelBased,
+    firstDrawingRotation,
+    firstDrawingThumbUri,
+    version,
+    subJobs,
+  });
+
+  beforeEach(() => TestBed.configureTestingModule({
+    imports: [HttpClientModule, HttpClientTestingModule],
+    providers: [{ provide: EstimatesConfig, useFactory: () => config }]
+  }));
+
+  it('should be created', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    expect(service).toBeTruthy();
+  });
+
+  it('should check get', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const results = [];
+    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
+    service.get().subscribe(result => {
+      results.push(result);
+    })
+
+    const testRequest = httpTestingController.expectOne(`${config.estimateURI}/list`);
+    testRequest.flush(estimates);
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].length).toBe(2);
+    expect(results[0][0].id).toBe('1');
+    expect(results[0][0].name).toBe('test');
+    expect(results[0][1].id).toBe('2');
+    expect(results[0][1].name).toBe('test 1');
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateURI}/list`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+  })
+
+  it('should check getById', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const results = [];
+    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    service.getById('1').subscribe(result => {
+      results.push(result);
+    })
+
+    const testRequest = httpTestingController.expectOne(`${config.estimateURI}/1`);
+    testRequest.flush(est);
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].id).toBe('1');
+    expect(results[0].name).toBe('test');
+    expect(results[0].estimatorName).toBe('ABC');
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateURI}/1`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+  });
+
+  it('should check add', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+
+    const results = [];
+    const est = new CreateMEPEstimateDto('user', 'test');
+    service.add(est).subscribe(result => {
+      results.push(result);
+    })
+
+    const testRequest = httpTestingController.expectOne(`${config.estimateURI}`);
+    testRequest.flush(est);
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].name).toBe('test');
+    expect(results[0].estimatorName).toBe('user');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+  });
+
+  it('should check delete', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+
+    const results = [];
+    service.delete('1').subscribe(result => {
+      results.push(result);
+    })
+
+    const testRequest = httpTestingController.expectOne(`${config.estimateURI}/1`);
+    testRequest.flush({ isDeleted: true });
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].isDeleted).toBeTruthy();
+    expect(testRequest.request.method).toEqual('DELETE');
+    expect(testRequest.request.url).toEqual(`${config.estimateURI}/1`);
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+  });
+
+  it('should check updated', () => {
+    const service: EstimateService = TestBed.inject(EstimateService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+
+    const results = [];
+    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    service.update(est).subscribe(result => {
+      results.push(result);
+    })
+
+    const testRequest = httpTestingController.expectOne(`${config.estimateURI}`);
+    testRequest.flush(est);
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].id).toBe('1');
+    expect(results[0].name).toBe('code');
+    expect(results[0].estimatorName).toBe('ABC');
+    expect(results[0].customPayload).toBe('customPayload');
+    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+  });
+});
+
+export class EstimateServiceStub {
+  static provide() { return { provide: EstimateService, useFactory: () => new EstimateServiceStub() } }
+
+  get() { return of([]) }
+  getById() { return of(undefined) }
+  add() { return of(undefined) }
+  delete() { return of(true) }
+  update() { return of(true) }
+}

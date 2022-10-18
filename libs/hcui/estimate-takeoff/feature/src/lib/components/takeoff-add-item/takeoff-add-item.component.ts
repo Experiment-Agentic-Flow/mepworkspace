@@ -1,19 +1,21 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from './takeoff-add-item-event-args.model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import cloneDeep from 'lodash/cloneDeep';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
@@ -37,7 +39,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() quantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
@@ -60,6 +62,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -116,6 +120,18 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.availableLineItemSizes$.subscribe((sizes) => {
       this.sizes = sizes;
     });
+
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
+        filter(([error, isDevAddTakeoffSagaEnabled]) => isDevAddTakeoffSagaEnabled && this.isOpen && !!error),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        //retry the current takeoff in case of an error
+        this.showBusy = false;
+        this.estimateTakeoffFacade.retryStateForSagaTakeoff();
+      });
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
@@ -218,9 +234,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
+
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
+
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -252,20 +271,31 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
-      this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+      if (!this.currentAnnotation.user) {
+        this.currentAnnotation.user = {
+          id: this.userId,
+          name: this.userName,
+        };
+      }
+      if (this.generateAutomaticFittings) {
+        this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
+      } else {
+        this.stateService.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+      }
     } else {
       this.commitWithDistinctRequests();
     }
 
-    this.takeoffCommitted.emit();
+    this.takeoffCommitted.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
     this.isFormSubmitted = false;
   }
 
   commitWithDistinctRequests() {
-    if (this.generateAutomaticFittings) {
+    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
+      this.shouldSaveAnnotation = true;
       this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
   }

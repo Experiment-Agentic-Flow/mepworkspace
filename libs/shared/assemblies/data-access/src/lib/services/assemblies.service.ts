@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, AssemblyItem, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
-import { of } from 'rxjs';
+import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -12,12 +11,12 @@ export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   createFolderStructure() {
-    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folder/folders/create-structure`, {});
+    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folders/create-structure`, {});
   }
 
   getFoldersByParentId(parentId: string) {
     return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folder/folders/${parentId}`)
+      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`)
       .pipe(
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
@@ -39,19 +38,19 @@ export class AssembliesService {
   }
 
   getAssembliesGridDataSource(folderId: string) {
-    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/file/files/${folderId}`);
+    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/files/folder/${folderId}`);
   }
 
   deleteAssembly(fileId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
   }
 
   deleteAssembliesFolder(folderId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folder/folders/delete?folderId=${folderId}`);
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folders?folderId=${folderId}`);
   }
 
   addNewFolder(folderName: string, parentFolderId: string) {
-    return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folder/folders/create`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
+    return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
       map((item) => {
         const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
         return newItem;

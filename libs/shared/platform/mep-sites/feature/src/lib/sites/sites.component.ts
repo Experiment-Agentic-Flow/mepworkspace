@@ -1,7 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { SitesFacade } from '@hcworkspace/shared-platform-mep-sites-data-access';
 import { Observable, Subject } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';

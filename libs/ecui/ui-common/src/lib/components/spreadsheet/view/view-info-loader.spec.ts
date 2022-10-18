@@ -4,9 +4,9 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { ViewInfoLoader } from './view-info-loader';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/projects/data-access";
+import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/estimates/feature";
+import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 
 describe('ViewInfoLoader', () => {

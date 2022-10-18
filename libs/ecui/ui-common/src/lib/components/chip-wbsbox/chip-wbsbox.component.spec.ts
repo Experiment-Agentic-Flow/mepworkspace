@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed, async, inject } from '@angular/core/testing'
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ChipWbsBoxComponent } from './chip-wbsbox.component';
 import { ChangeDetectorRef, Input, ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -33,7 +33,16 @@ describe(ChipWbsBoxComponent.name, () => {
       ],
       imports: [FormsModule, HttpClientModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: []
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -255,7 +264,9 @@ describe(ChipWbsBoxComponent.name, () => {
     expect(spy).toHaveBeenCalled();
 
     component.textInput.errorCode = 'error';
+    component.validateNameBlur();
     component.addingCostCenter();
+    expect(component.textInput.hasError).toBeTruthy()
 
     const obj1 = new ChipItem('1', 'east', component.config);
     component.items.push(obj1);
@@ -270,6 +281,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.setInputWidth();
     fixture.detectChanges();
 
+    component.textInput.focused = true;
     const str = { style: { width: '', minWidth: '' }, readOnly: false, offsetLeft: '', focus: false };
     component.inputElem = new ElementRef(str);
     component.setInputWidth();

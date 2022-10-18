@@ -55,6 +55,11 @@ export const loadPreselectedProductTypeForDirectRouting = createAction(
   props<{ productType: string }>()
 );
 
+export const loadPreselectedManufacturerForDirectRouting = createAction(
+  '[Direct Routing] LOAD_PRESELECTED_MANUFACTURER_FOR_DIRECT_ROUTING',
+  props<{ manufacturer: string }>()
+);
+
 export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTITY', props<{ selectedEntity: any }>());
 
 export const changeEditEntity = createAction('[Entity] CHANGE_EDIT_ENTITY', props<{ editEntity: any }>());

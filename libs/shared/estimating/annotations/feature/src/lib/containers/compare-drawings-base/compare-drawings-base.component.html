@@ -1,0 +1,49 @@
+<mep-compare-drawings-toolbar
+  [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
+  [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
+  [drawingCompareMode]="drawingCompareMode"
+  [isInManualAlignMode]="isInManualAlignMode"
+  (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
+  (activateManualAlignMode)="onActivateManualAlignMode()"
+  (copyAllAnnotations)="onCopyAllAnnotations()"
+>
+</mep-compare-drawings-toolbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.autoAlignSuccessConfig"
+  [config]="snackbarService.autoAlignSuccessConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.manualAlignSuccessConfig"
+  [config]="snackbarService.manualAlignSuccessConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.manualAlignStepOneConfig"
+  (snackbarOk)="onActivateStep2ManualAlignMode()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarService.manualAlignStepOneConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.manualAlignStepTwoConfig"
+  (snackbarOk)="onManualAlignmentComplete()"
+  (snackbarCancel)="onDeactivateManualAlignMode()"
+  [isOkBtnDisabled]="isNextBtnDisabled"
+  [config]="snackbarService.manualAlignStepTwoConfig"
+></mep-snackbar>
+
+<div id="takeoffMasterContainer" class="drawing-compare-canvas-container">
+  <mep-drawing-view-toolbar
+    [isInDrawingCompareMode]="true"
+    (toolSelected)="onToolSelected($event)"
+  ></mep-drawing-view-toolbar>
+  <mep-canvas
+    id="drawingCompareCanvas"
+    [isInDrawingCompareMode]="true"
+    [canvasCommand]="activeCommand"
+    (notificationEvent)="onNotifyUser($event)"
+  ></mep-canvas>
+</div>

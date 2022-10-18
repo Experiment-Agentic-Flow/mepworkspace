@@ -1,10 +1,10 @@
-using hcui_e2e.Helper.ItemLibrary;
+using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
 using Newtonsoft.Json;
-using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.ItemLibrarySteps
 {
@@ -23,8 +23,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryPage = itemLibraryPage;
     }
 
-    [When(@"the user creates a folder")]
-    public void WhenTheUserCreatesAFolder()
+    [When(@"the estimator creates a folder")]
+    public void WhenTheEstimatorCreatesAFolder()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -34,15 +34,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is created")]
     public void ThenTheFolderIsCreated()
     {
-      //putting something just below to troubleshoot
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.FolderDisplayedValue().ShouldBe(_itemLibrary.FolderName);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user deletes all folders")]
-    public void WhenTheUserDeletesAllFolders()
+    [When(@"the estimator deletes all folders")]
+    public void WhenTheEstimatorDeletesAllFolders()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -54,11 +52,11 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"all the folders are deleted")]
     public void ThenAllTheFoldersAreDeleted()
     {
-      _itemLibraryPage.NoItemsMessageValue().ShouldBe(_noItemFound);
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
-    [When(@"the user edits a folder")]
-    public void WhenTheUserEditsAFolder()
+    [When(@"the estimator edits a folder")]
+    public void WhenTheEstimatorEditsAFolder()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -69,13 +67,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is edited")]
     public void ThenTheFolderIsEdited()
     {
-      _itemLibraryPage.FolderDisplayedValue().ShouldBe(_updatedItem.FolderName);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user creates an item list")]
-    public void WhenTheUserCreatesAnItemList()
+    [When(@"the estimator creates an item list")]
+    public void WhenTheEstimatorCreatesAnItemList()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -85,13 +83,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the item list is created")]
     public void ThenTheItemListIsCreated()
     {
-      _itemLibraryPage.ItemListDisplayedValue().ShouldBe(_itemLibrary.ItemListName);
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user deletes all item lists")]
-    public void WhenTheUserDeletesAllItemLists()
+    [When(@"the estimator deletes all item lists")]
+    public void WhenTheEstimatorDeletesAllItemLists()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -103,11 +101,11 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"all the item lists are deleted")]
     public void ThenAllTheItemListsAreDeleted()
     {
-      _itemLibraryPage.NoItemsMessageValue().ShouldBe(_noItemFound);
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
-    [When(@"the user edits an item list")]
-    public void WhenTheUserEditsAnItemList()
+    [When(@"the estimator edits an item list")]
+    public void WhenTheEstimatorEditsAnItemList()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -118,7 +116,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the item list is edited")]
     public void ThenTheItemListIsEdited()
     {
-      _itemLibraryPage.ItemListDisplayedValue().ShouldBe(_updatedItem.ItemListName);
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _updatedItem.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }

@@ -3,10 +3,11 @@
         <div [style.width]="item.paddingWidth" style="height: 24px;"></div>
 
         <div class="col-auto">
-            <icon-button 
-                [id]="'ex-' + item.id" fontIcon="true" [icon]="item.isExpanded ? 'chevron_down' : 'chevron_right'" 
+            <icon-button
+                *ngIf="item.children.length; else noChild" 
+                [id]="'ex-' + item.id" [icon]="item.isExpanded ? 'chevron_down' : 'chevron_right'" 
                 (onButton)="item.isExpanded = !item.isExpanded"
-                *ngIf="item.children.length; else noChild">
+                [isCircular]="true">
             </icon-button>
             <ng-template #noChild><div style="width: 32px; height: 24px;"></div></ng-template>
         </div>

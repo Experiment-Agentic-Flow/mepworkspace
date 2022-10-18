@@ -1,11 +1,10 @@
-import { TestBed } from '@angular/core/testing';
-import { AssemblySearchAdapter } from './assembly-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EMPTY, of, throwError } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MockService } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
 import { AssemblySearchService } from '../services/assembly-search.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AssemblySearchAdapter } from './assembly-search.adapter';
 
 describe('AssemblySearchAdapter', () => {
   beforeEach(() => {
@@ -137,6 +136,12 @@ describe('AssemblySearchAdapter', () => {
       expect(emits[0]).toEqual(error);
       expect(toastService.error).not.toHaveBeenCalled();
     });
-
+  });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
   });
 });

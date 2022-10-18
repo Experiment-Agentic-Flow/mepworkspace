@@ -5,7 +5,7 @@
         <div id="title-{{id}}" class="col modal-title flex-column">{{ tl(translationKeyPath + 'title') }}</div>
         <div class="col-auto p-0">
           <icon-button #close id="close" icon="content_close" (click)="onCancel()" click-on-enter-or-space
-            data-toggle="tooltip" data-placement="top" title="{{tl(translationKeyPath + 'close')}}" fontIcon="true" [shouldShowCircle]="true"
+            data-toggle="tooltip" data-placement="top" title="{{tl(translationKeyPath + 'close')}}" [isCircular]="true"
             style="position: relative">
           </icon-button>
         </div>
@@ -24,8 +24,8 @@
         <div class="row col-auto mr-1 dropdown-label">{{tl(translationKeyPath + source.dropdownName) }}</div>
         <div class="row col-100" style="margin-top: 5px;">
           <bs-combo-box #dropdownComboBox [id]="'dropdown'" [fontSize]="'14px'"
-            [placeholder]="tl(translationKeyPath + source.dropdownName + 'Placeholder')" [disabled]="false" [isCssNoBorder]="false" fontIcon="true"
-            [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="500px" menuWidth="100%" menuHeight="auto"
+            [placeholder]="tl(translationKeyPath + source.dropdownName + 'Placeholder')" [disabled]="false" [isCssNoBorder]="false"
+            icon="arrow_drop_down" iconSize="24px" height="37px" width="500px" menuWidth="100%" menuHeight="auto"
             [itemsSource]="source.dropdownList" [selectedValue]="dropdownSelectionInfo[i].selectedId" (onItem)="selectionChange(i, $event)">
           </bs-combo-box>
         </div>

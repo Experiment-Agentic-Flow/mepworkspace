@@ -1,0 +1,1051 @@
+import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Variable, Formula, FormulaMetaData, FormulaDto, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import {
+  AssemblyMemberItem,
+  AssembliesFacade,
+  AssemblyToggleItem,
+  LibraryData,
+  Assembly
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Subject } from 'rxjs';
+import { Guid } from 'guid-typescript';
+import { DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { VariableUtilities } from '../../variables/variable-utilities';
+import {
+  ColumnInfo,
+  FieldPath,
+  ValueToText,
+  TranslationLanguageChanged,
+  SimpleColumnInfo
+} from '@hcworkspace/ecui/utils-common';
+import { BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys } from '@hcworkspace/ecui/ui-common';
+import { TableComponent } from '@hcworkspace/ecui/ui-common';
+import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
+import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { AssemblyMember, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { takeUntil } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
+
+@Component({
+  // tslint:disable-next-line: component-selector
+  selector: 'edit-assemblies-container',
+  templateUrl: './edit-assemblies-container.component.html',
+  styleUrls: ['./edit-assemblies-container.component.scss']
+})
+export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
+  @ViewChild(TableComponent) tableComponent: TableComponent;
+  @ViewChild('assemblyMemberDeleteConfirmModal') assemblyMemberDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('assemblyVariableDeleteConfirmModal') assemblyVariableDeleteConfirmModal: BsConfirmModalComponent;
+
+  @Input() assemblyToggleItem: AssemblyToggleItem;
+  @Input() library: LibraryData;
+  @Input() isDisableButton = false;
+
+  // Watch out there's another @Input("assembly")
+  @Input() assembly: Assembly;
+  @Output() wbsLoaded = new EventEmitter<boolean>();
+  assemblyMember: AssemblyMember;
+  assemblyMembers: AssemblyMember[] = [];
+  //membersColumnHeadersLogic: SortingColumnHeadersLogic<AssemblyMember>;
+  formulaDefinitionChanges: FormulaDefinitionChanges;
+  assemblyVariable: Variable;
+  assemblyVariables: Variable[] = [];
+  //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
+  attributeWbsTypeIds: string[] = [];
+  showEditMemberPanel: boolean;
+  showEditvariablePanel: boolean;
+  noAssembliesSelected = true;
+
+  public memberTypeTextMap: ValueToText[];
+  //public variableTypeTextMap: ValueToText[];
+  public membersColumnInfos: ColumnInfo[] = [];
+  public variablesColumnInfos: ColumnInfo[] = [];
+
+  assemblyMemberLabel = "assemblyMember";
+  assemblyVariableLabel = "variable";
+  isVariableAddDisabled = false;
+  moreMenuItems: DropdownItem[] = [];
+  deleteDefinedMember: AssemblyMember;
+  deleteDefinedVariable: Variable;
+
+  selectedMemberRow: AssemblyMember;
+  selectedMemberIsNew = false;
+  selectedVariableRow: Variable;
+  selectedVariableIsNew = false;
+  updateVariable = false;
+  deleteVariable = false;
+  deleteMember = false;
+  //assemblyFormulaForDefinition: Formula;
+  units: UnitWithCode[];
+  tableGetRowInfo: TableGetRowInfo;
+  collapseChildWbsLists: Subject<any> = new Subject();
+  formulaDefinitionHasError = false;
+  private translationLanguageChanged: TranslationLanguageChanged;
+  private variableUtilities: VariableUtilities;
+  private ngUnSubscribe = new Subject();
+  private _flatWbsTypes: WbsHierarchy[] = [];
+  private _hierWbsTypes: WbsHierarchy[] = [];
+
+  private createColumnInfo(
+    fieldName: string,
+    label: string,
+    width: number,
+    dataType: DataType,
+    format?: string,
+    valueToTextMap?: any,
+    displayAsIcon?: boolean
+  ): ColumnInfo {
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, format);
+
+    columnInfo.label = label;
+    columnInfo.valueToTextMap = valueToTextMap;
+    columnInfo.displayAsIcon = displayAsIcon;
+
+    return columnInfo;
+  }
+
+  createTypeTextMaps() {
+    this.memberTypeTextMap = [
+      { value: AssemblyMemberType.Item, text: this.translate("item") }
+      //WHENREADY { value: AssemblyMemberType.Lookup, text: this.translate("lookup") },
+      //WHENREADY { value: AssemblyMemberType.PickItem, text: this.translate("pickItem") }
+    ];
+    // this.variableTypeTextMap = [
+    //   { value: AssemblyVariableType.Dimensional, text: this.translate("dimensional") }
+    //   //WHENREADY  { value: AssemblyVariableType.Specification, text: this.translate("specification") }
+    // ];
+  }
+
+  createColumnInfos() {
+    this.membersColumnInfos = [
+      this.createColumnInfo(
+        FieldPath.nameof<AssemblyMember>("memberType"),
+        this.translate("typeColumnLabel"),
+        30,
+        DataType.String,
+        "",
+        this.memberTypeTextMap
+      ),
+      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("code"), this.translate("itemCodeColumnLabel"), 30, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("description"), this.translate("nameColumnLabel"), 70, DataType.String),
+      this.createColumnInfo(
+        FieldPath.nameof<AssemblyMember>("formulaDefinition"),
+        this.translate("formulaColumnLabel"),
+        20,
+        DataType.String,
+        "",
+        [{ value: true, text: "check" }],
+        true
+      ),
+      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("unit"), this.translate("formulaUnitColumnLabel"), 35, DataType.String)
+    ];
+
+    this.variablesColumnInfos = [
+      // We really don't need a type after all.  Our current design means "choices" can be on any variable even
+      // if the variable is not used is a lookup table.  When we add a choices UI, that will basically determine 
+      // whether the variable can be used in a lookup table.  But not required!
+      // this.createColumnInfo(
+      //   FieldPath.nameof<Variable>("variableType"),
+      //   this.translate("type"),
+      //   30,
+      //   DataType.String,
+      //   "",
+      //   this.variableTypeTextMap
+      // ),
+      this.createColumnInfo(FieldPath.nameof<Variable>("name"), this.translate("nameColumnLabel"), 120, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<Variable>("unit"), this.translate("unitColumnLabel"), 20, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<Variable>("initialValue"), this.translate("initialValueColumnLabel"), 20, DataType.Number, "V8:Z+"),
+      this.createColumnInfo(FieldPath.nameof<Variable>("minimum"), this.translate("minimumColumnLabel"), 20, DataType.Number, "V8:Z+"),
+      this.createColumnInfo(FieldPath.nameof<Variable>("maximum"), this.translate("maximumColumnLabel"), 20, DataType.Number, "V8:Z+")
+    ];
+  }
+
+  get selectedHierWbsTypes(): WbsHierarchy[] {
+    this._hierWbsTypes = [];
+    if (this.library.wbsHierarchies)
+        this._hierWbsTypes = this.library.wbsHierarchies.filter(wh => wh.wbsTypes.length > 1);
+
+        return this._hierWbsTypes;
+  }
+
+  get selectedFlatWbsTypes(): WbsHierarchy[] {
+    this._flatWbsTypes = [];
+    if (this.library.wbsHierarchies)
+        this._flatWbsTypes = this.library.wbsHierarchies.filter(wh => wh.wbsTypes.length <= 1);
+    
+        return this._flatWbsTypes;
+  }
+
+  @Input("assembly") set setAssembly(assemblyValue: Assembly) {
+    if (assemblyValue) {
+      this.assembly = assemblyValue;
+      if (this.assembly.formulaDefinition === undefined) 
+        this.assembly.formulaDefinition = "";
+      if (this.assembly.formulaMetaData === undefined) 
+        this.assembly.formulaMetaData = "";
+
+      if (this.assembly.variables) {
+        // fix broken variables
+        this.assembly.variables.forEach(variable => {
+          //tslint:disable-next-line: triple-equals
+          // if (variable.variableType === undefined || variable.variableType == AssemblyVariableType.Dimensional) {
+          //   variable.variableType = AssemblyVariableType.Dimensional;
+          // }
+        });
+
+        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
+        this.assemblyVariables = this.assembly.variables.sort(item => item.order);
+      }
+
+      if (this.assembly) {
+        if (this.assembly.members) 
+          this.initializeAssemblyMembers();
+        this.doAssemblyValidate(this.assembly);
+      }
+    }
+  }
+
+  @Input() set removeWbsHierarchyIds(ids: string[]) {
+    if (ids) {
+      if (this.assembly?.wbses) {
+        Object.keys(this.assembly.wbses).forEach(key => {
+          const wbsItem = this.assembly.wbses[key];  
+            //save change to db
+            const patch = new JsonPatch();
+            ids.forEach(i => {
+              if(wbsItem?.id && i=== wbsItem.wbsType.wbsHierarchyId) {
+                patch.replace('WorkBreakDownIds/' + wbsItem.wbsType.code, '');
+                if (patch.items.length > 0) {
+                  this.assembliesFacade.updateAssembly(this.assemblyData.id, patch);
+                  delete this.assembly.wbses[wbsItem.wbsType.code];
+                }
+              }
+            })
+        });
+      }
+      this.wbsLoaded.emit(true);
+    }
+  }
+
+  formulaMemberIconInfo = (item: AssemblyMember): { iconName: string; iconColor: string } => {
+    return FormulaMetaData.getIconInfo(item.formulaDefinition, item.formulaMetaData);
+  };
+
+  public get assemblyData(): Assembly {
+    return this.assembly ? this.assembly : undefined;
+  }
+
+  constructor(
+    private translation: TranslocoService,
+    //private readonly unitsFacade: UnitsFacade,
+    private readonly unitRepository: UnitRepository,
+    private assembliesFacade: AssembliesFacade,
+    private formulaEngineManager: FormulaEngineManager,
+    private readonly _snackbarService: SnackbarService,
+    private router: Router,
+  ) {
+    this.unitRepository.getUnits().subscribe(units => {
+      this.units = units;
+    });
+
+    this.tableGetRowInfo = new TableGetRowInfo();
+    this.tableGetRowInfo.getIconInfo = (row: AssemblyMember) => this.formulaMemberIconInfo(row);
+
+    this.variableUtilities = new VariableUtilities(translation);
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  }
+
+  languageChanged() {
+    this.createTypeTextMaps();
+    this.createColumnInfos();
+    this.loadMemberMoreMenuItems();
+  }
+
+  ngOnDestroy() {
+    this.translationLanguageChanged.destroy();
+  }
+
+  ngOnInit() {
+    this.assembliesFacade?.createAssemblyError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+      if (error) {
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.creatingAssembly'),
+          SnackbarEntryMessageType.Error,
+          SnackbarEntryActionType.None
+        );
+          this.deleteVariable= false;
+          this.deleteMember = false;
+          this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
+        
+        }
+      this.assembliesFacade.clearAssemblyError();
+    });
+  }
+
+  public translate(key: string): string {
+    return this.translation.translate("costLibrary.createAssembly." + key);
+  }
+
+  addNewAssemblyMember(memberType: AssemblyMemberType) {
+    this.assemblyMember = new AssemblyMember();
+    this.assemblyMember.updateMember =  false;
+    this.assemblyMember.id = Guid.create().toString();
+    this.assemblyMember.memberType = memberType;
+    this.assemblyMember.order = this.assemblyMembers.length;
+    this.memberTypeTextMap = [];
+    this.selectedMemberRow = this.assemblyMember;
+    this.selectedVariableRow = undefined;
+    this.assemblyMembers.forEach(element => {
+      element.updateMember = true;
+    });
+    this.assemblyMembers = [...this.assemblyMembers, this.assemblyMember];
+    // commenting this line for dual new entry in table
+    // this.tableComponent.addRow(this.assemblyMember);
+    this.selectedMemberIsNew = true;
+    this.selectMember(this.assemblyMember);
+    this.scrollDown(this.assemblyMemberLabel);
+    //this.membersColumnHeadersLogic.rows = [];
+    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+    this.updateMembers();
+    this.createTypeTextMaps();
+  }
+
+  addNewVariable(/*variableType: AssemblyVariableType*/) {
+    this.assemblyVariable = new Variable();
+    //this.assemblyVariable.updateVariable = false;
+    this.assemblyVariable.name = this.variableUtilities.createDefaultName(this.assemblyVariables);
+    this.assemblyVariable.initialValue = 0;
+    this.assemblyVariable.minimum = 0;
+    this.assemblyVariable.maximum = 0;
+    this.assemblyVariable.id = Guid.create().toString();
+    //this.assemblyVariable.variableType = variableType;
+    this.assemblyVariable.order = this.assemblyVariables.length;
+    this.selectedVariableRow = this.assemblyVariable;
+    this.selectedMemberRow = undefined;
+    // this.assemblyVariables.forEach(element => {
+    //   element.updateVariable = true;
+    // });
+    this.assemblyVariables = [...this.assemblyVariables, this.assemblyVariable];
+    //this.tableComponent.addRow(this.assemblyVariable);
+    //this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
+    this.selectedVariableIsNew = true;
+    this.selectVariable(this.assemblyVariable);
+    this.scrollDown(this.assemblyVariableLabel);
+    this.updateVariables();
+    this.onFormulaChanged(this.formulaDefinitionChanges, true);
+  }
+
+  onMemberRowClick(event: AssemblyMember) {
+    this.isVariableAddDisabled = false;
+    this.selectedMemberIsNew = false;
+    this.selectMember(event);
+  }
+
+  selectMember(member: AssemblyMember) {
+    this.showEditMemberPanel = true;
+    this.noAssembliesSelected = false;
+    this.showEditvariablePanel = false;
+    this.assemblyMember = member;
+    this.selectedMemberRow = this.assemblyMember;
+    this.selectedVariableRow = undefined;
+  }
+
+  onVariableRowClick(event: Variable) {
+    this.selectedVariableIsNew = false;
+    this.selectVariable(event);
+  }
+
+  selectVariable(variable: Variable) {
+    this.showEditvariablePanel = true;
+    this.noAssembliesSelected = false;
+    this.showEditMemberPanel = false;
+    this.assemblyVariable = variable;
+    this.selectedVariableRow = this.assemblyVariable;
+    this.selectedMemberRow = undefined;
+  }
+
+  //   onMemberUnitSelected(event: { fieldName: string; value: string }) {
+  //     if (this.assemblyMember.unit !== event.value) {
+  //       this.assemblyMember.unit = event.value;
+  //     }
+
+  //     // We need to trust that the caller is correct that the variable has changed, because the caller might
+  //     // actually set this.assemblyVariable.unit itself.  So we update even if it appears here that notheing changed
+  //     this.updateMembers();
+  //   }
+
+  //   onVariableUnitSelected(event: { fieldName: string; value: string }) {
+  //     if (event.fieldName == "unit")
+  //       this.updateVariable = true;
+  //     if (this.assemblyVariable.unit !== event.value) {
+  //       this.assemblyVariable.unit = event.value;
+  //     }
+
+  //     // We need to trust that the caller is correct that the variable has changed, because the caller might
+  //     // actually set this.assemblyVariable.unit itself.  So we update even if it appears here that notheing changed
+  //     this.updateVariables();
+  //   }
+
+  onChangeMember(event: { fieldName: string; value: string | number | boolean; isAddItem?: boolean }) {
+    //const oldValue = this.assemblyMember[event.fieldName];
+    this.assemblyMembers.forEach(element => {
+      element.updateMember = true;
+    });
+    if (event.fieldName === FieldPath.nameof<AssemblyMember>("formulaDefinition")) {
+      const formulaDefinitionChange = new FormulaDefinitionChanges(this.assemblyMember.id);
+      formulaDefinitionChange.formulaDefinition = this.toStringSafe(event.value);
+      this.onFormulaChanged(formulaDefinitionChange);
+    } else if (event.fieldName === FieldPath.nameof<AssemblyMember>("unit")) {
+      const formulaDefinitionChange = new FormulaDefinitionChanges(this.assemblyMember.id);
+      formulaDefinitionChange.unit = this.toStringSafe(event.value);
+      this.onFormulaChanged(formulaDefinitionChange, event.isAddItem);
+    } else {
+      //if (oldValue !== event.value) {
+      this.assemblyMember[event.fieldName] = event.value;
+      this.updateMembers();
+    }
+  }
+
+  // if a value is not a string - could be undefined, null, a number, etc - then return "".  Otherwise return the value
+  toStringSafe(value: any) {
+    return typeof value === "string" ? value : "";
+  }
+
+  onChangeVariable(event: { fieldName: string; oldValue: string | number; newValue: string | number }) {
+    let validate = false;
+    let assemblyChanged = false;
+    let assemblyMembersChanged = false;
+    // this.assemblyVariables.forEach(element => {
+    //   element.updateVariable = true;
+    // });
+    if (event.fieldName === "name") {
+      const formulaNames = []; // TODO
+      const oldName = this.toStringSafe(event.oldValue);
+      const newName = this.toStringSafe(event.newValue);
+      let formulaDefinition = "";
+      let formulaMetaData: FormulaMetaData;
+
+      this.updateVariable = true;
+
+      formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
+      if (formulaMetaData.hasDefinitionError) 
+        validate = true;
+
+      formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(
+        this.assemblyVariables,
+        formulaNames,
+        this.assembly.formulaDefinition,
+        formulaMetaData,
+        oldName,
+        newName
+      );
+      let variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
+      if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+
+      if (this.assembly.formulaDefinition !== formulaDefinition) {
+        assemblyChanged = true;
+        this.assembly.formulaDefinition = formulaDefinition;
+        this.assembly.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+      }
+
+      if (this.assemblyMembers) {
+        this.assemblyMembers.forEach(member => {
+          formulaMetaData = new FormulaMetaData(member.formulaMetaData);
+          if (formulaMetaData.hasDefinitionError) validate = true;
+
+          formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(
+            this.assemblyVariables,
+            formulaNames,
+            member.formulaDefinition,
+            formulaMetaData,
+            oldName,
+            newName
+          );
+          variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
+          if(variableIndex > -1) formulaMetaData.variablesUsed[variableIndex] = newName;
+
+          if (member.formulaDefinition !== formulaDefinition) {
+            assemblyMembersChanged = true;
+            member.formulaDefinition = formulaDefinition;
+            member.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+          }
+        });
+      }
+    } else if (event.fieldName === "unit") {
+      const oldUnit = this.toStringSafe(event.oldValue);
+      const newUnit = this.toStringSafe(event.newValue);
+
+      const unitFrom = this.units.find(u => u.code === oldUnit);
+      const unitTo = this.units.find(u => u.code === newUnit);
+      const formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
+      this.formulaDefinitionHasError = formulaMetaData.errors?.length > 0;
+      if (unitFrom && unitTo && unitFrom.unitTypeDefinition === unitTo.unitTypeDefinition && !this.formulaDefinitionHasError)
+        validate = false;
+      else 
+        validate = true;
+
+      this.updateVariable = true;
+    } else {
+      this.updateVariable = true;
+    }
+
+    this.assemblyVariable[event.fieldName] = event.newValue;
+
+    if (!validate) {
+      this.assembly.variables = this.assemblyVariables;
+      if (assemblyMembersChanged && this.assembly) 
+        this.assembly.members = this.assemblyMembers;
+      this.saveAssembly();
+    } else {
+      this.doAssemblyValidate(this.assembly);
+      this.assembly.variables = this.assemblyVariables;
+      if (assemblyMembersChanged && this.assembly) 
+        this.assembly.members = this.assemblyMembers;
+      this.saveAssembly();
+    }
+  }
+
+  onSetMemberItem(assemblyMemberAddedFromTakeoffItem: AddEstimateTakeoffItem) {
+    this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
+    this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;//takeoffCode ?? "";
+    this.assemblyMember.items = [];
+    const item = new AssemblyMemberItem();
+    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
+    this.assemblyMember.items.push(item);
+    this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
+    this.updateMembers();
+  }
+
+  scrollDown(cardName: string) {
+    const tableName = cardName === this.assemblyMemberLabel ? "assemblyMemberTable" : "assemblyVariableTable";
+    setTimeout(() => {
+      const element = document.getElementById(tableName);
+      if (element) element.scrollTop = element.scrollHeight;
+    });
+  }
+
+  // private getUpdatedAssembly() {
+  //   this.assembliesFacade.updatedAssembly$.pipe().subscribe(updatedAssembly => {
+  //     if (updatedAssembly) {
+  //       this.assembly.systemWbses = this.library.systemWbses;
+  //       this.assembly.loadFromDto(updatedAssembly);
+  //       if (this.updateVariable) {
+  //         // the formula definitions are listening to for variable changes, so we need to create a whole new array to trigger change
+  //         this.assemblyVariables = [...this.assembly.variables];
+  //         this.updateVariable = false;
+  //         this.initializeAssemblyMembers();
+  //       }
+  //     }
+  //   });
+  // }
+
+  public saveAssembly() {
+    this.formulaEngineManager.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
+    if (this.assembly) 
+      this.assembliesFacade.addAssembly(this.assembly.toDto());
+    if (this.assembly?.variables) 
+      this.assemblyVariables = [...this.assembly?.variables];
+    if (this.updateVariable) {
+      // the formula definitions are listening to for variable changes, so we need to create a whole new array to trigger change
+      this.updateVariable = false;
+      this.initializeAssemblyMembers();
+    }
+  }
+
+  private updateMembers() {
+    //this.getUpdatedAssembly();
+    setTimeout(() => {
+      //this.assemblyMembers = [...this.membersColumnHeadersLogic.rows];
+      this.assemblyMembers = [...this.assemblyMembers];
+      if (this.assembly)
+        this.assembly.members = this.assemblyMembers
+      this.saveAssembly();
+    },0)
+  }
+
+  private updateVariables() {
+    //this.getUpdatedAssembly();
+    //this.assembly.variables = [...this.variablesColumnHeadersLogic.rows];
+      this.assembly.variables = [...this.assemblyVariables];
+      this.saveAssembly();
+  }
+
+  collapseWbsLists(dummy: any) {
+    this.collapseChildWbsLists.next(1);
+  }
+
+  // the "changes" object passed in has an id and then any of its other propeties set or undefined.  The undefined
+  // ones are not applied, but the set properties are applied.
+  onFormulaChanged(changes: FormulaDefinitionChanges, isAddItem?: boolean) {
+    let formula: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string };
+    let validate = false;    
+    this.formulaDefinitionChanges = changes;
+    if (changes) {
+      if (this.assembly && changes.id === this.assembly.id) {
+        formula = this.assembly;
+      } else if (this.assembly && this.assemblyMembers) {
+        formula = this.assemblyMembers.firstOrDefault(m => m.id === changes.id);
+      }
+
+      if (formula) {
+        const formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+
+        if (changes.formulaDefinition !== undefined) {
+          validate = true;
+          formula.formulaDefinition = changes.formulaDefinition.trim();
+        }
+        //if (changes.formulaMetaData != undefined)
+        //  formula.formulaMetaData = FormulaMetaData.forDto(changes.formulaMetaData);
+
+        if (changes.unit !== undefined) {
+          if ( ! FormulaTools.unitTypesMatch(formula.unit, changes.unit.trim(), this.units)) 
+            validate = true;
+
+          formula.unit = changes.unit.trim();
+        }
+
+        if (validate || formulaMetaData.hasDefinitionError) 
+          this.doFormulaValidate(formula, true, isAddItem);
+        else if(!isAddItem)
+          this.saveAssembly();
+      }
+    }
+  }
+
+  get wbsHierarchies() {
+    return this.library.wbsHierarchies;
+  }
+
+  get showWbs() {
+    if (!this.isDisableButton && this.assembly && this.assembly.id) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+
+  loadMemberMoreMenuItems() {
+    this.moreMenuItems.clear();
+
+    const moreMenuItems = new DropdownItem(this.translation.translate("delete"));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreMenuItems.push(moreMenuItems);
+  }
+
+  showAssemblyMemberDeleteConfirmModal() {
+    if (this.assemblyMemberDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "500px";
+
+      data.title = this.translation.translate("costLibrary.deleteMemberModalPopup.deleteConfirmationTitle");
+      data.paragraphs = [
+        this.translation.translate("costLibrary.deleteMemberModalPopup.deleteConfirmationDescription")
+      ];
+
+      data.confirmText = this.translation.translate("delete");
+      data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
+      });
+
+      data.cancelText = this.translation.translate("cancel");
+      data.okText = this.translation.translate("delete");
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      };
+
+      this.assemblyMemberDeleteConfirmModal.init(data);
+      this.assemblyMemberDeleteConfirmModal.show();
+    }
+  }
+
+  assemblyMemberDeleteConfirmOk() {
+    this.assemblyMemberDelete(this.deleteDefinedMember)
+  }
+
+  assemblyMemberDelete(member: AssemblyMember) {
+    if (member.id)
+        this.formulaEngineManager.assemblyFormulaRepository?.deleteAssemblyMemberById(member.id);
+
+    const index = this.assemblyMembers.indexOf(this.deleteDefinedMember);
+    this.assemblyMembers.splice(index, 1);
+    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+    this.assemblyMembers = [...this.assemblyMembers];
+    this.handleAssemblyMemberDelete(index);
+  }
+
+  moreMenuItemSelectedOnMember(event: { row: AssemblyMember; menuItem: string }) {
+    if (event.menuItem === MoreKeys.Delete) 
+      this.deleteAssemblyMember(event.row);
+  }
+
+  deleteAssemblyMember(row: AssemblyMember) {
+    this.deleteMember = true;
+    const memberWithDetail = this.assemblyMembers.find(
+      i => i.id === row.id && (i.code || i.description || i.formulaDefinition || i.unit) !== undefined
+    );
+    const newMember = (!row.unit && !row.formulaDefinition && !row.description && !row.code);
+
+    if (memberWithDetail && !newMember) {
+      this.deleteDefinedMember = memberWithDetail;
+      this.showAssemblyMemberDeleteConfirmModal();
+    } else if (newMember) {
+      let member: AssemblyMember;
+      if (this.assembly?.members) {
+        member = this.assembly.members.find(i => i.id === row.id);
+      }
+      if (member) {
+        const index = this.assemblyMembers.indexOf(member);
+        this.assemblyMembers.splice(index, 1);
+        //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        this.assemblyMembers = [...this.assemblyMembers];
+        this.handleAssemblyMemberDelete(index);
+      } else {
+        if (this.assemblyMember.id !== row.id) {
+          this.selectedMemberRow = this.assemblyMember;
+          this.showEditMemberPanel = true;
+        } else {
+          this.showEditMemberPanel = false;
+          this.noAssembliesSelected = true;
+        }
+        this.assemblyMembers.remove(row);
+        //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        this.assemblyMembers = [...this.assemblyMembers];
+      }
+    }
+  }
+
+  handleAssemblyMemberDelete(index: number){
+    this.updateMembers();
+    if (this.assemblyMembers.length === 0) {
+      this.selectedMemberRow = undefined;
+      this.assemblyMember = undefined;
+      this.showEditMemberPanel = false;
+      this.noAssembliesSelected = true;
+    } else {
+      // set focus to the logical member
+      if (index >= this.assemblyMembers.length) 
+        index = this.assemblyMembers.length - 1;
+      this.selectedMemberRow = this.assemblyMembers[index];
+      this.assemblyMember = this.selectedMemberRow;
+    }
+  }
+
+  showAssemblyVariableDeleteConfirmModal(variableInUse: boolean) {
+    const messageKey = variableInUse ? "deleteConfirmationDescriptionInUseMulti" : "deleteConfirmationDescription";
+
+    if (this.assemblyVariableDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "500px";
+
+      data.title = this.translation.translate("costLibrary.deleteVariableModalPopup.deleteConfirmationTitle");
+      data.paragraphs = [this.translation.translate("costLibrary.deleteVariableModalPopup." + messageKey)];
+
+      data.confirmText = this.translation.translate("delete");
+      data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
+      });
+
+      data.cancelText = this.translation.translate("cancel");
+      data.okText = this.translation.translate("delete");
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      };
+
+      this.assemblyVariableDeleteConfirmModal.init(data);
+      this.assemblyVariableDeleteConfirmModal.show();
+    }
+  }
+
+  assemblyVariableDeleteConfirmOk() {
+    this.handleVariableDelete(this.deleteDefinedVariable);
+  }
+
+  handleVariableDelete(variable: Variable) {
+    const variableNames = this.assemblyVariables?.map(v => v.name);
+    const deletedVariableName = variable.name;
+    const formulaNames = []; // TODO
+
+    let index = this.assemblyVariables.indexOf(variable);
+    this.assemblyVariables.splice(index, 1);
+    this.noAssembliesSelected = true;
+    this.isVariableAddDisabled = false;
+    //this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
+    this.assemblyVariables = [...this.assemblyVariables];
+    if (this.assemblyVariables.length === 0) {
+      this.selectedVariableRow = undefined;
+      this.assemblyVariable = undefined;
+      this.showEditvariablePanel = false;
+    } else {
+      // set focus to the logical variable
+      if (index >= this.assemblyVariables.length) 
+        index = this.assemblyVariables.length - 1;
+      this.selectedVariableRow = this.assemblyVariables[index];
+      this.assemblyVariable = this.selectedVariableRow;
+    }
+
+    this.updateVariable = true;
+    let validate = false;
+    const replacementName = (
+      this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() +
+      "_" +
+      deletedVariableName
+    ).toIdentifier();
+
+    let formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
+      this.assemblyVariables,
+      formulaNames,
+      this.assembly.formulaDefinition,
+      new FormulaMetaData(this.assembly.formulaMetaData),
+      deletedVariableName,
+      replacementName
+    );
+    if (formulaDefinition !== this.assembly.formulaDefinition) {
+      this.assembly.formulaDefinition = formulaDefinition;
+      validate = true;
+    }
+
+    if (this.assemblyMembers) {
+      this.assemblyMembers.forEach(member => {
+        formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
+          this.assemblyVariables,
+          formulaNames,
+          member.formulaDefinition,
+          new FormulaMetaData(member.formulaMetaData),
+          deletedVariableName,
+          replacementName
+        );
+        if (formulaDefinition !== member.formulaDefinition) {
+          member.formulaDefinition = formulaDefinition;
+          validate = true;
+        }
+      });
+    }
+
+    if (validate) 
+      this.doAssemblyValidate(this.assembly);
+
+    this.updateVariables();
+  }
+
+  moreMenuItemSelectedOnVariable(event: { row: Variable; menuItem: string }) {
+    if (event.menuItem === MoreKeys.Delete) 
+      this.deleteAssemblyVariable(event.row);
+  }
+
+  deleteAssemblyVariable(row: Variable) {
+    this.deleteVariable = true;
+    const variable = this.assemblyVariables.firstOrDefault(v => v.id === row.id);
+
+    if (!variable) 
+      return;
+
+    let formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
+    const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum;
+    let variableInUse = false;
+
+    if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+      variableInUse = true;
+    else if (this.assemblyMembers) {
+      this.assemblyMembers.forEach(member => {
+        formulaMetaData = new FormulaMetaData(member.formulaMetaData);
+        if (formulaMetaData.variablesUsed.firstOrDefault(name => name === variable.name)) 
+          variableInUse = true;
+      });
+    }
+
+    if (variableHasDetail || variableInUse) {
+      this.deleteDefinedVariable = variable;
+      this.showAssemblyVariableDeleteConfirmModal(variableInUse);
+    } else if (variable) {
+      this.handleVariableDelete(variable);
+    }
+  }
+
+  onMembersRowOrderChange() {
+    this.assemblyMembers.forEach((item, index) => {
+      item.order = index + 1; // we consider an order of 0 as not initialzed, so better to start at 1
+    });
+
+    this.updateMembers();
+  }
+
+  onVariablesRowOrderChange() {
+    this.assemblyVariables.forEach((item, index) => {
+      item.order = index + 1; // we consider an order of 0 as not initialzed, so better to start at 1
+    });
+
+    this.updateVariables();
+  }
+
+  get toggle() {
+    if (!this.assemblyToggleItem.assemblyMember) {
+      if (this.selectedMemberRow) {
+        this.selectedMemberRow = undefined;
+        this.assemblyMember = undefined;
+        this.showEditMemberPanel = false;
+        this.noAssembliesSelected = true;
+      }
+    }
+
+    if (!this.assemblyToggleItem.variable) {
+      if (this.selectedVariableRow) {
+        this.selectedVariableRow = undefined;
+        this.assemblyVariable = undefined;
+        this.showEditvariablePanel = false;
+        this.noAssembliesSelected = true;
+      }
+    }
+    return this.assemblyToggleItem;
+  }
+
+  // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
+  // only once everything is fully in place on the service side, include formulaMetaData
+  doFormulaValidate(
+    value: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string },
+    andSave: boolean, isAddItem?: boolean
+  ): void {
+    const formula = new Formula();
+    formula.id = value.id;
+    formula.name = value.id; // use id as name, we will not be reprorting errors using the name
+    formula.unit = value.unit;
+    formula.formulaDefinition = value.formulaDefinition ? value.formulaDefinition.trim() : "";
+    formula.variables = this.assemblyVariables;
+
+    this.formulaEngineManager.validateFormula(formula).subscribe(result => {
+      let formulaMetaData = new FormulaMetaData(value.formulaMetaData);     
+      formulaMetaData.isProcedure = result.isProcedure;
+      formulaMetaData.variablesUsed = result.variablesReferenced;
+      formulaMetaData.hasDefinitionError = result.errors?.length > 0;
+      formulaMetaData.errors = result.errors?.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
+      if (formulaMetaData.variablesUsed?.length === 0 && !formulaMetaData.hasDefinitionError)
+        formulaMetaData = null;
+      value.formulaMetaData = FormulaMetaData.forDto(formulaMetaData);
+      if (andSave && !isAddItem) 
+        this.saveAssembly();
+    });
+  }
+
+  // Ideally, we do not need to do any validation inless a formula has references to other formulas, but
+  // only once everything is fully in place on the service side, include formulaMetaData
+  doFormulasValidate(
+    values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[],
+    formulaVariables: Variable[]
+  ): void {
+    values.forEach(value => {
+      const formula = new Formula();
+      formula.id = value.id;
+      formula.name = value.id; // use id as name, we will not be reprorting errors using the name
+      formula.unit = value.unit;
+      formula.formulaDefinition = value.formulaDefinition ? value.formulaDefinition.trim() : "";
+      formula.variables = this.assemblyVariables;
+      this.formulaEngineManager.validateFormula(formula).subscribe(result => {
+        const formulaMetaDataOld = new FormulaMetaData(value.formulaMetaData);
+        const formulaMetaDataNew = new FormulaMetaData(value.formulaMetaData);
+        formulaMetaDataNew.isProcedure = result.isProcedure;
+        formulaMetaDataNew.variablesUsed = result.variablesReferenced;
+        formulaMetaDataNew.hasDefinitionError = result.errors?.length > 0;
+        formulaMetaDataNew.errors = result.errors?.map(e =>
+          FormulaEngineManager.errorMessagesToString(e, this.translation)
+        );
+         value.formulaMetaData = FormulaMetaData.forDto(formulaMetaDataNew);
+        if (!formulaMetaDataNew.isSame(formulaMetaDataOld)) {
+          this.saveAssembly();
+        }
+      });
+    });
+
+    /*
+    let formulas: FormulaDto[] = [];
+    values.forEach(value => {
+      let formula = new FormulaDto();
+      formula.id = value.id;
+      formula.name = value.id; // use id as name, we will not be reprorting errors using the name
+      formula.unit = value.unit;
+      formula.formulaDefinition = value.formulaDefinition ? value.formulaDefinition.trim() : "";
+      formula.variables = this.assemblyVariables;
+
+      formulas.push(formula);
+    });
+
+      this.formulaEngineManager.validateFormulas(formulas, formulaVariables).subscribe(results => {
+      Object.keys(results).forEach(key => {
+        let result = results[key];
+        let formula = values.firstOrDefault(f => f.id == key);
+        if (formula) {
+          let formulaMetaDataOld = new FormulaMetaData(formula.formulaMetaData);
+          let formulaMetaDataNew = new FormulaMetaData();
+          formulaMetaDataNew.variablesUsed = result.variablesReferenced;
+          formulaMetaDataNew.hasDefinitionError = result.errors.length > 0;
+          formulaMetaDataNew.errors = result.errors.map(e => e.message);
+          formula.formulaMetaData = FormulaMetaData.forDto(formulaMetaDataNew);
+
+          if ( ! formulaMetaDataNew.isSame(formulaMetaDataOld))
+            this.saveAssembly();
+        }
+      });
+    });
+*/
+  }
+
+  doAssemblyValidate(assembly: Assembly): void {
+    const values: { id: string; formulaDefinition: string; unit: string; formulaMetaData: string }[] = [];
+    values.push(assembly);
+    if (this.assemblyMembers)
+      this.assemblyMembers.forEach(member => values.push(member));
+    this.doFormulasValidate(values, this.assemblyVariables);
+  }
+
+  //   processValidateResult(result: CompiledFormulaResult) {
+  //     let formulaMetaDataDefinitionError: string = undefined;
+  //     if (result.errors?.length > 0) {
+  //       formulaMetaDataDefinitionError = result.errors[0].message;
+  //       return formulaMetaDataDefinitionError;
+  //     }
+  //   }
+
+  initializeAssemblyMembers() {
+    if (this.assembly && this.assembly.members) {
+      this.assembly.members.forEach(assemblyMember => {
+        if (assemblyMember.formulaDefinition === undefined) 
+          assemblyMember.formulaDefinition = "";
+        if (assemblyMember.formulaMetaData === undefined) 
+          assemblyMember.formulaMetaData = "";
+
+        // fix broken members
+        if (assemblyMember.memberType === undefined) {
+          assemblyMember.memberType = AssemblyMemberType.Item;
+
+          //this.doFormulaValidate(assemblyMember);
+        }
+      });
+
+      //this.membersColumnHeadersLogic.rows = [...this.assembly.members];
+      this.assemblyMembers = [...this.assembly.members.sort(item => item.order)];
+    }
+  }
+  
+  disableRightPanel() {
+    this.showEditvariablePanel = false;
+    this.showEditMemberPanel = false;
+    this.noAssembliesSelected = true;
+    this.selectedVariableRow = undefined;
+    this.selectedMemberRow = undefined;
+  }
+  
+  // Snackbar stuff
+  public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
+    this._snackbarService.show("Assemblies", messageType, message, actionType);
+  }
+}

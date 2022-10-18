@@ -1,27 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { EMPTY, Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { linePatternMap, LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -70,6 +71,7 @@ describe('SharedAnnotationStateService', () => {
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
     swapDrawings() {},
+    drawingNameExists() {},
   };
 
   const scalesFacadeStub = {
@@ -99,6 +101,13 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
+    drawingNameExists() {},
+  };
+
+  const sharedGraphicalTakeoffSettingsStateService = <any>{
+    canvasSettings$: of(),
+    keyboardShortcuts$: of(),
+    userSettings$: of(),
   };
 
   beforeEach(() => {
@@ -118,7 +127,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: SharedUserSettingsFacade, useFactory: () => userSettingsFacadeStub },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -702,7 +714,7 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('should get keyboardShortcuts from SharedUserSettingsFacade', () => {
+  it('should get keyboardShortcuts from SharedGraphicalTakeoffSettingsStateService', () => {
     const result = [];
     const keyboardShortcuts = {
       [KEY_BINDING_ACTION.pan]: 'ctrl',
@@ -719,8 +731,8 @@ describe('SharedAnnotationStateService', () => {
       [KEY_BINDING_ACTION.paste]: 'ctrl+v',
       [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
     };
-    const settingsFacadeStub = TestBed.inject(SharedUserSettingsFacade);
-    settingsFacadeStub.keyboardShortcuts$ = of(keyboardShortcuts);
+    const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({ keyboardShortcuts: keyboardShortcuts });
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.keyboardShortcuts$.subscribe((res) => result.push(res));
@@ -735,5 +747,25 @@ describe('SharedAnnotationStateService', () => {
     subject.getDrawingsForEstimate('drawing1');
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
+  });
+
+  it('Should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
+
+    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });

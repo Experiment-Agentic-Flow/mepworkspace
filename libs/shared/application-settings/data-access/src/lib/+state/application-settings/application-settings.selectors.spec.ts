@@ -5,7 +5,7 @@ describe('ApplicationSettings Selectors', () => {
   let storeState;
   let storeStateNotLoaded;
 
-  const settings: ApplicationSettings = {
+  const settings: ApplicationSettings = <any>{
     region: 'UK',
     industry: DiscriminatorIndustry.Mechanical,
     tenant: '9999',

@@ -4,27 +4,27 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: join(__dirname, '../../../../testreports/teklamep-shared-warning-message-box'),
-      outputFile: 'teklamep-shared-warning-message-box.xml'
+      outputFile: 'teklamep-shared-warning-message-box.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/teklamep-shared-warning-message-box/coverage')
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
+      dir: join(__dirname, '../../../../testreports/teklamep-shared-warning-message-box/coverage'),
     },
-    thresholds: {
+    check: {
       emitWarning: false,
       global: {
-        statements: 100,
-        branches: 100,
-        functions: 100,
-        lines: 100
-      }
-    }
+        statements: 95,
+        branches: 95,
+        functions: 95,
+        lines: 95,
+      },
+    },
   });
 };

@@ -1,10 +1,10 @@
 .step-text{
     float: right ;
-    margin-right: 10%;
 }
 
 .info-text{
     margin-left: 10%;
+    margin-right: 10%;
 }
 
 .form-container{
@@ -12,16 +12,33 @@
     overflow:visible;
 }
 
-#start-date{
-  max-width: 165px;
-}
-
 .form-frame{
     margin: 50px 50px 50px 50px;
 }
 
+.searches-page{
+  width: 100%;
+}
+
 #send-email{
     max-width: 20px;
+}
+
+#email-sharing-select {
+  max-width: 700px;
+}
+
+.item-search-count-label{
+  margin-bottom: 0;
+}
+
+.divider{
+  margin-top: 1rem;
+  margin-bottom: 32px;
+}
+
+.form-wrapper-1{
+  width: 373px;
 }
 
 input[type='checkbox']{
@@ -31,6 +48,14 @@ input[type='checkbox']{
 
 .ad-image {
   max-width: 100%;
+}
+
+input[type=radio]{
+  margin-right: 10px;
+}
+
+.ad-container{
+  margin-bottom: 40px;
 }
 
 input{
@@ -44,10 +69,12 @@ input{
 }
 
 .form-border{
-    text-align: left;
-    padding: 20px 20px 20px 20px;
-    overflow: auto;
-    overflow:visible;
+  display: flex;
+  justify-content: center;
+  text-align: left;
+  padding: 20px 20px 20px 20px;
+  overflow: auto;
+  overflow:visible;
 }
 
 .next-button{
@@ -62,4 +89,8 @@ input{
 
 .radio-label{
     margin-left: 5px;
+}
+
+.summary-input{
+  width:  200px;
 }

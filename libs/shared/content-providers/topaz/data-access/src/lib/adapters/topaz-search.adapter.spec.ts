@@ -61,4 +61,11 @@ describe('TopazSearchAdapter', () => {
       });
     });
   });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(TopazSearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
 });
