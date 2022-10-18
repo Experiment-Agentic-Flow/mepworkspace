@@ -31,6 +31,7 @@ export class LabEqDbRowComponent implements OnInit {
   @Input() selectedId: string;
   @Output() rowSelected = new EventEmitter<string>();
   @Output() nameChanged = new EventEmitter<TrackableChangeUpdate>();
+  @Output() doubleClicked = new EventEmitter<string>();
   @ViewChild('textInput') textInput: TextInputComponent;
 
   nameLogic = new TextInputLogic();
@@ -49,7 +50,7 @@ export class LabEqDbRowComponent implements OnInit {
 
   saveOrUpdate() {
     //TODO
-    const newName = this.nameLogic.value;
+    const newName = this.nameLogic.value.trim();
     const newDate = new Date();
 
     let change = new TrackableChangeUpdate(this.labEqDb.id, this.labEqDb.id, TypeId.LabEqDatabase, nameof<LabEqDbDto>("name"), this.labEqDb.name, newName);
@@ -68,6 +69,11 @@ export class LabEqDbRowComponent implements OnInit {
   onClick(event: MouseEvent) {
     this.rowSelected.emit(this.labEqDb.id);
     this.textInput.doFocus();
+    event.stopPropagation();
+  }
+
+  onDoubleClick(event: MouseEvent) {
+    this.doubleClicked.emit(this.labEqDb.id);
     event.stopPropagation();
   }
 }
