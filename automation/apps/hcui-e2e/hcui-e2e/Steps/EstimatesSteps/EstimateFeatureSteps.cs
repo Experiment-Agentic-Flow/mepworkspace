@@ -53,7 +53,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is created and takeoff options page is shown")]
     public void ThenEstimateIsCreatedAndTakeoffOptionsPageIsShown()
     {
-      _waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("takeoff-options");
     }
 
     [Then(@"Estimate details are displayed in estimates overview page grid")]
@@ -73,7 +73,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is not created and remains in estimates overview page")]
     public void ThenEstimateIsNotCreatedAndRemainsInEstimatesOverviewPage()
     {
-      _waitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("estimates");
       _projectHelper.DeleteAllProjects();
     }
 
@@ -87,7 +87,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is opened and audit trail page grid is displayed")]
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
       _projectHelper.DeleteAllProjects();
     }
 

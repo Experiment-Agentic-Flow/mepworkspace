@@ -44,7 +44,7 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _estimatesMenu => WebDriver.FindElement(_byEstimatesMenu);
 
     //Methods
-    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
+    public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementVisible(By.Id("createEstimate"));
     public void ClickCreateEstimateButton()
     {
       ActionsHelper.IsElementVisible(_byCreateEstimateButton);
@@ -53,32 +53,32 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickCreateEstimateButtonFromProjectPage()
     {
-      ActionsHelper.IsElementVisible(By.Id("createEstimateFromProjectsPage"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("createEstimateFromProjectsPage"));
       ActionsHelper.Click(_createEstimateButtonFromProjectPage);
     }
 
     public void ClickEditEstimateButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("editButton"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("editButton"));
       ActionsHelper.Click(_editEstimateButton);
     }
 
     public void ClickDeleteEstimateButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("deleteEstimate"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("deleteEstimate"));
       ActionsHelper.Click(_deleteEstimateButton);
     }
 
     public void ClickYesDeleteButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("modalSubmit"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(_yesDeleteButton);
-      ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
     }
 
     public void ClickCancelDeleteButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("modalCancel"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("modalCancel"));
       ActionsHelper.Click(_cancelDeleteButton);
     }
 
@@ -103,12 +103,12 @@ namespace hcui_e2e.Pages.Estimates
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
       projectsPage.WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
-      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      WaitHelper.WaitUntilUrlContains("estimates");
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
     {
-      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
       ActionsHelper.SendKeys(_filterEstimatesTextbox, value);
     }
 
@@ -116,7 +116,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
-      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
       ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
       ActionsHelper.Click(_firstEstimate);
     }
@@ -138,14 +138,14 @@ namespace hcui_e2e.Pages.Estimates
     }
     public bool IsNoEstimatesTextDisplayed()
     {
-      return ActionsHelper.IsElementDisplayed(_noEstimatesTextDisplayed, Times.MINUTE);
+      return ActionsHelper.IsElementDisplayed(_noEstimatesTextDisplayed);
     }
     public bool IsEstimateDisplayedInGrid(string estimateName)
     {
       bool isDisplayed;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_estimateName, Times.MINUTE);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_estimateName);
       }
       catch
       {

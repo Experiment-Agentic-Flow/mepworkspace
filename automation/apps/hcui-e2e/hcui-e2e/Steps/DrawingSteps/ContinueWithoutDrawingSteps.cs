@@ -33,7 +33,7 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void ThenTheFullscreenTakeoffPageIsDisplayed()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("audit-trail", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("audit-trail");
 
       string URL = _webDriverManager.WebDriver.Url;
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail");
