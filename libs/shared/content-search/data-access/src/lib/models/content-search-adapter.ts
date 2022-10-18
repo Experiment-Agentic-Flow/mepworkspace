@@ -8,6 +8,7 @@ export interface ContentSearchAdapter {
   paginationMode: 'client' | 'server';
   filterCategoriesSupported: boolean;
   keywordSearchSupported: boolean;
+  resultsFilteringSupported: boolean;
 
   runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;

@@ -18,7 +18,7 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
 
     @Input() disabled = false;
 
-    get circleColor() {
+    get highlightColor() {
         if (this.disabled) return "transparent";
         return (this.hovering || this.focusing)? "#E2E2E7" : "transparent";
     }

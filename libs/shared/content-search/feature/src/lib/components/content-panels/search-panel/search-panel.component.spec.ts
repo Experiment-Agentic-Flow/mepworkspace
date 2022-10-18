@@ -39,6 +39,7 @@ describe('SearchPanelComponent', () => {
         updateSearchTerm() {},
         cancelSearch() {},
         searchTerm$: EMPTY,
+        searchResults$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -103,6 +104,66 @@ describe('SearchPanelComponent', () => {
       component.ngOnInit();
 
       expect(mockComponent.searchProviders).toEqual(<any>[{ id: '1' }, { id: '2' }]);
+    });
+
+    it('should show filter icon when there are search results and result filtering is supported', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:true} });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([{id: '1'}]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isFilterIconVisible).toBeTruthy();
+    });
+
+    it('should hide filter icon when there are no search results and result filtering is supported', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:true} });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isFilterIconVisible).toBeFalsy();
+    });
+
+    it('should hide filter icon when there are search results and result filtering is not supported', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:false} });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([{id: '1'}]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isFilterIconVisible).toBeFalsy();
+    });
+
+    it('should hide filter icon when there are no search results and result filtering is not supported', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:false} });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isFilterIconVisible).toBeFalsy();
     });
   });
 

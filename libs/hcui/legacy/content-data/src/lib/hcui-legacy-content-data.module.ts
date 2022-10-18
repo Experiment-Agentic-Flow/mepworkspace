@@ -19,6 +19,7 @@ import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentDataConfig } from './config/content-data.config';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 export const searchItemRoutes: Route[] = [
   { path: '', component: SearchItemComponent, canActivate: [MepAuthenticateGuard] },
@@ -40,6 +41,7 @@ export const searchItemRoutes: Route[] = [
     EffectsModule.forRoot([DataPersistence]),
     HcuiLegacyLuckinsModule,
     SharedLegacyUtilsCommonModule,
+    SharedLegacyUiModule
   ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent, ItemDetailsComponent],
   exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],

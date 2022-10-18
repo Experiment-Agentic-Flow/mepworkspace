@@ -16,7 +16,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
-import { DiscriminatorIndustry, FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
@@ -87,7 +88,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   ngOnInit(): void {
     this.isAddItemPanelVisible = false;
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'itemManager.favorites.addToListButton'
+      'itemManagerFeature.favorites.addToListButton'
     );
     
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
@@ -127,12 +128,14 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
+        id: 'deleteFavoriteItem',
         tooltipText: this.getRemoveItemTooltip(),
         disableItem$: this.menuItemDisabled$
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
-        text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
+        id: 'createFavoriteItem',
+        text: this.translocoService.translate('itemManagerFeature.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
         disableItem$: this.addItemsDisabled$,
       })
@@ -141,14 +144,14 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
  
   getRemoveItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
   }
 
   getCreateItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return null;
   }

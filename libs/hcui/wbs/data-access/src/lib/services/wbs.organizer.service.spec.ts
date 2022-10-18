@@ -20,10 +20,10 @@ import {
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { using } from 'jasmine-test-cases';
 import { from, of, throwError } from 'rxjs';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{

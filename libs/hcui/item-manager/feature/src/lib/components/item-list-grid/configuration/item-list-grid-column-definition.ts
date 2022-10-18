@@ -29,7 +29,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'catalogNumber',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.catalogNumber'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.catalogNumber'),
     });
   }
 
@@ -37,7 +37,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'description',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.description'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.description'),
       sortIndex: 1,
       sortOrder: 'asc',
     });
@@ -47,7 +47,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'sizeString',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.sizeString'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.sizeString'),
     });
   }
 
@@ -55,7 +55,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'material',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.material'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.material'),
     });
   }
 
@@ -63,7 +63,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'itemType',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.itemType'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.itemType'),
     });
   }
 
@@ -71,7 +71,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'manufacturer',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.manufacturer'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.manufacturer'),
     });
   }
 
@@ -81,7 +81,7 @@ export class ItemListGridColumnDefinition {
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.price'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.price'),
     });
   }
 
@@ -91,7 +91,7 @@ export class ItemListGridColumnDefinition {
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.labor'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.labor'),
     });
   }
 
@@ -99,7 +99,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'pricePer',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.pricePer'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.pricePer'),
       visible: !this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
@@ -109,7 +109,7 @@ export class ItemListGridColumnDefinition {
       dataField: 'priceQuantity',
       alignment: 'right',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.priceUnit'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.priceUnit'),
       visible: this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
@@ -119,7 +119,7 @@ export class ItemListGridColumnDefinition {
       dataField: 'laborQuantity',
       alignment: 'right',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.laborUnit'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.laborUnit'),
       visible: this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
@@ -132,7 +132,7 @@ export class ItemListGridColumnDefinition {
         templateName: 'itemListQuantityIsTemplate',
         component: ItemListQuantityIsCellTemplateComponent,
       },
-      caption: this.translocoService.translate('itemList.quantityIs'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.quantityIs'),
       width: 'auto',
     });
   }
@@ -141,7 +141,7 @@ export class ItemListGridColumnDefinition {
     return createColumnOptions({
       dataField: 'itemSource',
       allowEditing: false,
-      caption: this.translocoService.translate('itemList.itemSource'),
+      caption: this.translocoService.translate('itemManagerFeature.itemList.itemSource'),
       visible: false,
     });
   }

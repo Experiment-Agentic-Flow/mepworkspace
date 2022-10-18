@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { of } from 'rxjs';
 import { ViewsDataAccessStateService } from './views-data-access-state.service';
 
 describe('ViewsDataAccessStateService', () => {

@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-data-sharing-util',
       outputFile: 'data-sharing-util.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-data-sharing-util/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 85,
           branches: 85,

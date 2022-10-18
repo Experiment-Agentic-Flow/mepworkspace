@@ -16,8 +16,16 @@ button.card-link.btn.btn-primary{
   pointer-events: none;
 }
 
+.btn-sm {
+  margin-right: 10px;
+}
+
 .modus-content {
   padding: 8px;
+
+  .top-title {
+    padding: 8px 20px;
+  }
 
   .widgets-container {
     display: flex;

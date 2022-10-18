@@ -1,0 +1,37 @@
+{
+  "favorites": {
+    "library": "Bibliothèque",
+    "assemblies": "Assemblages",
+    "addItemsToList": "Ajouter des articles à la liste",
+    "addItemsButton": "Ajouter des articles",
+    "addToListButton": "Ajouter dans la liste",
+    "createList": "Créer une liste",
+    "editList": "Modifier la liste",
+    "duplicateNameMessage": "Veuillez entrer un nom de répertoire préféré unique.",
+    "seed": {
+      "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
+      "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
+      "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+    },
+    "languages": {
+      "languageGermanSwitzerland": "Allemand (Suisse)",
+      "languageFrenchSwitzerland": "Français (Suisse)"
+    }
+  },
+  "itemList": {
+    "description": "Description de l'article",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "sizeString": "Taille",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "pricePer": "Unité Main d'œuvre / Prix",
+    "quantityIs": "La quantité est",
+    "catalogNumber": " Référence catalogue",
+    "itemSource": "Source de l'article",
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles.",
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
+  }
+}

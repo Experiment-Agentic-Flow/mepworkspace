@@ -20,8 +20,7 @@ import { DistributionServiceClientModule } from './distribution-service-client.m
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
-import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
-import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
+import { DxSelectBoxModule, DxDataGridModule, DxTreeListModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';

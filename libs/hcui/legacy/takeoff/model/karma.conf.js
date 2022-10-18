@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/hcui-legacy-takeoff-model',
       outputFile: 'hcui-legacy-takeoff-model.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/hcui-legacy-takeoff-model/coverage'),
     },
   });

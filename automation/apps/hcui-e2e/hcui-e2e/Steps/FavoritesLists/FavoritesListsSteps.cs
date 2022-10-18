@@ -1,13 +1,11 @@
-using hcui_e2e.Helper.FavoritesLists;
-using hcui_e2e.Helper.Takeoff;
+using hcui_e2e.Helpers.FavoritesLists;
+using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.core;
 using Newtonsoft.Json;
 using Shouldly;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.FavoritesListsSteps
@@ -22,7 +20,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public string favoritesListName = "TestFirstListName";
     public string favoritesListNameEdited = "TestFirstListNameEdited";
 
-
     public FavoritesListsSteps(WebDriverManager webDriverManager, FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
@@ -32,23 +29,21 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     }
 
-    [When(@"the user creates a favorites list")]
-    public void WhenTheUserCreatesAFavoritesList()
+    [When(@"the estimator creates a favorites list")]
+    public void WhenTheEstimatorCreatesAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-
     }
 
     [Then(@"the favorites list is created")]
     public void ThenTheFavoritesListIsCreated()
     {
       _favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName).ShouldBeTrue();
-      _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 
-    [When(@"the user deletes a favorites list")]
-    public void WhenTheUserDeletesAFavoritesList()
+    [When(@"the estimator deletes a favorites list")]
+    public void WhenTheEstimatorDeletesAFavoritesList()
     {
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
       _favoritesListsHelper.DeleteAFavoritesList(favoritesListName);
@@ -60,8 +55,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
     }
 
-    [When(@"the user deletes all favorites lists")]
-    public void WhenTheUserDeletesAllFavoritesLists()
+    [When(@"the estimator deletes all favorites lists")]
+    public void WhenTheEstimatorDeletesAllFavoritesLists()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
@@ -70,11 +65,10 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenAllTheFavoritesListsAreDeleted()
     {
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
-
     }
 
-    [When(@"the user searches for a Favorites List")]
-    public void WhenTheUserSearchesForAFavoritesList()
+    [When(@"the estimator searches for a Favorites List")]
+    public void WhenTheEstimatorSearchesForAFavoritesList()
     {
       _favoritesListsHelper.FindAFavoritesList(favoritesListName);
     }
@@ -85,8 +79,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       Equals(1, 1);
     }
 
-    [When(@"the user edits a Favorites List")]
-    public void WhenTheUserEditsAFavoritesList()
+    [When(@"the estimator edits a Favorites List")]
+    public void WhenTheEstimatorEditsAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -99,8 +93,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited).ShouldBe(true);
     }
 
-    [When(@"the user adds items to a Favorites List")]
-    public void WhenTheUserAddsItemsToAFavoritesList()
+    [When(@"the estimator adds items to a Favorites List")]
+    public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -112,7 +106,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
-      Thread.Sleep(3000);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
       _favoritesListsPage.CatalogNumberDisplayed(0).ShouldBe(searchItem.CatalogNumber);
       _favoritesListsPage.DescriptionDisplayed(0).ShouldBe(searchItem.SearchKey);
@@ -120,34 +114,34 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsPage.ItemTypeDisplayed(0).ShouldBe(searchItem.ItemType);
       _favoritesListsPage.ManufacturerDisplayed(0).ShouldBe(searchItem.Manufacturer);
       _favoritesListsPage.SourceDisplayed(0).ShouldBe(searchItem.ItemSource);
-
     }
 
-    [Given(@"the user adds items to a Favorites List")]
-    public void GivenTheUserAddsItemsToAFavoritesList()
+    [Given(@"the estimator adds items to a Favorites List")]
+    public void GivenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.AddItemsToAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFavoritesListsLink();
     }
 
-    [When(@"the user deletes items from a Favorites List")]
-    public void WhenTheUserDeletesItemsFromAFavoritesList()
-    {
-    
+    [When(@"the estimator deletes items from a Favorites List")]
+    public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
+    {    
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.DeleteItemsFromAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
     }
 
     [Then(@"the items are deleted from the Favorites List")]
     public void ThenTheItemsAreDeletedFromTheFavoritesList()
     {
-      _favoritesListsHelper.CheckNoItemsMessage();
-     
+      _favoritesListsHelper.CheckNoItemsMessage();     
     }
-
   }
 }

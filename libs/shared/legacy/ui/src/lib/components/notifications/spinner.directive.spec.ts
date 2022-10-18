@@ -32,7 +32,7 @@ describe('SpinnerDirective', () => {
 
   describe('busy functionality', () => {
     it('should set the background and spinner to display block when busy', () => {
-      const background = fixture.debugElement.query(By.css("[data-test='mep-busy-background']"));
+      const background = fixture.debugElement.query(By.css("[data-test='mep-spinner-background']"));
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
 
       component.busy = true;
@@ -43,7 +43,7 @@ describe('SpinnerDirective', () => {
     });
 
     it('should set the background and spinner to display none when not busy', () => {
-      const background = fixture.debugElement.query(By.css("[data-test='mep-busy-background']"));
+      const background = fixture.debugElement.query(By.css("[data-test='mep-spinner-background']"));
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
 
       component.busy = true;

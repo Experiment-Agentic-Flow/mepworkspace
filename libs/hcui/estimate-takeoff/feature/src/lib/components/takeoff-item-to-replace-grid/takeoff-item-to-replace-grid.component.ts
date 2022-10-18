@@ -5,6 +5,8 @@ import { TakeoffItemToReplaceGridColumnDefinition } from './configuration/takeof
 import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
 import ArrayStore from 'devextreme/data/array_store';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-item-to-replace-grid',
@@ -17,11 +19,16 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
   dataSource: DataSource;
   @Input() itemToReplace: EstimateLineItem;
 
-  constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
+  constructor(private gridConfig: TakeoffItemToReplaceGridConfig, private stateService: StateService) {
     this.gridOptions = this.gridConfig.options;
   }
 
   ngOnInit(): void {
+    this.setupDatasource();
+    this.setupPriceLaborUnitEnabling();
+  }
+
+  setupDatasource() {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -29,5 +36,17 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
       }),
     });
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  setupPriceLaborUnitEnabling() {
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
+      if (enabled) {
+        this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'priceLaborUnit');
+      } else {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (column) => column.dataField !== 'priceQuantity' && column.dataField !== 'laborQuantity'
+        );
+      }
+    });
   }
 }

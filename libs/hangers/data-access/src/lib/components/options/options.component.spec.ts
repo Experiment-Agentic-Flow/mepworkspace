@@ -10,6 +10,7 @@ import { getDistributionPreferences } from '../../+state/hangers.selectors';
 import { OptionsComponent } from './options.component';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 const mockedState = {
   accessToken: '',
@@ -66,6 +67,7 @@ describe('OptionsComponent', () => {
         }],
       declarations: [OptionsComponent],
       imports: [
+        DevextremeTestDoublesModule,
         StoreModule.forRoot({
           reducer: hangersReducer
         }),
@@ -89,6 +91,7 @@ describe('OptionsComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

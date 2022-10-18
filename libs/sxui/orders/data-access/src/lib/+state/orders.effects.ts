@@ -1,13 +1,15 @@
+import { Observable } from 'rxjs';
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
+import { StateService } from '../application-services/state.service';
+import { SyncOrderService } from '../services/sync-order.service';
 
 @Injectable()
 export class OrdersEffects {
@@ -28,10 +30,48 @@ export class OrdersEffects {
   );
 
   createOrdersSuccess$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(OrdersActions.createOrdersSuccess),
+    map((action) => {
+      return OrdersActions.loadOrdersByOrderIds({ orderIds: action.orderIds });
+    })
+  )
+  );
+
+  loadOrdersByOrderIds$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OrdersActions.createOrdersSuccess),
+      ofType(OrdersActions.loadOrdersByOrderIds),
       map((action) => {
         return OrdersActions.loadOrder({ id: action.orderIds[0] });
+      })
+    )
+  );
+
+  syncOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.syncOrder),
+      withLatestFrom(this.stateService.sessionToken$),
+      switchMap(([action, sessionToken]) => {
+        return this.syncOrderService.syncOrder(action.order, action.orderLines, sessionToken).pipe(
+          map((_) => {
+            return OrdersActions.syncOrderSuccess({ order: action.order });
+          }),
+          catchError(() => {
+            return of(OrdersActions.syncOrderFailure());
+          })
+        );
+      })
+    ));
+
+  syncOrderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.syncOrderSuccess),
+      concatMapTo(this.ordersFacade.order$.pipe(take(1))),
+      mergeMap((order, _) => {
+        return [
+          OrdersActions.saveOrder({ order: order }),
+          OrdersActions.loadOrder({ id: order.id })
+        ]
       })
     )
   );
@@ -75,6 +115,82 @@ export class OrdersEffects {
     )
   );
 
+  loadOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrders),
+      switchMap((_) =>
+        this.orderService.getOrders().pipe(
+          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersSuccess({ orderViews })),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersFailure());
+          })
+        )
+      )
+    )
+  );
+
+  saveOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.saveOrder),
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        return this.orderService.saveOrder(action.order, orderLines).pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.saveOrderSuccess();
+            } else {
+              return OrdersActions.saveOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.saveOrderFailure());
+          })
+        );
+      })
+    )
+  );
+
+  sendOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.sendOrder),
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        let response: Observable<boolean>;
+        if(action.order.isDigital) {
+          response = this.orderService.sendDigitalOrder(action.order, orderLines);
+        } else {
+          response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
+        }
+        return response.pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.sendOrderSuccess();
+            } else {
+              return OrdersActions.sendOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.sendOrderFailure());
+          })
+        );
+      })
+    )
+  );
+
+  loadOrdersByProjectId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrdersByProjectId),
+      switchMap((action) => {
+        return this.orderService.getOrders(action.projectId).pipe(
+          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersByProjectIdFailure());
+          })
+        );
+      })
+    )
+  );
+
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
@@ -87,22 +203,26 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let orderLineItem = orderLines.find(ol => ol.id === action.lineId);
-        return this.orderService.calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity).pipe(
-          map((totalPrice) =>
-            OrdersActions.orderLineRecalculateSuccess({
-              lineId: action.lineId,
-              newQuantity: action.newQuantity, 
-              newTotalPrice: totalPrice,
+        let orderLineItem = orderLines.find((ol) => ol.id === action.lineId);
+        return this.orderService
+          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity)
+          .pipe(
+            map((totalPrice) =>
+              OrdersActions.orderLineRecalculateSuccess({
+                lineId: action.lineId,
+                newQuantity: action.newQuantity,
+                newTotalPrice: totalPrice,
+              })
+            ),
+            catchError(() => {
+              return of(
+                OrdersActions.orderLineRecalculateFailure({
+                  lineId: action.lineId,
+                  oldQuantity: orderLineItem.quantity,
+                })
+              );
             })
-          ),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
-            return of(
-              OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
-            );
-          })
-        );
+          );
       })
     )
   );
@@ -110,7 +230,8 @@ export class OrdersEffects {
   constructor(
     private actions$: Actions,
     private orderService: OrderService,
-    protected toastService: ToastService,
+    private syncOrderService: SyncOrderService,
+    private stateService: StateService,
     protected translocoService: TranslocoService,
     private ordersFacade: OrdersFacade
   ) {}

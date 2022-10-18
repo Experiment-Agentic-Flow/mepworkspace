@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
-import { NavigationStateService } from './navigation-state.service';
 import { menuType } from '../menu/menu-type';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { NavigationStateService } from './navigation-state.service';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe('NavigationStateService', () => {
         },
         {
           provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
+          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
         },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }) },
         {

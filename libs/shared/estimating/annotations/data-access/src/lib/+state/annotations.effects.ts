@@ -1,0 +1,881 @@
+import { Injectable } from '@angular/core';
+import {
+  AnnotationGroup,
+  AnnotationPropertiesToUpdate,
+  MultiPageRunProperties,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  COMMAND,
+  linePatternMap,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import cloneDeep from 'lodash/cloneDeep';
+import { combineLatest, EMPTY, of } from 'rxjs';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { AnnotationsService } from '../services/annotations.service';
+import { DrawingCompareService } from '../services/drawing-compare.service';
+import * as AnnotationActions from './annotations.actions';
+import { AnnotationsFacade } from './annotations.facade';
+
+@Injectable()
+export class AnnotationsEffects {
+  enableDetachedWindow: boolean;
+  constructor(
+    private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
+    private annotationsService: AnnotationsService,
+    private annotationsFacade: AnnotationsFacade,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private toolsService: ToolsService,
+    private stateService: StateService,
+    private stylesFacade: StylesFacade,
+    private drawingCompareService: DrawingCompareService,
+    private drawingsFacade: DrawingsFacade
+  ) {
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
+      this.enableDetachedWindow = enableDetachedWindow;
+    });
+  }
+
+  createAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.createAnnotationGroup),
+      withLatestFrom(this.stylesFacade.activeStyle$),
+      concatMap(([action, activeStyle]) => {
+        const {
+          lineColor: stroke,
+          fillColor: fill,
+          strokeWidth,
+          pointStyle: circleStyle,
+          pointColor: vertexStroke,
+          pointSize: radius,
+          highlighterColor,
+          highlighterWidth,
+          pointText,
+          id: styleId,
+          opacity,
+        } = activeStyle;
+
+        const commandRequest: CanvasCommandRequest = {
+          command: COMMAND.startRun,
+          commandArgs: {
+            type: action.payload.measureType,
+            id: action.payload.id,
+            style: {
+              stroke,
+              strokeWidth,
+              fill,
+              circleStyle,
+              vertexStroke,
+              radius,
+              highlighterColor,
+              highlighterWidth,
+              pointText,
+              styleId,
+              opacity,
+            },
+          },
+          message: '',
+        };
+        return this.toolsService.buildCommand(commandRequest).pipe(
+          map((data: CanvasCommand) => {
+            return AnnotationActions.setActiveCanvasCommand(data);
+          })
+        );
+      })
+    )
+  );
+
+  cancelTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.cancelTakeoff.type),
+      concatMap(() => {
+        const commandRequest: CanvasCommandRequest = {
+          command: COMMAND.cancelRun,
+          commandArgs: null,
+          message: null,
+        };
+        return this.toolsService.buildCommand(commandRequest).pipe(
+          map((data: CanvasCommand) => {
+            return AnnotationActions.setActiveCanvasCommand(data);
+          })
+        );
+      })
+    )
+  );
+
+  resetCurrentTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.resetCurrentTakeoff),
+      concatMap(() => {
+        const cancelCommandRequest: CanvasCommandRequest = {
+          command: COMMAND.cancelRun,
+          commandArgs: null,
+          message: null,
+        };
+        return this.toolsService.buildCommand(cancelCommandRequest).pipe(
+          mergeMap((data: CanvasCommand) => {
+            return [AnnotationActions.setActiveCanvasCommand(data)];
+          })
+        );
+      })
+    )
+  );
+
+  endRun$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveAnnotationGroupSuccess.type),
+      concatMap(() => {
+        const commandRequest: CanvasCommandRequest = {
+          command: COMMAND.endRun,
+          commandArgs: null,
+          message: null,
+        };
+        return this.toolsService.buildCommand(commandRequest).pipe(
+          map((data: CanvasCommand) => {
+            return AnnotationActions.setActiveCanvasCommand(data);
+          })
+        );
+      })
+    )
+  );
+
+  loadAnnotationsForDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.loadDrawingAnnotations),
+      switchMap((action) => {
+        return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
+          map((annotations: AnnotationGroup[]) => {
+            return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.loadDrawingAnnotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteAnnotationGroupByEstimateLineItemId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupByEstimateLineItemId),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupByEstimateLineItemId(action.payload).pipe(
+          map(() => {
+            return AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteAnnotationGroupByEstimateLineItemIdError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteAnnotationGroupById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupById),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
+          map(() => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'),
+              'success'
+            );
+            return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'),
+              'error'
+            );
+            return of(AnnotationActions.deleteAnnotationGroupByIdError());
+          })
+        );
+      })
+    )
+  );
+
+  updateAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationGroup),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.payload.user) {
+          action.payload.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
+          map(() => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.annotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  updateLinkedViewAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateLinkedViewAnnotation),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.linkedView.user) {
+          action.linkedView.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView, action.viewport).pipe(
+          map((linkedViewAnnotationGroups) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateLinkedViewAnnotationError());
+          })
+        );
+      })
+    )
+  );
+
+  saveLinkedViewAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveLinkedViewAnnotations),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        action.payload.forEach((saveObject) => {
+          if (!saveObject.annotationGroup.user) {
+            saveObject.annotationGroup.user = {
+              id: userId,
+              name: userName,
+            };
+          }
+        });
+
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.saveLinkedViewAnnotationsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.saveLinkedViewAnnotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteLinkedViewAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteLinkedViewAnnotations),
+      concatMap((action) => {
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.deleteLinkedViewAnnotationsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteLinkedViewAnnotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  saveNonTakeoffAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveNonTakeoffAnnotations),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.payload.user) {
+          action.payload.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.saveNonTakeoffAnnotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  saveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveAnnotationGroups),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        action.payload.forEach((saveObject) => {
+          if (!saveObject.annotationGroup.user) {
+            saveObject.annotationGroup.user = {
+              id: userId,
+              name: userName,
+            };
+          }
+        });
+
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.saveAnnotationGroupsError());
+          })
+        );
+      })
+    )
+  );
+
+  splitSaveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.splitSaveAnnotationGroups),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        action.payload.forEach((saveObject) => {
+          if (!saveObject.annotationGroup.user) {
+            saveObject.annotationGroup.user = {
+              id: userId,
+              name: userName,
+            };
+          }
+        });
+
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+
+            if (action.payload.length > 0) {
+              this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
+            }
+            return AnnotationActions.splitSaveAnnotationGroupsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            if (action.payload.length > 0) {
+              this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.split.failure'));
+            }
+            return of(AnnotationActions.saveAnnotationGroupsError());
+          })
+        );
+      })
+    )
+  );
+
+  mergeSaveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.mergeSaveAnnotationGroups),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        action.payload.forEach((saveObject) => {
+          if (!saveObject.annotationGroup.user) {
+            saveObject.annotationGroup.user = {
+              id: userId,
+              name: userName,
+            };
+          }
+        });
+
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+
+            if (action.payload.length > 0) {
+              this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
+            }
+            return AnnotationActions.mergeSaveAnnotationGroupsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            if (action.payload.length > 0) {
+              this.toastService.error(this.translocoService.translate('sharedAnnotationsDataAccess.merge.failure'));
+            }
+            return of(AnnotationActions.saveAnnotationGroupsError());
+          })
+        );
+      })
+    )
+  );
+
+  updateAnnotationsForScaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationScale),
+      concatMap((action) => {
+        return this.annotationsService
+          .updateAnnotationsOnScaleChange(action.drawingId, action.scaleMultiplierRatio)
+          .pipe(
+            map((_) => {
+              return AnnotationActions.updateAnnotationScaleSuccess(action.drawingId, action.scaleMultiplierRatio);
+            }),
+            catchError((_) => {
+              this.toastService.error(
+                this.translocoService.translate('graphicalTakeoff.takeoff.failedScaleChangeLengthUpdateOnAnnotations')
+              );
+              return of(AnnotationActions.updateAnnotationScaleFailure({ message: null }));
+            })
+          );
+      })
+    )
+  );
+
+  updateAnnotationsScaleSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationScaleSuccess),
+      concatMap((action) => {
+        return of(AnnotationActions.loadDrawingAnnotations(action.drawingId));
+      })
+    )
+  );
+  annotationNoteTextChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationNoteTextChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, selectedAnnotation]) => {
+        const commandArgs = {
+          groupId: selectedAnnotation?.id,
+          text: action.text,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationPointTextChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationPointTextChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+      concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
+        const commandArgs = {
+          groupId: selectedAnnotation?.id,
+          pointText: action.pointText,
+          selectedAnnotationIds,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationColorChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationColorChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+      concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
+        const commandArgs = {
+          groupId: selectedAnnotation.id,
+          color: action.color,
+          annotationProperty: action.annotationProperty,
+          selectedAnnotationIds,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectColor, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  updateAnnotationProperties$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationProperties),
+      concatMap((action) => {
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationStyleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationStyleChanged),
+      withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, styles, selectedAnnotation]) => {
+        const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
+        const {
+          lineColor: baseStroke,
+          fillColor: baseFill,
+          strokeWidth,
+          pointStyle: circleStyle,
+          pointColor: baseVertexStroke,
+          pointSize: radius,
+          pointText,
+          opacity,
+        } = selectedStyle;
+
+        const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+        const commandArgs: AnnotationPropertiesToUpdate = {
+          groupId: selectedAnnotation.id,
+          strokeWidth,
+          baseVertexStroke,
+          baseFill,
+          baseStrokeDashArray,
+          baseStroke,
+          styleId: action.selectedStyleId,
+          circleStyle,
+          radius,
+          opacity,
+          pointText,
+          symbolPointId: selectedStyle.symbolPointId,
+        };
+
+        return of(AnnotationActions.updateAnnotationProperties(commandArgs));
+      })
+    )
+  );
+
+  annotationWorkspaceLabelChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationWorkspaceLabelChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, selectedAnnotation]) => {
+        const commandArgs = {
+          groupId: selectedAnnotation.id,
+          label: action.label,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationWorkspaceDetailScaleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationWorkspaceDetailScaleChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, selectedAnnotation]) => {
+        const commandArgs = {
+          groupId: selectedAnnotation.id,
+          detailScale: action.detailScale,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  includeInCountChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.includeInCount),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+      concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+        const commandArgs = {
+          groupId: selectedAnnotationGroup.id,
+          id: selectedAnnotationId,
+          counted: action.counted,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  includeInLengthChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.includeInLength),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+      concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+        const commandArgs = {
+          groupId: selectedAnnotationGroup.id,
+          id: selectedAnnotationId,
+          counted: action.counted,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationLayerChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationLayerChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, selectedAnnotationGroup]) => {
+        const commandArgs = {
+          groupId: selectedAnnotationGroup.id,
+          layerId: action.selectedLayerId,
+          linkedView: selectedAnnotationGroup.annotations[0]?.linkedView,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  annotationAdderElevationValueChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationAdderElevationValueChanged),
+      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
+      concatMap(([action, selectedAnnotationGroup, selectedAnnotationIds]) => {
+        const commandArgs = {
+          groupId: selectedAnnotationGroup.id,
+          selectedAnnotationIds,
+          adderOrElevation: action.adderOrElevation,
+          adderElevationValue: action.value,
+        };
+        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
+        command.executeImmediately = true;
+        return of(AnnotationActions.setActiveCanvasCommand(command));
+      })
+    )
+  );
+
+  setSelectedAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setSelectedAnnotation),
+      withLatestFrom(
+        this.annotationsFacade.selectedAnnotationGroup$,
+        this.annotationsFacade.isMultiPageRunAnnotationSelected$
+      ),
+      filter(([action, selectedAnnotationGroup, isMultiPageRun]) => isMultiPageRun && selectedAnnotationGroup !== null),
+      concatMap(([action, selectedAnnotationGroup, isMultiPageRun]) => {
+        return of(
+          AnnotationActions.loadMultiPageRunProperties(
+            selectedAnnotationGroup.estimateId,
+            selectedAnnotationGroup.multiPageId
+          )
+        );
+      })
+    )
+  );
+
+  loadMultiPageRunAnnotationProperties$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.loadMultiPageRunProperties),
+      concatMap((action) => {
+        return this.annotationsService.getMultiPageRunProperties(action.estimateId, action.multiPageId).pipe(
+          map((multiPageRunProperties: MultiPageRunProperties) => {
+            return AnnotationActions.loadMultiPageRunPropertiesSuccess(multiPageRunProperties);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.loadMultiPageRunPropertiesError());
+          })
+        );
+      })
+    )
+  );
+
+  setAnnotationsVisibilityByTakeoffId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setAnnotationsVisibilityByTakeoffId),
+      concatMap((action) => {
+        const isVisible = action.isVisible;
+        return this.annotationsService
+          .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
+          .pipe(
+            map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]) => {
+              this.stateService.notifyActiveAnnotationsUpdated();
+              return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
+                takeOffIdsByDrawingIds,
+                isVisible,
+              });
+            }),
+            catchError((_) => {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
+              );
+              return of(AnnotationActions.setAnnotationsVisibilityByTakeoffIdError());
+            })
+          );
+      })
+    )
+  );
+
+  setAnnotationsVisibilityByGroupIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setAnnotationsVisibilityByGroupIds),
+      concatMap((action) => {
+        const isVisible = action.isVisible;
+        return this.annotationsService.setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible).pipe(
+          map((groupIds: string[]) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
+              groupIds,
+              isVisible,
+            });
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations')
+            );
+            return of(AnnotationActions.setAnnotationsVisibilityByGroupIdsError());
+          })
+        );
+      })
+    )
+  );
+
+  manualAlignDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.manuallyAlignDrawings),
+      concatMap((action) => {
+        return this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
+          map((matrix: []) => {
+            return AnnotationActions.manuallyAlignDrawingsSuccess(matrix);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
+            );
+            return of(AnnotationActions.manuallyAlignDrawingsError());
+          })
+        );
+      })
+    )
+  );
+
+  automaticAlignDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.automaticallyAlignDrawings),
+      concatMap((action) => {
+        return this.drawingCompareService
+          .automaticallyAlignDrawings(
+            action.image1Url,
+            action.image2Url,
+            action.features,
+            action.percent,
+            action.baseMatrix,
+            action.rotation
+          )
+          .pipe(
+            map((matrix: []) => {
+              return AnnotationActions.automaticallyAlignDrawingsSuccess(matrix);
+            }),
+            catchError((_) => {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
+              );
+              return of(AnnotationActions.automaticallyAlignDrawingsError());
+            })
+          );
+      })
+    )
+  );
+
+  cloneAndUnlinkAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.cloneAndUnlinkAnnotations),
+      concatMap((action) => {
+        const { isDrawingSwapComplete$, isDrawingSwapError$ } = this.drawingsFacade;
+
+        const drawingSwapSuccess$ = combineLatest([isDrawingSwapComplete$, isDrawingSwapError$]).pipe(
+          filter(([isComplete, isError]) => isComplete || isError),
+          take(1),
+          map(([isComplete, isError]) => isComplete || !isError)
+        );
+
+        return drawingSwapSuccess$.pipe(
+          take(1),
+          concatMap((swapDrawingsSuccess) => {
+            if (swapDrawingsSuccess) {
+              // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
+              // So the annotations that referenced the old/original drawing now reference the new/revised drawing
+              const newDrawingId = action.originalDrawingId;
+              const oldDrawingId = action.revisedDrawingId;
+              return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
+                map(() => {
+                  this.stateService.notifyActiveAnnotationsUpdated();
+                  return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
+                }),
+                catchError((_) => {
+                  return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
+                })
+              );
+            } else {
+              return EMPTY;
+            }
+          })
+        );
+      })
+    )
+  );
+
+  linkAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.linkAnnotationGroup),
+      withLatestFrom(this.annotationsFacade.annotationGroups$),
+      concatMap(([action, annotationGroups]) => {
+        const group: AnnotationGroup = cloneDeep(annotationGroups.find((g) => g.id === action.groupId));
+        if (!group) {
+          return of(AnnotationActions.annotationsError());
+        }
+
+        group.estimateLineItemId = action.takeoffId;
+        group.annotations.forEach((annotation) => {
+          annotation.takeoffId = action.takeoffId;
+        });
+
+        return of(AnnotationActions.updateAnnotationGroup(group));
+      })
+    )
+  );
+
+  unlinkTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.unlinkTakeoffs),
+      concatMap((action) => {
+        return this.annotationsService.unlinkTakeoffs(action.unlinkTakeoffIds).pipe(
+          map((unlinkTakeoffIds: UnlinkTakeoffId[]) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds });
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.unlinkTakeoffsError());
+          })
+        );
+      })
+    )
+  );
+
+  updateDescriptionsByTakeoffIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateDescriptionsByTakeoffIds),
+      concatMap((action) => {
+        return this.annotationsService.updateDescriptionByTakeoffIds(action.payload).pipe(
+          map((success: Boolean) => {
+            if (success) {
+              this.stateService.notifyActiveAnnotationsUpdated();
+              return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(action.payload);
+            } else {
+              return AnnotationActions.updateDescriptionsByTakeoffIdsError();
+            }
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateDescriptionsByTakeoffIdsError());
+          })
+        );
+      })
+    )
+  );
+}

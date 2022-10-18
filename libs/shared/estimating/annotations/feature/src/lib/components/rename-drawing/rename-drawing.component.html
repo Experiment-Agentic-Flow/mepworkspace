@@ -1,0 +1,28 @@
+<div id="rename-current-drawing-container" *transloco="let t; read: 'sharedAnnotations.drawings'">
+  <form [formGroup]="renameDrawingForm" id="rename-drawing-form">
+    <label id="title-label">{{ t('renameCurrentDrawing') }}</label>
+
+    <div>
+      <input
+        id="drawingName"
+        type="text"
+        class="theme-input"
+        [ngClass]="{ 'invalid-input': duplicateName }"
+        formControlName="drawingName"
+        trim="blur"
+      />
+      <label *ngIf="duplicateName" class="theme-input-error-message">
+        {{ t('duplicateDrawingName') }}
+      </label>
+    </div>
+
+    <div id="buttons-section">
+      <button type="button" class="btn btn-secondary" (click)="onClose()">
+        {{ t('cancel') }}
+      </button>
+      <button class="btn btn-primary" (click)="onCommit()" [disabled]="formControls.drawingName.errors?.required">
+        {{ t('commit') }}
+      </button>
+    </div>
+  </form>
+</div>

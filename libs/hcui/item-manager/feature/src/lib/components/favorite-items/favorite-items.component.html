@@ -1,9 +1,9 @@
 <div
   class="favorite-items-view-container"
   data-dismiss="selected"
-  [mepBusy]="!isDataLoaded"
-  mepBusySize="large"
-  mepBusyPosition="centre"
+  [mepSpinner]="!isDataLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
 >
 
   <mep-grid *ngIf="hasFavoriteItems; else showNoItems"
@@ -29,7 +29,7 @@
     (click)="this.onSliderPanelClicked($event)"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title">{{ 'itemManager.favorites.addItemsToList' | transloco }}</h2>
+      <h2 class="title">{{ 'itemManagerFeature.favorites.addItemsToList' | transloco }}</h2>
     </ng-template>
     <ng-template #panelContent>
       <div id="contentSearchContainer" *ngIf="contentSearchOptions.providers.length > 0 && !improveFavoritesFeatureEnabled">
@@ -39,7 +39,7 @@
           (searchReady)="onContentSearchReady($event)"
         ></mep-content-search>
       </div>
-      <div id="contentSearchContainer" *ngIf="improveFavoritesFeatureEnabled"> 
+      <div id="contentSearchContainer" *ngIf="improveFavoritesFeatureEnabled">
         <mep-favorite-items-toolbar
           [showAssemblies]="showAssemblies$ | async"
           [activeToolbarItem]="activeToolbarOption"

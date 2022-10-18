@@ -5,7 +5,7 @@ using ecui_e2e.Pages.Estimates;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;

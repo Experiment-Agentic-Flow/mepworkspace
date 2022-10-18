@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
-import { WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
@@ -181,7 +181,7 @@ export class AttributeComponent implements OnInit {
       if (this.attribute.expanded) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput) 
+          if (filterTextInput && filterTextInput.focus) 
             filterTextInput.focus();
         }, 5);
       }
@@ -212,7 +212,7 @@ export class AttributeComponent implements OnInit {
   }
 
   doFilterList(searchText: string) {
-    searchText = searchText.toLowerCase();
+    searchText = FieldUtils.toLocaleLowerCase(searchText);
     const indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsHierarchy.wbsTypes.length - 1);
     const wbsType = this.attribute.wbsHierarchy.wbsTypes[indexOfType];
     let indexOfParent = this.attribute.drilledWbsItems.length ? this.attribute.drilledWbsItems.length - 1 : -1;
@@ -227,9 +227,9 @@ export class AttributeComponent implements OnInit {
           (!parentWbs || w.parentWorkBreakDownId === parentWbs.id) &&
           this.wbsHasCompletePath(w) &&
           (!searchText ||
-            w.code.toLowerCase().includes(searchText) ||
-            w.name.toLowerCase().includes(searchText) ||
-            (w.code + ' ' + w.name).toLowerCase().includes(searchText))
+            FieldUtils.toLocaleLowerCase(w.code).includes(searchText) ||
+            FieldUtils.toLocaleLowerCase(w.name).includes(searchText) ||
+            FieldUtils.toLocaleLowerCase(w.code + ' ' + w.name).includes(searchText))
       )
       .sort(FieldUtils.compareCodeAndName);
   }
@@ -319,7 +319,7 @@ export class AttributeComponent implements OnInit {
       if (index === 0) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput) filterTextInput.focus();
+          if (filterTextInput && filterTextInput.focus) filterTextInput.focus();
         }, 200);
       } else if (index > 0) {
         event.preventDefault();
@@ -465,12 +465,12 @@ export class AttributeComponent implements OnInit {
               })
             }
 
-            console.log(
-              'assign wbs',
-              this.attribute.wbsHierarchy.wbsTypes.last().code,
-              wbs.code + ' ' + wbs.name,
-              this._selectedTakeoffItem[i].workBreakDownIds
-            );
+             // console.log(
+            //   'assign wbs',
+            //   this.attribute.wbsHierarchy.wbsTypes.last().code,
+            //   wbs.code + ' ' + wbs.name,
+            //   this._selectedTakeoffItem[i].workBreakDownIds
+            // );
           }
         }
       } else {

@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { environment } from '../../environments/environment';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { map } from 'rxjs/operators';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -19,7 +19,6 @@ export class SharedDrawingsStateService extends StateService {
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
-  drawingsConvertURI = this.config.drawingsConvertURI;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureServerlessConversion$: Observable<boolean>;

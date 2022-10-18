@@ -22,7 +22,7 @@ describe('ApplicationSettingsService', () => {
       ],
     });
 
-    applicationServiceConfigStub = {
+    applicationServiceConfigStub = <any>{
       applicationSettingsURI: 'https://applicationsettingsTest',
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
       applicationHome: 'welcome',

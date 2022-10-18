@@ -19,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReactiveFormsModule } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 @NgModule({
   imports: [
@@ -36,6 +37,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     ReactiveFormsModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepChipsModule,
   ],
   declarations: [
     WbsExtendedSelectionComponent,

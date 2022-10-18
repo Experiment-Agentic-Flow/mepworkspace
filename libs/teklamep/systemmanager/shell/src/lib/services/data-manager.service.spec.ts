@@ -118,9 +118,7 @@ describe('DataManagerService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ErrorHandlerService
-      ],
+      providers: [ErrorHandlerService],
     });
     service = TestBed.inject(DataManagerService);
   });
@@ -178,7 +176,10 @@ describe('DataManagerService', () => {
           },
         ],
         0,
-        expectedDiscipline,
+        new Set([
+          { key: '1', name: 'Heating' },
+          { key: 'V', name: 'Ventilation' },
+        ]),
       ]
     )
     .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {

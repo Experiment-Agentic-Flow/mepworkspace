@@ -74,4 +74,8 @@ test.describe('Content Browser edit tests', () => {
 
     expect(await groupedProperties.count()).toBeGreaterThan(0);
   });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

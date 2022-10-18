@@ -1,7 +1,9 @@
-import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: false,
   type: 'dev',
@@ -67,10 +69,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: false,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,
@@ -92,6 +92,8 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  assembliesURI: 'https://dev-services.trimbleplatform.ninja/assemblyservices',
+  assetsURI: 'https://dev-services.trimbleplatform.ninja/asset',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
   closeoutURI: 'https://dev-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
@@ -103,7 +105,6 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
-  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   drawingCompareSettings: {
@@ -132,7 +133,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
-  nodesolverURI: 'https://dev-nodesolverws.mepdevelopment.com/',
+  nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
@@ -142,11 +143,15 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
+  takeoffSagaHubConfig: {
+    hubName: 'CreateLineItemsAnnotation',
+    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+  },
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
-  topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
+  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '../../field-list/field-list.model';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { RepriceMode } from './helpers/reprice-mode';

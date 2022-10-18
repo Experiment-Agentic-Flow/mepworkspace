@@ -24,6 +24,7 @@ export class UnauthenticatedHeaderComponent implements OnInit {
     if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
       // eslint-disable-next-line max-len
       this.toastService.error('Looks like your account still needs to be set up. Someone will reach out to you within 2 business days to get you started!');
+      sessionStorage.setItem(LogoutReasons.logoutReason, null);
     }
   }
 

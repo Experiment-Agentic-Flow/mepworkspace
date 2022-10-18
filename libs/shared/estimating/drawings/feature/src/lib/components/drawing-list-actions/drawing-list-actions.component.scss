@@ -1,0 +1,44 @@
+.drawing-action-panel {
+  max-width: 900px;
+  padding: 5px 0;
+  border-radius: 0px;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
+  @media screen and (min-width: 1230px) {
+    margin-left: 200px;
+  }
+}
+
+.panel-body {
+  padding: 6px 25px;
+}
+
+.panel-actions {
+  @media screen and (max-width: 768px) {
+    padding-left: 13px;
+  }
+  padding-left: 23px;
+}
+
+.panel-list-actions {
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cancel-btn-content {
+  color: #363545;
+}
+
+::ng-deep .cancel-btn .dx-button {
+  border-color: rgb(221, 221, 221);
+}
+
+.m-left {
+  margin-left: 5px;
+}
+
+.action-icons {
+  position: relative;
+  top: 1px;
+  font-size: 18px;
+}

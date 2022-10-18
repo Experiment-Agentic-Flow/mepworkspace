@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';

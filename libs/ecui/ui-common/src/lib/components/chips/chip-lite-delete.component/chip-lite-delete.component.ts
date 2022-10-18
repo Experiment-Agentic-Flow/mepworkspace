@@ -20,7 +20,7 @@ export class ChipLiteDeleteComponent extends ChipLiteComponent{
     @Input() id: string;
     @Input() isReadOnly = true;
     @Input() customized = false;
-    @Input() fontIcon: boolean;
+    @Input() isSvgIcon = true;
 
     /**
      * Raised when a delete has been requested.

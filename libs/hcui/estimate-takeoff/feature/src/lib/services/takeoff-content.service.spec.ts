@@ -3,7 +3,7 @@ import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
@@ -144,7 +144,7 @@ describe('TakeoffContentService', () => {
             providerKey: 'provider-key',
             getContentDetails() {
               return of({
-                availableSizes: ['size-a', 'size-b'],
+                availableSizes: [{ size: 'size-a' } as ContentItemSize, { size: 'size-b' } as ContentItemSize],
               });
             },
           },
@@ -156,8 +156,8 @@ describe('TakeoffContentService', () => {
         subject.prepareContentForTakeoff('item-id', 'provider-key');
 
         expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith([
-          'size-a' as string,
-          'size-b' as string,
+          { size: 'size-a' } as ContentItemSize,
+          { size: 'size-b' } as ContentItemSize,
         ]);
       });
 

@@ -6,7 +6,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estim
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY, Subject, throwError } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
@@ -16,10 +16,11 @@ import {
   FilterOptions,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Guid } from 'guid-typescript';
 
@@ -39,52 +40,50 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 }
 
 describe('TakeoffAssemblyItemSearchComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const stateServiceStub = MockService(StateService, {
-        assemblyFavoritesContentProviders$: of([
-          <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
-        ]),
-        contentProviders$: of([
-          <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
-          <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
-          <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
-        ]),
-        selectedEstimateId$: EMPTY,
-        accessToken$: EMPTY,
-        selectedDrawing$: of(<Drawing>{}),
-      });
-      const estimateTakeoffFacadeStub = <any>{
-        addAssemblyItem() {},
-      };
-      const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-        getDataSourceConfiguration() {},
-        addAssemblyItem() {},
-        getContentItemDetails() {},
-      };
-      const toastServiceStub: ToastService = <any>{
-        success(): any {},
-        error(message: string) {},
-      };
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [
-          TakeoffAssemblyItemSearchComponent,
-          SliderPanelMockComponent,
-          MockComponent(TakeoffToolbarComponent),
-          MockComponent(ContentSearchComponent),
-          MockComponent(CustomItemGridComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: ToastService, useFactory: () => toastServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    const stateServiceStub = MockService(StateService, {
+      assemblyFavoritesContentProviders$: of([
+        <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
+      ]),
+      contentProviders$: of([
+        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
+        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
+        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+      ]),
+      selectedEstimateId$: EMPTY,
+      accessToken$: EMPTY,
+      selectedDrawing$: of(<Drawing>{}),
+    });
+    const estimateTakeoffFacadeStub = <any>{
+      addAssemblyItem() {},
+    };
+    const estimateLineItemServiceStub: EstimateLineItemService = <any>{
+      getDataSourceConfiguration() {},
+      addAssemblyItem() {},
+      getContentItemDetails() {},
+    };
+    const toastServiceStub: ToastService = <any>{
+      success(): any {},
+      error(message: string) {},
+    };
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [
+        TakeoffAssemblyItemSearchComponent,
+        SliderPanelMockComponent,
+        MockComponent(TakeoffToolbarComponent),
+        MockComponent(ContentSearchComponent),
+        MockComponent(CustomItemGridComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
@@ -317,7 +316,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       };
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(
+        of(response)
+      );
       const successSpy = spyOn(toastService, 'success');
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       const component = fixture.componentInstance;
@@ -377,7 +378,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         };
         const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
         const response: any = {};
-        const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
+        const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(
+          of(response)
+        );
         const successSpy = spyOn(toastService, 'success');
         const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
         const component = fixture.componentInstance;
@@ -432,7 +435,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(throwError(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(
+        throwError(response)
+      );
       const errorSpy = spyOn(toastService, 'error');
       spyOn(translocoService, 'translate')
         .withArgs('estimateTakeoff.addItem.assemblyAddItemFailure')
@@ -474,7 +479,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const response: any = {};
-      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
+      const getContentItemDetailsSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(
+        of(response)
+      );
 
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       fixture.detectChanges();
@@ -606,7 +613,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       expect(addButton.disabled).toBeTruthy();
     });
-
   });
 
   describe('getContentProvider', () => {
@@ -842,17 +848,17 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         assemblyItemQuantity: 1,
         assemblyItemFrequency: 1,
         drawingId: selectedDrawing.id,
-        drawingName: selectedDrawing.name
+        drawingName: selectedDrawing.name,
       };
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(deselectSpy).toHaveBeenCalledWith(true);
     });
 
-    [null, undefined].forEach(activeDrawing => {
+    [null, undefined].forEach((activeDrawing) => {
       it('should emit addAssemblyItem with drawingId set to estimateId and drawingName undefined when activeDrawing is undefined or null', () => {
         const stateService: StateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(activeDrawing)
+        stateService.selectedDrawing$ = of(activeDrawing);
         const estimateId = '112346';
         stateService.selectedEstimateId$ = of(estimateId);
 
@@ -879,7 +885,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemQuantity: 1,
           assemblyItemFrequency: 1,
           drawingId: estimateId,
-          drawingName: undefined
+          drawingName: undefined,
         };
         expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
       });

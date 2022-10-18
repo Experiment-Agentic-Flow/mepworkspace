@@ -24,7 +24,7 @@
   (isOpenChange)="onCreateTakeoffPanelOpenChange($event)"
   (quantityCleared)="onCreateTakeoffQuantityCleared($event)"
   (measureTypeChanged)="onCreateTakeoffMeasureTypeChanged($event)"
-  (takeoffCommitSuccess)="onCreateTakeoffCommitted()"
+  (takeoffCommitSuccess)="onCreateTakeoffCommitted($event)"
   (takeoffCancelled)="onCreateTakeoffCancelled()"
 >
 </mep-takeoff-create-custom-item>
@@ -43,7 +43,7 @@
   (isOpenChange)="onTakeoffPanelOpenChange($event)"
   (quantityCleared)="onTakeoffQuantityCleared($event)"
   (measureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
-  (takeoffCommitted)="onTakeoffCommitted()"
+  (takeoffCommitted)="onTakeoffCommitted($event)"
   (takeoffCancelled)="onTakeoffCancelled()"
 >
 </mep-takeoff-item>

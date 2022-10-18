@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ToolBarDropdownComponent } from './toolbar-dropdown.component';
 import { Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/ecui/estimates/feature';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UiCommonModule } from '../../ui-common.module';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';

@@ -2,6 +2,10 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
+import { PositioningService } from 'ngx-bootstrap/positioning';
+import { TooltipConfig, TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ReportsService } from '../../../../../src/app/services/reports.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -11,6 +15,7 @@ import { MockUserService } from '../../../../../src/testing/mocks/mock-user.serv
 import { MockFactory } from '../../../../testing/mock-factory';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
+import { ModalService } from '../../../services/modal.service';
 
 
 import { HomeManufacturerComponent } from './home-manufacturer.component';
@@ -26,9 +31,17 @@ describe('HomeManufacturerComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
-        { provide: UserService, useClass: MockUserService }
+        { provide: UserService, useClass: MockUserService },
+        { provide: ModalService, useClass: MockModalService},
+        ComponentLoaderFactory,
+        PositioningService,
+        TooltipConfig
       ],
-      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+      imports: [
+        OAuthModule.forRoot(),
+        HttpClientTestingModule,
+        RouterModule.forRoot([]),
+        TooltipModule]
     })
     .compileComponents();
   });
@@ -43,13 +56,13 @@ describe('HomeManufacturerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call embedReport() 8 times when calling initReportsExternal()', () => {
+  it('should call embedReport() 7 times when calling initReportsExternal()', () => {
     const spy = spyOn(component, 'embedReport');
     component.initReportsExternal();
-    expect(spy).toHaveBeenCalledTimes(8);
+    expect(spy).toHaveBeenCalledTimes(7);
   });
 
-  it('should call embedReport() 8 times when calling initReportsInternal()', () => {
+  it('should call embedReport() 7 times when calling initReportsInternal()', () => {
     const spy = spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
@@ -57,7 +70,21 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveParentCustomerId('999');
     state.setEffectiveChildCustomerId('999');
     component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalledTimes(8);
+    expect(spy).toHaveBeenCalledTimes(7);
+  });
+
+  it('should create 7 tiles in the array', () => {
+    component.createTiles();
+    expect(component.reportTiles.length).toEqual(7);
+  });
+
+  it('should assign an element to each tile when calling addElementsToTabs', () => {
+    component.createTiles();
+    component.addElementsToTiles();
+
+    for(const tile of component.reportTiles){
+      expect(tile.element).not.toBeNull();
+    }
   });
 
   it('should call isChildCustomerSelected when internal role is not selected', () => {

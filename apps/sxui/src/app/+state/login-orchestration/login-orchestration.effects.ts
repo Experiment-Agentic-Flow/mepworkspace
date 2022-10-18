@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -23,7 +23,7 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
+      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -96,16 +96,18 @@ export class LoginOrchestrationEffects {
   );
 
   loadLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }))
+  this.actions$.pipe(
+    ofType(CustomerActions.CustomerSelected),
+    withLatestFrom(this.customerFacade.customer$),
+    map(([_, customer]) =>
+      LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
     )
-  );
+  )
+);
 
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
+      ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )

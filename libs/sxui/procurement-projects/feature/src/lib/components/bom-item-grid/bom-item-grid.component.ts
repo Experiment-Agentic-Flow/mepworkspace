@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
@@ -58,6 +58,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isBusy = false;
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
+  isDigitalOrdersEnabled: boolean;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -78,6 +79,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => (this.selectedProject = selectedProject));
+
+    this.stateService.isDigitalOrdersEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isDigitalOrdersEnabled = enabled;
+    });
   }
 
   ngOnInit(): void {
@@ -312,6 +317,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 totalPrice: row.sourcePrice,
                 unitPrice: row.unitPrice,
                 uom: row.priceQuantity,
+                isDigital: this.getIsDigitalOrder(row.supplierName),
               }
           ),
       ],
@@ -326,6 +332,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       this.isBusy = false;
       this.createOrdersFailure.emit();
     });
+  }
+
+  getIsDigitalOrder(supplierName) {
+    return (
+      this.isDigitalOrdersEnabled &&
+      (supplierName === 'Trimble Dev Testing - Distributor 4' || supplierName === 'Trimble Dev Testing - Distributor 5')
+    );
   }
 
   private checkSuppliersName() {

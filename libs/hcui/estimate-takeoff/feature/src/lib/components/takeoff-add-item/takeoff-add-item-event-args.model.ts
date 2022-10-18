@@ -19,3 +19,7 @@ export interface TakeoffAddItemMeasureTypeEventArgs {
 export interface TakeoffAddItemQuantityClearedEventArgs {
   estimateLineItem: EstimateLineItem;
 }
+
+export interface TakeoffCommittedEventArgs {
+  shouldSaveAnnotation?: boolean;
+}

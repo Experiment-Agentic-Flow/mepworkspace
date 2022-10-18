@@ -1,25 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import {
-  GetSession,
-  MepAuthenticateFacade,
-  SessionAcquired,
-  TokenParserService,
+    GetSession,
+    MepAuthenticateFacade,
+    SessionAcquired,
+    TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -29,7 +29,7 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
     const appSettingsFacadeStub: ApplicationSettingsFacade = {
-      companySettings$: of(),
+      applicationSettings$: of(),
     } as any;
 
     const aptrinsicServiceStub = {
@@ -86,14 +86,14 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
 
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
@@ -114,10 +114,20 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
+  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
+  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
@@ -207,8 +217,17 @@ describe('LoginOrchestrationEffects', () => {
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const trimbleLicense: TrimbleLicense = {
+      id: 'id-license',
+      accountName: 'account-name',
+      features: [],
+      accountId: 'account-id',
+      uuid: 'uuid',
+      expires: new Date(),
+      productSku: '',
+    };
 
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })

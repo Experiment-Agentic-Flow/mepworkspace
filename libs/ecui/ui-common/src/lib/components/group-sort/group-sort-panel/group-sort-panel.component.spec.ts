@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
@@ -7,7 +7,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 // Todo Later
 describe('GroupSortPanelComponent', () => {
@@ -21,8 +22,16 @@ describe('GroupSortPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
-    })
-      .compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

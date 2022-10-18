@@ -4,6 +4,7 @@
 
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HangersShellComponent } from './hangers-shell.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('HangersShellComponent', () => {
   let component: HangersShellComponent;
@@ -11,7 +12,8 @@ describe('HangersShellComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [HangersShellComponent]
+      declarations: [HangersShellComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
 

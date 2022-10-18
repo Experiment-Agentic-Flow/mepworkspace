@@ -53,7 +53,7 @@ export class SearchPage {
   ClearButton = element(by.id('btnClear'));
   BeginYourSearch = element(by.id('beginYourSearch'));
   SearchGrid = element(by.id('contentSearchResultsGrid'));
-  BusyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
+  BusyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-spinner"]'));
 
   public async ClickAllItemLibraryCategoryChildSubFoldersByName(categoryChildSubFoldersName) {
     await this.EventHandler.LoopThroughElements(

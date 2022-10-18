@@ -1,4 +1,4 @@
-import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
+import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
 import { NOTIFICATION_COMMANDS } from './notification-commands';
 
 export type SentNotificationMessage =

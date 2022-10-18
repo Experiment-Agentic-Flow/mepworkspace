@@ -31,8 +31,8 @@ import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { TakeoffDataModel, CanvasCommandRequest, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
-import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { TakeoffDataModel, TakeoffViewModel } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { TakeoffState } from './takeoff.reducer';
 
 @Injectable()

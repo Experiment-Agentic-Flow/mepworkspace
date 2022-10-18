@@ -1,7 +1,7 @@
 import { DataEntryMode, DataType, FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 // import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
+import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Formula } from "@hcworkspace/ecui/twine-persist";
@@ -11,6 +11,7 @@ import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
@@ -126,7 +127,7 @@ export class DataEntryLogic {
 
         switch (this.dataEntryInfo.textInputRules.characterTest) {
             case TextInputRulesCharacterTest.isControlCharacterFree: {
-                if ( !value.isControlCharacterFree())
+                if ( !value?.isControlCharacterFree())
                     errorCode = "fieldMustBeCtrlCharFree";
 
                 break;
@@ -251,6 +252,16 @@ export class DataEntryLogic {
             provider.reloadSuggestions();
         }
     }
+
+    setUpKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
+      const provider = new NameSearchProvider();
+      this.autoCompleteProvider = provider;
+
+      if (keyQuantityTypes) {
+          provider.setItems(keyQuantityTypes);
+          provider.reloadSuggestions();
+      }
+  }
 
     // formulaId is the assigned formula
     setUpFormulas(formulas: Formula[]) {

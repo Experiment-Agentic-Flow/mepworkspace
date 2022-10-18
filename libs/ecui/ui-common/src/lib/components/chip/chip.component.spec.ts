@@ -3,16 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatIcon, MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem, CostCenterErrorCodes, ActionChipConfig, ChipItem, BaseChipConfig, ChipTypes } from './chip.component';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
-import { EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -31,7 +31,16 @@ describe(`Filter ${ChipComponent.name}`, () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ]
-    });
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -332,6 +341,14 @@ describe(`Input ${ChipComponent.name}`, () => {
     chip.deselect();
     expect(chip.isSelected).toBeFalsy();
 
+    const config1 = new ActionChipConfig(true);
+    comp.item = config1.createChipItem('chip1', 'Chip');
+    const spy = spyOn(comp, 'remove');
+    chip = new ChipItem('chip','text',config1);
+    comp.onRightBtnClick()
+    comp.onAllowEditingWhileAdding = undefined;
+    comp.edit()
+    expect(spy).not.toHaveBeenCalled()
   });
 
   it('InputChipItem - validateKey',()=>{

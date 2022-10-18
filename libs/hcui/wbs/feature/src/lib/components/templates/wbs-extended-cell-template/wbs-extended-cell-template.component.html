@@ -1,6 +1,7 @@
 <div
-  id="wbsExtendedDisplaytemplate"
+  class="wbs-extended-display-template"
   *dxTemplate="let cell of 'wbsExtendedCellTemplate'"
+  [title]="cell.data.nodeName"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
-import { MockComponent, MockDirective } from 'ng-mocks';
-import { FormBuilder } from '@angular/forms';
-import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
@@ -221,19 +221,86 @@ describe('WbsExtendedSelectionComponent', () => {
         open() {},
       },
     };
+
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
         style: { padding: undefined },
       },
+      parentNode: {
+        style: { width: '100px', minWidth: undefined, maxWidth: undefined },
+      },
     };
-    const event = { component: { content: () => contentElement } };
+    const event = {
+      component: {
+        content: () => contentElement,
+        getDataSource() {
+          return {
+               _items: []
+          };
+        },
+      },
+    };
     spyOn(component.openDropDown, 'next');
 
     component.onDropDownBoxOpened(event);
 
     expect(component.openDropDown.next).toHaveBeenCalledWith(true);
   });
+
+    [
+      {
+        isSimpleMode: false,
+        expectedWidth: undefined,
+        width: undefined,
+      },
+      {
+        isSimpleMode: false,
+        expectedWidth: '100px',
+        width: '100px',
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: undefined,
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: '100px',
+      },
+    ].forEach((testCase) => {
+      it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
+        component.dxDropdownBox = <any>{
+          instance: {
+            close() {},
+            open() {},
+          },
+        };
+
+        const contentElement = {
+          style: { padding: undefined, width: testCase.width },
+          parentElement: {
+            style: { padding: undefined },
+          },
+          parentNode: {
+            style: { width: testCase.width, minWidth: undefined, maxWidth: undefined },
+          },
+        };
+        const event = {
+          component: {
+            content: () => contentElement,
+          },
+        };
+        spyOn(component.openDropDown, 'next');
+        component.isSimpleMode = testCase.isSimpleMode;
+
+        component.onDropDownBoxOpened(event);
+
+        expect(event.component.content().parentNode.style.width).toEqual(testCase.expectedWidth);
+        expect(event.component.content().style.width).toEqual(testCase.expectedWidth);
+      });
+    });
 
   it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
     fixture.detectChanges();

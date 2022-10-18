@@ -2,7 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
@@ -178,10 +178,16 @@ export const updateAssemblyComponentItem = createAction(
   props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
 );
 
-export const saveTakeoff = createAction(
-  '[EstimateTakeoff] Save Takeoff',
-  props<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
+export const saveLineItemsBySagaSuccess = createAction(
+  '[EstimateTakeoff] Save Line Item By Saga Success',
+  props<{ lineItems: EstimateLineItem[] }>()
 );
+
+export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
+
+export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Initialize State For Saga Takeoff');
+
+export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
 
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
@@ -222,7 +228,10 @@ const estimateTakeoffActions = union({
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
   updateAssemblyComponentItem,
-  saveTakeoff,
+  saveLineItemsBySagaSuccess,
+  saveTakeoffBySagaError,
+  initializeStateForSagaTakeoff,
+  retryStateForSagaTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

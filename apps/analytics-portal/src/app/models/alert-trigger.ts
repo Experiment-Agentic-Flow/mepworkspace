@@ -18,8 +18,8 @@
 */
 
 export enum AlertTrigger {
-  Daily = 0,
-  Weekly = 1,
-  Monthly = 2,
-  Count = 3
+  DAILY = 0,
+  WEEKLY = 1,
+  MONTHLY = 2,
+  COUNT = 3
 }

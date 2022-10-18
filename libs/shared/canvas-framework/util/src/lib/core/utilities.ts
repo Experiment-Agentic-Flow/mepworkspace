@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
   StyleConstants,
-} from '@hcworkspace/shared/annotations/util';
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
@@ -161,7 +161,11 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === 'circle' && object.groupType === AnnotationsConstants.GROUP_TYPE.arrow) {
+    if (
+      object.type === 'circle' &&
+      (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow ||
+        object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)
+    ) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
@@ -175,8 +179,8 @@ export default class Utilities {
       object.lockScalingY = true;
       object.hasRotatingPoint = false;
       object.hasControls = false;
-      object.lockMovementX = true;
-      object.lockMovementY = true;
+      object.lockMovementX = false;
+      object.lockMovementY = false;
     }
   }
 

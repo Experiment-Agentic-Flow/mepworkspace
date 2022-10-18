@@ -1,0 +1,402 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { StateService } from '../../application-services/state.service';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
+import { SessionStorageService } from '@hcworkspace/shared/storage/util';
+import { ScalesService } from '../../services/scales.service';
+import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import { DxPopupComponent } from 'devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+
+describe('CreateWorkspacePopupComponent', () => {
+  let component: CreateWorkspacePopupComponent;
+  let fixture: ComponentFixture<CreateWorkspacePopupComponent>;
+
+  let sessionStorageService: Partial<SessionStorageService>;
+  let scalesServiceStub: Partial<ScalesService>;
+  let stateServiceStub;
+  beforeEach(async () => {
+    sessionStorageService = {
+      get: jasmine.createSpy('get'),
+      set: jasmine.createSpy('set'),
+    };
+    scalesServiceStub = {
+      scales$: of(<Scale[]>[{ id: 'test' }]),
+    };
+
+    stateServiceStub = {
+      isCurrentDrawingScaleIsometric$: of(),
+    };
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
+      declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
+      providers: [
+        FormBuilder,
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
+        { provide: SessionStorageService, useFactory: () => sessionStorageService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CreateWorkspacePopupComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should include all state scales + calibrated scale', (done) => {
+    component.scales$.subscribe((scales) => {
+      expect(scales).toEqual(<Scale[]>[
+        { id: 'test' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.canvas.calibratedScaleName' },
+      ]);
+      done();
+    });
+  });
+
+  it('should not be visible initially', () => {
+    const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+    expect(dxPopupElement.visible).toBeFalsy();
+  });
+
+  describe('display()', () => {
+    it('should set popup as visible if given a workspace', () => {
+      component.display({
+        workspace: { id: 'test' },
+      } as SaveWorkspaceCallbackData);
+
+      fixture.detectChanges();
+      const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+      expect(dxPopupElement.visible).toBeTruthy();
+    });
+
+    it('should set form label value', () => {
+      component.display({
+        workspace: { label: 'testValue' },
+      } as SaveWorkspaceCallbackData);
+
+      expect(component.label.value).toBe('testValue');
+    });
+
+    it('should set form detailScale value if found among scales', () => {
+      const scales = [
+        { id: 'testScaleId0', name: 'Scale 0' },
+        { name: 'Scale Without Id' },
+        null,
+        { id: 'testScaleId1', name: 'Scale 1' },
+        { id: 'testScaleId2', name: 'Scale 2' },
+      ] as Scale[];
+      component.scales$ = of(scales);
+
+      component.display({
+        workspace: { detailScale: { id: 'testScaleId1' } },
+      } as SaveWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(scales[3]);
+    });
+
+    it('should NOT set form detailScale value if NOT found among scales', () => {
+      component.display({
+        workspace: { detailScale: { id: 'notAnIdThatExists' } },
+      } as SaveWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
+
+    it('should NOT set form detailScale value if workspace does NOT have detailScale id', () => {
+      component.display({
+        workspace: { detailScale: {} },
+      } as SaveWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
+
+    it('should NOT set form detailScale value if workspace does NOT have detailScale', () => {
+      component.display({
+        workspace: { detailScale: null },
+      } as SaveWorkspaceCallbackData);
+
+      expect(component.detailScale.value).toBe(null);
+    });
+
+    describe('scaleDropdown', () => {
+      it('should adapt dropdown options panel position when the window is resized', () => {
+        const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
+          .componentInstance as DxPopupComponent;
+        const contentElement = { parentElement: { style: { overflow: undefined } } };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id: 'create-workspace-popup-dropdown' },
+        };
+
+        popup.onContentReady.emit(args);
+
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      });
+    });
+
+    describe('if skipping', () => {
+      beforeEach(() => {
+        (sessionStorageService.get as jasmine.Spy).and.returnValue(true);
+      });
+
+      it('should save', () => {
+        spyOn(component, 'save');
+
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        expect(component.save).toHaveBeenCalled();
+      });
+    });
+
+    describe('if NOT skipping', () => {
+      beforeEach(() => {
+        (sessionStorageService.get as jasmine.Spy).and.returnValue(false);
+      });
+
+      it('should NOT save', () => {
+        spyOn(component, 'save');
+
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        expect(component.save).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('save()', () => {
+    it('if NOT displayed, should do nothing', () => {
+      expect(() => {
+        component.save();
+      }).not.toThrow();
+    });
+
+    describe('if displayed', () => {
+      it('should call save callback', () => {
+        const saveCallback = jasmine.createSpy('save');
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback,
+          cancelCallback: () => {},
+        });
+
+        component.save();
+
+        expect(saveCallback).toHaveBeenCalled();
+      });
+
+      [true, false].forEach((value) =>
+        it(`should set skip value (${value}) in session storage`, () => {
+          component.display({
+            workspace: {
+              label: 'testLabel',
+              detailScale: { id: 'test' },
+              set: () => {},
+            },
+            saveCallback: () => {},
+            cancelCallback: () => {},
+          });
+          component.skip.setValue(value);
+
+          component.save();
+
+          expect(sessionStorageService.set).toHaveBeenCalledWith('skipCreateWorkspacePopup', value);
+        })
+      );
+
+      it('should reset', () => {
+        const saveCallback = jasmine.createSpy('save');
+        component.display({
+          workspace: {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set: () => {},
+          },
+          saveCallback,
+          cancelCallback: () => {},
+        });
+
+        component.save();
+
+        fixture.detectChanges();
+        const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+        expect(dxPopupElement.visible).toBeFalsy();
+
+        saveCallback.calls.reset();
+        component.save();
+        expect(saveCallback).not.toHaveBeenCalled();
+      });
+
+      describe('properties set', () => {
+        let workspace, callbackData;
+        beforeEach(() => {
+          workspace = {
+            label: 'testLabel',
+            detailScale: { id: 'test' },
+            set(args) {
+              Object.assign(this, args);
+            },
+          };
+          callbackData = {
+            workspace,
+            saveCallback: () => {},
+            cancelCallback: () => {},
+          };
+        });
+
+        describe('label', () => {
+          it('should not be changed if form is invalid (label is empty)', () => {
+            component.display(callbackData);
+
+            component.label.setValue('');
+            component.save();
+
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should not be changed if form is invalid (label is whitespace)', () => {
+            component.display(callbackData);
+
+            component.label.setValue(' ');
+            component.save();
+
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should be retained if it was NOT changed', () => {
+            component.display(callbackData);
+            component.save();
+            expect(workspace.label).toBe('testLabel');
+          });
+
+          it('should be changed if it was changed', () => {
+            component.display(callbackData);
+
+            component.label.setValue('updatedLabel');
+            component.save();
+
+            expect(workspace.label).toBe('updatedLabel');
+          });
+        });
+
+        describe('detailScale', () => {
+          it('should be retained if it was NOT changed', () => {
+            component.display(callbackData);
+            component.save();
+            expect(workspace.detailScale).toEqual({ id: 'test' });
+          });
+
+          it('should be changed if it was changed', () => {
+            component.display(callbackData);
+            const changedScale = { id: 'changedId' };
+
+            component.detailScale.setValue(changedScale);
+            component.save();
+
+            expect(workspace.detailScale).toBe(changedScale);
+          });
+        });
+      });
+    });
+  });
+
+  describe('cancel()', () => {
+    it('if NOT displayed, should do nothing', () => {
+      expect(() => {
+        component.cancel();
+      }).not.toThrow();
+    });
+
+    describe('if displayed', () => {
+      it('should call cancel callback', () => {
+        const cancelCallback = jasmine.createSpy('cancel');
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback,
+        });
+
+        component.cancel();
+
+        expect(cancelCallback).toHaveBeenCalled();
+      });
+
+      it('should reset', () => {
+        const cancelCallback = jasmine.createSpy('cancel');
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback,
+        });
+
+        component.cancel();
+
+        fixture.detectChanges();
+        const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+        expect(dxPopupElement.visible).toBeFalsy();
+
+        cancelCallback.calls.reset();
+        component.cancel();
+        expect(cancelCallback).not.toHaveBeenCalled();
+      });
+
+      it('should cancel and reset when dx-popup is hidden', () => {
+        const cancelCallback = jasmine.createSpy('cancel');
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback,
+        });
+        fixture.detectChanges();
+
+        // workspace is bound to dx-popup's visibility, and dx-popup sets it to false when Escape is pressed
+        component.workspace = false;
+        const dxPopupComponent = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
+        dxPopupComponent.onHiding.emit();
+
+        fixture.detectChanges();
+        expect(cancelCallback).toHaveBeenCalled();
+      });
+
+      it(`should NOT set skip value in session storage`, () => {
+        component.display({
+          workspace: {},
+          saveCallback: () => {},
+          cancelCallback: () => {},
+        });
+
+        component.cancel();
+
+        expect(sessionStorageService.set).not.toHaveBeenCalled();
+      });
+    });
+  });
+});

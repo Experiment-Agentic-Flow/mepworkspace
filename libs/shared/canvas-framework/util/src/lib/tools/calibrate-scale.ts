@@ -1,6 +1,8 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -9,6 +11,8 @@ import Connection, { ObjectConnection } from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
+import { AnnotationTool } from './tool.annotation';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature
@@ -20,137 +24,129 @@ import { PolarUtils } from '../core/utilities.polar';
  *          CALLBACK.calibrationCompleteCallBack
  *          CALLBACK.presentCalibratedScaleCallBack
  */
-export default class CalibrateScaleTool {
-  static bindToolCalibrateScale(_connection: Connection) {
-    var line: any;
-    var circle: any;
-    var circle2: any;
+export default class CalibrateScaleTool extends AnnotationTool {
+  private line;
+  private circle;
+  private circle2;
+  private runStarted = false;
 
-    var runStarted = false;
-    var options = {
+  constructor(private connection: Connection) {
+    super();
+  }
+
+  isActive() {
+    return super.isActive() && ActiveCanvas.calibratingScale;
+  }
+
+  protected getDefaultOptions() {
+    return {
       groupId: '',
-      groupType: 'calibrationLine',
+      groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
       ordinal: 0,
     };
-    var mouseDown: false;
+  }
 
-    ActiveCanvas.canvas.on('mouse:up', function (o: any) {
-      if (ActiveCanvas.calibratingScale && o.e.button === 0) {
-        mouseDown = false;
+  onMouseUp(ev: IEvent<MouseEvent>): void {
+    if (ev.e.button === 0) {
+      const pointer = this.canvas.getPointer(ev.e);
 
-        var pointer = ActiveCanvas.canvas.getPointer(o.e);
+      if (this.line === null || this.line === undefined) {
+        this.runStarted = true;
 
-        if (line === null || line === undefined) {
-          runStarted = true;
+        this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
 
-          line = ObjectFactory.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
+        const connection: ObjectConnection[] = [{ attach: 'start', line: this.line }];
+        this.circle = ObjectFactory.buildCircle(this.options, this.line.x1, this.line.y1);
+        this.connection.connect(this.circle, connection, true);
+        this.canvas.add(this.circle);
+        this.canvas.add(this.line);
+      } else if (this.runStarted) {
+        this.line.set('scaleX', 1).set('scaleY', 1);
 
-          var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
-          circle = ObjectFactory.buildCircle(options, line.x1, line.y1);
-          _connection.connect(circle, connection, true);
-          ActiveCanvas.canvas.add(circle);
-          ActiveCanvas.canvas.add(line);
-        } else if (runStarted === true) {
-          line.set('scaleX', 1).set('scaleY', 1);
+        const connections2: ObjectConnection[] = [{ attach: 'end', line: this.line }];
 
-          var connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
-
-          circle2 = ObjectFactory.buildCircle(options, line.x2, line.y2);
-          _connection.connect(circle2, connections2, true);
-          runStarted = false;
-          ActiveCanvas.canvas.add(circle2);
-          ActiveCanvas.canvas.requestRenderAll();
-          ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-        }
+        this.circle2 = ObjectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
+        this.connection.connect(this.circle2, connections2, true);
+        this.runStarted = false;
+        this.canvas.add(this.circle2);
+        this.canvas.requestRenderAll();
+        this.calculate();
       }
-    });
-
-    ActiveCanvas.canvas.on('mouse:move', function (o) {
-      if (ActiveCanvas.calibratingScale) {
-        if (runStarted) {
-          const pCoords = PolarUtils.getPointerOrPolarCoords(o.e, line.x1, line.y1, ActiveCanvas.canvas);
-
-          line.set({ x2: pCoords.x, y2: pCoords.y });
-
-          const rawLength = Calculate.getLineLength(line.x1, line.y1, pCoords.x, pCoords.y);
-          line.rawLength = rawLength;
-          line.setCoords();
-          ActiveCanvas.canvas.requestRenderAll();
-        }
-      }
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.calculateCalibration, function () {
-      calculate();
-    });
-
-    ActiveCanvas.canvas.on(Constants.EVENTS.cleanupCalibration, function () {
-      if (ActiveCanvas.calibratingScale) {
-        ActiveCanvas.canvas.remove(circle);
-        ActiveCanvas.canvas.remove(circle2);
-        ActiveCanvas.canvas.remove(line);
-        line = null;
-        circle = null;
-        circle2 = null;
-        options = {
-          groupId: '',
-          groupType: 'calibrationLine',
-          ordinal: 0,
-        };
-        ActiveCanvas.calibratingScale = false;
-        ActiveCanvas.canvas.requestRenderAll();
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
-      }
-    });
-
-    ActiveCanvas.canvas.on('object:modified', function () {
-      if (ActiveCanvas.calibratingScale) {
-        const rawLength = Calculate.getLineLength(line.x1, line.y1, line.x2, line.y2);
-        line.rawLength = rawLength;
-        calculate();
-      }
-    });
-
-    function calculate() {
-      const uom = ActiveCanvas.knownLength?.uom;
-      if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(line?.rawLength > 0)) {
-        CallbackInvoker.invokePresentCalibratedScaleCallBack(null);
-        return;
-      }
-
-      var linePixelsX = line.x1 - line.x2;
-      var linePixelsY = line.y1 - line.y2;
-
-      var lineMetersX = linePixelsX;
-      var lineMetersY = linePixelsY;
-
-      var displayUoM = null;
-
-      if (ActiveCanvas.uomList) displayUoM = ActiveCanvas.uomList.filter(Utilities.getInUoM)[0];
-
-      var lineLength = lineMetersX * lineMetersX + lineMetersY * lineMetersY;
-      lineLength = Math.sqrt(lineLength);
-
-      lineLength = lineLength / Config.DRAWING_DPI;
-
-      if (ActiveCanvas.knownLength.uom.isMetric) {
-        lineLength = lineLength * Config.CMMULTIPLIER; //comverts to dpcm
-        if (ActiveCanvas.uomList) displayUoM = ActiveCanvas.uomList.filter(Utilities.getCMUoM)[0];
-      }
-
-      var simplifiedScaleLength = ActiveCanvas.knownLength.value / lineLength;
-
-      var calculatedScale = {
-        screenLength: 1,
-        screenUoM: ActiveCanvas.knownLength.uom,
-        drawingLength: +simplifiedScaleLength.toFixed(2),
-        drawingUoM: ActiveCanvas.knownLength.uom,
-        scaleType: ScaleType.Calibrated,
-      };
-
-      ActiveCanvas.canvas.requestRenderAll();
-
-      CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
     }
+  }
+
+  onMouseMove(ev: IEvent): void {
+    if (this.runStarted) {
+      const pCoords = PolarUtils.getPointerOrPolarCoords(ev.e, this.line.x1, this.line.y1, this.canvas);
+
+      this.line.set({ x2: pCoords.x, y2: pCoords.y });
+
+      const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
+      this.line.rawLength = rawLength;
+      this.line.setCoords();
+      this.canvas.requestRenderAll();
+    }
+  }
+
+  calculateCalibration(): void {
+    this.calculate();
+  }
+
+  protected resetToolState(): void {
+    this.canvas.remove(this.circle);
+    this.canvas.remove(this.circle2);
+    this.canvas.remove(this.line);
+    this.line = null;
+    this.circle = null;
+    this.circle2 = null;
+    ActiveCanvas.calibratingScale = false;
+
+    super.resetToolState();
+  }
+
+  cleanupCalibration(): void {
+    this.resetToolState();
+    this.canvas.requestRenderAll();
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
+  }
+
+  onObjectModified(): void {
+    const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, this.line.x2, this.line.y2);
+    this.line.rawLength = rawLength;
+    this.calculate();
+  }
+
+  private calculate() {
+    const uom = ActiveCanvas.knownLength?.uom;
+    if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(this.line?.rawLength > 0)) {
+      CallbackInvoker.invokePresentCalibratedScaleCallBack(null);
+      return;
+    }
+
+    const linePixelsX = this.line.x1 - this.line.x2;
+    const linePixelsY = this.line.y1 - this.line.y2;
+
+    let lineLength = linePixelsX * linePixelsX + linePixelsY * linePixelsY;
+    lineLength = Math.sqrt(lineLength);
+
+    lineLength = lineLength / Config.DRAWING_DPI;
+
+    if (ActiveCanvas.knownLength.uom.isMetric) {
+      lineLength = lineLength * Config.CMMULTIPLIER; //comverts to dpcm
+    }
+
+    const simplifiedScaleLength = ActiveCanvas.knownLength.value / lineLength;
+
+    const calculatedScale = {
+      screenLength: 1,
+      screenUoM: ActiveCanvas.knownLength.uom,
+      drawingLength: +simplifiedScaleLength.toFixed(2),
+      drawingUoM: ActiveCanvas.knownLength.uom,
+      scaleType: ScaleType.Calibrated,
+    };
+
+    this.canvas.requestRenderAll();
+
+    CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
   }
 }

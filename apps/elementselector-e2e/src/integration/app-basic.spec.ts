@@ -37,14 +37,42 @@ test.describe('Element Selector basic tests', () => {
     expect(await filters.count()).toBe(2);
   });
 
-  test('Test should check if the filters are correctly displayed', async () => {
-    const discipline = await pageObject.getDisciplineFilterInput();
-    const shape = await pageObject.getShapeFilter();
-    const fittings = await pageObject.getFittingFilterInput();
+  test('Test if a correct discipline and a correct shape is preselected', async ({ page }) => {
+    const selectedDiscipline = 'Sheet Metal';
+    const selectedShape = 'Rectangular';
+    const disciplineFilter = await pageObject.getFilter(pageObject.disciplineId);
+    const shapeFilter = await pageObject.getFilter(pageObject.shapeId);
+    const disciplineInput = await pageObject.getFilterInput(pageObject.disciplineId);
+    const shapeInput = await pageObject.getFilterInput(pageObject.shapeId);
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, null, null, selectedDiscipline, selectedShape);
+    await page.goto(computedUrl);
 
-    expect(await discipline.inputValue()).toBe('Piping');
-    expect(await fittings.inputValue()).toBe('Bend');
-    await expect(shape).toHaveClass(ClassNames.disabledClass);
+    await expect(shapeFilter).toHaveClass(ClassNames.disabledClass);
+    await expect(disciplineFilter).toHaveClass(ClassNames.disabledClass);
+    expect(await shapeInput.inputValue()).toBe(selectedShape);
+    expect(await disciplineInput.inputValue()).toBe(selectedDiscipline);
+  });
+
+  test('Test if is wrong discipline in url, will be selected the default one', async ({ page }) => {
+    const shapeFilter = await pageObject.getFilter(pageObject.shapeId);
+    const disciplineInput = await pageObject.getFilterInput(pageObject.disciplineId);
+    const shapeInput = await pageObject.getFilterInput(pageObject.shapeId);
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, null, null, 'test');
+    await page.goto(computedUrl);
+
+    await expect(shapeFilter).toHaveClass(ClassNames.disabledClass);
+    expect(await disciplineInput.inputValue()).toBe('Piping');
+    expect(await shapeInput.inputValue()).toBe('Round');
+  });
+
+  test('Test should check if the filters are correctly displayed', async () => {
+    const disciplineInput = await pageObject.getFilterInput(pageObject.disciplineId);
+    const shapeFilter = await pageObject.getFilter(pageObject.shapeId);
+    const fittingsInput = await pageObject.getFilterInput(pageObject.fittingId);
+
+    expect(await disciplineInput.inputValue()).toBe('Piping');
+    expect(await fittingsInput.inputValue()).toBe('Bend');
+    await expect(shapeFilter).toHaveClass(ClassNames.disabledClass);
   });
 
   test('Test should check if the buttons are correctly displayed', async () => {
@@ -62,7 +90,7 @@ test.describe('Element Selector basic tests', () => {
 
   test('Test if the TAB elements order is correct', async () => {
     const producLineSearchBox = await pageObject.getSearchBox(0);
-    const fittingFilter = await pageObject.getFittingFilter();
+    const fittingFilter = await pageObject.getFilter(pageObject.fittingId);
     const noOfProperties = await pageObject.getNoOfProperties();
 
     await pageObject.selectProperties(noOfProperties);
@@ -91,5 +119,9 @@ test.describe('Element Selector basic tests', () => {
     const propertyTextbox = await pageObject.getPropertyTextbox(0);
 
     await expect(propertyTextbox).toHaveClass(ClassNames.disabledClass);
+  });
+
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

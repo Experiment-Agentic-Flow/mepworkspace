@@ -1,7 +1,7 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { MatIconModule } from "@angular/material/icon";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { ChipPanelComponent } from "./chip-panel.component"
 import { ChipComponent, ChipItem, ChipTypes, BaseChipConfig, InputChipConfig } from "../chip/chip.component"
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -11,6 +11,7 @@ import { RouterTestingModule } from "@angular/router/testing"
 import { EventEmitter, SimpleChange } from "@angular/core"
 import { ChipPanelService } from "./chip-panel-service"
 import { UiCommonModule } from "../../ui-common.module"
+import { MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
 describe(ChipPanelComponent.name,
   () => {
@@ -34,7 +35,16 @@ describe(ChipPanelComponent.name,
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]
-      });
+      }).overrideModule(MatIconModule, {
+        remove: {
+           declarations: [MatIcon],
+           exports: [MatIcon]
+        },
+        add: {
+            declarations: [MockMatIconComponent],
+            exports: [MockMatIconComponent]
+       }
+       }).compileComponents();
     }));
 
     beforeEach(() => {
@@ -195,6 +205,10 @@ describe(ChipPanelComponent.name,
       component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
       expect(spy).toHaveBeenCalled();
       expect(component.items[1].isSelected).toBe(false);
+
+      obj1.isSelected = false;
+      component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
+      expect(component.items[1].isSelected).toBe(true);
     })
 
     it('ngOnChanges', () => {
@@ -224,6 +238,11 @@ describe(ChipPanelComponent.name,
         itemsSource: new SimpleChange(undefined, undefined, false),
       });
       expect(component.items.length).toBe(2);
+
+      //else part
+      const item1 = [{id:'', name: 'east', text: 'east'}, {id:'a', name: 'test', text: 'test'}]
+      component.ngOnChanges({itemsSource: new SimpleChange([], item1, false)});
+      expect(selectedItems.length).toBe(2);
     })
 
 

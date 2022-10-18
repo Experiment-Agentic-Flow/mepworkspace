@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/livecount-graphical-takeoff-feature',
       outputFile: 'livecount-graphical-takeoff-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/livecount-graphical-takeoff-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

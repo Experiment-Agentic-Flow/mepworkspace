@@ -3,23 +3,22 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+} from '@hcworkspace/shared/application-settings/data-access';
 import {
   CompanySettings,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  Tier,
-  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsTreeFilter } from  '@hcworkspace/hcui/wbs/model';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
@@ -68,9 +67,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
-    this.companySettings$ = applicationSettingsFacade.companySettings$;
+    this.companySettings$ = applicationSettingsFacade.applicationSettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
-    this.regionLocales = appSettingsConfig.regionLocales;
+    this.regionLocales = environment.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
@@ -97,7 +96,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
       })
     );
-    this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
+    this.defaultMeasurementUnits$ = applicationSettingsFacade.applicationSettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.applicationId$ = of(environment.applicationId);

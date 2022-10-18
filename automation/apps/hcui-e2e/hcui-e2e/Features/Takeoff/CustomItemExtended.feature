@@ -3,8 +3,8 @@ Feature: CustomItemExtended
 
 @Ignore
 Scenario: Estimator edits custom item values
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator creates and commits a custom item with following data:
   	| itemDescription | catalogueNumber | itemIs      | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |
@@ -27,8 +27,8 @@ Scenario: Estimator edits custom item values
 
 @Ignore
 Scenario: Estimator deletes custom item 
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator creates and commits a custom item with following data:
   	| itemDescription | catalogueNumber | itemIs      | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |
@@ -52,8 +52,8 @@ Scenario: Estimator deletes custom item
 
 @Ignore
 Scenario: Estimator retakeoff custom item
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator creates and commits a custom item with following data:
   	| itemDescription    | catalogueNumber    | itemIs     | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |

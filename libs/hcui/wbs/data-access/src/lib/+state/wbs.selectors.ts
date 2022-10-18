@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
-import { Tier } from '@hcworkspace/data-models/estimate-models';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 

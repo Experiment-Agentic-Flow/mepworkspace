@@ -1,0 +1,146 @@
+<div *transloco="let tl" class="justify-content-between" style="width: 96%; margin-left: 10px;">
+    <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 16px;">
+      <div id="edit-variable-title" class="edit-variable-title">
+        {{ tl('costLibrary.createAssembly.assemblyEditVariable') | uppercase }}
+      </div>
+    </div>
+    <twn-tabs tabWidth="50%" linePadding="2px" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor">
+      <twn-tab
+        id="{{ id }}-tab1"
+        [tabTitle]="tl('costLibrary.createAssembly.generalTab')"
+        style="background-color:#F3F3F7"
+      >
+        <div class="row justify-content-between textinput">
+          <div class="col">
+            <text-input
+              #textVariableName
+              [id]="'variableName'"
+              [textInput]="variableNameLogic"
+              [includeMagicLabel]="true"
+              label="{{ tl('costLibrary.createAssembly.general.variableName') }}"
+              placeHolder="{{ tl('costLibrary.createAssembly.general.variableNamePlaceHolder') }}"
+              [maxLength]="variableNameMax + 1"
+              [title]="toolTipVariableName"
+              [isBubbleErrorToolTip]="true"
+              [isCssMedium]="true"
+              [alwaysShowLabel]="true"
+              [isEditingComplete]="true"
+              (editingComplete)="onNameChange()"
+              [restoreFocusOnError]="false"
+              [disabled]="isAssemblyNameHasError"
+              [asterisk]="true"
+            >
+            </text-input>
+          </div>
+        </div>
+        <div class="row justify-content-between" style="margin-right: 18px; margin-top: 10px; font-size: 15px;">
+          <div class="col ml-3 mr-3">
+            <div class="form-group mb-0">
+              <label class="text-area-label" for="exampleFormControlTextarea1">{{
+                tl('costLibrary.createAssembly.general.note')
+              }}</label>
+              <textarea
+                class="form-control text-area"
+                id="exampleFormControlTextarea1"
+                rows="10"
+                [title]="toolTipNote"
+                placeholder=""
+                [(ngModel)]="note"
+                [disabled]="isAssemblyNameHasError"
+                (focusout)="onNoteFocusOut()"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </twn-tab>
+      <twn-tab id="{{ id }}-tab2" [tabTitle]="tl('costLibrary.createAssembly.unitSettingsTab')">
+        <div>
+          <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
+            <div class="col-6">
+              <auto-complete
+                rightIconIsMaterial="true"
+                [rightIcon]="'chevron_down'"
+                iconSize="20px"
+                height="37px"
+                inputDivHeight="38px"
+                width="100%"
+                menuWidth="100%"
+                [id]="'units-combo'"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.variableUnit') }}"
+                [title]="toolTipVariableUnitLogic"
+                [includeMagicLabel]="true"
+                [alwaysShowLabel]="true"
+                placeHolder="{{ tl('costLibrary.createAssembly.formulaHeader.unitSelect') }}"
+                [textInput]="variableUnitLogic"
+                [searchProvider]="unitSearchProvider"
+                [escapeKeyReverts]="unitEscapeKeyReverts"
+                [overrideCss]= "true"
+                [isBubbleErrorToolTip]="true"
+                [disabled]="isAssemblyNameHasError"
+                (FocusEventAutoComplete)= "onFocus()"
+                (suggestionSelected)="onUnitSelected($event)"
+                (suggestionEntered)="onUnitEntered()"
+              >
+              </auto-complete>
+            </div>
+            <div class="col-6" style="left:20px;">
+              <text-input
+                [id]="'minimum'"
+                [textInput]="minimumLogic"
+                [includeMagicLabel]="true"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.minimum') }}"
+                placeHolder=""
+                [title]="toolTipMinimum"
+                [isBubbleErrorToolTip]="true"
+                [isCssMedium]="true"
+                [alwaysShowLabel]="true"
+                [restoreFocusOnError]="false"
+                [disabled]="isAssemblyNameHasError"
+                [maxLength]="maxLength + 1"
+                (editingComplete)="onMinimumChange()"
+              >
+              </text-input>
+            </div>
+          </div>
+          <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
+            <div class="col-6">
+              <text-input
+                [id]="'initialValue'"
+                [textInput]="initialValueLogic"
+                [includeMagicLabel]="true"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.initialValue') }}"
+                placeHolder=""
+                [title]="toolTipInitialValue"
+                [isBubbleErrorToolTip]="true"
+                [isCssMedium]="true"
+                [alwaysShowLabel]="true"
+                [restoreFocusOnError]="false"
+                [disabled]="isAssemblyNameHasError"
+                [maxLength]="maxLength + 1"
+                (editingComplete)="onInitialValueChange()"
+              >
+              </text-input>
+            </div>
+            <div class="col-6" style="left:20px;">
+              <text-input
+                [id]="'maximum'"
+                [textInput]="maximumLogic"
+                [includeMagicLabel]="true"
+                label="{{ tl('costLibrary.createAssembly.unitsSettings.maximum') }}"
+                placeHolder=""
+                [title]="toolTipMaximum"
+                [isBubbleErrorToolTip]="true"
+                [isCssMedium]="true"
+                [alwaysShowLabel]="true"
+                [restoreFocusOnError]="false"
+                [disabled]="isAssemblyNameHasError"
+                [maxLength]="maxLength + 1"
+                (editingComplete)="onMaximumChange()"
+              >
+              </text-input>
+            </div>
+          </div>
+        </div>
+      </twn-tab>
+    </twn-tabs>
+  </div>

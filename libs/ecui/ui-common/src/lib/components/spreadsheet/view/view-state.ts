@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { FieldInfo, FormatParse, TrackableChangeUpdate, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { FindState } from "@hcworkspace/ecui/ui-common";
 import { ViewTable } from "./view-table";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
@@ -236,16 +237,25 @@ export class ViewState {//extends SpreadsheetViewState {
       this.selectedItemChangedSubject.next();
     }
 
+    public setRowHeight(rowHeight: number) {
+      const rows = this?._grid?.grid?.rows;
+      if (rows) {
+        rows.forEach(row => {
+          row.height = rowHeight;
+        });
+      }
+    }
+
     public getSelectedRows(): ViewRow[] {
-        return this._grid? this._grid.getSelectedRows() : [];
+        return this._grid ? this._grid.getSelectedRows() : [];
     }
 
     public getSelectedCellRows(): ViewRow[] {
-      return this._grid? this._grid.getSelectedCellRows() : [];
+      return this._grid ? this._grid.getSelectedCellRows() : [];
   }
 
     public getSelectedCellIndexes(): { rowIndex: number, colIndex: number }[] {
-        return this._grid? this._grid.getSelectedCells() : [];
+        return this._grid ? this._grid.getSelectedCells() : [];
     }
 
     // ================================================
@@ -369,6 +379,7 @@ export class ViewState {//extends SpreadsheetViewState {
         this._viewTable.orderOverride = this._viewRecManager.orderOverride;
         this._viewTable.viewRowCreate = this._viewRecManager.viewRowCreate;
         this._viewTable.objectTotalsCompleteNotify = this._viewRecManager.viewGroupRecTotalsComplete;
+        this._viewTable.objectTotalsAddSubtractZero = this._viewRecManager.viewGroupRecAddSubtractZero;
     }
 
     get viewRecManager(): ViewRecManager {
@@ -1662,10 +1673,47 @@ export class ViewState {//extends SpreadsheetViewState {
         }
     }
 
-    // This concept will be replaced when we fully implement the command executor stuff.
-    // columnFilter(item: ContextMenuCommand): boolean {
 
-    //    return true;
-    // }
+     loadFindState(findState: FindState) {
+       const viewState = this;
+       findState.getRowCount = () => { return viewState.getRowCount(); };
+       findState.getColumnCount = () => { return viewState.columns.length; };
+       findState.getFindStartAt = () => {
+           const range = viewState.getSelection().range;
+           const sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
+           if (range) {
+               sel.rowIndex = range.row1;
+               sel.columnIndex = range.column1;
+           }
+      
+           return sel;
+         }
+
+       findState.textWasFoundAt = (rowIndex: number, columnIndex: number) => {
+           viewState.setSelectionToCell(rowIndex, columnIndex);
+       }
+  
+  
+       findState.isRowVisible = (rowIndex: number) => {
+           const viewRow = viewState.getRowAtIndex(rowIndex);
+           return viewRow != undefined && viewRow.isVisible;
+       }
+  
+       findState.isColumnVisible = (columnIndex: number) => {
+           const ci = viewState.columns[columnIndex];
+           return ci && ! ci.hidden;
+       }
+
+       findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
+           let text = "";
+           const ci = viewState.columns[columnIndex];
+           const viewRow = viewState.getRowAtIndex(rowIndex);
+      
+           if (ci && viewRow)
+              text = viewState.getFormattedGridText(viewRow, ci);
+      
+           return text;
+       }    
+     }
     
 }

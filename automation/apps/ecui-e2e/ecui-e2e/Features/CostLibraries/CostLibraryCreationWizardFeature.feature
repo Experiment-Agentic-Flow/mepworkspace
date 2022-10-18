@@ -1,4 +1,3 @@
-@CostLibraries
 Feature: Cost Library Creation Wizard
 
 Background:
@@ -6,5 +5,5 @@ Background:
 
 @Smoke
 Scenario: Create new cost library with default values
-  When user clicks the Create button in the cost library creation wizard
+  When the user clicks the Create button in the cost library creation wizard
   Then the cost library is created

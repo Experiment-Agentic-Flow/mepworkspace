@@ -5,6 +5,7 @@ export class ItemDto {
         code: {minLength: 0, maxLength: 30},
         description: {minLength: 0, maxLength: 300},
         takeoffUnit: {minLength: 0, maxLength: 30},
+        keyQuantityType: {minLength: 0, maxLength: 30},
         partNumber: {minLength: 0, maxLength: 100},
         priceCode: {minLength: 0, maxLength: 100},
     };
@@ -13,6 +14,8 @@ export class ItemDto {
     code: string;
     description: string;
     takeoffUnit: string;
+    keyQuantityType: string;
+
     partNumber: string;
     priceCode: string;
     note: string;

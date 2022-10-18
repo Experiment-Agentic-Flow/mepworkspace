@@ -1,6 +1,6 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
-    <div class="details" [mepBusy]="showDetailsSpinner$ | async" mepBusySize="small">
+    <div class="details" [mepSpinner]="showDetailsSpinner$ | async" mepSpinnerSize="small">
       <p id="info-details">
         <span *ngIf="!((showDetailsSpinner$ | async) || (isItemDetailsVisible$ | async))"
           >Please select an item to show more details</span

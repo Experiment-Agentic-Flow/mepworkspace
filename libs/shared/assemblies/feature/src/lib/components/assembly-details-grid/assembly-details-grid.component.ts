@@ -1,15 +1,15 @@
-import { takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { Subject } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -23,23 +23,51 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
+  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
+  private assemblyItemViews: AssemblyItemView[] = [];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
-    private route: ActivatedRoute,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      this.selectedAssemblyId = params.get('assemblyId');
-      if (this.selectedAssemblyId) {
-        this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
-      }
-    });
-
     this.setupGridOptions();
+
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([assemblyItems, topazItems]) => {
+        if (topazItems.length === 0) {
+          return;
+        }
+        const items = assemblyItems.map((item) => ({
+          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+          ...item,
+        }));
+
+        this.assemblyItemViews = items.map((item) => {
+          return {
+            id: item.id,
+            topazId: item.topazId,
+            itemDescription: item.itemDescription,
+            size: item.size,
+            base: item.base,
+            quantity: { value: item.quantity, oldValue: item.quantity },
+            price: item.price,
+            labor: item.labor,
+            priceLaborUnit: item.priceLaborUnit,
+            measureType: item.measureType,
+            hasMateria3DImage: item.hasMateria3DImage,
+          };
+        });
+        this.gridOptions.dataSource = this.assemblyItemViews;
+
+        if (!this.selectedRow.value) {
+          //emit an undefined to force reevaluate the tooltip for disabled delete button
+          this.selectedRow.next(undefined);
+        }
+      });
 
     window.onresize = () => {
       this.addNoDataText({
@@ -54,8 +82,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
+    this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -65,15 +95,35 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
+        tooltipText$: this.selectedRow
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row
+                ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonTooltip')
+                : this.toolTipDeleteButtonDisabled()
+            )
+          ),
+        itemClicked: () => {
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.id);
+        },
+      },
+    ];
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+  }
 
-    this.assembliesFacade.assemblyItems$
-      .pipe(
-        filter((assemblyItems) => assemblyItems.length !== 0),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((assemblyItems) => {
-        this.gridOptions.dataSource = assemblyItems;
-      });
+  private toolTipDeleteButtonDisabled(): string {
+    return this.assemblyItemViews.length > 0
+      ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
+      : '';
+  }
+
+  private deleteSelectedAssemblyItem(id: string) {
+    this.assembliesFacade.deleteAssemblyItem(id);
   }
 
   private addNoDataText(event: any) {
@@ -94,7 +144,29 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.validateAssembly.emit(e.isValid);
   };
 
+
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  onSelectionChanged(e) {
+    console.log('onSelectionChanged');
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  onRowUpdated = (event) => {
+    event.data.quantity.oldValue = event.data.quantity.value;
+    const updateAssemblyItem = event.data as AssemblyItemView;
+    this.assembliesFacade.updateAssemblyItemIn3D(
+      updateAssemblyItem.id,
+      updateAssemblyItem.measureType,
+      updateAssemblyItem.quantity.value
+    );
+  };
+
+  onKeyDown(e) {
+    if (e.event.key === 'Escape') {
+      this.validateAssembly.emit(true);
+    }
   }
 }

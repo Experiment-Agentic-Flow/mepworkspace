@@ -1,15 +1,17 @@
 import { CostType as CostTypeVM } from '../../../../../../cost-types/data-access/src/lib/models/viewmodel/costtype';
-import {  WbsType as WbsTypeVM } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
-import { Wbs as WbsVM } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbs';
+import {  WbsType as WbsTypeVM } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
+import { Wbs as WbsVM } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbs';
 //TODO: Import should start with @hcworkspace/ecui/
-import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenter as CostCenterVM } from './costcenter';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { CostDto } from '../dto/costlibraries/cost';
 //import { ConversionUnitKey } from '@hcworkspace/ecui/twineui/estimates/feature';
 
 export class Cost {
   static readonly updatableFieldNames = ["conversionByUnit","rate","unitCost","conversionUnit"];  
   static readonly updatableFieldNamesForMaterial = ["conversion","rate","unitCost","unit","quantityAdjustment"];  
+  static readonly importableFieldNames = ["conversionByUnit","rate","unitCost","conversionUnit"];  
+  static readonly importableFieldNamesForMaterial = ["conversion","rate","unitCost","unit","quantityAdjustment"];  
 
   code: string;
   conversion: number;

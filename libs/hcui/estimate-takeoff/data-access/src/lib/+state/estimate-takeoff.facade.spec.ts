@@ -6,7 +6,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateTakeoffFacade', () => {
@@ -433,21 +433,23 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+  it('initializeStateForSagaTakeoff should dispatch an initializeStateForSagaTakeoff() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
-    const estimateItem = { id: '1' } as EstimateLineItem;
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
 
-    subject.saveTakeoff(estimateItem, annotation);
+    subject.initializeStateForSagaTakeoff();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateItem, annotationGroup: annotation })
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForSagaTakeoff());
+  });
+
+  it('retryStateForSagaTakeoff should dispatch an retryStateForSagaTakeoff() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.retryStateForSagaTakeoff();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
   });
 });

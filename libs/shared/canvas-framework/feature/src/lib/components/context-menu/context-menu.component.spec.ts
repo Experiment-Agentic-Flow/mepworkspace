@@ -22,7 +22,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
@@ -49,7 +49,6 @@ describe('ContextMenuComponent', () => {
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
-      enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder' }),
       selectedDrawing$: of(),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
@@ -590,18 +589,6 @@ describe('ContextMenuComponent', () => {
 
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
               (contextProcessor.canAddPointToLine as any).and.returnValue(false);
-
-              component.onShowing(e);
-
-              expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
-            });
-
-            it('should NOT show the "Add Point" item if the feature flag is not enabled', () => {
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.enableInsertPoint$ = of(false);
-              const fixture = TestBed.createComponent(ContextMenuComponent);
-              const component = fixture.componentInstance;
-              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
 
               component.onShowing(e);
 

@@ -62,7 +62,7 @@
           </div>
           <div *ngIf="!selectIndustryEnabled">
             <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
               <ng-select
                 id="estimateStatus"
                 class="estimate-status-select"
@@ -96,7 +96,7 @@
             </div>
 
             <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
               <ng-select
                 id="laborUnits"
                 class="estimate-laborUnits-select"
@@ -156,7 +156,7 @@
           <div *ngIf="selectIndustryEnabled">
 
             <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }}</label>
               <ng-select
                 id="industry"
                 class="estimate-status-select"
@@ -174,7 +174,7 @@
             </div>
 
             <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }}</label>
               <ng-select
                 id="laborUnits"
                 class="estimate-laborUnits-select"
@@ -232,7 +232,7 @@
 
 
             <div class="form-group">
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
               <ng-select
                 id="estimateStatus"
                 class="estimate-status-select"
@@ -267,7 +267,7 @@
           </div>
 
           <div class="form-group" *ngIf="isCHLicense">
-            <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"> </ng-container>
+            <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"></ng-container>
 
             <ng-template #newEstimate>
               <label class="theme-input-label t-input-required-asterisk"
@@ -291,7 +291,7 @@
             </ng-template>
 
             <ng-template #editEstimate>
-              <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }} </label>
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }}</label>
               <div>
                 <label class="content-language-label">{{ currentContentLanguageName }}</label>
               </div>

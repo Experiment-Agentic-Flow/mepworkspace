@@ -15,6 +15,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 export const mockTable: Table = {
   id: '',
@@ -118,7 +119,7 @@ describe('DistributionComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         }],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule],
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
     }).compileComponents();
   }));
 
@@ -165,6 +166,7 @@ describe('DistributionComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

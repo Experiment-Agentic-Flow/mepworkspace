@@ -1,0 +1,127 @@
+<div class="box-system mb-3" style="background-color:white;" *transloco="let tl; read: 'libraries.systemLevelTables'">
+  <div class=" d-flex flex-row justify-content-between w-100 m-4">
+    <div id="system-level-tables-title-bar" class="title-bar d-flex align-items-center"
+      style="margin-top:-23px;margin-bottom:10px;">
+      <span id="system-level-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top"
+        title="{{tl('title')}}">
+        <span id="system-level-tables">{{tl('title')}}</span>
+      </span>
+    </div>
+    <div class="d-flex align-items-center" style="margin-top:-18px;">
+      <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
+        <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [isSvgIcon]="true" [items]="menuItems"
+          text="{{ tl('newTable') }}" toolTipTextForButton="{{ tl('newTable') }}" style="float: right"
+          itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
+      </span>
+    </div>
+  </div>
+
+  <!-- TODO: Make a "system tables card" component when we decide how system table cards should look, 
+             starting with this card below, similar to a cost library card, which is not its own component 
+             either, but could use the system table card if they are similiar enough -->
+  <div *ngIf="featureRateTablesAndCrews" id="system-level-table-labor-databases" class="cost-library-card mr-3 ml-4 mb-4" style="height: 200px">
+    <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="clickLaborDatabases()"
+      (keyup)="onKeyUpLaborDatabases($event)" tabindex="0">
+      <i class="ticons ticons-hard_hat"></i>
+    </div>
+    <div id="labor-databases-container-info" class="cost-library-card-container">
+      <div id="labor-databases-card-info" class="system-table-info">
+        <div id="labor-databases-card-name" class="cost-library-name useEllipses" data-placement="top">
+          <span>{{ 'Labor Rates & Crews' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px; cursor: default">
+    <div id="name" class="col-4" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip"
+      data-placement="top" title="{{tl('name')}}">{{tl('name')}}</div>
+    <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 35px" data-toggle="tooltip"
+      data-placement="top" title="{{'owner' | transloco}}">{{'owner' | transloco}}</div>
+    <div id="last modified" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 26px;"
+      data-toggle="tooltip" data-placement="top" title="{{'lastModified' | transloco}}">{{'lastModified' | transloco}}</div>
+    <div id="status" class="col-auto" style="font-size: 14px; font-weight: 600; padding-left: 13px"
+      data-toggle="tooltip" data-placement="top" title="{{tl('status')}}">{{tl('status')}}</div>
+    <div class="col-1"></div>
+  </div>
+
+  <div>
+    <div #scroll class="scroll-box" tabindex="-1" style="height: 400px;">
+      <div class="align-items-center" *ngFor="let libraryType of libraryTypes" style="color: black">
+        <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + libraryType.type'"
+          (click)="status(libraryType, expandCollapseIcon)" (keyup)="onKeyUpStatus($event, libraryType, expandCollapseIcon)"
+          (keypress)="onKeyPress($event)">
+          <span class="centerVertical" style="padding: 10px; float: right">
+            <i #expandCollapseIcon id="grid-icon-button"
+              [ngClass]="libraryType.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
+              style="position: relative; font-size: 24px" tabindex="0">
+            </i>
+          </span>
+          <div class="col-4" title="{{ libraryType.translationNeeded ? (libraryType.name | transloco) : libraryType.name }}" data-placement="top">{{ libraryType.translationNeeded ? (libraryType.name | transloco) : libraryType.name }}</div>
+          <div class="col-3" style="margin-left:23px;"></div>
+          <div class="col-3"></div>
+          <div class="col-2"></div>
+          <div class="col-1"></div>
+        </div>
+
+        <div *ngIf="!libraryType.status">
+          <div *ngFor="let libraryTypeElement of libraryType.elements" class="row system-table-row" [ngClass]="{ 'focused' : libraryTypeElement.focused }">
+            <div class="col" id="{{libraryType.type + libraryTypeElement.id}}" (click)="navigateToTable(libraryTypeElement, libraryType.type)" (focus)="libraryTypeElement.focused = true"
+              (focusout)="libraryTypeElement.focused = false" (keyup)="onTabKey($event, libraryTypeElement, libraryType.type)" (keypress)="onKeyPress($event)"
+              tabindex="0">
+              <div class="row">
+                <div class="col-4 name useEllipses" title="{{ libraryTypeElement.translationNeeded ? (libraryTypeElement.name | transloco) : libraryTypeElement.name }}" [id]="'table-name-' + libraryType.type + libraryTypeElement.id" style="margin-left:10px;">{{ libraryTypeElement.translationNeeded ? (libraryTypeElement.name | transloco) : libraryTypeElement.name }}
+                </div>
+
+                <div class="col-3 owner useEllipses" [id]="'owner-name-' + libraryType.type + libraryTypeElement.id"
+                  style="margin-left: 26px;margin-top: 0px;">
+                  <span>{{ libraryTypeElement.createdBy }}</span>
+                </div>
+                <div class="col-3 date useEllipses" [id]="'last-modified-' + libraryType.type + libraryTypeElement.id"
+                  style="margin-left: 7px;margin-top: 0px;">
+                  <span>{{ libraryTypeElement.lastModified | formatDate }}</span>
+
+                </div>
+                <div class="col-auto d-flex status" style="align-items: center;">
+                  <div *ngIf="libraryType.type === 'wbsType'" id="status-indicator"
+                    [ngClass]="libraryTypeElement.isOnline ? 'online-indicator' : 'offline-indicator'">
+                    <span><i id="online-icon" *ngIf="libraryTypeElement.isOnline" class="ticons ticons status-text"> {{'online' | transloco }}</i></span>
+                    <span><i id="offline-icon" *ngIf="!libraryTypeElement.isOnline" class="ticons ticons status-text"> {{'offline' | transloco }}</i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="libraryType.type === 'wbsType'" class="col-auto d-flex more-menu">
+              <more-menu id="wbs-more-menu" [items]="getMoreItems(libraryTypeElement)" (onItem)="moreClicked($event, libraryTypeElement)"></more-menu>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODO: Modify this when these libraries are in scope
+      <div class="align-items-center" *ngFor="let x of notInScopeLibraryTypes">
+        <div class="row d-flex align-items-center ml-0 mr-0"
+          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
+          <span class="centerVertical" style="padding: 10px; float: right">
+            <icon-button id="not-in-scope-grid-icon-button" icon="chevron_right"
+              [isCircular]="false" style="position: relative">
+            </icon-button>
+          </span>
+          <div id="not-in-scope-{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
+          <div class="col-2" style="margin-left:5px;"></div>
+          <div class="col-3">Jan 28 2019 11:45 AM</div>
+          <div class="col-2"></div>
+          <div class="col-1"></div>
+        </div>
+      </div>
+      -->
+    </div>
+    <div class="col-auto cover-bar"></div>
+  </div>
+</div>
+
+<bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
+</bs-confirm-modal>
+<bs-simple-modal #wbsTypeCantDeleteModal [id]="'wbsTypeCantDeleteModal'"></bs-simple-modal>
+<bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal'"></bs-simple-modal>

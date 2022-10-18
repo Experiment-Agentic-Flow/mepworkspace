@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { using } from 'jasmine-test-cases';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/shared/application-settings/data-access';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -163,7 +163,7 @@ describe('MenuProjectsConfig', () => {
     });
 
     expect(emissions[0].menuTop.length).toEqual(4);
-    expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
+    expect(emissions[0].menuTop[2].link).toEqual('/123456/estimates');
     expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });

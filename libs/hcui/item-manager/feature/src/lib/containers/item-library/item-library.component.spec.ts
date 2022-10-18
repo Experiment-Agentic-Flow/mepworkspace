@@ -29,11 +29,11 @@ describe('ItemLibraryComponent', () => {
     navigate() {},
   };
 
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-    @Input() mepBusyPosition;
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   beforeEach(
@@ -163,7 +163,7 @@ describe('ItemLibraryComponent', () => {
           ItemManagerModalComponent,
           UniqueItemNameStubDirective,
           NoItemsComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

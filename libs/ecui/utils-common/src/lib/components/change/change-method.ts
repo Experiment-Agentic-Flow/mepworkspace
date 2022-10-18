@@ -24,6 +24,7 @@ export enum ChangeMethod {
     Recalculation = "Recalculation",
     Undo = "Undo",
     Redo = "Redo",
-    Reprice = "Reprice"
+    Reprice = "Reprice",
+    Duplicate = "Duplicate"
 }
 // DEV: Remember to add translation of new/updated methods to i18n json files

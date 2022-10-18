@@ -13,7 +13,7 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { from, Observable, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { first, map } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
@@ -331,6 +331,10 @@ export class ContentDataService {
     });
   }
 
+  getAllSearchComponents(searchValue: string, bodyFilters: ViewBodyFilter[]): Observable<any> {
+    return this.contentService.getAllSearchComponents(searchValue, bodyFilters);
+  }
+
   private async getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Promise<any> {
     return await this.contentService
       .getProductClassifications(classifyBy, bodyFilters)
@@ -421,9 +425,9 @@ export class ContentDataService {
     const areMainFilterPropertiesEqual =
       !!firstFilter &&
       !!secondFilter &&
-      firstFilter.componentGroup === secondFilter.componentGroup &&
-      firstFilter.discipline === secondFilter.discipline &&
-      firstFilter.productType === secondFilter.productType &&
+      firstFilter.componentGroup.toLowerCase() === secondFilter.componentGroup.toLowerCase() &&
+      firstFilter.discipline.toLowerCase() === secondFilter.discipline.toLowerCase() &&
+      firstFilter.productType.toLowerCase() === secondFilter.productType.toLowerCase() &&
       firstFilter.manufacturers.length === secondFilter.manufacturers.length &&
       firstFilter.manufacturers.every((firstFilterManufacturer) =>
         secondFilter.manufacturers.includes(firstFilterManufacturer)
@@ -485,12 +489,12 @@ export class ContentDataService {
       result = result && filterProperties.manufacturers.includes(productProperties.manufacturerName);
     }
     if (filterProperties.discipline) {
-      result = result && filterProperties.discipline === productProperties.tradeDisciplines;
+      result = result && filterProperties.discipline.toLowerCase() === productProperties.tradeDisciplines.toLowerCase();
     }
     return (
       result &&
-      filterProperties.componentGroup === productProperties.componentGroup &&
-      filterProperties.productType === productProperties.type
+      filterProperties.componentGroup.toLowerCase() === productProperties.componentGroup.toLowerCase() &&
+      filterProperties.productType.toLowerCase() === productProperties.type.toLowerCase()
     );
   }
 

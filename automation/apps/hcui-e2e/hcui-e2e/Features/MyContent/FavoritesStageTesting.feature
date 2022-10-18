@@ -112,8 +112,8 @@ Scenario: Edit Favorites List - name not unique
 
  @ignore
 Scenario: Add items to Favorites List - Assemblies
-  Given the user for <regionIndustry> has logged in
-  When the user adds Assembly items to a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds Assembly items to a Favorites List
   Then the Assembly items are added to the Favorites List
 
   Examples:
@@ -129,8 +129,8 @@ Scenario: Add items to Favorites List - Assemblies
 
 @ignore
 Scenario: Add items to Favorites List - Item Library
-  Given the user for <regionIndustry> has logged in
-  When the user adds Item Library items to a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds Item Library items to a Favorites List
   Then the Item Library items are added to the Favorites List
 
   Examples:

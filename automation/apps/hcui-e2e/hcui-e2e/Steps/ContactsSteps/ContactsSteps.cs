@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.Contacts;
+using hcui_e2e.Helpers.Contacts;
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
 using Newtonsoft.Json;
@@ -23,8 +23,8 @@ namespace hcui_e2e.Steps.ContactsSteps
       _contactsPage = contactsPage;
     }
 
-    [When(@"the user creates a contact")]
-    public void WhenTheUserCreatesAContact()
+    [When(@"the estimator creates a contact")]
+    public void WhenTheEstimatorCreatesAContact()
     {
       _contactHelper.CreateContact();
     }
@@ -41,8 +41,8 @@ namespace hcui_e2e.Steps.ContactsSteps
       _contactHelper.DeleteAllContacts();
     }
 
-    [When(@"the user deletes all contacts")]
-    public void WhenTheUserDeletesAllContacts()
+    [When(@"the estimator deletes all contacts")]
+    public void WhenTheEstimatorDeletesAllContacts()
     {
       _contactHelper.CreateContact();
       _contactHelper.DeleteAllContacts();
@@ -55,8 +55,8 @@ namespace hcui_e2e.Steps.ContactsSteps
       _contactsPage.NoItemsMessageValue().ShouldBe("There are no contacts to display. Create a contact by pressing the \"Create Contact\" button.");
     }
 
-    [When(@"the user edits a contact")]
-    public void WhenTheUserEditAContact()
+    [When(@"the estimator edits a contact")]
+    public void WhenTheEstimatorEditAContact()
     {
       _contactHelper.CreateContact();
       _contactHelper.UpdateContact();
@@ -72,21 +72,21 @@ namespace hcui_e2e.Steps.ContactsSteps
       _contactHelper.DeleteAllContacts();
     }
 
-    [When(@"the user cancels creates contact")]
-    public void WhenTheUserCancelsCreatesContact()
+    [When(@"the estimator cancels creates contact")]
+    public void WhenTheEstimatorCancelsCreatesContact()
     {
       _contactHelper.CancelCreateContact();
     }
 
-    [When(@"the user cancels edit contact")]
-    public void WhenTheUserCancelsEditContact()
+    [When(@"the estimator cancels edit contact")]
+    public void WhenTheEstimatorCancelsEditContact()
     {
       _contactHelper.CreateContact();
       _contactHelper.CancelUpdateContact();
     }
 
-    [When(@"the user cancels deletes contact")]
-    public void WhenTheUserCancelsDeletesContact()
+    [When(@"the estimator cancels deletes contact")]
+    public void WhenTheEstimatorCancelsDeletesContact()
     {
       _contactHelper.CreateContact();
       _contactHelper.CancelDeleteContact();

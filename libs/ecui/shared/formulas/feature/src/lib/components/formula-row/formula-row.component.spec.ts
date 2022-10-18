@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormulaRowComponent } from './formula-row.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -11,8 +11,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
+import { MockMatIconComponent } from '../edit-formula/edit-formula.component.spec';
 
 export const formulaServiceStub = <any>{
   getFormulas() { return of([]); },
@@ -52,7 +53,16 @@ describe('FormulaRowComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

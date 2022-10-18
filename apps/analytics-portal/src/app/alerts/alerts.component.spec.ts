@@ -20,6 +20,7 @@ import { ErrorService } from '../services/error.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -27,15 +28,15 @@ describe('AlertsComponent', () => {
 
   const fakeAlert: AlertViewModel = {
     alertDefinitionId: 'id',
-    trigger: AlertTrigger.Count,
+    trigger: AlertTrigger.COUNT,
     count: 2,
-    monitor: AlertMonitor.AdClick,
+    monitor: AlertMonitor.ADCLICKS,
     ads: ['ad1', 'ad2'],
     name: 'name',
     dataStartDate: 'startDate',
     dataEndDate: 'endDate',
     notificationEndDate: 'notifEndDate',
-    isNotifiedByEmail: false
+    emailSharing: null
   } as AlertViewModel;
 
   beforeEach(async () => {
@@ -73,7 +74,20 @@ describe('AlertsComponent', () => {
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith([new AlertViewModel()]);
+    expect(setAlertsSpy).toHaveBeenCalledWith([{
+      alertDefinitionId: undefined,
+      trigger: undefined,
+      count: undefined,
+      monitor: undefined,
+      ads: undefined,
+      companies: undefined,
+      commodities: undefined,
+      name: undefined,
+      dataStartDate: undefined,
+      dataEndDate: undefined,
+      notificationEndDate: undefined,
+      emailSharing: undefined
+    }]);
   }));
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
@@ -116,5 +130,22 @@ describe('AlertsComponent', () => {
   it('should set isCreating to true when editAlert is called', () => {
     component.editAlert();
     expect(component.isCreating).toEqual(true);
+  });
+
+  it('should not redirect to home if customer role is manufacturer', () => {
+    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
+    const navigateByUrlSpy = spyOn(component.router, 'navigateByUrl');
+    component.ngOnInit();
+
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+  });
+
+  it('should set alerts to an empty arry if the response to getalerts is null', () => {
+    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
+    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    component.ngOnInit();
+
+    expect(setAlertsSpy).toHaveBeenCalledWith([]);
   });
 });

@@ -113,11 +113,6 @@ button.btn.btn-primary.modalButton:disabled {
     & .ng-value-container {
       font-size: 14px;
       font-family: $sans-serif;
-      & .ng-placeholder {
-        font-style: italic;
-        // display: inline;
-        font-size: 12px;
-      }
     }
   }
 }

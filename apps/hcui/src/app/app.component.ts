@@ -1,14 +1,10 @@
-import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -28,7 +24,6 @@ import { menuType } from './menu/menu-type';
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
-    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
     private navigationFacade: NavigationFacade,
@@ -40,7 +35,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     combineLatest([
@@ -85,13 +80,13 @@ export class AppComponent implements OnInit, OnDestroy {
         ]);
       });
 
-    this.appSettingsFacade.companySettings$
+    this.appSettingsFacade.applicationSettings$
       .pipe(
         filter((companySettings) => companySettings != null && companySettings.region !== null),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((companySettings) => {
-        const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
+        const language = environment.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
       });

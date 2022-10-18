@@ -13,15 +13,15 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-platform-mep-contacts-ui',
       outputFile: 'shared-platform-mep-contacts-ui.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-contacts-ui/coverage'),
-      thresholds: {
+      check: {
         global: {
-          functions: 99,
-          statements: 99,
-          branches: 99,
-          lines: 99,
+          functions: 100,
+          statements: 100,
+          branches: 100,
+          lines: 100,
         },
       },
     },

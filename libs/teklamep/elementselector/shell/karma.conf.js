@@ -17,16 +17,16 @@ module.exports = function (config) {
       outputDir: join(__dirname, '../../../../testreports/teklamep-elementselector-shell'),
       outputFile: 'teklamep-elementselector-shell.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-elementselector-shell/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
-          statements: 97,
-          branches: 94,
-          functions: 95,
-          lines: 97,
+          statements: 92,
+          branches: 89,
+          functions: 90,
+          lines: 92,
         },
       },
     },

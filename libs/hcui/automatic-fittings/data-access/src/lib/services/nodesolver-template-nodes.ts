@@ -20,18 +20,21 @@ export const jsonNode90 = {
                      "Y":2.4169116296516188e-13,
                      "Z":750.0
                   },
-                  "diameter":42.0,
+                  "diameter":9999,
+                  "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
          "Id":"8056731e-17ac-48a7-80a6-70d8eac6e0fd",
          "PropertySet":{
-            "category":9,
-            "trimbleId":"7c23d661-e15f-4909-9af1-268d10859711",
-            "pipeLength":10,
+            "category":"Pipe",
+            "trimbleId":"",
             "isInputElement":true
          }
       },
@@ -54,28 +57,28 @@ export const jsonNode90 = {
                      "Y":2.4169116296516188e-13,
                      "Z":750.0
                   },
-                  "diameter":42.0,
+                  "diameter":9999,
+                  "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
          "Id":"0de8108f-91b3-43d5-b339-3648c0fbdf09",
          "PropertySet":{
-            "category":9,
-            "trimbleId":"7c23d661-e15f-4909-9af1-268d10859711",
-            "pipeLength":210,
+            "category":"Pipe",
+            "trimbleId":"",
             "isInputElement":true
          }
       }
    ],
    "Id":"993920f4-ab47-43f9-955c-526307702ff0",
    "PropertySet":{
-      "productLines":[
-         "Copper",
-         "Copper"
-      ],
+      "productLines":["UNKNOWN"],
       "intersectionPoint":{
          "X":-27.999999999999932,
          "Y":2.4169116296516188e-13,
@@ -106,18 +109,21 @@ export const jsonNode45 = {
                      "Y":0.0,
                      "Z":0.0
                   },
-                  "diameter":42.0,
+                  "diameter":9999,
+                  "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
          "Id":"8056731e-17ac-48a7-80a6-70d8eac6e0fd",
          "PropertySet":{
-            "category":9,
-            "trimbleId":"7c23d661-e15f-4909-9af1-268d10859711",
-            "pipeLength":10,
+            "category":"Pipe",
+            "trimbleId":"",
             "isInputElement":true
          }
       },
@@ -140,28 +146,28 @@ export const jsonNode45 = {
                      "Y":0.0,
                      "Z":0.0
                   },
-                  "diameter":42.0,
+                  "diameter":9999,
+                  "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
          "Id":"0de8108f-91b3-43d5-b339-3648c0fbdf09",
          "PropertySet":{
-            "category":9,
-            "trimbleId":"7c23d661-e15f-4909-9af1-268d10859711",
-            "pipeLength":500,
+            "category":"Pipe",
+            "trimbleId":"",
             "isInputElement":true
          }
       }
    ],
    "Id":"993920f4-ab47-43f9-955c-526307702ff0",
    "PropertySet":{
-      "productLines":[
-         "Copper",
-         "Copper"
-      ],
+      "productLines":["UNKNOWN"],
       "intersectionPoint":{
          "X":500.0,
          "Y":0.0,

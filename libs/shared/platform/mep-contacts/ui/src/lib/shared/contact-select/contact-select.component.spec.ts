@@ -1,13 +1,11 @@
 import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { ContactSelectComponent } from './contact-select.component';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { By } from '@angular/platform-browser';
 
@@ -123,6 +121,17 @@ describe('ContactSelectComponent', () => {
     }));
   });
 
+  describe('Selected Contacts', () => {
+    it('should display the selected contacts when specified', () => {
+      const expected =  [{ id: '1', email: 'contact-a@email.com' }, { id: '2', email: 'contact-a@email.com' }] as any;
+      component.selectedContacts = expected;
+      fixture.detectChanges();
+
+      const selectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      expect(selectComponent.selectedValues).toEqual(expected);
+    });
+  });
+
   using
     .cases(
       [
@@ -131,7 +140,8 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com']
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com'],
+      [{ id: undefined, firstName: undefined, lastName: undefined, email: 'mike.ralph@trimble.com', company: undefined }, 'mike.ralph@trimble.com'],
     )
     .it(
       'getContactFormattedName should retrieve formatted name of a contact',
@@ -556,7 +566,7 @@ describe('ContactSelectComponent', () => {
         tick();
 
         const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
-        expect(inputError.nativeElement.outerText).toContain('.contacts.pleaseAddContact');
+        expect(inputError.nativeElement.outerText).toContain('.contacts.emailAddressRequired');
       })
     );
   });
@@ -839,5 +849,46 @@ describe('ContactSelectComponent', () => {
     };
     const emailOnlyContact: Contact = component.addTag('test@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  describe('isRequired validation', () => {
+    it('should NOT validate when other input bindings are changed', () => {
+      component.contactSelectForm.updateValueAndValidity = jasmine.createSpy('updateValueAndValidity');
+      component.ngOnChanges({ hideDropdown: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+
+      expect(component.contactSelectForm.updateValueAndValidity).not.toHaveBeenCalled();
+    });
+
+    it('should NOT display a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
+      // Arrange (show error)
+      component.isRequired = true;
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Act
+      component.isRequired = false;
+      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Assert
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+      expect(requiredErrorLabel).toBeNull();
+    });
+
+    it('should NOT display a validation error when the form has been touched and the isRequired input property changes to false', () => {
+      component.isRequired = true;
+      spyOnProperty(component.formDirective, 'touched', 'get').and.returnValue(true);
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Act
+      component.isRequired = false;
+      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Assert
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+      expect(requiredErrorLabel).toBeNull();
+    });
   });
 });

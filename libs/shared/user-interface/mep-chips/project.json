@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-chips/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-chips/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-chips/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-chips/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-chips"]
+    }
+  },
+  "tags": []
+}

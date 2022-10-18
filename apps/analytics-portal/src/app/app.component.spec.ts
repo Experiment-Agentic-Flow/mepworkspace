@@ -2,8 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as moment from 'moment';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { of, Subscription } from 'rxjs';
 import { IdentityService } from './services/identity.service';
 import { environment } from '../environments/environment';
 import { MockIdentityService } from '../testing/mocks/mock-identity-service';
@@ -13,6 +11,7 @@ import { AppComponent } from './app.component';
 import { AppModule } from './app.module';
 import { StateService } from './services/state.service';
 import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
+import { ModalService } from './services/modal.service';
 
 describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
@@ -29,7 +28,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: StateService, asClass: MockStateService },
         { provide: IdentityService, asClass: MockIdentityService},
-        { provide: BsModalService, asClass: MockModalService }
+        { provide: ModalService, asClass: MockModalService }
       ],
       imports: [AppModule, RouterTestingModule.withRoutes([])]
     });
@@ -74,7 +73,7 @@ describe('AppComponent', () => {
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
     expect(component.bsModalRef.content).toEqual(jasmine.any(RefreshTokenComponent));
-    component.bsModalRef.hide();
+    // component.bsModalRef.hide();
   });
 
   // eslint-disable-next-line max-len

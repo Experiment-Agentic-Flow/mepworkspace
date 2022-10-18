@@ -36,13 +36,13 @@ describe(BreadcrumbComponent.name, () => {
     helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
 
     let elem = helper.getById("bcrumb0");
-    expect(elem.innerText).toBe("CHANGED");
+    expect(elem.innerText).toBe("Changed");
 
     elem = helper.getById("bcrumb1");
-    expect(elem.innerText).toBe("ITEM2");
+    expect(elem.innerText).toBe("Item2");
 
     elem = helper.getById("bcrumb2");
-    expect(elem.innerText).toBe("ITEM3");
+    expect(elem.innerText).toBe("Item3");
   });
 
   it('should navigate to the given url', () => {

@@ -1,0 +1,370 @@
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from './discovery-item.mapper';
+
+describe('Discovery Item Mapper', () => {
+  it(`should handle 'NULL' size from discovery item response`, () => {
+    const discoveryItemResponse = <DiscoveryItemResponse>{
+      componentId: 'component-id-1',
+      componentName: 'NULL',
+      references: {
+        catalogNumber: 'catalog-number-1',
+      },
+      product: {
+        class: 'class-1',
+        description: 'description-1',
+        manufacturerName: 'manufacturer-name-1',
+      },
+      attributes: {
+        measureType: 'measure-type-1',
+      },
+      contributors: [
+        {
+          provider: 'traser',
+          data: {
+            column3Price: 1000,
+            uomQuantity: 100,
+          },
+        },
+        {
+          provider: 'accubid',
+          data: {
+            accubidLabor: 100,
+            uomQuantity: 10,
+          },
+        },
+      ],
+    };
+
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+      jasmine.objectContaining({
+        catalogNumber: 'catalog-number-1',
+        id: 'component-id-1',
+        itemDescription: 'description-1',
+        itemType: 'class-1',
+        laborHours: 100,
+        laborQuantity: 10,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: 'measure-type-1',
+        size: 'No Size',
+        priceLaborUnit: 0,
+        priceQuantity: 100,
+        unitPrice: 1000,
+      })
+    );
+  });
+
+  describe('Price Labor Unit is enabled', () => {
+    it('should map discovery item from the discovery item response', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'traser',
+            data: {
+              column3Price: 1000,
+              uomQuantity: 100,
+            },
+          },
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 100,
+          laborQuantity: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceLaborUnit: 0,
+          priceQuantity: 100,
+          unitPrice: 1000,
+        })
+      );
+    });
+  });
+
+  describe('Price Labor Unit is not enabled', () => {
+    it('should adjust price and labor if price unit is greater than labor unit', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'traser',
+            data: {
+              column3Price: 1000,
+              uomQuantity: 100,
+            },
+          },
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 1000,
+          laborQuantity: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceLaborUnit: 100,
+          priceQuantity: 100,
+          unitPrice: 1000,
+        })
+      );
+    });
+
+    it('should adjust price and labor if labor unit is greater than price unit', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'traser',
+            data: {
+              column3Price: 100,
+              uomQuantity: 10,
+            },
+          },
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 1000,
+              uomQuantity: 100,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 1000,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceLaborUnit: 100,
+          priceQuantity: 10,
+          unitPrice: 1000,
+        })
+      );
+    });
+
+    it('should handle traser data is undefined', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'traser',
+            data: {
+              column3Price: 1000,
+              uomQuantity: 100,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 0,
+          laborQuantity: 0,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceLaborUnit: 100,
+          priceQuantity: 100,
+          unitPrice: 1000,
+        })
+      );
+    });
+
+    it('should accubid traser data is undefined', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 100,
+          laborQuantity: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceLaborUnit: 10,
+          priceQuantity: 0,
+          unitPrice: 0,
+        })
+      );
+    });
+  });
+
+  describe("Model sources", () => {
+    it("should add 'buildingData' as a source if data contains 'BuildingData' as references.internalSources", () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'NULL',
+        references: {
+          catalogNumber: 'catalog-number-1',
+          internalSources: [
+            'RandomStuff',
+            'BuildingData',
+            'BuildingDataId',
+          ]
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("buildingData");
+    });
+
+    it("should add 'materia' as a source if data has a contributor with provider 'materia'", () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'NULL',
+        references: {
+          catalogNumber: 'catalog-number-1',
+          internalSources: [
+            'RandomStuff',
+            'BuildingData',
+            'BuildingDataId',
+          ]
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'materia',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("materia");
+    });
+  });
+});

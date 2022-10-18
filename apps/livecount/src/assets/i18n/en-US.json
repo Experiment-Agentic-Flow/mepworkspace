@@ -136,6 +136,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -195,6 +196,7 @@
     "regionSelectBoxTitle": "Select Region",
     "regionSelectBoxText": "Choose your country",
     "industrySelectBoxTitle": "Select Industry",
+    "industriesSelectBoxTitle": "Select Industries",
     "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
@@ -203,6 +205,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "industryResetSuccessfully": "Industry successfully reset",
+    "industriesResetSuccessfully": "Selected industries updated successfully",
     "industryResetError": "An error occurred, please try again."
   },
   "subJob": {

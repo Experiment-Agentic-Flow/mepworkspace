@@ -1,0 +1,51 @@
+@import '../../../../styles.scss';
+
+.docked-pane {
+  width: 304px;
+  border: 1px solid $col_gray_1;
+  padding-bottom: 16px;
+  background-color: $col_white;
+
+  position: fixed;
+  top: 112px;
+  z-index: 2;
+}
+
+.pane-header {
+  height: 44px;
+  background-color: $col_gray_half;
+  color: $col_gray_8;
+  padding: 8px;
+  & h2 {
+    line-height: 28px;
+  }
+}
+
+.pane-input-field {
+  padding-left: 8px !important;
+}
+
+.pane-message {
+  padding: 16px;
+}
+
+.item-required-mark {
+  color: $col_red;
+}
+
+.pane-button-container {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 8px;
+
+  & .t-button {
+    padding: 0 16px;
+    margin: 0 8px 0 0;
+  }
+}
+
+#clearInputButton {
+  font-size: 16px;
+  top: 31px;
+  right: 20px;
+}

@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of } from 'rxjs';
-
-import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
 
 describe('SharedAnnotationsDataAccessStateService', () => {
-  let service: SharedAnnotationsDataAccessStateService;
+  let sharedAnnotationsDataAccessStateService: SharedAnnotationsDataAccessStateService;
+  let notifyDetachedWindowService: NotifyDetachedWindowService;
 
   const mepAuthStub = {
     userId$: of('a1'),
@@ -18,58 +19,55 @@ describe('SharedAnnotationsDataAccessStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
-  const notifyService = {
-    notifyDetachedWindows() {},
-  };
 
   beforeEach(() => {
+    notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
+    spyOnAllFunctions(notifyDetachedWindowService);
+
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
-        { provide: NotifyDetachedWindowService, useFactory: () => notifyService },
+        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
 
   it('should be created', () => {
-    service = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    expect(service).toBeTruthy();
+    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+    expect(sharedAnnotationsDataAccessStateService).toBeTruthy();
   });
 
   it('should set value for userId$', () => {
-    service = TestBed.inject(SharedAnnotationsDataAccessStateService);
+    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
     let result;
-    service.userId$.subscribe((value) => (result = value));
+    sharedAnnotationsDataAccessStateService.userId$.subscribe((value) => (result = value));
 
     expect(result).toEqual('a1');
   });
 
   it('should set value for userName$', () => {
-    service = TestBed.inject(SharedAnnotationsDataAccessStateService);
+    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
     let result;
-    service.userName$.subscribe((value) => (result = value));
+    sharedAnnotationsDataAccessStateService.userName$.subscribe((value) => (result = value));
 
     expect(result).toEqual('b2');
   });
 
-  it('should call notifyDetachedWindows() to notify detached window', () => {
-    service = TestBed.inject(SharedAnnotationsDataAccessStateService);
-    const notifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+  it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
+    sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+    sharedAnnotationsDataAccessStateService.notifyActiveAnnotationsUpdated();
 
-    const notifyServiceSpy = spyOn(notifyDetachedWindowService, 'notifyDetachedWindows');
-    service.notifyDetachedWindows();
-
-    expect(notifyServiceSpy).toHaveBeenCalled();
+    expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
   });
 
   describe('enableDetachedWindows$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedAnnotationsDataAccessStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+        sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
+        expect(sharedAnnotationsDataAccessStateService.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

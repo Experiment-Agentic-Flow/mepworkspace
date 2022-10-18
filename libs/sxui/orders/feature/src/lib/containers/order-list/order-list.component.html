@@ -1,0 +1,9 @@
+<div class="order-list-container" *transloco="translationBaseSelector">
+  <div class="order-navigation-breadcrumbs">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
+  </div>
+
+  <div class="order-list-grid-container">
+    <mep-sxui-order-list-grid [isProductNameVisible]="false" [orders]="orders$ | async"></mep-sxui-order-list-grid>
+  </div>
+</div>

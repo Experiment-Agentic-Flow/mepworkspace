@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import {
+  applicationSettingsFailure,
+  updateApplicationSettingsLoading,
+} from '@hcworkspace/shared/application-settings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
@@ -9,12 +12,11 @@ import {
   MepAuthenticateActionTypes,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { acceptedTermsSuccess, userHasAcceptedTerms } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { routerStub } from 'apps/livecount/stubs/angularStubs';
@@ -103,22 +105,31 @@ describe('LoginEffects', () => {
     });
   });
 
-  it('should dispatch GetSession on loadLicenseSuccess action', () => {
+  it('should dispatch GetSession on TermsActions.userHasAcceptedTerms action', () => {
     const subject: LoginEffects = TestBed.inject(LoginEffects);
 
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
-    expect(subject.loadLicenseSuccess$).toBeObservable(hot('a', { a: new GetSession() }));
+    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should call userHasAcceptedTerms$ when customer$ having values', () => {
-    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1 } as Customer);
+  it('should dispatch GetSession on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginEffects = TestBed.inject(LoginEffects);
 
-    actions$ = hot('(ab)', { a: userHasAcceptedTerms, b: acceptedTermsSuccess });
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
+  it('should call loadLicense$ on CustomerActions.CustomerSelected ', () => {
+    const customer = { accountId: 'test', licenseType: 1 } as Customer;
+    customerFacade.customer$ = of(customer);
+
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected({ customer }) });
     const subject = TestBed.inject(LoginEffects);
 
-    expect(subject.userHasAcceptedTerms$).toBeObservable(
-      hot('(cc)', { c: LicenseActions.loadLicense({ customerId: 'test', licenseType: 1 }) })
+    expect(subject.loadLicense$).toBeObservable(
+      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
     );
   });
 
@@ -179,15 +190,19 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+    );
     expectNavigatedTo('apiError');
   });
 
   it('should redirect to api error page on application settings error', () => {
-    actions$ = hot('a', { a: new ApplicationSettingsError('') });
+    actions$ = hot('a', { a: applicationSettingsFailure({ error: '' }) });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+    );
     expectNavigatedTo('apiError');
   });
 
@@ -237,13 +252,23 @@ describe('LoginEffects', () => {
     });
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
     customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(<any>{}) });
+    const trimbleLicense: TrimbleLicense = {
+      id: 'id-license',
+      accountName: 'account-name',
+      features: [],
+      accountId: 'account-id',
+      uuid: 'uuid',
+      expires: new Date(),
+      productSku: '',
+    };
+
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
 
     const effects = TestBed.inject(LoginEffects);
 
-    expect(effects.customerSelected$).toBeObservable(
+    expect(effects.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
   });

@@ -5,7 +5,7 @@ import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+import { TopazItemResponse, TopazMultipleItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,118 +24,6 @@ export class TopazSearchService {
       take(1),
       map((searchResults) => searchResults.map((item) => this.mapTopazResponseToViewModel(item)))
     );
-  }
-
-  //at the moment this is mock data, swap for real uri when service endpoints are available
-  getMulitpleItemsDetails(itemIds: string[], isNoToasterOnError: boolean = false): Observable<any[]> {
-    return of(
-      [
-        {
-          componentId: "503a3d7a-ca50-4218-b2fb-6962ff7154ec",
-          componentName: "3/4\"",
-          catalogNumber: "SCH16B",
-          productName: "1-Piece Strut Clamp - Zinc Plated",
-          productLine: "Zinc Plated Steel Strut Clamps",
-          productClass: "Clamps",
-          productType: "1-Piece Strut Clamp",
-          manufacturerName: "ERICO",
-          description: "1-Piece Strut Clamp - Zinc Plated",
-          material: "Steel",
-          measureType: "Count",
-          componentGroup: "Hangers",
-          accubid: {
-              description: "1-Piece Strut Clamp - Zinc Plated",
-              attributes: "3/4\"",
-              uom: "C",
-              uomQuantity: 100,
-              accubidLabor: "5.1000",
-              accubidAdd25Percent: "6.375000",
-              accubidAdd50Percent: "7.65000"
-          },
-          traser: {
-              column3Price: "172.6200",
-              listPrice: "172.6200",
-              currency: "USD",
-              priceEffectiveDate: "2019-12-04T00:00:00Z",
-              priceStatus: "",
-              uom: "C",
-              uomQuantity: 100,
-              packageType: "BX",
-              packageUom: "EA",
-              packageQuantity: "100.0000"
-          }
-        },
-        {
-            componentId: "c562041d-7894-4996-bba7-8d31b3f23459",
-            componentName: "1-5/8\" D",
-            catalogNumber: "B24-120-GLV",
-            productName: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-            productLine: "Pre-Galvanized Steel Strut & Fittings",
-            productClass: "Metal Framing Channel",
-            productType: "Solid Channel",
-            manufacturerName: "B-Line",
-            description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-            material: "Steel",
-            measureType: "Count",
-            componentGroup: "Hardware",
-            accubid: {
-                description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-                attributes: "1-5/8\" D",
-                uom: "C",
-                uomQuantity: 100,
-                accubidLabor: "10.0000",
-                accubidAdd25Percent: "12.500000",
-                accubidAdd50Percent: "15.00000"
-            },
-            traser: {
-                column3Price: "488.0000",
-                listPrice: "488.0000",
-                currency: "USD",
-                priceEffectiveDate: "2020-10-19T00:00:00Z",
-                priceStatus: "",
-                uom: "C",
-                uomQuantity: 100,
-                packageType: "PK",
-                packageUom: "EA",
-                packageQuantity: "500.0000"
-            }
-        },
-        {
-            componentId: "ec3b6a65-903c-4461-9c46-a9989d802429",
-            componentName: "3/8-16 x 2-1/4\"",
-            catalogNumber: "7410SD1",
-            productName: "Stud (Wedge) Anchor - Plated Steel",
-            productLine: "Plated Steel Anchors",
-            productClass: "Anchors",
-            productType: "Wedge Anchor",
-            manufacturerName: "Powers Fasteners",
-            description: "Stud (Wedge) Anchor - Plated Steel",
-            material: "Steel",
-            measureType: "Count",
-            componentGroup: "Hardware",
-            accubid: {
-                description: "Stud (Wedge) Anchor - Plated Steel",
-                attributes: "3/8-16 x 2-1/4\"",
-                uom: "C",
-                uomQuantity: 100,
-                accubidLabor: "12.0000",
-                accubidAdd25Percent: "15.000000",
-                accubidAdd50Percent: "18.00000"
-            },
-            traser: {
-                column3Price: "53.5754",
-                listPrice: "53.5754",
-                currency: "USD",
-                priceEffectiveDate: "2020-08-01T00:00:00Z",
-                priceStatus: "",
-                uom: "C",
-                uomQuantity: 100,
-                packageType: "PK",
-                packageUom: "EA",
-                packageQuantity: "50.0000"
-            }
-        }
-      ]);
   }
 
   doSearchRequests(searchConfig: TopazDataFilter): Observable<TopazItemResponse[]> {

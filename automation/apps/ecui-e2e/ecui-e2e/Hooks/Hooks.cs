@@ -6,8 +6,7 @@ using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
@@ -22,13 +21,14 @@ namespace ecui_e2e.Hooks
     public enum UserAccount
     {
       ECQAPoovin,
-      ECQAVenkat
+      ECQAVenkat,
+      ECQABharath
     }
 
     [BeforeFeature]
     public static void BeforeFeatureRun(WebDriverManager webDriverManager)
     {
-      _testUserAccount = UserAccount.ECQAVenkat.ToString();
+      _testUserAccount = UserAccount.ECQAPoovin.ToString();
 
       // To Do - Modify the below condition to verify the enum value against the json file
 

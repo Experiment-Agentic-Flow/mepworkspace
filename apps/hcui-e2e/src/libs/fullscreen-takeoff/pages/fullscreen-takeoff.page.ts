@@ -9,7 +9,7 @@ export class FullscreenTakeoff {
     auditTrailIcon = browser.element(by.id('estimateTakeoffAuditTrail'));
     searchInputBox = browser.element(by.id('contentSearchInput'));
     searchButton = browser.element(by.id('btnSearch'));
-    busyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
+    busyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-spinner"]'));
     itemsTable = browser.element(by.id('takeoffAuditTrailGrid')).element(by.css('[class^="dx-datagrid-headers dx-datagrid-nowrap"]')).element(by.tagName('table')).element(by.tagName('tbody'));
     allRowsInAuditTrailGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-column-lines dx-header-row"]'));
     deleteButton = browser.element(by.id('delete-selected-row'));

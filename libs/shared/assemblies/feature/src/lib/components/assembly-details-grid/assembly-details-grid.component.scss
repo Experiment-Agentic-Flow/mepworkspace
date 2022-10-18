@@ -3,6 +3,7 @@
 #assemblyDetailsGridContainer {
   height: 100%;
   overflow: hidden;
+  padding-top:1px;
 }
 
 :host ::ng-deep #assemblyDetailsGridContainer mep-grid .dx-sort {
@@ -14,7 +15,10 @@
     .dx-datagrid-rowsview {
       border: none;
     }
-  }
+  } 
+  .dx-toolbar .dx-toolbar-items-container {
+    height: 35px;
+  }  
 }
 
 :host ::ng-deep .mep-grid-compact {

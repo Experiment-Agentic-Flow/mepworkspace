@@ -90,7 +90,6 @@ export const environment = {
     manufacturer: {
       ads: 'c80a56a7-e409-4942-b5e7-2547b906c894',
       downloads: '4b22fbf4-0b96-4259-bec8-71e868845364',
-      marketShare: 'b2391270-8ded-4316-a235-e1a672610f55',
       quoteLosses: '4b03a11b-6b3a-4e3c-89bb-b6374c57124b',
       quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
       score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
@@ -101,13 +100,12 @@ export const environment = {
 
   reportIds: {
     manufacturer: {
+      contentHealth: '8095ecc5-0cc9-4812-9cc6-fb8b714ac0bc',
       ads: 'de2bac42-5bb5-4f20-a9d5-84bca31b9cad',
       itemSearch: '3fb53426-20f7-465f-838a-3a8f662137c9',
       downloads: 'f4989b6c-be46-4a92-a25f-da2a63e3f40a',
-      marketShare: '46586ea8-d50e-48fa-82ec-b222abecfb8f',
       estimates: 'cd96219c-4198-4321-b756-f3125c587846',
       quotes: 'ddc69f63-bc24-4dcb-af4b-f0a5783d10f2',
-      projectInsights: '72063e3c-fe2b-4f77-952f-a2c2c72ba68c',
       models: '8f617de0-4739-40bd-894c-ad6b8231e7fd'
     },
     contractor: {

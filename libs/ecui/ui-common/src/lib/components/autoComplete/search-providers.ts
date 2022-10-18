@@ -37,7 +37,7 @@ export class PlaceSearchType implements ISearchType {
 
 // TName must have name and id props
 export class NameSearchType<T> implements ISearchType {
-    private readonly namedValue: T;
+    public readonly namedValue: T;
 
     constructor(namedValue: T) {
         this.namedValue = namedValue;
@@ -62,7 +62,7 @@ export class SearchProvider {
     // Get suggestions given an input and sender ID
     suggest(input: string, id?: string) { return 0; }
 
-    reloadSuggestions(noSortNeeded: boolean) {}
+    reloadSuggestions(noSortNeeded: boolean = false) {}
 
     protected suggestImpl(input: string, id?: string) {}
 
@@ -142,26 +142,31 @@ export class NameSearchProvider<T> extends SearchProvider {
             this.items.push(nst);
             this.suggestions.push(nst);
         });
-        if(!noSortNeeded) this.sortSuggestions();
+
+        if (!noSortNeeded) 
+          this.sortSuggestions();
     }
     
     matchItem(name: string): NameSearchType<T> {
+        if ( ! this.items)
+          return undefined;
+
         // It returns the matched item
         let text = name.toString().trim().trimExtraSpaces();
-        let match= this.items.firstOrDefault(i => i.toString().trim().trimExtraSpaces() === text);
+        let match = this.items.firstOrDefault(i => i.toString().trim().trimExtraSpaces() === text);
         return match;
     }
 
     getEnteredValue(entered: string): string {
         // const found = this.findItem(entered);
         const found = this.matchItem(entered);
-        return found? found.toString() : undefined;
+        return found ? found.toString() : undefined;
     }
 
     getEnteredId(entered: string): string {
         const found = this.matchItem(entered);
         // return the id
-        return found  ? found.getValue()['id'] : undefined;
+        return found ? found.getValue()['id'] : undefined;
     }
     
     getSelectedValue(selected: SuggestionSelection): string {
@@ -172,20 +177,26 @@ export class NameSearchProvider<T> extends SearchProvider {
         return (selected.suggestion as NameSearchType<T>).getValue();
     }
 
+    getSelectedObject(selected: SuggestionSelection): any {
+      // return the formula
+      return (selected.suggestion as NameSearchType<T>).namedValue;
+    }
+
     addItem(entry: T) {
         this.items.push(new NameSearchType(entry));
     }
 
     findItem(name: string): NameSearchType<T> {
-        const lower = name.toLowerCase();
-        return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+        const lower = FieldUtils.toLocaleLowerCase(name);
+        return this.items.firstOrDefault(i => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
     }
 
     // Reload suggestions for showing them all
     reloadSuggestions( noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
-        if(!noSortNeeded) this.sortSuggestions();
+        if (!noSortNeeded) 
+          this.sortSuggestions();
     }
 
     get canEdit() { return true; }
@@ -201,9 +212,9 @@ export class NameSearchProvider<T> extends SearchProvider {
         if (!this.hasItems)
             return;
 
-        const lowerInput = input.toLowerCase();
+        const lowerInput = FieldUtils.toLocaleLowerCase(input);
         for (let i = 0; i < this.items.length; i++) {
-            const lowerName = this.items[i].toString().toLowerCase();
+            const lowerName = FieldUtils.toLocaleLowerCase(this.items[i].toString());
             // TODO: Hilite matching chars
             if (!lowerInput || lowerName.indexOf(lowerInput) > -1) {
                 this.suggestions.push(this.items[i]);
@@ -268,7 +279,7 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     // Reload suggestions for showing them all
-    reloadSuggestions() {
+    reloadSuggestions(noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
         // And there
@@ -317,7 +328,9 @@ export class FormulaSearchType implements ISearchType {
         return this.text;
     }
 
-    getValue() { return this.namedValue; }
+    getValue() { 
+      return this.namedValue; 
+    }
 }
 
 export class FormulaSearchProvider extends SearchProvider {
@@ -348,7 +361,7 @@ export class FormulaSearchProvider extends SearchProvider {
     }
 
     // Reload suggestions for showing them all
-    reloadSuggestions() {
+    reloadSuggestions(noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
         // And there

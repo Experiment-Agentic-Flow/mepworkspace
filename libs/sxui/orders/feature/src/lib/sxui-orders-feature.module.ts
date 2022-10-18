@@ -1,3 +1,6 @@
+import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
+import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
+import { OrderStatusCellTemplateComponent } from './components/order-list-grid/templates/order-status-cell-template.components';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
@@ -20,6 +23,10 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderListComponent } from './containers/order-list/order-list.component';
+import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -27,6 +34,22 @@ export const ordersFeatureRoutes: Route[] = [
     component: OrdersComponent,
     canDeactivate: [CanDeactivateGuard]
   },
+  {
+    path: 'myorders',
+    component: MyOrdersComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuMyOrders']
+    }
+  },
+  {
+    path: 'orderlist',
+    component: OrderListComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuProjects'],
+    }
+  }
 ];
 
 @NgModule({
@@ -48,6 +71,7 @@ export const ordersFeatureRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     OrdersComponent,
@@ -55,6 +79,12 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsComponent,
     OrderItemsCellTemplateComponent,
     OrderSelectionComponent,
+    OrderListComponent,
+    MyOrdersComponent,
+    OrderListGridComponent,
+    OrderStatusCellTemplateComponent,
+    PurchaseOrderCellTemplateComponent,
+    OrderProjectNameCellTemplateComponent
   ],
   providers: [
     {

@@ -15,15 +15,25 @@
       "deleteButtonDisabledTooltip": "Select an assembly to delete",
       "successDelete": "Assembly was deleted",
       "failureDelete": "Assembly was not deleted",
+      "successSaveAssembly": "Assembly was saved",
+      "failureSaveAssembly": "Assembly was not saved",
       "createAssemblyButton": "Create Assembly",
-      "permanentlyDeleteAssembly": "Confirm you want to delete this assembly"
+      "permanentlyDeleteAssembly": "Confirm you want to delete this assembly",
+      "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
+      "saveButton":"Save",
+      "closeButton":"Close"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
       "size": "Size",
       "base":"Base",
       "qty": "Qty",
-      "assemblyQuantityMessage": "This value must be a number greater than 0"
+      "assemblyQuantityMessage": "This value must be a number greater than 0",
+      "assembly3DQuantityMessage": "Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.",
+      "deleteButtonTooltip": "Delete Item",
+      "deleteButtonDisabledTooltip": "Select item to delete",
+      "successDeleteItem": "Item was deleted from assembly",
+      "failureDeleteItem": "Item was not deleted from assembly"
     },
     "assembliesContentSearch": {
       "library": "Library",
@@ -59,7 +69,8 @@
       "folderNamePlaceholder": "Enter name",
       "createNewFolderSuccess": "New folder was successfully created",
       "createNewFolderFailure": "New folder was not added",
-      "invalidFolderName": "You entered an invalid name"
+      "invalidFolderName": "You entered an invalid name",
+      "uniqueFolderNameRequired": "Unique folder name is required"
     },
      "folderTree":{
      "searchPlaceholder": "Search entire assembly library"

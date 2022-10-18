@@ -16,7 +16,11 @@ test.describe('Element Selector edit tests', () => {
   const unavailableId = 'bdda433a-dda9-4f6c-b15b-b9e1263d462c';
   const availableFittingId = 'f6824b8b-585a-4e6d-8623-9245bce6d42f'; // tee fitting
   const availablePipeId = '54ebaeea-ac84-4301-9918-880625ac816e';
+  const availableDuctFittingId = 'f9970cb7-c4cd-44ed-b6d2-dd4b328322fb'; // tee fitting
+  const availableDuctId = '81112131-a3ce-4d2f-bbdd-336802ce818b';
+
   const wrongId = 'wrongId';
+  const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -30,14 +34,20 @@ test.describe('Element Selector edit tests', () => {
     await pageObject.navigateToUrl(computedUrl);
   });
 
+  test('Test should check if the page is running', async ({ page }) => {
+    expect(page.url()).toContain(localhost);
+  });
+
   [
-    { openMode: fittingsOpenMode, elementId: availableFittingId },
-    { openMode: '', elementId: availablePipeId },
+    { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping" },
+    { openMode: '', elementId: availablePipeId, discipline:"Piping" },
+    { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
+    { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal" },
   ].forEach((testCase) =>
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({
       page,
     }) => {
-      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId, 'true');
+      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId, 'true', testCase.discipline);
       await page.goto(computedUrl);
 
       const noOfProperties = await pageObject.getNoOfProperties();
@@ -53,6 +63,21 @@ test.describe('Element Selector edit tests', () => {
       }
     })
   );
+
+  test(`Test if loading screen apear for properties and tree view `, async () => {
+    const loadingScreenTreeView = await pageObject.getProductLinesLoadingScreen();
+    const isVisibleLoadingTreeView = await loadingScreenTreeView.isVisible();
+
+    const loadingScreenSelectablePropsType = await pageObject.getSelectablePropsLoadingScreen(0);
+    const isVisibleLoadingSelectablePropsType = await loadingScreenSelectablePropsType.isVisible();
+
+    const loadingScreenSelectablePropsDiam = await pageObject.getSelectablePropsLoadingScreen(1);
+    const isVisibleLoadingSelectablePropsDiam = await loadingScreenSelectablePropsDiam.isVisible();
+
+    expect(isVisibleLoadingTreeView).toEqual(true);
+    expect(isVisibleLoadingSelectablePropsType).toEqual(true);
+    expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
+  });
 
   test('Test if selecting another product line resets the properties columns', async () => {
     const secondProductLine = await pageObject.getProductLine(1);
@@ -70,7 +95,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if fittings filter is set correctly', async () => {
-    const fittingFilterInput = await pageObject.getFittingFilterInput();
+    const fittingFilterInput = await pageObject.getFilterInput(pageObject.fittingId);
 
     expect(await fittingFilterInput.inputValue()).toBe('Tee');
   });
@@ -107,5 +132,9 @@ test.describe('Element Selector edit tests', () => {
     const error = await pageObject.getError();
 
     expect(error).toBeDefined();
+  });
+
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

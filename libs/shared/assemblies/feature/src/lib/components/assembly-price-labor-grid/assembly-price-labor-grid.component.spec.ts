@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
-
 
 describe('AssemblyPriceLaborGridComponent', () => {
   const mockGridOptions = {
@@ -17,7 +17,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
   } as MEPGridOptions;
   const activatedRouteMock = {
     paramMap: of({
-      get: () => { },
+      get: () => {},
     }),
   } as any;
 
@@ -25,12 +25,15 @@ describe('AssemblyPriceLaborGridComponent', () => {
     get assemblyItems$() {
       return of();
     },
-  }
+    get topazItems$() {
+      return of();
+    },
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AssemblyPriceLaborGridComponent],
+      declarations: [AssemblyPriceLaborGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
           provide: AssemblyPriceLaborGridConfig,
@@ -42,6 +45,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
 
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -72,26 +76,41 @@ describe('AssemblyPriceLaborGridComponent', () => {
     const component = fixture.componentInstance;
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-    spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(of([
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
-      },
-      {
-        itemDescription: 'Item description 2',
-        size: '3/4',
-        base: 'Length',
-        quantity: 22,
-        price: 1500,
-        labor: 225,
-        priceLaborUnit: 100,
-      },
-    ]));
+    spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(
+      of([
+        {
+          id: '1',
+          topazId: '11',
+          base: 'Count',
+          quantity: 5,
+        },
+      ])
+    );
+    spyOnProperty(assembliesFacade, 'topazItems$').and.returnValue(
+      of([
+        {
+          id: '12',
+          itemDescription: 'description 1',
+          size: '1/2',
+          price: 5,
+          labor: 2,
+          priceLaborUnit: 3,
+          measureType: 'Count',
+          hasMateria3DImage: true
+
+        },
+        {
+          id: '11',
+          itemDescription: 'description 2',
+          size: '3/4',
+          price: 5,
+          labor: 2,
+          priceLaborUnit: 3,
+          measureType: 'Count',
+          hasMateria3DImage: true
+        },
+      ])
+    );
 
     const calculatePriceAndLaborSpy = spyOn(component, 'calculatePriceAndLabor');
     const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
@@ -107,34 +126,45 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
   describe('calculatePriceAndLabor', () => {
     it('should calculate total price and labor per assembly unit', () => {
-      const items = [
+      const assemblyItems = [
+        {
+          base: 'Count',
+          quantity: 5,
+          id: '11',
+          topazId: '11TopazId',
+        },
+        {
+          base: 'Count',
+          quantity: 22,
+          id: '21',
+          topazId: '21TopazId',
+        },
+      ] as AssemblyItem[];
+
+      const topazItems = [
         {
           itemDescription: 'Item description 1',
           size: '1/2',
-          base: 'Cnt',
-          quantity: 5,
           price: 250,
           labor: 12,
           priceLaborUnit: 10,
-          id:'11'
+          id: '11TopazId',
         },
         {
           itemDescription: 'Item description 2',
           size: '3/4',
-          base: 'Cnt',
-          quantity: 22,
           price: 1500,
           labor: 225,
           priceLaborUnit: 100,
-          id:'21'
+          id: '21TopazId',
         },
-      ];
+      ] as TopazItem[];
 
       const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const result = component.calculatePriceAndLabor(items);
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
       expect(result[0].price).toEqual(455);
       expect(result[0].labor).toEqual(55.5);

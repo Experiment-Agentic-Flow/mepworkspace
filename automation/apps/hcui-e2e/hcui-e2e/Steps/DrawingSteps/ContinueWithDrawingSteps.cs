@@ -1,7 +1,7 @@
 using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using Shouldly;
 using System;
@@ -26,8 +26,8 @@ namespace hcui_e2e.Steps.DrawingSteps
       _takeoffOptionsPage = takeoffOptionsPage;
     }
 
-    [When(@"user clicks on Continue with drawing button")]
-    public void WhenUserClicksOnContinueWithDrawingButton()
+    [When(@"the estimator clicks on Continue with drawing button")]
+    public void WhenTheEstimatorClicksOnContinueWithDrawingButton()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);

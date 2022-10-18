@@ -25,7 +25,7 @@ export default class PanZoomEventsProcessor {
     const allowed = panKeys.includes(key);
     return allowed;
   }
-  
+
   onMouseDownBefore(e: MouseEvent) {
     if (this.canPan(e) && !this.mouseDown) {
       this.mouseDown = true;
@@ -34,6 +34,29 @@ export default class PanZoomEventsProcessor {
       ActiveCanvas.canvas.requestRenderAll();
     } else {
       ActiveMode.isPanning = false;
+    }
+    this.onMouseDownBeforeDoubleClick(e);
+  }
+
+  private resetDoubleClickTimeoutId: number = null;
+  private readonly NUMBER_OF_CLICKS_FOR_FIT_TO_WINDOW = 2;
+  private readonly DOUBLE_CLICK_TIMEOUT = 300;
+  private middleButtonClicks = 0;
+
+  private onMouseDownBeforeDoubleClick(e: MouseEvent) {
+    if (e?.button !== MOUSE_EVENT_BUTTON.middle) {
+      this.middleButtonClicks = 0;
+    } else {
+      this.middleButtonClicks++;
+      if (this.middleButtonClicks === this.NUMBER_OF_CLICKS_FOR_FIT_TO_WINDOW) {
+        this.middleButtonClicks = 0;
+        ActiveCanvas.fitToViewport();
+      } else {
+        clearTimeout(this.resetDoubleClickTimeoutId);
+        this.resetDoubleClickTimeoutId = window.setTimeout(() => {
+          this.middleButtonClicks = 0;
+        }, this.DOUBLE_CLICK_TIMEOUT);
+      }
     }
   }
 

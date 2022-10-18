@@ -1,13 +1,18 @@
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/shared/assemblies/feature';
 import {
   MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
+  MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import {
+  AssembliesComponent,
+  AssemblyBuilderComponent,
+  AssemblyItemsResolverService
+} from '@hcworkspace/shared/assemblies/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
@@ -31,7 +36,7 @@ const routes: Routes = [
   },
   {
     path: 'assemblies',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -45,21 +50,7 @@ const routes: Routes = [
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard],
-    component: AssemblyBuilderComponent,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-        isApplicationIconInteractive: true,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
-  },
-  {
-    path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -70,6 +61,21 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
+  },
+  {
+    path: 'assembly-builder/:assemblyId',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+        isApplicationIconInteractive: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'customers',
@@ -152,4 +158,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

@@ -1,0 +1,83 @@
+// Application wide styles for overlays
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
+  background-color: rgba(0,0,0, .33);
+
+  & .dx-overlay-content {
+    border-radius: 0px;
+    border: none;
+    box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  }
+}
+
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
+  border: none;
+  border-radius: 0px;
+  padding: 24px;
+  margin: 0;
+  max-width: 392px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-label {
+  padding: 0px;
+  margin: 0px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-items-container{
+  height: auto;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content{
+  font-size: 18px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content{
+  padding: 16px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-bottom.dx-dialog-buttons {
+  padding: 32px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-dialog-message {
+  font-size: 12px;
+  font-family: $primary-font;
+  word-break: break-word;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button {
+  width: 169px;
+  border: none;
+  border-radius: 2px;
+  height: 32px;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button .dx-button-content {
+  padding: 0 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
+  background-color: #C81922;
+  color: white;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+  background-color: $col_blue;
+  color: white;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
+.dx-template-wrapper.dx-popup-title .popup-center-title {
+  font-size: 20px;
+  text-align: center;
+  font-family: $primary-font;
+}

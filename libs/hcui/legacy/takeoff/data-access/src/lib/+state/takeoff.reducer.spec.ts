@@ -23,12 +23,17 @@ import {
   TakeoffDataModel,
   AuditTrailRecord,
   TakeoffView,
-  CanvasObject,
-  CANVAS_OBJECT_TYPE,
-  CANVAS_OBJECT_GROUP_TYPE,
   UniqueTakeoffs,
-} from '@hcworkspace/data-models/estimate-models';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
+import {
+  CanvasCommand,
+  CanvasObject,
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = (it) => it['id'];

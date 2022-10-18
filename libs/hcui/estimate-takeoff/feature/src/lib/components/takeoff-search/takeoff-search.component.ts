@@ -12,6 +12,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -30,7 +31,7 @@ export class TakeoffSearchComponent implements OnInit {
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
   @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
@@ -91,8 +92,8 @@ export class TakeoffSearchComponent implements OnInit {
     this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffItemCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(eventArgs);
   }
 
   onTakeoffItemCancelled() {

@@ -1,0 +1,71 @@
+<div class="drawing-tab" *transloco="let t; read: 'drawingsFeature.graphicalTakeoff'">
+  <ng-select
+    #drawingsDropDown
+    [items]="drawingsAndScales"
+    bindLabel="name"
+    [multiple]="false"
+    [clearable]="false"
+    placeholder="loading..."
+    [disabled]="isDisabled"
+    [ngModel]="selectedDrawing"
+    [searchable]="false"
+    (change)="onSelectedDrawingChanged($event)"
+    [closeOnSelect]="true"
+    (close)="onCloseDrawingSelect($event)"
+  >
+    <ng-template ng-header-tmp>
+      <div class="drawing-select-filter" *transloco="let tc">
+        <div class="t-input-icon ticons ticons-filter"></div>
+        <input
+          type="text"
+          class="t-input input-with-icon"
+          placeholder="{{ t('filterList') }}"
+          [ngModel]="drawingSearchText"
+          (ngModelChange)="handleDrawingSearch($event)"
+          autocomplete="off"
+        />
+        <button
+          id="btnClear"
+          *ngIf="!!drawingSearchText"
+          class="t-input-icon clear ticons ticons-clear"
+          (click)="clearDrawingSearch()"
+          ngbTooltip="{{ tc('clear') }}"
+        ></button>
+      </div>
+    </ng-template>
+    <ng-template ng-option-tmp let-item="item" let-index="index">
+      <div
+        class="drawing-option"
+        [ngClass]="{ 'drawing-option-selected': item.id == selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
+      >
+        <div class="drawing-option-namescale">
+          <div class="drawing-option-name">
+            {{ item.name }}
+          </div>
+          <div class="drawing-option-scale">
+            {{ t('footer.scale') }}:
+            <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
+              {{ item?.scale?.name || t('drawingScale.noScale') }}
+            </span>
+          </div>
+        </div>
+        <div
+          class="drawing-option-newTab"
+          *ngIf="!detachedMode && item.isDigitalDrawing && enableDetachedWindows$ | async"
+        >
+          <a (click)="detachWindow(item.id)" target="_blank">
+            <i class="ticons ticons-launch" id="detachedWindow{{ index }}"> </i>
+            <dx-tooltip
+              target="#detachedWindow{{ index }}"
+              position="bottom"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <span>{{ t('detachedWindowTooltip') }}</span>
+            </dx-tooltip>
+          </a>
+        </div>
+      </div>
+    </ng-template>
+  </ng-select>
+</div>

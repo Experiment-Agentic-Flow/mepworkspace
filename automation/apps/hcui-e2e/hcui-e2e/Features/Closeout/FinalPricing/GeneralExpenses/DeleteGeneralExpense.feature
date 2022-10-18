@@ -3,8 +3,8 @@ Feature: DeleteGeneralExpense
 
 @Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing deleting adjustment
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   And the estimator navigates to closeout final pricing page
@@ -25,8 +25,8 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 
 @Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing when deleting tax, overhead and markup
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   And the estimator adds tax, overhead, markup
@@ -47,8 +47,8 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 
 @Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing after deleting existing general expense
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   When the estimator deletes a general expense

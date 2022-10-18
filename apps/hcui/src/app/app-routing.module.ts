@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
   closeoutRoutes,
@@ -8,12 +8,12 @@ import {
   estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
-  SubResolverService,
+    SubResolverService
 } from '@hcworkspace/hcui/closeout/feature';
 import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
-  WbsNodesResolverService,
+    WbsNodesResolverService
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
   EstimatesComponent,
@@ -21,40 +21,40 @@ import {
   EstimatesProjectGuard,
   EstimatesResolverService,
   EstimateV1Guard,
-  UserResolverService,
+    UserResolverService
 } from '@hcworkspace/hcui/estimates/feature';
-import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
-import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import {
-  picklistRoutes,
-  PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver,
-} from '@hcworkspace/hcui/legacy/picklist/feature';
-import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
-import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   CustomerResolverService,
   LicenseExpiredComponent,
-  MepCustomerComponent,
-} from '@hcworkspace/shared/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
+    MepCustomerComponent
+} from '@hcworkspace/hcui/hcui-license/feature';
+import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
+import {
+  picklistRoutes,
+  PicklistSetupEstimateResolver,
+    SystemSetupEstimateResolver
+} from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
   TakeoffGuard,
   TakeoffResolverService,
   takeoffRoutes,
-  ticksheetRoutes,
+    ticksheetRoutes
 } from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import {
+  MepAuthenticateGuard,
+    MepLoginAuthenticateGuard
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
@@ -62,28 +62,6 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-
-const estimatesRoutes: Route[] = [
-  {
-    path: '',
-    redirectTo: 'projects',
-    pathMatch: 'full',
-  },
-  {
-    path: ':projectId',
-    pathMatch: 'full',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      menuType: menuType.projects,
-      menuItemIds: ['menuEstimates'],
-    },
-    canActivate: [EstimatesProjectGuard],
-  },
-];
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -183,7 +161,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'drawing-viewer',
-    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -196,13 +174,18 @@ const appRoutes: Routes = [
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
-    path: 'estimates',
-    children: [...estimatesRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    path: ':projectId/estimates',
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+    }
   },
   {
     path: 'projects',
@@ -424,7 +407,9 @@ const appRoutes: Routes = [
   {
     path: 'settings',
     loadChildren: () =>
-      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

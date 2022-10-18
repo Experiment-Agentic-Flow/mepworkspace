@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  MepAuthenticateFacade,
-  SetToken,
-  TokenParserService,
+    MepAuthenticateFacade,
+    SetToken,
+    TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';

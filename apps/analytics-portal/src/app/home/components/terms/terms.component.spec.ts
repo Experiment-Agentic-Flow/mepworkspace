@@ -4,9 +4,11 @@ import { RouterModule } from '@angular/router';
 import { DataSharingConfig } from '@hcworkspace/shared/data-sharing/util';
 import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
 import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CustomScrollDirective } from '../../../../../src/app/directives/custom-scroll.directive';
 import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-service/terms-of-service.component';
+import { StateService } from '../../../services/state.service';
 
 import { TermsComponent } from './terms.component';
 
@@ -25,6 +27,7 @@ describe('TermsComponent', () => {
       providers: [
         {provides: IdentityService, useClass: MockIdentityService},
         { provide: DataSharingConfig, useFactory: () => config },
+        { provide: StateService, useClass: MockStateService }
       ],
       imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { hot } from 'jasmine-marbles/es6';
-import { SharedLayerStateService } from './shared-layer-state.service';
 import { of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   const licenseFacadeStub = <any>{
@@ -16,7 +16,7 @@ describe('SharedLayerStateService', () => {
 
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() { }
+    selectedAnnotationLayerChanged() {}
   }
 
   beforeEach(() => {

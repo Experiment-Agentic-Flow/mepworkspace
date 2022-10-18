@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
-      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung"
+      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -624,6 +625,8 @@
       "labor": "Arbeit",
       "hrs": "Std",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -899,6 +902,7 @@
     "regionSelectBoxTitle": "Region auswählen",
     "regionSelectBoxText": "Ihr Land wählen",
     "industrySelectBoxTitle": "Branche wählen",
+    "industriesSelectBoxTitle": "Branchen wählen",
     "industrySelectBoxText": "Ihre Branche wählen",
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
     "title": "Unternehmenseinstellungen",
@@ -907,6 +911,7 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+    "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
@@ -957,25 +962,6 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
-    "favorites": {
-      "library": "Bibliothek",
-      "assemblies": "Baugruppe",
-      "addItemsToList": "Artikel zur Liste hinzufügen",
-      "addItemsButton": "Artikel hinzufügen",
-      "addToListButton": "Zur Liste hinzufügen",
-      "createList": "Liste erstellen",
-      "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
-      "seed": {
-        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
-        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
-        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
-      },
-      "languages": {
-        "languageGermanSwitzerland": "Deutsch (Schweiz)",
-        "languageFrenchSwitzerland": "Französisch (Schweiz)"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",
@@ -993,22 +979,6 @@
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
     "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
     "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
-  },
-  "itemList": {
-    "description": "Artikelbeschreibung",
-    "material": "Material",
-    "itemType": "Artikeltyp",
-    "sizeString": "Abmessung",
-    "manufacturer": "Hersteller",
-    "price": "Preis",
-    "labor": "Arbeit",
-    "pricePer": "Preis / Arbeitseinheit",
-    "quantityIs": "Menge ist",
-    "catalogNumber": "Katalognummer",
-    "itemSource": "Quelle",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
-    "priceUnit": "Preis Einheit",
-    "laborUnit": "Arbeit Einheit"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
@@ -1043,6 +1013,7 @@
     "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
+    "renameDrawing":"Zeichnung umbenennen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
@@ -1062,13 +1033,13 @@
       "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
-        "quantity":"Menge",
-        "description":"Bezeichnung",
-        "type":"Typ",
-        "estimator":"Kalkulator"
+        "quantity": "Menge",
+        "description": "Bezeichnung",
+        "type": "Typ",
+        "estimator": "Kalkulator"
       },
-      "itemCount" :"Anzahl",
-      "itemLength":"Länge"
+      "itemCount": "Anzahl",
+      "itemLength": "Länge"
     }
   },
   "contacts": {
@@ -1108,7 +1079,7 @@
     "lastNameRequired": "Nachname muss angegeben werden",
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
-    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
+    "emailAddressRequired": "Bitte fügen Sie zuerst einen Kontakt hinzu",
     "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
       "titleForCreate": "Kontakt erstellen",
@@ -1279,12 +1250,13 @@
       "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
       "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
       "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
-      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Tag kann nicht hinzugefügt werden",
+      "deleteTagFail":"Tag konnte konnte nicht gelöscht werden"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Kennzeichnung-Name ist erforderlich",
@@ -1615,6 +1587,8 @@
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "labor": "Arbeit",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",

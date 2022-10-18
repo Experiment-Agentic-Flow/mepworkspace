@@ -211,4 +211,11 @@ describe('ItemLibrarySearchAdapter', () => {
       expect(emits[0][0].hasChildren).toEqual(false);
     });
   });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(ItemLibrarySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
 });
