@@ -1,6 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
