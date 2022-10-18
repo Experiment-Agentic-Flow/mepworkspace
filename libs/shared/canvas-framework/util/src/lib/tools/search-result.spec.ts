@@ -165,6 +165,7 @@ describe('SearchResultsTool', () => {
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
       const points = ActiveRun.run;
+
       expect(points.length).toEqual(2);
       expect(points[0]).toBe(spyResult.Selector.getObjectGroup[0]);
 
@@ -180,8 +181,8 @@ describe('SearchResultsTool', () => {
       searchResultTool.onMouseUp({ e: event });
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
-
       const points = ActiveRun.run;
+
       expect(points.length).toEqual(1);
       expect(points[0]).not.toBe(spyResult.Selector.getObjectGroup[0]);
 
