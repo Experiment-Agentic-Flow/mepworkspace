@@ -38,7 +38,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       onToolbarPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
-      onRowRemoved: undefined,
       columns: [
         {
           dataField: 'catalog',
@@ -93,6 +92,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const estimateTakeoffFacadeStub = <any>{
       isAuditTrailLoaded$: EMPTY,
+      isLineItemDeleted$: EMPTY,
       deleteLineItem() {}
     };
 
@@ -378,7 +378,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
       expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
-      expect(mepGrid.gridOptions.onRowRemoved).toBeDefined();
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
@@ -469,27 +468,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('onRowRemoved()', () => {
-    it('should create the success toast and hide the delete button if hasGraphicalTakeoff is false', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      const e = <any>{
-        data: <any>{
-          itemDescription: 'Item Description',
-        },
-      };
-      const toastServiceStub = TestBed.inject<ToastService>(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'createToast');
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onRowRemoved(e);
-
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('deleteSelectedRow()', () => {
     it('should emit a removeRow event if the selected item has annotations', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -527,6 +505,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should call deleteLineItem if the selected item has no annotations', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'createToast');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -550,6 +530,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const removeRowSpy = spyOn(component.removeRow, 'emit');
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
       const deleteLineItemSpy = spyOn(estimateTakeoffFacade, 'deleteLineItem');
       fixture.detectChanges();
 
@@ -560,6 +541,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
       expect(removeRowSpy).not.toHaveBeenCalled();
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 
