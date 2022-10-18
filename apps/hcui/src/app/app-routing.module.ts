@@ -63,28 +63,6 @@ import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 
-const estimatesRoutes: Route[] = [
-  {
-    path: '',
-    redirectTo: 'projects',
-    pathMatch: 'full',
-  },
-  {
-    path: ':projectId',
-    pathMatch: 'full',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      menuType: menuType.projects,
-      menuItemIds: ['menuEstimates'],
-    },
-    canActivate: [EstimatesProjectGuard],
-  },
-];
-
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
@@ -196,13 +174,18 @@ const appRoutes: Routes = [
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
-    path: 'estimates',
-    children: [...estimatesRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    path: ':projectId/estimates',
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+    }
   },
   {
     path: 'projects',
