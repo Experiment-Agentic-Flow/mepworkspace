@@ -340,7 +340,10 @@ export class OrchestrationEffects {
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+          return TakeoffOrchestratorActions.saveTakeoff({
+            lineItems: lineItemsToCreate,
+            annotationGroup: annotationGroup,
+          });
         }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
@@ -451,6 +454,9 @@ export class OrchestrationEffects {
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+          WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: action.takeoffInformation.estimateLineItems[0],
+          })
         ];
       })
     )
