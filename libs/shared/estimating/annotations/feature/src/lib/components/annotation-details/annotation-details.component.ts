@@ -1,18 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Observable, Subject } from 'rxjs';
-import { map, takeWhile, takeUntil, distinctUntilChanged, debounceTime, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { ScalesService } from '../../services/scales.service';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 const { GROUP_TYPE } = AnnotationsConstants;
 @Component({
   selector: 'mep-annotation-details',
@@ -29,7 +29,6 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType: string;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
   form: FormGroup;
-  descriptionForm: FormGroup;
   includeInCount: boolean;
   isIsometricDrawingScale$: Observable<Boolean>;
   previousNoteTextValue: string;
@@ -44,6 +43,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
   groupId: string;
+  customDescription: string = '';
 
   get detailScale() {
     return this.form.get('detailScale');
@@ -54,16 +54,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   get text() {
     return this.updateNoteForm.get('text');
   }
-  get customDescription() {
-    return this.descriptionForm.get('customDescription');
-  }
 
   canApplyCustomDescription$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
     })
   );
-  
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     formBuilder: FormBuilder,
@@ -75,10 +72,6 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
-    });
-
-    this.descriptionForm = formBuilder.group({
-      customDescription: [''],
     });
 
     this.updateNoteForm = formBuilder.group({
@@ -97,7 +90,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
-        this.customDescription.setValue(this.annotationGroupDetails.customDescription);
+        this.customDescription = this.annotationGroupDetails.customDescription;
         if (this.annotationGroupDetails.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.stickyNote) {
           this.previousNoteTextValue = this.annotationGroupDetails.annotations[0].text;
           this.text.setValue(this.annotationGroupDetails.annotations[0].text);
@@ -208,7 +201,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChangeCustomDescriptionText(description: string) {
-      this.updateCustomDescriptionTextValue.next(description);
+    this.updateCustomDescriptionTextValue.next(description);
   }
 
   canDisplayAreaAndPerimeter() {

@@ -267,7 +267,7 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
-      expect(component.customDescription.value).toEqual('inputTestAnnotationGroup');
+      expect(component.customDescription).toEqual('inputTestAnnotationGroup');
     });
   });
 
@@ -285,7 +285,7 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
-      expect(component.customDescription.value).toEqual(null);
+      expect(component.customDescription).toEqual(null);
     });
   });
 
