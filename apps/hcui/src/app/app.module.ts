@@ -302,6 +302,8 @@ import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -539,6 +541,7 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })
