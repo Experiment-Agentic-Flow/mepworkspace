@@ -206,7 +206,6 @@ export const pipeFittingsCategories: Map<string, Property[]> = new Map([
   ['saddle', [type, diameter, branchDiameter2]],
   ['tee', [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
 ]);
-
 export const ductFittingsCategories: Map<string, Property[]> = new Map([
   ['elbow', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
   ['reducer', [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
@@ -229,6 +228,14 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundRectangularShape, ductRoundRectangularFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
 ]);
+
+export const unspecifiedCategoriesMap: Record<string, string>={
+  'duct': 'FLOWPATHRECT',
+  'elbow':'BENDRECT',
+  'tee':'TEERECT', 
+  'coupling':'COUPLINGRECT',
+  'reduce':'REDUCERRECT'
+}
 
 /**
  * scss classes
