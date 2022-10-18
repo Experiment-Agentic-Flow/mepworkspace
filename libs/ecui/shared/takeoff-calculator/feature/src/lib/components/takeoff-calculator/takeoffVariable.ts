@@ -6,7 +6,7 @@ export class TakeoffVariable {
   textInputLogic: TextInputLogic;
   isReadOnly: boolean = false;
   linked: boolean = false;
-  annotationGroupId: string;
+  annotationId: string;
   drawingId: string;
 
   constructor(variable: Variable) {
