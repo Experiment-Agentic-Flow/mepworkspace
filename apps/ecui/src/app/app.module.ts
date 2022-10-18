@@ -1,3 +1,4 @@
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
@@ -207,6 +208,9 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -370,6 +374,7 @@ const env = browserWindow['__environment'] || {};
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })

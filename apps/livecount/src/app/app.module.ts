@@ -69,6 +69,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -146,6 +147,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { NothingComponent } from './nothing/nothing.component';
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
@@ -214,6 +216,7 @@ import { NothingComponent } from './nothing/nothing.component';
       OrchestrationEffects,
       MepAuthenticateEffects,
     ]),
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
   providers: [
     JobsGuard,

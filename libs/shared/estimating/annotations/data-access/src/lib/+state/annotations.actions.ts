@@ -10,6 +10,7 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/scales/model';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
@@ -200,6 +201,18 @@ export const saveLinkedViewAnnotationsSuccess = createAction(
 );
 
 export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save Linked View Annotations Error');
+
+export const updateLinkedViewAnnotation = createAction(
+  '[Annotations] Update Linked View Annotation',
+  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
+);
+
+export const updateLinkedViewAnnotationSuccess = createAction(
+  '[Annotations] Update Linked View Annotation Success',
+  (payload: AnnotationGroup[]) => ({ payload })
+);
+
+export const updateLinkedViewAnnotationError = createAction('[Annotations] Update Linked View Annotation Error');
 
 export const deleteLinkedViewAnnotations = createAction(
   '[Annotations] Delete Linked View Annotations',
@@ -447,7 +460,10 @@ const allAnnotationActions = union({
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
-  toggleEstimatingFilters,
+  updateLinkedViewAnnotationSuccess,
+  updateLinkedViewAnnotation,
+  updateLinkedViewAnnotationError,
+  toggleEstimatingFilters
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
