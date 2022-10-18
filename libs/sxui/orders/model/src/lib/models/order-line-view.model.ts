@@ -14,4 +14,6 @@ export class OrderLineViewModel {
   uom: number;
   isDeleted: boolean;
   costCode: string;
+  supplierPrice: number;
+  supplierQuantity: number;
 }
