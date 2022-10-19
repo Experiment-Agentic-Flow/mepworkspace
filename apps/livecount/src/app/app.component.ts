@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
