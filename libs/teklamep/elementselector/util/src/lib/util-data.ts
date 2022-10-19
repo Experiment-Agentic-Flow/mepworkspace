@@ -191,7 +191,7 @@ export enum Discipline {
  *  categories map
  */
 export const pipeCategories: Map<string, Property[]> = new Map([['pipe', [type, nominalDiameter]]]);
-export const ductRoundCategories: Map<string, Property[]> = new Map([['Duct Round', [type, nominalDiameter]]]);
+export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Round', [type, nominalDiameter]]]);
 export const ductRectangularCategories: Map<string, Property[]> = new Map([['duct', [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
