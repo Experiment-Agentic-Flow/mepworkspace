@@ -186,8 +186,8 @@ import { layersConfig } from './module-configs/layers.config';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
-import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import {

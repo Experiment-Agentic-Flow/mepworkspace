@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
