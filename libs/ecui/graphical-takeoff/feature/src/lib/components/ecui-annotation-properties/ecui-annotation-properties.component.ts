@@ -1,12 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { Message, MultiWindowService } from 'ngx-multi-window';
+import { Observable, of, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -32,13 +34,16 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   canApplyOutlineColor$: Observable<boolean>;
   canApplyLineColor$: Observable<boolean>;
   getLineLabel$: Observable<string>;
+  showOnlyTakeoffCalc = false;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    public takeoffCalculatorService: TakeoffCalculatorService
+    public takeoffCalculatorService: TakeoffCalculatorService,
+    private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit() {
@@ -50,6 +55,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
         this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
+        this.showOnlyTakeoffCalc = false;
         return selectedAnnotationGroupExists;
       })
     );
@@ -117,6 +123,14 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
         return label;
       })
     );
+
+    this.multiWindowService.onMessage().subscribe((value: Message) => {
+      console.log("on message", this.ecuiAnnotationPropertiesTab.isOpen);
+      if(value.event === "estimateItemSelected" && !this.ecuiAnnotationPropertiesTab.isOpen){
+        this.isOpen$ = of(true);
+        this.showOnlyTakeoffCalc = true;
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -135,5 +149,10 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
     let value = JSON.stringify({ resultValue: result, subtract: true });
     this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value} );
+  }
+
+  onPanelClosed(){
+    this.isOpen$ = of(false);
+    this.showOnlyTakeoffCalc = false;
   }
 }
