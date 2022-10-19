@@ -147,6 +147,42 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('updateLinkedViewAnnotation', () => {
+    it(`should call the annotations service with the linked view to update 
+      and the transform matrix with its viewpoint and return both the linked view annotation group and its partner group`, () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+      const annotationGroup: AnnotationGroup = {
+        id: '12345',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: <any>[{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const expected = <any>{ annotationGroup: annotationGroup, viewport: viewport };
+
+      subject.updateLinkedViewAnnotation(annotationGroup, viewport).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/linkedviews/update');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
+
   describe('saveAnnotationGroups', () => {
     it('should call the annotations service with the annotationGroups to add or modify', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);

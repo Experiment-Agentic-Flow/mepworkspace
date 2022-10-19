@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/drawing-scales/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/drawing-scales/data-access/**/*.ts",
+          "libs/shared/estimating/drawing-scales/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/drawing-scales/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/drawing-scales/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/drawing-scales/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-drawing-scales-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}
