@@ -33,6 +33,9 @@ test.describe('Quick connector App - advanced tests', async () => {
     await expect(firstElement).toBeVisible();
     await expect(firstElement).toBeEnabled();
 
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+
     await firstElement.hover();
 
     await pageObject.waitTimeout(sleepTime);
@@ -48,9 +51,12 @@ test.describe('Quick connector App - advanced tests', async () => {
     await expect(secondElement).toBeVisible({timeout: visibilySleepTime});
     await expect(secondElement).toBeEnabled();
 
-    await secondElement.click();
-
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+    
     await pageObject.waitTimeout(sleepTime);
+
+    await secondElement.click();
 
     const bgColor = await pageObject.getCssProperty(secondElement, backgroundColor);
     expect(bgColor).toBe(clickColor);
@@ -59,6 +65,9 @@ test.describe('Quick connector App - advanced tests', async () => {
   test('Test 03 - should the Connect button be enabled after click on an element', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
     await expect(secondElement).toBeEnabled();
+
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
 
     await secondElement.click();
 
@@ -74,6 +83,9 @@ test.describe('Quick connector App - advanced tests', async () => {
     const firstElement = await pageObject.getEntityListEntry(firstElementIndex);
     expect(firstElement).toBeVisible({timeout: visibilySleepTime});
     expect(firstElement).toBeEnabled();
+
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
 
     await firstElement.click();
     await pageObject.waitTimeout(sleepTime);
@@ -95,6 +107,9 @@ test.describe('Quick connector App - advanced tests', async () => {
     const thirdElement = await pageObject.getEntityListEntry(thirdElementIndex);
     expect(thirdElement).toBeVisible();
 
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+    
     await thirdElement.click();
 
     await pageObject.waitTimeout(sleepTime);
@@ -113,6 +128,9 @@ test.describe('Quick connector App - advanced tests', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
     await expect(secondElement).toBeEnabled();
 
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+
     await secondElement.click();
 
     const selectedSolution = await pageObject.getWeb3dPanel();
@@ -125,6 +143,9 @@ test.describe('Quick connector App - advanced tests', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
     await expect(secondElement).toBeEnabled();
 
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+
     await secondElement.click();
 
     const elementCount = await pageObject.getElementCountForSelected();
@@ -135,6 +156,9 @@ test.describe('Quick connector App - advanced tests', async () => {
   test('Test 08 - should display element-description with smaller font weight', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
     await expect(secondElement).toBeEnabled();
+
+  //Wait for the loading panel to be hidden
+  await pageObject.getLoadingPanelHidden();
 
     await secondElement.click();
 
