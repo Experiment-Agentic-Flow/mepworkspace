@@ -145,7 +145,7 @@ describe('LinkedViewTool', () => {
         type: 'notify',
         data: {
           linkData: [{ id: '12345' }],
-          viewData: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+          viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
         },
       });
     });

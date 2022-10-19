@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -13,11 +13,15 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { CanvasSettings, defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { View } from '@hcworkspace/shared/views/model';
+import {
+  CanvasSettings,
+  defaultData,
+  KeyboardShortcuts,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -145,7 +149,7 @@ export class SharedAnnotationStateService extends StateService {
       })
     );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((userSettings) => userSettings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+      map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
     this.enableLayers$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));

@@ -808,7 +808,9 @@
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
-        "Takeoff2D": "2D Takeoff"
+        "Takeoff2D": "2D Takeoff",
+        "pressToLink": "Press to link",
+        "linked": "Linked"
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1824,10 +1826,13 @@
   "labeqdbtables": {
     "title": "Labor Database Tables"
   },
+  "labeqratetable": {
+    "title": "Labor Rate Table"
+  },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
-    "takeoffCalculator": "Takeoff Calculator",
+    "itemCalculator": "Item Calculator",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line"

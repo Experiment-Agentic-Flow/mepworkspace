@@ -209,7 +209,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
         if (this.duplicatingEstimate)
-          this.duplicateEstimateData(estimateId);
+          this.duplicateEstimateFromData(estimateId);
       }
     });
 
@@ -362,7 +362,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
     this.addMenuItems.push(dditem);
     dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
-    dditem.action = () => this.showImportModal();
+    dditem.action = () => { this.importData = undefined; this.duplicateData = undefined; this.showImportModal(); };
     this.addMenuItems.push(dditem);
 
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
@@ -551,6 +551,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   moreClicked(id: string, key: string) {
+    this.importData = undefined;
+    this.duplicateData = undefined;
+
     switch (key) {
       case MoreKeys.Delete:
         this.getAllHierarchyWbsTypes().subscribe((allWbsTypes) => {
@@ -565,6 +568,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         const est = this.estimates.mustFind((es) => es.id === id);
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
+                
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
         this.showDuplicateModal();
         break;
@@ -709,7 +713,27 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.createEstimate(createDto);
   }
 
-  duplicateEstimateData(newId: string) {
+  duplicateEstimateFromData(newId: string) {
+    let includeItems = true;
+    let includeTotalsPageItems = true;
+    let clearQuantities = false;
+    let includeWbses = true;
+    
+    if (this.importData && this.importData.isImport) {
+      includeItems = this.importData.includeItems;
+      includeTotalsPageItems = this.importData.includeTotalsPageItems;
+      clearQuantities = this.importData.clearQuantities;
+      includeWbses = this.importData.includeWbses;
+    } else if (this.duplicateData) {
+      includeItems = this.duplicateData.includeItems;
+      includeTotalsPageItems = this.duplicateData.includeTotalsPageItems;
+      clearQuantities = this.duplicateData.clearQuantities;
+      includeWbses = this.duplicateData.includeWbses;
+    }
+
+    this.importData = undefined;
+    this.duplicateData = undefined;
+
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
     let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
     if ( ! newEst) {
@@ -750,17 +774,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           }
         );
 
-        if (this.importData && this.importData.isImport) {
-          cloner.includeItems = this.importData.includeItems;
-          cloner.includeTotalsPageItems = this.importData.includeTotalsPageItems;
-          cloner.clearQuantities = this.importData.clearQuantities;
-          cloner.includeWbses = this.importData.includeWbses;
-        } else if (this.duplicateData) {
-          cloner.includeItems = this.duplicateData.includeItems;
-          cloner.includeTotalsPageItems = this.duplicateData.includeTotalsPageItems;
-          cloner.clearQuantities = this.duplicateData.clearQuantities;
-          cloner.includeWbses = this.duplicateData.includeWbses;
-        }
+        cloner.includeItems = includeItems;
+        cloner.includeTotalsPageItems = includeTotalsPageItems;
+        cloner.clearQuantities = clearQuantities;
+        cloner.includeWbses = includeWbses;
         cloner.duplicate();
       }
     );
@@ -809,7 +826,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     }
 
     this.importModal.hide();
-    this.importData = undefined;
   }
 
   get duplicateModalStyle(): { [key: string]: string } {
@@ -840,7 +856,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     }
 
     this.duplicateModal.hide();
-    this.duplicateData = undefined;
   }
 
   closeAlert() {
