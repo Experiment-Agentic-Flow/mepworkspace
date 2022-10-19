@@ -117,6 +117,7 @@ export class ProjectsComponent implements OnInit {
 
   selectProject() {
     this.messageHandler.sendRequest('OnProjectSelected', [this.selectedProjectId]);
+    this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectSelected', projectId: this.selectedProjectId });
   }
 
   setProjectToolbarItems() {
