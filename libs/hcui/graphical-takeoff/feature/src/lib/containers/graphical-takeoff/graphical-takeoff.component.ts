@@ -51,7 +51,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
   isSpinnerVisible: boolean;
   showAssembliesTakeoff$: Observable<boolean>;
-  isDevAutomaticFittings: boolean;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -91,11 +90,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.isAnnotationGroupDeleted$
       .pipe(
-        withLatestFrom(this.stateService.featureDevAutomaticFittings$),
         filter(
-          ([isAnnotationGroupDeleted, featureDevAutomaticFittings]) =>
+          (isAnnotationGroupDeleted) =>
             isAnnotationGroupDeleted &&
-            featureDevAutomaticFittings &&
             this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
         ),
         takeWhile(() => this.alive)
@@ -113,10 +110,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
-
-    this.stateService.featureDevAutomaticFittings$.pipe(take(1)).subscribe((featureDevAutomaticFittings) => {
-      this.isDevAutomaticFittings = featureDevAutomaticFittings;
-    });
 
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
@@ -154,7 +147,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
-    if (this.isDevAutomaticFittings && this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
       const annotationDetails = {
         annotationGroup: annotationGroup,
         countedCount: countedCount,
@@ -168,7 +161,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
-    if (this.isAutomaticFittings && this.isDevAutomaticFittings) {
+    if (this.isAutomaticFittings) {
       const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
         return annotationGroup.estimateLineItemId === estimateLineItemId;
       });
@@ -309,7 +302,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
-    if (this.isDevAutomaticFittings && this.isAutomaticFittings) {
+    if (this.isAutomaticFittings) {
       this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
     } else {
       this.deleteTakeoff(itemId, itemDescription || null);
