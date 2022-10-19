@@ -9,7 +9,6 @@ export interface CreateOrderLineViewModel {
   size: string;
   supplierId: string;
   supplierName: string;
-  totalPrice: number;
   unitPrice: number;
   uom: number;
   isDigital: boolean;
