@@ -28,7 +28,7 @@
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
     "emailFromName": "From {{name}}"
   },
-  "return": "Return",
+  "return": "Back",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Delete Order",
   "deleteOrderSuccess": "The order was successfully deleted",
