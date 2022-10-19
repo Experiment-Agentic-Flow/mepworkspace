@@ -210,7 +210,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private onRowPrepared(event: RowPreparedEvent) {
-    if (event.data?.[this.ordersColumnsDefinitions.supplierQuantity.dataField] === 0) {
+    if (
+      !!event.data &&
+      this.order.isDigital &&
+      this.order.status === OrderStatusEnum.ChangesPending &&
+      !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
+    ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
         cell.style.textDecoration = 'line-through';
       });
