@@ -49,8 +49,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process

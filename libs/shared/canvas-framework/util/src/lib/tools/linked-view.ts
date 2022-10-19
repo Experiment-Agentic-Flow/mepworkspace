@@ -69,7 +69,7 @@ export default class LinkedViewTool extends AnnotationTool {
       type: 'notify',
       data: {
         linkData: [this.dataSerializer.serializeObject(linkedView)],
-        viewData: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
+        viewport: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
       },
     });
 
