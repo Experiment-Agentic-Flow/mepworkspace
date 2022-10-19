@@ -105,3 +105,13 @@ export const searchForTopazItemsFailure = createAction(
   '[Assemblies] Search Topaz Items Failure',
   props<{ error: any }>()
 );
+
+export const editFolder = createAction(
+  '[Assemblies] Edit Folder',
+  props<{ selectedFolder: AssemblyFolder; newFolderName: string }>()
+);
+export const editFolderSuccess = createAction(
+  '[Assemblies] Edit Folder Success',
+  props<{ editedFolder: AssemblyFolder }>()
+);
+export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure', props<{ error: any }>());

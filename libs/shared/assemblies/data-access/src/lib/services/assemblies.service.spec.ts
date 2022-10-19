@@ -127,9 +127,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.deleteAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne(
-        'http://customassemblies.service/files/123-tt894-sjjf-3756'
-      );
+      const request = httpTestingController.expectOne('http://customassemblies.service/files/123-tt894-sjjf-3756');
       request.flush('');
 
       expect(request.request.method).toEqual('DELETE');
@@ -194,6 +192,35 @@ describe('AssembliesService', () => {
       expect(request.request.method).toEqual('DELETE');
       expect(result.length).toEqual(1);
       expect(result[0]).toEqual('');
+    });
+  });
+
+  describe('editFolder', () => {
+    it('should corectly rename the folder', () => {
+      const editedFolder = {
+        id: '123-tt894-sjjf-3756',
+        path: 'path',
+        name: 'new name',
+        parentId: null,
+      };
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://asset.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService
+        .editFolder('123-tt894-sjjf-3756', 'path', 'new name', null)
+        .subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://asset.service/folders/rename');
+      request.flush(editedFolder);
+
+      expect(request.request.method).toEqual('PUT');
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual(editedFolder.id);
+      expect(result[0].path).toEqual(editedFolder.path);
     });
   });
 });
