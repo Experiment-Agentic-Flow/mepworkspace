@@ -39,7 +39,7 @@ test.describe('Quick connector App - advanced tests', async () => {
     await firstElement.hover();
 
     await pageObject.waitTimeout(sleepTime);
-    
+
     const backgroundColor = await pageObject.getCssProperty(firstElement, 'background-color');
 
     expect(backgroundColor).toBe(hoverColor);
@@ -47,13 +47,13 @@ test.describe('Quick connector App - advanced tests', async () => {
 
   test('Test 02 - should be dark blue when click on the second element ', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
-  
-    await expect(secondElement).toBeVisible({timeout: visibilySleepTime});
+
+    await expect(secondElement).toBeVisible({ timeout: visibilySleepTime });
     await expect(secondElement).toBeEnabled();
 
     //Wait for the loading panel to be hidden
     await pageObject.getLoadingPanelHidden();
-    
+
     await pageObject.waitTimeout(sleepTime);
 
     await secondElement.click();
@@ -81,7 +81,7 @@ test.describe('Quick connector App - advanced tests', async () => {
   test('Test 04 - should display details of selected connection after click on the element', async () => {
     const firstElementIndex = 0;
     const firstElement = await pageObject.getEntityListEntry(firstElementIndex);
-    expect(firstElement).toBeVisible({timeout: visibilySleepTime});
+    expect(firstElement).toBeVisible({ timeout: visibilySleepTime });
     expect(firstElement).toBeEnabled();
 
     //Wait for the loading panel to be hidden
@@ -109,7 +109,7 @@ test.describe('Quick connector App - advanced tests', async () => {
 
     //Wait for the loading panel to be hidden
     await pageObject.getLoadingPanelHidden();
-    
+
     await thirdElement.click();
 
     await pageObject.waitTimeout(sleepTime);
@@ -157,8 +157,8 @@ test.describe('Quick connector App - advanced tests', async () => {
     const secondElement = await pageObject.getEntityListEntry(1);
     await expect(secondElement).toBeEnabled();
 
-  //Wait for the loading panel to be hidden
-  await pageObject.getLoadingPanelHidden();
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
 
     await secondElement.click();
 
