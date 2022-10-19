@@ -30,7 +30,7 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -411,7 +411,7 @@ describe('CanvasManager', () => {
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
-    it('should reset polar mode', () => {
+    it('should not reset polar mode', () => {
       spyOn(canvasManager, 'setPolarMode');
 
       canvasManager.init({
@@ -420,7 +420,7 @@ describe('CanvasManager', () => {
         canvasId: 'annotationCanvas',
       });
 
-      expect(canvasManager.setPolarMode).toHaveBeenCalledWith(false);
+      expect(canvasManager.setPolarMode).not.toHaveBeenCalledWith(false);
     });
 
     it('should set showPointText', () => {
@@ -1902,7 +1902,7 @@ describe('CanvasManager', () => {
     });
 
     [true, false].forEach((isMetric) =>
-      it(`should save objects with updated detail scale when isMetric is set to ${ isMetric }`, () => {
+      it(`should save objects with updated detail scale when isMetric is set to ${isMetric}`, () => {
         const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
         const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
         (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);

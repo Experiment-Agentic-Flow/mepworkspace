@@ -334,7 +334,7 @@ describe('ScalesService', () => {
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name B');
         expect(emits[0][1].name).toEqual('Name C');
-        expect(emits[0][2].name).toEqual('Name A');
+        expect(emits[0][2].name).toEqual('Name A'); 
         expect(emits[0][3].name).toEqual('Name D');
         expect(emits[0][4]).toEqual(undefined); // Isometric scale
       });
