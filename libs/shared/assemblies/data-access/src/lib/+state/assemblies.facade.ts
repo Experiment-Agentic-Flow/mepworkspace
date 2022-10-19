@@ -9,7 +9,7 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
@@ -94,5 +94,9 @@ export class AssembliesFacade {
 
   searchForTopazItems(topazIds: string[]) {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
+  }
+
+  updateAssemblyLocation(assemblyId: string, destinationFolderId: string) {
+    this.store.dispatch(AssembliesActions.updateAssemblyLocation({ assemblyId, destinationFolderId }));
   }
 }

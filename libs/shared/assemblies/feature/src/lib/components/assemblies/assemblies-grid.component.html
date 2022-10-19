@@ -19,7 +19,13 @@
 
   <ng-template #selectedFolder>
     <ng-container *ngIf="selectedFolderValue; else noSelectedFolder">
-      <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+      <mep-grid
+        *ngIf="hasAssemblies; else noAssemblies"
+        id="assembliesGrid"
+        [gridOptions]="gridOptions"
+        [isRowDraggingDisabled]="false"
+        [dragAndDropGroup]="dragAndDropGroup"
+      ></mep-grid>
     </ng-container>
   </ng-template>
   <ng-template #noSelectedFolder>

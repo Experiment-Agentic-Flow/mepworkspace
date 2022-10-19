@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AssembliesFacade,
@@ -12,13 +12,12 @@ import {
   createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -27,16 +26,17 @@ import { take } from 'rxjs/operators';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  hasNoFolders: boolean;
 
+  hasNoFolders: boolean;
   hasAssemblies = false;
   isSpinnerVisible = false;
-
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() dragAndDropGroup = "none";
 
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -111,10 +111,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
         const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
-        if (hasSelectedKey){
+        if (hasSelectedKey) {
           this.gridOptions.selectedRowKeys = [selectedAssembly.id];
         }
-        else{
+        else {
           this.gridOptions.selectedRowKeys = [];
           this.assembliesFacade.selectAssembly(null);
         }
@@ -176,6 +176,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  onRemove(e) {
+    console.log('onRemove in assemblies-grid');
+    const gridInstance = e.fromComponent;
+    gridInstance.deleteRow(e.fromIndex);
   }
 
   ngOnDestroy(): void {

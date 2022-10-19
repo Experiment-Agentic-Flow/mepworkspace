@@ -44,6 +44,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
+  @Input() isRowDraggingDisabled = true;
+  @Input() dragAndDropGroup = 'none';
   @Input() gridOptions: MEPGridOptions;
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
@@ -422,5 +424,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
       event.newData[key] = value;
     }
+  }
+
+  onRemove(e) {
+    console.log('onRemove in mep-grid');
+    // const gridInstance = e.fromComponent;
+    // gridInstance.deleteRow(e.fromIndex);
   }
 }

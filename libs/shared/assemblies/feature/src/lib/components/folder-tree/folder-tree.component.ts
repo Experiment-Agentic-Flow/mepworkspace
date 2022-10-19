@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
@@ -26,6 +26,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
+  @Input() dragAndDropGroup = "none";
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
@@ -42,7 +43,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
-  ) { }
+  ) {
+    this.onAdd = this.onAdd.bind(this);
+  }
 
   ngOnInit() {
     this.isSpinnerVisible = true;
@@ -189,6 +192,17 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     newFolderData.topLevelFolder
       ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
+  }
+
+  onAdd(e) {
+    const destinationComponent = e.toComponent;
+    const destinationFolder = (destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex)))?.data as AssemblyFolder;
+    const assemblyItem = e.itemData as Assembly;
+    console.log(destinationFolder);
+    console.log(assemblyItem);
+    if (Boolean(destinationFolder) || Boolean(assemblyItem)) {
+      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id);
+    }
   }
 
   deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {

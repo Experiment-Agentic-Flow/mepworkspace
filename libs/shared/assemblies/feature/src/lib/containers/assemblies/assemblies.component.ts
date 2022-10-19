@@ -6,6 +6,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./assemblies.component.scss']
 })
 export class AssembliesComponent {
-  constructor() { }
+  assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
 
+  constructor() { }
 }
