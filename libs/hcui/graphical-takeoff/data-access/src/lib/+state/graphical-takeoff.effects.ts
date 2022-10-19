@@ -27,7 +27,7 @@ export class GraphicalTakeoffEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService
-  ) {  
+  ) {
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
       this.enableDetachedWindow = enableDetachedWindow;
     });
@@ -51,7 +51,7 @@ export class GraphicalTakeoffEffects {
           take(1),
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
-     
+
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
               if (!item.user) {
@@ -319,9 +319,7 @@ export class GraphicalTakeoffEffects {
     () =>
       this.actions$.pipe(
         ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
-        withLatestFrom(this.stateService.featureDevAutomaticFittings$),
-        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-        tap(([action, _]) => {
+        tap((action) => {
           this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
         })
       ),
@@ -332,9 +330,7 @@ export class GraphicalTakeoffEffects {
     () =>
       this.actions$.pipe(
         ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
-        withLatestFrom(this.stateService.featureDevAutomaticFittings$),
-        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-        tap(([action, _]) => {
+        tap((action) => {
           this.estimateTakeoffFacade.deleteLineItemsByAnnotations(action.itemIds, action.annotationDetails);
         })
       ),

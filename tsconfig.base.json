@@ -222,6 +222,15 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawing-scales/data-access": [
+        "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-scales/feature": [
+        "libs/shared/estimating/drawing-scales/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-scales/model": [
+        "libs/shared/estimating/drawing-scales/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-views/data-access": [
         "libs/shared/estimating/drawing-views/data-access/src/index.ts"
       ],
@@ -288,9 +297,6 @@
       "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
       "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
-      "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
-      "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
-      "@hcworkspace/shared/scales/model": ["libs/shared/scales/model/src/index.ts"],
       "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
