@@ -34,7 +34,7 @@ export const initialState: AssembliesState = {
   error: null,
   saveFolderStatus: null,
   topazItems: [],
-  isSpinnerVisible: false
+  isSpinnerVisible: false,
 };
 
 const assembliesReducer = createReducer(
@@ -64,6 +64,26 @@ const assembliesReducer = createReducer(
   })),
 
   on(AssembliesActions.createFolderFailure, (state, action) => ({
+    ...state,
+    error: action.error,
+    saveFolderStatus: FolderStatusMode.Pending,
+  })),
+
+  on(AssembliesActions.editFolder, (state) => ({
+    ...state,
+    saveFolderStatus: FolderStatusMode.None,
+    error: null,
+  })),
+
+  on(AssembliesActions.editFolderSuccess, (state, action) => ({
+    ...state,
+    folders: state.folders.map((item) => (item.id === action.editedFolder.id ? action.editedFolder : item)),
+    error: null,
+    saveFolderStatus: FolderStatusMode.Done,
+    selectedFolder: action.editedFolder,
+  })),
+
+  on(AssembliesActions.editFolderFailure, (state, action) => ({
     ...state,
     error: action.error,
     saveFolderStatus: FolderStatusMode.Pending,

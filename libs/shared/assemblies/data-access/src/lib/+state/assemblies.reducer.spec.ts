@@ -20,7 +20,7 @@ describe('Assemblies Reducer', () => {
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     };
   });
 
@@ -88,6 +88,92 @@ describe('Assemblies Reducer', () => {
       folders: expectedFolders,
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
+    });
+  });
+
+  it('editFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
+    const folder: AssemblyFolder = {
+      id: '123',
+      path: 'Folder1',
+      parentId: '25',
+      folderName: 'name',
+      hasItems: true,
+    };
+    const editFolderAction = AssembliesActions.editFolder({
+      selectedFolder: folder,
+      newFolderName: '',
+    });
+
+    const newState = reducer(initialState, editFolderAction);
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
+  });
+
+  it('editFolderSuccess - should  set the edited folder', () => {
+    const editedFolder: AssemblyFolder = {
+      id: '123',
+      path: 'Folder1',
+      parentId: '25',
+      folderName: 'new name',
+      hasItems: true,
+    };
+    const editFolderSuccessAction = AssembliesActions.editFolderSuccess({
+      editedFolder: editedFolder,
+    });
+    const folders: AssemblyFolder[] = [
+      {
+        id: '123',
+        path: 'Folder1',
+        parentId: '25',
+        folderName: 'name',
+        hasItems: true,
+      },
+      {
+        id: '1234',
+        path: 'Folder2',
+        parentId: '25',
+        folderName: 'name 2',
+        hasItems: true,
+      },
+    ];
+    const expectedFolders: AssemblyFolder[] = [
+      {
+        id: '123',
+        path: 'Folder1',
+        parentId: '25',
+        folderName: 'new name',
+        hasItems: true,
+      },
+      {
+        id: '1234',
+        path: 'Folder2',
+        parentId: '25',
+        folderName: 'name 2',
+        hasItems: true,
+      },
+    ];
+    initialState.folders = folders;
+
+    const newState = reducer(initialState, editFolderSuccessAction);
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+      selectedFolder: editedFolder,
+    });
+  });
+
+  it('editFolderFailure - should  set error and and saveFolderStatus : FolderStatusMode.Pending', () => {
+    const editFolderFailureAction = AssembliesActions.editFolderFailure({
+      error: { error: 'error' },
+    });
+    initialState.error = null;
+
+    const newState = reducer(initialState, editFolderFailureAction);
+    expect(newState).toEqual({
+      ...initialState,
+      error: { error: 'error' },
+      saveFolderStatus: FolderStatusMode.Pending,
     });
   });
 
@@ -417,7 +503,7 @@ describe('Assemblies Reducer', () => {
   describe('saveAssembly', () => {
     it('should set isSpinnerVisible on true', () => {
       const expectedItem = true;
-      const selectAssemblyAction = AssembliesActions.saveAssembly({name:'name'});
+      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name' });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });

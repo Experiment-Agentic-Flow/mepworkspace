@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
@@ -10,12 +10,14 @@ import { takeUntil } from 'rxjs/operators';
   templateUrl: './manage-folder.component.html',
   styleUrls: ['./manage-folder.component.scss'],
 })
-export class ManageFolderComponent implements OnInit, OnDestroy {
+export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() isPopUpVisible: boolean;
+  @Input() isEditFolder: boolean;
   @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
   @Output() folderAdded: EventEmitter<any> = new EventEmitter();
+  @Output() folderEdited: EventEmitter<any> = new EventEmitter();
 
   manageFolderForm: FormGroup;
   isOnSubmit = false;
@@ -56,6 +58,12 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngOnChanges(): void {
+    if (this.isEditFolder){
+      this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
+    }
+  }
+
   public get showWarningForInvalidFolderName() {
     return this.manageFolderForm.get('folderName').invalid && this.isOnSubmit;
   }
@@ -70,7 +78,11 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     if (this.manageFolderForm.invalid) {
       return;
     }
-    this.addNewFolder();
+    if (this.isEditFolder) {
+      this.editFolder();
+    } else {
+      this.addNewFolder();
+    }
   }
 
   addNewFolder() {
@@ -79,6 +91,11 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
       folderName: this.manageFolderForm.get('folderName').value,
     }
     this.folderAdded.emit(newFolderData);
+  }
+
+  editFolder() {
+    let newfolderName = this.manageFolderForm.get('folderName').value;
+    this.folderEdited.emit(newfolderName);
   }
 
   closePopUp() {
