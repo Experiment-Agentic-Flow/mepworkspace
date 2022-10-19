@@ -501,7 +501,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('sendGainSightInfo', () => {
-    it(`should setup the gain sight with customer details and set the first name and last name with values from the token
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token
       and set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
@@ -510,7 +510,11 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry', selectedIndustries: ['Electrical', 'Mechanical'] });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Electrical', 'Mechanical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -532,7 +536,7 @@ describe('Orchestration effects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            isElectricalUser: true, 
+            isElectricalUser: true,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
@@ -546,8 +550,8 @@ describe('Orchestration effects', () => {
       });
     });
 
-    it(`should setup the gain sight with customer details and set the first name and last name with values from the token claims
-    and set isElectricalUser to true and isMechanicalUser to false if selectedIndustries is not set and industry is set to Electrical`, () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token claims
+    and set isElectricalUser to true and isMechanicalUser to false if selectedIndustries is set to Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -555,7 +559,11 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'Electrical' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Electrical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -579,7 +587,7 @@ describe('Orchestration effects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            isElectricalUser: true, 
+            isElectricalUser: true,
             isMechanicalUser: false,
             BrowserLanguage: getBrowserCultureLang(),
           }),
@@ -593,8 +601,8 @@ describe('Orchestration effects', () => {
       });
     });
 
-    it(`should setup the gain sight with customer details and set the first name and last name to unknown
-      and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is not set and industry is set to Mechanical`, () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
+      and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -602,7 +610,11 @@ describe('Orchestration effects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'Mechanical' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Mechanical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -620,7 +632,7 @@ describe('Orchestration effects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            isElectricalUser: false, 
+            isElectricalUser: false,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
