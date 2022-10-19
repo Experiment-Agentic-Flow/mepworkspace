@@ -78,9 +78,9 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
 
-      this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((isSplitPriceAndLaborUnitEnabled) => {
-        this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled;
-      });
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((isSplitPriceAndLaborUnitEnabled) => {
+      this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled;
+    });
   }
 
   onCloseAssemblyItemSearch() {
