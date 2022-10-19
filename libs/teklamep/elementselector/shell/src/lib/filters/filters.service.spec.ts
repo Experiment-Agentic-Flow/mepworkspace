@@ -40,6 +40,10 @@ describe('FiltersService', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
       ],
     });
 
