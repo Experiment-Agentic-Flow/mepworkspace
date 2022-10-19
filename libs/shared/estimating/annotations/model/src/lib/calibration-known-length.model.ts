@@ -1,4 +1,4 @@
-﻿import { UnitOfMeasure } from '@hcworkspace/shared/scales/model';
+﻿import { UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const defaultKnownLength: CalibrationKnownLength = {
   value: 0,

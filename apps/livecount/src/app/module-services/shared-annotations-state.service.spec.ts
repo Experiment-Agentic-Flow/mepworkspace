@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
@@ -12,11 +12,11 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
-import { View } from '@hcworkspace/shared/views/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -52,23 +52,23 @@ describe('SharedAnnotationStateService', () => {
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
-    loadAll() { },
-    loadAllScales() { },
-    selectDrawing() { },
-    clearSelectedDrawing() { },
-    editDrawingName() { },
-    editDrawingOrder() { },
-    editDrawingRotation() { },
-    editDrawingScale() { },
-    selectDrawingScale() { },
-    setCalibratedDrawingScale() { },
-    saveCalibratedDrawingScale() { },
-    uploadDrawingBatch() { },
-    queryDrawings() { },
-    setSelectedDrawingIds() { },
-    clearSelectedDrawingIds() { },
-    swapDrawings() { },
-    drawingNameExists() { },
+    loadAll() {},
+    loadAllScales() {},
+    selectDrawing() {},
+    clearSelectedDrawing() {},
+    editDrawingName() {},
+    editDrawingOrder() {},
+    editDrawingRotation() {},
+    editDrawingScale() {},
+    selectDrawingScale() {},
+    setCalibratedDrawingScale() {},
+    saveCalibratedDrawingScale() {},
+    uploadDrawingBatch() {},
+    queryDrawings() {},
+    setSelectedDrawingIds() {},
+    clearSelectedDrawingIds() {},
+    swapDrawings() {},
+    drawingNameExists() {},
   };
 
   const scalesFacadeStub = {
@@ -81,33 +81,33 @@ describe('SharedAnnotationStateService', () => {
   const sharedGraphicalTakeoffSettingsStateService = <any>{
     canvasSettings$: of(),
     keyboardShortcuts$: of(),
-    userSettings$ : of(),
+    userSettings$: of(),
   };
 
   const stylesFacadeStub = {
     activeStyleId$: of(),
     activeStyle$: of(),
-    setActiveStyle() { },
+    setActiveStyle() {},
   };
 
   const layersFacadeStub = {
     activeLayer$: of(),
     activeLayerId$: of(),
-    setActiveLayer() { },
+    setActiveLayer() {},
   };
 
   const autocountFacadeStub = {
-    setSelectedSearchId() { },
+    setSelectedSearchId() {},
     selectedSearchId$: of(),
-    updateSelectedMatches() { },
-    updateCounts() { },
+    updateSelectedMatches() {},
+    updateCounts() {},
     activeDrawingSearches$: of(),
     isCountedUpdated$: of(),
   };
 
   const drawingsService = {
-    getDrawingsForEstimate() { },
-    drawingNameExists() { },
+    getDrawingsForEstimate() {},
+    drawingNameExists() {},
   };
 
   let notificationsHandler: NotificationsHandler;
@@ -122,7 +122,7 @@ describe('SharedAnnotationStateService', () => {
     const estimatesFacade = MockService(EstimatesFacade);
 
     const layersFacade = MockService(LayersFacade);
-    layersFacade.setActiveLayer = () => { };
+    layersFacade.setActiveLayer = () => {};
 
     const licenseFacade = MockService(LicenseFacade);
     licenseFacade.featureFlagData$ = of();
@@ -136,7 +136,7 @@ describe('SharedAnnotationStateService', () => {
 
     const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService);
     sharedGraphicalTakeoffSettingsStateService.userSettings$ = of();
-    
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -150,7 +150,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: NotificationsHandler, useFactory: () => notificationsHandler },
         { provide: ScalesFacade, useFactory: () => scalesFacade },
         { provide: SharedDrawingsStateService, useValue: {} },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
@@ -166,7 +169,7 @@ describe('SharedAnnotationStateService', () => {
   describe('setScaleOnDrawing', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      drawingFacadeStub.editDrawingScale = () => { };
+      drawingFacadeStub.editDrawingScale = () => {};
 
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -178,7 +181,7 @@ describe('SharedAnnotationStateService', () => {
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      drawingFacadeStub.editDrawingScale = () => { };
+      drawingFacadeStub.editDrawingScale = () => {};
 
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -191,7 +194,7 @@ describe('SharedAnnotationStateService', () => {
 
   it('should call loadAllScales on the drawingsFacade', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.loadAllScales = () => { };
+    drawingFacadeStub.loadAllScales = () => {};
 
     const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
     const subject = TestBed.inject(SharedAnnotationStateService);
@@ -203,7 +206,7 @@ describe('SharedAnnotationStateService', () => {
 
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.selectDrawing = () => { };
+    drawingFacadeStub.selectDrawing = () => {};
 
     const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
@@ -254,7 +257,7 @@ describe('SharedAnnotationStateService', () => {
 
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    drawingFacadeStub.saveCalibratedDrawingScale = () => { };
+    drawingFacadeStub.saveCalibratedDrawingScale = () => {};
 
     const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
     const subject = TestBed.inject(SharedAnnotationStateService);

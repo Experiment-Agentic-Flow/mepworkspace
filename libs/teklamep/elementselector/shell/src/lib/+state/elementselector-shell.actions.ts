@@ -28,7 +28,7 @@ export const loadDisciplinesSuccess = createAction(
  */
 export const loadShapesSuccess = createAction(
   '[Filters] Load shapes',
-  props<{ editComponent: any; commonProperties: any; shapes: FilterItem[] }>()
+  props<{ editComponent: any; commonProperties: any; shapes: FilterItem[], shape:FilterItem }>()
 );
 
 /**

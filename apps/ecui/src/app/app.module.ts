@@ -1,3 +1,4 @@
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
@@ -166,14 +167,14 @@ import { layersConfig } from './module-configs/layers.config';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
-import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { scalesConfig } from './module-configs/scales.config';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/views/data-access';
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { viewsConfig } from './module-configs/views.config';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -193,6 +194,8 @@ import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -361,6 +364,7 @@ const env = browserWindow['__environment'] || {};
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })

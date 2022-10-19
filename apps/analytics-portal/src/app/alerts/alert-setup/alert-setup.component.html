@@ -228,7 +228,8 @@
                     addTagText="Add "
                     [addTag]="newEmail"
                     (add)="onAdd($event)"
-                    (remove)="onRemove($event)">
+                    (remove)="onRemove($event)"
+                    (change)="validateEmailList()">
                   </ng-select>
                   <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email addresses are invalid.</label>
                 </div>

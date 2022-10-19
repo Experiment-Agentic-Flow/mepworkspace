@@ -31,7 +31,7 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _createEstimateButton => WebDriver.FindElement(_byCreateEstimateButton);
     private IWebElement _createEstimateButtonFromProjectPage => WebDriver.FindElement(By.Id("createEstimateFromProjectsPage"));
     private IWebElement _editEstimateButton => WebDriver.FindElement(By.Id("editButton"));
-    private IWebElement _deleteEstimateButton => WebDriver.FindElement(By.Id("deleteButton"));
+    private IWebElement _deleteEstimateButton => WebDriver.FindElement(By.Id("deleteEstimate"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
     private IWebElement _cancelDeleteButton => WebDriver.FindElement(By.Id("modalCancel"));
     private IWebElement _filterEstimatesTextbox => WebDriver.FindElement(By.CssSelector(".dx-texteditor-input"));
@@ -65,7 +65,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickDeleteEstimateButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("deleteButton"), Times.MINUTE);
+      ActionsHelper.IsElementVisible(By.Id("deleteEstimate"), Times.MINUTE);
       ActionsHelper.Click(_deleteEstimateButton);
     }
 
