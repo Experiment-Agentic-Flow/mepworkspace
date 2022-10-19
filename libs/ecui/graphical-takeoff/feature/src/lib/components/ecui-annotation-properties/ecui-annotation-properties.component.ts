@@ -9,7 +9,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Observable, of, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -28,7 +28,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 
   private readonly unsubscribe$ = new Subject();
-  isOpen$: Observable<boolean>;
+  isOpen = false;
 
   canApplyFillColor$: Observable<boolean>;
   canApplyOutlineColor$: Observable<boolean>;
@@ -47,20 +47,21 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.isOpen$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
-      map((annotationGroup) => {
-        const selectedAnnotationGroupExists =
+    this.annotationsFacade.selectedAnnotationGroup$.subscribe((annotationGroup) => {
+      this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-        this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
+        this.annotationsFacade.toggleAnnotationDetailsPanel(this.isOpen);
+        if(this.ecuiAnnotationPropertiesTab){
+          this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
+        }
         this.showOnlyTakeoffCalc = false;
-        return selectedAnnotationGroupExists;
-      })
-    );
+      });
+    
 
-    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -77,7 +78,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.circle,
@@ -89,7 +90,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -104,7 +105,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
@@ -125,9 +126,11 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
     );
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
-      console.log("on message", this.ecuiAnnotationPropertiesTab.isOpen);
-      if(value.event === "estimateItemSelected" && !this.ecuiAnnotationPropertiesTab.isOpen){
-        this.isOpen$ = of(true);
+      if(value.event === "estimateItemSelected") {
+        if(!this.ecuiAnnotationPropertiesTab.isOpen) {
+          this.isOpen = true;
+          this.ecuiAnnotationPropertiesTab.isOpen = true;
+        }
         this.showOnlyTakeoffCalc = true;
       }
     });
@@ -152,7 +155,11 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   }
 
   onPanelClosed(){
-    this.isOpen$ = of(false);
+    //clear the selected annotations on closing popup using close button
+    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.annotationsFacade.clearSelectedAnnotationIds();
+    this.ecuiAnnotationPropertiesTab.isOpen = false;
+    this.isOpen = false;
     this.showOnlyTakeoffCalc = false;
   }
 }

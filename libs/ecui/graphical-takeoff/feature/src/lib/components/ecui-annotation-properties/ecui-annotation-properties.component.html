@@ -7,7 +7,7 @@
         [panelHeight]="'calc(100% - 86px)'"
         [panelTopPosition]="'39px'"
         direction="right"
-        [isOpen]="isOpen$ | async"
+        [isOpen]="isOpen"
         [showCloseBtn]="true"
         [isFooterHidden]="false"
         [isHeaderHidden]="false"
@@ -46,11 +46,11 @@
                 <div>
                   <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
                 </div>
+              </div>
+              <div>
                 <div id="item-calculator-header">
                     <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                 </div>
-              </div>
-              <div>
                 <twineworkspace-takeoff-calculator  
                 [canLinkVariable]="true"
                 [unitByCodeRepository]="unitByCodeRepository"
