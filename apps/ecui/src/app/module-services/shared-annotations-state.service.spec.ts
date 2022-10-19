@@ -8,20 +8,19 @@ import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access'
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
@@ -108,7 +107,7 @@ describe('SharedAnnotationStateService', () => {
   const sharedGraphicalTakeoffSettingsStateService = <any>{
     canvasSettings$: of(),
     keyboardShortcuts$: of(),
-    userSettings$ : of(),
+    userSettings$: of(),
   };
 
   beforeEach(() => {
@@ -128,7 +127,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

@@ -477,7 +477,7 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    component.duplicateEstimateData(dup.id);
+    component.duplicateEstimateFromData(dup.id);
   });
 
   it('can duplicate - OK w/o WT', () => {
@@ -513,7 +513,7 @@ describe('EstimatesComponent', () => {
 
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }) as any);
-    component.duplicateEstimateData(dup.id);
+    component.duplicateEstimateFromData(dup.id);
   });
 
   it('can duplicate - OK', () => {
@@ -618,7 +618,7 @@ describe('EstimatesComponent', () => {
     // And this
     //const eiSvcBatchAdd = spyOn(eiSvc, 'batchadd')
     // Use createdEstimate$ instead since it'll call below
-    component.duplicateEstimateData(dup.id);
+    component.duplicateEstimateFromData(dup.id);
     /*const createdEstimateSpy = spyOnProperty(facade, 'createdEstimate$').and.returnValue(of(dup.id));
     component.ngOnInit();
     fixture.detectChanges();
@@ -673,7 +673,7 @@ describe('EstimatesComponent', () => {
 
     dto.name = component.duplicatingEstimate.name
     component.duplicatingEstimate.sourceEstimate.projectId = '2'
-    component.duplicateEstimateData('4');
+    component.duplicateEstimateFromData('4');
     expect(dto.projectName).toBe(project.name);
   });
 

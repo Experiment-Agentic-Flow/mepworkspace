@@ -150,9 +150,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         if(option && this.tabPressed) {
             let index = this.suggestions.findIndex((suggestion) => suggestion.toString() === this.textInput.value);
             this.textInput.value = this.searchProvider.suggestions[index].text;
-            if (this.searchProvider.suggestions[0].namedValue.name) {                
-                this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
-            }
+            // Commenting the below code because of MEPTW-4222
+            // if (this.searchProvider.suggestions[0].namedValue.name) {                
+            //     this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
+            // }
         }
         this.suggestionEntered.emit(this.id);
         //this.hideDropdown();

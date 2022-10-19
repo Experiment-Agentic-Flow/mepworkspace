@@ -1,7 +1,18 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
     <div *ngIf="variablesList?.length; else noCalculator">
+      <div class="row">
+        <div class="col-4">
+          <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
+        </div>
+        <div class="col">
+          <span class="item-details">{{takeoffCalculatorEstimateItem.description}}</span>
+        </div>
+      </div>
+      
       <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
         <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 25px; height: auto">
+          <div class="row">
+          <div class="col-10" style="margin-bottom: 6px">
           <text-input
             [id]="item.id"
             [textInput]="item.textInputLogic"
@@ -19,11 +30,20 @@
             rightTextSize="12px"
             [isCssMedium]="true"
             [restoreFocusOnError]="false"
+            [isReadOnly]="item.isReadOnly"
             (focus)="onFocus(item)"
             (editingComplete)="onChangeVariableValue(item)"
           >
             <!-- [placeHolder]="item.variable.name" -->
           </text-input>
+        </div>
+          <div class="col link-button">
+          <icon-button [icon]="'solid_link'" [id]="item.id + 'link-button'" [iconColor]="'#CBCDD6'" [pressedColor]="'#006638'"
+            title="{{tl('takeoffCalculator.pressToLink')}}" pressedTitle="{{tl('takeoffCalculator.linked')}}"
+            [pressed]="item.linked" [disabled]="!canLinkVariable"
+            [disabledColor]="!canLinkVariable && item.linked ? '#006638' : undefined" (onButton)="onLinkButtonClick(item)">
+          </icon-button>
+          </div>
           <div
             *ngIf="
               variablesList.length < 5 &&
@@ -36,6 +56,7 @@
             *ngIf="variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError"
             style="height: 80px"
           ></div>
+        </div>
         </div>
       </div>
   
