@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterContentInit,
+  AfterViewChecked,
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/assemblies/model';
@@ -15,7 +24,7 @@ export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -44,44 +53,54 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
+  ngAfterViewInit(): void {
+    this.add3dViewer();
+  }
+
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      return this.viewerParent.nativeElement.appendChild(this.viewer);
+      this.viewerParent.nativeElement.appendChild(this.viewer);
+
+      //temporary fix - the viewer needs to be appended before the grid can be fit to the view
+      setTimeout(() => {
+        this.assetManager.fitGridToView();
+      }, 1);
     }
   }
 
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
-    this.assetManager.fitGridToView().then(() => {
-      this.add3dViewer();
-    });
-    this.assetManager.subscribeItemInserted();
-    this.assetManager.subscribeItemDeleted();
-    this.assetManager.subscribeItemUpdated();
 
-    this.assetManager.addedItem$
+    this.assetManager.assemblyItemsUpdated();
+
+    this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-      .subscribe(([item, topazItems]) => {
-        if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-          this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
+      .subscribe(([items, topazItems]) => {
+        const assemblyItems = [];
+        const searchForTopazItems = [];
+        for (const item of items) {
+          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+            searchForTopazItems.push(item.assemblyItemData.sourceId);
+          }
+
+          const assemblyItem: AssemblyItem = {
+            id: item.id,
+            topazId: item.assemblyItemData.sourceId,
+            quantity: item.assemblyItemData.quantity,
+            base: item.assemblyItemData.base as BaseType,
+          };
+          assemblyItems.push(assemblyItem);
         }
 
-        const assemblyItem: AssemblyItem = {
-          id: item.id,
-          topazId: item.assemblyItemData.sourceId,
-          quantity: item.assemblyItemData.quantity,
-          base: item.assemblyItemData.base as BaseType,
-        };
-        this.assembliesFacade.addAssemblyItem(assemblyItem);
+        if(searchForTopazItems.length > 0){
+          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+        }
+
+        this.assembliesFacade.updateAssemblyItems(assemblyItems);
+
+
       });
 
-    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
-      this.assembliesFacade.deleteAssemblyItemSuccess(id);
-    });
-
-    this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
-    });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -91,7 +110,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.isAssemblyValid = this.isValidAssembly();
       });
 
-      this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+    this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
   }
 
   onValidateAssembly(e) {

@@ -471,7 +471,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(10);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].link).toEqual('/estimates/1');
+    expect(emissions[0].menuTop[2].link).toEqual('/1/estimates');
     expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');

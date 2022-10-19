@@ -232,7 +232,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void CheckNoItemsMessage()
     {
-      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"), Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"));
       favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
     }
 

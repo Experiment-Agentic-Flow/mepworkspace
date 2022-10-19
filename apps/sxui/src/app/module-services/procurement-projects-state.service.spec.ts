@@ -195,7 +195,6 @@ describe('Service: ProjectsSharedStateService', () => {
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
             isDigital: false
