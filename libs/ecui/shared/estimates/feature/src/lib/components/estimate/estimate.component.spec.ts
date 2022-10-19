@@ -93,9 +93,8 @@ import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-
+import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
 function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -133,28 +132,8 @@ export function estCompBeforeEachAsync() {
     setIsSidebarExpanded() { }
   };
   const stateServiceStub = <any>{
-    get userSettings$() { return of({ value: { settings: { Views: new ViewSettingsDto() } } }) },
+    get userSettings$() { return of({ value: { addItemsToEstimateBrowser: undefined, settings: {} } }) },
     saveUserSettings: () => { }
-  };
-
-  const viewInfoLoaderStub = <any>{
-    setDefaultViewId: () => { },
-    getDefaultViewId: () => { },
-    projectViewService: () => {
-      getForProject: () => { }
-    },
-    getViewInfoList: () => {
-      return <ViewInfo[]>[
-        { id: "1", name: 'view-1' },
-        { id: "2", name: 'view-2' },
-        { id: "3", name: 'view-3' },
-      ];
-    },
-    deleteViewInfo: () => { },
-    updateViewInfo: () => { },
-    addViewInfo: () => { },
-    restoreView: () => { },
-    userAppDataLoaded: () => { },
   };
 
   const estimateItemFacadeStub = <any>{
@@ -163,7 +142,7 @@ export function estCompBeforeEachAsync() {
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
-  
+
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -203,12 +182,12 @@ export function estCompBeforeEachAsync() {
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
       { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       { provide: StateService, useFactory: () => stateServiceStub },
+      { provide: EcuiUiCommonStateService, useFactory: () => stateServiceStub },
       { provide: EstimateService, useFactory: () => estimateServiceStub },
       { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
-      { provide: ViewInfoLoader, useFactory: () => viewInfoLoaderStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
@@ -301,11 +280,6 @@ describe('EstimateComponent', () => {
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
 
-    // const trans:TranslocoService = TestBed.inject(TranslocoService);
-    // const settings:StateService = TestBed.inject(StateService);
-    // const vil = new ViewInfoLoader(trans, settings);
-    // component.viewInfoLoader = vil;
-
     // TODO: Refactor these
     const estimate = new Estimate('', '');
     const estimateItem = new EstimateItem(estimate, '1');
@@ -330,7 +304,7 @@ describe('EstimateComponent', () => {
     component.initialize();
 
     expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(3);
+    expect(component.views.length).toBe(10);
     expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
@@ -705,6 +679,7 @@ describe('EstimateComponent', () => {
     const sort = EditingViewSortInfo.fromViewSortInfo(sorts[0]);
     component.chipHelper.chipItems.push(sort);
     component.chipListRow = undefined;
+    component.estimateGrid = { nativeElement: { style: { height: "" } } };
     component.ngAfterViewChecked();
     expect(component.estimateGrid.nativeElement.style.height).toBeDefined();
 
