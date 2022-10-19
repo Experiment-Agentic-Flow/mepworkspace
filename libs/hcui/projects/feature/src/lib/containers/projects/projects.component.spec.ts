@@ -221,7 +221,7 @@ describe('ProjectsComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('should call selectProject on the projectsFacade and navigate to estimates/{projectId}', () => {
+    it('should call selectProject on the projectsFacade and navigate to {projectId}/estimates', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectProject = jasmine.createSpy('selectProject');
 
@@ -235,7 +235,7 @@ describe('ProjectsComponent', () => {
       component.onChildGridRowDblClick(fakeEvent);
 
       expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
-      expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
+      expect(routeSpy).toHaveBeenCalledWith(`/${expected}/estimates`);
     });
   });
 
@@ -260,7 +260,7 @@ describe('ProjectsComponent', () => {
           ...defaultLinkToolbarItem,
           text: 'No projects link',
           id: 'estimatesWithoutProjectsLink',
-          url: '/estimates/noproject',
+          url: '/noproject/estimates',
           location: 'after',
           hideItem$: new BehaviorSubject(false),
         },

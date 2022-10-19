@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
@@ -389,6 +389,8 @@ describe('Utilities', () => {
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementY).toBe(false);
     });
 
     [AnnotationsConstants.GROUP_TYPE.arrow, AnnotationsConstants.GROUP_TYPE.calibrationLine].forEach((groupType) => {
