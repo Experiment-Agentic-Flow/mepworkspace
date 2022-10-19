@@ -63,7 +63,6 @@ export class OrderItemsGridColumnDefinitions {
   get supplierPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
-      cellTemplate: 'precisionTwoCell',
       dataField: 'supplierPrice',
       alignment: 'right',
       name: 'supplierPrice',
