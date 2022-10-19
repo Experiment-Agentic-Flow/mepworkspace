@@ -9,14 +9,10 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
-  private addedItemSubject = new Subject<Item>();
-  addedItem$ = this.addedItemSubject.asObservable();
 
-  private updatedItemSubject = new Subject<Item>();
-  updatedItem$ = this.updatedItemSubject.asObservable();
 
-  private deletedItemSubject = new Subject<string>();
-  deletedItem$ = this.deletedItemSubject.asObservable();
+  private updatedItemsSubject = new Subject<Item[]>();
+  updatedItems$ = this.updatedItemsSubject.asObservable();
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
@@ -25,23 +21,9 @@ export class AssetManagerService {
   }
 
   // the subscribe should be done after createAssembly or openAssembly
-  subscribeItemInserted() {
-    this.assetManager.subscribeItemInserted((item) => {
-      this.addedItemSubject.next(item);
-    });
-  }
-
-  // the subscribe should be done after createAssembly or openAssembly
-  subscribeItemDeleted() {
-    this.assetManager.subscribeItemDeleted((id) => {
-      this.deletedItemSubject.next(id);
-    });
-  }
-
-  // the subscribe should be done after createAssembly or openAssembly
-  subscribeItemUpdated() {
-    this.assetManager.subscribeItemUpdated((item) => {
-      this.updatedItemSubject.next(item);
+  assemblyItemsUpdated() {
+    this.assetManager.assemblyItemsUpdated((items) => {
+      this.updatedItemsSubject.next(items);
     });
   }
 
