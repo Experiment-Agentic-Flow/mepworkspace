@@ -10,14 +10,16 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
+  let multiWindowService: MultiWindowService;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -77,12 +79,16 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: MultiWindowService, useValue: multiWindowService },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    multiWindowService = MockService(MultiWindowService);
+    spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
+    
     component = fixture.componentInstance;
     // component.canvasBase = drawingsCanvasBaseComponent as any;
     fixture.detectChanges();
