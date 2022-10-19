@@ -117,18 +117,14 @@ describe('HelpComponent', () => {
     const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
     const card2 = fixture.debugElement.query(By.css('#scoreCard'));
     const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
     const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
-    const card6 = fixture.debugElement.query(By.css('#contGuideCard'));
     const card7 = fixture.debugElement.query(By.css('#distGuideCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
     expect(card1).toBeTruthy();
     expect(card2).toBeTruthy();
     expect(card3).toBeTruthy();
-    expect(card4).toBeTruthy();
     expect(card5).toBeTruthy();
-    expect(card6).toBeTruthy();
     expect(card7).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
@@ -140,14 +136,10 @@ describe('HelpComponent', () => {
     const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
     const card2 = fixture.debugElement.query(By.css('#scoreCard'));
     const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
 
     expect(card1).toBeTruthy();
     expect(card2).toBeTruthy();
     expect(card3).toBeTruthy();
-    expect(card4).toBeTruthy();
-    expect(card5).toBeTruthy();
   });
 
   it('should show the appropriate cards for the distributor user role when calling calculateCardVisibility()', async () => {
@@ -157,14 +149,10 @@ describe('HelpComponent', () => {
     const card1 = fixture.debugElement.query(By.css('#distGuideCard'));
     const card2 = fixture.debugElement.query(By.css('#scoreCard'));
     const card3 = fixture.debugElement.query(By.css('#distReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
 
     expect(card1).toBeTruthy();
     expect(card2).toBeFalsy();
     expect(card3).toBeFalsy();
-    expect(card4).toBeFalsy();
-    expect(card5).toBeFalsy();
   });
 
   it('should show the appropriate cards for the contractor user role when calling calculateCardVisibility()', async () => {
@@ -174,15 +162,11 @@ describe('HelpComponent', () => {
     const card1 = fixture.debugElement.query(By.css('#contGuideCard'));
     const card2 = fixture.debugElement.query(By.css('#scoreCard'));
     const card3 = fixture.debugElement.query(By.css('#contReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
     expect(card1).toBeTruthy();
     expect(card2).toBeFalsy();
     expect(card3).toBeFalsy();
-    expect(card4).toBeFalsy();
-    expect(card5).toBeFalsy();
     expect(contCardTitle.nativeElement.innerHTML).not.toContain('Contractor');
   });
 
