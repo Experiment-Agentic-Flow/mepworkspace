@@ -99,12 +99,12 @@
   border: 1px solid $col_trimble_blue;
   border-radius: 2px;
 
-  &:has(> .button-outline-secondary:not(:disabled)):hover {
+  &:has(> .button-outline-secondary:not(.btn-disabled)):hover {
     border-color: $col_blue_light;
     background-color: #DCEDF9;
   }
 
-  &:has(> .button-outline-secondary:disabled) {
+  &:has(> .button-outline-secondary.btn-disabled) {
     border-color: rgba($col_trimble_blue, 0.3);
   }
 
@@ -116,7 +116,7 @@
     min-width: 96px;
     min-height: 16px;
 
-    &:not(:disabled) {
+    &:not(.btn-disabled) {
       color: $col_trimble_blue;
 
       &:active {
@@ -128,7 +128,7 @@
       }
     }
 
-    &:disabled {
+    &.btn-disabled {
       color: rgba($col_trimble_blue, 0.3);
       background-color: $col_white;
     }
