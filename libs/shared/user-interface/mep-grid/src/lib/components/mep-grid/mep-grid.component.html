@@ -13,6 +13,15 @@
     text=""
     [enabled]="!isLoadPanelDisabled"
   ></dxo-load-panel>
+  <dxo-row-dragging
+    *ngIf="!isRowDraggingDisabled"
+    group="{{ dragAndDropGroup }}"
+    [allowDropInsideItem]="false"
+    [allowReordering]="false"
+    [showDragIcons]="false"
+    [onRemove]="onRemove"
+  >
+  </dxo-row-dragging>
 
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"

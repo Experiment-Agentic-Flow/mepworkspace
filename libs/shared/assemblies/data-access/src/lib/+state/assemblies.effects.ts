@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
-import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '../application-services/state.service';
-import { MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
-import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
 export class AssembliesEffects {
@@ -26,7 +26,7 @@ export class AssembliesEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stateService: StateService
-  ) {}
+  ) { }
 
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
@@ -91,6 +91,17 @@ export class AssembliesEffects {
           })
         )
       )
+    )
+  );
+
+  updateAssemblyLocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.updateAssemblyLocation),
+      switchMap((action) => this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
+        map(() => {
+          return AssembliesActions.updateAssemblyLocationSuccess();
+        }),
+      ))
     )
   );
 
@@ -258,7 +269,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
-    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") !== undefined
+    hasMateria3DImage: item.modelSources.find(cont => cont === "materia") !== undefined
   };
 
   return topazItem;
