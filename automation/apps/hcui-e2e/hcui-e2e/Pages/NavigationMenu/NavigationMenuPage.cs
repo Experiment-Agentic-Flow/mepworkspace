@@ -16,7 +16,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     public void ClickSummaryLink()
     {
       ActionsHelper.Click(_bySummaryLink);
-      WaitHelper.WaitUntilElementIsVisible(By.Id("summary-download-bom"), Times.MINUTE);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("summary-download-bom"));
     }
     public void ClickCloseoutLink()
     {
@@ -26,7 +26,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     public void ClickLabourLink()
     {
       ActionsHelper.Click(_byLaborLink);
-      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"), Times.MINUTE);
+      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"));
     }
   }
 }
