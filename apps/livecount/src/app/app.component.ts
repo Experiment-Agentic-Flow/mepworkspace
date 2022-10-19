@@ -1,17 +1,14 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
 import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
@@ -30,14 +27,10 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
+    private aptrinsicService: AptrinsicService,
     private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
     private logRocketService: LogRocketService,
-    private aptrinsicService: AptrinsicService,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
     private translocoService: TranslocoService
   ) {
     const hub = {
@@ -71,7 +64,6 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
@@ -89,9 +81,8 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.logRocketService.initLogRocket();
+    this.aptrinsicService.initializeGainsight();
   }
-
-
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
