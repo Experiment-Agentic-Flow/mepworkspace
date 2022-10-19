@@ -12,6 +12,7 @@
   "estimator": "Kalkulator",
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",
+  "internalProjectIdPlaceholder": "Enter internal project ID",
   "accountProjectId": "Buchhaltung Projekt-ID",
   "editProjectTooltip": "Projekt bearbeiten",
   "createProject": "Projekt erstellen",
