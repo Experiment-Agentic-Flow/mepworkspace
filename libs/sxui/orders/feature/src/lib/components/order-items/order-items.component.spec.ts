@@ -1111,22 +1111,11 @@ describe('OrderItemsComponent', () => {
       fixture.detectChanges();
 
       event = <any>{
-        cells: [
-          {
-            column: {
-              dataField: 'quantity',
-            },
-            value: 10,
-          },
-          {
-            column: {
-              dataField: 'supplierQuantity',
-            },
-            value: 0,
-          },
-        ],
+        data: {
+          supplierQuantity: 0,
+        },
         rowElement: {
-          cells: [
+          children: [
             {
               style: {
                 textDecoration: '',
@@ -1137,21 +1126,38 @@ describe('OrderItemsComponent', () => {
       };
     });
 
-    it('should set text decoration to line-through of all columns of the order item that has zero supplier quantity', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    [
+      { isDigital: true, status: OrderStatusEnum.Draft } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.Ordered } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.Declined } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.Draft } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.Ordered } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel,
+    ].forEach((order) => {
+      it(`should not set text decoration of all columns of the order item that has supplier quantity greater than zero and the order is ${
+        order.isDigital ? 'digital' : 'non digital'
+      } with status ${order.status}`, () => {
+        event.data.supplierQuantity = 10;
+        component.order = order;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
 
-      mepGrid.gridOptions.onRowPrepared(event);
+        mepGrid.gridOptions.onRowPrepared(event);
 
-      expect(event.rowElement.cells[0].style.textDecoration).toEqual('line-through');
+        expect(event.rowElement.children[0].style.textDecoration).toEqual('');
+      });
     });
 
-    it('should not set text decoration of all columns of the order item that has supplier quantity greater than zero', () => {
-      event.cells[1].value = 10;
+    it('should set text decoration to line-through of all columns of the order item that has zero supplier quantity and the order is digital in changes pending', () => {
+      component.order = { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
       mepGrid.gridOptions.onRowPrepared(event);
 
-      expect(event.rowElement.cells[0].style.textDecoration).toEqual('');
+      expect(event.rowElement.children[0].style.textDecoration).toEqual('line-through');
     });
   });
 
