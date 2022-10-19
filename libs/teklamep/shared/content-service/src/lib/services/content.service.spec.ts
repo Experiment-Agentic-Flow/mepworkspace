@@ -28,6 +28,9 @@ describe('ContentService', () => {
         {
           provide: 'topazV3ApiUrl',
           useValue: 'https://test.test',
+        },{
+          provide: 'predefinedServiceUrl',
+          useValue: 'https://test.test',
         },
       ],
     });

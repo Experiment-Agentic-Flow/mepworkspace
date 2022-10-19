@@ -176,6 +176,10 @@ describe('ElementSelectorEffects', () => {
           useValue: '',
         },
         {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
