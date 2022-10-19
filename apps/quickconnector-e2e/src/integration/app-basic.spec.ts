@@ -109,11 +109,21 @@ test.describe('Quick connector App - basic tests', () => {
   test('Test 13 - should display element-count with bigger font weight', async () => {
     const elementCount = await pageObject.getElementCountFromGrid(0);
 
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+
+    await pageObject.waitTimeout(sleepTime);
+
     expect(await pageObject.getCssProperty(elementCount, 'font-weight')).toBe('700');
   });
 
   test('Test 14 - should display element-description with smaller font weight', async () => {
     const elementDescription = await pageObject.getElementDescriptionFromGrid(0);
+
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+
+    await pageObject.waitTimeout(sleepTime);
 
     expect(await pageObject.getCssProperty(elementDescription, 'font-weight')).toBe('400');
   });
