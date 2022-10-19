@@ -34,6 +34,7 @@ import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/t
 import { OrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/order-notification-cell-template.component';
 import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 
 export const projectRoutes: Route[] = [
   {
@@ -108,7 +109,8 @@ export const projectRoutes: Route[] = [
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
-    BomBreadcrumbsService
+    BomBreadcrumbsService,
+    BomOrderCalculationService
   ],
 })
 export class SxuiProcurementProjectsFeatureModule {}
