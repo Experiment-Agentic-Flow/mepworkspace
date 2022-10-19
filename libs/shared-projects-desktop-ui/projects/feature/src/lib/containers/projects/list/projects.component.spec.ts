@@ -12,6 +12,7 @@ import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -81,6 +82,7 @@ describe('ProjectsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
+        { provide: DotNetRequestMessageService, useFactory: () => MockService(DotNetRequestMessageService) },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -144,17 +146,17 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call projectsGrid.setEmptyGridToolbarItems if there are no projects', () => {
+    it('should call setEmptyGridToolbarItems if there are no projects', () => {
       projectsFacade.allUserProjects$ = <any>of([]);
-      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call projectsGrid.setEmptyGridToolbarItems if there are projects', () => {
+    it('should not call setEmptyGridToolbarItems if there are projects', () => {
       projectsFacade.allUserProjects$ = <any>of(['test']);
-      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).not.toHaveBeenCalled();
@@ -199,9 +201,9 @@ describe('ProjectsComponent', () => {
       component.setToolbarOrder();
 
       const item = component.toolbarItems.find((x) => x.template === 'selectAction');
-      item.itemClicked('test');
+      item.itemClicked(null);
 
-      expect(selectSpy).toHaveBeenCalledWith('test');
+      expect(selectSpy).toHaveBeenCalled();
     });
 
     it('should call create when create project is clicked', () => {
@@ -213,6 +215,20 @@ describe('ProjectsComponent', () => {
       component.setToolbarOrder();
 
       const item = component.toolbarItems.find((x) => x.template === 'createAction');
+      item.itemClicked(null);
+
+      expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should call create when create project is clicked on empty projects grid', () => {
+      component.projectsGrid = projectsGridStub;
+
+      const createSpy = spyOn(component, 'createProject');
+
+      component.setProjectToolbarItems();
+      component.setEmptyGridToolbarItems();
+
+      const item = component.projectsGrid.toolbarItems.find((x) => x.template === 'createAction');
       item.itemClicked(null);
 
       expect(createSpy).toHaveBeenCalled();
@@ -260,5 +276,63 @@ describe('ProjectsComponent', () => {
       expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
       expect(getProjectSpy).toHaveBeenCalled();
     });
+
+    it('should send the OnStartProjectEdit message and set the token', () => {
+      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const onEditSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      const clickEvent = { projectId: 'test' };
+      component.onEditClick(clickEvent);
+
+      expect(component.token).toEqual('test');
+      expect(onEditSpy).toHaveBeenCalledWith('OnStartProjectEdit');
+    });
+
   });
+
+  describe('createProject', () => {
+    it('should dispatch an action from the grid to create the project', () => {
+      const projectsGrid = TestBed.inject(SharedProjectsComponent);
+      const createProjectSpy = spyOn(projectsGrid, 'createProject');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.projectsGrid = projectsGrid;
+
+      component.createProject();
+
+      expect(createProjectSpy).toHaveBeenCalled();
+    });
+
+    it('should send the OnStartProjectCreate message and set the token', () => {
+      const projectsGrid = TestBed.inject(SharedProjectsComponent);
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const createProjectSpy = spyOn(projectsGrid, 'createProject').and.callFake(() => {});
+      const onCreateSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      component.createProject();
+
+      expect(component.token).toEqual('test');
+      expect(onCreateSpy).toHaveBeenCalledWith('OnStartProjectCreate');
+    });
+
+  });
+
+  describe('selectProject', () => {
+    it('should send the OnProjectSelected message with the selectedProjectId', () => {
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const selectSpy = spyOn(messageHandler, 'sendRequest');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.selectedProjectId = 'test';
+
+      component.selectProject();
+
+      expect(selectSpy).toHaveBeenCalledWith('OnProjectSelected', ['test']);
+    });
+  })
 });
