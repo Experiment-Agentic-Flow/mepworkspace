@@ -389,9 +389,7 @@ export class OrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
-        withLatestFrom(this.licenseFacade.featureDevAutomaticFittings$),
-        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-        tap(([action, _]) => {
+        tap((action) => {
           this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
         })
       ),

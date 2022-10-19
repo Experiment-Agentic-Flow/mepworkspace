@@ -358,12 +358,13 @@ describe(WbsRowComponent.name, () => {
   });
 
   it('should select a choice from the dropdown', () => {
-    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id);
+    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id) as HTMLInputElement;
     elem.id = 'tab2content';
     //spyOn(document,'getElementById').and.returnValue(elem).calls.reset();
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
+    expect(elem.select).toBeTruthy();
     comp.unassignText = '(Unassigned)';
     comp.isItemExplorer = true;
     comp.selectWbs('3', '(Unassigned)');
@@ -495,6 +496,7 @@ describe(WbsRowComponent.name, () => {
     comp.isItemExplorer = true;
     comp.onkeydown(event);
     expect(comp.unassignText).toBeTruthy();
+    expect(comp.droplists[1]).toEqual(null);
 
     const wt0 = new WbsTypeVM();
     wt0.id = '1';
