@@ -2,12 +2,14 @@ import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/cor
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import {
+  defaultCreateToolbarItem,
   defaultSelectToolbarItem, MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
@@ -28,14 +30,13 @@ export class ProjectsComponent implements OnInit {
   hasProjects = false;
   toolbarItems: MEPToolbarItem[];
   selectedProjectId: string;
-  isManageProjectPopUpVisible: boolean;
-  initialLoadDone = false;
-  isDataLoaded = false;
+  token: string;
 
   constructor(
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private messageHandler: DotNetRequestMessageService
+    ) {}
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
@@ -46,13 +47,30 @@ export class ProjectsComponent implements OnInit {
         this.selectedProjectId = selectedProjectId;
 
         if (allUserProjects.length < 1) {
-          this.projectsGrid.setEmptyGridToolbarItems();
+          this.setEmptyGridToolbarItems();
         }
       });
 
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
     };
+  }
+
+  setEmptyGridToolbarItems() {
+    this.projectsGrid.toolbarItems = [
+      {
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
+        },
+      },
+    ] as MEPToolbarItem[];
+  }
+
+  getCreateText(): string {
+    return this.translocoService.translate('projects.createProject');
   }
 
   setToolbarOrder() {
@@ -63,7 +81,7 @@ export class ProjectsComponent implements OnInit {
     const selectItem = additional.find((x) => x.template === 'selectAction');
 
     createItem.itemClicked = (e) => {
-      this.createProject(e);
+      this.createProject();
     };
 
     editItem.itemClicked = (e) => {
@@ -75,7 +93,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onChildGridRowDblClick = (e) => {
-    this.selectProject(e);
+    this.selectProject();
   };
 
   onCloseManageProjectPopup() {
@@ -84,6 +102,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onEditClick(event) {
+    this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
     this.projectsFacade.getProject(event);
   }
 
@@ -91,12 +110,14 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.editProject();
   }
 
-  createProject(e) {
+  createProject() {
+    this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
     this.projectsGrid.createProject();
   }
 
-  selectProject(e) {
-    // intentionally blank. This will call the CefSharp event.
+  selectProject() {
+    this.messageHandler.sendRequest('OnProjectSelected', [this.selectedProjectId]);
+    this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectSelected', projectId: this.selectedProjectId });
   }
 
   setProjectToolbarItems() {
@@ -107,7 +128,7 @@ export class ProjectsComponent implements OnInit {
         disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
-          this.selectProject(e);
+          this.selectProject();
         },
         tooltipText$: this.selectTooltipText$,
       },
