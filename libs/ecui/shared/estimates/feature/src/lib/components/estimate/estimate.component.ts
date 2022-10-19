@@ -177,8 +177,8 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
-import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -344,6 +344,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
+  variableLinkStatusChanged: TakeoffVariable;
+  takeoffQuantityResultKey = 'takeoffQuantityResult';
+  variableKey = 'variable';
+
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
   // Helpers
@@ -423,7 +427,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
-    private readonly estimateItemFacade: EstimateItemsFacade
+    private readonly estimateItemFacade: EstimateItemsFacade,
+    public takeoffCalculatorService: TakeoffCalculatorService
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1012,6 +1017,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
+    this.takeoffCalculatorService.changes$.subscribe((change) => {
+      if (change.value) {
+        if (change.key === this.variableKey) {
+          this.variableLinkStatusChanged = JSON.parse(change.value.value);
+        }
+
+        if (change.key === this.takeoffQuantityResultKey) {
+          let value: { resultValue: number; subtract: boolean };
+
+          if (change.value.hasOwnProperty('value')) {
+            value = JSON.parse(change.value.value);
+          } else {
+            value = JSON.parse(change.value);
+          }
+
+          this.onAddOrSubtract(value.resultValue, value.subtract);
+        }
+      }
+    });
+    
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
@@ -2645,11 +2670,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   onAdd(result: number) {
-    this.onAddOrSubtract(result, false);
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
+    let value = JSON.stringify({ resultValue: result, subtract: false });
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onSubtract(result: number) {
-    this.onAddOrSubtract(result, true);
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
+    let value = JSON.stringify({ resultValue: result, subtract: true });
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {

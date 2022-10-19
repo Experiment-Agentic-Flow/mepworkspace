@@ -1,8 +1,7 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil, tap } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -20,10 +19,12 @@ import { StateService } from '../../application-services/state.service';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
+  @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
   orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -54,7 +55,7 @@ export class OrderDetailsComponent implements OnInit {
   get vendorCodeControl() {
     return this.orderForm?.get('vendorCode');
   }
-  get erpJobCode() {
+  get erpJobCodeControl() {
     return this.orderForm?.get('erpJobCode');
   }
   get internalNotesControl() {
@@ -68,6 +69,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isSubmitted = false;
+  isSyncSubmitted = false;
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -75,11 +78,20 @@ export class OrderDetailsComponent implements OnInit {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
     private stateService: StateService
-  ) {}
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
 
   submit() {
     this.isSubmitted = true;
     this.validate();
+  }
+
+  submitSyncRequest() {
+    this.isSyncSubmitted = true;
+    this.validateSyncRequest();
+    this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
+      && this.glCodeControl.valid && this.vendorCodeControl.valid);
   }
 
   ngOnInit(): void {
@@ -106,7 +118,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(_: any) {
+    this.isSyncSubmitted = false;
     this.statusChanged.emit(this.order.status);
+    this.syncOrderValidationChnaged.emit(false);
+    this.validateSyncRequest();
   }
 
   onSelectedContactsChange(contacts) {
@@ -141,6 +156,17 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  maxLenghtValidator(control: AbstractControl) {
+    const value = control?.value;
+    const validation = (typeof(value) === 'string' && value.length > 50);
+
+    if(validation && this.isFormValidationEnabled()) {
+      return { maxlength: true };
+    }
+
+    return null;
+  }
+
   getStatusTranslation(statusKey) {
     const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
     return orderStatus.translation;
@@ -158,9 +184,9 @@ export class OrderDetailsComponent implements OnInit {
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
       billingAddress: null,
-      glCode: null,
-      vendorCode: null,
-      erpJobCode: null,
+      glCode: [null, [this.requiredValidator.bind(this)]],
+      vendorCode: [null, [this.requiredValidator.bind(this)]],
+      erpJobCode: [null, [this.requiredValidator.bind(this), this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
     });
 
@@ -176,6 +202,9 @@ export class OrderDetailsComponent implements OnInit {
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
         this.order.billingAddress = this.billingAddressControl.value;
+        this.order.erpJobCode = this.erpJobCodeControl.value;
+        this.order.glCode = this.glCodeControl.value;
+        this.order.vendorCode = this.vendorCodeControl.value;
 
         this.detailsChanged.emit(this.order);
       });
@@ -201,6 +230,12 @@ export class OrderDetailsComponent implements OnInit {
       },
       { emitEvent: false }
     );
+  }
+
+  private validateSyncRequest() {
+    this.erpJobCodeControl.updateValueAndValidity();
+    this.glCodeControl.updateValueAndValidity();
+    this.vendorCodeControl.updateValueAndValidity();
   }
 
   private validate() {

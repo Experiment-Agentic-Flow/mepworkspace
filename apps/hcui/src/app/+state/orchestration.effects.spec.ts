@@ -156,7 +156,7 @@ describe('Orchestration effects', () => {
   }));
 
   describe('navigateToProjectEstimates$', () => {
-    it('should redirect to ./estimates/{id} when the createProjectSuccess action is dispatched', () => {
+    it('should redirect to ./{id}/estimates when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
@@ -168,7 +168,7 @@ describe('Orchestration effects', () => {
       subject.navigateToProjectEstimates$.subscribe();
       getTestScheduler().flush();
 
-      expect(router.navigate).toHaveBeenCalledWith(['./estimates/test'], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith(['./test/estimates'], { state: { waitForResolver: false } });
     });
   });
 
@@ -1071,7 +1071,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess and saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess and setLastUsedWorkBreakdowns on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -1090,11 +1090,14 @@ describe('Orchestration effects', () => {
       const effect = TestBed.inject(OrchestrationEffects);
 
       expect(effect.takeoffWithSagaCreated$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+          c: WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: estimateLineItem,
+          })
         })
       );
     });

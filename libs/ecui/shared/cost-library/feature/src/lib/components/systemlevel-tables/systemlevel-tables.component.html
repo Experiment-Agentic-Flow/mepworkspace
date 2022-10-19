@@ -73,11 +73,11 @@
                 <div class="col-4 name useEllipses" title="{{ libraryTypeElement.translationNeeded ? (libraryTypeElement.name | transloco) : libraryTypeElement.name }}" [id]="'table-name-' + libraryType.type + libraryTypeElement.id" style="margin-left:10px;">{{ libraryTypeElement.translationNeeded ? (libraryTypeElement.name | transloco) : libraryTypeElement.name }}
                 </div>
 
-                <div class="col-3 owner" [id]="'owner-name-' + libraryType.type + libraryTypeElement.id"
+                <div class="col-3 owner useEllipses" [id]="'owner-name-' + libraryType.type + libraryTypeElement.id"
                   style="margin-left: 26px;margin-top: 0px;">
                   <span>{{ libraryTypeElement.createdBy }}</span>
                 </div>
-                <div class="col-3 date" [id]="'last-modified-' + libraryType.type + libraryTypeElement.id"
+                <div class="col-3 date useEllipses" [id]="'last-modified-' + libraryType.type + libraryTypeElement.id"
                   style="margin-left: 7px;margin-top: 0px;">
                   <span>{{ libraryTypeElement.lastModified | formatDate }}</span>
 

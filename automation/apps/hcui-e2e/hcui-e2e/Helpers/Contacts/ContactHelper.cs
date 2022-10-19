@@ -53,7 +53,7 @@ namespace hcui_e2e.Helpers.Contacts
     {
       NavigateToContactHelper();
       contactsPage.ClickFirstContactName();
-      contactsPage.ClickTrashCanButton();
+      contactsPage.ClickDeleteButton();
       contactsPage.ClickCancelDeleteButton();
       contactsPage.WaitForCreateButtonToBeInvisibile();
     }
