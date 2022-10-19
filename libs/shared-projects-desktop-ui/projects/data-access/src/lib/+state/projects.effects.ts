@@ -29,6 +29,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         concatMap((project: ProjectResponse) => {
           project.currentUserRole = 'ADMIN';
           this.messageHandler.sendRequest('OnProjectCreated', [project.id]);
+          this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectCreated', projectId: project.id });
           if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
             return of(ProjectsActions.createProjectSuccess(project));
           }
