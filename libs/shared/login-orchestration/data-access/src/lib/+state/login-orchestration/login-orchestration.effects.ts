@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-    MepAuthenticateFacade,
-    TokenParserService
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -87,11 +84,6 @@ export class LoginOrchestrationEffects {
           this.stateService.license$
         ),
         map(([_, sessionToken, customer, companySettings, license]) => {
-           //Instantiate selectedIndustries if not set
-           if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-            companySettings.selectedIndustries = [companySettings.industry];
-          } 
-
           const userFields = new GainsightUser();
           let userDetails;
           try {
