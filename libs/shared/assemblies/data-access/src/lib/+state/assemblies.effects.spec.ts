@@ -563,7 +563,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
       );
     });
 
@@ -598,7 +598,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
       );
     });
 
@@ -631,7 +631,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
       );
     });
 

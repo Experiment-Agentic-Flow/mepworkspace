@@ -29,7 +29,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('AnnotationEffects', () => {
