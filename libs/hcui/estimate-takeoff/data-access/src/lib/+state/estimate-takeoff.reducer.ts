@@ -113,6 +113,23 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
+      state = {
+        ...state,
+        isEstimateItemDuplicated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        isEstimateItemDuplicated: true,
+        isEstimateItemError: false,
+      };
+      break;
+    }
     case EstimateTakeoffActions.updateLineItemQuantity.type: {
       state = {
         ...state,
