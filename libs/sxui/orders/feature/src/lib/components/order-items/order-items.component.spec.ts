@@ -120,6 +120,9 @@ describe('OrderItemsComponent', () => {
       supplierQuantity: {
         dataField: 'supplierQuantity',
       },
+      supplierPrice: {
+        dataField: 'supplierPrice',
+      },
       size: {
         dataField: 'size',
       },
@@ -326,32 +329,65 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should show warning notification if order item supplier quantity value is zero', () => {
-      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
-      columnDefinition.supplierQuantity.dataField = 'supplierQuantity';
-
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.supplierQuantity.dataField}`]: 0 },
-        column: { dataField: columnDefinition.supplierQuantity.dataField },
+        data: { supplierQuantity: 0 },
+        column: { dataField: 'supplierQuantity' },
       });
 
       expect(result.visible).toEqual(true);
     });
 
-    it('should hide warning notification if order item supplier quantity value is greater than zero', () => {
-      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
-      columnDefinition.supplierQuantity.dataField = 'supplierQuantity';
-
+    it('should show warning notification if order item supplier quantity is different than submitted quantity', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.supplierQuantity.dataField}`]: 1 },
-        column: { dataField: columnDefinition.supplierQuantity.dataField },
+        data: { supplierQuantity: 10, quantity: 20 },
+        column: { dataField: 'supplierQuantity' },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should hide warning notification if order item supplier quantity is positive and same as submitted quantity', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { supplierQuantity: 10, quantity: 10 },
+        column: { dataField: 'supplierQuantity' },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
+    it('should show warning notification if order item supplier price is different than submitted price', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { supplierPrice: 10, totalPrice: 20, supplierQuantity: 5 },
+        column: { dataField: 'supplierPrice' },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should hide warning notification if order item supplier price is same as submitted price', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { supplierPrice: 10, totalPrice: 10 },
+        column: { dataField: 'supplierPrice' },
       });
 
       expect(result.visible).toEqual(false);

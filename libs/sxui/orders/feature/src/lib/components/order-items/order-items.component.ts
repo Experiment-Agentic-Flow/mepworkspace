@@ -13,6 +13,7 @@ import {
   MEPGridOptions,
   redCellNotificationOptions,
   amberCellNotificationOption,
+  defaultMEPCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -71,8 +72,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService,
-    private orderItemsGridColumnDefinitions: OrderItemsGridColumnDefinitions
+    private stateService: StateService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -189,23 +189,23 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showSupplierQuantityCellNotification = (cell) => {
-    let notification: MEPCellNotificationOptions;
-    const isSupplierQuantityExisting = cell.data[cell.column.dataField] > 0;
-    const isSupplierQuantityDifferentThanRequested = cell.data['supplierQuantity'] >= cell.data['quantity'];
+    let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
+    const isSupplierQuantityExisting = cell.data['supplierQuantity'] > 0;
+    const isSupplierQuantityDifferentThanRequested = cell.data['supplierQuantity'] !== cell.data['quantity'];
 
     if (!isSupplierQuantityExisting) {
       notification = redCellNotificationOptions;
       notification.tooltip = this.translocoService.translate(
         `${this.translationBaseSelector}.noSupplierQuantityTooltip`
       );
-      notification.visible = !isSupplierQuantityExisting;
-    } else if (!isSupplierQuantityDifferentThanRequested) {
+      notification.visible = true;
+    } else if (isSupplierQuantityDifferentThanRequested) {
       notification = amberCellNotificationOption;
       notification.notificationCssClass = 'notification';
       notification.tooltip = this.translocoService.translate(
         `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
       );
-      notification.visible = !isSupplierQuantityDifferentThanRequested;
+      notification.visible = true;
     }
 
     return notification;
@@ -241,8 +241,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onRowPrepared(event: { rowElement: any; cells: any[] }) {
     const isSupplierQuantityZero = event.cells.some(
-      (cell) =>
-        cell.column.dataField === this.orderItemsGridColumnDefinitions.supplierQuantity.dataField && cell.value === 0
+      (cell) => cell.column.dataField === this.ordersColumnsDefinitions.supplierQuantity.dataField && cell.value === 0
     );
     if (isSupplierQuantityZero) {
       Array.from(event.rowElement.cells).forEach((cell: any) => {
