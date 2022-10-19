@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
-import { Column } from 'devextreme/ui/data_grid';
+import { Column, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -70,8 +70,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService,
-    private orderItemsGridColumnDefinitions: OrderItemsGridColumnDefinitions
+    private stateService: StateService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -210,13 +209,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   };
 
-  private onRowPrepared(event: { rowElement: any; cells: any[] }) {
-    const isSupplierQuantityZero = event.cells.some(
-      (cell) =>
-        cell.column.dataField === this.orderItemsGridColumnDefinitions.supplierQuantity.dataField && cell.value === 0
-    );
-    if (isSupplierQuantityZero) {
-      Array.from(event.rowElement.cells).forEach((cell: any) => {
+  private onRowPrepared(event: RowPreparedEvent) {
+    if (event.data?.[this.ordersColumnsDefinitions.supplierQuantity.dataField] === 0) {
+      Array.from(event.rowElement.children).forEach((cell: any) => {
         cell.style.textDecoration = 'line-through';
       });
     }

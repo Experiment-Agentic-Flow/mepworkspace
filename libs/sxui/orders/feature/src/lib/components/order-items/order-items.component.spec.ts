@@ -1075,22 +1075,11 @@ describe('OrderItemsComponent', () => {
       fixture.detectChanges();
 
       event = <any>{
-        cells: [
-          {
-            column: {
-              dataField: 'quantity',
-            },
-            value: 10,
-          },
-          {
-            column: {
-              dataField: 'supplierQuantity',
-            },
-            value: 0,
-          },
-        ],
+        data: {
+          supplierQuantity: 0,
+        },
         rowElement: {
-          cells: [
+          children: [
             {
               style: {
                 textDecoration: '',
@@ -1106,16 +1095,16 @@ describe('OrderItemsComponent', () => {
 
       mepGrid.gridOptions.onRowPrepared(event);
 
-      expect(event.rowElement.cells[0].style.textDecoration).toEqual('line-through');
+      expect(event.rowElement.children[0].style.textDecoration).toEqual('line-through');
     });
 
     it('should not set text decoration of all columns of the order item that has supplier quantity greater than zero', () => {
-      event.cells[1].value = 10;
+      event.data.supplierQuantity = 10;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onRowPrepared(event);
 
-      expect(event.rowElement.cells[0].style.textDecoration).toEqual('');
+      expect(event.rowElement.children[0].style.textDecoration).toEqual('');
     });
   });
 
