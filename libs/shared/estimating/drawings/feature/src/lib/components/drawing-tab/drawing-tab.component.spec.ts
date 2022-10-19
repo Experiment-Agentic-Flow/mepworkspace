@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Router } from '@angular/router';
 
 describe('DrawingTabComponent', () => {

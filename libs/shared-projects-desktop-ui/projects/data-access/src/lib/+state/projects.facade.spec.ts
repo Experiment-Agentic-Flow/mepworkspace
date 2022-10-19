@@ -31,6 +31,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('setSelectedProjectEvent', () => {
+    it('should dispatch an action to setSelectedProjectEvent', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      subject.setSelectedProjectEvent({ event: 'OnTest', projectId: 'projectId'});
+
+      // TODO: .toHaveBeenCalledWith() ?
+      expect(storeMock.dispatch).toHaveBeenCalled();
+    });
+  });
+
   describe('setCustomersDirectConnectLicenseId', () => {
     it('should dispatch an action to setCustomersDirectConnectLicenseId', () => {
       const storeMock = TestBed.inject(Store);
