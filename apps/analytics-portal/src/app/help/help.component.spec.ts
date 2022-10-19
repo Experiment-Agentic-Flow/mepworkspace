@@ -114,18 +114,16 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.internal);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
-    const card7 = fixture.debugElement.query(By.css('#distGuideCard'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#manfGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#manfReleaseCard'));
+    const distGuideCard = fixture.debugElement.query(By.css('#distGuideCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeTruthy();
-    expect(card3).toBeTruthy();
-    expect(card5).toBeTruthy();
-    expect(card7).toBeTruthy();
+    expect(manfGuideCard).toBeTruthy();
+    expect(scoreCard).toBeTruthy();
+    expect(manfReleaseCard).toBeTruthy();
+    expect(distGuideCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
 
@@ -133,40 +131,40 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.manufacturer);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#manfGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#manfReleaseCard'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeTruthy();
-    expect(card3).toBeTruthy();
+    expect(manfGuideCard).toBeTruthy();
+    expect(scoreCard).toBeTruthy();
+    expect(manfReleaseCard).toBeTruthy();
   });
 
   it('should show the appropriate cards for the distributor user role when calling calculateCardVisibility()', async () => {
     component.calculateCardVisibility(CustomerRole.distributor);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#distGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#distReleaseCard'));
+    const distGuideCard = fixture.debugElement.query(By.css('#distGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const distReleaseCard = fixture.debugElement.query(By.css('#distReleaseCard'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeFalsy();
-    expect(card3).toBeFalsy();
+    expect(distGuideCard).toBeTruthy();
+    expect(scoreCard).toBeFalsy();
+    expect(distReleaseCard).toBeFalsy();
   });
 
   it('should show the appropriate cards for the contractor user role when calling calculateCardVisibility()', async () => {
     component.calculateCardVisibility(CustomerRole.contractor);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#contGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#contReleaseCard'));
+    const contGuideCard = fixture.debugElement.query(By.css('#contGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const contReleaseCard = fixture.debugElement.query(By.css('#contReleaseCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeFalsy();
-    expect(card3).toBeFalsy();
+    expect(contGuideCard).toBeTruthy();
+    expect(scoreCard).toBeFalsy();
+    expect(contReleaseCard).toBeFalsy();
     expect(contCardTitle.nativeElement.innerHTML).not.toContain('Contractor');
   });
 
