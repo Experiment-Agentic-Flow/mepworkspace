@@ -201,9 +201,9 @@ describe('Assemblies Reducer', () => {
     initialState.selectedAssembly = {
       id: '1',
       assemblyDescription: 'name',
-      createdDate: new Date(),
+      createdDate: new Date().toString(),
       createdBy: 'somebody',
-      modifiedDate: new Date(),
+      modifiedDate: new Date().toString(),
       modifiedBy: 'somebody',
       path: 'path',
       assetName: 'name',
@@ -306,7 +306,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -359,7 +359,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -458,6 +458,49 @@ describe('Assemblies Reducer', () => {
 
       initialState.assemblyItems = assemblyItems;
       const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('updateAssemblyItems', () => {
+    it('should update the assemblies items', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItems({assemblyItems:expectedAssemblyItems});
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
