@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
