@@ -11,18 +11,20 @@ import { AnnotationPointTextComponent } from 'libs/shared/estimating/annotations
 import { AnnotationStyleInputsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
   let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
   let takeoffCalculatorService: TakeoffCalculatorService;
+  let multiWindowService: MultiWindowService;
 
   const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -31,6 +33,9 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     spyOnAllFunctions(annotationsFacade);
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
+    multiWindowService = MockService(MultiWindowService);
+    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0}
+    spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -50,6 +55,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+        { provide: MultiWindowService, useValue: multiWindowService },
       ],
     }).compileComponents();
   });
@@ -85,13 +91,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         createComponent();
         component.ngOnInit();
 
-        const emits = [];
-        component.isOpen$.subscribe((value) => {
-          emits.push(value);
-        });
         expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(
+        expect(component.isOpen).toBe(
           annotationGroup &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView

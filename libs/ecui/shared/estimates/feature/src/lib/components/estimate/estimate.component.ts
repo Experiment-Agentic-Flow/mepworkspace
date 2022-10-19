@@ -747,16 +747,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
 
           knownWindowsList.forEach( tab =>{
-            this.multiWindowService.sendMessage(tab.id , 'estimateItemSelected', estimateItem).subscribe(
-              (messageId: string) => {
-                console.log('Message send, ID is ' + messageId);
-              },
-              (error) => {
-                console.log('Message sending failed, error: ' + error);
-              },
-              () => {
-                console.log('Message successfully delivered');
-              });
+            this.multiWindowService.sendMessage(tab.id , 'estimateItemSelected', estimateItem);
           });
           
         }
@@ -3295,7 +3286,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if(knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0){
       this.multiWindowService.onWindows().subscribe((knownWindows) => {
           newWindowAdded = knownWindows.filter(window=> window.id !== currentWindowId);
-          console.log("new", knownWindows, newWindowAdded);
         },
         (err) => {
           console.log('error');
