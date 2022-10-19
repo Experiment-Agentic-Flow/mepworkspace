@@ -222,11 +222,6 @@ export class OrchestrationEffects {
           this.appSettingsFacade.applicationSettings$
         ),
         map(([_, sessionToken, license, customer, companySettings]) => {
-          //Instantiate selectedIndustries if not set
-          if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-            companySettings.selectedIndustries = [companySettings.industry];
-          } 
-
           const userFields = new GainsightUser();
           let userDetails;
           try {
