@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
@@ -9,11 +9,10 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
-  private addedItemSubject = new Subject<Item>();
-  addedItem$ = this.addedItemSubject.asObservable();
 
-  private deletedItemSubject = new Subject<string>();
-  deletedItem$ = this.deletedItemSubject.asObservable();
+
+  private updatedItemsSubject = new Subject<Item[]>();
+  updatedItems$ = this.updatedItemsSubject.asObservable();
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
@@ -22,16 +21,9 @@ export class AssetManagerService {
   }
 
   // the subscribe should be done after createAssembly or openAssembly
-  subscribeItemInserted() {
-    this.assetManager.subscribeItemInserted((item) => {
-      this.addedItemSubject.next(item);
-    });
-  }
-
-  // the subscribe should be done after createAssembly or openAssembly
-  subscribeItemDeleted() {
-    this.assetManager.subscribeItemDeleted((id) => {
-      this.deletedItemSubject.next(id);
+  assemblyItemsUpdated() {
+    this.assetManager.assemblyItemsUpdated((items) => {
+      this.updatedItemsSubject.next(items);
     });
   }
 
@@ -57,7 +49,7 @@ export class AssetManagerService {
     return of(true);
   }
 
-  getItems() {
+  getItems(): Observable<Item[]> {
     return of(this.assetManager.getItems());
   }
 
@@ -71,6 +63,15 @@ export class AssetManagerService {
 
   openAssembly(id: string, accessToken: string) {
     return from(this.assetManager.openAssembly(id, accessToken));
+  }
+
+  updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
+    if (measureType === 'Count') {
+      this.assetManager.updateItemCount(id, quantity);
+    } else {
+      this.assetManager.updateItemLength(id, quantity);
+    }
+    return of(true);
   }
 
   getViewer() {

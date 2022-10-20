@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';

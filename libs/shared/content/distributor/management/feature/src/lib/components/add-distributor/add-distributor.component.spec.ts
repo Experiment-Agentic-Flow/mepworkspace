@@ -150,7 +150,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
         .and.returnValue('To add a connection, select a row first' as any);
 
@@ -195,7 +195,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.addDistributors.addConnection')
         .and.returnValue('Add Connection' as any);
 

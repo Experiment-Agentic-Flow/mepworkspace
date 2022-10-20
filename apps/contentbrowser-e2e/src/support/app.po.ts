@@ -50,7 +50,7 @@ export class AppPage {
       }
     });
   }
-  
+
   async close() {
     await this.page.close();
   }
@@ -169,6 +169,14 @@ export class AppPage {
       return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
     }, cssPropertyName);
     return cssProperty;
+  }
+
+  async getWeb3DViewer() {
+    return await this.waitForLocator('#web3d-viewer');
+  }
+
+  async getImage() {
+    return (await this.waitForLocator('#component-image img')).nth(0);
   }
 
   //actions

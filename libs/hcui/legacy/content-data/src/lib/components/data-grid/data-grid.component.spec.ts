@@ -1,13 +1,14 @@
-import { DxDataGridModule } from 'devextreme-angular';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DataGridComponent } from './data-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DxDataGridModule } from 'devextreme-angular';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentDataFacade } from '../../+state/content-data.facade';
-import { ContentDataService } from '../../services/content-data.service';
-import { hot, getTestScheduler } from 'jasmine-marbles';
 import { StateService } from '../../application-services/state.service';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
+import { ContentDataService } from '../../services/content-data.service';
+import { DataGridComponent } from './data-grid.component';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -69,19 +70,17 @@ describe('DataGridComponent', () => {
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [HttpClientTestingModule, DxDataGridModule],
-        declarations: [DataGridComponent, BusyDirective],
-        providers: [
-          { provide: ContentDataService, useFactory: () => contentDataServiceStub },
-          { provide: ContentDataFacade, useFactory: () => contentDataFacade },
-          { provide: StateService, useFactory: () => contentDataStateServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, DxDataGridModule],
+      declarations: [DataGridComponent, MockDirective(SpinnerDirective)],
+      providers: [
+        { provide: ContentDataService, useFactory: () => contentDataServiceStub },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: StateService, useFactory: () => contentDataStateServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DataGridComponent);

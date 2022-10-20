@@ -624,6 +624,8 @@
       "labor": "Main d'oeuvre",
       "hrs": "hrs",
       "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "netPrice": "Prix net",
       "pricePer": "Prix par",
       "totalPrice": "Prix total",

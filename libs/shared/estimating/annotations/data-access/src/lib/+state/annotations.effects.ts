@@ -13,9 +13,9 @@ import {
   COMMAND,
   linePatternMap,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
@@ -226,6 +226,31 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             return of(AnnotationActions.annotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  updateLinkedViewAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateLinkedViewAnnotation),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.linkedView.user) {
+          action.linkedView.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView, action.viewport).pipe(
+          map((linkedViewAnnotationGroups) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateLinkedViewAnnotationError());
           })
         );
       })

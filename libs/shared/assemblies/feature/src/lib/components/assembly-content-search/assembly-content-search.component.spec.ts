@@ -98,6 +98,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 0,
         priceLaborUnit: 1,
         measureType: 'Count',
+        hasMateria3DImage: false
       };
 
       const item = {
@@ -108,10 +109,11 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: undefined,
         priceLaborUnit: 0,
         measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
 
@@ -137,6 +139,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 3,
         priceLaborUnit: 10,
         measureType: 'Count',
+        hasMateria3DImage: false
       };
 
       const item = {
@@ -147,10 +150,11 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceLaborUnit: 10,
         measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
   });

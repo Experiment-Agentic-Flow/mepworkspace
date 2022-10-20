@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/estimating/symbol-points/model",
+  "sourceRoot": "libs/shared/estimating/symbol-points/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/symbol-points/model/**/*.ts",
+          "libs/shared/estimating/symbol-points/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/symbol-points/model/src/test.ts",
+        "tsConfig": "libs/shared/estimating/symbol-points/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/symbol-points/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-symbol-points-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

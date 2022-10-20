@@ -25,7 +25,7 @@ import {
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -396,7 +396,6 @@ export class CanvasManager {
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
-    this.setPolarMode(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
@@ -520,6 +519,7 @@ export class CanvasManager {
     if (ActiveCanvas.drawingId !== drawingId) {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
+        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
       });
       CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
@@ -539,6 +539,7 @@ export class CanvasManager {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
   }
+
   fitToViewport() {
     ActiveCanvas.fitToViewport();
   }
@@ -1479,7 +1480,7 @@ export class CanvasManager {
   private prepareObjectDetailScaleToSave(obj: any, objectGroup: any[], objectsToSave: any[]) {
     const collidingObjects = this.workspaceUtil.getCollidingObjects(obj);
 
-    if (collidingObjects.length > 0 && obj.detailScale?.drawingUoM?.isMetric) {
+    if (collidingObjects.length > 0) {
       let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, obj.detailScale);
 
       changedObjects = changedObjects.filter(
@@ -1958,7 +1959,7 @@ export class CanvasManager {
           delete imageOptions.top;
           delete imageOptions.left;
         }
-        
+
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();

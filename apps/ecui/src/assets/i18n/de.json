@@ -352,6 +352,7 @@
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
+    "duplicateSuccess": "nl - Formula successfully duplicated",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
     "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
@@ -804,7 +805,9 @@
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
         "okButton": "nl - Ok",
-        "Takeoff2D": "nl - 2D Takeoff"
+        "Takeoff2D": "nl - 2D Takeoff",
+        "pressToLink": "nl - Press to link",
+        "linked": "nl - Linked"
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
@@ -1064,10 +1067,10 @@
       "estimateLabel": "nl - Estimate",
       "estimatePlaceholder": "nl - Choose the estimate you wish to import",
       "optionsLabel": "nl - Options",
-      "importItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
+      "includeItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
       "clearQuantities": "nl - Clear Takeoff Quantities",
-      "importEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
-      "importTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
+      "includeEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
       "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
@@ -1084,8 +1087,18 @@
     },
     "duplicateEstimate": {
       "title": "nl - Duplicate Estimate",
-      "para1": "nl - Provide a new name for your duplicated estimate."
+      "optionsLabel": "nl - Options",
+      "includeItemsAndAssemblies": "nl - Duplicate Estimate Items and Assemblies",
+      "clearQuantities": "nl - Clear Takeoff Quantities",
+      "includeEstWbs": "nl - Duplicate Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "nl - Duplicate Totals Page Items (Markups, etc.)",
+      "nameLabel": "nl - Name this new Estimate",
+      "namePlaceholder": "nl - Give your duplicated estimate a new name",
+      "okButton": "nl - OK",
+      "cancelButton": "nl - Cancel"
     },
+
+
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
@@ -1784,10 +1797,16 @@
   "labeqdbs": {
     "title": "nl - Labor Databases"
   },
+  "labeqdbtables": {
+    "title": "nl - Labor Database Tables"
+  },
+  "labeqratetable": {
+    "title": "nl - Labor Rate Table"
+  },
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
-    "takeoffCalculator": "nl - Takeoff Calculator",
+    "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
     "line-label": "nl - Line"

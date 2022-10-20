@@ -76,7 +76,7 @@ describe(EstimateItemService.name, () => {
   it('should check add', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
@@ -103,7 +103,7 @@ describe(EstimateItemService.name, () => {
   it('can delete', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
 
     const results = [];
     const request: EstimateItemDeleteRequest = {
@@ -142,7 +142,7 @@ describe(EstimateItemService.name, () => {
   it('should check batchadd', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
@@ -169,7 +169,7 @@ describe(EstimateItemService.name, () => {
   it('can batchdelete', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
 
     const results = [];
     const request: EstimateItemBatchDeleteRequest = {

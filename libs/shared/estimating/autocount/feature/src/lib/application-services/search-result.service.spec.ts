@@ -40,11 +40,12 @@ describe('SearchResultService', () => {
       expect(service.getSearchTitle(searchResult)).toEqual(searchName);
     });
 
-    it('should return formated search result start date when the name is not set', () => {
+    it('should return formatted search result start date when the name is not set', () => {
       const startDate = '1/25/2022 13:25';
       const searchResult = {
+        name: undefined,
         startDate,
-      } as { name: string; startDate: string };
+      };
 
       const translocoService = TestBed.inject(TranslocoService);
       const getActiveLangSpy = spyOn(translocoService, 'getActiveLang').and.returnValue('en-US');
@@ -57,8 +58,8 @@ describe('SearchResultService', () => {
       expect(getActiveLangSpy).toHaveBeenCalled();
     });
 
-    it('should return strig empty when name and start date are not populated', () => {
-      expect(service.getSearchTitle({} as { name: string; startDate: string })).toEqual('');
+    it('should return string empty when name and start date are not populated', () => {
+      expect(service.getSearchTitle({ name: undefined, startDate: undefined })).toEqual('');
     });
   });
 });

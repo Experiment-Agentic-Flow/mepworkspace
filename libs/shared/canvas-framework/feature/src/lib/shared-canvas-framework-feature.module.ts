@@ -22,7 +22,6 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { FormsModule } from '@angular/forms';
 import { ToolsService } from './services/tools.service';
 import { TranslocoModule } from '@ngneat/transloco';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
@@ -45,7 +44,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     TranslocoModule,
     TranslocoLocaleModule.init(),
     AngularSvgIconModule,
-    EstimateModelsModule,
     NgxResizeObserverModule
   ],
   declarations: [

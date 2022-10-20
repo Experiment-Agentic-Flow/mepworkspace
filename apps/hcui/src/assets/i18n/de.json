@@ -625,6 +625,8 @@
       "labor": "Arbeit",
       "hrs": "Std",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",

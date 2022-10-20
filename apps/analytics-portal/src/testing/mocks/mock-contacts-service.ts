@@ -50,7 +50,7 @@ export class MockContactService {
       address2: null,
       city: faker.address.cityName(),
       dateRequested: new Date().toString(),
-      inviteStatusTimestamp: new Date().toString(),
+      inviteStatusTimestamp: new Date().toISOString(),
       message: faker.lorem.sentence(24),
       state: faker.address.stateAbbr(),
       zip: faker.address.zipCode(),

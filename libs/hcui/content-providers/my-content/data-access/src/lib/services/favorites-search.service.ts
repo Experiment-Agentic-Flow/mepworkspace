@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MyContentDataAccessConfig } from '../config/my-content-access.config';
-import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable({
   providedIn: 'root'

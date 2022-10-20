@@ -1,35 +1,65 @@
 <div *transloco="let t; read: 'sharedAnnotations.filters'" class="filters-panel">
-  <div class="filter">
-    <div class="filter-header">
-      {{ t('users') }}
+  <mep-toggle-button
+    *ngIf="filterState.isDisabled"
+    id="estimating-filters-toggle"
+    [value]="isEstimatingFilteringToggled"
+    [labelValue]="t('estimatingFilters')"
+    (toggleClicked)="toggleEstimationFilters($event)"
+  >
+  </mep-toggle-button>
+  <div id="filter-container" [ngClass]="{ 'disabled-text': filterState.isDisabled && isEstimatingFilteringToggled }">
+    <div class="filter">
+      <div class="filter-header">
+        {{ t('users') }}
+      </div>
+      <div *ngFor="let data of filterState.users" class="filter-item">
+        <label>
+          <input
+            type="checkbox"
+            [(ngModel)]="data.isChecked"
+            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            (change)="onCheckboxChange()"
+          />
+          <span>{{ data.name ? data.name : t('unknown') }}</span>
+        </label>
+      </div>
     </div>
-    <div *ngFor="let data of filterState.users" class="filter-item">
-      <label>
-        <input type="checkbox" [(ngModel)]="data.isChecked" (change)="onCheckboxChange()" />
-        <span>{{ data.name ? data.name : t('unknown') }}</span>
-      </label>
+    <div class="filter">
+      <div class="filter-header">
+        {{ t('annotationType') }}
+      </div>
+      <div *ngFor="let data of filterState.annotationTypes" class="filter-item">
+        <label>
+          <input
+            type="checkbox"
+            [(ngModel)]="data.isChecked"
+            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            (change)="onCheckboxChange()"
+          />
+          <span>{{ data.name }}</span>
+        </label>
+      </div>
+    </div>
+    <div class="filter" *ngIf="isLayersEnabled">
+      <div class="filter-header">
+        {{ t('layers') }}
+      </div>
+      <div *ngFor="let data of filterState.layers" class="filter-item">
+        <label>
+          <input
+            type="checkbox"
+            [(ngModel)]="data.isChecked"
+            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            (change)="onCheckboxChange()"
+          />
+          <span>{{ data.name && data.id !== 'default' ? data.name : t('layerDefault') }}</span>
+        </label>
+      </div>
     </div>
   </div>
-  <div class="filter">
-    <div class="filter-header">
-      {{ t('annotationType') }}
-    </div>
-    <div *ngFor="let data of filterState.annotationTypes" class="filter-item">
-      <label>
-        <input type="checkbox" [(ngModel)]="data.isChecked" (change)="onCheckboxChange()" />
-        <span>{{ data.name }}</span>
-      </label>
-    </div>
-  </div>
-  <div class="filter" *ngIf="isLayersEnabled">
-    <div class="filter-header">
-      {{ t('layers') }}
-    </div>
-    <div *ngFor="let data of filterState.layers" class="filter-item">
-      <label>
-        <input type="checkbox" [(ngModel)]="data.isChecked" (change)="onCheckboxChange()" />
-        <span>{{ data.name && data.id !== 'default' ? data.name : t('layerDefault') }}</span>
-      </label>
-    </div>
+  <div *ngIf="filterState.isDisabled && isEstimatingFilteringToggled" id="estimating-filters-enabled-warning">
+    <label>
+      {{ t('estimatingFiltersEnabledWarning') }}
+    </label>
   </div>
 </div>

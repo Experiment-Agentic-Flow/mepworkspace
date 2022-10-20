@@ -65,7 +65,7 @@ describe('ObjectUtils', () => {
         id: 'testObjectId',
       };
       ObjectUtils.destroy(obj);
-      expect(ObjectUtils.remove).toHaveBeenCalledWith(obj as Object);
+      expect(ObjectUtils.remove).toHaveBeenCalledWith(obj as any);
     });
   });
 

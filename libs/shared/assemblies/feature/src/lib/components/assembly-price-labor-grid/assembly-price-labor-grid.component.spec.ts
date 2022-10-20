@@ -96,6 +96,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceLaborUnit: 3,
           measureType: 'Count',
+          hasMateria3DImage: true
+
         },
         {
           id: '11',
@@ -105,6 +107,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 2,
           priceLaborUnit: 3,
           measureType: 'Count',
+          hasMateria3DImage: true
         },
       ])
     );

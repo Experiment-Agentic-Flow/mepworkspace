@@ -39,8 +39,36 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
       dataField: 'totalPrice',
+      alignment: 'right',
       name: 'totalPrice',
+      cellTemplate: 'precisionTwoCell',
     });
+  }
+
+  get costCode() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.costCode`),
+      dataField: 'costCode',
+      name: 'costCode',
+      allowEditing: true,
+      editorOptions: { format: '#0', step: 0, showClearButton: true },
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent,
+      },
+      minWidth: 80
+    });
+  }
+
+  get supplierPrice(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
+      cellTemplate: 'precisionTwoCell',
+      dataField: 'supplierPrice',
+      alignment: 'right',
+      name: 'supplierPrice',
+      visible: false,
+    })
   }
 
   get quantity() {
@@ -70,6 +98,26 @@ export class OrderItemsGridColumnDefinitions {
       allowFiltering: true,
       minWidth: 80,
     });
+  }
+
+  get supplierQuantity(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantity`),
+      cellTemplate: 'precisionTwoCell',
+      dataField: 'supplierQuantity',
+      alignment: 'right',
+      name: 'supplierQuantity',
+      visible: false,
+    })
+  }
+  
+  get resolution(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.resolution`),
+      dataField: 'resolution',
+      name: 'resolution',
+      visible: false,
+    })
   }
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>

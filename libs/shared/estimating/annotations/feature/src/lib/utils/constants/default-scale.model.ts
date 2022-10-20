@@ -1,4 +1,4 @@
-﻿import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+﻿import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export function getDefaultScale(noScaleText): Scale {
   return {

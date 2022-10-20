@@ -1,5 +1,4 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { Scale, Style } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
@@ -25,11 +24,13 @@ import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService } from '../application-services/state.service';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingCompareService } from '../services/drawing-compare.service';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -1543,6 +1544,159 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.annotationsError() })
       );
       expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('updateLinkedViewAnnotation$', () => {
+    it('should call updateLinkedViewAnnotation() and dispatch updateLinkedViewAnnotationSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: '12345',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: <any>[{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      const expected = <any>[{ id: '12345' }, { id: '6789' }];
+
+      actions$ = hot('a', { a: AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateLinkedViewAnnotation').and.returnValue(
+        of(<any>[{ id: '12345' }, { id: '6789' }])
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateLinkedViewAnnotation$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateLinkedViewAnnotationSuccess(expected) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup, viewport);
+      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+    });
+
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: [<any>{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      const expectedAnnotation = {
+        ...annotationGroup,
+        user: {
+          id: 'abc42',
+          name: 'weasley',
+        },
+      };
+
+      stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('abc42');
+      stateService.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateLinkedViewAnnotation').and.returnValue(
+        of(<any>[{ id: '12345' }, { id: '6789' }])
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateLinkedViewAnnotation$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateLinkedViewAnnotationSuccess(<any>[{ id: '12345' }, { id: '6789' }]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(expectedAnnotation, viewport);
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: [<any>{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('abc42');
+      stateService.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateLinkedViewAnnotation').and.returnValue(
+        of(<any>[{ id: '12345' }, { id: '6789' }])
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateLinkedViewAnnotation$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateLinkedViewAnnotationSuccess(<any>[{ id: '12345' }, { id: '6789' }]) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup, viewport);
+    });
+
+    it('should call updateLinkedViewAnnotation() and dispatch updateLinkedViewAnnotationError when the service errors', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: '12345',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: <any>[{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.updateLinkedViewAnnotation(annotationGroup, viewport) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'updateLinkedViewAnnotation').and.returnValue(
+        throwError('save error')
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateLinkedViewAnnotation$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateLinkedViewAnnotationError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroup, viewport);
     });
   });
 

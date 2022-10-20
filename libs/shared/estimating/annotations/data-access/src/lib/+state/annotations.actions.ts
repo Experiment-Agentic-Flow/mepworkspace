@@ -9,8 +9,9 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,
@@ -201,6 +202,18 @@ export const saveLinkedViewAnnotationsSuccess = createAction(
 
 export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save Linked View Annotations Error');
 
+export const updateLinkedViewAnnotation = createAction(
+  '[Annotations] Update Linked View Annotation',
+  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
+);
+
+export const updateLinkedViewAnnotationSuccess = createAction(
+  '[Annotations] Update Linked View Annotation Success',
+  (payload: AnnotationGroup[]) => ({ payload })
+);
+
+export const updateLinkedViewAnnotationError = createAction('[Annotations] Update Linked View Annotation Error');
+
 export const deleteLinkedViewAnnotations = createAction(
   '[Annotations] Delete Linked View Annotations',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
@@ -350,12 +363,17 @@ export const toggleRenameCurrentDrawingForm = createAction(
 
 export const pinAnnotationDetailsPanel = createAction(
   '[Annotations] Change annotation details panel pinned state',
-  (isAnnotationDetailsPanelPinned: boolean) => ({isAnnotationDetailsPanelPinned})
+  (isAnnotationDetailsPanelPinned: boolean) => ({ isAnnotationDetailsPanelPinned })
 );
 
-export const toggleAnnotationDetailsPanel= createAction(
+export const toggleAnnotationDetailsPanel = createAction(
   '[Annotations] Toggle annotation details panel',
-  (showAnnotationDetailsPanel: boolean) => ({showAnnotationDetailsPanel})
+  (showAnnotationDetailsPanel: boolean) => ({ showAnnotationDetailsPanel })
+);
+
+export const toggleEstimatingFilters = createAction(
+  '[Annotations] Toggle estimation filters',
+  (isEstimatingFilteringEnabled: boolean) => ({ isEstimatingFilteringEnabled })
 );
 
 const allAnnotationActions = union({
@@ -442,6 +460,10 @@ const allAnnotationActions = union({
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  updateLinkedViewAnnotationSuccess,
+  updateLinkedViewAnnotation,
+  updateLinkedViewAnnotationError,
+  toggleEstimatingFilters
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

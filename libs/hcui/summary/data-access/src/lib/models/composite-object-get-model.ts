@@ -1,5 +1,5 @@
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface CompositeObjectGetView {
   estimate: Estimate;

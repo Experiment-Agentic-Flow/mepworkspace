@@ -10,9 +10,9 @@ import { CreateWorkspacePopupComponent } from './create-workspace-popup.componen
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { DxPopupComponent } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;

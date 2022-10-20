@@ -31,4 +31,5 @@ export interface DiscoveryItemViewModel {
   priceQuantity: number;
   laborQuantity: number;
   currency: string;
+  modelSources: string[];
 }

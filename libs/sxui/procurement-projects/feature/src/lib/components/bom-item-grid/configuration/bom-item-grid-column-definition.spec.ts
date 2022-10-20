@@ -3,17 +3,29 @@ import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
   beforeEach(() => {
+    const bomOrderCalculationServiceStub = MockService(BomOrderCalculationService, {
+      calculateOrderedQuantity(bomLine: BomLineModel) {
+        return 0;
+      },
+      calculateOutstandingQuantity(bomLine: BomLineModel) {
+        return 0;
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
       ],
     });
   });
@@ -170,19 +182,31 @@ describe('BomGridColumnDefinition', () => {
 
   describe('Ordered Quantity', () => {
     it('should sum of each order line quantity in each bom line', () => {
+      const bomLine = {
+        requiredQuantity: 8,
+        orders: [{ quantity: 1 }, { quantity: 2 }],
+      } as BomLineModel;
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOrderedQuantity').withArgs(bomLine).and.returnValue(3);
+
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-      expect(
-        bomGridColumnDefinition.orderedQuantity.calculateCellValue({
-          orders: [{ quantity: 1 }, { quantity: 2 }],
-        } as BomLineModel)
-      ).toEqual(3);
+      expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue(bomLine)).toEqual(3);
     });
+  });
 
-    it('should return zero if no order line associated with bom line', () => {
+  describe('Outstanding Quantity', () => {
+    it('should show outstanding quantity of bomline based required and ordered quantity', () => {
+      const bomLine = {
+        requiredQuantity: 20,
+        orders: [{ quantity: 3 }, { quantity: 7 }],
+      } as BomLineModel;
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity').withArgs(bomLine).and.returnValue(10);
+
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-      expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue({} as BomLineModel)).toEqual(0);
+      expect(bomGridColumnDefinition.outstandingQuantity.calculateCellValue(bomLine)).toEqual(10);
     });
   });
 });

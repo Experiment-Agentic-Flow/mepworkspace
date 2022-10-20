@@ -1,11 +1,11 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component } from '@angular/core';
-import { ChipComponent } from '@hcworkspace/shared/legacy/ui';
+import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

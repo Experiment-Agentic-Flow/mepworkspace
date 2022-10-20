@@ -18,7 +18,7 @@ import {
   OrgChangesetResponseInline,
   UpdateNodeRequest,
 } from 'trimble-connect-sdk';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { switchMap, catchError, concatMap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
