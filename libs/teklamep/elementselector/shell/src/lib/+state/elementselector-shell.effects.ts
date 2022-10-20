@@ -246,7 +246,6 @@ export class ElementSelectorEffects {
         this.store$.select((store) => store.editComponent)
       ),
       switchMap(([_, storeFilters, storeEdit]) =>
-
         this.utilService
           .getSelectableProperties(
             storeFilters.discipline,

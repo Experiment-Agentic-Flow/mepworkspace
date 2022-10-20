@@ -24,7 +24,6 @@ export class UtilsService {
 
   readonly unspecifiedPLS = 'unspecified';
 
-
   unspecifiedPlsConnectionTypes: Record<string, string> = {};
   unspecifiedPlsCategoryData: Record<string, string>[] = [];
   constructor(private readonly contentService: ContentService) {}
@@ -46,7 +45,6 @@ export class UtilsService {
     let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
     const properties = fittingsMap.get(mapKey);
     let components = [];
-
 
     if (!productLine || !fitting) {
       return of({ components, selectableItems: {} });
