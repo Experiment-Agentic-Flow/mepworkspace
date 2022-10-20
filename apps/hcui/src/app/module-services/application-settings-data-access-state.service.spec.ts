@@ -75,10 +75,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
         const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
 
-        const emits = [];
-        subject.hvacIndustryEnabled$.subscribe((enabled) => emits.push(enabled));
-
-        expect(emits[0]).toEqual(value);
+        expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
