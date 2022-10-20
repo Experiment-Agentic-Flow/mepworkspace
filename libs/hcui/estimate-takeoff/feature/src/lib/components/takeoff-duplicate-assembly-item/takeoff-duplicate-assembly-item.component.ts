@@ -21,7 +21,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
@@ -325,7 +325,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemDuplicated$
       .pipe(
         filter((success) => success),
-        take(1)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.closePanel();
@@ -337,7 +337,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
         filter((isError) => isError),
-        take(1)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.closePanel();
