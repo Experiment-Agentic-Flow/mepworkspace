@@ -218,7 +218,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   private estimateLineItemDuplicateFailure() {
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        filter((success) => success),
+        filter((error) => error),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
