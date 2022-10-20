@@ -16,8 +16,8 @@ import {
   MeasureUnit,
   UtilsService,
   pipeCategories,
-  ductCategories,
   Discipline,
+  ductRectangularCategories,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -614,8 +614,8 @@ describe('ElementSelectorEffects', () => {
       [
         Discipline.Ventilation,
         'flowpathrect',
-        new Map<string, Property[]>([['flowpathrect', ductCategories.get('flowpathrect')]]),
-        ductCategories.get('flowpathrect'),
+        new Map<string, Property[]>([['flowpathrect', ductRectangularCategories.get('flowpathrect')]]),
+        ductRectangularCategories.get('flowpathrect'),
       ],
       [
         Discipline.Piping,

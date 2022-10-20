@@ -1,7 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -84,7 +83,6 @@ export class AppComponent implements OnInit {
     private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
@@ -144,11 +142,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-        /*this.applicationSettingsFacade.companySettings$.subscribe(data=>console.log("companySettings", data))
-        this.customerFacade.customer$.subscribe(data => {
-          console.log("customer", data)
-          this.applicationSettingsFacade.loadCompanySettings(data.organization_id)
-        })*/
 
         this.userName = x.name;
         this.userEmail = x.email;
@@ -168,11 +161,6 @@ export class AppComponent implements OnInit {
           //     email: this.userEmail,
           //   });
           // }
-        }
-
-        // Check expired token
-        if (new Date(x.expires) > new Date()) {
-          this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
     this.logRocketService.initLogRocket();
