@@ -14,6 +14,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 import { Message, MultiWindowService } from 'ngx-multi-window';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -46,12 +47,15 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-
+    multiWindowService = MockService(MultiWindowService);
+    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0, data: new EstimateItem('1', '')}
+    spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
+    
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {},
-      selectedEstimateItem$: of(),
+      selectedEstimateItem$: of(new EstimateItem('1', '')),
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -86,9 +90,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    multiWindowService = MockService(MultiWindowService);
-    spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
-    
     component = fixture.componentInstance;
     // component.canvasBase = drawingsCanvasBaseComponent as any;
     fixture.detectChanges();
@@ -97,6 +98,14 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should receive message from multiwindow service',()=>{
+    component.selectedEstimateItem = undefined;
+    const estimateItem = new EstimateItem('1', '');
+    component.ngOnInit();
+
+    expect(component.selectedEstimateItem.estimateId).toEqual('1');
+  })
 
   describe('onCanvasCallback', () => {
     it('should call saveAnnotationGroup when the callback is endRunCallback', () => {

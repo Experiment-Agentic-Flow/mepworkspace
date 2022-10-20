@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-color/annotation-color.component';
@@ -59,16 +59,10 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       ],
     }).compileComponents();
   });
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
+  
   function createComponent() {
     fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -87,11 +81,10 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
         annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
         annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-
         createComponent();
         component.ngOnInit();
 
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
         expect(component.isOpen).toBe(
           annotationGroup &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
@@ -130,6 +123,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyFillColor$.subscribe((color) => result.push(color));
@@ -167,6 +161,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyOutlineColor$.subscribe((color) => result.push(color));
@@ -204,6 +199,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyLineColor$.subscribe((color) => result.push(color));
@@ -241,6 +237,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.getLineLabel$.subscribe((label) => result.push(label));
@@ -264,4 +261,18 @@ describe('EcuiAnnotationPropertiesComponent', () => {
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
+
+  it("should set flags on panel close",()=>{
+    createComponent();
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+
+    component.ngOnInit();
+    expect(component.isOpen).toBeTruthy();
+    expect(component.showOnlyTakeoffCalc).toBeTruthy();
+    
+    component.onPanelClosed();
+    expect(component.isOpen).toBeFalsy();
+    expect(component.showOnlyTakeoffCalc).toBeFalsy();
+
+  })
 });

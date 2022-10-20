@@ -127,7 +127,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
       if(value.event === "estimateItemSelected") {
-        if(!this.ecuiAnnotationPropertiesTab.isOpen) {
+        if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
           this.isOpen = true;
           this.ecuiAnnotationPropertiesTab.isOpen = true;
         }
