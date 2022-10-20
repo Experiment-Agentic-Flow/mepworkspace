@@ -157,7 +157,6 @@ import { Pass, PassType, PassValue } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { RepriceComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component";
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
@@ -178,6 +177,7 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
+import { StateService } from '../../application-services/state.service';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 // = Old TWINE's PageComponent
@@ -426,7 +426,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService
   ) {
@@ -460,7 +460,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.findState = new FindState();
     this.viewState.loadFindState(this.findState);
 
-    this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+    this.stateService.userSettings$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
 
@@ -563,7 +563,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.itemService,
       this.costTypeService,
       this.costLibraryFacade,
-      this.applicationSettingsFacade
+      this.stateService
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
