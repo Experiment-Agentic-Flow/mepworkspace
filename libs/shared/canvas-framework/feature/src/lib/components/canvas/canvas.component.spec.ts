@@ -1,7 +1,5 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,
@@ -9,15 +7,17 @@ import {
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
   PolarSettings,
-  VerticalLengths,
+  VerticalLengths
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
@@ -27,7 +27,6 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
-import { notDeepStrictEqual } from 'assert';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
