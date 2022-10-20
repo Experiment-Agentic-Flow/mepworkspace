@@ -74,6 +74,8 @@
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"
     },
+    "acceptIconTooltip":"Accept the requested change",
+    "declineIconTooltip":"Decline the requested change",
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",

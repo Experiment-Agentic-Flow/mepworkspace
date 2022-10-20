@@ -3,6 +3,7 @@ import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcwor
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
+import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -114,6 +115,10 @@ export class OrderItemsGridColumnDefinitions {
   get resolution(){
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.resolution`),
+      customCellTemplate: {
+        templateName: 'orderItemsResolutionCellTemplate',
+        component: OrderItemsResolutionCellTemplateComponent,
+      },
       dataField: 'resolution',
       name: 'resolution',
       visible: false,
