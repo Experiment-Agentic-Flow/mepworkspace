@@ -6,7 +6,7 @@ import { ViewPopupComponent } from './view-popup.component';
 import { DataType, FieldFormatMode, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewSettingsDto, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
@@ -18,18 +18,18 @@ describe(ViewPopupComponent.name, () => {
   let fixture: ComponentFixture<ViewPopupComponent>;
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
+    const stateServiceStub = <any>{
+      get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, MatIconModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ViewPopupComponent],
       providers: [
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).overrideModule(MatIconModule, {
