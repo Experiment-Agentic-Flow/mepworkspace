@@ -4,6 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Observable } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -13,11 +14,16 @@ export class SharedAutocountFeatureStateService extends StateService {
   activeDrawing$: Observable<Drawing>;
   allDrawings$: Observable<Drawing[]>;
 
-  constructor(drawingsFacade: DrawingsFacade, private annotationsService: AnnotationsService) {
+  constructor(
+    drawingsFacade: DrawingsFacade,
+    estimatesFacade: EstimatesFacade,
+    private annotationsService: AnnotationsService
+  ) {
     super();
 
     this.activeDrawing$ = drawingsFacade.selectedDrawing$;
     this.allDrawings$ = drawingsFacade.allDrawings$;
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
   }
 
   getWorkspacesByEstimateId(estimateId: string) {

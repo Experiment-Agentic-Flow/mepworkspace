@@ -48,20 +48,16 @@ export class AutocountRepeatSearchComponent {
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       if (estimateId) {
-        this.getWorkspaces(estimateId);
+        this.stateService
+          .getWorkspacesByEstimateId(estimateId)
+          .pipe(take(1))
+          .subscribe((annotationWorkspaceDomainList: AnnotationGroup[]) => {
+            annotationWorkspaceDomainList.forEach((annotationWorkspaceDomain) => {
+              this.allWorkspaces = this.allWorkspaces.concat(annotationWorkspaceDomain.annotations);
+            });
+          });
       }
     });
-  }
-
-  private getWorkspaces(estimateId) {
-    this.stateService
-      .getWorkspacesByEstimateId(estimateId)
-      .pipe(take(1))
-      .subscribe((annotationWorkspaceDomainList: AnnotationGroup[]) => {
-        annotationWorkspaceDomainList.forEach((annotationWorkspaceDomain) => {
-          this.allWorkspaces = this.allWorkspaces.concat(annotationWorkspaceDomain.annotations);
-        });
-      });
   }
 
   onCancel() {
