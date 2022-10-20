@@ -316,7 +316,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 size: row.size,
                 supplierId: row.supplierId,
                 supplierName: row.supplierName,
-                totalPrice: row.sourcePrice,
                 unitPrice: row.unitPrice,
                 uom: row.priceQuantity,
                 isDigital: this.getIsDigitalOrder(row.supplierName),
