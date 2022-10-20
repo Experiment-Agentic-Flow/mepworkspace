@@ -78,6 +78,15 @@ export const duplicateAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
+export const duplicateEstimateLineItem = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Item',
+  props<{ lineItem: EstimateLineItem }>()
+);
+export const duplicateEstimateLineItemSuccess = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Item Success',
+  props<{ lineItem: EstimateLineItem }>()
+);
+
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
 export const graphicalQuantityChanged = createAction(
@@ -205,6 +214,8 @@ const estimateTakeoffActions = union({
   deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
   duplicateAssemblySuccess,
+  duplicateEstimateLineItem,
+  duplicateEstimateLineItemSuccess,
   estimateTakeoffError,
   graphicalQuantityChanged,
   setSelectedLineItem,

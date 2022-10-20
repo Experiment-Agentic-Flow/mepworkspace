@@ -1,12 +1,12 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -83,7 +83,6 @@ export class AppComponent implements OnInit {
     private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
@@ -111,15 +110,15 @@ export class AppComponent implements OnInit {
     });
     window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
       if(event.key == "closeTabs" && event.newValue == "true"){
-        window.close();      
+        window.close();
       }
     });
     window.addEventListener('beforeunload', ()=>{
       /** Setting to close all opened tabs when closing the window */
-       localStorage.setItem(this.closeTabs,"true");   
+       localStorage.setItem(this.closeTabs,"true");
       });
     window.addEventListener('unload', ()=>{
-      localStorage.removeItem(this.closeTabs);     
+      localStorage.removeItem(this.closeTabs);
       });
   }
 
@@ -143,11 +142,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-        /*this.applicationSettingsFacade.companySettings$.subscribe(data=>console.log("companySettings", data))
-        this.customerFacade.customer$.subscribe(data => {
-          console.log("customer", data)
-          this.applicationSettingsFacade.loadCompanySettings(data.organization_id)
-        })*/
 
         this.userName = x.name;
         this.userEmail = x.email;
@@ -167,11 +161,6 @@ export class AppComponent implements OnInit {
           //     email: this.userEmail,
           //   });
           // }
-        }
-
-        // Check expired token
-        if (new Date(x.expires) > new Date()) {
-          this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
     this.logRocketService.initLogRocket();
@@ -428,7 +417,7 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    this.mepAuthenticateFacade.logout();    
+    this.mepAuthenticateFacade.logout();
   }
 
   setLanguage(lang: string) {

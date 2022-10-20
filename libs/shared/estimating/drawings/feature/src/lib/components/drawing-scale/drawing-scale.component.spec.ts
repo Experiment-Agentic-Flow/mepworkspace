@@ -11,7 +11,7 @@ import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SimpleChanges, SimpleChange } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;

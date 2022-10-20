@@ -158,7 +158,7 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.addTopazItem, (state, action) => {
-    const allTopazItems: TopazItem[] = [action.topazItem, ...state.topazItems];
+    const allTopazItems: TopazItem[] = [...action.topazItems, ...state.topazItems];
     const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
     return {
       ...state,
@@ -176,6 +176,12 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       assemblyItems: updatedItems,
+    };
+  }),
+  on(AssembliesActions.updateAssemblyItems, (state, action) => {
+    return {
+      ...state,
+      assemblyItems: action.assemblyItems,
     };
   }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => ({

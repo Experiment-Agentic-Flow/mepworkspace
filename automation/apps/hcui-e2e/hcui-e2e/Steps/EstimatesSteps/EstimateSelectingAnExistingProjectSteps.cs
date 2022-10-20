@@ -62,7 +62,7 @@ namespace hcui_e2e.Features.Estimate
     [Then(@"Estimate is not created and remains in Projects page")]
     public void ThenEstimateIsNotCreatedAndRemainsInProjectsPage() 
     {
-      _waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("projects");
     }
   }
 }
