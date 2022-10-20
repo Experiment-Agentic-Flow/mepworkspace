@@ -64,7 +64,5 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
           break;
       }
     }
-
-
   }
 }

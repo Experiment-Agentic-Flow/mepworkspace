@@ -8,7 +8,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -21,7 +21,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('SharedAnnotationStateService', () => {

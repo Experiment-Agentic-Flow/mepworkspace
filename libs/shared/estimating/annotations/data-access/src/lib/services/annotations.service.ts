@@ -12,6 +12,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,13 @@ export class AnnotationsService {
     formData.append('values', JSON.stringify(annotationGroup));
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
+
+  updateLinkedViewAnnotation(annotationGroup: AnnotationGroup,viewport: TransformMatrix): Observable<AnnotationGroup[]> {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(annotationGroup));
+    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update', {annotationGroup,viewport});
+  }
+
 
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();

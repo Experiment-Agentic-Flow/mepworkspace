@@ -80,12 +80,16 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
-  addTopazItem(topazItem: TopazItem) {
-    this.store.dispatch(AssembliesActions.addTopazItem({ topazItem }));
+  addTopazItem(topazItems: TopazItem[]) {
+    this.store.dispatch(AssembliesActions.addTopazItem({ topazItems }));
   }
 
   addAssemblyItem(assemblyItem: AssemblyItem) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
+  }
+
+  updateAssemblyItems(assemblyItems: AssemblyItem[]) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
   }
 
   updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
