@@ -19,6 +19,8 @@
       "failureSaveAssembly": "Assembly was not saved",
       "createAssemblyButton": "Create Assembly",
       "permanentlyDeleteAssembly": "Confirm you want to delete this assembly",
+      "assemblyMovedSuccess": "Assembly was successfully moved",
+      "assemblyMovedFailure": "Assembly was not moved successfully",
       "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
       "saveButton":"Save",
       "closeButton":"Close"

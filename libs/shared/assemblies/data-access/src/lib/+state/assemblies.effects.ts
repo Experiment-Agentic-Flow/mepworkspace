@@ -99,8 +99,15 @@ export class AssembliesEffects {
       ofType(AssembliesActions.updateAssemblyLocation),
       switchMap((action) => this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
         map(() => {
+          this.toastService.success(
+            this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+          );
           return AssembliesActions.updateAssemblyLocationSuccess();
         }),
+        catchError((error) => {
+          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+          return of(AssembliesActions.updateAssemblyLocationFailure());
+        })
       ))
     )
   );

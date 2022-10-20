@@ -25,7 +25,11 @@
         [gridOptions]="gridOptions"
         [isRowDraggingDisabled]="false"
         [dragAndDropGroup]="dragAndDropGroup"
-      ></mep-grid>
+      >
+      <dx-draggable
+        (onDragMove)="onDragMove($event)"
+      ></dx-draggable>
+    </mep-grid>
     </ng-container>
   </ng-template>
   <ng-template #noSelectedFolder>
