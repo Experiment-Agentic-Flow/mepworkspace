@@ -234,7 +234,7 @@ export const unspecifiedCategoriesMap: Record<string, string>={
   'elbow':'BENDRECT',
   'tee':'TEERECT', 
   'coupling':'COUPLINGRECT',
-  'reduce':'REDUCERRECT'
+  'reducer':'REDUCERRECT'
 }
 
 /**
