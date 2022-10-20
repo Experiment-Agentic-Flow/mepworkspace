@@ -35,7 +35,11 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string, isBatchChanges :boolean): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(
+    discipline: string,
+    fitting: string,
+    isBatchChanges: boolean
+  ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
@@ -45,10 +49,14 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      values: [fitting],
+      // values: [fitting],
+      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
     };
     let manufacturersList = [];
-    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
+    return this.getProductClassifications(
+      PropertyConstants.ManufacturerName,
+      this.helpers.isNotProdutionFF ? [/*disciplineFilter,*/ fittingsFilter] : [disciplineFilter, fittingsFilter]
+    ).pipe(
       map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
         if (!manufacturers) {
@@ -58,11 +66,20 @@ export class ContentService implements IContentService {
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(PropertyConstants.ProductLine, [
-              disciplineFilter,
-              fittingsFilter,
-              { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-            ])
+            this.getProductClassifications(
+              PropertyConstants.ProductLine,
+              this.helpers.isNotProdutionFF
+                ? [
+                    // disciplineFilter,
+                    fittingsFilter,
+                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+                  ]
+                : [
+                    disciplineFilter,
+                    fittingsFilter,
+                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+                  ]
+            )
           );
         });
         return forkJoin(requests);
@@ -99,7 +116,7 @@ export class ContentService implements IContentService {
     discipline: string,
     shape: string,
     productLine: string,
-    isBatchChanges:boolean
+    isBatchChanges: boolean
   ): Observable<any> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -110,13 +127,16 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      values: [fitting],
+      // values: [fitting],
+      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+    let bodyFilters = this.helpers.isNotProdutionFF
+      ? [/*disciplineFilter,*/ fittingsFilter, productLineFilter]
+      : [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (fitting.toLocaleUpperCase() === 'TEE') {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SelectedProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
@@ -27,6 +28,8 @@ describe('ProjectsEffects', () => {
     const SharedProjectsDesktopUiProjectsFacadeStub = {
       connectLicenseId$: of('LIC_123456'),
       selectedProjectEvent$: of({event: 'OnTest', projectId: 'PRJ_123456' }),
+      setSelectedProjectEvent(selectedProject: SelectedProject) {}
+
     } as any;
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -50,6 +53,7 @@ describe('ProjectsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+ 
   describe('createProject$', () => {
     it('should call createProject() method and dispatch createProjectSuccess action with the created project when service responds', () => {
       const service = TestBed.inject(ProjectsService);
