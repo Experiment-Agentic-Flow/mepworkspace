@@ -37,7 +37,7 @@ namespace hcui_e2e.Steps.LoginSteps
     public void ThenTheEstimatorIsTakenToTheProjectsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("projects");
 
       string URL = _projectHelper.GetUrl();
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
@@ -47,7 +47,7 @@ namespace hcui_e2e.Steps.LoginSteps
     public void GivenTheProjectsListPageHasLoaded()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("projects");
     }
 
     [When(@"the estimator for (.*) selects to signout")]
