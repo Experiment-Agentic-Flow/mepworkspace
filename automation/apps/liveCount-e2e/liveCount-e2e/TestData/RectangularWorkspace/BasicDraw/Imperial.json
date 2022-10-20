@@ -9,5 +9,9 @@
     // Custom Name and Scale
     "workspaceName": "Custom Rect WS",
     "workspaceScale": "1/32\" = 1'"
+  },
+  // Custom Name and Scale
+  {
+    "workspaceName": "Workspace 2"
   }
 ]

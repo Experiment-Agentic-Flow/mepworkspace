@@ -22,7 +22,7 @@ Scenario: Draw a rectangular workspace with default name and scale on custom lay
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangular workspace with default name and scale on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the rectangular workspace with custom name and scale drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the rectangular workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator deletes the custom style
 
   Examples: 
