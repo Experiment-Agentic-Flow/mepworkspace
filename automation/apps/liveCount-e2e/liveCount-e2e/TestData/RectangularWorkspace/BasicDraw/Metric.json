@@ -1,0 +1,13 @@
+[
+  {
+    // Default Test Values
+    "annotationType": "Rectangular Workspace",
+    "workspaceName": "Workspace 1",
+    "workspaceScale": "1 : 500"
+  },
+  {
+    // Custom Name and Scale
+    "workspaceName": "Custom Rect WS",
+    "workspaceScale": "1 : 1000"
+  }
+]
