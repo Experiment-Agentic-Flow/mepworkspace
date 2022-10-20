@@ -102,7 +102,7 @@ export class AssembliesEffects {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
             const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
-            return AssembliesActions.addTopazItem({ topazItem: topazItems[0] });
+            return AssembliesActions.addTopazItem({ topazItems: topazItems });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
