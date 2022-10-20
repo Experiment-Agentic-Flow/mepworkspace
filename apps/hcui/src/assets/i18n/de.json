@@ -983,7 +983,8 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "favoriteLists": "Favoritenlisten"
+    "favoriteLists": "Favoritenlisten",
+    "assemblyLibrary": "Baugruppenbibliothek"
   },
   "eula": {
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",

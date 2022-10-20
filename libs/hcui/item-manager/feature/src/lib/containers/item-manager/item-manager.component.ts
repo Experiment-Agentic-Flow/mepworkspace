@@ -1,11 +1,12 @@
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
-import { takeWhile, filter } from 'rxjs/operators';
+import { takeWhile, filter, take } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Component({
   selector: 'mep-item-manager',
@@ -66,8 +67,25 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         name: this.translocoService.translate('sidebar.favoriteLists'),
         area: AreaType.FavoriteLists,
         childElements: [],
-      }
+      },
     ];
+
+    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+
+      if( (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
+        companySettings.industry === DiscriminatorIndustry.Electrical){
+        this.navDataItems.push(
+          {
+            path: '/assemblies',
+            name: this.translocoService.translate('sidebar.assemblyLibrary'),
+            area: AreaType.FavoriteLists,
+            childElements: [],
+          }
+        );
+      }
+
+    });
+
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();

@@ -76,7 +76,16 @@ export const itemManagerRoutes: Route[] = [
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
-
+      // {
+      //   path: 'assemblyLibrary',
+      //   component: FavoriteListsComponent,
+      //   canActivate: [MepAuthenticateGuard],
+      //   data: {
+      //     itemSelected: 'false',
+      //     menuType: 'Home',
+      //     menuItemIds: ['menuEstimateTakeoff'],
+      //   },
+      // },
       {
         path: ':folderId',
         pathMatch: 'full',
@@ -95,6 +104,7 @@ export const itemManagerRoutes: Route[] = [
           menuType: 'Home',
         },
       },
+
 
       {
         path: '',
@@ -142,7 +152,7 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepDialogUiModule,
   ],
   providers: [
-    DecimalPipe, 
+    DecimalPipe,
     FavouritesGridConfig,
     {
       provide: TRANSLOCO_SCOPE,
