@@ -41,13 +41,13 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
-        output.WriteLine($"ORIG Starting webdriver for Construction Analytics:  {featureContext.FeatureInfo.Title}");
+        output.WriteLine($"ALL: Starting webdriver for Construction Analytics:  {featureContext.FeatureInfo.Title}");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 750);
+        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))              // if User is not logged in, this logs User in
         {
-          output.WriteLine($"ORIG Logging in webdriver for 'featureContext.FeatureInfo.Title'");
+          output.WriteLine("ALL: Logging in webdriver for {0}", scenarioRegionIndustry);
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
           new Helper.CALoginHelper(webDriverManager, output).StartByClickingSigninButton();
           new LoginHelper(webDriverManager).LoginToSite(
@@ -75,7 +75,7 @@ namespace analyticsPortal_e2e.Hooks
     }
 
     [BeforeScenario("Logintest")]
-    public static void BeforeAux(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper output)
+    public static void BeforeLogintest(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))    // always returns False
@@ -84,12 +84,13 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
-        output.WriteLine($"LOGINTEST: Starting webdriver for Construction Analytics:  {featureContext.FeatureInfo.Title}, role= {scenarioRegionIndustry}" );
+        output.WriteLine($"LOGINTEST: Starting webdriver for Construction Analytics: {featureContext.FeatureInfo.Title}, role= {scenarioRegionIndustry}" );
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 800);
+        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1200, 750);
 
         if (webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))              // if User is logged in, this logs User out
         {
+          output.WriteLine("LOGINTEST:  User-role {0} logged in, logging this User out", scenarioRegionIndustry);
           new CALoginHelper(webDriverManager, output).WaitForLoginToFinish();
           new UICommonPage(webDriverManager).ClickLogoutButton();
         }
@@ -99,8 +100,16 @@ namespace analyticsPortal_e2e.Hooks
     }
 
     [AfterTestRun]
-    public static void AfterScenario(WebDriverManager webDriverManager)
+    public static void AfterMain(WebDriverManager webDriverManager)
     {
+      webDriverManager.ReleaseWebDrivers();
+
+    }
+
+    [AfterScenario("Logintest")]
+    public static void AfterLogintest(WebDriverManager webDriverManager, ITestOutputHelper output)
+    {
+      output.WriteLine("LOGINTEST:  AfterScenario[]");
       webDriverManager.ReleaseWebDrivers();
 
     }
