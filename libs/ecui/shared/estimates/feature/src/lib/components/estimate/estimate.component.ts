@@ -2460,6 +2460,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.updateEstimate({ fieldName: this.fieldNameForAlternateIds, oldValue: oldValue });
       this.reloadAlternateComponent();
       this.updateAlternateAndRefresh();
+    } else {
+      this.reloadAlternateComponent();
     }
   }
 

@@ -1220,6 +1220,38 @@ describe('EstimateComponent', () => {
     expect(component.alternateWbsTypeIds).toBeDefined();
   })
 
+  it("On deleting the wbs, It should update the list of field Infos",()=>{
+    const eid = '1';
+    setupServices(eid);
+
+    const wt1 = new WbsTypeDto();
+    wt1.rootWorkBreakDownTypeId = '1';
+    wt1.id = '1';
+    wt1.name = "Alternate [1]";
+    wt1.code = "Alternate_1";
+
+    const wt2 = new WbsTypeDto();
+    wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
+    wt2.id = '11';
+    wt2.name = "Level 1";
+    wt2.code = wt1.code + "#1";
+    wt2.parentWorkBreakDownTypeId = wt1.id;
+
+    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
+
+    const data = {wbsTypeId: wt1.rootWorkBreakDownTypeId, caller: 'alternate'};
+    component.onWBSCreate(data);
+    expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
+    expect(component.wbsCreateCaller).toBe(data.caller);
+
+    component.estimate.info.alternateWbsTypeIds = ['2'];
+
+    const stub1 = TestBed.inject(WbsHierarchyNotifier);
+    stub1.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Delete});
+
+    expect(component.estimate.wbsHierarchies.getAll().length).toBe(1);
+  })
+
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
