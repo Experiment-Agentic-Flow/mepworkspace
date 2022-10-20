@@ -207,4 +207,8 @@ export class AppPage {
   async getLoadingPanel(){
     return await this.waitForLocator('.dx-loadpanel-wrapper');
   }
+
+  async getLoadingPanelHidden(){
+    await this.page.waitForSelector('.dx-loadpanel-wrapper', {state: 'hidden'});
+  }
 }

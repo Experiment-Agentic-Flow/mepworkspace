@@ -128,3 +128,4 @@ apps/livecount-e2e/.env
 angular.json
 
 .angular
+*.html
