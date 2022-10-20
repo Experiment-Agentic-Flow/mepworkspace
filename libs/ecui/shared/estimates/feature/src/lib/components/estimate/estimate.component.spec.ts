@@ -9,8 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 
 import { EstimateComponent } from './estimate.component';
 // Long path
@@ -94,7 +94,7 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -140,7 +140,10 @@ export function estCompBeforeEachAsync() {
   const estimateItemFacadeStub = <any>{
     selectEstimateItem() {}
   }
-
+  let takeoffCalculatorService: TakeoffCalculatorService;
+  takeoffCalculatorService = MockService(TakeoffCalculatorService);
+  takeoffCalculatorService.changes$ = EMPTY;
+  
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -186,6 +189,7 @@ export function estCompBeforeEachAsync() {
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub},
+      { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -493,40 +497,78 @@ describe('EstimateComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
-  it('should add and subtract with takeoffqty value', () => {
-    component.onAdd(11);
-
+  it('should add takeoffqty result value to estimate grid takeoffqty cell for normal item', () => {
     component.estimate = new Estimate('1', 'test');
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
-    item.takeoffUnit = "acre";
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = item;
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = "acre";
 
-    component.onAdd(11);
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, false);
+    expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
+  });
 
-    component.onSubtract(2);
-    expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(14);
-
-    // Assm header
+  it('should subtract takeoffqty result value to estimate grid takeoffqty cell for Assembly header item', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
-    component.takeoffCalculatorEstimateItem.assemblyHeaderId = '4';
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
     component.takeoffCalculatorEstimateItem.childItems = [item];
 
     component.assemblyMemberCalculationResults = [new FormulaResult()];
     component.assemblyMemberCalculationResults[0].value = 6;
     component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
-    component.onAdd(11);
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, true);
+    expect(component.takeoffCalculatorEstimateItem.isAssemblyHeader).toBe(true);
+  });
 
-    // Error
-    spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAdd(11);
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if got error on update item takeoff qty', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
+    component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+    component.takeoffCalculatorEstimateItem.childItems = [item];
+
+    component.assemblyMemberCalculationResults = [new FormulaResult()];
+    component.assemblyMemberCalculationResults[0].value = 6;
+    component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
+  });
+
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
+    component.takeoffCalculatorEstimateItem = undefined;
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
   });
 
   it('clear deleted WbsType', () => {
@@ -1194,7 +1236,79 @@ describe('EstimateComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  
+  describe('takeoffCalculatorService', () => {
+    function createComponent() {
+      fixture = TestBed.createComponent(EstimateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }
+
+    it('store function should be called when click on Add button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":false}' };
+      component.onAdd(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('store function should be called when click on Subtract button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":true}' };
+      component.onSubtract(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('changes should be detected whenever variable is changed', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      var change = { key: component.variableKey, value: { value: '{"linked":true}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.variableLinkStatusChanged.linked).toBe(true);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: { value: '{"resultValue":3,"subtract":false}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, false);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with subtract button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: '{"resultValue":3,"subtract":true}' };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, true);
+    });
+
+    it('should not call onAddOrSubtract function if change value is null after change detection', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: null };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).not.toHaveBeenCalled();
+    });
+  });
+
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();

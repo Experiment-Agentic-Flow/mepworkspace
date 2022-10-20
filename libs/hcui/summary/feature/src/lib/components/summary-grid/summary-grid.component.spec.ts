@@ -1,7 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
     EstimateLineItemSummaryService,

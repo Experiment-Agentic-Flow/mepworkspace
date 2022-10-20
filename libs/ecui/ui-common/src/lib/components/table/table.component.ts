@@ -320,7 +320,9 @@ export class TableComponent implements OnInit {
   }
 
   onRowClick(event: Event, row: object) {
-    event.stopPropagation();
+    if (this.notDraggable) {
+       event.stopPropagation();
+    }
     this.rowClick.emit(row);
   }
 

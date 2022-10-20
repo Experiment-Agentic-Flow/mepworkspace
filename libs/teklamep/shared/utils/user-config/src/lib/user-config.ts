@@ -68,7 +68,6 @@ export class UserConfig {
     'height3Description',
   ];
 
-  public static showBendablePipes = 'ShowBendablePipes';
   public static showSearchBar = 'ShowSearchBar';
 
   static get StringEmpty(): string {
@@ -182,8 +181,6 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
-    this.mapCommonPropertiesProductType();
-
     return this.resultBoundObjectName;
   }
 
@@ -192,7 +189,6 @@ export class UserConfig {
    * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
-    const showbendablepipes = 'showbendablepipes';
     const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
@@ -259,29 +255,8 @@ export class UserConfig {
 
     this.preselectedDiscipline = undefined;
 
-    if (params.searchParams.get(showbendablepipes)) {
-      this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
-    }
     if (params.searchParams.get(showSearchBar)) {
       this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
-    }
-  }
-
-  /**
-   * maps common properties product type
-   */
-  private static mapCommonPropertiesProductType() {
-    for (const [key, _] of Object.entries(this.commonProperties)) {
-      const property = this.commonProperties[key].toLowerCase();
-      if (key === 'productType') {
-        if (property.includes('elbow')) {
-          this.commonProperties[key] = 'elbow';
-        } else if (property.includes('reducer')) {
-          this.commonProperties[key] = 'reducer';
-        } else if (property.includes('duct')) {
-          this.commonProperties[key] = 'duct';
-        }
-      }
     }
   }
 

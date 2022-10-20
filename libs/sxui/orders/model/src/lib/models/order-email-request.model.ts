@@ -1,6 +1,8 @@
 export class FromDetails {
   fromAddress: string;
   fromName: string;
+  contractorName: string;
+  requestorName: string;
 }
 
 export class OrderEmailRequestModel {

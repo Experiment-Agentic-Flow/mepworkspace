@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({

@@ -126,6 +126,10 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
+    calculateCellValue: (rowData: BomLineModel) => {
+      const outstandingQuantity = rowData.requiredQuantity - this.orderedQuantity.calculateCellValue(rowData);
+      return outstandingQuantity > 0 ? outstandingQuantity : 0;
+    },
   });
 
   order = createColumnOptions({

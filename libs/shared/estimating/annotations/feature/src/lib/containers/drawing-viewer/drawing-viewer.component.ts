@@ -5,7 +5,7 @@ import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';

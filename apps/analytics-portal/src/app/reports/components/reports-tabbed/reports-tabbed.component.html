@@ -33,6 +33,11 @@
           <span tooltip="{{template.tooltip}}">{{template.title}}</span>
         </ng-template>
           <div #reportViews id="{{template.name}}" class="reportView">
+            <div *ngIf="template.dormant !== null" class="modus-content p-4">
+              <em class="modus-icon material-icons md-48">construction</em>
+              <p></p>
+              {{template.dormant}}
+            </div>
           </div>
         </tab>
       </ng-container>

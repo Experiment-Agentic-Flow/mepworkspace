@@ -1,6 +1,7 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
+    "karma.conf.js": "*",
     "package.json": {
       "dependencies": "*",
       "devDependencies": "*"

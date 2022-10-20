@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/estimating/symbol-points/data-access",
+  "sourceRoot": "libs/shared/estimating/symbol-points/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/symbol-points/data-access/**/*.ts",
+          "libs/shared/estimating/symbol-points/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/symbol-points/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/symbol-points/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/symbol-points/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-symbol-points-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

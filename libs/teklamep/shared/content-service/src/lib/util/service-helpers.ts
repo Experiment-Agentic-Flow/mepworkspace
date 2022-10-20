@@ -110,7 +110,10 @@ export class ServiceHelper {
    */
   composeViewName(viewBodyFilters: ViewBodyFilter[]): string {
     let hash = 0;
-    const filtersString = [].concat(...viewBodyFilters.map((item) => item.values)).join(this.stringEmpty);
+      const filtersString = []
+        .concat(...viewBodyFilters.map((item) => item.values))
+        .concat(viewBodyFilters.map((item) => item.property))
+        .join(this.stringEmpty);
     for (let i = 0; i < filtersString.length; i++) {
       const char = filtersString.charCodeAt(i);
       hash = hash * 31 + char;

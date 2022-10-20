@@ -407,6 +407,19 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('refreshStatus', () => {
+    it('should dispatch an action to refresh order status', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+
+      subject.refreshStatus();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.refreshStatus());
+    });
+  });
+
   describe('isSendOrderSuccess$', () => {
     it('should capture send order success action', () => {
       const subject = TestBed.inject(OrdersFacade);

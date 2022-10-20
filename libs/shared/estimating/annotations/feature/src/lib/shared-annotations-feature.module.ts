@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
-import { SharedViewsFeatureModule } from '@hcworkspace/shared/views/feature';
+import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -21,14 +21,14 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -54,6 +54,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -83,6 +84,7 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
     DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,

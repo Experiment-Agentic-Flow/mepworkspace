@@ -129,14 +129,16 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(discipline: string, fitting: string, isBatchChanges :boolean): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
+        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+          ? PropertyConstants.ProductType
+          : PropertyConstants.ProductClass,
       values: [fitting],
     };
     let manufacturersList = [];
@@ -186,14 +188,22 @@ export class ContentService implements IContentService {
    * @param shape
    * @param productLine
    */
-  getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any> {
+  getCollectionList(
+    fitting: string,
+    discipline: string,
+    shape: string,
+    productLine: string,
+    isBatchChanges:boolean
+  ): Observable<any> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
+        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+          ? PropertyConstants.ProductType
+          : PropertyConstants.ProductClass,
       values: [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
@@ -203,18 +213,6 @@ export class ContentService implements IContentService {
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        if (
-          (!UserConfig.FeatureFlags[UserConfig.showBendablePipes] && fitting.toLocaleUpperCase() === 'PIPE') ||
-          fitting.toLocaleUpperCase() === 'ELBOW'
-        ) {
-          return data.filter(
-            (item) =>
-              !this.getJsonProperty(
-                this.getComponentContributors(item, ComponentPropertyPathConstants.subcategoryPath.contributorName),
-                ComponentPropertyPathConstants.subcategoryPath.path
-              ).includes('BENDABLE')
-          );
-        }
         if (fitting.toLocaleUpperCase() === 'TEE') {
           return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
         }

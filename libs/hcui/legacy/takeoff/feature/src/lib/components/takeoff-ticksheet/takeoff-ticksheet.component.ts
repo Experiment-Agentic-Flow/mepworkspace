@@ -27,8 +27,8 @@ import {
   Region,
   DiscriminatorIndustry,
   Discriminator,
-  Scale,
 } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import {
   StateService,
   TakeoffFacade,
@@ -47,7 +47,7 @@ import {
   CreateJobItemModel,
   PricingViewModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

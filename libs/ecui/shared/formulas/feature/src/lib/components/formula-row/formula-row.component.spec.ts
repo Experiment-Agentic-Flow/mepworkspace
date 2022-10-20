@@ -81,14 +81,12 @@ describe('FormulaRowComponent', () => {
   });
 
   it('should delete formula from menu item', () => {
-    const spy = spyOn(component,'showSnackbar');
     const formula = component.allFormulas[0];
     component.onMoreMenuItem(MoreKeys.Delete, formula)
 
     //TODO: update expect after adding code that actually deletes
 
     expect(component).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should edit formula from menu item', () => {

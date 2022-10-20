@@ -1,4 +1,4 @@
-import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { NavigationService } from './navigation.service';
 import { of } from 'rxjs';
 

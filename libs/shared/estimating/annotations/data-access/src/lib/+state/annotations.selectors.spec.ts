@@ -24,7 +24,8 @@ describe('Annotations Selectors', () => {
         isCloneAndUnlinkAnnotationsError: false,
         showRenameCurrentDrawingForm: true,
         isDetailsPanelPinned: true,
-        showAnnotationDetailsPanel: true
+        showAnnotationDetailsPanel: true,
+        isEstimatingFilteringEnabled: false,
       } as AnnotationsState,
     };
   });
@@ -124,6 +125,11 @@ describe('Annotations Selectors', () => {
     it('getShowAnnotationDetailsPanel() should return showAnnotationDetailsPanel value', () => {
       const result = annotationsQuery.getShowAnnotationDetailsPanel(storeState);
       expect(result).toBe(true);
+    });
+
+    it('getIsEstimationFilteringToggled() should return isEstimationFilteringToggled value', () => {
+      const result = annotationsQuery.getIsEstimatingFilteringEnabled(storeState);
+      expect(result).toBe(false);
     });
   });
 

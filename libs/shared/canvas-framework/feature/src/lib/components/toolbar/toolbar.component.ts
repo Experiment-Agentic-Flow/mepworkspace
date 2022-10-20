@@ -3,7 +3,7 @@ import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys'
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CanvasCommand,

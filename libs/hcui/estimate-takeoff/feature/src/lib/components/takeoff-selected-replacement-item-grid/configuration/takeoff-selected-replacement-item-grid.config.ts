@@ -35,6 +35,8 @@ export class TakeoffSelectedReplacementItemGridConfig {
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
+      this.columnDefinitions.priceUnit,
+      this.columnDefinitions.laborUnit,
     ];
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
@@ -179,8 +179,8 @@ export default class Utilities {
       object.lockScalingY = true;
       object.hasRotatingPoint = false;
       object.hasControls = false;
-      object.lockMovementX = true;
-      object.lockMovementY = true;
+      object.lockMovementX = false;
+      object.lockMovementY = false;
     }
   }
 

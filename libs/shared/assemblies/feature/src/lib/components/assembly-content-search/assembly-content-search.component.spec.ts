@@ -98,6 +98,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 0,
         priceLaborUnit: 1,
         measureType: 'Count',
+        hasMateria3DImage: false
       };
 
       const item = {
@@ -108,6 +109,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: undefined,
         priceLaborUnit: 0,
         measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 
@@ -137,6 +139,7 @@ describe('AssemblyContentSearchComponent', () => {
         labor: 3,
         priceLaborUnit: 10,
         measureType: 'Count',
+        hasMateria3DImage: false
       };
 
       const item = {
@@ -147,6 +150,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceLaborUnit: 10,
         measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 

@@ -1,11 +1,11 @@
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Scale } from '@hcworkspace/shared/scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Observable } from 'rxjs';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { View } from '@hcworkspace/shared/views/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
 export abstract class StateService {

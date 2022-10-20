@@ -1,4 +1,4 @@
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface Annotation {
   id: string;

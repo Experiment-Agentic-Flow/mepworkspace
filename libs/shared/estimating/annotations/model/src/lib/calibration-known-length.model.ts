@@ -1,6 +1,6 @@
-﻿import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+﻿import { UnitOfMeasure } from '@hcworkspace/shared/scales/model';
 
-export const defaultKnownLength = {
+export const defaultKnownLength: CalibrationKnownLength = {
   value: 0,
   uom: {
     id: '57868145abcf3357ba547073',
@@ -8,7 +8,7 @@ export const defaultKnownLength = {
     abbreviation: 'ft',
     isMetric: false,
   },
-} as CalibrationKnownLength;
+};
 
 export interface CalibrationKnownLength {
   value: number;
