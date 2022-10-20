@@ -7,7 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -180,6 +180,12 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         htmlTemplateRef: this.searchPanel,
       },
     ] as MEPToolbarItem[];
+  }
+
+  onDragMove(e) {
+    if (!e.dropInsideItem) {
+      e.cancel = true;
+    }
   }
 
   onRowExpanding(treeFolder) {
