@@ -44,7 +44,7 @@ namespace hcui_e2e.Helpers
     public void SelectWBSTag(string wbsTag)
     {
       _createAndTakeoffItemSliderPage.ClickWbsDropDownList();
-      _actionsHelper.Click(_createAndTakeoffItemSliderPage.GetWBSTagRow(wbsTag), Times.MINUTE);
+      _actionsHelper.Click(_createAndTakeoffItemSliderPage.GetWBSTagRow(wbsTag));
     }
   }
 }
