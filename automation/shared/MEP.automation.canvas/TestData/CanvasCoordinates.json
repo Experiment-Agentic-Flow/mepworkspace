@@ -63,7 +63,13 @@
     // xy105CanvasCoordinates
     "xCoord": 105,
     "yCoord": 105
+  },
+  {
+    // xy500 Coordinates
+    "xCoord": 500,
+    "yCoord": 500
   }
+
 ]
 
 

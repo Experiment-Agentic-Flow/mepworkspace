@@ -21,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input"); 
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
 
     // IWebElement elements
     public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
@@ -31,7 +32,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
     private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
     private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
-
+    private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
+  
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
@@ -53,6 +55,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
           ActionsHelper.Click(autoCountAnnotationButton);
         break;
 
+        case "RectangularWorkspace":
+          ActionsHelper.Click(RectangularWorkspaceButton);
+          break;
+
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
         break;
@@ -63,6 +69,5 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);
-
   }
 }
