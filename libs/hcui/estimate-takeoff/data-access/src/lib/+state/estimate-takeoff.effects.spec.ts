@@ -181,7 +181,7 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('duplicateEstimateLineItem$', () => {
-    it('should call duplicateEstimateLineItem() service method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
+    it('should call duplicateEstimateLineItem() method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
       const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(of(lineItem));
@@ -200,7 +200,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(successToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateAssembly()', () => {
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', () => {
       actions$.next(
         EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' } })
       );
