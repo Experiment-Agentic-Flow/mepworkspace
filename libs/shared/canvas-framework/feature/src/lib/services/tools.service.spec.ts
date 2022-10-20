@@ -50,6 +50,7 @@ describe('ToolsService', () => {
     selectedDrawing$: of(),
     keyboardShortcuts$: of(),
     enableLinkedViewTool$: of(),
+    featureMeasurementSummary$: of(),
   } as StateService;
 
   let toolsProvider: ToolsProvider;
@@ -571,6 +572,18 @@ describe('ToolsService', () => {
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
+    });
+
+    it('should include measurement summary tool if featureMeasurementSummary is true', () => {
+      stateService.featureMeasurementSummary$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.measurementSummary);
+    });
+
+    it('should not include measurement summary tool if featureMeasurementSummary is false', () => {
+      stateService.featureMeasurementSummary$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).not.toContain(toolsProvider.measurementSummary);
     });
   });
 

@@ -1016,6 +1016,7 @@
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
+    "measurementSummary":"Aperçu des mesures",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
