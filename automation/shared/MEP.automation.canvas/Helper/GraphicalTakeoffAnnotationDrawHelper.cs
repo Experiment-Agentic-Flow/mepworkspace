@@ -42,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         break;
       }
     }
+
     public void EndRunViaEnterKey()
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
