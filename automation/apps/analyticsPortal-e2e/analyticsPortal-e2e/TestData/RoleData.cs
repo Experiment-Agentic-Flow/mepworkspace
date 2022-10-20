@@ -4,25 +4,25 @@ namespace analyticsPortal_e2e.TestData
 {
   partial class RoleData
   {
-    string defaultpage;
-    string secondpage;
-    string thirdpage;
-    string fourthpage;
-    string helppage;
+    string defaultPage;
+    string secondPage;
+    string thirdPage;
+    string fourthPage;
+    string helpPage;
 
-    public string DefaultPage { get => defaultpage; set => defaultpage = value; }
-    public string SecondPage { get => secondpage; set => secondpage = value; }
-    public string ThirdPage { get => thirdpage; set => thirdpage = value; }
-    public string FourthPage { get => fourthpage; set => fourthpage = value; }
-    public string HelpPage { get => helppage; set => helppage = value; }
+    public string DefaultPage { get => defaultPage; set => defaultPage = value; }
+    public string SecondPage { get => secondPage; set => secondPage = value; }
+    public string ThirdPage { get => thirdPage; set => thirdPage = value; }
+    public string FourthPage { get => fourthPage; set => fourthPage = value; }
+    public string HelpPage { get => helpPage; set => helpPage = value; }
 
-    public RoleData(string d, string s, string h, string a = "default", string f = "default")
+    public RoleData(string first, string second, string help, string third = "default", string fourth = "default")
     {
-      defaultpage = d;
-      secondpage = s;
-      thirdpage = a;
-      fourthpage = f;
-      helppage = h;
+      defaultPage = first;
+      secondPage = second;
+      thirdPage = third;
+      fourthPage = fourth;
+      helpPage = help;
     }
   }
 
