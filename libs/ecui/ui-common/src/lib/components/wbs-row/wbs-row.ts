@@ -46,6 +46,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   //the selected index of the current dropdown list
   public droplistselectedindex = 0;
   private focusIsInList = false;
+  escKeyPressed = false;
+  wbsTypeId: string;
 
   private itemUpdateSub: Subscription;
   private ngUnSubscribe = new Subject();
@@ -164,10 +166,10 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
     if(e.key === KeyboardEventKey.Escape) {
       const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+      this.escKeyPressed = true;
+      this.wbsTypeId = wbsTypeId;
       // collapse dropdown
-      for (let level = 0; level < this.droplists.length; level++) {
-        this.droplists[level] = null;
-      }
+      this.droplists[level] = null;
       if(this.isItemExplorer && this._wbses[level].code === '') {
         input.value = this.unassignText;
       }
@@ -245,8 +247,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   isTypeSelected(wbsTypeId: string) {
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
+    const level1 = this._wbstypes.findIndex(wt => wt.id === this.wbsTypeId)
 
-    if (level >= 0 && this.droplists[level]) {
+    if (level >= 0 && this.droplists[level] || (level === level1 && this.escKeyPressed)) {
       return true;
     }
 
@@ -256,7 +259,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   //when the wbs cell gets focus or click the dropdown button
   initDropDown(evt: MouseEvent, wbsTypeId: string) {
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
-    if (input) {
+    if (input && !this.escKeyPressed) {
        input.select()
     }
     this.select.emit();
@@ -308,10 +311,12 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         }
       });
     }
+    this.escKeyPressed = false
   }
 
   //when a wbs box loses focus
   loseFocus(evt: FocusEvent, wbsTypeId: string) {
+    this.escKeyPressed = false
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
 

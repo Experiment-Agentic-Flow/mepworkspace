@@ -411,7 +411,7 @@ describe('CanvasManager', () => {
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
-    it('should reset polar mode', () => {
+    it('should not reset polar mode', () => {
       spyOn(canvasManager, 'setPolarMode');
 
       canvasManager.init({
@@ -420,7 +420,7 @@ describe('CanvasManager', () => {
         canvasId: 'annotationCanvas',
       });
 
-      expect(canvasManager.setPolarMode).toHaveBeenCalledWith(false);
+      expect(canvasManager.setPolarMode).not.toHaveBeenCalledWith(false);
     });
 
     it('should set showPointText', () => {
