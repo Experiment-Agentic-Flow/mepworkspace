@@ -27,6 +27,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byUnlinkedAnnotationStateBadge = By.CssSelector("[class=\"annotation-badge unlinked-item\"]");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
+    private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
+    private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
     // IWebElement elements
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
@@ -44,6 +46,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement totalSegments => WebDriver.FindElement(_byTotalSegments);
     private IWebElement UnlinkedAnnotationStateBadge => WebDriver.FindElement(_byUnlinkedAnnotationStateBadge);
     private IWebElement userName => WebDriver.FindElement(_byUserName);
+    private IWebElement WorkspaceNameField => WebDriver.FindElement(_byWorkspaceNameField);
+    private IWebElement WorkspaceScaleField => WebDriver.FindElement(_byWorkspaceScaleField);
 
     // Methods
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
@@ -62,5 +66,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextTotalSegments() => ActionsHelper.ReturnText(totalSegments, _byTotalSegments);
     public string ReturnTextUnlinkedState() => ActionsHelper.ReturnText(UnlinkedAnnotationStateBadge, _byUnlinkedAnnotationStateBadge);
     public string ReturnTextUserName() => ActionsHelper.ReturnText(userName, _byUserName);
+    public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(WorkspaceNameField, _byWorkspaceNameField, "value");
+    public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(WorkspaceScaleField, _byWorkspaceScaleField);
   }
 }
