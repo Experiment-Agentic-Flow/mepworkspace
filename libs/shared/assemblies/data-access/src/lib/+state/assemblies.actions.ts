@@ -92,7 +92,7 @@ export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ n
 export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
 
-export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItem: TopazItem }>());
+export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItems: TopazItem[] }>());
 export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
 export const updateAssemblyItem = createAction(
   '[Assemblies] Update Assembly Item',
