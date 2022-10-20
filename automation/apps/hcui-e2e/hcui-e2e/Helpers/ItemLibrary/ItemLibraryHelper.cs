@@ -26,6 +26,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateFolder(string folderName)
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -41,6 +42,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateItemList(string itemListName)
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -56,6 +58,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllFolders()
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -76,6 +79,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllItemLists()
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -97,6 +101,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditFolder(string folderName)
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -112,6 +117,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditItemList(string itemListName)
     {
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();

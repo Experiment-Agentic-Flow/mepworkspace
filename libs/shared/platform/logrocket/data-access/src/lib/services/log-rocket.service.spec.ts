@@ -1,0 +1,101 @@
+import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
+
+import * as LogRocket from 'logrocket';
+import { LogRocketService } from './log-rocket.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.config';
+
+describe('LogRocketService', () => {
+  let service: LogRocketService;
+  let configStub: LogRocketDataAccessConfig;
+
+  beforeEach(() => {
+    configStub = {
+      logRocketKey: 'nrtgow/truest',
+    } as LogRocketDataAccessConfig;
+    TestBed.configureTestingModule({
+      providers: [
+        LogRocketService,
+        { provide: LogRocketDataAccessConfig, useValue: configStub },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () =>
+            MockService(MepAuthenticateFacade, {
+              isLogRocketEnabled$: EMPTY,
+              sessionToken$: EMPTY,
+            }),
+        },
+      ],
+    });
+    service = TestBed.inject(LogRocketService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should enable LogRocket', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'test',
+      email: 'test',
+      uuid: 'test',
+      expires: 'test',
+      accessToken: 'test',
+      jwt: 'test',
+      roles: [],
+    });
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+    service.logRocketKey = 'nrtgow/truest';
+    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
+    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
+    service.initLogRocket();
+
+    expect(initSpy).toHaveBeenCalled();
+    expect(identifySpy).toHaveBeenCalled();
+  });
+
+  it('should not enable LogRocket when isLogRocketEnabled is false', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'test',
+      email: 'test',
+      uuid: 'test',
+      expires: 'test',
+      accessToken: 'test',
+      jwt: 'test',
+      roles: [],
+    });
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+
+    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
+    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
+    service.initLogRocket();
+
+    expect(initSpy).not.toHaveBeenCalled();
+    expect(identifySpy).not.toHaveBeenCalled();
+  });
+
+  it('should return null  when requestSanitizer is called with url with aptrinsic ', () => {
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+    
+    const request = { url: 'data/aptrinsic' };
+    const result = service.requestSanitizer(request);
+
+    expect(result).toEqual(null);
+  });
+
+  it('should return the request when requestSanitizer is called', () => {
+    const service: LogRocketService = TestBed.inject(LogRocketService);
+    const request = { url: 'data/test' };
+    const result = service.requestSanitizer(request);
+
+    expect(result).toEqual(request);
+  });
+});
