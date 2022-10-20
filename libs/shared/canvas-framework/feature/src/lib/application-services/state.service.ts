@@ -61,6 +61,7 @@ export abstract class StateService {
   abstract enableManualLinkedLengthTool$: Observable<boolean>;
   abstract enableLinkedViewTool$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
+  abstract featureMeasurementSummary$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
   abstract selectNextDrawing(): void;

@@ -36,6 +36,7 @@ export class ToolsService implements OnDestroy {
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
+  private isMeasurementSummary = false;
   alive = true;
 
   constructor(
@@ -101,6 +102,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
+    });
+    stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
+      this.isMeasurementSummary = featureMeasurementSummary;
     });
   }
 
@@ -601,6 +605,9 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.drawingCompare);
     }
     tools.push(this.toolsProvider.renameCurrentDrawing);
+    if (this.isMeasurementSummary) {
+      tools.push(this.toolsProvider.measurementSummary);
+    }
     return tools;
   }
 
