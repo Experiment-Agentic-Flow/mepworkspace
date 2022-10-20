@@ -1,6 +1,6 @@
 import * as scalesActions from './scales.actions';
 import { reducer, ScalesState, initialState } from './scales.reducer';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 
 describe('Scales Reducer', () => {
 

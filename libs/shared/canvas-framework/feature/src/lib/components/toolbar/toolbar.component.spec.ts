@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -28,42 +28,40 @@ describe('ToolbarComponent', () => {
   let crosshairTool;
   let renameDrawingTool;
 
-  beforeEach(
-    waitForAsync(() => {
-      activeCanvasService = MockService(ActiveCanvasService);
-      activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
-      activeCanvasService.activeTool$ = new BehaviorSubject('');
-      activeCanvasService.polarMode$ = of(false);
-      activeCanvasService.pointText$ = of(false);
-      activeCanvasService.isCrossHairEnabled$ = of(false);
+  beforeEach(waitForAsync(() => {
+    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
+    activeCanvasService.activeTool$ = new BehaviorSubject('');
+    activeCanvasService.polarMode$ = of(false);
+    activeCanvasService.pointText$ = of(false);
+    activeCanvasService.isCrossHairEnabled$ = of(false);
 
-      stateService = MockService(StateService);
-      stateService.keyboardShortcuts$ = NEVER;
-      stateService.selectedDrawing$ = NEVER;
+    stateService = MockService(StateService);
+    stateService.keyboardShortcuts$ = NEVER;
+    stateService.selectedDrawing$ = NEVER;
 
-      legendProcessor = MockService(LegendProcessor);
-      spyOnAllFunctions(legendProcessor);
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
 
-      TestBed.configureTestingModule({
-        declarations: [ToolbarComponent],
-        imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
-        providers: [
-          {
-            provide: HotkeysService,
-            useFactory: () => ({
-              add: () => {},
-              remove: () => {},
-              hotkeys: [{ description: 'Show / hide this help menu' }],
-            }),
-          },
-          { provide: ActiveCanvasService, useValue: activeCanvasService },
-          { provide: LegendProcessor, useValue: legendProcessor },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useValue: stateService },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      declarations: [ToolbarComponent],
+      imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
+      providers: [
+        {
+          provide: HotkeysService,
+          useFactory: () => ({
+            add: () => {},
+            remove: () => {},
+            hotkeys: [{ description: 'Show / hide this help menu' }],
+          }),
+        },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: stateService },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolbarComponent);
@@ -185,7 +183,7 @@ describe('ToolbarComponent', () => {
         name: 'Rename Drawing',
         enabled: true,
         active: false,
-        state: false
+        state: false,
       },
     ];
 

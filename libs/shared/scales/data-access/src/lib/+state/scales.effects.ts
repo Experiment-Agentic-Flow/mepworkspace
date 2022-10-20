@@ -5,7 +5,7 @@ import { ScalesActionTypes } from './scales.actions';
 import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ScalesService } from '../services/scales.service';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { ScalesFacade } from './scales.facade';
 
 @Injectable()

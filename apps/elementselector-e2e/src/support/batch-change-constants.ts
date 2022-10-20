@@ -55,6 +55,7 @@ export class BatchChangeConstants {
   static readonly duct = {
     openMode: '',
     batchChangeProperties: {
+      productType: 'Rectangular Duct',
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
     },
@@ -66,6 +67,8 @@ export class BatchChangeConstants {
     batchChangeProperties: {
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
+      productType:"Rectangular Duct"
+      
     },
     expectedSelectedProperties: [],
   };
@@ -73,7 +76,7 @@ export class BatchChangeConstants {
   static readonly teeRect = {
     openMode: 'forfittings',
     batchChangeProperties: {
-      productType: 'Tee',
+      productType: 'Rectangular Tee 45 S',
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
       type: 'Rectangular - T-piece 45°',
@@ -97,7 +100,7 @@ export class BatchChangeConstants {
   static readonly genericTeeRect = {
     openMode: 'forfittings',
     batchChangeProperties: {
-      productType: 'Tee',
+      productType: 'Rectangular Tee 45 R',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: 'T piece 45',
@@ -121,7 +124,7 @@ export class BatchChangeConstants {
   static readonly bendRect = {
     openMode: 'forfittings',
     batchChangeProperties: {
-      productType: '45 Elbow',
+      productType: 'Rectangular Elbow 45 SH-ST',
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
       type: 'Rectangular - Bend 45°',
@@ -137,7 +140,7 @@ export class BatchChangeConstants {
   static readonly genericBendRect = {
     openMode: 'forfittings',
     batchChangeProperties: {
-      productType: '45 Elbow',
+      productType: 'Rectangular Elbow 15 RH-ST',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: '15 Sharp',

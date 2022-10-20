@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';

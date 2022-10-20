@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
@@ -22,6 +22,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
   selectedEstimateId$: Observable<string>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   allDrawings$: Observable<Drawing[]>;
+  selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
@@ -40,6 +41,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.selectedEstimatePhysicalDrawings$ = this.estimateFacade.selectedEstimatePhysicalDrawings$;
   }
 
   exportEstimate(selectedEstimate: Estimate) {

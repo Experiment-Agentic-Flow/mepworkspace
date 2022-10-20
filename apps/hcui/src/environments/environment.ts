@@ -1,4 +1,5 @@
-import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb

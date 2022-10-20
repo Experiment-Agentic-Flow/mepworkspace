@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';

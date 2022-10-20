@@ -1120,6 +1120,36 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('updateLinkedViewAnnotation', () => {
+    it('should dispatch an action to update a linked view annotation', () => {
+      const linkedView: AnnotationGroup = {
+        id: '12345',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: <any>[{ id: 'test' }],
+      };
+
+      const viewport = {
+        a: 1.5,
+        b: 0,
+        c: 0,
+        d: 1.5,
+        tx: 259.43,
+        ty: -1456.78,
+      };
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.updateLinkedViewAnnotation(linkedView, viewport);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateLinkedViewAnnotation(linkedView, viewport));
+    });
+  });
+
   describe('deleteLinkedViewAnnotations', () => {
     it('should dispatch an action to delete linked view annotations', () => {
       const storeStub = TestBed.inject(Store);
@@ -1216,6 +1246,17 @@ describe('AnnotationsFacade', () => {
 
       subject.toggleAnnotationDetailsPanel(true);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel(true));
+    });
+  });
+
+  describe('toggleEstimationFilters', () => {
+    it('should dispatch action to toggle annotation estimation filters off', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleEstimatingFilters(false);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
     });
   });
 });

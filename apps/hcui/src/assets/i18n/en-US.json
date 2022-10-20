@@ -624,6 +624,8 @@
       "labor": "Labor",
       "hrs": "Hrs",
       "priceLaborUnit": "Price / Labor Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labor Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",

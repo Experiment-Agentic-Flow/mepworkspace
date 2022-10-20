@@ -23,9 +23,11 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
     private By _byClosePanel = By.Id("closePanel");
     private By _byContentSources = By.Id("content-sources");
-    private By _byCreateButton = By.Id("createButton");
+    private By _byAddItemsButton = By.Id("createFavoriteItem");
+    private By _byCreateListButton = By.Id("createFavoriteList");
     private By _byCreateNewContact = By.Id("createNewContact");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDeleteFavoriteItem = By.Id("deleteFavoriteItem");
+    private By _byDeleteFavoriteList = By.Id("deleteFavoriteList"); 
     private By _byDescription = By.CssSelector("[data-test-field=\"description\"]");
     private By _byEditButton = By.Id("editButton");
     private By _byFavouriteContentLanguageSelect = By.Id("favouriteContentLanguageSelect");
@@ -48,12 +50,13 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
 
     // IWebElement
-    private IWebElement _addItemsButton => WebDriver.FindElement(_byCreateButton);
+    private IWebElement _addItemsButton => WebDriver.FindElement(_byAddItemsButton);
     private IWebElement _cancelButton => WebDriver.FindElement(_byModalCancel);
     private IWebElement _contentLanguageDropdown => WebDriver.FindElement(_byFavouriteContentLanguageSelect);
     private IWebElement _createButton => WebDriver.FindElement(_byModalSubmit);
-    private IWebElement _createListButton => WebDriver.FindElement(_byCreateButton);
-    private IWebElement _deleteButton => WebDriver.FindElement(_byDeleteButton);
+    private IWebElement _createListButton => WebDriver.FindElement(_byCreateListButton);
+    private IWebElement _deleteFavoriteItem => WebDriver.FindElement(_byDeleteFavoriteItem);
+    private IWebElement _deleteFavoriteList => WebDriver.FindElement(_byDeleteFavoriteList);
     private IWebElement _editButton => WebDriver.FindElement(_byEditButton);
     private IWebElement _favoritesLists => WebDriver.FindElement(_byFavoritesLists);
     private IWebElement _favoritesListsLink => WebDriver.FindElement(_byFavoritesLists);
@@ -94,7 +97,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickContentLanguageDropdown() => ActionsHelper.Click(_contentLanguageDropdown);
     public void ClickCreateButton() => ActionsHelper.Click(_createButton);
     public void ClickCreateListButton() => ActionsHelper.Click(_createListButton);
-    public void ClickDeleteButton() => ActionsHelper.Click(_deleteButton);    
+    public void ClickDeleteFavouriteItemButton() => ActionsHelper.Click(_deleteFavoriteItem);
+    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_deleteFavoriteList);
     public void ClickEditButton() => ActionsHelper.Click(_editButton);
     public void ClickEditedTitleName(string title)
     {
@@ -170,8 +174,6 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
     public void WaitForClosePanelToBeVisible() => ActionsHelper.IsElementVisible(_byClosePanel);
     public void WaitForContentSourcesToBeVisible() => ActionsHelper.IsElementVisible(_byContentSources);
-    public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byCreateNewContact, 300);
-    public void WaitForCreateButtonToBeVisible() => ActionsHelper.IsElementVisible(_byCreateButton);
     public void WaitForEditedTitleNameToBeVisible(string title)
     {
       WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title=\"" + title + "\"]"));

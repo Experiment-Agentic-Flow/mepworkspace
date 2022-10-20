@@ -4,12 +4,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   ApplicationType,
   ContentLanguage,
-  DiscriminatorIndustry,
-  WorkBreakdownTree,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -78,25 +78,24 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
-        imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
-        providers: [
-          {
-            provide: TRANSLOCO_CONFIG,
-            useValue: { missingHandler: { logMissingKey: false } },
-          },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        ],
-      }).compileComponents();
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+      ],
+    }).compileComponents();
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
-      window.localStorage.setItem = jasmine.createSpy('setItem');
-    })
-  );
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -265,9 +264,10 @@ describe('ManageEstimateComponent', () => {
         ];
       });
 
-      window.localStorage.getItem = jasmine
-        .createSpy('getItem')
-        .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' }));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' })
+      );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
@@ -296,9 +296,10 @@ describe('ManageEstimateComponent', () => {
         ];
       });
 
-      window.localStorage.getItem = jasmine
-        .createSpy('getItem')
-        .and.returnValue(JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' }));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' })
+      );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
@@ -1563,7 +1564,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(window.localStorage.setItem).not.toHaveBeenCalledWith();
+        expect(window.localStorage.setItem).not.toHaveBeenCalled();
       });
     });
 

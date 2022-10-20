@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of } from 'rxjs';

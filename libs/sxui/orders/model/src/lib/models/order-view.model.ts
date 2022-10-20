@@ -20,4 +20,7 @@ export class OrderViewModel {
   syncDateTime: Date;
   totalOrderCost: number;
   totalOrderQuantity: number;
+  erpJobCode: string;
+  glCode: string;
+  vendorCode: string;
 }

@@ -12,17 +12,23 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
   let stateService: StateService;
+  let annotationsFacade: AnnotationsFacade;
 
   beforeEach(() => {
     stateService = MockService(StateService);
     stateService.enableUnlinkedFeature$ = new Subject<boolean>();
     spyOnAllFunctions(stateService);
+
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+    annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -30,6 +36,7 @@ describe('AnnotationFiltersService', () => {
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateService },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     });
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -560,6 +567,7 @@ describe('AnnotationFiltersService', () => {
 
   describe('filterAnnotationGroups', () => {
     it('should filter annotations by takeoffIds', () => {
+      (annotationsFacade.isEstimatingFilteringEnabled$ as Subject<boolean>).next(true);
       annotationFiltersService.setFilterTakeoffIds(['takeoffId1', 'takeoffId2']);
 
       const annotationGroups = [
@@ -579,12 +587,13 @@ describe('AnnotationFiltersService', () => {
 
       expect(result).toEqual(expectedAnnotationGroups);
     });
-
+    
     describe('doAnnotationFiltering', () => {
       let annotationTypes: AnnotationBaseFilter[];
       let annotationFilterState: AnnotationFilterState;
       let annotationGroups;
       beforeEach(() => {
+        (annotationsFacade.isEstimatingFilteringEnabled$ as Subject<boolean>).next(false);
         annotationGroups = [
           {
             id: '1',
@@ -654,6 +663,26 @@ describe('AnnotationFiltersService', () => {
         spyOn(annotationObjectInfo, 'isLinked').and.callFake((annotation) => {
           return annotation.takeoffId ? true : false;
         });
+      });
+
+      it('should do annotation filtering when estimatingfilters is enabled but filter takeoffs are not set', () => {
+        (annotationsFacade.isEstimatingFilteringEnabled$ as Subject<boolean>).next(true);
+        annotationFiltersService.setFilterTakeoffIds(['takeoffId1', 'takeoffId2']);
+
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(4);
+        expect(result).toEqual(annotationGroups);
+      });
+
+      it('should do annotation filtering when filter takeoffs are set but estimatingfilters are disabled', () => {
+        
+        annotationFiltersService.updateAnnotationBaseFilters(annotationFilterState);
+        const result = annotationFiltersService.filterAnnotationGroups(annotationGroups, []);
+
+        expect(result.length).toEqual(4);
+        expect(result).toEqual(annotationGroups);
       });
 
       it('should show all annotations when all users and all layers are selected in the filter options', () => {

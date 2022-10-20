@@ -112,9 +112,16 @@ describe(IconButtonComponent.name, () => {
     expect(component.state.iconName).toBe("yes");
   });
 
-  it('setRenderState, disabled', () => {
+  it('setRenderState, return default disabled color when no input from parent for disabled color', () => {
     component.disabled = true;
-    //fixture.detectChanges();
+    component.disabledColor = undefined;
+    component.setRenderState();
+    expect(component.state.iconColor).toBe(component.defaultDisabledColor);
+  });
+
+  it('setRenderState, return given disabled color when have an input from parent for disabled color', () => {
+    component.disabled = true;
+    component.disabledColor = "#006638";
     component.setRenderState();
     expect(component.state.iconColor).toBe(component.disabledColor);
   });

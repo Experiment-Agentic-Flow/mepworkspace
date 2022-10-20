@@ -258,7 +258,7 @@ describe('AddEstimateItemComponent', () => {
     const element = document.createElement('div');
     element.className = "show";
 
-    document.getElementById = jasmine.createSpy('spyy1').and.returnValue(element);
+    spyOn(document, 'getElementById').and.returnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });

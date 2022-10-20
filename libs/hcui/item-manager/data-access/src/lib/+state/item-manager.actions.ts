@@ -1,7 +1,7 @@
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
-import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 export const loadFolder = createAction(
   '[Item Manager] Folders Load',

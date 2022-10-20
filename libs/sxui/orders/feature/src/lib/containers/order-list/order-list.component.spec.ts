@@ -12,6 +12,7 @@ import { OrderListGridComponent } from '../../components/order-list-grid/order-l
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('OrderListComponent', () => {
   let component: OrderListComponent;
@@ -44,6 +45,7 @@ describe('OrderListComponent', () => {
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
         MockComponent(OrderListGridComponent),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -119,7 +121,10 @@ describe('OrderListComponent', () => {
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-1',
           totalOrderCost: 1000,
-          totalOrderQuantity: 10
+          totalOrderQuantity: 10,
+          erpJobCode: 'erpJobCode-test',
+          glCode: 'glCode-test',
+          vendorCode: 'vendorCode-test'
         },
         {
           accountNo: 'account-no-2',
@@ -140,7 +145,10 @@ describe('OrderListComponent', () => {
           status: OrderStatusEnum.Draft,
           supplierName: 'supplier-name-2',
           totalOrderCost: 1000,
-          totalOrderQuantity: 10
+          totalOrderQuantity: 10,
+          erpJobCode: 'erpJobCode-test',
+          glCode: 'glCode-test',
+          vendorCode: 'vendorCode-test'
         }
       ];
 

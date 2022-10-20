@@ -1,6 +1,6 @@
 import * as scalesActions from './scales.actions';
 import { createReducer, on, Action } from '@ngrx/store';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 export const SCALES_FEATURE_KEY = 'scales';
 export interface ScalesState {
   scales: Scale[];

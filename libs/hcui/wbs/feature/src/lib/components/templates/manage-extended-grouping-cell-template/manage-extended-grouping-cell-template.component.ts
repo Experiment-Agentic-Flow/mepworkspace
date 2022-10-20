@@ -1,6 +1,6 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { Component, Input } from '@angular/core';
-import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';

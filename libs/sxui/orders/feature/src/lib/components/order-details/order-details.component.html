@@ -3,7 +3,7 @@
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
       <ng-select
-        *ngIf="!order.isDigital else showStatusAsLabel"
+        *ngIf="!order.isDigital; else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -35,26 +35,64 @@
           <div class="order-field-value">{{ order.bomName }}</div>
         </div>
 
-        <div fxFlex="19">
+        <div fxFlex="19" #erpJobCode>
           <label
-          class="theme-input-label"
-          data-test-label="erp-job-code"
+            class="theme-input-label"
+            [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
+            data-test-label="erp-job-code"
           >
             {{ t('erpJobCode') }}
           </label>
 
-          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" />
+          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <p>
+              {{ t('orderItems.requiredWarning') }}
+            </p>
+          </dx-tooltip>
+
+          <label
+            *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
+            class="t-input-error-message"
+            data-test-error="erp-job-code"
+          >
+            {{ t('orderItems.maxLenghtWarning') }}
+          </label>
+
+          <label
+            *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
+            class="t-input-error-message"
+            data-test-error="erp-job-code"
+          >
+            {{ t('orderItems.requiredWarning') }}
+          </label>
         </div>
 
-        <div fxFlex="19">
+        <div fxFlex="19" #glCode>
           <label
             class="theme-input-label"
+            [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
             data-test-label="gl-code"
             >
               {{ t('glCode') }}
             </label>
 
-          <input class="theme-input" name="glCode" formControlName="glCode" />
+          <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
+
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <p>
+              {{ t('orderItems.requiredWarning') }}
+            </p>
+          </dx-tooltip>
+
+          <label
+            *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
+            class="t-input-error-message"
+            data-test-error="gl-code"
+          >
+            {{ t('orderItems.requiredWarning') }}
+          </label>
         </div>
       </div>
 
@@ -74,15 +112,31 @@
           <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
         </div>
 
-        <div fxFlex="19">
+        <div fxFlex="19" #vendorCode>
           <label
             class="theme-input-label"
+            [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
             data-test-label="vendor-code"
             >
               {{ t('vendorCode') }}
           </label>
 
-          <input class="theme-input" name="vendorCode" formControlName="vendorCode" />
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+
+          <dx-tooltip *ngIf="syncOrderEnabled" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <p>
+              {{ t('orderItems.requiredWarning') }}
+            </p>
+          </dx-tooltip>
+
+          <label
+            *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
+            class="t-input-error-message"
+            data-test-error="vendor-code"
+
+          >
+            {{ t('orderItems.requiredWarning') }}
+          </label>
         </div>
       </div>
 
@@ -144,11 +198,15 @@
           applyValueMode="useButtons"
           cancelButtonText="{{ t('cancel') }}"
           [showClearButton]="true"
+          [disabled]="isOrderReadonly"
         >
         </dx-date-box>
 
-        <label *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted" class="t-input-error-message"
-          data-test-error="required-date">
+        <label
+          *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+          class="t-input-error-message"
+          data-test-error="required-date"
+        >
           {{ t('requiredByDateWarning') }}
         </label>
       </div>
@@ -161,7 +219,12 @@
         >
           {{ t('shippingAddress') }}
         </label>
-        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+        <input
+          class="theme-input"
+          name="shippingAddress"
+          formControlName="shippingAddress"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
+        />
         <label
           *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
           class="t-input-error-message"
@@ -173,7 +236,12 @@
 
       <div>
         <label class="theme-input-label">{{ t('billingAddress') }}</label>
-        <div class="order-field-value">{{ order.billingAddress }}</div>
+        <input
+          class="theme-input"
+          name="billingAddress"
+          formControlName="billingAddress"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
+        />
       </div>
 
       <div>
@@ -190,6 +258,7 @@
           name="internalNotes"
           formControlName="internalNotes"
           maxlength="500"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
         ></textarea>
       </div>
     </div>
