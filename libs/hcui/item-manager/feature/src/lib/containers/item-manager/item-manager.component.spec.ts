@@ -28,6 +28,7 @@ import { MockComponent } from 'ng-mocks';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -67,6 +68,7 @@ describe('ItemManagerComponent', () => {
 
     const stateServiceStub = <any>{
       clearSelectedEstimate() {},
+      companySettings$: of({}),
     };
 
     const regionServiceStub = <any>{
@@ -140,6 +142,22 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
         expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
       });
+
+      it('should be added assemblies link when region is US or CA and industry is Electrical', () => {
+        const fixture = TestBed.createComponent(ItemManagerComponent);
+        const component = fixture.componentInstance;
+        const stateService = TestBed.inject(StateService);
+        stateService.companySettings$ = <any>of({ region: Discriminator.US, industry : DiscriminatorIndustry.Electrical});
+
+        component.header$ = of('');
+        fixture.detectChanges();
+
+        expect(component.navDataItems.length).toEqual(3);
+        expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
+        expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
+        expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(true);
+      });
+
     });
   });
 

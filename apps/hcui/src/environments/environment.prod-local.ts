@@ -7,6 +7,7 @@ export const environment: IEnvironment = {
   ...prodEnvironment,
   applicationHome: 'projects',
   applicationId: 'mep',
+  assetURI: 'https://services.trimbleplatform.com/asset',
   production: true,
   type: 'prod',
   showToasts: true,
