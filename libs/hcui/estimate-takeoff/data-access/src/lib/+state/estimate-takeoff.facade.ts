@@ -57,6 +57,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
   }
 
+  duplicateEstimateLineItem(lineItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
+  }
+
   setSelectedLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
