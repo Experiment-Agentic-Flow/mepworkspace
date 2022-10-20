@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('hcui/closeout/data-access');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/hcui-closeout-data-access',
-      outputFile: 'hcui-closeout-data-access.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/hcui-closeout-data-access/coverage'),
       check: {
         emitWarning: false,
         global: {

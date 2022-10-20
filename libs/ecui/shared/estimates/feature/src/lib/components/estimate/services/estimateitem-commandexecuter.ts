@@ -31,10 +31,10 @@ import { RepriceCostLibraryItem } from 'libs/ecui/ui-common/src/lib/components/s
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { RepriceMode } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/reprice-mode';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from "./estimateitem-commandnames";
+import { StateService } from '../../../application-services/state.service';
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -52,7 +52,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       itemService: CostLibraryItemService,
       costTypeService: CosttypeService,
       costLibraryFacade: CostLibrariesFacade,
-      private applicationSettingsFacade: ApplicationSettingsFacade
+      private stateService: StateService
     ) {
       super(
         'estimateItem',
@@ -381,11 +381,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.userAppData.value = { } as UserDataModelValue;
 
       this.userAppData.value.repriceEstimateItemsSelections = fieldNames;
-      this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+      this.stateService.saveUserSettings(this.userAppData.toDto());
     }
 
     getUserAppData(data: { repriceMode: RepriceMode, selectedFields: string[] }) {
-      this.applicationSettingsFacade.userAppData$.subscribe((userAppDataDto) => {
+      this.stateService.userSettings$.subscribe((userAppDataDto) => {
         if (userAppDataDto) {
           this.userAppData.loadFromDto(userAppDataDto);
           if (this.userAppData.value?.repriceEstimateItemsSelections) {
