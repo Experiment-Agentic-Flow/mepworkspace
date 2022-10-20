@@ -32,8 +32,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTransparency = By.CssSelector(".label-font");
     private By _byLinkedAnnotationStateBadge = By.CssSelector("[class=\"annotation-badge linked-item\"]");
     private By _byUnlinkedAnnotationStateBadge = By.CssSelector("[class=\"annotation-badge unlinked-item\"]");
-
-
+    private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
+    private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
+    private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_byStyleDropdown);
@@ -56,6 +57,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement LinkedAnnotationStateBadge => WebDriver.FindElement(_byLinkedAnnotationStateBadge);
     private IWebElement TotalManualCount => WebDriver.FindElement(_byTotalManualCount);
     private IWebElement UnlinkedAnnotationStateBadge => WebDriver.FindElement(_byUnlinkedAnnotationStateBadge);
+    private IWebElement userName => WebDriver.FindElement(_byUserName);
+    private IWebElement WorkspaceNameField => WebDriver.FindElement(_byWorkspaceNameField);
+    private IWebElement WorkspaceScaleField => WebDriver.FindElement(_byWorkspaceScaleField);
 
     // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _byStyleDropdown);
@@ -79,5 +83,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextStrokeWidthValueField() => ActionsHelper.ReturnAttributeValue(strokeWidth, _byStrokeWidth, "value");
     public string ReturnTextTransparency() => ActionsHelper.ReturnText(transparency, _byTransparency);
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(TotalManualCount, _byTotalManualCount);
+    public string ReturnTextUserName() => ActionsHelper.ReturnText(userName, _byUserName);
+    public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(WorkspaceNameField, _byWorkspaceNameField, "value");
+    public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(WorkspaceScaleField, _byWorkspaceScaleField);
   }
 }
