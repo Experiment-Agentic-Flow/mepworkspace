@@ -113,7 +113,7 @@ describe('AssemblyContentSearchComponent', () => {
       };
       addItemSubject.next({ data: item });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
 
@@ -154,7 +154,7 @@ describe('AssemblyContentSearchComponent', () => {
       };
       addItemSubject.next({ data: item });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
   });
