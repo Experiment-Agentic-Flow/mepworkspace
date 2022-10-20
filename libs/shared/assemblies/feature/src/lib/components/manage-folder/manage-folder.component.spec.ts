@@ -17,6 +17,9 @@ describe('ManageFolderComponent', () => {
     saveFolderStatus$: of(FolderStatusMode.Done),
     error$: of({}),
     resetError() {},
+    get isSpinnerVisible$() {
+      return of();
+    },
   } as AssembliesFacade;
 
   beforeEach(async () => {

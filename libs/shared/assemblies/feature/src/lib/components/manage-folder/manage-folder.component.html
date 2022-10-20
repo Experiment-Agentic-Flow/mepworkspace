@@ -1,4 +1,4 @@
-<div *transloco="let t" class="manage-folder-container">
+<div *transloco="let t" class="manage-folder-container" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="right">
   <dx-popup
     id="manageFolderPopUp"
     [width]="400"

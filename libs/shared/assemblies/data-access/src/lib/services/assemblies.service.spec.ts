@@ -211,7 +211,7 @@ describe('AssembliesService', () => {
 
       const result = [];
       assembliesService
-        .editFolder('123-tt894-sjjf-3756', 'path', 'new name', null)
+        .editFolder('123-tt894-sjjf-3756', 'new name', 'id')
         .subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://asset.service/folders/rename');

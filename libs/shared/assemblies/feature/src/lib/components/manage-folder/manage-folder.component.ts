@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } 
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -23,6 +23,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   isOnSubmit = false;
   parentFolder: AssemblyFolder;
   errorKey: string = null;
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -56,6 +57,8 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
           this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
         }
       });
+
+    this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
   }
 
   ngOnChanges(): void {
