@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
@@ -154,7 +155,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-      Equals(listDeleted, true);
+      Assert.True(listDeleted);
     }
 
     public void DeleteAllFavoritesLists()
