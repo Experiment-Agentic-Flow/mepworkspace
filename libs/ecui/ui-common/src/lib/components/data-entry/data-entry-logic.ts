@@ -127,7 +127,7 @@ export class DataEntryLogic {
 
         switch (this.dataEntryInfo.textInputRules.characterTest) {
             case TextInputRulesCharacterTest.isControlCharacterFree: {
-                if ( !value.isControlCharacterFree())
+                if ( !value?.isControlCharacterFree())
                     errorCode = "fieldMustBeCtrlCharFree";
 
                 break;

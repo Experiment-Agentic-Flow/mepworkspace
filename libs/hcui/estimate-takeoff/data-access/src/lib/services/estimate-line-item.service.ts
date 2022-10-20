@@ -39,21 +39,7 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
-    const assemblyLength = assembly.assemblyLength;
-    const assemblyCount = assembly.assemblyCount;
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
-          labor: child.labor,
-        }
-    );
-
+  createAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`,
       assembly
@@ -188,7 +174,6 @@ export class EstimateLineItemService {
         return this.onBeforeSend(method, options, requestOptions);
       },
       loadUrl: loadUrl,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       errorHandler: (error) => errorHandlerWithMethod(error),
     };
@@ -282,10 +267,9 @@ export class EstimateLineItemService {
     );
   }
 
-  deleteEstimateLineItems(keys: string[], estimateId: string) {
+  deleteEstimateLineItems(keys: string[]) {
     const request = {
       keys,
-      estimateId,
     };
 
     const httpOptions = {

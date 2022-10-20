@@ -29,6 +29,7 @@
       "base":"Base",
       "qty": "Qté",
       "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
+      "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
       "deleteButtonTooltip": "Supprimer l'article",
       "deleteButtonDisabledTooltip": "Sélectionner l'article à supprimer",
       "successDeleteItem": "L'article a été supprimé de l'assemblage",
@@ -68,7 +69,8 @@
       "folderNamePlaceholder": "Entrer un nom",
       "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
       "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
-      "invalidFolderName": "Vous avez saisi un nom invalide"
+      "invalidFolderName": "Vous avez saisi un nom invalide",
+      "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
     },
     "folderTree":{
       "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"

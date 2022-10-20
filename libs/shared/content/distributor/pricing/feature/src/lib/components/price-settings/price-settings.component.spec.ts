@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
-import { DxTooltipModule } from 'devextreme-angular';
+import { RouterTestingModule } from '@angular/router/testing';
 import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DxTooltipModule } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { PriceSettingsComponent } from './price-settings.component';
 
 class StubComponent {}
 
@@ -49,7 +48,6 @@ describe('PriceSettingsComponent', () => {
         declarations: [
           PriceSettingsComponent,
           MockComponent(DistributorsSelectComponent),
-          MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
         ],
         providers: [

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, WorkBreakdownTree, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import {
   DiscountMultiplierCellTemplateComponent,
@@ -10,7 +12,7 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -608,7 +610,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeTruthy;
+      expect(result).toBeTruthy();
     });
   });
 

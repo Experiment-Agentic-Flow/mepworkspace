@@ -13,7 +13,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 @Injectable({
   providedIn: 'root',

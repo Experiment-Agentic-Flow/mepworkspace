@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';

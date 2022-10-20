@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';

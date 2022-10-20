@@ -1,5 +1,4 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -13,6 +12,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature

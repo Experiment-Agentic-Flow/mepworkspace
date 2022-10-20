@@ -1,0 +1,124 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.custom-style-container {
+  display: flex;
+  min-height: 330px;
+  flex-direction: column;
+  .row {
+    margin-right: 0;
+  }
+}
+
+.custom-style-content {
+  margin-bottom: auto;
+}
+
+.buttons-section {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+
+  button {
+    margin-left: 12px !important;
+  }
+}
+
+.transparency {
+  padding: 0;
+}
+
+#pointStyleSelector {
+  font-size: $font-size-regular;
+}
+
+.transparency-value {
+  display: flex;
+  align-items: center;
+  padding-left: 0;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+:host .point-styles ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 295px;
+}
+
+.pick-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  & > span {
+    font-size: 14px;
+    font-weight: bold;
+    padding-bottom: 5px;
+    cursor: default;
+  }
+}
+
+.color-picker-box {
+  width: 35px;
+  height: 35px;
+  border: 1px solid $col_gray_2;
+  color: transparent;
+  cursor: pointer;
+}
+
+::ng-deep .color-picker .preset-area .preset-color {
+  margin: 0.5px !important;
+  border-radius: 0 !important;
+}
+
+.triangle-font {
+  font-size: 19px;
+  vertical-align: top;
+}
+
+.fa-icons-font {
+  font-size: 16px;
+}
+
+.point-styles {
+  .fa,
+  .far {
+    padding-right: 3px;
+  }
+}
+
+#pointPreviewContainer {
+  padding-left: 25px;
+  display: flex;
+  flex-direction: column;
+}
+#pointPreviewText {
+  padding-top: 18px;
+  font-size: 1.1em;
+}
+.point-styles-container {
+  display: flex;
+  align-items: center;
+}
+:host ::ng-deep #pointPreviewContainer > mep-point-style-viewer > canvas {
+  border: 1px solid $col_gray_2;
+  margin: 5px;
+}
+
+.point-style-value {
+  margin: -3px 0 0 -5px;
+}
+
+.point-style-label {
+  margin-top: -3px;
+}
+
+.point-style-field-container {
+  margin-top: 3px;
+  margin-left: -10px;
+}

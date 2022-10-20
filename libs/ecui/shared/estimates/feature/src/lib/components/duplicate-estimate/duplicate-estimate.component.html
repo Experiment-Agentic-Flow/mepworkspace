@@ -1,0 +1,51 @@
+<div class="w-100 h-100" style="padding: 24px;" *transloco="let tl; read: 'estimates.duplicateEstimate'" id="duplicate-popup">
+    <div class="row">
+        <div id="title" class="modal-title">{{tl('title')}}</div>
+    </div>
+
+    <ng-container>
+      <div style="height: 72px; margin-top: 5px">
+        <text-input [id]="id + '-name'" [textInput]="nameLogic" [maxLength]="consts.name.maxLength+1"
+            divHeight="37px" isCssMedium="true" [title]="toolTipName"
+            label="{{tl('nameLabel')}}" [includeMagicLabel]="true" alwaysShowLabel="true"
+            placeHolder="{{tl('namePlaceholder')}}" [isBubbleErrorToolTip]="true"
+            (editingComplete)="nameEditingComplete()">
+        </text-input>
+      </div>
+
+      <div style="margin-top: 5px"></div>
+      <div style="font-weight: 600; margin-top: -10px;">{{tl('optionsLabel')}}</div>
+        <div class="centerVertical choose-item" style="margin-top: 5px">
+            <custom-checkbox [id]="'cb-item'" [checked]="data.includeItems" 
+              (onCheckbox)="checkBoxClicked(data.includeItemsFieldName)">
+            </custom-checkbox>
+            {{tl('includeItemsAndAssemblies')}}
+        </div>
+        <div class="centerVertical choose-item-indented">
+            <custom-checkbox [id]="'cb-quant'" [checked]="data.clearQuantities" [disabled]="!data.includeItems"
+                (onCheckbox)="checkBoxClicked(data.clearQuantitiesFieldName)">
+            </custom-checkbox>
+            {{tl('clearQuantities')}}
+        </div>
+        <div class="centerVertical choose-item">
+            <custom-checkbox [id]="'cb-wbs'" [checked]="data.includeWbses" 
+              (onCheckbox)="checkBoxClicked(data.includeWbsesFieldName)">
+            </custom-checkbox>
+            {{tl('includeEstWbs')}}
+        </div>
+        <div class="centerVertical choose-item">
+          <custom-checkbox [id]="'cb-totalspageitem'" [checked]="data.includeTotalsPageItems" 
+            (onCheckbox)="checkBoxClicked(data.includeTotalsPageItemsFieldName)">
+          </custom-checkbox>
+          {{tl('includeTotalsPageItems')}}
+        </div>
+    </ng-container>
+
+    <div id="buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 5px;">
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="close.emit(false)" isButtonMedium="true" width="112px"
+            height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
+    
+        <primary-button text="{{tl('okButton')}}" title="{{tl('okButton')}}" [disabled]="okDisabled" (onButton)="close.emit(true)" isButtonMedium="true"
+            width="112px" height="32px" borderRadius="2px" [id]="'ok'"></primary-button>
+    </div>
+</div>

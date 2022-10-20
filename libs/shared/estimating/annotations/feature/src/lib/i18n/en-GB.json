@@ -11,7 +11,9 @@
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",
     "unlinked": "Unlinked",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "estimatingFilters": "Estimating Filters",
+    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off."
   },
   "views": {
     "views": "Views"

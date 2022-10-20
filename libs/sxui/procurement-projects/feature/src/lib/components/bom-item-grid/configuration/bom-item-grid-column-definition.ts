@@ -3,6 +3,7 @@ import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworks
 import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
@@ -10,8 +11,8 @@ import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-
 @Injectable()
 export class BomGridColumnDefinition {
   constructor(
+    private bomOrderCalculationService: BomOrderCalculationService,
     private translocoService: TranslocoService,
-
     private translocoLocaleService: TranslocoLocaleService
   ) {}
 
@@ -113,11 +114,7 @@ export class BomGridColumnDefinition {
     name: 'orderedQuantity',
     alignment: 'right',
     calculateCellValue: (rowData: BomLineModel) => {
-      if (rowData.orders?.length > 0) {
-        return rowData.orders.map((order) => order.quantity).reduce((q1, q2) => q1 + q2);
-      }
-
-      return 0;
+      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData);
     },
   });
 
@@ -126,6 +123,9 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
+    calculateCellValue: (rowData: BomLineModel) => {
+      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData);
+    },
   });
 
   order = createColumnOptions({

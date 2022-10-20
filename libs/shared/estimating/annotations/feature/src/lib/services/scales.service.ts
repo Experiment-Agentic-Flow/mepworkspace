@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { distinctUntilChanged, map } from 'rxjs/operators';
-import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
+import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -11,18 +11,30 @@ import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access
 export class ScalesService {
   scales$: Observable<Scale[]>;
   selectedScale$: Observable<Scale>;
+  private sortByPropertyName1 = 'name';
+  private sortByPropertyName2: string = undefined;
+  private sortOrder: 'asc' | 'desc' = 'asc';
 
   constructor(private stateService: StateService, private isometricScaleService: IsometricScalesService) {
     this.scales$ = combineLatest([
-      this.stateService.allScales$,
-      this.stateService.allNewScales$,
-      this.stateService.allCalibratedScales$,
+      combineLatest([
+        this.stateService.allScales$,
+        this.stateService.allNewScales$,
+        this.stateService.allCalibratedScales$,
+      ]),
       this.stateService.selectedDrawing$,
       this.stateService.isometricScale$,
       this.stateService.isMetric$,
+      this.stateService.userId$,
     ]).pipe(
       distinctUntilChanged(),
-      map(([oldScales, newScales, calibratedScales, drawing, isometricScale, isMetric]) => {
+      map(([scaleLists, drawing, isometricScale, isMetric, userId]) => {
+        const oldScales = scaleLists[0];
+        const newScales = scaleLists[1];
+        const calibratedScales = scaleLists[2];
+
+        this.lookupScaleSorting(userId);
+
         const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(
           (scale) => scale.id === drawing?.scaleId
         );
@@ -43,16 +55,40 @@ export class ScalesService {
 
         if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
           // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
-          // extract the orphaned scale from oldScales and append it to the list.
-          return [...newScales, orphanedOldScale, ...calibratedScales, ...metricOrIsoScale];
+          // extract the orphaned scale from oldScales and append it to the list
+          return {
+            scales: [...newScales, orphanedOldScale, ...calibratedScales],
+            metricOrIsoScale: [...metricOrIsoScale],
+          };
         }
 
-        //The scale set on the drawing has been deleted from the new scales list.
+        // The scale set on the drawing has been deleted from the new scales list
         if (!isScaleFoundInNewScalesList && drawing?.scale) {
-          return [...newScales, drawing.scale, ...calibratedScales, ...metricOrIsoScale];
+          return {
+            scales: [...newScales, drawing.scale, ...calibratedScales],
+            metricOrIsoScale: [...metricOrIsoScale],
+          };
         }
 
-        return [...newScales, ...calibratedScales, ...metricOrIsoScale];
+        return { scales: [...newScales, ...calibratedScales], metricOrIsoScale: [...metricOrIsoScale] };
+      }),
+      map((scaleLists: { scales: []; metricOrIsoScale: [] }) => {
+        const sortedScales = scaleLists.scales.sort((a, b) => {
+          const stringProperty1A: string = a[this.sortByPropertyName1];
+          const stringproperty1B: string = b[this.sortByPropertyName1];
+          let result = stringProperty1A.localeCompare(stringproperty1B);
+          if (result === 0 && this.sortByPropertyName2) {
+            const numberProperty1A: number = a[this.sortByPropertyName2];
+            const numberProperty1B: number = b[this.sortByPropertyName2];
+            if (numberProperty1A < numberProperty1B) result = -1;
+            else if (numberProperty1A > numberProperty1B) result = 1;
+          }
+
+          if (this.sortOrder === 'desc') return -result;
+          return result;
+        });
+
+        return [...sortedScales, ...scaleLists.metricOrIsoScale];
       })
     );
 
@@ -67,5 +103,25 @@ export class ScalesService {
         return activeDrawingScale;
       })
     );
+  }
+
+  lookupScaleSorting(userId: string) {
+    let gridStateString = localStorage.getItem('user-settings-scales-state-' + userId);
+    const gridState = gridStateString ? JSON.parse(gridStateString) : undefined;
+    if (gridState?.columns) {
+      if (gridState.columns[0].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'name';
+        this.sortByPropertyName2 = undefined;
+        this.sortOrder = gridState.columns[0].sortOrder;
+      } else if (gridState.columns[1].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'screenUnitType';
+        this.sortByPropertyName2 = 'screenLength';
+        this.sortOrder = gridState.columns[1].sortOrder;
+      } else if (gridState.columns[2].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'drawingUnitType';
+        this.sortByPropertyName2 = 'drawingLength';
+        this.sortOrder = gridState.columns[2].sortOrder;
+      }
+    }
   }
 }

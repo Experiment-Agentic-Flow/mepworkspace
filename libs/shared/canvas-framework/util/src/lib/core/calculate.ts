@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -424,7 +424,7 @@ export default class Calculate {
     y += img.top;
 
     const rotatedPoint = this.rotateCoordinatesAroundCenterImage(x, y, false);
-      
+
     return { x: rotatedPoint.x, y: rotatedPoint.y };
   }
 
@@ -478,14 +478,14 @@ export default class Calculate {
 
   // TODO: consider removing this. If needed, use the top and left values from determineBoundingBox()
   public static determineTopLeft(imgCoordinates: any) {
-     //top left is always a value with both x and y being a negative number
-    const aCoords: any = Object.values(imgCoordinates);  
-    const topLeft = aCoords.find(point => point.x < 0 && point.y < 0);
+    //top left is always a value with both x and y being a negative number
+    const aCoords: any = Object.values(imgCoordinates);
+    const topLeft = aCoords.find((point) => point.x < 0 && point.y < 0);
     return topLeft ?? imgCoordinates.tl;
   }
 
   public static determineBoundingBox(imgCoordinates: any) {
-    const {bl, br, tl, tr} = imgCoordinates;
+    const { bl, br, tl, tr } = imgCoordinates;
     const boundingBox = (fabric.util as any).makeBoundingBoxFromPoints([bl, br, tl, tr]);
     return boundingBox;
   }
@@ -494,19 +494,19 @@ export default class Calculate {
     return rotation % 360 !== 0 && rotation % 180 !== 0 && rotation % 90 === 0;
   }
 
-  static getCoordinatesWithOriginTopLeft(left: number, top: number,imageName, ) {
+  static getCoordinatesWithOriginTopLeft(left: number, top: number, imageName) {
     const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const image = objects.find(obj => obj?.name === imageName);
-  
+    const image = objects.find((obj) => obj?.name === imageName);
+
     const imageWidth = image.width;
-    const imageHeight = image.height;    
-   
-    const halfImageWidth = imageWidth / 2 ;
+    const imageHeight = image.height;
+
+    const halfImageWidth = imageWidth / 2;
     const x = halfImageWidth - left;
-    
+
     const halfImageHeight = imageHeight / 2;
     const y = halfImageHeight + top;
-    
+
     return { x, y };
   }
 
@@ -543,8 +543,7 @@ export default class Calculate {
         isInside = !isInside;
       }
     }
-    
+
     return isInside;
   }
-
 }

@@ -744,7 +744,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canLinkToEstimating(contextInfo);
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' },
+        { id: 'test-selected-object-id' } as Annotation,
         'test-tool-name'
       );
       expect(result).toBe(true);
@@ -761,7 +761,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canLinkToEstimating(contextInfo);
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' },
+        { id: 'test-selected-object-id' } as Annotation,
         'test-tool-name'
       );
       expect(result).toBe(false);

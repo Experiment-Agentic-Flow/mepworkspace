@@ -1,13 +1,9 @@
 import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import {
-  ContentProvider,
-  DiscriminatorIndustry,
-  PhysicalDrawing,
-  WbsNode,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -39,7 +35,6 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
-  abstract isDevAutomaticFittings$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;

@@ -16,3 +16,5 @@ export * from './lib/+state/license.effects';
 export * from './lib/+state/license.facade';
 export * from './lib/+state/license.reducer';
 export * from './lib/+state/license.selectors';
+
+export * from './lib/product.model';

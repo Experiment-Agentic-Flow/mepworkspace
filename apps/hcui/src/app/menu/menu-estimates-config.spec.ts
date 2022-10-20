@@ -1,7 +1,7 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
@@ -471,7 +471,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(10);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].link).toEqual('/estimates/1');
+    expect(emissions[0].menuTop[2].link).toEqual('/1/estimates');
     expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');

@@ -135,9 +135,13 @@ describe('TableComponent', () => {
     component.columnHeadersLogic.rows.push(item);
     component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
-
-    component.onRowKeyUp({ key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}  } as KeyboardEvent, item);
+    
+    component.notDraggable = true;
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}  };
+    const eventSpy = spyOn(event, 'stopPropagation');
+    component.onRowKeyUp( event as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
+    expect(eventSpy).toHaveBeenCalled();
 
     const spy = spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyUp({ key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {}  } as KeyboardEvent, item);

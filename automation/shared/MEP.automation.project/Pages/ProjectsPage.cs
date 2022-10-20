@@ -44,7 +44,7 @@ namespace MEP.automation.project.Pages
    
     public void ClickCreateProjectButton()
     {
-      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      WaitHelper.WaitUntilUrlContains("projects");
       WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateButton);
       WaitHelper.WaitUntilElementToBeClickable(CreateProjectButton);
@@ -70,11 +70,11 @@ namespace MEP.automation.project.Pages
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);    
     
     public bool IsProjectDisplayedInGrid(string title)
-    {
-      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));      
+    {            
       bool isDisplayed;
       try
       {
+        IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));
         isDisplayed = ActionsHelper.IsElementDisplayed(ProjectName);
       }
       catch
@@ -97,8 +97,8 @@ namespace MEP.automation.project.Pages
     {
       IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
       ActionsHelper.DoubleClick(element, By.CssSelector("div[title='" + projectName + "']"));
-    }    
-
+    }
+    
     public IWebElement returnElement(string projectName) => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
 
     public string ReturnNoItemsMessage() => ActionsHelper.ReturnText(NoItemsMessage, _byNoItemsMessage);

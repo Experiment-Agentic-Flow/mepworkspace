@@ -48,7 +48,6 @@ export interface IFeatureToggle {
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
-  TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_ImproveIndustrySelection: boolean;
@@ -66,6 +65,7 @@ export interface IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  TruEst_AccessCraftTable: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -126,7 +126,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_PinnedViews: boolean;
   TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
-  TruEst_DEV_AutomaticFittings: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_ImproveIndustrySelection: boolean;
@@ -144,6 +143,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  TruEst_AccessCraftTable: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -204,7 +204,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_PinnedViews: false,
   TruEst_LC_LinkedViews: false,
   TruEst_CraftTableAssemblyTakeoff: false,
-  TruEst_DEV_AutomaticFittings: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
   TruEst_ImproveIndustrySelection: false,
@@ -222,4 +221,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
+  TruEst_AccessCraftTable: false
 };

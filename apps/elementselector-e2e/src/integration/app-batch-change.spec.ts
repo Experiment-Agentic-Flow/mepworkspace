@@ -10,6 +10,7 @@ import { BatchChangeConstants } from '../support/batch-change-constants';
 test.describe('Element Selector batch change tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
+  const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -19,6 +20,10 @@ test.describe('Element Selector batch change tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
+  });
+
+  test('Test should check if the page is running', async ({ page }) => {
+    expect(page.url()).toContain(localhost);
   });
 
   [

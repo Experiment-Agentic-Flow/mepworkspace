@@ -52,7 +52,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       {
         propertyName: 'quantity',
         expected: {
-          dataField: 'quantity',
+          dataField: 'quantity.value',
           caption: 'caption',
           allowResizing: false,
           allowSorting: false,
@@ -103,6 +103,66 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
         expect(result).toBeFalse();
       });
+    });
+
+    it('should validate quantity when measureType is Count and hasMateria3DImage', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity and return false when measureType is Count  hasMateria3DImage is true and current value lower than the initial one', () => {
+      const eventArg = {
+        value: 8,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 10, value: 10 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should validate quantity and return true when measureType is not Count', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Length',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity and return true when hasMateria3DImage is false', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: false,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
     });
   });
 });

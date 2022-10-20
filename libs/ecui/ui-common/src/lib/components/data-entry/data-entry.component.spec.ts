@@ -212,6 +212,7 @@ describe(DataEntryComponent.name, () => {
     textInput.textInputLogic.value= '1';
     textInput.validateTextInputOnKey();
     textInput.validateTextInputOnBlur();
+    expect(textInput.textInputLogic.errorCode).toBe('fieldMustBeMoreChars')
 
     textInput.textInputLogic.value= '   \n';
     textInput.validateTextInputOnKey();
