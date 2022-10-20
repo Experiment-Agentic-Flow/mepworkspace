@@ -106,11 +106,37 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       DrawBasicRectangularWorkspaceOnCustomLayerStyleWithParameters();
     }
 
-    [Then(@"the estimator validates the rectangular workspace with custom name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the rectangular workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(imperialRectangularWorkspaceDefaults.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+
+          Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+
+    [Then(@"the estimator validates the rectangular workspace with custom name and scale drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithCustomNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(imperialRectangularWorkspaceDefaults.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
@@ -175,6 +201,18 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
+      }
+    }
+    [When(@"the estimator draws a rectangular workspace with custom name and custom (.*)scale on default layer with default style")]
+    public void WhenTheEstimatorDrawsARectangularWorkspaceWithCustomNameAndCustomScaleOnDefaultLayerWithDefaultStyle(string unitOfMeasure)
+    {
+      if (unitOfMeasure == "Imperial (feet, inches)")
+      {
+        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1/32\" = 1'");
+      }
+      else
+      {
+        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1 : 1000");
       }
     }
 

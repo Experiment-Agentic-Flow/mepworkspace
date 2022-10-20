@@ -15,7 +15,7 @@
   <ng-template #showNoItems>
     <mep-toolbar id="projectsActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 
-    <div *ngIf="!hasProjects" id="noItemsCardContainer">
+    <div *ngIf="!hasProjects && initialLoadDone" id="noItemsCardContainer">
       <div id="noItemsCard">
         <div id="noItemsMessage" *transloco="let t; read: 'projects'">
           {{ t('noProjects') }}
