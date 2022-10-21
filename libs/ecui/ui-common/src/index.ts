@@ -143,3 +143,4 @@ export * from './lib/components/spreadsheet/view/view-rec-manager';
 export * from './lib/components/spreadsheet/view/view-table';
 export * from './lib/components/spreadsheet/view/view-table-rows-changed-reason';
 export * from './lib/components/spreadsheet/view/twine-context-menu';
+export * from './lib/application-services/state.service';

@@ -88,6 +88,17 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateAssembly({ assembly: assembly }));
   });
 
+  it('duplicateEstimateLineItem() should dispatch a duplicateEstimateLineItem() action to duplicate the LineItem', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '1234' };
+    subject.duplicateEstimateLineItem(lineItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem }));
+  });
+
   it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
