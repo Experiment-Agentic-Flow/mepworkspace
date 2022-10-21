@@ -9,8 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
-import { EMPTY, of, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent } from './estimate.component';
 // Long path
@@ -95,6 +95,8 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { MultiWindowService } from 'ngx-multi-window';
+
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
 function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -139,6 +141,21 @@ export function estCompBeforeEachAsync() {
   const estimateItemFacadeStub = <any>{
     selectEstimateItem() { }
   }
+
+  const multiWindowService = MockService(MultiWindowService);
+  const knownWindow = {id: '1', name: '1', heartbeat: 1, stalled: true, self: false};
+  const windows = [
+    {
+      heartbeat: 1652242443509,
+      id: 'h61y4r1zgorse',
+      name: '1',
+      self: false,
+      stalled: false,
+    },
+  ];
+  spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+  spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
@@ -189,6 +206,7 @@ export function estCompBeforeEachAsync() {
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+      { provide: MultiWindowService, useValue: multiWindowService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -1218,6 +1236,38 @@ describe('EstimateComponent', () => {
     component.onCloseWbsItemsTable([{ code: '1', id: '1', isOnline: true, name: 'wbs edited' }]);
     expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual("wbs edited");
     expect(component.alternateWbsTypeIds).toBeDefined();
+  })
+
+  it("On deleting the wbs, It should update the list of field Infos",()=>{
+    const eid = '1';
+    setupServices(eid);
+
+    const wt1 = new WbsTypeDto();
+    wt1.rootWorkBreakDownTypeId = '1';
+    wt1.id = '1';
+    wt1.name = "Alternate [1]";
+    wt1.code = "Alternate_1";
+
+    const wt2 = new WbsTypeDto();
+    wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
+    wt2.id = '11';
+    wt2.name = "Level 1";
+    wt2.code = wt1.code + "#1";
+    wt2.parentWorkBreakDownTypeId = wt1.id;
+
+    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
+
+    const data = {wbsTypeId: wt1.rootWorkBreakDownTypeId, caller: 'alternate'};
+    component.onWBSCreate(data);
+    expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
+    expect(component.wbsCreateCaller).toBe(data.caller);
+
+    component.estimate.info.alternateWbsTypeIds = ['2'];
+
+    const stub1 = TestBed.inject(WbsHierarchyNotifier);
+    stub1.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Delete});
+
+    expect(component.estimate.wbsHierarchies.getAll().length).toBe(1);
   })
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {

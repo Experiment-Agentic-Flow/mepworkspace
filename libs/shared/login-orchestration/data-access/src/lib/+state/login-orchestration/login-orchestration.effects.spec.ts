@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-    MepAuthenticateFacade,
-    SetToken,
-    TokenParserService
+  MepAuthenticateFacade,
+  SetToken,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -104,7 +104,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sendGainSightInfo', () => {
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token
+    nd set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
@@ -112,7 +113,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: 'industry' } as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'],  } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
 
@@ -136,7 +137,8 @@ describe('LoginOrchestrationEffects', () => {
             id: 'uuid',
             email: 'email',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
+            isElectricalUser: true,
+            isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({
@@ -149,7 +151,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token claims
+      and set isElectricalUser to true and isMechanicalUser to false if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
@@ -157,7 +160,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: 'industry' } as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Electrical']} as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of(null));
 
@@ -183,7 +186,8 @@ describe('LoginOrchestrationEffects', () => {
             id: 'uuid',
             email: 'email',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
+            isElectricalUser: true,
+            isMechanicalUser: false,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({
@@ -196,7 +200,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
+      and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
@@ -204,7 +209,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: 'industry' } as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'], } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
 
@@ -224,7 +229,8 @@ describe('LoginOrchestrationEffects', () => {
             id: 'uuid',
             email: 'email',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
+            isElectricalUser: false,
+            isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({
