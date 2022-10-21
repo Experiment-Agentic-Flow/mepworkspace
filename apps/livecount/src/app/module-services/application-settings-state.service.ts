@@ -12,13 +12,14 @@ import { map } from 'rxjs/operators';
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   selectedCustomer$: Observable<Customer>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
+  hvacIndustryEnabled$: Observable<boolean>;
 
-  constructor(
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
-    ) {
+  constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_ImproveIndustrySelection)
+    );
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 }

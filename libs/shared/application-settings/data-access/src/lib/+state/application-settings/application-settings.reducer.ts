@@ -32,7 +32,7 @@ const applicationSettingsReducer = createReducer(
   ),
   on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => ({
     ...state,
-    applicationSettings: applicationSettings,
+    applicationSettings: configureApplicationSettings(applicationSettings),
     isApplicationSettingsPending: false,
   })),
   on(ApplicationSettingsActions.buildApplicationSettings, (state) => ({
@@ -71,7 +71,7 @@ const applicationSettingsReducer = createReducer(
     ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
     (state, { applicationSettings }) => ({
       ...state,
-      applicationSettings: applicationSettings,
+      applicationSettings: configureApplicationSettings(applicationSettings),
       isApplicationSettingsPending: false,
     })
   ),
@@ -83,4 +83,13 @@ const applicationSettingsReducer = createReducer(
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
   return applicationSettingsReducer(state, action);
+}
+
+function configureApplicationSettings(applicationSettings): ApplicationSettings {
+  //Set the selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+    applicationSettings.selectedIndustries = [applicationSettings.industry];
+  }
+
+  return applicationSettings;
 }

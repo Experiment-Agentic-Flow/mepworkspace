@@ -1,20 +1,20 @@
-import { UserData } from "@hcworkspace/ecui/application-settings";
 import { GridOptions } from "@hcworkspace/ecui/ui-common";
+import { UserSettingsData } from "@hcworkspace/shared/platform/user-settings-model";
 
 export class UserAppDataViewModel {
   id: string;
-  value: UserDataModelValue;
+  value: any;
 
-  toDto(): UserData {
-    const dto = new UserData();
+  toDto(): UserSettingsData {
+    const dto = {} as UserSettingsData;
     dto.id = this.id;
     dto.value = this.value;
     return dto;
   }
 
-  loadFromDto(dto: UserData) {
+  loadFromDto(dto: UserSettingsData) {
     this.id = dto.id;
-    this.value = dto.value;
+    this.value = dto;
   }
 }
 

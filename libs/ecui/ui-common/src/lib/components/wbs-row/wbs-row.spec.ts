@@ -365,6 +365,7 @@ describe(WbsRowComponent.name, () => {
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
     expect(elem.select).toBeTruthy();
+    expect(comp.escKeyPressed).toBeFalsy();
     comp.unassignText = '(Unassigned)';
     comp.isItemExplorer = true;
     comp.selectWbs('3', '(Unassigned)');
@@ -494,9 +495,11 @@ describe(WbsRowComponent.name, () => {
 
     const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;    
     comp.isItemExplorer = true;
+    comp.escKeyPressed = true;
     comp.onkeydown(event);
     expect(comp.unassignText).toBeTruthy();
     expect(comp.droplists[1]).toEqual(null);
+    expect(comp.isTypeSelected).toBeTruthy();
 
     const wt0 = new WbsTypeVM();
     wt0.id = '1';
@@ -609,6 +612,7 @@ describe(WbsRowComponent.name, () => {
   it('should loose focus', () => {
     comp.collapseLists = undefined;
     comp.loseFocus({} as FocusEvent, '2');
+    expect(comp.escKeyPressed).toBeFalsy();
 
     comp.collapseLists = new EventEmitter();
     fixture.detectChanges();

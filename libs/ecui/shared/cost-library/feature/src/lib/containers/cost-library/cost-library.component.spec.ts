@@ -48,7 +48,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -295,11 +295,11 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
+    const stateServiceStub = <any>{
+      get userSettings$() {
         return of({ value: {} });
       },
-      saveUserAppSettings: () => {},
+      saveUserSettings: (value: any) => {},
     };
 
     const assembliesFacadeStub = <any>{
@@ -373,7 +373,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
@@ -473,8 +473,8 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('else part of userAppData$', () => {
-    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(undefined) as any);
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -486,8 +486,8 @@ describe(CostLibraryComponent.name, () => {
       settings: { dontAskClipboardFF: false, Views: {} },
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     } as UserDataModelValue;
-    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();

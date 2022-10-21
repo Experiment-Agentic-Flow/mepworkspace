@@ -83,6 +83,7 @@
       "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro",
+      "hvac": "HLK",
       "search": "Suchen",
       "lastUpdatedDate": "Last Updated"
     },
@@ -99,7 +100,8 @@
   },
   "industry": {
     "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro"
+    "electrical": "Elektro",
+    "hvac": "HLK"
   },
   "projectPlaceholder": "Projekt auswählen",
   "requiredProject": "Projekt ist erforderlich",
