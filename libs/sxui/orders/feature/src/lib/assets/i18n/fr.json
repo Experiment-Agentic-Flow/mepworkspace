@@ -28,7 +28,7 @@
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
     "emailFromName": "From {{name}}"
   },
-  "returnToBOM": "Retour à Nomenclature",
+  "return": "Retour",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Supprimer la commande",
   "deleteOrderSuccess": "La commande a bien été supprimée.",
@@ -69,6 +69,7 @@
     "totalCost": "Coût total de la commande",
     "totalQuantity": "Quantité totale de la commande",
     "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
+    "supplierQuantityTooltip": "Le fournisseur ne peut pas fournir cet article.",
     "quantityRangeWarning": "La quantité doit être supérieure à 0",
     "deleteIconTooltip": {
       "enabled": "Supprimer l'article de la commande",
