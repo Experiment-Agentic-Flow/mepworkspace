@@ -3,9 +3,6 @@ import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SetToken} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  MepAuthenticateFacade,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -17,14 +14,10 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
 
-    const authenticateFacadeStub = { //TODO needed?
-    } as any;
-
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
