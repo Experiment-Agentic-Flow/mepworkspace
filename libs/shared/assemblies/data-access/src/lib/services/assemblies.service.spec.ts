@@ -196,4 +196,24 @@ describe('AssembliesService', () => {
       expect(result[0]).toEqual('');
     });
   });
+
+  describe('updateAssemblyLocation', () => {
+    it('should call updateFile', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+
+      const result = [];
+      assembliesService.updateAssemblyLocation('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/files/updateFile');
+      request.flush('');
+      
+      expect(request.request.method).toEqual('PUT');
+      expect(result.length).toEqual(1);
+    });
+  });
 });

@@ -2,6 +2,7 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  DragAndDropItem,
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
@@ -20,7 +21,8 @@ describe('Assemblies Reducer', () => {
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
+      dragAndDropItem: {} as DragAndDropItem
     };
   });
 

@@ -7,6 +7,7 @@ import {
   FolderStatusMode,
   TopazItem,
   MeasureType,
+  DragAndDropItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -25,10 +26,12 @@ describe('AssembliesFacade', () => {
     error: null,
     saveFolderStatus: null,
     topazItems: [],
-    isSpinnerVisible: false
+    isSpinnerVisible: false,
+    dragAndDropItem: {} as DragAndDropItem
   };
+
   const router: Router = {
-    navigate: () => {},
+    navigate: () => { },
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -279,7 +282,7 @@ describe('AssembliesFacade', () => {
       };
       subject.addTopazItem([topazItem]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({topazItems: [topazItem] }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItems: [topazItem] }));
     });
   });
 
@@ -368,7 +371,7 @@ describe('AssembliesFacade', () => {
       ];
       subject.updateAssemblyItems(expectedAssemblyItems);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({assemblyItems: expectedAssemblyItems}));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems }));
     });
   });
 });
