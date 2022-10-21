@@ -41,9 +41,7 @@
     [selectedRowKeys]="selectedFolderId"
     (onCellClick)="onCellClick($event)"
   >
-    <dxo-row-dragging
-      group="{{ dragAndDropGroup }}"
-      [onAdd]="onAdd"
+    <dxo-row-dragging #drag
       [allowDropInsideItem]="true"
       [allowReordering]="false"
       [showDragIcons]="false"

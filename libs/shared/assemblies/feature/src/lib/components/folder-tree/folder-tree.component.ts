@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
+import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -22,10 +23,11 @@ export const ROOT_FOLDER = 'root';
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
 })
-export class FolderTreeComponent implements OnInit, OnDestroy {
+export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
+  @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
   @Input() dragAndDropGroup = "none";
 
   unsubscribe$ = new Subject();
@@ -74,6 +76,14 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         }
         this.selectedFolderId = selectedFolder.id;
       });
+  }
+
+  ngAfterViewInit() {
+    this.drag.onAdd = this.onAdd;
+    this.drag.group = this.dragAndDropGroup;
+    //check what object should use as type for this because on Ut is a warning;
+    //ERROR: 'NG0303: Can't bind to 'allowDropInsideItem' since it isn't a known property of 'dxo-row-dragging' (used in the 'FolderTreeComponent' component template).
+    //this.drag.allowDropInsideItem = true;
   }
 
   private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
@@ -207,8 +217,8 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     const destinationFolder = (destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex)))?.data as AssemblyFolder;
     const assemblyItem = e.itemData as Assembly;
 
-    if (Boolean(destinationFolder) || Boolean(assemblyItem)) {
-      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id, e.fromIndex );
+    if (Boolean(destinationFolder) && Boolean(assemblyItem)) {
+      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id, e.fromIndex);
     }
   }
 

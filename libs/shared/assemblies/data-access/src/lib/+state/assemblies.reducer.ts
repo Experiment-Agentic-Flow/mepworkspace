@@ -128,8 +128,7 @@ const assembliesReducer = createReducer(
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
-    selectedFolder: action.folder,
-    dragAndDropItem: initialState.dragAndDropItem,
+    selectedFolder: action.folder
   })),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,

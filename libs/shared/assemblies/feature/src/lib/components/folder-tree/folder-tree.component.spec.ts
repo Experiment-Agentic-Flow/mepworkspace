@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -815,6 +815,37 @@ describe('FolderTreeComponent', () => {
       component.onContentReady();
 
       expect(component.isSpinnerVisible).toBeFalsy();
+    });
+  });
+
+  describe('onDragChange', () => {
+    it('should cancel event when dropInsideItem is false', () => {
+      initializeComponent();
+
+      let eventObject = { dropInsideItem: false, cancel: false }
+      component.onDragChange(eventObject);
+
+      expect(eventObject.cancel).toBeTruthy();
+    });
+  });
+
+  describe('onAdd', () => {
+    it('should call updateAssemblyLocation when destinationFolder and assemblyItem are not null', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      const componentStub = {
+        getNodeByKey: () => { return { data: { id: '1235-5346' } as AssemblyFolder }; },
+        getKeyByRowIndex: () => { }
+      };
+      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = {id: '12323'} as Assembly;
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 }
+      component.onAdd(eventObject);
+
+      expect(assembliesFacade.updateAssemblyLocation).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
     });
   });
 });
