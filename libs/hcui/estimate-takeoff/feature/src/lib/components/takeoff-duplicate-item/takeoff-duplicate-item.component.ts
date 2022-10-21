@@ -1,15 +1,13 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
@@ -51,11 +49,9 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   constructor(
     private stateService: StateService,
     private formBuilder: FormBuilder,
-    private estimateLineItemService: EstimateLineItemService,
     private cd: ChangeDetectorRef,
-    private translocoService: TranslocoService,
-    private toastService: ToastService,
-    private takeoffWbsService: TakeoffWbsBuilderService
+    private takeoffWbsService: TakeoffWbsBuilderService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
@@ -124,26 +120,9 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   onDuplicateButtonClicked() {
     this.showBusy = true;
     this.updateDuplicateLineItem(this.duplicateItem);
-    this.estimateLineItemService.duplicateEstimateLineItem(this.duplicateItem).subscribe(
-      () => {
-        this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
-            itemDescription: this.duplicateItem.itemDescription,
-          })
-        );
-        this.closePanel();
-        this.duplicationSuccess.emit();
-      },
-      () => {
-        this.showBusy = false;
-        this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
-            itemDescription: this.duplicateItem.itemDescription,
-          })
-        );
-        this.cd.markForCheck();
-      }
-    );
+    this.estimateTakeoffFacade.duplicateEstimateLineItem(this.duplicateItem);
+    this.estimateLineItemDuplicateSuccess();
+    this.estimateLineItemDuplicateFailure();
   }
 
   onSliderPanelClosed() {
@@ -222,5 +201,29 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private estimateLineItemDuplicateSuccess() {
+    this.estimateTakeoffFacade.isLineItemDuplicated$
+      .pipe(
+        filter((success) => success),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.closePanel();
+        this.duplicationSuccess.emit();
+      });
+  }
+
+  private estimateLineItemDuplicateFailure() {
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        filter((error) => error),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.showBusy = false;
+        this.cd.markForCheck();
+      });
   }
 }
