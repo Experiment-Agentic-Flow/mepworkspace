@@ -9,6 +9,7 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -25,7 +26,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    public readonly unitRepository: UnitRepository
+    public readonly unitRepository: UnitRepository,
+    private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit(): void {
@@ -37,6 +39,13 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
         if (selectedEstimateItem) {
           this.selectedEstimateItem = selectedEstimateItem;
+        }
+      });
+
+      this.multiWindowService.onMessage().subscribe((value: Message) => {
+        if(value.event === "estimateItemSelected"){
+          this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
+          this.selectedEstimateItem.fromDto(value.data);
         }
       });
     });
