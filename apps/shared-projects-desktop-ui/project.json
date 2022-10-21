@@ -12,13 +12,14 @@
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/shared-projects-desktop-ui",
-        "index": "apps/shared-projects-desktop-ui/src/index.html",
+        "index": "apps/shared-projects-desktop-ui/src/index/index.default.html",
         "main": "apps/shared-projects-desktop-ui/src/main.ts",
         "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
         "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.app.json",
         "assets": [
           "apps/shared-projects-desktop-ui/src/favicon.ico",
           "apps/shared-projects-desktop-ui/src/assets",
+          "apps/shared-projects-desktop-ui/src/index",
           {
             "glob": "**/*",
             "input": "assets/estimation",
@@ -57,6 +58,10 @@
               "with": "apps/shared-projects-desktop-ui/src/environments/environment.dev.ts"
             }
           ],
+          "index": {
+            "input": "apps/shared-projects-desktop-ui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -78,6 +83,10 @@
               "with": "apps/shared-projects-desktop-ui/src/environments/environment.stg.ts"
             }
           ],
+          "index": {
+            "input": "apps/shared-projects-desktop-ui/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -99,6 +108,10 @@
               "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod-eu.ts"
             }
           ],
+          "index": {
+            "input": "apps/shared-projects-desktop-ui/src/index/prod-eu/index.prod-eu.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -120,6 +133,10 @@
               "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod.ts"
             }
           ],
+          "index": {
+            "input": "apps/shared-projects-desktop-ui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
