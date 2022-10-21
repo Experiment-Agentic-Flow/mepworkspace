@@ -45,8 +45,6 @@ export class EstimateItemBase extends EstimatingEntity {
     code: string;
     description: string;
 
-    canvasLinks: CanvasLink[];
-
     //takeoffQuantity: number;
     protected _takeoffQuantity: number;
     get takeoffQuantity(): number { return this._takeoffQuantity; }
@@ -87,6 +85,8 @@ export class EstimateItemBase extends EstimatingEntity {
 
     // this is for the DTOs only!!!
     workBreakDownIds: { [wbsTypeCode: string]: string };
+    
+    canvasLinks: { [variableName: string]: CanvasLink };
 
     // TODO: This is experimental
     // if has a value this is an assembly member
@@ -482,7 +482,7 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("createdOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
-        defaultObject[EstimateItem.nameof("canvasLinks")] = [];
+        defaultObject[EstimateItem.nameof("canvasLinks")] = { };
 
         Object.assign(defaultRec, defaultObject);
         EstimateItem.defaultEstimateItem = defaultRec;
