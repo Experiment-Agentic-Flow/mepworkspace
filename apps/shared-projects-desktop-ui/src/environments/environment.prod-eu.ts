@@ -33,6 +33,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl:
-    'https://id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
+    'https://id.trimble.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
   type: 'prod'
 };
