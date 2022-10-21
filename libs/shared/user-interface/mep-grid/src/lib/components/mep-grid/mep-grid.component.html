@@ -14,12 +14,11 @@
     [enabled]="!isLoadPanelDisabled"
   ></dxo-load-panel>
   <dxo-row-dragging
-    *ngIf="!isRowDraggingDisabled"
+    *ngIf="isRowDraggingEnabled"
     group="{{ dragAndDropGroup }}"
     [allowDropInsideItem]="false"
     [allowReordering]="false"
     [showDragIcons]="false"
-    [onRemove]="onRemove"
   >
   </dxo-row-dragging>
 

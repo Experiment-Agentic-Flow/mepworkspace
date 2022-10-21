@@ -59,6 +59,6 @@ export class AssembliesService {
   }
 
   updateAssemblyLocation(assemblyId, destinationFolderId) {
-    return this.httpClient.put<any>(`${this.assembliesConfig.assetURI}/files/updateFileLocation`, { fileId: assemblyId, parentFolderId: destinationFolderId });
+    return this.httpClient.put<any>(`${this.assembliesConfig.assetURI}/files/updateFile`, { fileId: assemblyId, parentFolderId: destinationFolderId });
   }
 }

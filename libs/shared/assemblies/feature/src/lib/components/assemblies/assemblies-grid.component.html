@@ -23,12 +23,9 @@
         *ngIf="hasAssemblies; else noAssemblies"
         id="assembliesGrid"
         [gridOptions]="gridOptions"
-        [isRowDraggingDisabled]="false"
+        [isRowDraggingEnabled]="true"
         [dragAndDropGroup]="dragAndDropGroup"
       >
-      <dx-draggable
-        (onDragMove)="onDragMove($event)"
-      ></dx-draggable>
     </mep-grid>
     </ng-container>
   </ng-template>

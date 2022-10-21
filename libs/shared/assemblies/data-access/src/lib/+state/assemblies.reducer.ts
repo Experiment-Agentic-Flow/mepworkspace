@@ -2,8 +2,10 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  DragAndDropItem,
+  DragAndDropStatus,
   FolderStatusMode,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -20,6 +22,7 @@ export interface AssembliesState {
   saveFolderStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
+  dragAndDropItem: DragAndDropItem;
 }
 
 export interface AssembliesPartialState {
@@ -35,6 +38,7 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
+  dragAndDropItem: { status: DragAndDropStatus.none, itemRowIndex: -1 }
 };
 
 const assembliesReducer = createReducer(
@@ -125,6 +129,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
     selectedFolder: action.folder,
+    dragAndDropItem: initialState.dragAndDropItem,
   })),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
@@ -173,6 +178,18 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.saveAssembly, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.updateAssemblyLocation, (state, action) => ({
+    ...state,
+    dragAndDropItem: { status: DragAndDropStatus.loading, itemRowIndex: action.draggedRowIndex }
+  })),
+  on(AssembliesActions.updateAssemblyLocationSuccess, (state, action) => ({
+    ...state,
+    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.done }
+  })),
+  on(AssembliesActions.updateAssemblyLocationFailure, (state, action) => ({
+    ...state,
+    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.none }
   }))
 );
 

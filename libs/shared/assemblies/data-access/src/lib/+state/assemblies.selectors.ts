@@ -11,6 +11,7 @@ const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
 const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
+const getDragAndDropItem = createSelector(getAssembliesState, (state) => state.dragAndDropItem);
 
 export const assembliesQuery = {
   getAllFolders,
@@ -20,5 +21,6 @@ export const assembliesQuery = {
   getError,
   getSaveFolderStatus,
   getTopazItems,
-  getIsSpinnerVisible
+  getIsSpinnerVisible,
+  getDragAndDropItem
 };

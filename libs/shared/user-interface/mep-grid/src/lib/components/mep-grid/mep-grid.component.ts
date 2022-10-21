@@ -44,7 +44,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
-  @Input() isRowDraggingDisabled = true;
+  @Input() isRowDraggingEnabled = false;
   @Input() dragAndDropGroup = 'none';
   @Input() gridOptions: MEPGridOptions;
 
@@ -424,11 +424,5 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
       event.newData[key] = value;
     }
-  }
-
-  onRemove(e) {
-    console.log('onRemove in mep-grid');
-    // const gridInstance = e.fromComponent;
-    // gridInstance.deleteRow(e.fromIndex);
   }
 }

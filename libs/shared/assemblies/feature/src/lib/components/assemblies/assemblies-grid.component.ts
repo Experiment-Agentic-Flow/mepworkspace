@@ -4,7 +4,7 @@ import {
   AssembliesFacade,
   AssembliesService
 } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, DragAndDropStatus } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
@@ -68,6 +68,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.clearDataSource();
       }
     });
+
+    this.assembliesFacade.dragAndDropItem$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((draggedItem) => draggedItem.status === DragAndDropStatus.done)
+      ).subscribe((draggedItem) => {
+        this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
+      });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -100,7 +108,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setupDataSource(folderId) {
-
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
       .pipe(
@@ -176,12 +183,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
-  }
-
-  onRemove(e) {
-    console.log('onRemove in assemblies-grid');
-    const gridInstance = e.fromComponent;
-    gridInstance.deleteRow(e.fromIndex);
   }
 
   ngOnDestroy(): void {

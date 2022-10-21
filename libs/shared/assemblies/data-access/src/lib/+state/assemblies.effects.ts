@@ -104,7 +104,7 @@ export class AssembliesEffects {
           );
           return AssembliesActions.updateAssemblyLocationSuccess();
         }),
-        catchError((error) => {
+        catchError(() => {
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
           return of(AssembliesActions.updateAssemblyLocationFailure());
         })

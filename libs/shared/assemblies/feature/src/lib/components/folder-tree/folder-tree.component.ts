@@ -182,12 +182,6 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
   }
 
-  onDragMove(e) {
-    if (!e.dropInsideItem) {
-      e.cancel = true;
-    }
-  }
-
   onRowExpanding(treeFolder) {
     this.assembliesFacade.loadFolders(treeFolder.key);
   }
@@ -202,14 +196,19 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
+  onDragChange(e) {
+    if (!e.dropInsideItem) {
+      e.cancel = true;
+    }
+  }
+
   onAdd(e) {
     const destinationComponent = e.toComponent;
     const destinationFolder = (destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex)))?.data as AssemblyFolder;
     const assemblyItem = e.itemData as Assembly;
-    console.log(destinationFolder);
-    console.log(assemblyItem);
+
     if (Boolean(destinationFolder) || Boolean(assemblyItem)) {
-      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id);
+      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id, e.fromIndex );
     }
   }
 
