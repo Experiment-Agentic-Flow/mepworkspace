@@ -41,7 +41,8 @@
   },
   "region": {
     "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro"
+    "electrical": "Elektro",
+    "hvac": "HLK"
   },
   "countries": {
     "AF": "Afghanistan",
