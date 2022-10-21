@@ -69,6 +69,7 @@
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "supplierQuantityTooltip": "The supplier cannot provide this item",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",

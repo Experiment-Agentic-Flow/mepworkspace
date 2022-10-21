@@ -39,6 +39,10 @@ describe('AppComponent', () => {
         { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
         { provide: 'gainsightKey', useValue: environment.gainsightKey },
         {
+          provide: 'predefinedServiceUrl',
+          useValue: environment.predefinedServiceUrl,
+        },
+        {
           provide: 'trimbleIdentityUrl',
           useValue: environment.trimbleIdentityUrl,
         },
