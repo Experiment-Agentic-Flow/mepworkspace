@@ -69,6 +69,7 @@
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
+    "supplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
