@@ -70,6 +70,10 @@ describe('UtilsService', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+      },
       ],
     });
 
