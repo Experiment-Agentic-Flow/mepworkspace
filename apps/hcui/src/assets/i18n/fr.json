@@ -807,6 +807,8 @@
       "searchResults": "Résultats de recherche",
       "activateCrosshair": "Afficher les pointeurs",
       "deactivateCrosshair": "Masquer les pointeurs",
+      "hideAnnotations": "Masquer les annotations",
+      "showAnnotations": "Afficher les annotations",
       "keyboardShortcuts": "Raccourcis clavier:",
       "showOrHideHelpMenu": "Afficher/masquer ce menu d'aide",
       "autoCountSearch": "Nouvelle recherche de comptage automatique",

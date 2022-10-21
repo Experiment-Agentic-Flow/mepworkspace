@@ -7,25 +7,25 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  SimpleChange,
+  SimpleChange
 } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
   PolarSettings,
-  VerticalLengths,
+  VerticalLengths
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -249,6 +249,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
             this.canvasManager.loadAnnotations(changedProp.currentValue);
             this.refreshLegend();
+            
+            if (this.activeCanvasService.hideAnnotations) {
+              this.canvasManager.hideAnnotations();
+            }
           });
         }
 
@@ -303,7 +307,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   toggleTool(canvasCommand: CanvasCommand) {
     switch (canvasCommand.command) {
       case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(canvasCommand.state);
+        this.toggleAnnotations(!canvasCommand.state);
         break;
       case COMMAND.toggleShadows:
         this.canvasManager.toggleShadows(canvasCommand.state);
@@ -346,6 +350,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
+    this.activeCanvasService.toggleAnnotations(state);
   }
 
   private toggleLegend() {

@@ -1,5 +1,14 @@
 import { Injectable } from '@angular/core';
 import {
+  CanvasCommand,
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  ISO_IMPERIAL_SCALE_ID,
+  ISO_METRIC_SCALE_ID
+} from '@hcworkspace/shared/canvas-framework/model';
+import {
   ActionType,
   Annotation,
   AnnotationPropertiesToUpdate,
@@ -8,25 +17,16 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  CanvasCommand,
-  CanvasTool,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -54,7 +54,6 @@ import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
-import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -981,7 +980,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.autoCount) {
+    if (ActiveTool.tool?.name !== TOOLS.autoCount && !this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1598,14 +1597,6 @@ export class CanvasManager {
     }
     this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  filterCanvas(filter: any) {
-    if (filter) {
-      Filter.filterByProperty(filter.property, [filter.key], true);
-    } else {
-      Filter.showAll();
-    }
   }
 
   showAnnotations() {
