@@ -72,9 +72,16 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.assembliesFacade.dragAndDropItem$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((draggedItem) => draggedItem.status === DragAndDropStatus.done)
+        filter((draggedItem) => (draggedItem.status === DragAndDropStatus.done) || (draggedItem.status === DragAndDropStatus.failed))
       ).subscribe((draggedItem) => {
-        this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
+        if (draggedItem.status === DragAndDropStatus.done) {
+          this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
+        } else if (draggedItem.status === DragAndDropStatus.failed) {
+          const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
+          this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+          
+          this.assembliesFacade.updateAssemblyLocationFinished();
+        }
       });
   }
 
@@ -211,4 +218,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
     });
   }
+
+  // onDragStart(selectedRowIndex: number) {
+  //   this.gridOptions.selectedRowKeys = [selectedRowIndex];
+  // }
 }

@@ -189,7 +189,11 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.updateAssemblyLocationFailure, (state, action) => ({
     ...state,
-    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.none }
+    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.failed }
+  })),
+  on(AssembliesActions.updateAssemblyLocationFinished, (state, action) => ({
+    ...state,
+    dragAndDropItem: initialState.dragAndDropItem
   }))
 );
 

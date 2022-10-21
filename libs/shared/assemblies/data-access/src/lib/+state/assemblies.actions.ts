@@ -111,3 +111,4 @@ export const searchForTopazItemsFailure = createAction(
 export const updateAssemblyLocation = createAction('[Assemblies] Update Assembly Location', props<{ assemblyId: string, destinationFolderId: string, draggedRowIndex: number }>());
 export const updateAssemblyLocationSuccess = createAction('[Assemblies] Update Assembly Location Success');
 export const updateAssemblyLocationFailure = createAction('[Assemblies] Update Assembly Location Failure');
+export const updateAssemblyLocationFinished = createAction('[Assemblies] Update Assembly Finished');

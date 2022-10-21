@@ -104,4 +104,8 @@ export class AssembliesFacade {
   updateAssemblyLocation(assemblyId: string, destinationFolderId: string, draggedRowIndex: number) {
     this.store.dispatch(AssembliesActions.updateAssemblyLocation({ assemblyId, destinationFolderId, draggedRowIndex: draggedRowIndex }));
   }
+
+  updateAssemblyLocationFinished() {
+    this.store.dispatch(AssembliesActions.updateAssemblyLocationFinished());
+  }
 }
