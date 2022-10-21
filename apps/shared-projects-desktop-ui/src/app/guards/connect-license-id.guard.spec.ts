@@ -39,7 +39,7 @@ describe('ConnectLicenseIdGuard', () => {
   });
 
   describe('canActivate', () => {
-    it('should not activate the route if the license id is not null', () => {
+    it('should activate the route if the license id is not null', () => {
       const licenseId = 'test-license-id';
 
       let result = guard.canActivate({ queryParams: { licenseId } } as any);
@@ -49,7 +49,7 @@ describe('ConnectLicenseIdGuard', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should not activate the route if the license id is undefined', () => {
+    it('should activate the route if the license id is undefined', () => {
       const licenseId = undefined;
 
       let result = guard.canActivate({ queryParams: { licenseId } } as any);

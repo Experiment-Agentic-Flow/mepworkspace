@@ -9,5 +9,5 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   authenticationURI: environment.authenticationURI,
   authorizationURI: environment.authorizationURI,
   productId: environment.productId,
-  logoutUrl: "" //Not logout functionality available
+  logoutUrl: "" // Logout is not allowed
 };
