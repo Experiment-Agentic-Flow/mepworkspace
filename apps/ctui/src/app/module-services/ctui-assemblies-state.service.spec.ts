@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -12,11 +13,19 @@ describe('CtuiAssembliesStateService', () => {
       },
     } as any;
 
+    const applicationSettingsFacadeStub = {
+      get applicationSettings$() {
+        return of({});
+      },
+    } as any;
+
+
     TestBed.configureTestingModule({
       providers: [
         CtuiAssembliesStateService,
         { provide: ContentProviderFactory, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
       ]
     });
   });
@@ -32,6 +41,15 @@ describe('CtuiAssembliesStateService', () => {
       const emits = [];
       subject.selectedCustomerId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('accountId');
+    });
+  });
+
+  describe('applicationSettings$', () => {
+    it('should provide the applicationSettings', () => {
+      const subject = TestBed.inject(CtuiAssembliesStateService);
+      const emits = [];
+      subject.applicationSettings$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual({});
     });
   });
 

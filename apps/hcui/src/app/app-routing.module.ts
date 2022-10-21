@@ -62,7 +62,7 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-import { AssembliesComponent, AssemblyBuilderComponent, AssemblyItemsResolverService } from '@hcworkspace/shared/assemblies/feature';
+import { AssembliesComponent, AssembliesGuard, AssemblyBuilderComponent, AssemblyItemsResolverService } from '@hcworkspace/shared/assemblies/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -232,50 +232,35 @@ const appRoutes: Routes = [
   {
     path: 'assemblies',
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard,AccessGuard, AssembliesGuard, FeatureFlagGuard ],
     data: {
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
+      assembliesGuard: {redirectTo: '' }
     },
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard,FeatureFlagGuard],
     component: AssemblyBuilderComponent,
     data: {
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
+      assembliesGuard: {redirectTo: '' }
     },
-    // data: {
-    //   topBarElements: {
-    //     isToggleAndTitleHidden: true,
-    //     isGainsightHidden: false,
-    //     isUserSettingsHidden: false,
-    //     isApplicationIconInteractive: true,
-    //   } as TopBarElements,
-    //   isSidebarShown: false,
-    // },
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssemblyBuilderComponent,
     data: {
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
+      assembliesGuard: {redirectTo: '' }
     },
-    // data: {
-    //   topBarElements: {
-    //     isToggleAndTitleHidden: true,
-    //     isGainsightHidden: false,
-    //     isUserSettingsHidden: false,
-    //     isApplicationIconInteractive: true,
-    //   } as TopBarElements,
-    //   isSidebarShown: false,
-    // },
     resolve: { AssemblyItemsResolverService },
   },
   {
