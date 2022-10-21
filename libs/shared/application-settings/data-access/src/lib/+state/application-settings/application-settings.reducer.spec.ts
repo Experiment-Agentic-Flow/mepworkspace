@@ -1,5 +1,5 @@
 import { USSettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsState, initialState, reducer } from './application-settings.reducer';
 
@@ -13,12 +13,14 @@ describe('ApplicationSettings Reducer', () => {
       expect(result).toBe(initialState);
     });
 
-    it('should return the applicationSettings and set isApplicationSettingsPending to false on loadApplicationSettingsSuccess', () => {
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
+      and set selected industries to the value of the current industry if selected Industries is null on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
+        industry: 'Electrical',
       };
       const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
       const initialState = <any>{
@@ -32,6 +34,59 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings.region).toEqual(settings.region);
       expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
       expect(result.applicationSettings.tenant).toEqual(settings.tenant);
+      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(result.isApplicationSettingsPending).toEqual(false);
+    });
+
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
+    and set selected industries to the value of the current industry if selected Industries is empty on loadApplicationSettingsSuccess`, () => {
+      const uSSettings: USSettings = {};
+      const settings: ApplicationSettings = <any>{
+        region: 'UK',
+        regionSettings: uSSettings,
+        tenant: '123',
+        industry: 'Electrical',
+        selectedIndustries: [],
+      };
+      const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
+      const initialState = <any>{
+        applicationSettings: <any>{ region: null },
+        isApplicationSettingsPending: true,
+      };
+
+      const result: ApplicationSettingsState = reducer(initialState, action);
+
+      expect(result.applicationSettings).not.toBeNull();
+      expect(result.applicationSettings.region).toEqual(settings.region);
+      expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
+      expect(result.applicationSettings.tenant).toEqual(settings.tenant);
+      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(result.isApplicationSettingsPending).toEqual(false);
+    });
+
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
+    and should not set selected industries to the value of the current industry if selected Industries is not empty`, () => {
+      const uSSettings: USSettings = {};
+      const settings: ApplicationSettings = <any>{
+        region: 'UK',
+        regionSettings: uSSettings,
+        tenant: '123',
+        industry: 'Electrical',
+        selectedIndustries: ['Mechanical'],
+      };
+      const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
+      const initialState = <any>{
+        applicationSettings: <any>{ region: null },
+        isApplicationSettingsPending: true,
+      };
+
+      const result: ApplicationSettingsState = reducer(initialState, action);
+
+      expect(result.applicationSettings).not.toBeNull();
+      expect(result.applicationSettings.region).toEqual(settings.region);
+      expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
+      expect(result.applicationSettings.tenant).toEqual(settings.tenant);
+      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Mechanical]);
       expect(result.isApplicationSettingsPending).toEqual(false);
     });
 
@@ -104,7 +159,8 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings).toEqual(<any>{ region: null });
     });
 
-    it('should return the applicationSettings and set isApplicationSettingsPending to false on saveApplicationSettingsSuccess', () => {
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false on saveApplicationSettingsSuccess
+        and set selected industries to the value of the current industry if selected Industries is not set on loadApplicationSettingsSuccess`, () => {
       const settings: ApplicationSettings = <any>{
         region: 'US',
         industry: 'Mechanical',
@@ -124,6 +180,7 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
       expect(result.applicationSettings.tenant).toEqual(settings.tenant);
       expect(result.applicationSettings.industry).toEqual(settings.industry);
+      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Mechanical]);
       expect(result.isApplicationSettingsPending).toEqual(false);
     });
     it('should set isApplicationSettingsPending to true while building application settings for region', () => {
@@ -155,7 +212,9 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isApplicationSettingsPending to false on updateApplicationSettingsLoading', () => {
-      const action = ApplicationSettingsActions.updateApplicationSettingsLoading({ isApplicationSettingsPending: false });
+      const action = ApplicationSettingsActions.updateApplicationSettingsLoading({
+        isApplicationSettingsPending: false,
+      });
       const initialState = <any>{
         applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
