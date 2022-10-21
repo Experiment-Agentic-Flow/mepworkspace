@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-    MepAuthenticateFacade,
-    TokenParserService
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -16,6 +13,7 @@ import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -106,7 +104,9 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license?.productSku ?? license?.sku;
           userFields.RegionNameCustom = companySettings.region;
-          userFields.IndustrySettingCustom = companySettings.industry;
+
+          userFields.isElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
+          userFields.isMechanicalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Mechanical);
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();

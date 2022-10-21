@@ -27,7 +27,7 @@ Scenario: The cost library admin can modify the item's attributes
     | BNi                | 3            |
   * a memo was added
   * an item image "TestData/Images/apple.jpg" was uploaded
-  When refreshes the page
+  When the cost library admin refreshes the page
   Then the item must be saved with the changes made
 
 @Smoke

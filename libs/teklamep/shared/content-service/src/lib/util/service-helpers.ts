@@ -17,18 +17,31 @@ export class ServiceHelper {
 
   private readonly viewServiceBaseUrl: string;
   private readonly filesServiceBaseUrl: string;
+  private readonly predefinedServiceUrl: string;
   private readonly contentDiscoveryServiceBaseUrl: string;
   private readonly httpClient: HttpClient;
 
-  constructor(httpClient: HttpClient, @Inject('topazV3ApiUrl') topazV3ApiUrl: string) {
+  constructor(
+    httpClient: HttpClient,
+    @Inject('topazV3ApiUrl') topazV3ApiUrl: string,
+    @Inject('predefinedServiceUrl') predefinedServiceUrl: string
+  ) {
     this.viewServiceBaseUrl = `${topazV3ApiUrl}views/v3/`;
     this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
     this.contentDiscoveryServiceBaseUrl = `${topazV3ApiUrl}discovery/v3/`;
+    this.predefinedServiceUrl = predefinedServiceUrl;
     this.httpClient = httpClient;
     this.isNotProdutionFF = topazV3ApiUrl.includes('stage');
   }
 
   isNotProdutionFF: boolean;
+
+  /**
+   * Get the predefined service url
+   */
+  getPredefinedServiceUrl(category: string) {
+    return `${this.predefinedServiceUrl}?category=${category}`;
+  }
 
   /**
    * Get the component url based on component id
