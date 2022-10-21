@@ -1,0 +1,38 @@
+{
+  "scalesList": {
+    "scales": "Échelles",
+    "name": "Nom",
+    "screenLength": "Longueur de l'écran",
+    "drawingLength": "Longueur de dessin",
+    "search": "Rechercher"
+  },
+  "newScales": {
+    "createScale": "Créer une échelle",
+    "name": "Nom",
+    "screenLength": "Longueur de l'écran",
+    "drawingLength": "Longueur de dessin",
+    "enterName": "Entrer le nom",
+    "enterScreenlength": "Entrer la longueur de l'écran",
+    "enterDrawinglength": "Entrer la longueur de dessin",
+    "selectUnits": "Sélectionner des unités",
+    "inches": "Pouces",
+    "feet": "Pieds",
+    "centimeters": "Centimètres",
+    "meters": "Mètres",
+    "create": "Créer",
+    "cancel": "Annuler",
+    "nameRequired": "Le nom est requis",
+    "screenLengthRequired": "La longueur de l'écran est requise",
+    "screenLengthMinMessage": "La longueur de l'écran doit être un nombre supérieur à 0",
+    "drawingLengthRequired": "La longueur de dessin est requise",
+    "drawingLengthMinMessage": "La longueur de dessin doit être un nombre supérieur à 0",
+    "unitsRequired": "Les unités sont requises",
+    "duplicateName": "Veuillez entrer un nom de l'échelle unique"
+  },
+  "scaleUnitTypes": {
+    "Metric_Centimeters": "Centimètres",
+    "Metric_Meter": "Mètres",
+    "Imperial_Feet": "Pieds",
+    "Imperial_Inches": "Pouces"
+  }
+}

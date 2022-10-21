@@ -79,10 +79,14 @@ export class RegionSelectionComponent implements OnInit {
         this.improveIndustrySelectionEnabled = isEnabled;
       });
 
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
-    }
+    this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
+      for (const industry in DiscriminatorIndustry) {
+        if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
+          const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+          this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+        }
+      }
+    });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       this.applicationSettingsModel.industry = applicationSettings.industry;
@@ -92,8 +96,11 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!applicationSettings.industry;
     });
 
-    if ((!this.applicationSettingsModel.selectedIndustries || this.applicationSettingsModel.selectedIndustries.length < 1) 
-      && this.applicationSettingsModel.industry){
+    if (
+      (!this.applicationSettingsModel.selectedIndustries ||
+        this.applicationSettingsModel.selectedIndustries.length < 1) &&
+      this.applicationSettingsModel.industry
+    ) {
       this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
     }
 

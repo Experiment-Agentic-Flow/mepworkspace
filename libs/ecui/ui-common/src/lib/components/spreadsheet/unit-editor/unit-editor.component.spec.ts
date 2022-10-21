@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-
+import { StateService } from "../../../application-services/state.service";
 import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, ViewSettingsDto } from '@hcworkspace/ecui/ui-common';
@@ -12,11 +11,11 @@ describe(UnitEditorComponent.name, () => {
     let fixture: ComponentFixture<UnitEditorComponent>;
 
     beforeEach(async(() => {
-        const appSettingsFacadeStub = <any>{
-            get userAppData$() {
+        const stateServiceStub = <any>{
+            get userSettings$() {
               return of({value: {settings: {"Views": new ViewSettingsDto()}}});
             },
-            saveUserAppSettings: () => { }
+            saveUserSettings: () => { }
         };
 
         TestBed.configureTestingModule({
@@ -24,7 +23,7 @@ describe(UnitEditorComponent.name, () => {
             declarations: [UnitEditorComponent],
             providers: [
                 { provide: Store },
-                { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
+                { provide: StateService, useFactory: () => stateServiceStub }
             ]
         }).compileComponents();
     }));

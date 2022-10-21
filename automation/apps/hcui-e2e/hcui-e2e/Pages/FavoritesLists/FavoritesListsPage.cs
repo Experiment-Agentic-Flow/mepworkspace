@@ -164,7 +164,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void SelectContentLanguage(string contentlanguage)
     {
       ClickContentLanguageDropdown();
-      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentlanguage, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentlanguage);
     }
     public void SelectFavoritesList(string listName) =>   ActionsHelper.ClickOnMatchingText(_allFavoritesListsNames.ElementAt(0), listName, _allFavoritesListsNames);
     public void SelectIndustry(string industry) => _industryToSelect.First(x => x.Text == industry).Click();
