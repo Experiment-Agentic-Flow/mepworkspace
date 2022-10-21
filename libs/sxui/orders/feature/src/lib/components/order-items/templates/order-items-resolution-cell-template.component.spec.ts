@@ -28,40 +28,18 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
   });
 
   describe('isResolutionOptionsVisible', () => {
-    it('should return false if the supplier quantity is zero', () => {
-      const cell = {
-        data: { quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 },
-      };
-
-      const result = component.isResolutionOptionsVisible(cell);
-      expect(result).toEqual(false);
-    });
-
-    it('should return false if the supplier quantity is equal to submitted quantity and supplier price is equal to submitted price', () => {
-      const cell = {
-        data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
-      };
-
-      const result = component.isResolutionOptionsVisible(cell);
-      expect(result).toEqual(false);
-    });
-
-    it('should return true if the supplier quantity is not equal to submitted quantity and supplier price is equal to submitted price', () => {
-      const cell = {
-        data: { quantity: 10, supplierQuantity: 1, totalPrice: 10, supplierPrice: 10 },
-      };
-
-      const result = component.isResolutionOptionsVisible(cell);
-      expect(result).toEqual(true);
-    });
-
-    it('should return true if the supplier quantity is equal to submitted quantity and supplier price is not equal to submitted price', () => {
-      const cell = {
-        data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 },
-      };
-
-      const result = component.isResolutionOptionsVisible(cell);
-      expect(result).toEqual(true);
+    [
+      { cell: { data: { quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 } }, expect: false },
+      { cell: { data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 } }, expect: true },
+      { cell: { data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+    ].forEach((testData) => {
+      it('should return visibility of resolution cell', () => {
+        const result = component.isResolutionOptionsVisible(testData.cell);
+        expect(result).toEqual(testData.expect);
+      });
     });
   });
 });
