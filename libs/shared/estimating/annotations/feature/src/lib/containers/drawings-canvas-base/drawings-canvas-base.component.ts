@@ -804,8 +804,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      debugger
-    console.log("Measurement summary launched");
+      console.log('Measurement summary launched');
       return;
     }
 
