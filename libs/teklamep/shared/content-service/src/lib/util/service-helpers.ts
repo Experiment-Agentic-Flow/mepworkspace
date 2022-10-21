@@ -25,10 +25,7 @@ export class ServiceHelper {
     this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
     this.contentDiscoveryServiceBaseUrl = `${topazV3ApiUrl}discovery/v3/`;
     this.httpClient = httpClient;
-    this.isNotProdutionFF = topazV3ApiUrl.includes('stage');
   }
-
-  isNotProdutionFF: boolean;
 
   /**
    * Get the component url based on component id
