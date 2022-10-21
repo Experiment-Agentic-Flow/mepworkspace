@@ -69,6 +69,7 @@ describe('ItemManagerComponent', () => {
     const stateServiceStub = <any>{
       clearSelectedEstimate() {},
       companySettings$: of({}),
+      accessCraftTableEnabled$ :of(true)
     };
 
     const regionServiceStub = <any>{
@@ -142,21 +143,27 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
         expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
       });
-
-      it('should be added assemblies link when region is US or CA and industry is Electrical', () => {
+      [
+        { expected: true, region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, accessCraftTableEnabled :true },
+        { expected: true, region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :true },
+        { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :false },
+        { expected: false, region: Discriminator.UK, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :true },
+        { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical,  accessCraftTableEnabled :true },
+      ].forEach((testCase) =>
+      it('should be added assemblies link when accessCraftTableEnabled is true region is US or CA and industry is Electrical', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         const stateService = TestBed.inject(StateService);
-        stateService.companySettings$ = <any>of({ region: Discriminator.US, industry : DiscriminatorIndustry.Electrical});
-
+        stateService.companySettings$ = <any>of({ region: testCase.region, industry: testCase.industry});
+        stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
         component.header$ = of('');
         fixture.detectChanges();
 
-        expect(component.navDataItems.length).toEqual(3);
         expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
         expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
-        expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(true);
-      });
+        expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(testCase.expected);
+      })
+      );
 
     });
   });

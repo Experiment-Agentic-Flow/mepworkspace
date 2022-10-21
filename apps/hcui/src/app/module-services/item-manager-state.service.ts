@@ -23,6 +23,7 @@ export class ItemManagerStateService extends StateService {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
+  accessCraftTableEnabled$: Observable<any>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -45,6 +46,7 @@ export class ItemManagerStateService extends StateService {
       map((data) => data.TruEst_ImproveIndustrySelection)
     );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
+    this.accessCraftTableEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable));
   }
 
   clearSelectedEstimate() {
