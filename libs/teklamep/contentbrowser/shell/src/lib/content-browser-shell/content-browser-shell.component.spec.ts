@@ -141,6 +141,7 @@ describe('ContentBrowserShellComponent', () => {
         ErrorHandlerService,
         ContentDataService,
         { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+        { provide: 'predefinedServiceUrl', useValue: 'mockedURL' },
         provideMockStore({ initialState: mockedState }),
         {
           provide: AptrinsicService,

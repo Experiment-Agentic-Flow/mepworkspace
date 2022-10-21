@@ -13,6 +13,6 @@ export const environment: IEnvironment = {
   redirectUrl: "https://shared-projects-desktop-ui.trimbleplatform.com/login",
   showToasts: false,
   tpaasUrl:
-    'https://id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
+    'https://id.trimble.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
   type: 'prod'
 };

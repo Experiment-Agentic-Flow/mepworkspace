@@ -100,6 +100,32 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  duplicateEstimateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateEstimateLineItem),
+      concatMap((action) =>
+        this.estimateItemService.duplicateEstimateLineItem(action.lineItem).pipe(
+          map((duplicateItem) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
+                itemDescription: duplicateItem.itemDescription,
+              })
+            );
+            return EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: duplicateItem });
+          }),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
+                itemDescription: action.lineItem.itemDescription,
+              })
+            );
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   updateEstimateLineItemQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),

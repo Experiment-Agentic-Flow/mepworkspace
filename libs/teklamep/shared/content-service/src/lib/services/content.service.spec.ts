@@ -28,6 +28,9 @@ describe('ContentService', () => {
         {
           provide: 'topazV3ApiUrl',
           useValue: 'https://test.test',
+        },{
+          provide: 'predefinedServiceUrl',
+          useValue: 'https://test.test',
         },
       ],
     });
@@ -512,7 +515,9 @@ describe('ContentService', () => {
   });
 
   it('getDimensionsForUnspecifiedPLs', () => {
+    spyOn((service as any).helpers, 'httpGet').and.returnValue(of('something'));
     const result = service.getDimensionsForUnspecifiedPLs('category');
+    expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
   });
 
   using

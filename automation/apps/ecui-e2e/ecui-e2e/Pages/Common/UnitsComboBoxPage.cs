@@ -26,7 +26,7 @@ namespace ecui_e2e.Pages.Common
     public void SelectAUnit(int unitComboIndex, string unitName)
     {
       ActionsHelper.ClearAndSendKeys(_unitComboInputs.ElementAt(unitComboIndex), unitName);
-      WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Enter);
+      WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
     public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_unitComboInputs.ElementAt(0), _byUnitComboInputs);

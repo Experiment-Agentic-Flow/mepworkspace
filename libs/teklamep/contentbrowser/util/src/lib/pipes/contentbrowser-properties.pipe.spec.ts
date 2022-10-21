@@ -71,6 +71,7 @@ describe('ContentbrowserPropertiesPipe', () => {
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataServiceStub },
         { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+        { provide: 'predefinedServiceUrl', useValue: 'mockedURL' },
       ],
       imports: [HttpClientTestingModule],
     });
