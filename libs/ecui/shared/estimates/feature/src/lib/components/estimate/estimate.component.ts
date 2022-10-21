@@ -1036,10 +1036,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (change.value) {
         if (change.key === this.variableKey) {
           let oldValue = new CanvasLink();
+          let newValue: any;
           if (this.variableLinkChanges) {
             oldValue.annotationId = this.variableLinkChanges.annotationId;
             oldValue.drawingId = this.variableLinkChanges.drawingId;
             oldValue.variableId = this.variableLinkChanges.variable.id;
+            oldValue.variableName = this.variableLinkChanges.variable.name;
           } else {
             oldValue = null;
           }
@@ -1050,16 +1052,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           canvasLink.annotationId = this.variableLinkChanges.annotationId;
           canvasLink.drawingId = this.variableLinkChanges.drawingId;
           canvasLink.variableId = this.variableLinkChanges.variable.id;
+          canvasLink.variableName = this.variableLinkChanges.variable.name
+
+
+            //let json = JSON.stringify(canvasLink);
+
+            newValue = JSON.stringify({ [canvasLink.variableName]: canvasLink });
+          
 
           const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+
+          //estimateItem.canvasLinks = { [variableName]: canvasLink }
 
           let trackableChangeUpdate = new TrackableChangeUpdate(
             estimateItem.id,
             estimateItem.id,
             EstimateItem.typeId,
             EstimateItem.nameof("canvasLinks"),
-            oldValue ? [oldValue] : null,
-            [canvasLink]
+            oldValue ? JSON.stringify({ [canvasLink.variableName]: oldValue }) : null,
+            newValue
           );
           trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
 

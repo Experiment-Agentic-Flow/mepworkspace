@@ -35,7 +35,7 @@ export const environment = {
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
+  estimateItemURI: 'http://localhost:2556/constructestimateitem',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
