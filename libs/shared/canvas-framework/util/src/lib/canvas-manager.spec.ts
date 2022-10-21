@@ -7,9 +7,9 @@ import {
   CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo,
+  MultiPageRunInfo
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   Annotation,
@@ -19,19 +19,19 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -526,6 +526,22 @@ describe('CanvasManager', () => {
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
       expect(ActiveMode.mode.name).toEqual(MODES.select);
+    });
+
+    [true, false].forEach((hideAnnotations) => {
+      it(`should ${hideAnnotations? 'not': ''} show annotations on canvas if tool is not autoCount and activeCanvasService.hideAnnotations = "${hideAnnotations}"`, () => {
+        activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
+        spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
+
+        const mode = { name: MODES.select };
+        canvasManager.changeMode(mode);
+
+        if (hideAnnotations) {
+          expect(Utilities.showAnnotations).not.toHaveBeenCalled();
+        } else {
+          expect(Utilities.showAnnotations).toHaveBeenCalled();
+        }
+      });
     });
 
     [MODES.select].forEach((mode) =>
