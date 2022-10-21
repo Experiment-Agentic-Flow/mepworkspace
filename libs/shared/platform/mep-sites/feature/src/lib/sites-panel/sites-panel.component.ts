@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService } from '@ngneat/transloco';
 

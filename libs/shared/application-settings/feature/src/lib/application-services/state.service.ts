@@ -1,8 +1,7 @@
 import { Observable } from 'rxjs';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 export abstract class StateService {
   abstract selectedCustomer$: Observable<Customer>;
-  abstract featureFlagsLoaded$: Observable<boolean>;
-  abstract license$: Observable<TrimbleLicense>;
+  abstract improveIndustrySelectionEnabled$: Observable<boolean>;
 }

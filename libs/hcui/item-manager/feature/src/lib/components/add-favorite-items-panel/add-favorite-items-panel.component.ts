@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { FavoritesService } from '@hcworkspace/hcui/item-manager/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
@@ -34,7 +34,7 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'itemManager.favorites.addToListButton'
+      'itemManagerFeature.favorites.addToListButton'
     );
   }
 

@@ -1,8 +1,8 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
-using Shouldly;
 using TechTalk.SpecFlow;
 using System;
+using Xunit;
 
 namespace liveCount_e2e.Steps.JobsSteps
 {
@@ -43,7 +43,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"failed validation message is presented")]
     public void ThenFailedValidationMessageIsPresented()
     {
-      _createJobPopUpPage.ReturnTextJobNameFieldValidationMessage().ShouldBe("Name is required");
+      Assert.Equal("Name is required", _createJobPopUpPage.ReturnTextJobNameFieldValidationMessage());
     }
 
     [When(@"the estimator creates a new (.*) job")]
@@ -55,7 +55,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the created job is present in jobs list")]
     public void ThenTheCreatedJobIsPresentInJobsList()
     {
-      _jobsHelper.ReturnJobNameByIndex().ShouldBe(_jobsHelper.JobName);
+      Assert.Equal(_jobsHelper.JobName, _jobsHelper.ReturnJobNameByIndex());
     }
 
     [Then(@"the created date is defined")]
@@ -63,7 +63,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     {
       var dateTime = DateTime.Now;
       string date = dateTime.ToString("MM/dd/yyyy");
-      _jobsPage.ReturnTextCreatedDate().ShouldContain(date);
+      Assert.Contains(date, _jobsPage.ReturnTextCreatedDate());
     }
   }
 }

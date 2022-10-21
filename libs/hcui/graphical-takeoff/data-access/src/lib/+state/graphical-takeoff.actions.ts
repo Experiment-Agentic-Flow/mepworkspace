@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
 
@@ -75,4 +75,12 @@ export const deleteLineItemsByAnnotations = createAction(
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }>()
+);
+
+export const saveTakeoffBySagaCompleted = createAction(
+  '[GraphicalTakeoff] Save Takeoff By Saga Completed'
+);
+
+export const initializeStateForSagaTakeoff = createAction(
+  '[GraphicalTakeoff] Initialize State For Saga Takeoff'
 );

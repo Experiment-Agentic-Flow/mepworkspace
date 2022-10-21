@@ -6,7 +6,7 @@ using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
 
@@ -71,7 +71,7 @@ namespace hcui_e2e.Hooks
         var _projectsPage = new ProjectsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+        waitHelper.WaitUntilUrlContains("projects");
         _projectsPage.WaitUntilCreateButtonVisible();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);

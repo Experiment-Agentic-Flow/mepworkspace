@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -11,7 +11,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -34,7 +34,6 @@ export class ContextMenuComponent implements OnDestroy {
   private isAlive = true;
   private useCopyPasteAnnotationsFeature = false;
   private useMergeSplitAnnotationsFeature = false;
-  private useInsertPointAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
@@ -57,29 +56,18 @@ export class ContextMenuComponent implements OnDestroy {
     combineLatest([
       this.stateService.enableCopyPasteAnnotations$,
       this.stateService.enableMergeSplitAnnotations$,
-      this.stateService.enableInsertPoint$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
       this.stateService.canvasSettings$,
     ])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(
-        ([
-          enableCopyPaste,
-          enableMergeSplit,
-          enableInsertPoint,
-          enableAddersElevation,
-          enableMultiPageRuns,
-          canvasSettings,
-        ]) => {
-          this.useCopyPasteAnnotationsFeature = enableCopyPaste;
-          this.useMergeSplitAnnotationsFeature = enableMergeSplit;
-          this.useInsertPointAnnotationsFeature = enableInsertPoint;
-          this.isAddersAndElevationsEnabled = enableAddersElevation;
-          this.isMultiPageRunsEnabled = enableMultiPageRuns;
-          this.canvasSettings = canvasSettings;
-        }
-      );
+      .subscribe(([enableCopyPaste, enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
+        this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+        this.useMergeSplitAnnotationsFeature = enableMergeSplit;
+        this.isAddersAndElevationsEnabled = enableAddersElevation;
+        this.isMultiPageRunsEnabled = enableMultiPageRuns;
+        this.canvasSettings = canvasSettings;
+      });
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
     });
@@ -126,7 +114,7 @@ export class ContextMenuComponent implements OnDestroy {
       }
     }
 
-    if (this.useInsertPointAnnotationsFeature && this.contextProcessor.canAddPointToLine(contextInfo)) {
+    if (this.contextProcessor.canAddPointToLine(contextInfo)) {
       this.items.push({
         id: 'addPointMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),

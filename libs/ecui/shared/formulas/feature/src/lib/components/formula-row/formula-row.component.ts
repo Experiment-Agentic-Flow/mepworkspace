@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
@@ -16,6 +16,9 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() allFormulas: Formula[] = [];
   @Input() formula: Formula;
+
+  @Output() formulaDeleted = new EventEmitter<Formula>();
+  @Output() duplicatedFormula = new EventEmitter<Formula>();
 
   moreItems: DropdownItem[] = [];
   debugtest = 1;
@@ -53,24 +56,28 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     moreMenuItems.key = MoreKeys.Edit;
     this.moreItems.push(moreMenuItems);
 
+    moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
+    moreMenuItems.key = MoreKeys.Duplicate;
+    this.moreItems.push(moreMenuItems);
+
     moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
   }
 
   deleteFormula(formula: Formula) {
-    this.formulaRepository.delete(formula.id).subscribe(
-      () => {
-        this.allFormulas.remove(formula);
-      }
-      // Commented out for coverage
-      //, error => console.log("Error deleting formula", error)
-    );
+    this.formulaDeleted.emit(formula);
+  }
+
+  duplicateFormula(formula: Formula) {
+    this.duplicatedFormula.emit(formula);
   }
 
   onMoreMenuItem(menuItem: string, formula: Formula) {
     if (menuItem === MoreKeys.Delete) {
       this.deleteFormula(formula);
+    } else if (menuItem === MoreKeys.Duplicate) {
+      this.duplicateFormula(formula);
     }
     else if (menuItem === MoreKeys.Edit) {
 

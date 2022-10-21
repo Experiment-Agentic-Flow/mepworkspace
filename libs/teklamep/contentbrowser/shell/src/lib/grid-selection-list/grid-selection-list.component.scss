@@ -40,6 +40,10 @@
   .selection-button:focus-visible {
     outline: none;
   }
+
+  .loading-container {
+    width: 60%;
+  }
 }
 
 ::-webkit-scrollbar {

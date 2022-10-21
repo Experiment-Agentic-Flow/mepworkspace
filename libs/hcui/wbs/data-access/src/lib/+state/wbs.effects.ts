@@ -1,22 +1,22 @@
-import { WbsReferenceData } from './../models/wbsReferenceData';
-import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, catchError, take, exhaustMap, withLatestFrom, mergeMap} from 'rxjs/operators';
-import { Observable, of, zip } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { WbsOrganizerService } from '../services/wbs.organizer.service';
-import * as WbsActions from './wbs.actions';
 import { Router } from '@angular/router';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { WbsService } from '../services/wbs.service';
-import { WbsStateService } from '../application-services/wbs-state.service';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
-import { Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Observable, of, zip } from 'rxjs';
+import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
+import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsConfig } from '../config/wbsConfig';
-import cloneDeep from 'lodash/cloneDeep';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsOrganizerService } from '../services/wbs.organizer.service';
+import { WbsService } from '../services/wbs.service';
+import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
+import * as WbsActions from './wbs.actions';
+import { WbsFacade } from './wbs.facade';
 
 @Injectable()
 export class WbsEffects {
@@ -31,6 +31,7 @@ export class WbsEffects {
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
+    private toastService: ToastService,
     @Inject(WbsConfig) private wbsConfig: WbsConfig
   ) {}
 
@@ -177,10 +178,7 @@ export class WbsEffects {
   loadReferenceDataSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadWbsReferenceDataSuccess),
-      withLatestFrom(
-        this.wbsStateService.companySettings$,
-        this.wbsStateService.featureProFixedWBS$
-      ),
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$),
       switchMap(([_, companySettings, featureProFixedWBS]) => {
         let tier = Tier.Base;
         if (featureProFixedWBS) {
@@ -279,18 +277,18 @@ export class WbsEffects {
               resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
               return WbsActions.createNodeSuccess({ node: resultNode });
             } else {
-              const status = result.response.status;
-              const statusText = result.response.statusText;
-              throw new Error(
-                this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestWorkBreakdownValueFailed',
-                  { statusNumber: status, statusText: statusText }
-                )
+              const errorMessage = this.translocoService.translate(
+                'workBreakdownStructure.workBreakdownData.addTagFail'
               );
+              this.toastService.error(errorMessage);
+              console.error(result);
+              return WbsActions.wbsError();
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
+            this.toastService.error(errorMessage);
+            console.error(error.message);
             return of(WbsActions.wbsError());
           })
         );
@@ -462,19 +460,14 @@ export class WbsEffects {
                 treeId: action.treeId,
               });
             } else {
-              const resultStatus = result.response.status;
-              const resultStatusText = result.response.statusText;
-
-              throw new Error(
-                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
-                  resultStatus: resultStatus,
-                  resultStatusText: resultStatusText,
-                })
-              );
+              this.showToasterMessage(action.nodes);
+              console.error(result);
+              return WbsActions.wbsError();
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.showToasterMessage(action.nodes);
+            console.error(error.message);
             return of(WbsActions.wbsError());
           })
         );
@@ -579,4 +572,15 @@ export class WbsEffects {
       })
     )
   );
+
+  private showToasterMessage(actionNodes) {
+    let nodes = actionNodes.filter((node) => node.deleted === true);
+    if (nodes.length != 0) {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagFail');
+      this.toastService.error(errorMessage);
+    } else {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
+      this.toastService.error(errorMessage);
+    }
+  }
 }

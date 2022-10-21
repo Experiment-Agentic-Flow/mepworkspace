@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/content/provider/topaz/discovery/util",
+  "sourceRoot": "libs/shared/content/provider/topaz/discovery/util/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/content/provider/topaz/discovery/util/**/*.ts",
+          "libs/shared/content/provider/topaz/discovery/util/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/provider/topaz/discovery/util/src/test.ts",
+        "tsConfig": "libs/shared/content/provider/topaz/discovery/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/provider/topaz/discovery/util/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/shared-content-provider-topaz-discovery-util"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ]
+}

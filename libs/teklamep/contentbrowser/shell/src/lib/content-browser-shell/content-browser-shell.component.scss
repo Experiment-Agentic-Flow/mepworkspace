@@ -8,13 +8,23 @@
   background: $col_gray_light;
   padding: 16px;
   grid-template-columns: 1fr;
-  grid-template-rows: 18px minmax(0, 1fr) 24px;
+  grid-template-rows: 150px 18px minmax(0, 1fr) 24px;
   grid-row-gap: 17px;
   grid-template-areas:
+    'search-bar'
     'navbar'
     'router'
     'app-buttons';
 
+  .search-bar-container {
+    grid-area: search-bar;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .search-bar-area {
+      width: 50%;
+    }
+  }
   .navbar-area {
     background: $col_gray_light;
     grid-area: navbar;
@@ -33,7 +43,7 @@
         }
       }
     }
-    
+
     .disabled {
       pointer-events: none;
       opacity: 0.3;

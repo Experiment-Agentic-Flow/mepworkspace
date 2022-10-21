@@ -1,0 +1,27 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/projects/data-access",
+  "sourceRoot": "libs/ecui/shared/projects/data-access/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/projects/data-access/**/*.ts",
+          "libs/ecui/shared/projects/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/projects/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/projects/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/ecui-shared-projects-data-access"]
+    }
+  },
+  "generators": {}
+}

@@ -22,8 +22,8 @@ export class SearchPage {
   itemGridHeaderColumn4 = browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(3);
   itemGridHeaderColumn5 = browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(4);
   itemGridHeaderColumn6 = browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(5);
-  busySpinner = browser.element(by.css('mep-data-grid [data-test="mep-busy-spinner"]'));
-  mepbusySpinner = browser.element(by.css('mep-takeoff-ticksheet [_ngcontent-ggu-c11=""][data-test="mep-busy-spinner"]'));
+  busySpinner = browser.element(by.css('mep-data-grid [data-test="mep-spinner"]'));
+  mepbusySpinner = browser.element(by.css('mep-takeoff-ticksheet [_ngcontent-ggu-c11=""][data-test="mep-spinner"]'));
   itemResultsDataGrid = browser.element(by.css('#bdGridView .dx-datagrid-rowsview'));
   pagination = browser.element(by.css('.dx-datagrid-pager .dx-pages'));
   itemResultDetailsContent = browser.element.all(by.css('mep-item-details div[_ngcontent-xsy-c33] strong[_ngcontent-xsy-c33]')).get(3);
@@ -187,7 +187,7 @@ export class SearchPage {
 
   async verifyColumnHeaders(userType: string) {
     let endLimit = 0;
-    let expectedColumnHeaders:string[]; 
+    let expectedColumnHeaders:string[];
     let actualColumnHeaders:string[];
     if (userType = "UK") {
       const expectedUKColumnHeaders = [searchData.columnHeaders.ukLuckinsHeaders.catalogueNumber,
@@ -228,7 +228,7 @@ export class SearchPage {
       actualColumnHeaders = actualUSColumnHeaders;
     }
     let flag = false;
-    for (let i = 0; i <= endLimit-1; i++) 
+    for (let i = 0; i <= endLimit-1; i++)
     {
       if (expectedColumnHeaders[i] === actualColumnHeaders[i]) {
         flag = true;

@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
@@ -56,6 +55,10 @@ export class EstimateTakeoffFacade {
 
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
+  }
+
+  duplicateEstimateLineItem(lineItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
   }
 
   setSelectedLineItem(item: EstimateLineItem) {
@@ -123,10 +126,11 @@ export class EstimateTakeoffFacade {
   updateAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   }
+  initializeStateForSagaTakeoff() {
+    this.store.dispatch(EstimateTakeoffActions.initializeStateForSagaTakeoff());
+  }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(
-      EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
-    );
+  retryStateForSagaTakeoff() {
+    this.store.dispatch(EstimateTakeoffActions.retryStateForSagaTakeoff());
   }
 }

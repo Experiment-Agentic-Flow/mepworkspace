@@ -3,7 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
 
-namespace MEP.automation.core.Helper
+namespace MEP.automation.core.Helpers
 {
   public class WaitHelper
   {
@@ -65,6 +65,24 @@ namespace MEP.automation.core.Helper
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
+    }
+
+    public void WaitUntilCountChanges(By locator, int countRetrievedBeforeChange, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElements(locator).Count != countRetrievedBeforeChange);
+    }
+
+    public void WaitUntilCountIs(By locator, int expectedCount, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElements(locator).Count == expectedCount);
+    }
+
+    public void WaitUntilVisibilityOfAllElementsLocatedBy(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.VisibilityOfAllElementsLocatedBy(locator));
     }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
@@ -25,6 +25,7 @@ import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -58,6 +59,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isBusy = false;
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
+  isDigitalOrdersEnabled: boolean;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -69,7 +71,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: MepConfirmationDialogService
+    private confrimationDialog: MepConfirmationDialogService,
+    private bomOrderCalculationService: BomOrderCalculationService
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -78,6 +81,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => (this.selectedProject = selectedProject));
+
+    this.stateService.isDigitalOrdersEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isDigitalOrdersEnabled = enabled;
+    });
   }
 
   ngOnInit(): void {
@@ -305,13 +312,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 currency: 'USD',
                 description: row.description,
                 manufacturer: row.manufacturerName,
-                quantity: row.requiredQuantity,
+                quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
                 size: row.size,
                 supplierId: row.supplierId,
                 supplierName: row.supplierName,
-                totalPrice: row.sourcePrice,
                 unitPrice: row.unitPrice,
                 uom: row.priceQuantity,
+                isDigital: this.getIsDigitalOrder(row.supplierName),
               }
           ),
       ],
@@ -328,6 +335,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  getIsDigitalOrder(supplierName) {
+    return (
+      this.isDigitalOrdersEnabled &&
+      (supplierName === 'Trimble Dev Testing - Distributor 4' || supplierName === 'Trimble Dev Testing - Distributor 5')
+    );
+  }
+
   private checkSuppliersName() {
     const missingSupplierName = this.selectedRows$.value
       .map((row) => row.supplierName?.trim())
@@ -339,7 +353,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     }
 
     const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
-    const orderDialogMessage =`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
+    const orderDialogMessage = `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
     const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
     const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 

@@ -15,6 +15,6 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "src/lib/services/assembly-items-resolver.service"]
 }
 

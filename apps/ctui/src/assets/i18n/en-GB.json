@@ -21,8 +21,13 @@
     },
     "companySettings": "Company Settings"
   },
+  "region": {
+    "mechanical": "Mechanical",
+    "electrical": "Electrical"
+  },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Delete",
   "cancelButton": "Cancel",
   "noDataText": "There are no items to display."
+  
 }

@@ -15,8 +15,8 @@ describe('ManageFolderComponent', () => {
 
   const assembliesFacadeStub = {
     selectedFolder$: of({} as AssemblyFolder),
-    saveFolderStatus$:  of(FolderStatusMode.Done),
-    error$ : of({}),
+    saveFolderStatus$: of(FolderStatusMode.Done),
+    error$: of({}),
     resetError() { },
   } as AssembliesFacade;
 
@@ -207,40 +207,37 @@ describe('ManageFolderComponent', () => {
 
   describe('onPopupHiding', () => {
     it('onPopupHiding should reset error and close popup', () => {
-
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      const spyResetError = spyOn(assembliesFacade, 'resetError');
       spyOn(component.closeManageFolderPopUp, 'emit');
       fixture.detectChanges();
 
       component.onPopupHiding();
 
       expect(spyResetError).toHaveBeenCalled();
-      expect(component.invalidFolderName).toBeFalsy();
+      expect(component.errorKey).toBeNull();
       expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
     });
   })
 
   describe('onFolderNameKeyPress', () => {
-    it('onFolderNameKeyPress should reset error and set invalidFolderName  to false', () => {
-
+    it('onFolderNameKeyPress should reset error and set errorKey to null', () => {
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      const spyResetError = spyOn(assembliesFacade, 'resetError');
       fixture.detectChanges();
 
       component.onFolderNameKeyPress();
 
       expect(spyResetError).toHaveBeenCalled();
-      expect(component.invalidFolderName).toBeFalsy();
+      expect(component.errorKey).toBeNull();
     });
   })
 
   it('closePopUp function is not called if the status is not Done', () => {
-
     const fixture = TestBed.createComponent(ManageFolderComponent);
     const component = fixture.componentInstance;
     const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -251,8 +248,18 @@ describe('ManageFolderComponent', () => {
     expect(component.closeManageFolderPopUp.emit).not.toHaveBeenCalledWith(false);
   });
 
-  it('invalidFolderName is false when the assembliesFacade.error is null', () => {
+  it('closePopUp function is called if the status is Done', () => {
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.saveFolderStatus$ = of(FolderStatusMode.Done)
+    spyOn(component.closeManageFolderPopUp, 'emit');
 
+    component.ngOnInit();
+    expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
+  });
+
+  it('errorKey is null when the assembliesFacade.error is null', () => {
     const fixture = TestBed.createComponent(ManageFolderComponent);
     const component = fixture.componentInstance;
 
@@ -260,22 +267,33 @@ describe('ManageFolderComponent', () => {
     assembliesFacade.error$ = of(null);
 
     component.ngOnInit();
-    expect(component.invalidFolderName).toBeFalsy();
+    expect(component.errorKey).toBeNull();
+  });
+
+  it('errorKey should be set accordingly when the assembliesFacade.error is not null', () => {
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const serverError = { error: { errors: { "FolderName": ["errorMessageKey"] } } }
+    assembliesFacade.error$ = of(serverError);
+
+    component.ngOnInit();
+    expect(component.errorKey).toEqual("assemblies.manageFolder.errorMessageKey");
   });
 
   describe('onResetError', () => {
-    it('onResetError should reset error and set invalidFolderName  to false', () => {
-
+    it('onResetError should reset error and set errorKey to null', () => {
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      const spyResetError = spyOn(assembliesFacade, 'resetError');
       fixture.detectChanges();
 
       component.onResetError();
 
       expect(spyResetError).toHaveBeenCalled();
-      expect(component.invalidFolderName).toBeFalsy();
+      expect(component.errorKey).toBeNull();
     });
   })
 

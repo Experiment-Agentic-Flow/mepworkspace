@@ -21,4 +21,5 @@ export class AdViewModel {
   public id: number;
   public adImageUri: string;
   public description: string;
+  public webPageName: string;
 }

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { StateService } from '@hcworkspace/shared/legacy/utils-common';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { StateService } from '@hcworkspace/shared/legacy/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

@@ -1,0 +1,475 @@
+import { FormsModule } from '@angular/forms';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import {
+  LibraryData as LibraryDataVM,
+  CostLibraryConfig,
+  LibraryDataDto
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrarySettingsComponent } from './cost-library-settings.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of, throwError } from 'rxjs';
+//TODO: Import should start with @hcworkspace/ecui/
+import {
+  CostCenter as CostCenterVM,
+  CostCenterDto,
+  CostLibraryService
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { SimpleChange } from '@angular/core';
+import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import {
+  UiCommonModule,
+  BsSimpleModalComponent,
+  BsConfirmModalComponent,
+  CostCenterErrorCodes,
+  TextInputLogic,
+  KeyboardEventKey
+} from '@hcworkspace/ecui/ui-common';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
+
+describe(CostLibrarySettingsComponent.name, () => {
+  let component: CostLibrarySettingsComponent;
+  let fixture: ComponentFixture<CostLibrarySettingsComponent>;
+
+  const costLibraryServiceStub = <any>{
+    update(id, patch) {
+      return of([]);
+    },
+    get() {
+      return of([]);
+    }
+  };
+
+  beforeEach(async(() => {
+    const costCenterServiceStub = <any>{
+      update(id, patch) {
+        return of([]);
+      }
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        HttpClientTestingModule,
+        RouterTestingModule,
+        UiCommonModule,
+        MatIconModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
+      // Don't declare UiCommonModule's components here
+      declarations: [CostLibrarySettingsComponent, FormatDatePipe],
+      providers: [
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub }
+      ]
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CostLibrarySettingsComponent);
+    component = fixture.componentInstance;
+    component.library = new LibraryDataVM();
+    component.library.name = 'Test';
+    component.library.id = '1';
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('Should check ngOnInit', () => {
+    const costLibraryService = TestBed.inject(CostLibraryService);
+    const spy = spyOn(costLibraryService, 'get');
+    spy.and.returnValue(of(new Error('error')) as any);
+
+    component.ngOnInit();
+
+    const list = [];
+    for (let i = 1; i < 4; i++) {
+      const List = { id: '' + i, name: 'name' + i };
+      list.push(List);
+    }
+    spy.and.returnValue(of(list) as any);
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+    expect(component.showSnackbar).toBeTruthy();
+  });
+
+  it('Should call ngOnChanges', () => {
+    component.ngOnChanges({ library: new SimpleChange(undefined, undefined, true) });
+
+    const name = { name: 'New' };
+    component.ngOnChanges({ library: new SimpleChange(undefined, name, true) });
+    fixture.detectChanges();
+    expect(component.nameBackUp).toEqual(component.name.value);
+    expect(component.name.hasValue).toBeTruthy();
+  });
+
+  it('Should validate name', () => {
+    component.name.setValueDirect('');
+    expect(component.name.validatorBlur()).toBeFalsy();
+
+    component.name.setInitialValue('name');
+    component.name.setValueDirect('hi');
+    expect(component.validateNameBlur()).toBeFalsy();
+
+    component.name.setInitialValue('name');
+    component.name.setValueDirect('edited');
+    expect(component.validateNameBlur()).toBeTruthy();
+
+    component.name.setInitialValue('name');
+    component.name.setValueDirect('name');
+    expect(component.validateNameBlur()).toBeTruthy();
+
+    component.library = new LibraryDataVM();
+    component.library.id = '5';
+    component.name.setInitialValue('name2');
+    component.name.setValueDirect('name2');
+    component.name.dirty = true;
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.name.errorCode).toMatch('');
+
+    component.name.dirty = false;
+    expect(component.validateNameBlur()).toBeTruthy();
+  });
+  it('must have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([
+      'name-',
+      'edit-btn',
+      `${component.library.id}-attribute-list`,
+      'toggleOnlineSwitch',
+      'togglePricingSwitch'
+    ]);
+
+    expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
+
+    /* focus tests are tricky and timing dependent
+    component.beginEdit();
+    fixture.detectChanges();
+    expect(document.activeElement).toBeDefined();
+    expect(document.activeElement.id).toBe('name-');
+    */
+  });
+
+  it('trims spaces from name', () => {
+    component.name.setValueDirect('  Sample  ');
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.name.value).toBe('Sample');
+  });
+
+  it('On Changing Name', () => {
+    component.name.value = 'Sample edited';
+    component.changeName();
+    expect(component.name.value).toBe('Sample edited');
+    expect(component.name.hasError).toBeFalsy();
+
+    let error: any = { status: 409 };
+    let spy = spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error) as any);
+    component.name.value = 'value';
+    component.name.setInitialValue('valuenew');
+    component.changeName();
+    expect(component.showSnackbar).toBeTruthy();
+
+    error = { status: 500 };
+    spy.and.returnValue(throwError(error) as any);
+    component.name.value = 'value';
+    component.name.setInitialValue('valuenew');
+    component.changeName();
+    expect(component.showSnackbar).toBeTruthy();
+  });
+
+  it('On Edit', () => {
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+
+    component.onKeyUpEdit(event);
+    expect(component.name.focused).toBeFalsy();
+
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+
+    component.onKeyUpEdit(event);
+    expect(component.name.focused).toBeTruthy();
+  });
+
+  it('Should be able to toggle online', () => {
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    component.onKeyUpOnline(event);
+
+    component.library = new LibraryDataVM();
+    component.library.id = 'Library 1';
+    component.library.isOnline = false;
+
+    const data = new LibraryDataDto();
+    data.isOnline = false;
+    const costLibraryService = TestBed.inject(CostLibraryService);
+    const patch = new JsonPatch();
+    const libraryServiceSpy = spyOn(costLibraryService, 'update');
+    libraryServiceSpy.and.returnValue(of(data) as any);
+
+    event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spy = spyOn(component.libraryUpdated, 'emit');
+    component.onKeyUpOnline(event);
+    expect(component.library.isOnline).toBeFalsy();
+    fixture.detectChanges();
+
+    component.library.isOnline = true;
+    data.isOnline = true;
+    libraryServiceSpy.and.returnValue(of(data) as any);
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    component.onKeyUpOnline(event);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+    expect(component.library.isOnline).toBeTruthy();
+
+    libraryServiceSpy.and.returnValue(throwError('error') as any);
+    component.onKeyUpOnline(event);
+    fixture.detectChanges();
+    expect(component.showSnackbar).toBeTruthy();
+  });
+
+  it('Should be able to enable Pricing', () => {
+    let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    component.onKeyUpPricing(event);
+
+    event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    component.library = new LibraryDataVM();
+    component.library.costCenters = new Array<CostCenterVM>();
+    const isCostCenter = component.hasCostCenters;
+    component.onKeyUpPricing(event);
+    component.confirmOk();
+    const cc = component.costCenters;
+
+    event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    component.onKeyUpPricing(event);
+    component.confirmCancel();
+    expect(component.simpleModal.show).toBeTruthy();
+
+    for (let i = 1; i < 4; i++) {
+      const cc = new CostCenterVM();
+      cc.id = '' + i;
+      cc.name = 'CostCenter' + 'i';
+      cc.libraryId = 'L' + 'i';
+      cc.order = i;
+      component.library.costCenters.push(cc);
+    }
+    component.simpleModal = new BsSimpleModalComponent();
+    component.onKeyUpPricing(event);
+    component.confirmOk();
+    expect(component.simpleModal.show).toBeTruthy();
+  });
+
+  it('should validate Center Name Key', () => {
+    let logic = new TextInputLogic();
+    logic.value = 'Largest Name to Validate the maximum length';
+    expect(component.validateCenterNameKey(logic)).toBeFalsy();
+    expect(component.validateCenterNameBlur(logic)).toBeFalsy();
+
+    logic = new TextInputLogic();
+    logic.value = 'name';
+    expect(component.validateCenterNameKey(logic)).toBeTruthy();
+    expect(component.validateCenterNameBlur(logic)).toBeTruthy();
+  });
+
+  it('Should Remove costcenter', () => {
+    const center = new CostCenterVM();
+    center.name = 'CostCenter1';
+    center.id = '1';
+    center.order = 1;
+    center.libraryId = 'L1';
+    component.confirmModal = new BsConfirmModalComponent();
+
+    component.library.costCenters = [];
+    component.library.costCenters.push(center);
+    component.onRemoveCostCenter(center);
+    component.confirmOk();
+
+    component.onRemoveCostCenter(center);
+    component.confirmCancel();
+    expect(component.confirmModal.show).toBeTruthy();
+
+    component.library.costCenters = [];
+    for (let i = 1; i < 4; i++) {
+      const cc = new CostCenterVM();
+      cc.id = '' + i;
+      cc.name = 'CostCenter' + 'i';
+      cc.libraryId = 'L' + 'i';
+      cc.order = i;
+      component.library.costCenters.push(cc);
+    }
+
+    component.onRemoveCostCenter(center);
+    component.confirmCancel();
+
+    component.onRemoveCostCenter(center);
+    component.confirmOk();
+    expect(component.confirmModal.show).toBeTruthy();
+
+    component.centerName.value = '';
+    component.centerName.errorCode = 'fieldMustBeMoreChars';
+    component.onRemoveCostCenter(center);
+    expect(component.centerName.hasError).toBeTruthy();
+  });
+
+  it('should be able to Remove WbsHierarchy', () => {
+    const wbsType = new WbsTypeVM();
+    wbsType.id = '1';
+    wbsType.name = 'Test Hierarchy Level 1';
+    wbsType.order = 1;
+
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '1';
+    wbsHierarchy.name = 'Test Hierarchy';
+    wbsHierarchy.order = 1;
+    wbsHierarchy.wbsTypes = [wbsType];
+
+    component.confirmModal = new BsConfirmModalComponent();
+    component.onRemoveWbsHierarchy(wbsHierarchy);
+    component.confirmCancel();
+    expect(component.confirmModal.show).toBeTruthy();
+
+    const spy = spyOn(component.wbsHierarchyRemoved, 'emit');
+    component.onRemoveWbsHierarchy(wbsHierarchy);
+    component.confirmOk();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should Close Panel', () => {
+    component.name.value = 'value';
+    component.name.errorCode = 'fieldMustBeMoreChars';
+    let spy = spyOn(component.name, 'revertToOriginal');
+
+    component.onSidePanelClose();
+    expect(spy).toHaveBeenCalled();
+    expect(component.nameBackUp).toEqual(component.name.value);
+
+    spy = spyOn(component.centerName, 'revertToOriginal');
+
+    component.name.value = '';
+    component.name.errorCode = '';
+    component.centerName.errorCode = 'fieldMustBeMoreChars';
+
+    component.onSidePanelClose();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should disable the warning', () => {
+    const input = document.getElementById('togglePricingSwitch') as HTMLInputElement;
+    component.cantDisableWarned();
+    expect(input.checked).toBeTruthy();
+  });
+
+  it('Should validate center Rename on blur', () => {
+    expect(component.validateCenterRenameBlur()).toBeFalsy();
+    expect(component.centerName.errorCode).toBe('fieldIsRequired');
+    expect(component.showSpace).toBeTruthy();
+
+    const costCenter = new CostCenterVM();
+    costCenter.id = '1';
+    costCenter.name = 'CostCenter1';
+    costCenter.libraryId = 'L1';
+    costCenter.order = 1;
+    component.library.costCenters = new Array<CostCenterVM>();
+    component.library.costCenters.push(costCenter);
+
+    component.centerName.setInitialValue('new');
+    component.centerName.setValueDirect('CostCenter1');
+    component.editingCenterId = '2';
+    expect(component.centerName.validatorBlur()).toBeFalsy();
+    expect(component.centerName.errorCode).toBe(CostCenterErrorCodes.costCenterAlreadyExists);
+    expect(component.showSpace).toBeTruthy();
+
+    component.centerName.setValueDirect('new center');
+    expect(component.validateCenterRenameBlur()).toBeTruthy();
+    expect(component.showSpace).toBeFalsy();
+
+    component.centerName.setValueDirect('CostCenter1 CostCenter1 CostCen');
+    expect(component.validateCenterRenameBlur()).toBeFalsy();
+    expect(component.centerName.hasError).toBeTruthy();
+  });
+
+  it('On double click', () => {
+    component.centerName.value = '';
+    component.centerName.errorCode = 'fieldMustBeMoreChars';
+
+    const costCenter = new CostCenterVM();
+    costCenter.id = '1';
+    costCenter.name = 'CostCenter1';
+    costCenter.libraryId = 'L1';
+    costCenter.order = 1;
+
+    component.onDoubleClick(costCenter);
+
+    component.centerName.value = 'value';
+    component.centerName.errorCode = '';
+    component.onDoubleClick(costCenter);
+  });
+
+  it('On Editor Focus out', () => {
+    component.centerName.value = 'value';
+    component.centerName.errorCode = '';
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value = 'Test';
+    component.onEditorFocusOut();
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value = 'new';
+    component.onEditorFocusOut();
+    expect(component.editingCenterId).toBe(undefined);
+  });
+
+  it('On applying changes', () => {
+    component.centerName.setValueDirect('');
+    component.centerName.errorCode = 'fieldMustBeMoreChars';
+    fixture.detectChanges();
+    component.applyChanges();
+
+    const costcenter = new CostCenterDto();
+    costcenter.id = '1';
+    costcenter.name = 'costcenter';
+    costcenter.libraryId = '1';
+
+    const costCenterService = TestBed.inject(CostCenterService);
+    const spy = spyOn(costCenterService, 'update');
+    spy.and.returnValue(of(costcenter) as any);
+    const dummyElement = document.createElement('panel');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+
+    component.centerName.setValueDirect('test');
+    component.centerName.setInitialValue('test');
+    component.centerName.errorCode = '';
+    const dummyElementFocusSpyOn = spyOn(dummyElement, 'focus');
+    component.applyChanges();
+    expect(dummyElementFocusSpyOn).not.toHaveBeenCalled();
+
+    component.centerName.setInitialValue('new');
+    component.centerName.setValueDirect('test');
+    const spyEmit = spyOn(component.costCenterRenamed, 'emit');
+    component.applyChanges();
+    expect(spyEmit).toHaveBeenCalled();
+    expect(component.editingCenterId).toBe(undefined);
+
+    spy.and.returnValue(throwError("error"));
+    component.applyChanges();
+  });
+});

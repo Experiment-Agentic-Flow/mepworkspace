@@ -164,7 +164,23 @@ describe('SelectorComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('initialize with previous selection', () => {
+    component.hasPreviousSelection = true;
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id, filtersMock[1].children[0].id],
+      },
+    });
+    const spy = spyOn(contentBrowserFacade, 'loadManufacturersAndDisciplines').and.callFake(() => {});
+
+    component.ngOnInit();
+
     expect(spy).toHaveBeenCalledTimes(0);
   });
 
@@ -197,13 +213,11 @@ describe('SelectorComponent', () => {
     });
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue('someTrimbleId');
     const spy = spyOn(contentBrowserFacade, 'InitializeEditMode').and.callFake(() => {});
-    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
     const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(setErrorSpy).toHaveBeenCalledTimes(1);
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaEditButton, {});
   });
 
@@ -218,13 +232,11 @@ describe('SelectorComponent', () => {
     });
     spyOnProperty(UserConfig, 'PreselectedComponentGroup', 'get').and.returnValue('someComponentGroup');
     const spy = spyOn(contentBrowserFacade, 'LoadPreselectedComponentGroup').and.callFake(() => {});
-    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
     const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(setErrorSpy).toHaveBeenCalledTimes(1);
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaComponentGroupButton, {});
   });
 
@@ -239,96 +251,11 @@ describe('SelectorComponent', () => {
     });
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('someProductType');
     const spy = spyOn(contentBrowserFacade, 'LoadPreselectedProductType').and.callFake(() => {});
-    const setErrorSpy = spyOn(component as any, 'setError').and.callFake(() => {});
     const aptrinsicSpy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.ngOnInit();
 
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(setErrorSpy).toHaveBeenCalledTimes(1);
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaSpecificCategoryButton, {});
-  });
-
-  it('should expand', () => {
-    const testEvent = 'testEvent';
-    const expectedResult = [testEvent];
-
-    spyOn(contentBrowserFacade, 'updateSelectedFilters');
-    spyOn(component as any, 'trackSelectedOption');
-
-    component.itemExpanded(testEvent);
-
-    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
-    expect((component as any).trackSelectedOption).toHaveBeenCalledTimes(1);
-  });
-
-  it('should collapse', () => {
-    component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
-    const expectedResult = ['testEvent1'];
-
-    spyOn(contentBrowserFacade, 'updateSelectedFilters');
-    component.itemCollapsed('testEvent2');
-
-    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
-  });
-
-  it('change selection', () => {
-    store.setState({
-      ...mockedState,
-      TreeView: {
-        isLoadingFilters: false,
-        filterCategories: filtersMock,
-        selectedFilterKeys: [filtersMock[1].id],
-      },
-    });
-
-    spyOn(contentBrowserFacade, 'updateSelectedFilters').and.callFake(() => {});
-    spyOn(component as any, 'trackSelectedOption').and.callFake(() => {});
-
-    component.selectionChanged([filtersMock[1].children[1].id]);
-
-    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(1);
-    expect((component as any).trackSelectedOption).toHaveBeenCalledTimes(1);
-  });
-
-  using
-    .cases([{ error: 'errorMock' }, 2], [{ error: undefined }, 0])
-    .it('set error', (errorState, expectedDisableCalls) => {
-      spyOn(component, 'disableUiInteractions');
-      store.setState({
-        ...mockedState,
-        Error: errorState,
-      });
-
-      (component as any).setError();
-
-      expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
-    });
-
-  it('trackSelectedOption', () => {
-    const selectionId = 'someId';
-    const heading = 'heading';
-    component.filterCategories = [
-      { filterHeading: heading, id: selectionId, filterKey: 'someKey', hasChildren: false },
-    ];
-
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-
-    (component as any).trackSelectedOption([selectionId]);
-
-    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
-      AptrinsicConstants.selectOptionInTreeView(heading),
-      {}
-    );
-  });
-
-  it('disableUiInteractions', () => {
-    component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true, id: 'id' }];
-    component.showLoadingScreenOnTreeView = false;
-
-    component.disableUiInteractions();
-
-    expect(component.filterCategories).toEqual([]);
-    expect(component.showLoadingScreenOnTreeView).toEqual(true);
   });
 });

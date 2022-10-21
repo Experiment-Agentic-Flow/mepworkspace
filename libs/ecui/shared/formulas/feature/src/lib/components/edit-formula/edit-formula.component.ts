@@ -4,23 +4,23 @@ import { Variable, JsonPatch, Formula, FormulaDto, FormulaMetaData, FormulaTools
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnInfo, DataType, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { Guid } from 'guid-typescript';
-import { VariableUtilities } from '@hcworkspace/ecui/cost-library/feature';
+import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
+//import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
 import { DropdownItem } from "@hcworkspace/ecui/ui-common";
 import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData, FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-access';
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 @Component({
@@ -44,7 +44,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   variables: Variable[] = [];
   //variableTypeTextMap: ValueToText[];
   variablesColumnInfos: ColumnInfo[] = [];
-  variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
+  //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
   formulaDefinitionChanges : FormulaDefinitionChanges;
   showVariables = true;
   showEditVariablePanel = false;
@@ -72,7 +72,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     //private formulaService: FormulaService,
     private route: ActivatedRoute)
   {
-    this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
+    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
 
     this.variableUtilities = new VariableUtilities(translation);
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -169,7 +169,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
             this.nameLogic.setInitialValue(this.formula.name, false);
             //this.unitLogic.setInitialValue(this.formula.unit, false);
-            this.variablesColumnHeadersLogic.rows = this.formula.variables;
+            //this.variablesColumnHeadersLogic.rows = this.formula.variables;
             //this.formulaDefinition = this.formula.formulaDefinition ? this.formula.formulaDefinition.trim() : "";
             this.variables = this.formula.variables;
 
@@ -433,7 +433,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.variables = [...this.formula.variables, this.selectedVariable];
     this.variables = [...this.formula.variables];
     //this.tableComponent.addRow(this.assemblyVariable);
-    this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.showEditVariablePanel = true;
     this.updateVariable = true;
     this.saveFormula();
@@ -482,7 +482,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase()
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
       });
 
       data.cancelText = this.translation.translate('cancel');
@@ -523,7 +523,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     let index = this.formula.variables.indexOf(variable);
     this.formula.variables.remove(this.deleteDefinedVariable);
-    this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    this.formula.variables = [...this.formula.variables];
     if (this.formula.variables.length === 0) {
       this.selectedVariable = undefined;
       this.showEditVariablePanel = false;

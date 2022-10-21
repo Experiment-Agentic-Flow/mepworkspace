@@ -14,23 +14,23 @@
   cursor: pointer;
 }
 
-.ng-select .ng-dropdown-panel{
+.ng-select .ng-dropdown-panel {
   margin-top: 4px;
   box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.4);
 }
 
-.ng-select.ng-select-opened.ng-select-bottom>.ng-select-container  {            
+.ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
   border-bottom: 2px solid $col_blue_light;
 }
 
-.ng-select.ng-select-opened.ng-select-bottom>.ng-select-container  {            
+.ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
   border-bottom: 2px solid $col_blue_light;
 }
 
-.ng-select.ng-select-focused:not(.ng-select-opened)>.ng-select-container{
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border-color: $col_gray_1;
 }
-  
+
 /* Scrollbar Styles */
 .ng-select .ng-dropdown-panel .scroll-host {
   /* Firefox */
@@ -61,11 +61,27 @@
 .ng-select .ng-clear-wrapper .ng-clear {
   display: none !important;
 }
-  
-.ng-select .ng-clear-wrapper:after {     
+
+.ng-select .ng-clear-wrapper:after {
   font-family: trimble-icons !important;
   font-style: normal;
   font-weight: normal !important;
   vertical-align: top;
   content: '\f180'; /* ticons-clear */
+}
+
+.ng-select .ng-select-container .ng-value-container .ng-placeholder {
+  color: $col_gray_5;
+  font-family: $primary-font;
+  font-weight: $font-weight-regular;
+  font-style: $font-style-italic;
+  font-size: $font-size-regular;
+}
+
+.ng-select .ng-select-container .ng-value {
+  font-size: $font-size-regular;
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  font-size: $font-size-regular;
 }

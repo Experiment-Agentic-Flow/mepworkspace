@@ -15,15 +15,25 @@
       "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
       "successDelete": "L'assemblage a été supprimé",
       "failureDelete": "L'assemblage n'a pas été supprimé",
+      "successSaveAssembly": "L'assemblage a été enregistré",
+      "failureSaveAssembly": "L'assemblage n'a pas été enregistré",
       "createAssemblyButton": "Créer un assemblage",
-      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage"
+      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
+      "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
+      "saveButton":"Enregistrer",
+      "closeButton":"Fermer"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Description de l'élément",
       "size": "Taille",
       "base":"Base",
       "qty": "Qté",
-      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0"
+      "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
+      "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+      "deleteButtonTooltip": "Supprimer l'article",
+      "deleteButtonDisabledTooltip": "Sélectionner l'article à supprimer",
+      "successDeleteItem": "L'article a été supprimé de l'assemblage",
+      "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage"
     },
     "assembliesContentSearch": {
       "library": "Bibliothèque",
@@ -59,7 +69,8 @@
       "folderNamePlaceholder": "Entrer un nom",
       "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
       "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
-      "invalidFolderName": "Vous avez saisi un nom invalide"
+      "invalidFolderName": "Vous avez saisi un nom invalide",
+      "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
     },
     "folderTree":{
       "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"

@@ -1,0 +1,71 @@
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { HttpClientModule } from '@angular/common/http';
+import { DuplicateEstimateComponent, DuplicateEstimateData } from './duplicate-estimate.component';
+
+import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+
+describe(DuplicateEstimateComponent.name, () => {
+    let component: DuplicateEstimateComponent;
+    let fixture: ComponentFixture<DuplicateEstimateComponent>;
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
+            declarations:[DuplicateEstimateComponent]
+          }).compileComponents();
+    }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(DuplicateEstimateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+        expect(component.okDisabled).toBeTruthy();
+    });
+
+    it('should work', () => {
+       expect(component.toolTipName).toBe('');
+
+        const data = new DuplicateEstimateData();
+        const sourceEstimate = { id: '1', name: 'Estimate 1'} as MEPEstimateDto;
+        data.init(sourceEstimate);
+        const est = { id: '2', name: 'Estimate 2'} as MEPEstimateDto;
+        component.init(data, [est]);
+
+        expect(component.data).toBeDefined();
+        expect(component.estimateItems.length).toBe(0);
+
+        expect(data.sourceEstimate).toBeDefined();
+        expect(component.nameLogic.hasValue).toBeTruthy();
+        expect(component.toolTipName).toBeTruthy();
+        expect(component.okDisabled).toBeFalsy();
+        expect(data.panelHeight).toBe(DuplicateEstimateData.panelHeight);
+
+        component.checkBoxClicked(data.clearQuantitiesFieldName);
+        component.checkBoxClicked(data.includeWbsesFieldName);
+        component.checkBoxClicked(data.includeTotalsPageItemsFieldName);
+        expect(data.includeItems).toBeTruthy();
+        expect(data.clearQuantities).toBeTruthy();
+        expect(data.includeWbses).toBeFalsy();
+        expect(data.includeTotalsPageItems).toBeFalsy();
+
+        component.checkBoxClicked(data.includeItemsFieldName);
+        expect(data.includeItems).toBeFalsy();
+        expect(data.clearQuantities).toBeFalsy();
+
+
+        component.checkBoxClicked(data.includeItemsFieldName);
+        expect(data.includeItems).toBeTruthy();
+
+        component.nameLogic.value = 'Estimate 1.1';
+        expect(component.nameLogic.validatorBlur()).toBeTruthy();
+
+    });
+});

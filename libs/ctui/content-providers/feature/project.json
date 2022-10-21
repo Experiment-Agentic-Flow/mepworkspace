@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/ctui/content-providers/feature",
+  "sourceRoot": "libs/ctui/content-providers/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ctui/content-providers/feature/src/**/*.ts",
+          "libs/ctui/content-providers/feature/src/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ctui/content-providers/feature/src/test.ts",
+        "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ctui/content-providers/feature/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/ctui-content-providers-feature"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:ctui",
+    "type:feature"
+  ]
+}

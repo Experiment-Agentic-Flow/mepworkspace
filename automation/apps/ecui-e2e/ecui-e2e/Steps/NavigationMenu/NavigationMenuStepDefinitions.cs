@@ -2,8 +2,7 @@ using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -11,12 +10,12 @@ using Xunit;
 namespace ecui_e2e.Steps.LeftNav
 {
   [Binding]
-  public class LeftNavigationPanelSteps: BasePageModel
+  public class NavigationMenuStepDefinitions: BasePageModel
   {
     private NavigationMenuHelper _navigationMenuHelper;
     private ActionsHelper _actionsHelper;
 
-    public LeftNavigationPanelSteps(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper, ActionsHelper actionsHelper) : base(webDriverManager)
+    public NavigationMenuStepDefinitions(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper, ActionsHelper actionsHelper) : base(webDriverManager)
     {
       _navigationMenuHelper = navigationMenuHelper;
       _actionsHelper = actionsHelper;

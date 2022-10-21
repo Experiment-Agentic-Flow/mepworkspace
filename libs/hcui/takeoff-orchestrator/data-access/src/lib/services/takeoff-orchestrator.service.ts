@@ -1,0 +1,27 @@
+import { HttpClient } from "@angular/common/http";
+import { Inject, Injectable } from "@angular/core";
+import { EstimateLineItem } from "@hcworkspace/hcui/estimate-takeoff/model";
+import { AnnotationGroup } from "@hcworkspace/shared/estimating/annotations/model";
+import { Guid } from "guid-typescript";
+import { TakeoffOrchestratorConfig } from "../config/takeoff-orchestrator.config";
+
+@Injectable({
+    providedIn: 'root',
+})
+export class TakeoffOrchestratorService {
+
+    constructor(
+        @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
+        private httpClient: HttpClient,
+    ) { }
+
+    createLineItemsAnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+        const request = {
+            correlationId: Guid.create().toString(),
+            estimateLineItemViews: lineItems,
+            annotationDomain: annotationGroup,
+        };
+
+        return this.httpClient.post<any>(this.takeoffOrchestratorConfig.takeoffOrchestratorURI, request);
+    }
+}

@@ -3,17 +3,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
 import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@grapecity/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { UnitEditorComponent } from './unit-editor/unit-editor.component';
-import { TestSpreadsheetCommandExecuter } from './spreadsheet-command/spreadsheetrowcell-command-executer.spec';
-//import { TestViewState } from './SpreadsheetViewState.spec';
+import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
@@ -34,7 +32,7 @@ import {
   ViewInfo,
   ViewRow,
   ViewSettingsDto,
-  ColumnOperationData, ColumnInfoOperations
+  ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -45,13 +43,14 @@ import {
   ItemFormItemRowComponent
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 
 class TestItem {
   typeId: string;
@@ -97,11 +96,11 @@ describe(SpreadsheetComponent.name, () => {
   };
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+    const stateServiceStub = <any>{
+      get userSettings$() {
+        return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -134,7 +133,7 @@ describe(SpreadsheetComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
@@ -159,7 +158,7 @@ describe(SpreadsheetComponent.name, () => {
 
     //const unitEditor = new UnitCustomEditor();
     //unitEditor.dataTypeId = EstimateItem.typeId;
-    component.customEditors[DataEntryMode.UnitComboBox] = { showingDropdown: false };
+    component.customUnitEditor = { showingDropdown: false } as UnitCustomEditor;
 
     fixture.detectChanges();
   });
@@ -360,7 +359,19 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('onKeyDownGrid', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SpreadsheetComponent);
+      component = fixture.componentInstance;
+      component.viewState = new ViewState();
+
+      component.getRowCount = () => 1;
+      component.getColumnCount = () => 1;
+    });      
+    
     it('trivial', () => {
+      setupViewColumns();
+      setupRows(3);
+
       // No rows
       expect(component.onKeyDownGrid(createKeyboardEvent('c', true))).toBeUndefined();
       component.initializeGrid();
@@ -576,13 +587,13 @@ describe(SpreadsheetComponent.name, () => {
       component.dblClickCell(undefined, { row: { index: 1 } as ViewRow, col: { index: 3 } as ViewColumn });
 
       // Select another cell while UE active
-      component.customEditors[DataEntryMode.UnitComboBox].showingDropdown = true;
+      component.customUnitEditor.showingDropdown = true;
       const cre = { cancel: false } as CellRangeEventArgs;
       component.selectionChanging(cre);
       expect(cre.cancel).toBeTruthy();
 
       // And inactive
-      component.customEditors[DataEntryMode.UnitComboBox].showingDropdown = false;
+      component.customUnitEditor.showingDropdown = false;
       component.selectionChanging(cre);
 
       component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.End, true, false));
@@ -761,6 +772,20 @@ describe(SpreadsheetComponent.name, () => {
   //   expect(component.chooseBox).toBeDefined();
   // });
 
+  it('should setGridOptions', () => {
+    const gridOptions = new GridOptions();
+
+    gridOptions.rowHeight = RowHeight.tall;     
+    component.setGridOptions(gridOptions);
+    gridOptions.rowHeight = RowHeight.medium;     
+    component.setGridOptions(gridOptions);
+    gridOptions.rowHeight = RowHeight.thin;     
+    component.setGridOptions(gridOptions);
+
+    expect(component.getGridOptions().rowHeight).toBe(RowHeight.thin);
+  });
+  
+
   it('unhideColumnLeft', () => {
     component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
@@ -787,7 +812,59 @@ describe(SpreadsheetComponent.name, () => {
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
+  it('should work w/ autocomplete', () => {
+    let provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeUndefined();
+
+    let logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeUndefined();
+
+    let placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
+
+    let disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
+    const save = component.getSelectedColumnInfo;
+    component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
+
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeTruthy();
+
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeTruthy();
+
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeTruthy();
+
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
+
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeFalsy();
+
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeFalsy();
+
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
+
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    component.getSelectedColumnInfo = save; 
+
+  });
+
   it('should work w/ formulas', () => {
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+
+    component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
+
     const formulas = [new Formula(), new Formula()];
     formulas[0].name = 'F2'
     formulas[1].name = 'F1';
@@ -802,32 +879,35 @@ describe(SpreadsheetComponent.name, () => {
     const formula = new Formula();
     formula.id = 'Formula1';
     formula.name = 'Formula1';
-    component.formulas = [formula];
-    component.formulaSearchProvider.setItems(component.formulas);
+
+    estimateAutoCompleteCustomEditor.setFormulas([formula]);
+    // component.formulas = [formula];
+    // component.formulaSearchProvider.setItems(component.formulas);
 
     // onFormulaEntered
-    component.onFormulaEntered('');
+    component.onAutoCompleteEntered('');
 
-    component.formulaLogic.value = 'none';
-    component.onFormulaEntered('');
-    expect(component.formulaLogic.hasError).toBeTruthy();
+    const formulaLogic = estimateAutoCompleteCustomEditor.getTextLogic("formulaName");
+    formulaLogic.value = 'none';
+    component.onAutoCompleteEntered('');
+    expect(formulaLogic.hasError).toBeTruthy();
 
-    component.formulaLogic.value = formula.name;
-    component.formulaLogic.errorCode = '';
-    component.onFormulaEntered('');
-    expect(component.formulaLogic.hasError).toBeFalsy();
+    formulaLogic.value = formula.name;
+    formulaLogic.errorCode = '';
+    component.onAutoCompleteEntered('');
+    expect(formulaLogic.hasError).toBeFalsy();
 
     // onFormulaSelected
     const selected = new SuggestionSelection();
     selected.suggestion = new FormulaSearchType(formula, formula.name);
-    component.onFormulaSelected(selected);
+    component.onAutoCompleteSelected(selected);
 
-    component.onFormulaDropdownChanged(true);
+    component.onAutoCompleteDropdownChanged(true);
 
     // dblClickCell 0, 4 to bring up FE
     component.dblClickCell(undefined, { row: { index: 0 } as ViewRow, col: { index: 4 } as ViewColumn });
     formula.id = 'f1';
-    component.onFormulaDropdownChanged(false);
+    component.onAutoCompleteDropdownChanged(false);
   });
 
   it('code coverage for ViewState/FlexGridUpdatableWrapper', () => {
@@ -1013,7 +1093,7 @@ describe(SpreadsheetComponent.name, () => {
     component.onCustomDroplistChanged('f0');  // id not found
     component.flexGrid.rows[0].dataItem = undefined;  // item undef
     component.viewState.setSelectionToCell(0, 5);
-    component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
+    //component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
     component.onBooleanChanged('false');
     component.updateItemFromDroplist(undefined);
 
@@ -1023,7 +1103,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.flexGrid.rows[3] = new GroupRow({ id: '1' });  // group row
     component.viewState.setSelectionToCell(3, 5);
-    component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
+    //component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
     component.onBooleanChanged('false');
     component.updateItemFromDroplist(undefined);
     component.viewState.setSelectionToCell(3, 1);

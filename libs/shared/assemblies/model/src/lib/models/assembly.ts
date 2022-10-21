@@ -1,9 +1,10 @@
 export interface Assembly {
   id: string;
-  assemblyDescription : string;
-  createdDate: Date;
+  assemblyDescription: string;
+  assetName: string;
+  createdDate: string;
   createdBy: string;
-  modifiedDate: Date;
+  modifiedDate: string;
   modifiedBy: string;
   path: string;
 }

@@ -9,4 +9,6 @@ export class DxCheckBoxTestDoubleComponent {
   @Input() value;
   @Input() elementAttr;
   @Input() disabled;
+  @Input() text;
+  @Input() height;
 }

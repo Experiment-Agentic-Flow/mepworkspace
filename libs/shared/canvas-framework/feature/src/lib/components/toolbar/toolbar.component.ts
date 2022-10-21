@@ -1,12 +1,16 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { LegendProcessor } from '../../services/legend.processor';
 
 @Component({
@@ -24,6 +28,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() isDebugToolsEnabled: boolean;
   @Input() isIsometric: boolean;
+  @Input() isRenameDrawingEnabled: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
@@ -101,15 +106,18 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools = this.filterTools(this.filter);
     }
 
-    const autoCountTool = this.tools.find((tool) => tool.command === COMMAND.toggleAutoCountResults);
-    if (autoCountTool) {
-      autoCountTool.state = this.isAutoCountResultsEnabled;
-    }
-
-    const debugTool = this.tools.find((tool) => tool.command === COMMAND.toggleDebugTools);
-    if (debugTool) {
-      debugTool.state = this.isDebugToolsEnabled;
-    }
+    this.tools.forEach((tool) => {
+      switch (tool.command) {
+        case COMMAND.toggleAutoCountResults:
+          tool.state = this.isAutoCountResultsEnabled;
+          break;
+        case COMMAND.toggleDebugTools:
+          tool.state = this.isDebugToolsEnabled;
+          break;
+        case COMMAND.renameCurrentDrawing:
+          tool.state = this.isRenameDrawingEnabled;
+      }
+    });
   }
 
   filterTools(filter: TOOL_CATEGORY) {

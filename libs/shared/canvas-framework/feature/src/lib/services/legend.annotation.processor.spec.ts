@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import AnnotationsHelper from '../../../../util/test/annotations/annotations-helper.spec';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 

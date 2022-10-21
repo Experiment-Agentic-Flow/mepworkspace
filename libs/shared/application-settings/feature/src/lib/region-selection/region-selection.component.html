@@ -20,7 +20,7 @@
               </span>
             </ng-option>
           </ng-select>
-          <div id="industry-container"
+          <div  *ngIf="!improveIndustrySelectionEnabled" id="industry-container"
             [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
             <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
               {{ t('industrySelectBoxTitle') }}
@@ -35,6 +35,23 @@
                 </span>
               </ng-option>
             </ng-select>
+          </div>
+
+          <div *ngIf="improveIndustrySelectionEnabled" id="multiIndustryContainer">
+            <label id="industry-select-label" class="selectLabel industryLabel">
+              {{ t('industrySelectBoxTitle') }}
+            </label>
+            <div *ngFor="let industry of industries; let i = index" class="industry-item">
+              <label>
+                <input
+                  type="checkbox"
+                  [value]="industry"
+                  (change)="onSelectedIndustriesChanged($event, industry.industry)"
+                  [checked]="industry.checked"
+                />
+                <span>{{industry.localisedIndustry}}</span>
+              </label>
+            </div>
           </div>
 
           <div class="button-container">

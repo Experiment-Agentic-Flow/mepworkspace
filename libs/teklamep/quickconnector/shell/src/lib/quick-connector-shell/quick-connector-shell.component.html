@@ -1,13 +1,13 @@
-<div class="qc-container">
-  <div class="qc-row qc-list-detail-height">
-    <div class="qc-col-flex-list qc-no-padding">
-      <hcworkspace-solution-list class="qc-solution-list"></hcworkspace-solution-list>
-    </div>
-    <div class="qc-col-flex-details qc-no-padding">
-      <hcworkspace-solution-details class="qc-solution-details"></hcworkspace-solution-details>
-    </div>
+<div class="qc-shell d-flex flex-column">
+  <div class="row qc-row flex-fill solution-container">
+      <div class="col no-gutter qc-solution-list qc-no-padding">
+        <hcworkspace-solution-list></hcworkspace-solution-list>
+      </div>
+      <div class="col no-gutter qc-solution-details qc-no-padding">
+        <hcworkspace-solution-details></hcworkspace-solution-details>
+      </div>
   </div>
-  <div class="qc-row selector-buttons">
+  <div class="row qc-row selector-buttons buttons-container">
     <div class="qc-buttons">
       <hcworkspace-ok-cancel-buttons
         [primaryButtonTextName]="primaryButtonTextName | transloco"
@@ -24,7 +24,4 @@
     </div>
   </div>
 </div>
-<div class="insight-position">
-  <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
-</div>
-
+<mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>

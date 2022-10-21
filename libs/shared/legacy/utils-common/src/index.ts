@@ -1,7 +1,6 @@
 export * from './lib/shared-legacy-utils-common.module';
 export * from './lib/services/toast/toast.service';
 export * from './lib/services/dateUtils/dateutils.service';
-export * from './lib/directives/busy.directive';
 export * from './lib/services/grid-row-manager/grid-row-manager.service';
 export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';

@@ -3,6 +3,7 @@ import { Directive, Input, Pipe, PipeTransform, CUSTOM_ELEMENTS_SCHEMA, NO_ERROR
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { MockProvider } from 'ng-mocks';
 import { BsModalRef, BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
@@ -59,7 +60,7 @@ describe('TrackingComponent', () => {
         OneviewPermittedDirective
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA ],
-      providers: [ BsModalService, BsModalRef
+      providers: [ MockProvider(BsModalService), BsModalRef
       ]
     }).overrideComponent(TrackingComponent, {
 

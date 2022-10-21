@@ -1,0 +1,36 @@
+<div class="row align-items-center w-100" style="color: black;">
+  <div class="col">
+    <wbs-item-row
+      class="w-100"
+      [wbs]="wbs"
+      [keyQuantityTypes]="keyQuantityTypes"
+      [showKeyQuantityType]="showKeyQuantityTypes"
+      [showUnit]="showUnits"
+      [parentWbses]="parentWbses"
+      [wbsTypes]="wbsTypes"
+      [allWbses]="allWbses"
+      [wbsTypeClient]="wbsTypeClient"
+      [estimateDataAccess]="estimateDataAccess"
+      (wbsDelete) = "deleteAlert($event)"
+    >
+    </wbs-item-row>
+  </div>
+</div>
+<div class="row" *ngIf="wbs?.isExpanded">
+  <div class="col">
+    <wbs-items-container
+      *ngFor="let child of wbs?.children"
+      [wbs]="child"
+      [wbsTypes]="wbsTypes"
+      [parentWbses]="parentWbses"
+      [wbsTypeClient]="wbsTypeClient"
+      [estimateDataAccess]="estimateDataAccess"
+      [allWbses]="allWbses"
+      [keyQuantityTypes]="keyQuantityTypes"
+      [showKeyQuantityTypes]="showKeyQuantityTypes"
+      [showUnits]="showUnits"
+      [showSettingsPanel]="showSettingsPanel"
+    >
+    </wbs-items-container>
+  </div>
+</div>

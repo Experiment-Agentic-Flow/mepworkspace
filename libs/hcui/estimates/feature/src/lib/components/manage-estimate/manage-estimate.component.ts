@@ -7,8 +7,8 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
@@ -147,7 +147,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
         this.setAvailableIndustries();
 
-        this.currentIndustry = this.availableIndustries[0];
+        if (this.selectIndustryEnabled) {
+          this.loadPreviousIndustry();
+        } else {
+          this.currentIndustry = this.availableIndustries[0];
+        }
+
         this.setIsMechanicalNA(this.currentIndustry.type);
       });
 
@@ -178,6 +183,20 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }));
 
     locale(this.translocoService.getActiveLang());
+  }
+
+  private storeSelectedIndustry() {
+    localStorage.setItem('lastIndustrySelected', JSON.stringify(this.currentIndustry));
+  }
+
+  private loadPreviousIndustry() {
+    const previousIndustryValue = localStorage.getItem('lastIndustrySelected');
+    const previousIndustry = previousIndustryValue ? JSON.parse(previousIndustryValue) : undefined;
+    if (previousIndustry && this.availableIndustries.findIndex((ai) => ai.type === previousIndustry.type) >= 0) {
+      this.currentIndustry = previousIndustry;
+    } else {
+      this.currentIndustry = this.availableIndustries[0];
+    }
   }
 
   setAvailableIndustries() {
@@ -241,7 +260,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
 
     this.setAvailableIndustries();
-    this.currentIndustry = this.availableIndustries[0];
+
+    if (this.selectIndustryEnabled) {
+      this.loadPreviousIndustry();
+    } else {
+      this.currentIndustry = this.availableIndustries[0];
+    }
 
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
@@ -366,7 +390,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       `mepEstimates.industry.${this.estimateViewModel.industry.toLowerCase()}`
     );
     this.availableIndustries = [{ type: this.estimateViewModel.industry, name: localisedIndustry }];
-    this.currentIndustry = this.availableIndustries[0];
+
+    if (this.selectIndustryEnabled) {
+      this.loadPreviousIndustry();
+    } else {
+      this.currentIndustry = this.availableIndustries[0];
+    }
 
     if (this.isCHLicense) {
       const currentContentLanguageType =
@@ -430,6 +459,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewEstimate) {
+      if (this.selectIndustryEnabled) {
+        this.storeSelectedIndustry();
+      }
+
       this.isFormSubmitted = true;
       this.estimateStateService.setProjectId(this.selectedProjectId);
       this.estimateFacade.createEstimate(this.estimateViewModel);

@@ -1,0 +1,45 @@
+import { TestBed } from '@angular/core/testing';
+import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
+import { ProjectsPartialState } from './projects.reducer';
+
+describe('ProjectsFacade', () => {
+  let store: MockStore<ProjectsPartialState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [SharedProjectsDesktopUiProjectsFacade, provideMockStore()],
+    });
+    store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
+  });
+
+  it('should be created', () => {
+    const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+    expect(projectsFacade).toBeTruthy();
+  });
+
+  describe('getProject', () => {
+    it('should dispatch an action to getProject', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      subject.getProject('projectId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getProject('projectId'));
+    });
+  });
+
+  describe('setSelectedProjectEvent', () => {
+    it('should dispatch an action to setSelectedProjectEvent', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      subject.setSelectedProjectEvent({ event: 'OnTest', projectId: 'projectId'});
+
+      // TODO: .toHaveBeenCalledWith() ?
+      expect(storeMock.dispatch).toHaveBeenCalled();
+    });
+  });
+});

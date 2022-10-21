@@ -2,12 +2,17 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 import { ToolsProvider } from './tools.provider';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -38,7 +43,6 @@ describe('ToolsService', () => {
     enableStyles$: of(),
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
-    enableInsertPoint$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
@@ -498,6 +502,7 @@ describe('ToolsService', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
       stateService.enablePolarModeTool$ = of(true);
+      stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
 
@@ -520,12 +525,15 @@ describe('ToolsService', () => {
         toolsProvider.nextSelectedDrawing,
         toolsProvider.openLayerSelector,
         toolsProvider.openStyleSelector,
+        toolsProvider.toggleAddersAndElevations,
       ]);
     });
 
     it('should not include legend if not enabled', () => {
       stateService.enableLegend$ = of(false);
+
       const tools = TestBed.inject(ToolsService).getModeTools();
+
       expect(tools).not.toContain(toolsProvider.legend);
     });
 
@@ -536,6 +544,14 @@ describe('ToolsService', () => {
 
       expect(tools).not.toContain(toolsProvider.polar);
       expect(tools).not.toContain(toolsProvider.togglePolarOverride);
+    });
+
+    it('should not include toggle Adders/Elevations if not enabled', () => {
+      stateService.enableAddersElevation$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getModeTools();
+
+      expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
     });
   });
 
@@ -550,6 +566,11 @@ describe('ToolsService', () => {
       stateService.enableDrawingCompare$ = of(false);
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.drawingCompare);
+    });
+
+    it('should include rename drawing tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
   });
 

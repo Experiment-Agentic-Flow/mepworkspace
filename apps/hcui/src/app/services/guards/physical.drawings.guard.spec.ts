@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { PhysicalDrawingsGuard } from './physical.drawings.guard';
-import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 
 describe('Physical Drawings Guard', () => {
   const router: Router = <any>{

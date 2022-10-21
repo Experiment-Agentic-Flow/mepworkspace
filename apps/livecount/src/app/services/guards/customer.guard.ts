@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, UrlTree, Router } from '@angular/router';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CanActivate, Router, UrlTree } from '@angular/router';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';

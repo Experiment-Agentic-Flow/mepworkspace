@@ -1,0 +1,137 @@
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
+import {
+  defaultCreateToolbarItem,
+  defaultSelectToolbarItem, MEPToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { combineLatest } from 'rxjs/operators';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
+
+@Component({
+  selector: 'mep-shared-projects-desktop-ui-projects',
+  templateUrl: './projects.component.html',
+  styleUrls: ['./projects.component.scss'],
+})
+export class ProjectsComponent implements OnInit {
+  @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Output() editClickEvent = new EventEmitter();
+
+  unsubscribe = new Subject();
+  toolbarItemDisabled$ = new BehaviorSubject(true);
+  selectTooltipText$ = new BehaviorSubject('');
+  editTooltipText$ = new BehaviorSubject('');
+  isNewProject: boolean;
+  additionalToolbarItems: MEPToolbarItem[];
+  hasProjects = false;
+  toolbarItems: MEPToolbarItem[];
+  selectedProjectId: string;
+  token: string;
+
+  constructor(
+    private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
+    private translocoService: TranslocoService,
+    private messageHandler: DotNetRequestMessageService
+    ) {}
+
+  ngOnInit(): void {
+    this.setProjectToolbarItems();
+    this.projectsGrid.toolbarItemDisabled$
+      .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
+      .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
+        this.toolbarItemDisabled$.next(isDisabled);
+        this.selectedProjectId = selectedProjectId;
+
+        if (allUserProjects.length < 1) {
+          this.setEmptyGridToolbarItems();
+        }
+      });
+
+    this.projectsGrid.setToolbarOrder = () => {
+      this.setToolbarOrder();
+    };
+  }
+
+  setEmptyGridToolbarItems() {
+    this.projectsGrid.toolbarItems = [
+      {
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
+        },
+      },
+    ] as MEPToolbarItem[];
+  }
+
+  getCreateText(): string {
+    return this.translocoService.translate('projects.createProject');
+  }
+
+  setToolbarOrder() {
+    let items = this.projectsGrid.gridOptions.toolbarOptions.items;
+    const additional = this.additionalToolbarItems;
+    const createItem = items.find((x) => x.template === 'createAction');
+    const editItem = items.find((x) => x.template === 'editAction');
+    const selectItem = additional.find((x) => x.template === 'selectAction');
+
+    createItem.itemClicked = (e) => {
+      this.createProject();
+    };
+
+    editItem.itemClicked = (e) => {
+      this.editProject(e);
+    };
+
+    this.projectsGrid.gridOptions.toolbarOptions.items = [editItem, selectItem, createItem];
+    this.toolbarItems = this.projectsGrid.gridOptions.toolbarOptions.items;
+  }
+
+  onChildGridRowDblClick = (e) => {
+    this.selectProject();
+  };
+
+  onCloseManageProjectPopup() {
+    this.projectsGrid.isManageProjectPopUpVisible = false;
+    this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onEditClick(event) {
+    this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
+    this.projectsFacade.getProject(event);
+  }
+
+  editProject(e) {
+    this.projectsGrid.editProject();
+  }
+
+  createProject() {
+    this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
+    this.projectsGrid.createProject();
+  }
+
+  selectProject() {
+    this.messageHandler.sendRequest('OnProjectSelected', [this.selectedProjectId]);
+    this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectSelected', projectId: this.selectedProjectId });
+  }
+
+  setProjectToolbarItems() {
+    this.additionalToolbarItems = [
+      {
+        ...defaultSelectToolbarItem,
+        id: 'selectToolbarButton',
+        disableItem$: this.toolbarItemDisabled$,
+        text: this.translocoService.translate('procurementProjects.selectProject'),
+        itemClicked: (e) => {
+          this.selectProject();
+        },
+        tooltipText$: this.selectTooltipText$,
+      },
+    ];
+  }
+}

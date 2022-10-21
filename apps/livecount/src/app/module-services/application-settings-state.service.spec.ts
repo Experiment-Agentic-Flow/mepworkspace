@@ -1,70 +1,43 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { EMPTY, of } from 'rxjs';
-import { cold } from 'jasmine-marbles';
+
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ApplicationSettingsApiService } from './application-settings-state.service';
+import { hot } from 'jasmine-marbles';
 
 describe('ApplicationSettingsApiService', () => {
-  const licenseFacade = <any>{
-    flagsLoaded$: of(),
-    license$: of(),
-    featureFlagData$: of(),
-    isCHLicenseFlag$: of(),
-  };
-  const applicationSettingsFacade = <any>{
-    companyIndustry$: of(),
-  };
-  const lauckinsSetupService = <any>{};
   const customerFacadeStub = <any>{
-    sku$: EMPTY,
     selectedCustomer$: EMPTY,
+  };
+
+  const licenseFacade = <any>{
+    featureFlagData$: of()
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ApplicationSettingsApiService,
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
+        ApplicationSettingsApiService, 
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
 
-  it('should call createLuckinsCustomer and createContractManagementDb', () => {
-    const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
-    subject.createLuckinsCustomer('customer-name', 'UK');
-
+  it('should create', () => {
+    const subject = TestBed.inject(ApplicationSettingsApiService);
     expect(subject).toBeTruthy();
   });
 
-  it('should set companyName to the name of the selected customer', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
+  describe('improveIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ImproveIndustrySelection: value } });
+        const subject = TestBed.inject(ApplicationSettingsApiService);
 
-    const subject = TestBed.inject(ApplicationSettingsApiService);
-
-    expect(subject.customerName$).toBeObservable(cold('a', { a: 'test' }));
-  });
-
-  it('should set customerId to the name of the selected customer', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountId: 'test' } });
-
-    const subject = TestBed.inject(ApplicationSettingsApiService);
-
-    expect(subject.customerId$).toBeObservable(cold('a', { a: 'test' }));
-  });
-
-  it('should set "isEUContent$" to value of "isEUContent$" flag from the license facade featureFlagData', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
-
-    const emits = [];
-    const subject = TestBed.inject(ApplicationSettingsApiService);
-    subject.isEUContent$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
+        expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

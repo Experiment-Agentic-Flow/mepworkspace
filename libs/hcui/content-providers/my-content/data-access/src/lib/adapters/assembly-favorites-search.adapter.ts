@@ -5,7 +5,8 @@ import { map } from 'rxjs/operators';
 import { FavoritesSearchService } from '../services/favorites-search.service';
 import { StateService } from '../application-services/state.service';
 import { FavoritesSearchAdapter } from './favorites-search.adapter';
-import { Catalog, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFavoritesSearchAdaper extends FavoritesSearchAdapter {

@@ -1,9 +1,9 @@
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using MEP.automation.estimate.Helper.Estimates;
 using MEP.automation.project.Helper;
 using Shouldly;
 using System;
@@ -53,13 +53,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is created and takeoff options page is shown")]
     public void ThenEstimateIsCreatedAndTakeoffOptionsPageIsShown()
     {
-      _waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("takeoff-options");
     }
 
     [Then(@"Estimate details are displayed in estimates overview page grid")]
     public void ThenEstimateDetailsAreDisplayedInEstimatesOverviewPageGrid()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
       _projectHelper.DeleteAllProjects();
     }
@@ -73,21 +73,21 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is not created and remains in estimates overview page")]
     public void ThenEstimateIsNotCreatedAndRemainsInEstimatesOverviewPage()
     {
-      _waitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("estimates");
       _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the estimator double click on the estimate in the grid")]
     public void WhenTheEstimatorDoubleClickOnTheEstimateInTheGrid()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimateHelper.OpenEstimate(createEstimateName);
     }
 
     [Then(@"Estimate is opened and audit trail page grid is displayed")]
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
       _projectHelper.DeleteAllProjects();
     }
 
@@ -100,7 +100,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator click on the estimate in the grid and click on edit icon")]
     public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickEditEstimateButton();
     }
@@ -135,7 +135,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator click on the estimate in the grid and click on delete icon")]
     public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickDeleteEstimateButton();
     }

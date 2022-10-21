@@ -3,13 +3,13 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { AssembliesFacade, CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { AssembliesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { UnitOfMeasureAndMetadata, UnitRepository, UnitType } from '@hcworkspace/ecui/units/data-access';
+import { UnitOfMeasureAndMetadata, UnitRepository, UnitType } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-access';
 import { of } from 'rxjs';

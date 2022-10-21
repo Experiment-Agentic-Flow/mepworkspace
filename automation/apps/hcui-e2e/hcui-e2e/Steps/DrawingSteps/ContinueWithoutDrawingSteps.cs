@@ -1,13 +1,13 @@
 using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
 using Shouldly;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Steps.ContinueWithoutDrawing
+namespace hcui_e2e.Steps.DrawingSteps
 {
   [Binding]
   public class ContinueWithoutDrawingStep
@@ -33,7 +33,7 @@ namespace hcui_e2e.Steps.ContinueWithoutDrawing
     public void ThenTheFullscreenTakeoffPageIsDisplayed()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("audit-trail", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("audit-trail");
 
       string URL = _webDriverManager.WebDriver.Url;
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail");

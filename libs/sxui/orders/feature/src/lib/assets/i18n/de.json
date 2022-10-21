@@ -17,13 +17,18 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
-    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden "
+    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden ",
+    "sendOrderSuccess": "Bestellung erfolgreich per E-Mail verschickt und Details gespeichert",
+    "sendOrderFailure": "Die Bestellung konnte nicht versendet werden",
+    "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
+    "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
+    "emailFromName": "From {{name}}"
   },
-  "returnToBOM": "Zurück zur Stückliste",
+  "return": "Zurück",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Bestellung löschen",
   "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
@@ -34,18 +39,33 @@
     "continue": "Ja, löschen",
     "cancel": "Abbrechen"
   },
+  "saveOrderSuccess": "Die Bestellung wurde erfolgreich gespeichert",
+  "saveOrderFailure": "Die Bestellung konnte nicht gespeichert werden",
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
     "ordered": "Bestellt",
-    "declined": "Abgelehnt"
+    "declined": "Abgelehnt",
+    "changesPending": "Anstehende Änderungen",
+    "unknown": "Unbekannt"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",
+    "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
+    "costCode": "Cost Code",
+    "requiredWarning": "Required to sync to ERP",
+    "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
+    "submittedPrice": "Angegebener Preis",
+    "supplierPrice": "Lieferantenpreis",
     "quantity": "Menge",
+    "submittedQuantity": "Angegebene Menge",
+    "supplierQuantity": "Lieferant Menge",
+    "resolution": "Klärung",
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
@@ -60,7 +80,17 @@
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
-    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt"
+    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
+    "syncConfirmation": {
+      "title": "Sync to your ERP?",
+      "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
+      "continue": "Yes, sync",
+      "cancel": "No, do not sync"
+    },
+    "syncCompleted": "Sync to ERP Completed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
+    "syncedOn": "Synced on"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
@@ -70,5 +100,31 @@
     "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
     "cancel": "Abbrechen",
     "continue": "Fortfahren"
-  }
+  },
+  "orderListGrid": {
+    "po#": "Bestellnummer",
+    "supplier": "Lieferant",
+    "projectName": "Name des Projekts",
+    "bomName": "Stücklistenname",
+    "needByDate": "Erforderlich-bis-Datum",
+    "lastModified": "Zuletzt geändert",
+    "totalOrderAmount": "Gesamtkosten der Bestellung",
+    "totalOfItems": "Gesamtmenge der Bestellung",
+    "status": "Status",
+    "dateFormat": "dd.MM.yyyy",
+    "noData": "Keine Daten"
+  },
+  "projects": "Projekte",
+  "orders": "Bestellungen",
+  "zeroQtyItemsDialog": {
+    "title": "Nullmengen-Positionen",
+    "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
+  "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "search": "Suche",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }

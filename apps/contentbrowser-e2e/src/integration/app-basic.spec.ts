@@ -28,16 +28,6 @@ test.describe('Content Browser basic tests', () => {
     expect(page.url()).toContain(localhost);
   });
 
-  test('Test should check if all the category filters are visible on the page', async () => {
-    const categoryElements = await pageObject.getAllCategories();
-    const firstCategory = categoryElements.nth(0);
-    const secondCategory = categoryElements.nth(1);
-
-    expect(await categoryElements.count()).toBe(2);
-    expect(await firstCategory.textContent()).toBe('Discipline');
-    expect(await secondCategory.textContent()).toBe('Manufacturer');
-  });
-
   test('Test should check if all the selection buttons are visible on the page', async () => {
     const selectionButtonElements = await pageObject.getGridSelectionButtons();
     const firstSelectionButton = selectionButtonElements.nth(0);
@@ -82,24 +72,6 @@ test.describe('Content Browser basic tests', () => {
     expect(await breadcrumb.count()).toBe(3);
   });
 
-  test('Test should check if there are children for category', async () => {
-    await pageObject.navigateByButtonsText(['Discipline', 'Piping']);
-
-    const childrenCategory = await pageObject.getCategoryChildren();
-
-    expect(await childrenCategory.count()).toBeGreaterThan(0);
-  });
-
-  test('Test should check if tree view list is equal to the image view list', async () => {
-    await pageObject.navigateByButtonsText(['Discipline', 'Piping']);
-
-    const childrenCategory = await pageObject.getCategoryChildren();
-    const numberOfChildrenCategory = await childrenCategory.count();
-    const childrenGridSelection = await pageObject.getGridSelectionButtons();
-
-    expect(await childrenGridSelection.count()).toBe(numberOfChildrenCategory);
-  });
-
   test('Test should check if the entity list is populated', async () => {
     await pageObject.navigateByButtonsText(['Discipline', 'Piping', 'Mechanical Equipment', 'Centrifugal Pump']);
 
@@ -137,5 +109,9 @@ test.describe('Content Browser basic tests', () => {
     expect(page.url()).toContain('details');
     expect(errorBorder).toEqual('1px solid rgb(213, 42, 51)');
     expect(await errorMessage.textContent()).toBe('An unknown error has occurred.');
+  });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

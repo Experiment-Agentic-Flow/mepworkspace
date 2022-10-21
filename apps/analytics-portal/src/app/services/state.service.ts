@@ -78,7 +78,7 @@ export class StateService {
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
   constructor(private messageService: MessageService, private notificationService: NotificationService,
-    private modalService: ModalService, public customerService: CustomerService, private router: Router,
+    public modalService: ModalService, public customerService: CustomerService, private router: Router,
     public storageService: StorageService) {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
@@ -266,7 +266,16 @@ export class StateService {
 
   public deleteAlert(alert: AlertViewModel){
     let alertList = this.alerts;
-    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
+    this.setAlerts(alertList);
+  }
+
+  public editAlert(alert: AlertViewModel){
+    const alertList = this.alerts;
+    const index = alertList.indexOf(
+      alertList.find((x) => x.alertDefinitionId === alert.alertDefinitionId)
+    );
+    alertList[index] = alert;
     this.setAlerts(alertList);
   }
 

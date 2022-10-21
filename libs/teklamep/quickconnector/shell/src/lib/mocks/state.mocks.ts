@@ -32,7 +32,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '25269580-5548-4003-a541-7685e624d795'
+            category: '',
+            trimbleId: '25269580-5548-4003-a541-7685e624d795',
+            trimbnail: ''
           }
         ]
       },
@@ -44,7 +46,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       },
@@ -56,7 +60,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       }
@@ -116,7 +122,8 @@ export class StateMocks {
             language: 'EN-EN',
             productSeries: '2M short',
             normId: 0
-          }
+          },
+          trimbnail: ''
       }];
   }
 
@@ -152,7 +159,8 @@ export class StateMocks {
             language: 'EN-EN',
             productSeries: '2M short',
             normId: 0
-          }
+          },
+          trimbnail: ''
       }];
   }
 
@@ -184,7 +192,8 @@ export class StateMocks {
             language: 'EN-EN',
             productSeries: '2M short',
             normId: 0
-          }
+          },
+          trimbnail: ''
       }];
   }
 
@@ -198,7 +207,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: 'Unspecified Copper 2M short 28 28 28 28',
-            trimbleId: '25269580-5548-4003-a541-7685e624d795'
+            category: '',
+            trimbleId: '25269580-5548-4003-a541-7685e624d795',
+            trimbnail: ''
           }
         ]
       },
@@ -210,7 +221,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       },
@@ -222,7 +235,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       }
@@ -239,7 +254,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: 'Unspecified Copper 2M short    ',
-            trimbleId: '25269580-5548-4003-a541-7685e624d795'
+            category: '',
+            trimbleId: '25269580-5548-4003-a541-7685e624d795',
+            trimbnail: ''
           }
         ]
       },
@@ -251,7 +268,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       },
@@ -263,7 +282,9 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83'
+            category: '',
+            trimbleId: '386b1afe-382c-4cc6-af26-c3b95e3d0d83',
+            trimbnail: ''
           }
         ]
       }

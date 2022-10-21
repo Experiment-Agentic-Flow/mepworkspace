@@ -187,6 +187,9 @@ export class MockStateService {
   public deleteAlert() {
   }
 
+  public editAlert(){
+  }
+
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
   }

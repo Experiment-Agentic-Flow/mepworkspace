@@ -20,6 +20,7 @@ import { RequestConnectionDialogComponent } from './components/request-connectio
 import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { DistributorsSelectComponent } from './components/distributors-select/distributors-select.component';
 import { RequestDistributorComponent } from './components/request-distributor/request-distributor.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -67,6 +68,7 @@ export const distributorsFeatureRoutes: Route[] = [
     RouterModule,
     SharedLegacyUiModule,
     SharedContentDistributorSharedLegacyUiModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     DistributorManagementComponent,

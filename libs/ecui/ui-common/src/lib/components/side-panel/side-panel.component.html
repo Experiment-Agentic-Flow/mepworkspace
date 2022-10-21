@@ -10,7 +10,7 @@
             <div class="col-auto p-0">
                 <!-- Doesn't work
                 <icon-button id="pin" icon="common:pushpin" pressedColor="#009AD9" [pressed]="!pinUp" (click)="togglePin()"
-                    title="{{tl('pinUp')}}" pressedTitle="{{tl('pinDown')}}" fontIcon="false" [shouldShowCircle]="true"
+                    title="{{tl('pinUp')}}" pressedTitle="{{tl('pinDown')}}" [isSvgIcon]="true" [isCircular]="true"
                     style="position: relative">
                 </icon-button>-->
                 <!-- Always pinned down 
@@ -21,7 +21,7 @@
             </div>
             <div class="col-auto p-0">
                 <icon-button #close id="close" icon="content_close" (click)="hide()" click-on-enter-or-space
-                    data-toggle="tooltip" data-placement="top" title="{{tl('close')}}" fontIcon="true" [shouldShowCircle]="true"
+                    data-toggle="tooltip" data-placement="top" title="{{tl('close')}}" [isCircular]="true"
                     style="position: relative">
                 </icon-button>
             </div>

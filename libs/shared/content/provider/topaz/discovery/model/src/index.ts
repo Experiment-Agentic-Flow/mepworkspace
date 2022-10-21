@@ -1,0 +1,5 @@
+export * from './lib/shared-content-provider-topaz-discovery-model.module';
+export * from './lib/discovery-item-view.model';
+export * from './lib/discovery-item.model';
+export * from './lib/discovery-responses.model';
+export * from './lib/discovery-search-filter.model';

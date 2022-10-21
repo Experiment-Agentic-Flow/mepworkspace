@@ -5,6 +5,7 @@ import { DataType } from "./datatype"
 //import { LocaleFormats } from '../util/Region'
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
+import { Guid } from "guid-typescript";
 
 export class FieldUtils {
 
@@ -34,6 +35,29 @@ export class FieldUtils {
         //
         //return undefined;
     }
+
+    static findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
+      if (!findMatchCase) {
+          findIn = FieldUtils.toLocaleLowerCase(findIn);
+      }
+  
+      // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
+      const ix = findIn.indexOf(textToFind);
+  
+      if (!findMatchWholeWord)
+          return ix >= 0;
+      
+      if (ix < 0)
+          return false;
+  
+      //whole word
+      const lengthOfFind = textToFind.length;
+      const lengthOfFindIn = findIn.length;
+      const before = ix === 0 || !findIn[ix-1].isAlphaNumeric();
+      const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix+lengthOfFind].isAlphaNumeric();
+      return before && after;
+    }
+
 
     static toLocaleNumberString(value: number): string {
         if ( ! value)
@@ -491,6 +515,40 @@ export class FieldUtils {
 
       return pathArray;
     }
+
+    static getCopyOfName(existingName: string, existingNames: string[], maxLength: number, copyOfTemplate: string, copyNOfTemplate: string, nameTag = "[[name]]", countTag = "[[count]]"): string {
+
+      let newName = copyOfTemplate.replace(nameTag, existingName);
+  
+      if (newName.length > maxLength)
+        newName = newName.substring(0, maxLength);
+  
+      if (existingNames.indexOf(newName) < 0)
+        return newName;
+  
+      let count = 2;
+      while (true) {
+        newName = copyNOfTemplate.replace(nameTag, existingName);
+        newName = newName.replace(countTag, count.toString());
+  
+        if (newName.length > maxLength)
+          newName = newName.substring(0, maxLength);
+  
+        if (existingNames.indexOf(newName) < 0)
+          break;
+  
+        // We are very likely to find an unused sequential name quickly, but we put an arbitrary limit of 99 with a fallback unique name (but ugly)
+        if (count > 99) {
+          newName = "_" + Guid.create().toString();
+          break;
+        }
+  
+        ++count;
+      }
+  
+       return newName;
+    }
+  
 }
 
 // reconsider where this should live

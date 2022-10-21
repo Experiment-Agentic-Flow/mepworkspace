@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
-import { SharedEstimatesDataAccessStateService } from './shared-estimates-data-access-state.service';
 import { of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { SharedEstimatesDataAccessStateService } from './shared-estimates-data-access-state.service';
 
 describe('SharedEstimatesDataAccessStateService', () => {
   const licenseFacadeStub = <any>{

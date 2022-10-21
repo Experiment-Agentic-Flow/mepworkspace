@@ -1,27 +1,28 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { Injectable, OnDestroy } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
-import {
-  ContentProvider,
-  DiscriminatorIndustry,
-  PhysicalDrawing,
-  WbsNode,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { getCurrencySymbol } from '@angular/common';
+import { Injectable, OnDestroy } from '@angular/core';
+import {
+    ContentProvider,
+    DiscriminatorIndustry,
+} from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { filter, map, takeWhile } from 'rxjs/operators';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -52,7 +53,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureLineItemAttachments$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
-  isDevAutomaticFittings$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
@@ -60,6 +60,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
+  userName$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -69,7 +70,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -122,7 +124,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
-    this.isDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
@@ -140,6 +141,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+    this.userName$ = this.mepAuthenticateFacade.userName$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -152,6 +154,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   toggleAttachmentsSlider(isOpened: boolean) {
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
+  }
+
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
   ngOnDestroy() {

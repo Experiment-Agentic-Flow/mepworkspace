@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -385,12 +389,11 @@ describe('Utilities', () => {
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementY).toBe(false);
     });
 
-    [
-      AnnotationsConstants.GROUP_TYPE.arrow,
-      AnnotationsConstants.GROUP_TYPE.calibrationLine,
-    ].forEach((groupType) => {
+    [AnnotationsConstants.GROUP_TYPE.arrow, AnnotationsConstants.GROUP_TYPE.calibrationLine].forEach((groupType) => {
       it(`should set behavior for circle if groupType is arrow and calibration line`, () => {
         const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
 

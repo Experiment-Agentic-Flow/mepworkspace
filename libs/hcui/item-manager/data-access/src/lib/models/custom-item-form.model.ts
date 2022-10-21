@@ -1,4 +1,4 @@
-﻿import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+﻿import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 
 export interface CustomItemFormModel {
   id?: string;

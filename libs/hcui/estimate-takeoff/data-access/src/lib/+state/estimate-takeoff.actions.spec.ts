@@ -47,6 +47,18 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
+  it('should return duplicateEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Estimate Line Item',
+      );
+  });
+
+  it('should return duplicateEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Estimate Line Item Success',
+      );
+  });
+
   it('should return setLineItemDescriptionUniqueError action', () => {
     expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }).type).toBe(
       '[EstimateTakeoff] Set Line Item Description Unique Error'
@@ -156,12 +168,27 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
 
-  it('should return deleteLineItemsSuccess action', () => {
+  it('should return saveLineItemsBySagaSuccess action', () => {
     expect(
-      EstimateTakeoffActions.saveTakeoff({
-        annotationGroup: {} as any,
-        lineItems: [{} as any],
+      EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+        lineItems: [<EstimateLineItem>{}],
       }).type
-    ).toBe('[EstimateTakeoff] Save Takeoff');
+    ).toBe('[EstimateTakeoff] Save Line Item By Saga Success');
+  });
+
+  it('should return saveTakeoffBySagaError action', () => {
+    expect(EstimateTakeoffActions.saveTakeoffBySagaError().type).toBe('[EstimateTakeoff] Save Takeoff By Saga Error');
+  });
+
+  it('should return initializeStateForSagaTakeoff action', () => {
+    expect(EstimateTakeoffActions.initializeStateForSagaTakeoff().type).toBe(
+      '[EstimateTakeoff] Initialize State For Saga Takeoff'
+    );
+  });
+
+  it('should return retryStateForSagaTakeoff action', () => {
+    expect(EstimateTakeoffActions.retryStateForSagaTakeoff().type).toBe(
+      '[EstimateTakeoff] Retry State For Saga Takeoff'
+    );
   });
 });

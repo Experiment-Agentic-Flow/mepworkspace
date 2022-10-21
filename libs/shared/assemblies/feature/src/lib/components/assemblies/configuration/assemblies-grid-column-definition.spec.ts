@@ -1,69 +1,85 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { AssembliesGridComponent } from './../assemblies-grid.component';
-import { AssembliesGridConfig } from './assemblies-grid-config';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 
 describe('AssembliesGridColumnDefinition', () => {
-  let component: AssembliesGridComponent;
-  let fixture: ComponentFixture<AssembliesGridComponent>;
-
-  beforeEach(async () => {
-    const mockGridOptions = <MEPGridOptions>{
-      columns: [
-        { dataField: 'description' },
-        { dataField: 'createdDate' },
-        { dataField: 'createdBy' },
-        { dataField: 'modifiedDate' },
-        { dataField: 'modifiedBy' },
-      ],
-    };
-    const gridConfigStub = MockService(AssembliesGridConfig, {
-      getGridOptions: () => {
-        return mockGridOptions;
-      },
-    });
-
-    const assembliesFacadeStub = {
-      get assemblyItems$() {
-        return of();
-      },
-      loadAssemblyItems() { return of([]);},
-      getAssembly(){  return of();}
-    }
-
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AssembliesGridComponent, MockComponent(MEPGridComponent)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
-        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-      ],
-    }).compileComponents();
-
-    it('should create', () => {
-      fixture = TestBed.createComponent(AssembliesGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component).toBeTruthy();
-    });
-
-    describe('Grid options', () => {
-      it('should set the right columns for the grid and the editing mode to cell', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const dataFields = ['description', 'creatednDate', 'createdBy', 'modifiedDate', 'modifiedBy'];
-
-        dataFields.forEach((dataField, index) => {
-          expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
-        });
-        expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-      });
+      providers: [AssembliesGridColumnDefinition],
     });
   });
+
+  describe('configure assemblies columns', () => {
+    const cases = [
+      {
+        propertyName: 'description',
+        expected: {
+          dataField: 'assetName',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'creationDate',
+        expected: {
+          dataField: 'createdDate',
+          caption: 'caption',
+          cssClass: 'read-only-cell',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '20%',
+        }
+      },
+      {
+        propertyName: 'createdBy',
+        expected: {
+          dataField: 'createdBy',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'modificationDate',
+        expected: {
+          dataField: 'modifiedDate',
+          cssClass: 'read-only-cell',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'modifiedBy',
+        expected: {
+          dataField: 'modifiedBy',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '20%',
+        },
+      }
+    ];
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+
+        const definitions = TestBed.inject(AssembliesGridColumnDefinition);
+
+        Object.keys(testData.expected).forEach((key) => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
+      });
+    })
+  })
 });
+

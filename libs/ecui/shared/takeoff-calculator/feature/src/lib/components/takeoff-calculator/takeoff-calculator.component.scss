@@ -1,0 +1,70 @@
+@import "../../../../../../../../../trimbleStyles/colors.scss";
+
+.textinput {
+    margin-left: 10px;
+    margin-right: 30px;
+    margin-top: 15px;
+  }
+  
+  .text-area {
+    font-size: 14px;
+    resize: none;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 6px;
+  }
+
+  .text-area-error {
+    font-size: 14px;
+    color: #ff0000;
+    resize: none;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 6px;
+    height: 118px;
+  }
+
+  .text-area-warning {
+    font-size: 14px;
+    color:#1014d4;
+    resize: none;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 6px;
+    height: 118px;
+  }
+  
+  .text-area-label {
+    height: 16px;
+    font-size: 12px;
+    color: #6A6976;
+    font-weight: 400;
+  }
+
+  textarea[disabled] {
+    background-color: $col_gray_light;
+  }
+
+  .link-button {
+    position: relative;
+    top: 19px;
+    width: 32px;
+    height: 32px;
+    display: inline-block;
+    margin-right: 16px;
+    padding: 5px;
+  }
+
+  .item-details {
+    padding-top: 20px;
+    font-family: 'Open Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.0015em;
+    color: #000000;
+  }
+  

@@ -106,12 +106,45 @@ describe(FilterComponent.name, () => {
       expect(component.selectedOptionsToFilter.length).toBe(entities.length);
     });
 
+    it('search else part', () =>{
+        const entities: TestEntity[] = [
+          {id: "1", firstname: "Daniel", lastname: "Weng"},
+          {id: "2", firstname: "Ed", lastname: "Downs"},
+          {id: "3", firstname: "Daniel", lastname: "Roberts"},
+        ];
+
+        component.recordSrc = entities;
+
+        const data = new FilterSource("firstname", "First Name");
+        data.filterFunc = filterUsingInclude;
+        data.valueName = data.textName = data.columnName;
+        data.displayName = "First Name";
+        data.source = entities;
+
+        component.source = [data];
+        component.selectedOptionsToFilter = [];
+
+        component.search();
+        expect(component.selectedOptionsToFilter.length).toBe(0);
+    }); 
+
+    it('Should call ngOnChanges', () => {
+      const source = new FilterSource('code', 'code');
+      const data = [source];
+      component.ngOnChanges({
+        source: new SimpleChange(null, data, null)
+      });
+      fixture.detectChanges();
+      expect(data.length).toBe(1);
+    });
+
     it('should clear filter', () => {
       component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'false'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
       component.clearFilters("firstname");
       fixture.detectChanges();
       expect(component.selectedOptionsToFilter.length).toBe(0);
-    })
+    });
+    
     it('else part for clear filter', () => {
       component.selectedOptionsToFilter = [{columnName: 'firstname',filterItem: {checked: 'true'} }, {columnName: 'firstname', filterItem: {checked: 'false'} }];
       component.clearFilters("firstname");

@@ -5,6 +5,8 @@ export interface QuoteCreateRequestModel {
   customerName: string;
   quoteName: string;
 
+  isSplitPriceLabourUnitEnabled: boolean;
+
   estimateId: string;
   estimateNumber?: string;
   estimateName?: string;

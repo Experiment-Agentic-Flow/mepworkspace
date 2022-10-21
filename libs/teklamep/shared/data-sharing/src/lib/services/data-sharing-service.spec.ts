@@ -4,32 +4,15 @@
 
 import { TestBed } from '@angular/core/testing';
 import { DataSharingService } from './data-sharing-service';
-import { ModalService } from './modal.service';
-import { MockModalService } from './modal.service.mock';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { EventEmitter } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
 
 describe('DataSharingService', () => {
   let service: DataSharingService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: ModalService,
-          useClass: MockModalService,
-        },
-        BsModalService,
-      ],
+      providers: [],
     });
     service = TestBed.inject(DataSharingService);
-    const mockModalRef = new BsModalRef();
-    mockModalRef.content = {
-      consent: new BehaviorSubject(true),
-      errorResponse: new EventEmitter(),
-    };
-    spyOn(service.modalService, 'show').and.returnValue(mockModalRef);
   });
 
   it('should be created', () => {
@@ -37,13 +20,19 @@ describe('DataSharingService', () => {
   });
 
   it('showModal', () => {
-    spyOn(service.modalService, 'hideAll');
-    spyOn(service.modalService, 'hide');
+    const spy = spyOn(service.showModalSubject, 'next');
 
     service.showModal();
 
-    expect(service.modalService.hideAll).toHaveBeenCalledTimes(1);
-    expect(service.modalService.hide).toHaveBeenCalledTimes(1);
-    expect(service.modalService.show).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
+  it('showModal', () => {
+    const spy = spyOn(service.showModalSubject, 'next');
+    service.showModalSubject.subscribe(() => {});
+
+    service.showModal();
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

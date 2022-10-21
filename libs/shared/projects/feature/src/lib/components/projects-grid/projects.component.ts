@@ -10,7 +10,7 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
@@ -24,6 +24,7 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
+  @Input() isDeleteButtonHidden: boolean;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -113,6 +114,7 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.toolbarItemDisabled$,
+        hideItem$: of(this.isDeleteButtonHidden),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteProject(this.selectedProject);
         },
@@ -135,6 +137,11 @@ export class ProjectsComponent implements OnInit {
         },
       },
     ];
+
+    this.setToolbarOrder();
+  }
+
+  setToolbarOrder() {
     if (this.additionalGridToolbarItems) {
       this.additionalGridToolbarItems.forEach((element) => {
         this.gridOptions.toolbarOptions.items.unshift(element);

@@ -1,40 +1,36 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { OrchestrationEffects } from './orchestration.effects';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { OrchestrationFacade } from './orchestration.facade';
-import { ActionWithFeatureFlag } from './orchestration.reducer';
-import * as OrchestrationActions from './orchestration.actions';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as StylesActions from '@hcworkspace/shared/styles/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import {
-  ApplicationSettingsFacade,
-  AppSettingsActionTypes,
-  ClearCompanySettings,
-  CompanySettingsLoaded,
-  CompanySettingsSaved,
-  LoadCompanySettings,
-  SelectRegionForCompanySettings,
-  UpdateCompanySettingsLoading,
-} from '@hcworkspace/application-settings';
+import { inject, TestBed } from '@angular/core/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { MockService } from 'ng-mocks';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  clearApplicationSettings,
+  loadApplicationSettings,
+  loadApplicationSettingsSuccess,
+  saveApplicationSettingsSuccess,
+  selectRegionForApplicationSettings,
+  updateApplicationSettingsLoading
+} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
-} from '@hcworkspace/shared/drawings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+  UpdateCustomerForDrawingsOfEstimateSuccess
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import * as OrchestrationActions from './orchestration.actions';
+import { OrchestrationEffects } from './orchestration.effects';
+import { OrchestrationFacade } from './orchestration.facade';
+import { ActionWithFeatureFlag } from './orchestration.reducer';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -55,24 +51,6 @@ describe('Orchestration effects', () => {
       },
     };
 
-    const customerFacadeStub = <any>{
-      get sku$() {
-        return EMPTY;
-      },
-    };
-
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(),
-    };
-    
-    const aptrinsicServiceStub = {
-      aptrinsicIdentify() {},
-    };
-    
-    const tokenParserService = {
-      decodeJwtClaims() {},
-    };
-
     const sharedLayerStateServiceStub = <any>{
       featureLayers$: of(true),
     };
@@ -81,15 +59,10 @@ describe('Orchestration effects', () => {
       imports: [TranslocoTestingModule],
       providers: [
         OrchestrationEffects,
-        { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
-        { provide: TokenParserService, useFactory: () => tokenParserService },
         provideMockActions(() => actions$),
       ],
     });
@@ -104,7 +77,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+      expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
     });
   });
 
@@ -112,7 +85,7 @@ describe('Orchestration effects', () => {
     it('should dispatch ClearCompanySettings on loadLicenseSuccess action', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess });
-      expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
+      expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: clearApplicationSettings() }));
     });
   });
 
@@ -121,13 +94,15 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
-      actions$ = hot('a', { a: new CompanySettingsLoaded({ region } as CompanySettings) });
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region } as ApplicationSettings }),
+      });
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
-          a: OrchestrationActions.sendGainsightInfo(),
+          a: LoginOrchestrationActions.sendGainsightInfo(),
           b: LicenseActions.loadFeatureFlagsByGroup({ region }),
-          c: new UpdateCompanySettingsLoading(true),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
     });
@@ -136,13 +111,15 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
-      actions$ = hot('a', { a: new CompanySettingsSaved({ region } as CompanySettings) });
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region } as CompanySettings }),
+      });
 
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
-          a: OrchestrationActions.sendGainsightInfo(),
+          a: LoginOrchestrationActions.sendGainsightInfo(),
           b: LicenseActions.loadFeatureFlagsByGroup({ region }),
-          c: new UpdateCompanySettingsLoading(true),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
     });
@@ -151,7 +128,7 @@ describe('Orchestration effects', () => {
   describe('selectRegion$', () => {
     it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
+      actions$ = hot('a', { a: selectRegionForApplicationSettings() });
       expect(subject.selectRegion$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToRegion() }));
     });
   });
@@ -161,7 +138,7 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
       actions$ = hot('a', { a: OrchestrationActions.navigateToHome });
       expect(subject.updateCompanySettingsLoading$).toBeObservable(
-        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
     });
   });
@@ -494,135 +471,6 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(hot('-'));
-    });
-  });
-
-  describe('sendGainSightInfo', () => {
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const tokenValue = {
-        given_name: 'test',
-        family_name: 'test2',
-      };
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
-
-      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
-
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const tokenValue = {
-        family_name: null,
-        given_name: null,
-        'http://wso2.org/claims/firstname': 'test',
-        'http://wso2.org/claims/lastname': 'test2',
-      };
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
-
-      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
-
-    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
-
-      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'unknown',
-            lastName: 'unknown',
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
     });
   });
 });

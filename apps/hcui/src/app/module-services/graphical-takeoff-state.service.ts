@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -21,12 +22,12 @@ export class GraphicalTakeoffStateService extends StateService {
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  featureDevAutomaticFittings$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
+  userId$: Observable<string>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -40,13 +41,13 @@ export class GraphicalTakeoffStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade
   ) {
     super();
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
@@ -60,6 +61,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
+    this.userId$ = this.mepAuthenticationFacade.userId$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

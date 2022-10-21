@@ -1,19 +1,23 @@
 import { Injectable } from '@angular/core';
-import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
-  AppSettingsActionTypes,
-  LoadCompanySettings,
-  CompanySettingsLoaded,
-  ClearCompanySettings,
-  CompanySettingsSaved,
-  UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-} from '@hcworkspace/application-settings';
+  loadApplicationSettings,
+  loadApplicationSettingsSuccess,
+  clearApplicationSettings,
+  saveApplicationSettingsSuccess,
+  updateApplicationSettingsLoading,
+  applicationSettingsFailure,
+  selectRegionForApplicationSettings,
+} from '@hcworkspace/shared/application-settings/data-access';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -36,16 +40,16 @@ import {
   NewCustomerSelection,
   RequestInitialFeatureFlags,
   RequestTrial,
-} from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import cloneDeep from 'lodash/cloneDeep';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -99,8 +103,8 @@ export class LoginOrchestrationEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
-      switchMap(() => of(new UpdateCompanySettingsLoading(false))),
+      ofType(LicenseActionTypes.FeatureFlagError, applicationSettingsFailure),
+      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))),
       tap(() => this.router.navigate(['apiError']))
     )
   );
@@ -168,13 +172,13 @@ export class LoginOrchestrationEffects {
   clearCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.LicenseCheckedOut),
-      map(() => new ClearCompanySettings())
+      map(() => clearApplicationSettings())
     )
   );
 
   checkSessionAcquired$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AppSettingsActionTypes.ClearCompanySettings),
+      ofType(clearApplicationSettings),
       map(() => new GetSession())
     )
   );
@@ -189,14 +193,14 @@ export class LoginOrchestrationEffects {
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-      map(() => new LoadCompanySettings())
+      map(() => loadApplicationSettings())
     )
   );
 
   selectRegion$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
+        ofType(selectRegionForApplicationSettings),
         tap(() => this.router.navigate(['region']))
       ),
     { dispatch: false }
@@ -204,14 +208,11 @@ export class LoginOrchestrationEffects {
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-        AppSettingsActionTypes.CompanySettingsLoaded,
-        AppSettingsActionTypes.CompanySettingsSaved
-      ),
+      ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
       mergeMap((action) => [
         OrchestrationActions.sendGainsightInfo(),
-        new LoadFeatureFlagsByGroup(action.payload.region),
-        new UpdateCompanySettingsLoading(true),
+        new LoadFeatureFlagsByGroup(action.applicationSettings.region),
+        updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       ])
     )
   );
@@ -222,7 +223,7 @@ export class LoginOrchestrationEffects {
       tap(() => {
         this.router.navigate(['projects']);
       }),
-      switchMap(() => of(new UpdateCompanySettingsLoading(false)))
+      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false })))
     )
   );
 
@@ -326,13 +327,13 @@ export class LoginOrchestrationEffects {
   updateSettingsWithCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerForestWbsSuccess),
-      withLatestFrom(this.appSettingsFacade.companySettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      withLatestFrom(this.appSettingsFacade.applicationSettings$),
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return new SaveCompanyWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
@@ -340,20 +341,20 @@ export class LoginOrchestrationEffects {
   updateWbsForestAndAdditionalTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.updateWbsForestAndTrees),
-      withLatestFrom(this.appSettingsFacade.companySettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      withLatestFrom(this.appSettingsFacade.applicationSettings$),
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return new SaveCompanyWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
 
   saveCompanyWbsForestSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AppSettingsActionTypes.SaveCompanyWbsForestSuccess),
+      ofType(saveApplicationWbsForestSuccess),
       map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );
@@ -377,7 +378,7 @@ export class LoginOrchestrationEffects {
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
           this.customerFacade.customer$,
-          this.appSettingsFacade.companySettings$
+          this.appSettingsFacade.applicationSettings$
         ),
         map(([_, sessionToken, license, customer, companySettings]) => {
           const userFields = new GainsightUser();

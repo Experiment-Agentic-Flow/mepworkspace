@@ -11,7 +11,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
 import { MockMatIconComponent } from '../edit-formula/edit-formula.component.spec';
 

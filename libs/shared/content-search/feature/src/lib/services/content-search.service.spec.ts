@@ -16,6 +16,7 @@ import {
   ISearchResultsPanelComponent,
   ResultsGridComponent,
   PageChangeParams,
+  SearchComponentConfig,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
@@ -30,6 +31,7 @@ class MockContentSearchAdapter implements ContentSearchAdapter {
   pageSize = 7;
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
+  resultsFilteringSupported = false;
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
@@ -39,6 +41,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = null;
   selectedSearchProviderId = '';
+  isFilterIconVisible=false;
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -65,6 +68,7 @@ class MockProviderConfig implements ContentSearchProviderConfig {
   components = {
     searchComponent: {
       componentOverride: undefined,
+      componentConfig: undefined
     },
     resultsComponent: {
       componentConfig: undefined,
@@ -241,7 +245,7 @@ describe('ContentSearchService', () => {
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
           ContentPanelComponentKey.searchBar,
-          MockSearchBarComponent
+          MockSearchBarComponent,undefined
         );
       });
 
@@ -267,7 +271,8 @@ describe('ContentSearchService', () => {
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
           ContentPanelComponentKey.searchBar,
-          SearchBarComponent
+          SearchBarComponent,
+          undefined
         );
       });
 

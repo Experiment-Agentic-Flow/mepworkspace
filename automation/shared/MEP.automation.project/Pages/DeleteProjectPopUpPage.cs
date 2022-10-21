@@ -1,33 +1,32 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
 
 namespace MEP.automation.project.Pages
 {
-  class DeleteProjectPopUpPage : BasePageModel
+  public class DeleteProjectPopUpPage : BasePageModel
   {
-    public IWebElement YesDeleteButtonInModelDialog => WebDriver.FindElement(By.Id("modalSubmit"));
-    public IWebElement CancelButtonInModelDialog => WebDriver.FindElement(By.Id("modalCancel"));
-    public CreateProjectPopUpPage _createProjectPopUpPage;
-    public WebDriverManager _webDriverManager;
     public DeleteProjectPopUpPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
-      _webDriverManager = WebDriverManager;
+
     }
+
+    // *********************************                   By Elements                   *****************************************************
+    private By _byModalCancel = By.Id("modalCancel");
+    private By _byModalSubmit = By.Id("modalSubmit");
+
+    // *********************************                   IWebElements                  *****************************************************
+    private IWebElement CancelButtonInModelDialog => WebDriver.FindElement(_byModalCancel);
+    private IWebElement YesDeleteButtonInModelDialog => WebDriver.FindElement(_byModalSubmit);
+
+    // *********************************                   Methods                       *****************************************************
     public void ClickYesDeleteButtonInPrompt()
-    {
-      _createProjectPopUpPage = new CreateProjectPopUpPage(_webDriverManager);
-      WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
+    {     
+      WaitHelper.WaitUntilElementIsVisible(_byModalSubmit);
       ActionsHelper.Click(YesDeleteButtonInModelDialog);
     }
     public void ClickCancelButtonInPrompt()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.Id("modalCancel"));
+      WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
       ActionsHelper.Click(CancelButtonInModelDialog);
     }
   }

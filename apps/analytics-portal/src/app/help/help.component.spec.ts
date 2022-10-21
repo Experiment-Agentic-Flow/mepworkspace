@@ -28,6 +28,10 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
 import { HelpComponent } from './help.component';
 import { HttpClientModule } from '@angular/common/http';
 import { EventEmitter } from '@angular/core';
+import { MockComponent } from 'ng-mocks';
+import { MockModalService } from '../../testing/mocks/mock-modal.service';
+import { MockReportsService } from '../../testing/mocks/mock-reports.service';
+import { ReportsService } from '../services/reports.service';
 
 
 describe('HelpComponent', () => {
@@ -36,7 +40,13 @@ describe('HelpComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HelpComponent],
+      declarations: [HelpComponent,
+        MockComponent(ContactInformationComponent),
+        MockComponent(ReleaseNotesComponent),
+        MockComponent(ProfileComponent),
+        MockComponent(AboutComponent),
+        MockComponent(TermsOfServiceComponent),
+        MockComponent(SubscriptionsComponent),],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReleaseNotesService, useClass: MockReleaseNoteService },
@@ -45,9 +55,11 @@ describe('HelpComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: SubscriptionsService, useClass: MockSubscriptionService },
         { provide: IdentityService, useClass: MockIdentityService },
-        ModalService
+        { provide: ModalService, useClass: MockModalService},
+        { provide: ReportsService, useClass: MockReportsService},
+        { provide: CustomerService, useClass: MockCustomerService }
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
+      imports: [OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
 
     })
       .compileComponents();
@@ -102,22 +114,16 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.internal);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
-    const card6 = fixture.debugElement.query(By.css('#contGuideCard'));
-    const card7 = fixture.debugElement.query(By.css('#distGuideCard'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#manfGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#manfReleaseCard'));
+    const distGuideCard = fixture.debugElement.query(By.css('#distGuideCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeTruthy();
-    expect(card3).toBeTruthy();
-    expect(card4).toBeTruthy();
-    expect(card5).toBeTruthy();
-    expect(card6).toBeTruthy();
-    expect(card7).toBeTruthy();
+    expect(manfGuideCard).toBeTruthy();
+    expect(scoreCard).toBeTruthy();
+    expect(manfReleaseCard).toBeTruthy();
+    expect(distGuideCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
 
@@ -125,52 +131,40 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.manufacturer);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#manfGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#manfReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#manfGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#manfReleaseCard'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeTruthy();
-    expect(card3).toBeTruthy();
-    expect(card4).toBeTruthy();
-    expect(card5).toBeTruthy();
+    expect(manfGuideCard).toBeTruthy();
+    expect(scoreCard).toBeTruthy();
+    expect(manfReleaseCard).toBeTruthy();
   });
 
   it('should show the appropriate cards for the distributor user role when calling calculateCardVisibility()', async () => {
     component.calculateCardVisibility(CustomerRole.distributor);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#distGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#distReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
+    const distGuideCard = fixture.debugElement.query(By.css('#distGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const distReleaseCard = fixture.debugElement.query(By.css('#distReleaseCard'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeFalsy();
-    expect(card3).toBeFalsy();
-    expect(card4).toBeFalsy();
-    expect(card5).toBeFalsy();
+    expect(distGuideCard).toBeTruthy();
+    expect(scoreCard).toBeFalsy();
+    expect(distReleaseCard).toBeFalsy();
   });
 
   it('should show the appropriate cards for the contractor user role when calling calculateCardVisibility()', async () => {
     component.calculateCardVisibility(CustomerRole.contractor);
     fixture.detectChanges();
 
-    const card1 = fixture.debugElement.query(By.css('#contGuideCard'));
-    const card2 = fixture.debugElement.query(By.css('#scoreCard'));
-    const card3 = fixture.debugElement.query(By.css('#contReleaseCard'));
-    const card4 = fixture.debugElement.query(By.css('#introCard'));
-    const card5 = fixture.debugElement.query(By.css('#contentPlacementCard'));
+    const contGuideCard = fixture.debugElement.query(By.css('#contGuideCard'));
+    const scoreCard = fixture.debugElement.query(By.css('#scoreCard'));
+    const contReleaseCard = fixture.debugElement.query(By.css('#contReleaseCard'));
     const contCardTitle = fixture.debugElement.query(By.css('#contractorGuideTitle'));
 
-    expect(card1).toBeTruthy();
-    expect(card2).toBeFalsy();
-    expect(card3).toBeFalsy();
-    expect(card4).toBeFalsy();
-    expect(card5).toBeFalsy();
+    expect(contGuideCard).toBeTruthy();
+    expect(scoreCard).toBeFalsy();
+    expect(contReleaseCard).toBeFalsy();
     expect(contCardTitle.nativeElement.innerHTML).not.toContain('Contractor');
   });
 

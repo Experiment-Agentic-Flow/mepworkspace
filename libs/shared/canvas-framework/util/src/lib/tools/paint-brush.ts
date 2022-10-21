@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -31,15 +31,13 @@ export default class PaintBrushTool {
     return;
 
     function onMouseUp() {
-      if (ActiveCanvas.canvas.isDrawingMode === true && !ActiveMode.isPanning &&
-        ActiveMode.mode.name !== MODES.pan) {
+      if (ActiveCanvas.canvas.isDrawingMode === true && !ActiveMode.isPanning && ActiveMode.mode.name !== MODES.pan) {
         ActiveCanvas.canvas.isDrawingMode = false;
       }
     }
 
     function onMouseMove() {
-      if (ActiveCanvas.canvas.isDrawingMode === false && !ActiveMode.isPanning &&
-        ActiveMode.mode.name !== MODES.pan) {
+      if (ActiveCanvas.canvas.isDrawingMode === false && !ActiveMode.isPanning && ActiveMode.mode.name !== MODES.pan) {
         ActiveCanvas.canvas.isDrawingMode = true;
 
         ActiveCanvas.canvas.freeDrawingBrush.color = ActiveTool.properties.stroke;

@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { fabric } from 'fabric';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -201,7 +201,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
 
       cancelSelection() {
         this['_groupSelector'] = null;
-      }
+      },
     };
 
     function setPositionSettings(settings: PositionSettings) {

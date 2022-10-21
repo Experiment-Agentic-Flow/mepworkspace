@@ -5,29 +5,72 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
+import { MockService } from 'ng-mocks';
+import { filter } from 'rxjs/operators';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
+  let isSplitPriceLaborEnabledSubject: BehaviorSubject<boolean>;
+  let translationLoaded: boolean;
   beforeEach(() => {
-    const discoverySearchAdapterStub = {};
-    const discoverySearchServiceStub = {};
+    translationLoaded = false;
+    isSplitPriceLaborEnabledSubject = new BehaviorSubject(false);
+    const translocoServiceStub = MockService(TranslocoService, <any>{
+      selectTranslate(key) {
+        let translation: string;
 
-    const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
-      translate(item) {
-        return item;
+        switch (key) {
+          case `topaz.providerName`:
+            translation = 'providerName';
+            break;
+          case `topaz.catalogNumber`:
+            translation = 'catalogNumber';
+            break;
+          case `topaz.description`:
+            translation = 'description';
+            break;
+          case `topaz.size`:
+            translation = 'size';
+            break;
+          case `topaz.itemType`:
+            translation = 'itemType';
+            break;
+          case `topaz.manufacturer`:
+            translation = 'manufacturer';
+            break;
+          case `topaz.price`:
+            translation = 'price';
+            break;
+          case `topaz.laborHours`:
+            translation = 'laborHours';
+            break;
+          case `topaz.priceUnit`:
+            translation = 'priceUnit';
+            break;
+          case `topaz.priceLaborUnit`:
+            translation = 'priceLaborUnit';
+            break;
+        }
+
+        return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
       },
-    };
+    });
 
-    const stateServiceStub = {
-      isFlagsLoaded$: of(true),
-      featureFlagData$: of({
-        TruEst_DEV_PriceLabourUnit: true,
-      }),
-    };
+    const stateServiceStub = MockService(StateService, {
+      isSplitPriceLaborEnabled$: isSplitPriceLaborEnabledSubject.asObservable(),
+    });
+
+    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
+    const discoverySearchServiceStub = MockService(DiscoverySearchService, {
+      getItemDetails() {
+        return EMPTY;
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -38,6 +81,13 @@ describe('Discovery NA Electrical Content Provider', () => {
         { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scopeName,
+          },
+          multi: true,
+        },
       ],
     });
   });
@@ -50,163 +100,172 @@ describe('Discovery NA Electrical Content Provider', () => {
 
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
+      translationLoaded = true;
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.providerName).toEqual('contentProviders.topaz.providerName');
+      expect(subject.contentSearchConfig.providerName).toEqual('providerName');
     });
 
     it('should configure the provider key to match that of the provider', () => {
+      translationLoaded = true;
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.providerKey).toEqual(subject.providerKey);
+      expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
     });
 
     it('should configure the content search adapter', () => {
-      const mockSearchProvider = TestBed.inject(DiscoverySearchAdapter);
+      translationLoaded = true;
+      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchProvider);
+      expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
     });
 
-    describe('Results Component Configuration for US', () => {
+    it('should configure the content search adapter with price labor unit enabled', () => {
+      isSplitPriceLaborEnabledSubject.next(true);
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(
+        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
+      ).toBeTruthy();
+    });
+
+    it('should configure the content search adapter without price labor unit enabled', () => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(
+        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
+      ).toBeFalsy();
+    });
+
+    describe('Results Component Configuration', () => {
       it('should display the Catalogue Number column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'usCatalogueNumber',
-              caption: 'contentProviders.topaz.catalogNumber',
-              allowFiltering: true,
-              allowSorting: true,
+              dataField: 'catalogNumber',
+              caption: 'catalogNumber',
             },
           ])
         );
       });
 
       it('should display the Description column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'longDescription',
-              caption: 'contentProviders.topaz.description',
-              allowSorting: true,
+              dataField: 'itemDescription',
+              caption: 'description',
             },
           ])
         );
       });
 
       it('should display the Size column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'size',
-              caption: 'contentProviders.topaz.size',
-              allowFiltering: true,
-              allowSorting: true,
+              caption: 'size',
             },
           ])
         );
       });
 
       it('should display the Item Type column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'itemType',
-              caption: 'contentProviders.topaz.itemType',
-              allowFiltering: true,
-              allowSorting: true,
+              caption: 'itemType',
             },
           ])
         );
       });
 
       it('should display the Manufacturer Name column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
               dataField: 'manufacturerName',
-              caption: 'contentProviders.topaz.manufacturer',
-              allowFiltering: true,
-              allowSorting: true,
+              caption: 'manufacturer',
             },
           ])
         );
       });
 
-      it('should display the pricePerUnit column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: false,
-        } as any);
+      it('should display price labor unit column when split price labor unit ff is not enabled', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'pricePerUnit',
-              caption: 'contentProviders.topaz.priceLaborUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
+              dataField: 'priceLaborUnit',
+              caption: 'priceLaborUnit',
             },
           ])
         );
       });
 
-      it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: true,
-        } as any);
+      it('should display price unit column when split price labor unit ff is enabled', () => {
+        isSplitPriceLaborEnabledSubject.next(true);
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'pricePerUnit',
-              caption: 'contentProviders.topaz.priceUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
+              dataField: 'priceQuantity',
+              caption: 'priceUnit',
             },
           ])
         );
       });
 
       it('should display the Price column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'usPrice',
-              caption: 'contentProviders.topaz.price',
+              dataField: 'unitPrice',
+              caption: 'price',
               cellTextAlign: 'right',
               precision: 2,
-              allowSorting: true,
             },
           ])
         );
       });
 
       it('should display the Labor Hours column', () => {
+        translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'trimbleLabor',
-              caption: 'contentProviders.topaz.laborHours',
+              dataField: 'laborHours',
+              caption: 'laborHours',
               precision: 3,
-              allowSorting: true,
             },
           ])
         );
@@ -215,90 +274,52 @@ describe('Discovery NA Electrical Content Provider', () => {
   });
 
   describe('Content Details', () => {
-    it('should return the correctly mapped content item', () => {
-      const searchService = TestBed.inject(DiscoverySearchService);
+    [
+      { measureType: 'Count', measureTypeEnum: ItemMeasureType.Count },
+      { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
+    ].forEach((measureType) => {
+      it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'getItemDetails')
+          .withArgs('id-1')
+          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(<DiscoveryItemResponse>{}, false)
+          .and.returnValue(<DiscoveryItem>{
+            catalogNumber: 'catalog-number-1',
+            id: 'id-1',
+            itemDescription: 'item-description-1',
+            itemType: 'item-type-1',
+            laborHours: 10,
+            laborQuantity: 100,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: measureType.measureType,
+            priceLaborUnit: 100,
+            priceQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+          });
+        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-        of({
-          longDescription: 'item-description',
-          measureType: 'Other',
-          trimbleLabor: 1.5,
-          laborUnit: 'C',
-          usPrice: 10,
-          size: 'size',
-          itemId: 'item-id',
-          manufacturerName: 'manufacturer',
-          usCatalogueNumber: 'catalog-number',
-          product: 'item-type',
-          pricePerUnit: 100,
+        let item: ContentItem;
+        subject.getContentDetails('id-1').subscribe((content) => (item = content));
+
+        expect(item).toEqual({
+          catalog: Catalog.TopazNaElectrical,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
-          laborQuantity: 1,
-        })
-      );
-
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-      let item: ContentItem;
-      subject.getContentDetails('item-id').subscribe((content) => (item = content));
-
-      expect(item).toEqual({
-        catalog: Catalog.TopazNaElectrical,
-        catalogNumber: 'catalog-number',
-        itemDescription: 'item-description',
-        itemId: 'item-id',
-        itemType: 'item-type',
-        laborHours: 1.5,
-        manufacturerName: 'manufacturer',
-        measureType: ItemMeasureType.Count,
-        priceQuantity: 100,
-        laborQuantity: 1,
-        priceLaborUnit: 100,
-        priceLaborUnitMeasure: '',
-        size: 'size',
-        unitPrice: 10,
-      });
-    });
-
-    it('should return the default value when the value is null or undefined in content item', () => {
-      const searchService = TestBed.inject(DiscoverySearchService);
-
-      searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-        of({
-          longDescription: 'item-description',
-          measureType: 'Length',
-          laborUnit: 'C',
-          usPrice: 10,
-          size: 'size',
-          itemId: 'item-id',
-          manufacturerName: 'manufacturer',
-          usCatalogueNumber: 'catalog-number',
-          product: 'item-type',
-          pricePerUnit: '',
-          priceQuantity: undefined,
-          laborQuantity: undefined,
-        })
-      );
-
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-      let item: ContentItem;
-      subject.getContentDetails('item-id').subscribe((content) => (item = content));
-
-      expect(item).toEqual({
-        catalog: Catalog.TopazNaElectrical,
-        catalogNumber: 'catalog-number',
-        itemDescription: 'item-description',
-        itemId: 'item-id',
-        itemType: 'item-type',
-        laborHours: 0,
-        manufacturerName: 'manufacturer',
-        measureType: ItemMeasureType.Length,
-        priceQuantity: 1,
-        laborQuantity: 1,
-        priceLaborUnit: 1,
-        priceLaborUnitMeasure: '',
-        size: 'size',
-        unitPrice: 10,
+          laborQuantity: 100,
+          priceLaborUnit: 100,
+          priceLaborUnitMeasure: '',
+          size: 'size-1',
+          unitPrice: 1000,
+        });
       });
     });
   });

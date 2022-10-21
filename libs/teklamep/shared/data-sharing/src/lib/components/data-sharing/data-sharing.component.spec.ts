@@ -5,6 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataSharingComponent } from './data-sharing.component';
 import { using } from 'jasmine-test-cases';
+import { FormsModule } from '@angular/forms';
 
 describe('DataSharingComponent', () => {
   let component: DataSharingComponent;
@@ -12,9 +13,9 @@ describe('DataSharingComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DataSharingComponent ]
-    })
-    .compileComponents();
+      imports: [FormsModule],
+      declarations: [DataSharingComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -27,10 +28,7 @@ describe('DataSharingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using.cases(
-    false,
-    true
-  ).it('submit', (consentAccepted) => {
+  using.cases(false, true).it('submit', (consentAccepted) => {
     spyOn(component.consent, 'emit');
     component.accepted = consentAccepted;
 

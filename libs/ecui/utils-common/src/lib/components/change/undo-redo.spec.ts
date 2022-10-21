@@ -12,7 +12,7 @@ describe('UndoRedo', () => {
   it('ops', () => {
     const stack = new UndoRedoStack();
     const uiContext = { components: []};
-    stack.addChange(new TrackableChangeUpdate("", "", "test"), uiContext);
+    stack.addChange(new TrackableChangeUpdate("", "", "", "test"), uiContext);
     expect(stack.canUndo).toBe(true);
     expect(stack.canRedo).toBe(false);
     let ure = stack.undo();
@@ -30,8 +30,8 @@ describe('UndoRedo', () => {
     const stack = new UndoRedoStack();
     const uiContext = { components: [] };
     stack.startBlock(undefined, undefined, undefined);
-    stack.addChange(new TrackableChangeUpdate("", "", "test"), uiContext);
-    stack.addChange(new TrackableChangeUpdate("", "", "test2"), uiContext);
+    stack.addChange(new TrackableChangeUpdate("", "", "", "test"), uiContext);
+    stack.addChange(new TrackableChangeUpdate("", "", "", "test2"), uiContext);
     stack.endBlock();
 
     let ure = stack.undo();

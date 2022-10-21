@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
@@ -9,7 +9,6 @@ import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
-
 
 @Injectable({
   providedIn: 'root',
@@ -62,9 +61,11 @@ export class CursorEventsProcessor {
 
     if (!ActiveRun.inProgress) {
       let tooltipInfo = {};
-      if ((target?.selectable && target.supportHover) ||
+      if (
+        (target?.selectable && target.supportHover) ||
         (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
-        target?.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+        target?.groupType === AnnotationsConstants.GROUP_TYPE.linkedView
+      ) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
           object: target,

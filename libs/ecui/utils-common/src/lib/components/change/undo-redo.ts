@@ -37,7 +37,7 @@ export class UndoRedoStackEntry  {
 class UndoRedoStartBlockStackEntry extends UndoRedoStackEntry {
   level: number;
   constructor (level: number, uiContext: any, changeType: ChangeType, changeMethod: ChangeMethod) {
-      super({typeIdOfRecord: "", idOfRecord:"", changeType: changeType, changeMethod: changeMethod}, uiContext);
+      super({typeIdOfRecord: "", idOfRow:"", idOfRecord:"", changeType: changeType, changeMethod: changeMethod}, uiContext);
       this.level = level;
       //this.blockType = UndoRedoBlockType.StartBlock;
   }
@@ -65,6 +65,7 @@ class UndoRedoEndBlockStackEntry extends UndoRedoStackEntry {
 // NOTE: the rest of these are interfaces, not classes!
 // TODO: Delete them to avoid more names since TrackableChangeXXX do the same job
 export interface UndoableChange {
+    idOfRow: string;
     idOfRecord: string;
     typeIdOfRecord: string;
     changeType: ChangeType;
@@ -240,7 +241,10 @@ export class UndoRedoStack {
         ure.blockOp = true;
 
         // read the whole block of changes and return to user a single UndoableChangeBlock.
-        while ( ! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
+        // Rich 9/16/2022 There is an infinite loop here.
+        // Note that urse is being used here before it is initialized. What should be the fix?
+        //while (! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
+        while (this.index > 0 && ! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
             if (this.index > 0) {
                 --this.index;
                 urse = this.stack[this.index];

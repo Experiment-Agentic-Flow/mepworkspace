@@ -3,10 +3,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/dto/costlibraries/costlibrary';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { LibraryDataDto } from '../../../../../../twineui/cost-library/data-access/src/lib/models/dto/costlibraries/librarydata';
-import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto } from '../models/dto/costlibraries/item';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
+import { CostLibraryConfig } from '../config/cost-library.config';
+import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';
+import { AssemblyDto } from '../models/assembly';
 
 @Injectable({
   providedIn: 'root'

@@ -1,0 +1,55 @@
+
+.table td, .table th {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+.modal-footer{
+    border-top: 0 none;
+}
+tr:last-child{
+    border-bottom: 1px solid #dee2e6;
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    border-width: 0px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background-color: #f9f9fb;
+    width: 8px;
+    height: 8px;
+    border-width: 0px;
+  }
+  
+  ::-webkit-scrollbar-track:hover {
+    background-color: #eee;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background-color: #7b7a86;
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #7b7a86;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .modal-title{
+    font-size: 16px;
+     font-weight: 700;
+  }
+ .modal-heading{
+    font-size: 14px;
+    font-weight: 400;
+    padding-top: 10px; 
+ }
+.headerRow{
+    font-size: 14px;
+    font-weight: 600;
+    background-color: #f9f9fb;
+}
+

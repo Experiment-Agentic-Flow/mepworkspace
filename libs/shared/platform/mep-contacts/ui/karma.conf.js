@@ -18,10 +18,10 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-contacts-ui/coverage'),
       check: {
         global: {
-          functions: 99,
-          statements: 99,
-          branches: 99,
-          lines: 99,
+          functions: 100,
+          statements: 100,
+          branches: 100,
+          lines: 100,
         },
       },
     },

@@ -13,7 +13,7 @@ import { Observable, Subject } from 'rxjs';
 import { map, takeUntil, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-break-work-breakdown-structure',
@@ -122,10 +122,6 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     return wbsBreakdowns.sort(sortFn);
   }
 
-  getWorkBreakdownCategoryColor() {
-    // search done by name property because in the closeout database the selectedBreakdown contains the enum value for the selected breakdown.
-    return this.workBreakdownTrees.find((tree) => tree.name === this.selectedBreakdown).color;
-  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

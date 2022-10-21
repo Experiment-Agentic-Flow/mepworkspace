@@ -1,0 +1,40 @@
+<section *transloco="let t; read: 'settings'">
+  <div>
+    <dx-list
+      #symbolPointList
+      id="symbolPointList"
+      [dataSource]="dataSource$ | async"
+      [searchEnabled]="true"
+      itemTemplate="item"
+      noDataText="{{ t('symbolPoints.noDataFound') }}"
+      [searchExpr]="['name']"
+      [selectionMode]="multiple"
+      [showSelectionControls]="true"
+      class="large-checkbox"
+      [selectedItemKeys]="selectedSymbolPointIds$ | async"
+    >
+      <div *dxTemplate="let item of 'item'" id="preview-container">
+        <mep-point-style-viewer
+          *ngIf="item"
+          class="symbol-point-style-viewer"
+          [circleStyle]="'symbolPoint'"
+          [symbolPointId]="item.id"
+          [fill]="'#000'"
+          [strokeColor]="'#000'"
+          [vertexStroke]="'#000'"
+          [strokeWidth]="3"
+          [radius]="7"
+          [linePattern]="linePattern"
+          [height]="25"
+          [width]="25"
+        >
+        </mep-point-style-viewer>
+        <span> {{ item.name }}</span>
+      </div>
+      <dxo-search-editor-options placeholder="{{ t('symbolPoints.search') }}"> </dxo-search-editor-options>
+    </dx-list>
+    <button class="btn btn-primary float-right" (click)="onUpdateSymbolPoints(symbolPointList?.selectedItemKeys)">
+      {{ t('symbolPoints.applyChanges') }}
+    </button>
+  </div>
+</section>

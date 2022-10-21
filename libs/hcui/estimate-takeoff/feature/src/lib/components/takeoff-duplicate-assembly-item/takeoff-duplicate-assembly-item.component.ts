@@ -11,7 +11,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AssemblyType, ItemMeasureType, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -20,7 +21,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 
@@ -324,7 +325,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemDuplicated$
       .pipe(
         filter((success) => success),
-        take(1)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.closePanel();
@@ -336,7 +337,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
         filter((isError) => isError),
-        take(1)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.closePanel();

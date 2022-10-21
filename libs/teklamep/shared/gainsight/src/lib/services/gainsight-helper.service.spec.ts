@@ -97,6 +97,30 @@ describe('GainsightHelperService', () => {
     });
   });
 
+  [
+    { consentValue: true, gainsightCalls: 1 },
+    { consentValue: false, gainsightCalls: 0 },
+  ].forEach((testCase) => {
+    it('setupDataSharing consent subscribe null boundObject', () => {
+      window['newrelic'] = { noticeError: () => {} };
+      (service as any).dataSharingService.consent = new BehaviorSubject(testCase.consentValue);
+
+      var setupSpy = spyOn(service as any, 'setupGainsight');
+      spyOn((service as any).aptrinsicService, 'shouldTrackData');
+      let emittedConsent = undefined;
+      spyOn((service as any).dataSharingService, 'showModal');
+      service.consent.subscribe((consent) => {
+        emittedConsent = consent;
+      });
+
+      service.setupDataSharing(gsKey, gsAccount, 'false', undefined);
+
+      expect(setupSpy).toHaveBeenCalledTimes(testCase.gainsightCalls);
+      expect((service as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(testCase.consentValue);
+      expect(emittedConsent).toEqual(testCase.consentValue);
+    });
+  });
+
   it('setupDataSharing consent call bound object method', () => {
     window[mockedBoundObject] = {
       setDataSharingConsent(param: string) {

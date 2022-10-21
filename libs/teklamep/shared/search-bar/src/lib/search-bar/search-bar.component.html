@@ -1,0 +1,49 @@
+<div class="search-area">
+  <div class="search-bar">
+    <i class="ticons ticons-search search-icon"></i>
+    <div class="search-text-area">
+      <input
+        class="search-text"
+        type="text"
+        placeholder="Search e.g. equipment"
+        (input)="onValueChange($event.target.value)"
+        [value]="inputValue"
+        (keyup.enter)="onValueChange($event.target.value)"
+        [class]="isDisabled ? 'disabledDiv' : ''"
+      />
+      <div class="suggestions-list" *ngIf="showLoadingScreen">
+        <hcworkspace-list-loading-screen> </hcworkspace-list-loading-screen>
+      </div>
+      <div class="suggestions-list" *ngIf="suggestionsGroups">
+        <div *ngIf="!suggestionsGroups.length" class="no-search-result">No results</div>
+        <div *ngFor="let group of suggestionsGroups">
+          <div class="option-group">{{ group.groupName }}</div>
+          <div *ngFor="let suggestion of group.values">
+            <div
+              class="option"
+              (click)="selectOption(group.callFunction, suggestion.value)"
+              [innerHTML]="suggestion.displayValue"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dropdown-list-area" *ngFor="let searchFilter of filters">
+      <div class="dropdown-area">
+        <mep-dropdown
+          [searchFilter]="searchFilter"
+          [isDisabled]="isDisabled"
+          (selectedOption)="onSelectFilter($event)"
+        ></mep-dropdown>
+      </div>
+    </div>
+    <div
+      class="search-button"
+      (click)="onValueChange(inputValue)"
+      [style.display]="hideSearchButton ? 'none' : 'block'"
+      [class]="isDisabled ? 'disabledDiv' : ''"
+    >
+      Search
+    </div>
+  </div>
+</div>

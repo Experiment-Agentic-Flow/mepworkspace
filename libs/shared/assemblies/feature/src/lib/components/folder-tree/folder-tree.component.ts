@@ -14,7 +14,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -30,22 +30,23 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
-  isCreateFolderPopUpVisible: boolean;
+  isCreateFolderPopUpVisible = false;
+  //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
+  folderIdsToExpand: string[] = [];
+  selectedFolderId: string;
 
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
-  ) {
-
-  }
+  ) {}
 
   ngOnInit() {
     this.isSpinnerVisible = true;
-    this.noDataText= this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
+    this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
     this.assembliesFacade.loadFolders('');
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.assembliesFoldersDataSource = new DataSource({
@@ -55,7 +56,31 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         }),
       });
     });
+
     this.setToolbarItems();
+
+    this.assembliesFacade.selectedFolder$
+      .pipe(
+        withLatestFrom(this.assembliesFacade.folders$),
+        takeUntil(this.unsubscribe$),
+        filter(([selectedFolder, folders]) => Boolean(folders) && Boolean(selectedFolder))
+      )
+      .subscribe(([selectedFolder, folders]) => {
+        if (this.selectedFolder.value?.id !== selectedFolder.id) {
+          this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
+        }
+        this.selectedFolderId = selectedFolder.id;
+      });
+  }
+
+  private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
+    const result: string[] = [];
+    let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
+    while (parentFolder) {
+      result.splice(0, 0, parentFolder.id);
+      parentFolder = folders.find((folder) => folder.id === parentFolder.parentId);
+    }
+    return result;
   }
 
   onContentReady() {
@@ -66,10 +91,23 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     return tree?.isRowSelected(currentRowKey);
   }
 
+  onCellClick(e) {
+    //if raw is already selected and Ctrl key is also pressed, stop propagation of the event and 'onSelectionChanged' won't be fired
+    //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
+    if (e.row?.isSelected && e.event.ctrlKey) {
+      e.event.stopImmediatePropagation();
+    }
+  }
+
   onSelectionChanged(e) {
-    const item = e.selectedRowsData || [];
-    this.selectedFolder.next(item[0]);
-    this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+    const selectedRowData: any[] = e.selectedRowsData;
+    if (selectedRowData.length === 1) {
+      this.selectedFolder.next(selectedRowData[0]);
+      this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+      //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
+      //because the selected folder might be outside the view (somwhere down in the list)
+      e.component.navigateToRow(e.selectedRowKeys[0]);
+    }
   }
 
   onRowCollapsed(e) {
@@ -155,22 +193,22 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
-  deleteSelectedFolder(assemblyFolderToDetele: AssemblyFolder) {
+  deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation(
       this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
     );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedFolderAction(assemblyFolderToDetele);
+        this.deleteSelectedFolderAction(assemblyFolderToDelete);
       }
     });
   }
 
-  deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+  deleteSelectedFolderAction(assemblyFolderToDelete: AssemblyFolder) {
     this.treeList.instance.deselectAll();
     this.selectedFolder.next(null);
-    this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
+    this.assembliesFacade.deleteFolder(assemblyFolderToDelete.id);
   }
 
   onClosePopup() {

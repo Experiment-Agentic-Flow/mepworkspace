@@ -3,7 +3,8 @@
   "files": [],
   "include": [],
   "compilerOptions": {
-    "types": ["jasmine"]
+    "types": ["jasmine"],
+    "target": "es2020"
   },
   "references": [
     {

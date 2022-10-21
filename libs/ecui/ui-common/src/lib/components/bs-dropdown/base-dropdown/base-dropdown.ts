@@ -9,6 +9,7 @@ export class BsBaseItem {
   disabled = false;
   visible = true;
   icon: string;
+  isSvgIcon: boolean;
   childList: BsBaseItem[];
   
   constructor(text: string) {
@@ -156,7 +157,7 @@ export class BaseDropdown {
 
   // Optional
   @Input() id: string;
-  @Input() fontIcon = false;
+  @Input() isSvgIcon = false;
   @Input() disabled: boolean;
   @Input() itemTextAlign: string;
   @Input() itemFontSize = '14px';

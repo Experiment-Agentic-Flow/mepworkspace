@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -14,7 +13,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxFormModule, DxPopupModule, DxToolbarModule, DxTreeListModule } from 'devextreme-angular';
+import { DxFormModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
@@ -48,8 +47,8 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
-    HcuiContentProvidersFeatureModule,
     FlexLayoutModule,
+    DxTooltipModule
   ],
   declarations: [
     FolderTreeComponent,

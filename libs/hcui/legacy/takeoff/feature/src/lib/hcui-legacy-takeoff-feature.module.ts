@@ -39,7 +39,8 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
@@ -75,6 +76,7 @@ export const ticksheetRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     HcuiContentProvidersFeatureModule,
     SharedDrawingsFeatureModule,
+    SharedLegacyUiModule
   ],
   declarations: [
     ContentSearchDialogComponent,

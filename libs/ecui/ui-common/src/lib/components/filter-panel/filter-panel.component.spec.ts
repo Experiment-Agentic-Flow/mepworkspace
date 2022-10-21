@@ -57,6 +57,7 @@ describe('FilterPanelComponent', () => {
   });
 
   it('updateRow', () => {
+    component.isActive = false;
     component.addNewRow();
 
     const item = new FilterModel();

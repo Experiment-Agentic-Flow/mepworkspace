@@ -18,7 +18,8 @@ import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
 export class LandingPageComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
-  cardModel: CardModel;
+  bomsCardModel: CardModel;
+  ordersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
 
@@ -29,10 +30,15 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.cardModel = {
+    this.bomsCardModel = {
       title: 'procurementProjects.boms',
       image: 'bom',
-      totalsText: '',
+      totalsText: ''
+    };
+    this.ordersCardModel = {
+      title: 'procurementProjects.orders',
+      image: 'orders',
+      totalsText: ''
     };
     this.projectsFacade.selectedProject$
       .pipe(
@@ -46,7 +52,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((count) => {
-        this.cardModel.totalsText =
+        this.bomsCardModel.totalsText =
           count === 1
             ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
             : `${count} ${this.transloco.translate('procurementProjects.boms')}`;

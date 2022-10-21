@@ -1,7 +1,7 @@
 using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using Shouldly;
 using System;
@@ -30,7 +30,7 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void WhenTheEstimatorClicksOnContinueWithDrawingButton()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("takeoff-options");
 
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
@@ -39,7 +39,7 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void ThenUploadDrawingPageIsDisplayed()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("drawings");
 
       string URL = _webDriverManager.WebDriver.Url;
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings");

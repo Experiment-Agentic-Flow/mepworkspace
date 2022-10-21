@@ -76,5 +76,6 @@
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
-  "editProjectTooltip": "Edit Project"
+  "editProjectTooltip": "Edit Project",
+  "orders":"Orders"
 }

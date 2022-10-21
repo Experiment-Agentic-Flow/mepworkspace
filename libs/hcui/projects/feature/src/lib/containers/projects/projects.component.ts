@@ -84,7 +84,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
-    this.router.navigateByUrl(`/estimates/${e.data.id}`);
+    this.router.navigateByUrl(`/${e.data.id}/estimates`);
   };
 
   setHcuiToolbarItems() {
@@ -101,7 +101,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         ...defaultLinkToolbarItem,
         text: this.translocoService.translate('projects.estimatesWithoutProject'),
         id: 'estimatesWithoutProjectsLink',
-        url: '/estimates/noproject',
+        url: '/noproject/estimates',
         location: 'after',
         hideItem$: this.hideEstimatesWithoutAProjectLink$,
       },

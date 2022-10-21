@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.Content;
+using hcui_e2e.Helpers.Content;
 using hcui_e2e.Pages.AuditTrail;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private readonly ScenarioContext _scenarioContext;
 
     private int index = 0;
-    private string quantity = "10";
+    private string quantity = "  10  ";
     
 
     Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
@@ -46,7 +46,7 @@ namespace hcui_e2e.Steps.ContentSearch
       {
         case "USMech":
         case "CAMech":
-          _contentSearchHelper.SearchForContent(naMechContent.Source, naMechContent.ItemDescription);
+          _contentSearchHelper.SearchForContent(naMechContent.Source, naMechContent.CatalogNumber);
           break;
         case "USElec":          
         case "CAElec":
@@ -68,13 +68,19 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator searches for assembly content")]
     public void WhenTheEstimatorSearchesForAssemblyContent()
     {
-      _contentSearchHelper.SearchForContent(naElecAssembliesContent.Source, naElecAssembliesContent.ItemDescription);
+      _contentSearchHelper.SearchForContent(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
     [When(@"the estimator takes off the content")]
     public void WhenTheEstimatorTakesOffTheContent()
     {
       _contentSearchHelper.TakeoffContent(quantity);
+    }
+
+    [When(@"the estimator takes off the assembly content")]
+    public void WhenTheUserTakesOffTheAssemblyContent()
+    {
+      _contentSearchHelper.TakeoffContent(quantity, true);
     }
 
     [Then(@"the content is displayed in the audit trail")]
@@ -110,6 +116,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the assembly content is displayed in the audit trail")]
     public void ThenTheAssemblyContentIsDisplayedInTheAuditTrail()
     {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       AssertHelper(naElecAssembliesContent);
       _projectHelper.DeleteAllProjects();
     }
@@ -119,6 +126,13 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _contentSearchHelper.CancelTakeoffContent(quantity);
     }
+
+    [When(@"the estimator cancels assembly take off")]
+    public void WhenTheUserCancelsAssemblyTakeOff()
+    {
+      _contentSearchHelper.CancelTakeoffContent(quantity, true);
+    }
+
 
     [Then(@"the content is not displayed in the audit trail")]
     public void ThenTheContentIsNotDisplayedInTheAuditTrail()
@@ -140,7 +154,18 @@ namespace hcui_e2e.Steps.ContentSearch
 
       Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
       Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-      Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForQuantity(index));
+
+      if (contentIndustry.Measure == "C")
+      {
+          Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForCount(index));
+      }
+      else
+      {
+        Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForLength(index));
+
+      }
+
+
       Assert.Equal(contentIndustry.Price, _auditTrailPage.ReturnTextForPrice(index));
       Assert.Equal(contentIndustry.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
       Assert.Equal(contentIndustry.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
