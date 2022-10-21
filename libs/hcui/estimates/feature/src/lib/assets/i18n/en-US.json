@@ -83,6 +83,7 @@
       "createdBy": "Created By",
       "mechanical": "Mechanical",
       "electrical": "Electrical",
+      "hvac": "HVAC",
       "search": "Search",
       "lastUpdatedDate": "Last Updated"
     },
@@ -99,7 +100,8 @@
   },
   "industry": {
     "mechanical": "Mechanical",
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "hvac": "HVAC"
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
