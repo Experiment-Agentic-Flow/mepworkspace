@@ -102,7 +102,7 @@ export class LoginOrchestrationEffects {
           userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
           userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
 
-          userFields.subscriptionId = license?.productSku ?? license?.sku;
+          userFields.subscriptionId = license?.productSku;
           userFields.RegionNameCustom = companySettings.region;
 
           userFields.isElectricalUser = companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical);
@@ -110,8 +110,8 @@ export class LoginOrchestrationEffects {
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();
-          accountFields.id = customer.id;
-          accountFields.name = customer.name;
+          accountFields.id = customer.accountId;
+          accountFields.name = customer.accountName;
           accountFields.Program = customer.sku;
 
           this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
