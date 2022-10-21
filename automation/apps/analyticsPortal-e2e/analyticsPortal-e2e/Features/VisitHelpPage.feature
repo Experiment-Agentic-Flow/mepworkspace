@@ -15,28 +15,22 @@ Feature: VisitHelpPage
 		#| Contractor       |
 
 #@All
-#Scenario: Verify Text on each Help page tile for Internal User Role
+#Scenario: Check text on Help page tiles - Internal
 	#Given the user '<UserRole>' has logged in
 	#And User opens the Help page
-	#When Read the text on each Tile on Help page
-	#Then Verify text on User Guide-Manufacturer
-  #Then Verify text on Construction Analytics Overview-Contractor
-  #Then Verify text on User Guide-Distributor
-  #Then Verify text on Analytics Score Overview
-  #Then Verify text on Release Notes-Manufacturer
-  #Then Verify text on Release Notes-Contractor
-  #Then Verify text on Release Notes-Distributor
-  #Then Verify text on Introduction Video
-  #Then Verify text on Content Placement Video
-  #Then Verify text on Contact Information
-  #Then Verify text on Licensing
+	#When Read the text on each Tile on 'Internal' user Help page
+  #| User Guide-Mfg | Overview-Ctr | User Guide-Dist | Score-Overview | ReleaseNotes-Mfg | ReleaseNotes-Ctr | ReleaseNotes-Dist | Introduction-Video | ContentPlacement-Video | ContactInfo | Licensing   | 
+  #| Help-text1     | Help-text2   | Help-text3      | Help-text4     | Help-text5       | Help-text6       | Help-text7        | Help-text8         | Help-text9             | Help-text10 | Help-text11 |
+
+	#Then Verify text on Help page
+
 
   #    Examples:
 		#| UserRole         | 
 		#| Internal         | 
 
 #@All
-#Scenario: Verify Text on each Help page tile for Manufacturer User Role
+#Scenario: Check text on Help page tiles - Manufacturer
 	#Given the user '<UserRole>' has logged in
 	#And User opens the Help page
 	#When Read the text on each Tile on Help page

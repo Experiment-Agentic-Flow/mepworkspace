@@ -3,10 +3,10 @@ Feature: Test the MyProfile Modal
   Verify the operation of controls on this modal that is available for all User roles
 
 #@All
-#Scenario: MyProfile - Verify default information displayed for the User
+#Scenario: Display MyProfile information for the User
 # Given the user '<UserRole>' has logged in
 # When User opens the MyProfile modal
-#	Then Check that default user-profile information is displayed
+#	Then Profile information for this User is displayed
 
   #   Examples:
 	# | UserRole         | 
@@ -15,7 +15,7 @@ Feature: Test the MyProfile Modal
 	# | Contractor       |
 
 #@All
- #Scenario: MyProfile - Update the Editable fields for the User
+ #Scenario: Edit MyProfile for the User
  # Given the user '<UserRole>' has logged in
  # When User opens the MyProfile modal
  # And Update the user-editable fields and Save
@@ -28,7 +28,7 @@ Feature: Test the MyProfile Modal
 	# | Contractor       |
 
 #@All
- #Scenario: MyProfile - Check the Cancel/no change operation
+ #Scenario: Edit MyProfile - Check Cancel/no change operation
  # Given the user '<UserRole>' has logged in
  # When User opens the MyProfile modal
  # And User updates and clicks Cancel/Close buttons
@@ -41,7 +41,7 @@ Feature: Test the MyProfile Modal
 	# | Contractor       |
 
 #@All
- #Scenario: MyProfile > Choose Company - Check the default information displayed for Internal User
+ #Scenario: Display MyProfile > Choose Company information for Internal User
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
@@ -53,7 +53,7 @@ Feature: Test the MyProfile Modal
  	#	| Internal         | 
 
 #@All
- #Scenario: MyProfile - Internal User changes Report type to Contractor 
+ #Scenario: Edit MyProfile - Select Contractor report
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
@@ -67,7 +67,7 @@ Feature: Test the MyProfile Modal
  	#	| Internal         |
 
 #@All
- #Scenario: MyProfile - Internal User changes Report type to Manufacturer 
+ #Scenario: Edit MyProfile - Select Manufacturer report
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
@@ -81,7 +81,7 @@ Feature: Test the MyProfile Modal
  	#	| Internal         |
 
 #@All
- #Scenario: MyProfile - Internal User changes Report type to Internal 
+ #Scenario: Edit MyProfile - Select Internal report
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
@@ -94,7 +94,7 @@ Feature: Test the MyProfile Modal
  	#	| Internal         |
 
 #@All
- #Scenario: MyProfile - Internal User changes Report type by text entry of company name
+ #Scenario: Edit MyProfile - Select Manufacturer report by text entry
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
@@ -108,7 +108,7 @@ Feature: Test the MyProfile Modal
  	#	| Internal         |
 
 #@All
- #Scenario: MyProfile - check the Button Operations on Choose Company tab
+ #Scenario: Edit MyProfile Choose Company - Check cancel/no change operation
  # Given the user 'Internal' has logged in
  # When User opens the MyProfile modal
  # And User clicks Choose Customer button
