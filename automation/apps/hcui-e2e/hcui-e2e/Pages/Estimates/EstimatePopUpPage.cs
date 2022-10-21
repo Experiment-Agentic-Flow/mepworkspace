@@ -47,11 +47,11 @@ namespace hcui_e2e.Pages.Estimates
     public bool IsCreateEstimatePopUpDisplayed()
     {
       ActionsHelper.MoveToElement(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return ActionsHelper.IsElementDisplayed(_createEstimatePopUpTitle, Times.MINUTE);
+      return ActionsHelper.IsElementDisplayed(_createEstimatePopUpTitle);
     }
     public string GetCreateEstimatePopUpTitle()
     {
-      return ActionsHelper.ReturnText(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), Times.MINUTE);
+      return ActionsHelper.ReturnText(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     }
     public void EnterEstimateName(string estimateName)
     {
@@ -99,26 +99,26 @@ namespace hcui_e2e.Pages.Estimates
     public void SelectStatus(string status)
     {
       ClickStatusDropdown();
-      ActionsHelper.ClickSpecificRecord(_statusCombobox, status, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_statusCombobox, status);
     }
     public void SelectContentLanguage(string contentLanguage)
     {
       ClickContentLanguageDropdown();
-      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentLanguage, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentLanguage);
     }
     public void SelectLaborUnits(string laborUnits)
     {
       ClickLaborUnitsDropdown();
-      ActionsHelper.ClickSpecificRecord(_laborUnitsCombobox, laborUnits, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_laborUnitsCombobox, laborUnits);
     }
     public void SelectMeasurementUnits(string measurementUnits)
     {
-      ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits);
     }
     public void SelectProject(string projectname)
     {
       ClickSelectProjectDropdown();
-      ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname, Times.MINUTE);
+      ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname);
     }
     public void SelectCreatNewProject()
     {

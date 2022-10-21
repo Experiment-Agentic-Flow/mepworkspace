@@ -11,13 +11,13 @@ describe('ApplicationSettingsApiService', () => {
   };
 
   const licenseFacade = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ApplicationSettingsApiService, 
+        ApplicationSettingsApiService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
@@ -37,6 +37,18 @@ describe('ApplicationSettingsApiService', () => {
         const subject = TestBed.inject(ApplicationSettingsApiService);
 
         expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('hvacIndustryEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
+        const subject = TestBed.inject(ApplicationSettingsApiService);
+
+        expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

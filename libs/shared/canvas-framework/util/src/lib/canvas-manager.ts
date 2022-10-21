@@ -396,7 +396,6 @@ export class CanvasManager {
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
-    this.setPolarMode(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
@@ -1647,7 +1646,7 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  private disableAllTakeoff(renderCanvas: any) {
+  disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1664,7 +1663,7 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  private enableAllTakeoff() {
+  enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {

@@ -1017,6 +1017,33 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('duplicateEstimateLineItem & duplicateEstimateLineItemSuccess', () => {
+    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateEstimateLineItem()', () => {
+      const action = EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemDuplicated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should clear properties when duplicateEstimateLineItemSuccess()', () => {
+      const action = EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} });
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState).toBeDefined();
+
+      expect(resultState.isEstimateItemDuplicated).toBe(true);
+      expect(resultState.isEstimateItemError).toBe(false);
+      expect(resultState.selectedEstimateLineItem).toBeUndefined();
+    });
+  });
+
   describe('updateLineItemQuantities', () => {
     it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
       const action = EstimateTakeoffActions.updateLineItemQuantities({ itemId: '4151', count: 2, length: 3.25 });
