@@ -4,6 +4,8 @@
   [attr.data-test-group-header]="cell.column.datafield"
   [attr.data-test-group-value]="cell.key"
 >
-  <span [style.background]="getTreeColor(cell)"></span>
-    {{ getTreeName(cell) }}
+<span id="summaryWbsGroupingBgColor"
+  [style.background]="!extensionMethods?.loadCellLookupData(cell)?.color || !cell?.displayValue ?  undefined : extensionMethods.loadCellLookupData(cell).color">
+</span>
+{{cell?.displayValue}}
 </div>

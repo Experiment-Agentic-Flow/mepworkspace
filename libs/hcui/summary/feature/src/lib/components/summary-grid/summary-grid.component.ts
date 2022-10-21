@@ -37,13 +37,15 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { Column } from 'devextreme/ui/data_grid';
 import { FilteringService } from '../../services/filtering.service';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';
@@ -98,6 +100,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
+  isSplitPriceLabourUnitEnabled: boolean;
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
@@ -159,6 +162,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
+    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isSplitPriceLabourUnitEnabled = enabled;
+    });
+
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
       map((notifications) => notifications.length === 0)
@@ -166,6 +173,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+
+      if (this.isSplitPriceLabourUnitEnabled) {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (obj) => obj.dataField !== 'priceLaborUnitDisplayValue'
+        );
+      } else {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (obj) => obj.dataField !== 'priceQuantity' && obj.dataField !== 'laborQuantity'
+        );
+      }
       this.setupGridOptions();
       this.setupToolbarOptions();
     });
@@ -373,6 +390,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined) {
+          return this.showNetPriceCellNotification();
+        }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
           return this.showSupplierPricedCellNotification();
         }
@@ -398,6 +418,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconMode: 'image',
       iconImageUrl: './assets/images/truck.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private showNetPriceCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/net-price-cell-notification.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
       visible: true,
     });
   }
@@ -611,7 +640,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
@@ -635,7 +664,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
-      uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      uom: this.isSplitPriceLabourUnitEnabled? item.priceQuantity : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,
@@ -702,13 +731,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([
+      this.stateService.isSplitPriceLabourUnitEnabled$,
+      this.stateService.selectedCustomer$,
+      this.stateService.selectedEstimate$,
+    ])
       .pipe(
         take(1),
-        map(([customer, estimate]) => {
+        map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {
           const createQuoteModel: QuoteCreateRequestModel = {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
+            isSplitPriceLabourUnitEnabled: isSplitPriceLabourUnitEnabledFlag,
             dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,

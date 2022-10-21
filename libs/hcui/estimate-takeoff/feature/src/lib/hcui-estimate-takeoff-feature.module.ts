@@ -1,3 +1,4 @@
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -34,7 +35,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -164,6 +165,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogUiModule,
+    DxSelectBoxModule,
   ],
   declarations: [
     EstimateTakeoffComponent,

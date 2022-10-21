@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
-import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { from, of } from 'rxjs';
+import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Subject, from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -8,22 +9,47 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
+
+
+  private updatedItemsSubject = new Subject<Item[]>();
+  updatedItems$ = this.updatedItemsSubject.asObservable();
+
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  async createAssembly() {
-    await this.assetManager.createAssembly();
+  createAssembly() {
+    return from(this.assetManager.createAssembly());
   }
 
-  addItem(topazItem: TopazItem, item: any, metadata?: Map<string, string> | undefined) {
-    this.assetManager.addItem(topazItem, metadata);
-    return of(item);
+  // the subscribe should be done after createAssembly or openAssembly
+  assemblyItemsUpdated() {
+    this.assetManager.assemblyItemsUpdated((items) => {
+      this.updatedItemsSubject.next(items);
+    });
   }
 
-  deleteItem(id: string) {
-    return of(this.assetManager.deleteItem(id));
+  addItem(topazItem: TopazItem, accessToken: string): Observable<boolean> {
+    const assemblyItemData: AssemblyItemData = {
+      sourceId: topazItem.id,
+      description: topazItem.itemDescription,
+      size: topazItem.size,
+      base: 'Count',
+      measureType: topazItem.measureType,
+      quantity: 1,
+    };
+    if (assemblyItemData.measureType === 'Count') {
+      this.assetManager.createCountTypeItem(assemblyItemData, accessToken);
+    } else {
+      this.assetManager.createLengthTypeItem(assemblyItemData, accessToken);
+    }
+    return of(true);
   }
 
-  getItems() {
+  deleteItem(id: string): Observable<boolean> {
+    this.assetManager.deleteItem(id);
+    return of(true);
+  }
+
+  getItems(): Observable<Item[]> {
     return of(this.assetManager.getItems());
   }
 
@@ -31,12 +57,21 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  async saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
-    return await this.assetManager.saveAssembly(name, folderPath, userName, accessToken);
+  saveAssembly(name: string, folderId: string, userName: string, accessToken: string): Observable<Assembly> {
+    return from(this.assetManager.saveAssembly(name, folderId, userName, accessToken));
   }
 
   openAssembly(id: string, accessToken: string) {
     return from(this.assetManager.openAssembly(id, accessToken));
+  }
+
+  updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
+    if (measureType === 'Count') {
+      this.assetManager.updateItemCount(id, quantity);
+    } else {
+      this.assetManager.updateItemLength(id, quantity);
+    }
+    return of(true);
   }
 
   getViewer() {
@@ -45,5 +80,10 @@ export class AssetManagerService {
 
   async fitGridToView() {
     await this.assetManager.fitGridToView();
+  }
+
+  //clears the database and stops the notifications
+  clearInMemoryDatabase() {
+    this.assetManager.clearInMemoryDatabase();
   }
 }

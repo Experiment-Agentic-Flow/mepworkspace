@@ -7,12 +7,12 @@ import { TestOptions } from './playwright.base';
 
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
-  timeout: 30 * 3000,
+  timeout: 30 * 9000,
   expect: {
     timeout: 5000,
   },
   use: {
-    headless: false,
+    headless: true,
     baseURL: 'http://localhost:4200/',
     browserName: 'chromium',
     trace: 'off',
@@ -20,7 +20,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   webServer: {
     command: 'npm start contentbrowser',
     port: 4200,
-    timeout: 120 * 1000,
+    timeout: 240 * 1000,
   },
   projects: [
     {
@@ -48,7 +48,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
       },
     },
     {
-      name: 'prod',
+      name: 'production',
       use: {
         username: 'taftester2+MEP2@trimbleautomation.com',
         password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',

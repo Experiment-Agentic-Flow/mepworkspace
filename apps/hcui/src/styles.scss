@@ -609,8 +609,7 @@ div.dx-template-wrapper[data-test-field='total'] {
   height: 32px;
 }
 
-/* Busy Spinner */
-.mep-busy-background {
+.mep-spinner-background {
   top: 0px;
   left: 0px;
   bottom: 0px;
@@ -619,22 +618,6 @@ div.dx-template-wrapper[data-test-field='total'] {
   background-color: #eeeeee;
   opacity: 0.4;
   z-index: 10000;
-}
-
-.mep-busy-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  bottom: 5px;
-  right: 5px;
-  z-index: 10001;
-  background-image: url('/assets/images/yellowSpinner.gif');
-  background-repeat: no-repeat;
-  background-position-x: 50%;
-  background-size: contain;
-  max-height: 96px;
-  max-width: 96px;
-  transform: translate(-50%, -50%);
 }
 
 .mep-spinner {

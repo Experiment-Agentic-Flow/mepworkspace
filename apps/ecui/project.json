@@ -1,25 +1,64 @@
 {
-  "root": "apps/ecui/",
   "sourceRoot": "apps/ecui/src",
   "projectType": "application",
   "prefix": "mep",
-  "schematics": {
+  "generators": {
     "@schematics/angular:component": {
       "styleext": "scss"
     }
   },
   "targets": {
     "build": {
-      "builder": "@angular-devkit/build-angular:browser",
+      "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/ecui",
         "index": "apps/ecui/src/index.html",
         "main": "apps/ecui/src/main.ts",
         "polyfills": "apps/ecui/src/polyfills.ts",
         "tsConfig": "apps/ecui/tsconfig.app.json",
-        "assets": ["apps/ecui/src/favicon.ico", "apps/ecui/src/assets"],
+        "assets": [
+          "apps/ecui/src/favicon.ico",
+          "apps/ecui/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/estimation/images/menu",
+            "output": "/assets/images/menu"
+          }
+        ],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "node_modules/ng-busy/src/style/busy.css",
@@ -31,15 +70,14 @@
           "node_modules/lodash/lodash.min.js",
           "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
           "node_modules/popper.js/dist/popper.min.js",
-          "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
+          "node_modules/bootstrap/dist/js/bootstrap.bundle.js",
+          "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+          "node_modules/ngx-extended-pdf-viewer/assets/viewer.js"
         ],
-        "allowedCommonJsDependencies": [
-          "lodash",
-          "jquery",
-          "flat",
-          "rxjs/Rx",
-          "bootstrap"
-        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/ecui/src/styles"]
+        },
+        "allowedCommonJsDependencies": ["lodash", "jquery", "devextreme", "flat", "rxjs/Rx", "bootstrap"],
         "aot": false,
         "vendorChunk": true,
         "extractLicenses": false,
@@ -60,6 +98,7 @@
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
+          "aot": true,
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": true
@@ -112,7 +151,7 @@
       "defaultConfiguration": ""
     },
     "serve": {
-      "builder": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
         "browserTarget": "ecui:build"
       },
@@ -129,31 +168,31 @@
       }
     },
     "extract-i18n": {
-      "builder": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
         "browserTarget": "ecui:build"
       }
     },
     "test": {
-      "builder": "@angular-devkit/build-angular:karma",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "apps/ecui/src/test.ts",
         "polyfills": "apps/ecui/src/polyfills.ts",
         "tsConfig": "apps/ecui/tsconfig.spec.json",
         "karmaConfig": "apps/ecui/karma.conf.js",
         "styles": ["apps/ecui/src/styles.css"],
-        "scripts": [],
+        "scripts": ["node_modules/jquery/dist/jquery.js"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/ecui/src/styles"]
+        },
         "assets": ["apps/ecui/src/favicon.ico", "apps/ecui/src/assets"]
       },
       "outputs": ["testreports/ecui"]
     },
     "lint": {
-      "builder": "@angular-eslint/builder:lint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ecui/**/*.ts",
-          "apps/ecui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ecui/**/*.ts", "apps/ecui/**/*.html"]
       }
     }
   }

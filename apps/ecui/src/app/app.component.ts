@@ -1,25 +1,28 @@
-import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { AppState } from './+state/app.reducer';
-import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
-import { NavigationEnd, Router } from '@angular/router';
-import { Subject } from 'rxjs';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import * as LogRocket from 'logrocket';
-import { watch } from 'rxjs-watcher';
-import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
-import { Estimate } from '@hcworkspace/ecui/estimates/feature';
-import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { FormatParse } from '@hcworkspace/ecui/utils-common';
-import { BnNgIdleService } from 'bn-ng-idle';
-import { UtilityService } from './services/Utility.Service';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { Component, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { BnNgIdleService } from 'bn-ng-idle';
+import { Subject } from 'rxjs';
+import { watch } from 'rxjs-watcher';
+import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { AppState } from './+state/app.reducer';
+import { ROUTE_PATHS } from './app.constants';
+import { UtilityService } from './services/Utility.Service';
+import { environment } from '../environments/environment';
+import { MultiWindowService } from 'ngx-multi-window';
+import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
+
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -31,17 +34,22 @@ export class AppComponent implements OnInit {
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
+  graphicalTakeoffMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
   featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
-  //customerError$ = this.customerFacade.error$;
+  isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
   estimateURL: string;
   projectURL: string;
+  drawingsURL: string;
+  graphicalTakeoffURL: string;
+  settingsURL: string;
+  eulaURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -50,6 +58,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  closeTabs: string = "closeTabs";
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -76,7 +85,6 @@ export class AppComponent implements OnInit {
     private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
@@ -84,17 +92,38 @@ export class AppComponent implements OnInit {
     private aptrinsicService: AptrinsicService,
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private stateService: StateService,
+    private multiWindowService: MultiWindowService
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
+    this.drawingsURL = '/drawings';
+    this.graphicalTakeoffURL = '/graphical-takeoff';
+    this.settingsURL = '/settings';
+    this.eulaURL = '/eula';
+
+    // Set default
+    this.navigationFacade.setIsSidebarShown(false);
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
+      this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
-    //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
+    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
+      if(event.key == "closeTabs" && event.newValue == "true"){
+        window.close();
+      }
+    });
+    window.addEventListener('beforeunload', ()=>{
+      /** Setting to close all opened tabs when closing the window */
+       localStorage.setItem(this.closeTabs,"true");
+      });
+    window.addEventListener('unload', ()=>{
+      localStorage.removeItem(this.closeTabs);
+      });
   }
 
   ngOnInit() {
@@ -104,6 +133,11 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
+
+    this.mepAuthenticateFacade.sessionAcquired$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((status) => this.navigationFacade.setIsSidebarShown(status));
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
@@ -112,17 +146,14 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-        /*this.applicationSettingsFacade.companySettings$.subscribe(data=>console.log("companySettings", data))
-        this.customerFacade.customer$.subscribe(data => {
-          console.log("customer", data)
-          this.applicationSettingsFacade.loadCompanySettings(data.organization_id)
-        })*/
 
         this.userName = x.name;
         this.userEmail = x.email;
         localStorage.setItem('userName', this.userName);
         localStorage.setItem('userEmail', this.userEmail);
         localStorage.setItem('userId', x.uuid);
+        localStorage.setItem('environment_env', environment.env);
+        localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
 
         if (lr) {
           this.aptrinsicService.initializeGainsight();
@@ -135,11 +166,6 @@ export class AppComponent implements OnInit {
           //   });
           // }
         }
-
-        // Check expired token
-        if (new Date(x.expires) > new Date()) {
-          this.applicationSettingsFacade.loadUserAppSettings();
-        }
       });
     this.logRocketService.initLogRocket();
 
@@ -150,7 +176,7 @@ export class AppComponent implements OnInit {
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
       // Commented out since translation isn't loaded successfully even if language is changed
-      //this.loadMenuItems();
+      this.loadMenuItems();
       localStorage.setItem('languageId', lang);
       document.title = this.translation.translate('appName');
     });
@@ -187,23 +213,27 @@ export class AppComponent implements OnInit {
             } else if (
               !data['Twine_Estimate'] &&
               data['Twine_CostLib'] &&
-              (this.router.url.includes('login') || this.router.url.includes('estimates') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
+                this.router.url === '/')
             ) {
-              this.router.navigate(['libraries']);
+              this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_CostLib') data.selected = true;
               });
             } else if (
               !data['Twine_CostLib'] &&
               data['Twine_Estimate'] &&
-              (this.router.url.includes('login') || this.router.url.includes('libraries') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                this.router.url === '/')
             ) {
-              this.router.navigate(['estimates']);
+              this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_Estimate') data.selected = true;
               });
             } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
-              this.router.navigate(['AccessForbidden']);
+              this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
             }
           }
           if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))
@@ -224,6 +254,12 @@ export class AppComponent implements OnInit {
       this.showEstimateHeader(estimate);
     });
 
+    this.stateService.selectedEstimateItem$.subscribe((estimateItem) => {
+      if(this.location.path().match(this.drawingsURL)){
+        this.multiWindowService.name = estimateItem.estimateId;
+      }
+    });
+
     this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
@@ -242,6 +278,13 @@ export class AppComponent implements OnInit {
         this.signOut();
       }
     });
+  }
+
+  isSidebarShow(event: NavigationEnd): boolean {
+    if (event.url === this.settingsURL || event.url === this.eulaURL) {
+      return false;
+    }
+    return true;
   }
 
   showEstimateHeader(estimate: Estimate) {
@@ -308,6 +351,33 @@ export class AppComponent implements OnInit {
         id: 'left-nav-menu-item-project',
       },
     ];
+
+    this.graphicalTakeoffMenuItems = [
+      {
+        text: this.translation.translate('drawings.title'),
+        link: this.drawingsURL,
+        icon: 'drawings',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-drawings',
+      },
+      {
+        text: this.translation.translate('takeoff.title'),
+        link: this.graphicalTakeoffURL,
+        icon: 'takeoff',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-takeoff',
+      },
+      {
+        text: this.translation.translate('settings'),
+        link: this.settingsURL,
+        icon: 'settings',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-settings',
+      },
+    ];
   }
 
   // private addEstimateToFeatureMenu() {
@@ -358,21 +428,6 @@ export class AppComponent implements OnInit {
 
   signOut() {
     this.mepAuthenticateFacade.logout();
-    // const auth = JSON.parse(localStorage.getItem('auth'));
-    // const id_token_hint = auth?.token?.idToken ?? '';
-    // localStorage.clear();
-    // this.store.dispatch(new ClearToken());
-    // this.isSignOut = true;
-    // this.router.navigate([
-    //   'externalRedirect',
-    //   {
-    //     externalUrl:
-    //      // this.credentialsService.logoutUrl +
-    //       id_token_hint// +
-    //       //this.credentialsService.logoutRedirectUrl +
-    //       //this.credentialsService.redirectUrl,
-    //   },
-    // ]);
   }
 
   setLanguage(lang: string) {

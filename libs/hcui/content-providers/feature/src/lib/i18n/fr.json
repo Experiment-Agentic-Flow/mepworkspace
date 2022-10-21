@@ -5,7 +5,8 @@
   },
   "assemblyLibrary": {
     "providerName": "Bibliothèque des assemblages",
-    "assemblyDescription": "Nom de l'assemblage"
+    "assemblyDescription": "Nom de l'assemblage",
+    "folderPath": "Chemin d'accès d'un dossier"
   },
   "buildingData": {
     "catalogNumber": "Référence catalogue",

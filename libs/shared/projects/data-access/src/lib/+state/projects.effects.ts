@@ -110,6 +110,7 @@ export class ProjectsEffects {
     concatMap((action) => {
       return this.projectsService.createProject(action.payload.project).pipe(
         concatMap((project: ProjectResponse) => {
+          project.currentUserRole = 'ADMIN';
           if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
             return of(ProjectsActions.createProjectSuccess(project));
           }

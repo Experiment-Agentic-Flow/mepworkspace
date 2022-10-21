@@ -17,6 +17,7 @@ import {
 import { FooterComponent } from './footer.component';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 const mockedState = {
   accessToken: '',
@@ -72,7 +73,7 @@ describe('FooterComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({})],
+      imports: [DevextremeTestDoublesModule, StoreModule.forRoot({})],
       declarations: [FooterComponent],
       providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService],
     }).compileComponents();
@@ -113,6 +114,7 @@ describe('FooterComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

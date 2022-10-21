@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -22,7 +22,16 @@ describe(TextInputComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
       imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();;
   }));
 
   beforeEach(() => {
@@ -89,10 +98,12 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     comp.title = 'title';
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
 
     comp.escapeKeyReverts = true;
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    let spy = spyOn(comp.collapseDropdown,'emit');
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
 
     comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
         key: KeyboardEventKey.Alt
@@ -105,7 +116,7 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.F4 } as KeyboardEvent);
 
     comp.simulateNextInputControlOnEnter = false;
-    const spy = spyOn(comp.focusout, 'emit');
+    spy = spyOn(comp.focusout, 'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     // I don't understand why this would be an error.
     // Is this unit test just here to get code coverage?
@@ -217,6 +228,17 @@ describe(TextInputComponent.name, () => {
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     comp.onKeyDown(event);
     expect(comp.textInput.tabDown).toBeFalsy();
+    const event1 = { key: KeyboardEventKey.F3, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spyEvent = spyOn(event1, 'preventDefault');
+    comp.onKeyDown(event1);
+    expect(spyEvent).toHaveBeenCalled();
+  });
+
+  it('onContextMenu', () => {
+    const event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+    const spyEvent = spyOn(event, 'preventDefault');
+    comp.onContextMenu(event);
+    expect(spyEvent).toHaveBeenCalled();
   });
 
   it('should check onkeydown1', () => {
@@ -383,7 +405,8 @@ describe(TextInputComponent.name, () => {
 
     text.logicMode = TextInputLogicMode.FloatingPoint;
     // tslint:disable-next-line: no-unused-expression
-    text.localeChanged;
+    text.localeChanged();
+    expect(text.value).toBe('');
     text.validateBlur();
 
     text.logicMode = TextInputLogicMode.Integer;
@@ -399,6 +422,14 @@ describe(TextInputComponent.name, () => {
 
     text.value = '';
     expect(TextInputValidator.validateRequired(text)).toBeFalsy();
+    text.checkNumberRangeError(4,2,3);
+    text.localeChanged();
+    expect(text.logicMode).toBe(TextInputLogicMode.Integer);
+
+    text.logicMode = undefined;
+    text.localeChanged();
+    expect(text.logicMode).toBe(undefined);
+    
   });
 
   it('TextInputLogic on edit Completed', () => {
@@ -417,13 +448,15 @@ describe(TextInputComponent.name, () => {
   });
 
   it('Focus input element', () => {
-    comp.doFocus();
-
     const input = (document.createElement('input').id = comp.id);
     fixture.detectChanges();
 
     comp.doFocus();
     expect(input).toBeDefined();
+    const input1 = undefined
+    fixture.detectChanges();
+    comp.doFocus();
+    expect(input1).toBeUndefined();
   });
 
   it('on TextInputLogic Input, validate and emit', () => {
@@ -452,7 +485,7 @@ describe(TextInputComponent.name, () => {
     // };
 
     number.value = 'test';
-    number.validateKey();
+    number.validateBlur();
     textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
     spyOn(translation, 'translate').and.returnValue('test');
 

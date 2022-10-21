@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -36,20 +36,22 @@ export class AssemblyContentSearchComponent implements OnInit {
       this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
     });
   }
+
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
-      const assemblyItem: AssemblyItem = {
+      const topazItem: TopazItem = {
         id: item.data.id,
-        itemDescription: item.data.longDescription,
+        itemDescription: item.data.itemDescription,
         size: item.data.size,
-        base: item.data.measureType,
-        quantity: 1,
-        price: item.data.usPrice ?? 0,
-        labor: item.data.trimbleLabor ?? 0,
-        priceLaborUnit: item.data.pricePerUnit || 1,
+        price: item.data.unitPrice ?? 0,
+        labor: item.data.laborHours ?? 0,
+        priceLaborUnit: item.data.priceLaborUnit || 1,
+        measureType: item.data.measureType,
+        hasMateria3DImage:item.data.modelSources?.find(cont => cont === "materia") !== undefined
       };
 
-      this.assembliesFacade.addAssemblyItem(assemblyItem);
+      this.assembliesFacade.addTopazItem([topazItem]);
+      this.assembliesFacade.addAssemblyItemIn3D(topazItem);
     });
   }
 }

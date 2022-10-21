@@ -48,12 +48,10 @@ export class HelpComponent implements OnInit, OnDestroy{
 
   public isInternal = false;
   public showAbout = false;
-  public showContentPlacementVid = false;
   public showContReleaseNotes = false;
   public showContUserGuide = false;
   public showDistReleaseNotes = false;
   public showDistUserGuide = false;
-  public showIntroVid = false;
   public showManfReleaseNotes = false;
   public showManfUserGuide = false;
   public showProfile = false;
@@ -79,12 +77,10 @@ export class HelpComponent implements OnInit, OnDestroy{
       case CustomerRole.manufacturer:
         this.isInternal = false;
         this.showAbout = true;
-        this.showContentPlacementVid = true;
         this.showContReleaseNotes = false;
         this.showContUserGuide = false;
         this.showDistReleaseNotes = false;
         this.showDistUserGuide = false;
-        this.showIntroVid = true;
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = true;
@@ -96,12 +92,10 @@ export class HelpComponent implements OnInit, OnDestroy{
       case CustomerRole.distributor:
         this.isInternal = false;
         this.showAbout = false;
-        this.showContentPlacementVid = false;
         this.showContReleaseNotes = false;
         this.showContUserGuide = false;
         this.showDistReleaseNotes = false;
         this.showDistUserGuide = true;
-        this.showIntroVid = false;
         this.showManfReleaseNotes = false;
         this.showManfUserGuide = false;
         this.showProfile = false;
@@ -113,12 +107,10 @@ export class HelpComponent implements OnInit, OnDestroy{
       case CustomerRole.contractor:
         this.isInternal = false;
         this.showAbout = false;
-        this.showContentPlacementVid = false;
         this.showContReleaseNotes = false;
         this.showContUserGuide = true;
         this.showDistReleaseNotes = false;
         this.showDistUserGuide = false;
-        this.showIntroVid = false;
         this.showManfReleaseNotes = false;
         this.showManfUserGuide = false;
         this.showProfile = false;
@@ -130,12 +122,10 @@ export class HelpComponent implements OnInit, OnDestroy{
       case CustomerRole.internal:
         this.isInternal = true;
         this.showAbout = false;
-        this.showContentPlacementVid = true;
         this.showContReleaseNotes = true;
         this.showContUserGuide = true;
         this.showDistReleaseNotes = true;
         this.showDistUserGuide = true;
-        this.showIntroVid = true;
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = false;
@@ -170,7 +160,8 @@ export class HelpComponent implements OnInit, OnDestroy{
 
   public dataSharingSubmitted(preference: boolean) {
     this.stateService.setDataSharingAccepted(preference);
-    this.bsModalRef.hide();
+    // this.bsModalRef.hide();
+    this.modalService.hide(this.bsModalRef);
   }
 
   public openModalProfile(): void {

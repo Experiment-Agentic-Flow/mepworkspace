@@ -5,13 +5,13 @@
     <p>Create and manage alerts to receive an email notification for product-related activity.
     </p>
     <div>
-      <!-- <em class="modus-icon material-icons" (click)="editAlert()">edit</em> -->
+      <em class="modus-icon material-icons" (click)="editAlert()">edit</em>
       <em class="modus-icon material-icons" (click)="deleteAlert()">delete</em>
     </div>
   </div>
   <hr>
   <strong>Alert Details</strong>
-  <p *ngIf="alert.isNotifiedByEmail">You will receive an email if this alert's <strong>{{triggerType}}</strong> was reached.</p>
+  <p *ngIf="alert.emailSharing !== null">You will receive an email if this alert's <strong>{{triggerType}}</strong> was reached.</p>
   <table>
     <tr>
       <th class="card-subtitle-2">Monitoring<hr></th>
@@ -21,10 +21,24 @@
     <tr>
       <td>{{monitor}}</td>
       <td>{{trigger}}</td>
-      <td>{{alert.isNotifiedByEmail ? 'Email' : 'Portal'}}</td>
+      <td>
+        <div class="btn-group" dropdown *ngIf="alert.emailSharing !== null">
+        <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
+                aria-controls="dropdown-basic">
+          Recipients <span class="caret"></span>
+        </button>
+        <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu dropdown-menu-right"
+            role="menu" aria-labelledby="button-basic">
+          <li role="menuitem" *ngFor="let email of emails"><a class="dropdown-item disabled" href="#">{{email}}</a></li>
+        </ul>
+      </div>
+      <div *ngIf="alert.emailSharing === null">
+        Portal
+      </div>
+    </td>
     </tr>
     <tr>
-      <th class="card-subtitle-2">End Notifications<hr></th>
+      <th class="card-subtitle-2">Email Notifications End Date<hr></th>
       <th class="card-subtitle-2">Content Date Range<hr></th>
       <th *ngIf="isAdType(alert.monitor)" class="card-subtitle-2">Data Filters<hr></th>
       <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2">Products in Filter<hr></th>
@@ -39,7 +53,7 @@
                   aria-controls="dropdown-basic">
             Filters Applied <span class="caret"></span>
           </button>
-          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu"
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu dropdown-menu-right"
               role="menu" aria-labelledby="button-basic">
             <li role="menuitem" *ngFor="let key of catalogKeys"><a class="dropdown-item disabled" href="#">{{key}}</a></li>
           </ul>

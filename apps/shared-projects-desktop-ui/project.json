@@ -1,0 +1,182 @@
+{
+  "sourceRoot": "apps/shared-projects-desktop-ui/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/shared-projects-desktop-ui",
+        "index": "apps/shared-projects-desktop-ui/src/index.html",
+        "main": "apps/shared-projects-desktop-ui/src/main.ts",
+        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
+        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.app.json",
+        "assets": [
+          "apps/shared-projects-desktop-ui/src/favicon.ico",
+          "apps/shared-projects-desktop-ui/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/shared-projects-desktop-ui/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/shared-projects-desktop-ui/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
+              "with": "apps/shared-projects-desktop-ui/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
+              "with": "apps/shared-projects-desktop-ui/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
+              "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
+              "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "shared-projects-desktop-ui:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "shared-projects-desktop-ui:build:dev"
+        },
+        "stg": {
+          "browserTarget": "shared-projects-desktop-ui:build:stg"
+        },
+        "prod-eu": {
+          "browserTarget": "shared-projects-desktop-ui:build:prod-eu"
+        },
+        "prod": {
+          "browserTarget": "shared-projects-desktop-ui:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "shared-projects-desktop-ui:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/shared-projects-desktop-ui/src/test.ts",
+        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
+        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.spec.json",
+        "karmaConfig": "apps/shared-projects-desktop-ui/karma.conf.js",
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/shared-projects-desktop-ui/src/favicon.ico", "apps/shared-projects-desktop-ui/src/assets"]
+      },
+      "outputs": ["testreports/shared-projects-desktop-ui"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/shared-projects-desktop-ui/**/*.ts", "apps/shared-projects-desktop-ui/**/*.html"]
+      }
+    }
+  },
+  "tags": []
+}

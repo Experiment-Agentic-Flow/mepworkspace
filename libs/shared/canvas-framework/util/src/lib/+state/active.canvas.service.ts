@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 
@@ -142,5 +142,19 @@ export class ActiveCanvasService {
 
   resetInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(false);
+  }
+
+  /**
+   * Runs the given callback when CanvasManager is initialized (immediately if already initialized).
+   */
+  whenCanvasManagerIsInitialized(callback: () => void) {
+    this.initializedCanvasManager$
+      .pipe(
+        filter((initialized) => initialized),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
   }
 }

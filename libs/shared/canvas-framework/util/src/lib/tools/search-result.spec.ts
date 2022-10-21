@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -165,10 +165,11 @@ describe('SearchResultsTool', () => {
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
       const points = ActiveRun.run;
+
       expect(points.length).toEqual(2);
       expect(points[0]).toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
       expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
@@ -180,12 +181,12 @@ describe('SearchResultsTool', () => {
       searchResultTool.onMouseUp({ e: event });
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
-
       const points = ActiveRun.run;
+
       expect(points.length).toEqual(1);
       expect(points[0]).not.toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

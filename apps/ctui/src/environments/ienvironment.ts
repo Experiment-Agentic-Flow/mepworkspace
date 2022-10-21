@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -28,6 +28,7 @@ export interface IEnvironment {
   readonly tpassUrl: string;
   readonly type: string;
   readonly topazURI: string;
+  readonly topazDiscoveryURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -58,4 +59,5 @@ export class IEnvironmentTest implements IEnvironment {
   tpassUrl = null;
   type = null;
   topazURI = null;
+  topazDiscoveryURI = null;
 }

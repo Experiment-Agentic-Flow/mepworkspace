@@ -1,6 +1,22 @@
 <div class="grid-selection-container">
-  <button *ngFor="let filter of filterCategories; let i = index" class="selection-button" id="selection-list {{ i }}" (click)="selectItem(filter.id)">
-    <img [src]='categoryImages.get(filter.filterHeading) ? categoryImages.get(filter.filterHeading) : categoryImages.get("No Image")'  height="90" width="100"/> 
-    <span>{{filter.filterHeading}}</span>
+  <button
+    *ngFor="let filter of filterCategories; let i = index"
+    class="selection-button"
+    id="selection-list {{ i }}"
+    (click)="selectItem(filter.id)"
+  >
+    <img
+      [src]="
+        categoryImages.get(filter.filterHeading)
+          ? categoryImages.get(filter.filterHeading)
+          : categoryImages.get('No Image')
+      "
+      height="90"
+      width="100"
+    />
+    <span>{{ filter.filterHeading }}</span>
   </button>
+  <div class="loading-container">
+    <hcworkspace-list-loading-screen *ngIf="showLoadingScreen"> </hcworkspace-list-loading-screen>
+  </div>
 </div>

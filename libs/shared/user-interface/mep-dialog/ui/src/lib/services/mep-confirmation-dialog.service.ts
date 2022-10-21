@@ -32,10 +32,10 @@ export class MepConfirmationDialogService {
     message?: string,
     primaryButtonText?: string,
     secondaryButtonText?: string,
-    isClosedDisabled?: boolean
+    isClosedDisabled?: boolean,
+    dialogWidth = '307px'
   ) {
     const dialogHeight = 'auto';
-    const dialogWidth = '307px';
     const dialogMinHeight = '120px';
 
     return this.customDialog(

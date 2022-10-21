@@ -13,10 +13,12 @@
   grid-template-areas: 'filters products details';
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
   border: 1px solid $col_gray_3;
+  overflow: auto;
 
   .filters-area {
     padding: 8px;
     grid-area: filters;
+    overflow: auto;
 
     ::ng-deep .filters-container {
       padding: 0px 8px 8px 8px;
@@ -57,5 +59,31 @@
         }
       }
     }
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-thumb {
+  background: $col_gray_scrollbar;
+}
+::-webkit-scrollbar-track {
+  background: $col_gray_0;
+}
+
+:host ::ng-deep .filters-area,
+.details-container {
+  scrollbar-width: thin;
+}
+
+@media screen and (max-width: 878px) {
+  .details-area {
+    display: none;
+  }
+
+  .details-container {
+    grid-template-columns: auto;
+    grid-template-areas: 'filters products';
   }
 }

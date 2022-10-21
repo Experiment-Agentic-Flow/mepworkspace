@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -19,11 +19,9 @@ describe('SearchBarComponent', () => {
         TranslocoLocaleModule.init(),
         FormsModule,
         DevextremeTestDoublesModule,
-        NgSelectModule
+        NgSelectModule,
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     });
   }));
 
@@ -38,6 +36,17 @@ describe('SearchBarComponent', () => {
   });
 
   describe('search', () => {
+    it('should emit the entered search term when the user clicks the search icon button', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#btnSearchIcon')).nativeElement.click();
+
+      expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
+
     it('should emit the entered search term when the user clicks the search button', () => {
       const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
@@ -68,7 +77,7 @@ describe('SearchBarComponent', () => {
       searchInput.value = 'search-term';
       searchInput.dispatchEvent(new Event('input'));
 
-      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.debugElement.query(By.css('#btnSearchIcon')).nativeElement.click();
       fixture.detectChanges();
       const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
 
@@ -138,15 +147,19 @@ describe('SearchBarComponent', () => {
   });
 
   describe('content search dropdown', () => {
-
     it('should show the content search dropdown', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 
-      component.searchProviders = [{ id: '1', name: 'Provider 1' }, { id: '2', name: 'Provider 2' }];
+      component.searchProviders = [
+        { id: '1', name: 'Provider 1' },
+        { id: '2', name: 'Provider 2' },
+      ];
       fixture.detectChanges();
 
-      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(
+        By.css('#content-sources')
+      ).nativeElement;
       expect(contentSourcesDropdown).not.toBeNull();
     });
 
@@ -154,7 +167,10 @@ describe('SearchBarComponent', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
 
-      component.searchProviders = [{ id: '1', name: 'Provider 1' }, { id: '2', name: 'Provider 2' }];
+      component.searchProviders = [
+        { id: '1', name: 'Provider 1' },
+        { id: '2', name: 'Provider 2' },
+      ];
       fixture.detectChanges();
 
       const contentSourceChangeSpy = spyOn(component.searchProviderChanged, 'emit');
@@ -164,6 +180,32 @@ describe('SearchBarComponent', () => {
       fixture.detectChanges();
 
       expect(contentSourceChangeSpy).toHaveBeenCalledWith('2');
+    });
+  });
+
+  describe('filter icon', () => {
+    it('should show the icon when the filter icon visibile property is set to true', () => {
+      fixture.componentInstance.isFilterIconVisible = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
+      fixture.detectChanges();
+      expect(filterButton).not.toBeNull();
+    });
+
+    it('should not show the icon when the filter icon visibile property is set to false', () => {
+      fixture.componentInstance.isFilterIconVisible = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
+      fixture.detectChanges();
+      expect(filterButton).toBeNull();
     });
   });
 });

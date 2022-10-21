@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SitesConfig } from '..';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SitesService } from './sites.service';
 import { HttpResponse } from '@angular/common/http';

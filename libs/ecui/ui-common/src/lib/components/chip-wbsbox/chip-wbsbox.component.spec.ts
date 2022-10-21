@@ -264,7 +264,9 @@ describe(ChipWbsBoxComponent.name, () => {
     expect(spy).toHaveBeenCalled();
 
     component.textInput.errorCode = 'error';
+    component.validateNameBlur();
     component.addingCostCenter();
+    expect(component.textInput.hasError).toBeTruthy()
 
     const obj1 = new ChipItem('1', 'east', component.config);
     component.items.push(obj1);
@@ -279,6 +281,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.setInputWidth();
     fixture.detectChanges();
 
+    component.textInput.focused = true;
     const str = { style: { width: '', minWidth: '' }, readOnly: false, offsetLeft: '', focus: false };
     component.inputElem = new ElementRef(str);
     component.setInputWidth();

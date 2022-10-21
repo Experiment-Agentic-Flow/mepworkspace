@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 
@@ -22,10 +22,11 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
+  resultsFilteringSupported = false;
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
       const result = this.assemblyLibrarySearchService
-      .getAssembliesByKeywordSearch(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
+      .getAssembliesByKeywordSearch(pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
       .pipe(
         tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
         map((response) => {

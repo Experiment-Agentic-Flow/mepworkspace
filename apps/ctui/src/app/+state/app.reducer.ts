@@ -1,14 +1,15 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
+import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
   MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY,
+  MEP_AUTHENTICATE_FEATURE_KEY
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/assemblies/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
@@ -29,18 +30,20 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) {}
+  constructor(readonly payload: string) { }
 }
+
+const keys = [
+  MEP_AUTHENTICATE_FEATURE_KEY,
+  CUSTOMER_FEATURE_KEY,
+  LICENSE_FEATURE_KEY,
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  TERMS_FEATURE_KEY,
+  ASSEMBLIES_FEATURE_KEY
+];
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      CUSTOMER_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
-      TERMS_FEATURE_KEY,
-    ];
-
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
@@ -67,9 +70,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
+    //on logout clean necessary keys from local storage
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      state = undefined;
+      keys.forEach(key => state[key] = undefined);
     }
+
     return reducer(state, action);
   };
 }

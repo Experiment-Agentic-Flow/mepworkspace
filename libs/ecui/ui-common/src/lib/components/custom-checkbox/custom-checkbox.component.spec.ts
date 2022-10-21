@@ -34,7 +34,7 @@ describe(CustomCheckBoxComponent.name, () => {
         expect(comp.hovering).toBeFalsy();
         expect(comp.focusing).toBeFalsy();
         expect(comp.clicking).toBeFalsy();
-        expect(comp.showCircle).toBeFalsy();
+        expect(comp.showHighlight).toBeFalsy();
 
         // Circle should be undefined
         const helper = new TestHelper(fixture.debugElement);
@@ -82,7 +82,7 @@ describe(CustomCheckBoxComponent.name, () => {
         fixture.detectChanges();
 
         // Verifications
-        expect(comp.showCircle).toBeTruthy();
+        expect(comp.showHighlight).toBeTruthy();
 
         const helper = new TestHelper(fixture.debugElement);
         const circle = helper.getByClassName("hover-circle");
@@ -97,7 +97,7 @@ describe(CustomCheckBoxComponent.name, () => {
         fixture.detectChanges();
 
         // Verifications
-        expect(comp.showCircle).toBeTruthy();
+        expect(comp.showHighlight).toBeTruthy();
 
         const helper = new TestHelper(fixture.debugElement);
         const circle = helper.getByClassName("hover-circle");

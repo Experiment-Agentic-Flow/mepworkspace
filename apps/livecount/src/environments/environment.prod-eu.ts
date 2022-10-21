@@ -1,9 +1,10 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'prod-eu',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: true,
   productId: '0fee42c1-bb9d-46cb-b558-528f3f5ff724',
@@ -30,7 +31,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
-  drawingConvertURI: '',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
@@ -46,7 +46,6 @@ export const environment: IEnvironment = {
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
-    <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   lmpURI: 'https://meplicensing.trimble.com',
   features: {
@@ -70,10 +69,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: true,
-    filters: false,
     mergeSplit: true,
     canvasRendering: false,
-    insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,

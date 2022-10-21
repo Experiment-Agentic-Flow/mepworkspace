@@ -46,12 +46,10 @@
     outline-width: 0;
   }
   .takeoff-button:hover {  
-    background-color: rgb(23, 125, 134, 0.15) !important;
-    border-radius: 50%;
+    background-color: #E2E2E7;
   }
   .takeoff-button:focus {  
-    background-color:#E2E2E7;
-    border-radius: 50%;
+    background-color:#CBCDD6;
   }
   .grouping-button {
     cursor: pointer;
@@ -59,10 +57,8 @@
     outline-width: 0;
   }
   .grouping-button:hover {  
-    background-color: rgb(23, 125, 134, 0.15) !important;
-    border-radius: 50%;
+    background-color: #E2E2E7;
   }
   .grouping-button:focus {  
-    background-color:#E2E2E7;
-    border-radius: 50%;
+    background-color:#CBCDD6;
   }

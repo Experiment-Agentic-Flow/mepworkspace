@@ -1,15 +1,15 @@
-import { ComponentFactoryResolver, getDebugNode } from '@angular/core';
+import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   ApplicationType,
   ContentLanguage,
-  DiscriminatorIndustry,
-  WorkBreakdownTree,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -78,22 +78,24 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
-        imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
-        providers: [
-          {
-            provide: TRANSLOCO_CONFIG,
-            useValue: { missingHandler: { logMissingKey: false } },
-          },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+      ],
+    }).compileComponents();
+
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -196,7 +198,7 @@ describe('ManageEstimateComponent', () => {
         ],
       },
     ].forEach((value) => {
-      it(`should set availableIndustries to the industries the customer has selected as used in there organisation, if selectIndustryEnabled is true, these will appear in the order of the DiscriminatorIndustry enum`, () => {
+      it(`should set availableIndustries to the industries the customer has selected as used in their organisation, if selectIndustryEnabled is true, these will appear in the order of the DiscriminatorIndustry enum`, () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -215,7 +217,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it(`should set currentIndustry to the first value in availableIndustries`, () => {
+    it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true AND not found in local storage`, () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{
         region: 'US',
@@ -228,11 +230,108 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
-      fixture.detectChanges();
+      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        component.availableIndustries = [
+          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        ];
+      });
 
+      fixture.detectChanges();
+      expect(component.currentIndustry).toEqual({
+        type: DiscriminatorIndustry.Electrical,
+        name: 'en.mepEstimates.industry.electrical',
+      });
+    });
+
+    it(`should set currentIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        component.availableIndustries = [
+          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        ];
+      });
+
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' })
+      );
+
+      fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
         type: DiscriminatorIndustry.Mechanical,
         name: 'en.mepEstimates.industry.mechanical',
+      });
+    });
+
+    it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        component.availableIndustries = [
+          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        ];
+      });
+
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' })
+      );
+
+      fixture.detectChanges();
+      expect(component.currentIndustry).toEqual({
+        type: DiscriminatorIndustry.Electrical,
+        name: 'en.mepEstimates.industry.electrical',
+      });
+    });
+
+    it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: false });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        component.availableIndustries = [
+          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        ];
+      });
+
+      fixture.detectChanges();
+      expect(component.currentIndustry).toEqual({
+        type: DiscriminatorIndustry.Electrical,
+        name: 'en.mepEstimates.industry.electrical',
       });
     });
   });
@@ -690,7 +789,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('should set currentLaborUnit to trimble labour when not MechanicalNA', () => {
+      it('should set currentLaborUnit to Trimble labour when not MechanicalNA', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
@@ -1432,6 +1531,41 @@ describe('ManageEstimateComponent', () => {
           PendingEstimateMode.Edit
         );
       });
+
+      it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        spyOn(component, 'mapFormFieldsToViewModel');
+        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: true });
+        component.isNewEstimate = true;
+        component.isOnSubmit = false;
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        fixture.detectChanges();
+
+        component.onSubmit();
+
+        expect(window.localStorage.setItem).toHaveBeenCalledWith(
+          'lastIndustrySelected',
+          JSON.stringify(component.currentIndustry)
+        );
+      });
+
+      it('should not store the selected industry in local storage if selectIndustryEnabled is false', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        spyOn(component, 'mapFormFieldsToViewModel');
+        stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: false });
+        component.isNewEstimate = true;
+        component.isOnSubmit = false;
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        fixture.detectChanges();
+
+        component.onSubmit();
+
+        expect(window.localStorage.setItem).not.toHaveBeenCalled();
+      });
     });
 
     describe('mapFormFieldsToViewModel', () => {
@@ -1767,6 +1901,7 @@ describe('ManageEstimateComponent', () => {
         expect(estimateNameControl.errors).toBeDefined();
         expect(component.showWarningForInvalidContentLanguage).toBe(true);
       });
+
       it('should not show warning on isCHLicense=true when nothing selected and isOnSubmit=false', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
@@ -1840,6 +1975,7 @@ describe('ManageEstimateComponent', () => {
             expect(component.showWarningForInvalidEstimateName).toBe(true);
           }
         );
+
       using
         .cases([''], [' '], [null], [undefined])
         .it(
@@ -2846,7 +2982,7 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  it('MCAA token validation should happen based on the type of application ', () => {
+  it('MCAA token validation should happen based on the type of application', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

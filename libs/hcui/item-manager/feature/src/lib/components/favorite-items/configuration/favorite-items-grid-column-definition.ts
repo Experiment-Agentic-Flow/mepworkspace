@@ -10,7 +10,7 @@ export class FavoriteItemsGridColumnDefinition {
   
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
-    caption: this.translocoService.translate('itemList.catalogNumber'),
+    caption: this.translocoService.translate('itemManagerFeature.itemList.catalogNumber'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"15%"
@@ -18,7 +18,7 @@ export class FavoriteItemsGridColumnDefinition {
 
   itemDescription = createColumnOptions({
     dataField: 'description',
-    caption: this.translocoService.translate('itemList.description'),
+    caption: this.translocoService.translate('itemManagerFeature.itemList.description'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"20%"    
@@ -26,7 +26,7 @@ export class FavoriteItemsGridColumnDefinition {
 
   size = createColumnOptions({
     dataField: 'size',
-    caption: this.translocoService.translate('itemList.sizeString'),
+    caption: this.translocoService.translate('itemManagerFeature.itemList.sizeString'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"15%"
@@ -50,7 +50,7 @@ export class FavoriteItemsGridColumnDefinition {
   
   itemSource = createColumnOptions({
     dataField: 'source',
-    caption: this.translocoService.translate('itemList.itemSource'),
+    caption: this.translocoService.translate('itemManagerFeature.itemList.itemSource'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"15%",

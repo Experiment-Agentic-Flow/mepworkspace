@@ -1,4 +1,4 @@
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 export enum MODES {
   crosshair = 'crosshair',

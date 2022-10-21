@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { filter, first, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -23,15 +23,14 @@ import {
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import {
   AssemblyType,
   CatalogTranslated,
   ItemMeasureType,
-  OriginTranslated,
-  WbsNode,
-  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
+import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -70,11 +69,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
-  isDevAutomaticFittings: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
-  @Input() hasGraphicalTakeoff: boolean;
   @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
@@ -133,7 +131,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
 
     this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
       dataSource: (options) => {
@@ -286,10 +283,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
-
-    this.stateService.isDevAutomaticFittings$.pipe(take(1)).subscribe((isDevAutomaticFittings) => {
-      this.isDevAutomaticFittings = isDevAutomaticFittings;
-    });
   }
 
   private addNoDataText(event: any) {
@@ -336,24 +329,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    if (this.isDevAutomaticFittings) {
-      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    if (selectedLineItem) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }
 
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedRows.value[0].id);
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     //Let Graphical takeoff handle deleting the row
-    if (this.hasGraphicalTakeoff) {
-      const selectedRowsData = dxGridInstance.getSelectedRowsData();
+    if (selectedRowsData[0].annotationGroupId) {
       this.removeRow.emit(selectedRowsData[0]);
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
     } else {
-      dxGridInstance.deleteRow(selectedRowIndex);
+      this.estimateTakeoffFacade.deleteLineItem(this.selectedRows.value[0].id);
+      this.deleteSuccess(selectedRowsData[0].itemDescription);
     }
   }
 
@@ -389,19 +382,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  onRowRemoved(e) {
-    const itemDescription = e.data.itemDescription;
-
-    if (!this.hasGraphicalTakeoff) {
-      this.toastService.createToast(
-        this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }),
-        'success'
-      );
-    }
-  }
-
   ngOnDestroy() {
     this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   loadWbsLookUpData = (cell) => {
@@ -502,5 +485,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
     return [quantityToDisplay, isReadOnlyCell, showAnnotation];
+  }
+
+  private deleteSuccess(itemDescription: string) {
+    this.estimateTakeoffFacade.isLineItemDeleted$
+      .pipe(
+        first((success) => success),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.toastService.createToast(
+          this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }),
+          'success'
+        );
+      });
   }
 }

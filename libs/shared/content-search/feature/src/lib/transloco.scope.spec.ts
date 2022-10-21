@@ -19,7 +19,9 @@ describe('Content search transloco scope', () => {
             "searchTextPlaceHolder": "Type here to search",
             "search": "Search",
             "clear": "Clear",
-            "searchTermRequired": "Search term is required"
+            "searchTermRequired": "Search term is required",
+            "filterIconTooltip": "Filter Results"
+
           },
           "searchResults": {
             "noResultsText": "No results found",
@@ -28,7 +30,7 @@ describe('Content search transloco scope', () => {
               "message": "Use a keyword to begin searching"
             }
           },
-         
+
         }
       }));
     })
@@ -45,7 +47,8 @@ describe('Content search transloco scope', () => {
             "searchTextPlaceHolder": "Type here to search",
             "search": "Search",
             "clear": "Clear",
-            "searchTermRequired": "Search term is required"
+            "searchTermRequired": "Search term is required",
+            "filterIconTooltip": "Filter Results"
           },
           "searchResults": {
             "noResultsText": "No results found",
@@ -70,10 +73,11 @@ describe('Content search transloco scope', () => {
             "searchTextPlaceHolder": "Suchbegriff hier eingeben",
             "search": "Suchen",
             "clear": "Löschen",
-            "searchTermRequired": "Suchbegriff erforderlich"
+            "searchTermRequired": "Suchbegriff erforderlich",
+            "filterIconTooltip": "Ergebnisse filtern"
           },
           "searchResults": {
-            "noResultsText": "Keine Ergebnisse gefunden", 
+            "noResultsText": "Keine Ergebnisse gefunden",
             "beginYourSearch": {
               "title": "Starten Sie Ihre Suche",
               "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
@@ -95,7 +99,8 @@ describe('Content search transloco scope', () => {
             "searchTextPlaceHolder": "Tapez ici pour rechercher",
             "search": "Rechercher",
             "clear": "Supprimer",
-            "searchTermRequired": "Le terme recherché est requis"
+            "searchTermRequired": "Le terme recherché est requis",
+            "filterIconTooltip": "Filtrer les résultats"
           },
           "searchResults": {
             "noResultsText": "Aucun résultat trouvé",

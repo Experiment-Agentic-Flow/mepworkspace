@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 export enum ContactsActionTypes {
   LoadContacts = '[Contacts] Load Contacts',

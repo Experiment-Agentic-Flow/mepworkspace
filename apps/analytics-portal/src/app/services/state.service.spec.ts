@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
+import { ModalModule } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
 import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerRole } from '../models/customer-role';
@@ -17,11 +17,13 @@ import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { MockStorageService } from '../../testing/mocks/mock-storage.service';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { MockProvider } from 'ng-mocks';
+import { CustomerService } from './customer.service';
+import { MockModalService } from '../../testing/mocks/mock-modal.service';
 
 describe('StateService', () => {
   class MockNotificationService { }
   class MockMessageService { }
-  class MockModalService { }
 
   const fakeNotifications: NotificationViewModel[] = [{
     body: 'body1',
@@ -65,11 +67,12 @@ describe('StateService', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [BsModalService,
+      providers: [
         { provide: ModalService, asClass: MockModalService },
         { provide: NotificationService, asClass: MockNotificationService },
         { provide: MessageService, asClass: MockMessageService },
-        { provide: StorageService, asClass: MockStorageService}
+        { provide: StorageService, asClass: MockStorageService},
+        MockProvider(CustomerService)
       ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
     });
@@ -149,7 +152,7 @@ describe('StateService', () => {
     expect(service.bsModalRef).toBeDefined();
     expect(service.bsModalRef.content).toBeDefined();
     expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
-    service.hideModalProgress();
+    service.bsModalRef = null;
   });
 
   it('should set the loadingText in the modal window when showModalProgress with custom text is called', () => {
@@ -158,13 +161,14 @@ describe('StateService', () => {
     expect(service.bsModalRef.content).toBeDefined();
     expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
     expect(service.bsModalRef.content.loadingText).toEqual('hello world');
-    service.hideModalProgress();
+    service.bsModalRef = null;
   });
 
   it('should do nothing with a modal window when hideModalProgress is called before showModalProgress', () => {
     service.bsModalRef = null;
     service.hideModalProgress();
     expect(service.bsModalRef).toBeNull();
+    service.bsModalRef = null;
   });
 
   it('should hide the modal window when hideModalProgress is called after showModalProgress', () => {

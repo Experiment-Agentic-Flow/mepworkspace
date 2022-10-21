@@ -1,7 +1,8 @@
-import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'stg',
+  applicationId: 'EstimationConstruct',
   production: true,
   showToasts: false,
   isUnitTestEnvironment: false,
@@ -23,28 +24,106 @@ export const environment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
+  laborEquipDatabasesURI: 'https://stg-services.trimbleplatform.ninja/laborequipdatabases',
+  laborEquipTradesURI: 'https://stg-services.trimbleplatform.ninja/laborequiptrades',
   unitURI: 'https://stg-services.trimbleplatform.ninja/units',
   wbsURI: 'https://stg-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
-
+  get drawingsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/drawings';
+  },
+  get drawingConvertServerlessURI() {
+    return '';
+  },
+  get drawingScalesURI() {
+    return 'https://stg-services.trimbleplatform.ninja/canvasutilities';
+  },
+  get azureSignalRConnectionInfoURI() {
+    return '';
+  },
+  get annotationsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/annotations';
+  },
+  get trimbleConversionURI() {
+    return 'https://stg-services.trimbleplatform.ninja/conversion';
+  },
+  get trimbleNotificationsURI() {
+    return 'https://stg-services.trimbleplatform.ninja/signalr';
+  },
+  get drawingCompareSettings() {
+    return {
+      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+      drawingCompareFeatureCount: 5000,
+      drawingCompareFeaturePercent: 40,
+    };
+  },
+  get estimateDataURI() {
+    return 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate';
+  },
+  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
+  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
+  systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
+  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-2',
   logRocketProjectId: 'nrtgow/estimationconstructstg',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
   licenseType: 'EmsNamed',
   useWijmo: true,
   wijmoLIC:
-  'dev-ecui.trimbleplatform.ninja|stg-ecui.trimbleplatform.ninja,273519269422978#B0VYLZzL6Q7TxkDNsRHO9MWWPpGVnFTbTVVYmJUM7RESClmVFFjVzgleBx6aYR5KBJ7dldkbJNGSapVaUBXRNJHU8InVxRUQ6dXeidzLxJ7LTpVYvQTboBDTYV4KJVHTmFVdzAVT9JlQWJmdtdkR7EXaB54ShR7L0pXOzEkT82UdrIVSsh6ZGt6NMZGc9FnWNBTMxZzdwoEMC96cRB7Rrl5VzJ7MapVYWpXWv44NLdkZXVnbPlncBNzVa94MSNEZvwkesJka996MkRFUmBzSV5kcTJ5YhFHWn9WdQFXOUZDcq3iNCdUZSdnMFB5NrpnUxFjNvkTMHJnSxN6NvFlcRt4VLJGdyhEdydTMzFUQiojITJCLiYDN7QTR4U4NiojIIJCL8cjM8cTM4IzN0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsISN5kzM5ADI9AjNwIjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLpV7Yl5yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjVWL6VGZiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLigzN9IjM4kjNykTM5MzNyIiOiQWSiwSfdtlOicGbmJCLiEjdyIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHcHxUcVdlMxcVZFNHTylEax9mQ4VXZnhDewtkeLp7UY3iWHZmdGBlQVJ6KTJHZl96LPtWRrcjUahDarJzcUN6SpRVd44XNwA',
+    'dev-ecui.trimbleplatform.ninja|stg-ecui.trimbleplatform.ninja,273519269422978#B0VYLZzL6Q7TxkDNsRHO9MWWPpGVnFTbTVVYmJUM7RESClmVFFjVzgleBx6aYR5KBJ7dldkbJNGSapVaUBXRNJHU8InVxRUQ6dXeidzLxJ7LTpVYvQTboBDTYV4KJVHTmFVdzAVT9JlQWJmdtdkR7EXaB54ShR7L0pXOzEkT82UdrIVSsh6ZGt6NMZGc9FnWNBTMxZzdwoEMC96cRB7Rrl5VzJ7MapVYWpXWv44NLdkZXVnbPlncBNzVa94MSNEZvwkesJka996MkRFUmBzSV5kcTJ5YhFHWn9WdQFXOUZDcq3iNCdUZSdnMFB5NrpnUxFjNvkTMHJnSxN6NvFlcRt4VLJGdyhEdydTMzFUQiojITJCLiYDN7QTR4U4NiojIIJCL8cjM8cTM4IzN0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsISN5kzM5ADI9AjNwIjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLpV7Yl5yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjVWL6VGZiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLigzN9IjM4kjNykTM5MzNyIiOiQWSiwSfdtlOicGbmJCLiEjdyIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHcHxUcVdlMxcVZFNHTylEax9mQ4VXZnhDewtkeLp7UY3iWHZmdGBlQVJ6KTJHZl96LPtWRrcjUahDarJzcUN6SpRVd44XNwA',
   storeInLocal: false,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
-  licenseFeatures: [{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
+  ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
+  regionLocales: { US: 'en-US', CH: 'de'},
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsCommonTag: 'MEP-COMMON',
+  features: {
+    copyPasteAnnotations: false,
+    addersElevation: false,
+    settings: true,
+    dimensionTool: false,
+    arrowTool: false,
+    highlighterTool: false,
+    rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    drawingLegend: true,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: true,
+    lengthTool: true,
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false,
+    createJobs: false,
+    areaTool: true,
+    mergeSplit: false,
+    canvasRendering: false,
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: true,
+    detachedWindows: false,
+    debugTools: false,
+    selectionOutline: false,
+    pinnedViews: false,
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
+  },
 };
 
 ///log rocket account: twine@mxdev.pro

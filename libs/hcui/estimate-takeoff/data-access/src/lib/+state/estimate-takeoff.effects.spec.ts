@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
-import { getEffectsMetadata } from '@ngrx/effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -11,7 +10,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateTakeoffEffects', () => {
@@ -42,9 +41,6 @@ describe('EstimateTakeoffEffects', () => {
         return undefined;
       },
       updateLineItemQuantities() {
-        return EMPTY;
-      },
-      saveTakeoff() {
         return EMPTY;
       },
     });
@@ -97,18 +93,19 @@ describe('EstimateTakeoffEffects', () => {
       effect.createAssembly$.subscribe((action) => emits.push(action));
       expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
 
+      expect(serviceSpy).toHaveBeenCalledWith(assembly);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
       actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
       );
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -119,21 +116,26 @@ describe('EstimateTakeoffEffects', () => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
       actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
+        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
       );
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 409 };
-      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       effect.createAssembly$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
+      expect(serviceSpy).toHaveBeenCalledWith(estimateLineItem);
     });
   });
 
@@ -173,6 +175,47 @@ describe('EstimateTakeoffEffects', () => {
 
       effect.duplicateAssembly$.subscribe((result) => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
+  });
+
+  describe('duplicateEstimateLineItem$', () => {
+    it('should call duplicateEstimateLineItem() method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
+      const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(of(lineItem));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const successToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.duplicateEstimateLineItem$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(successToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', () => {
+      actions$.next(
+        EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' } })
+      );
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.duplicateEstimateLineItem$.subscribe((result) => {
+        expect(toastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
     });
@@ -267,7 +310,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345'], '12345');
+      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -650,7 +693,7 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }));
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -759,7 +802,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -794,34 +837,6 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('saveTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'saveTakeoff');
-
-      actions$.next( 
-        EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,  
-          annotationGroup: annotation as AnnotationGroup,
-        })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveTakeoff$.subscribe(x => emits.push(x));     
-      
-      expect(emits[0]).toBeUndefined();
-      expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

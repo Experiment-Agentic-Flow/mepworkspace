@@ -1,5 +1,5 @@
 <div class="orders-container">
-  <div class="orders-navigation-breadcrumbs">
+  <div class="orders-navigation-breadcrumbs" *ngIf="displayBreadcrumb">
     <mep-breadcrumb [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
@@ -11,17 +11,23 @@
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
       <mep-sxui-order-details
-        (orderDetailsChanged)="onOrderDetailsChanged()"
-        (orderEmailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
-        (orderRequiredDetailsValidationChanged)="onOrderRequiredDetailsValidationChanged($event)"
+        (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
+        (detailsChanged)="onOrderDetailsChanged($event)"
+        (statusChanged)="onOrderStatusChanged($event)"
+        (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
+        (validationChanged)="onOrderDetailsValidationChanged($event)"
+        [syncOrderEnabled]="orderStatusIsOrdered"
       ></mep-sxui-order-details>
     </div>
 
     <div class="order-items-container">
       <mep-sxui-order-items
+        [order]="order"
+        [syncToERPButtonEnabled]="orderStatusIsOrdered"
+        (synOrderButtonClicked)="onSyncOrder()"
+        (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"
-        (orderLineQuantityValidationChanged)="onOrderLineQuantityValidationChanged($event)"
       ></mep-sxui-order-items>
     </div>
   </div>
@@ -31,8 +37,8 @@
   <mep-sxui-order-selection (orderSelected)="onOrderSelected($event)" #orderSelection></mep-sxui-order-selection>
 </ng-template>
 
-<ng-template #returnToBom>
-  <span class="return-to-bom" *transloco="let t; read: 'orders'" (click)="performReturnToBom()">
-    &lt;&nbsp;<span class="underline-text">{{ t('returnToBOM') }}</span>
+<ng-template #backToPreviousPage>
+  <span class="backToPreviousPage" *transloco="let t; read: 'orders'" (click)="navigateToPreviousPage()">
+    &lt;&nbsp;<span class="underline-text">{{ t('return') }}</span>
   </span>
 </ng-template>

@@ -220,10 +220,11 @@ export class FieldPath {
       }
 
       Object.keys(obj).forEach(fieldName => {
-        const typeOfField = typeof obj[fieldName];
+        const typeOfField = typeof obj[fieldName]; //careful here: typeof null === "object"
         const isArrayField = Array.isArray(obj[fieldName]);
         
-        const isData = typeOfField != "object" || isArrayField;
+        //typeof null === "object", but wbs unit is initially null instead of ""
+        const isData = obj[fieldName] === null || typeOfField != "object" || isArrayField;
 
         if (isData || nextMaxDepth === 0) {
               let fieldNameToAdd = soFar ? FieldPath.makeObjectPath(soFar, fieldName) : fieldName;

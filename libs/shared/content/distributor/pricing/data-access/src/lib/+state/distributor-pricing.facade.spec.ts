@@ -23,6 +23,10 @@ describe('DistributorPricingFacade', () => {
     store = TestBed.inject(Store) as MockStore<DistributorPricingPartialState>;
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   describe('publishDistributors', () => {
     it('should dispatch an action while publishing distributros', () => {
       const storeMock = TestBed.inject(Store);

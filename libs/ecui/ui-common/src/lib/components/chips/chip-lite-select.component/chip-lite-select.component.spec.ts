@@ -1,6 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material/icon";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ChipLiteSelectComponent } from './chip-lite-select.component';
 
 describe('ChipLiteSelectComponent', () => {
@@ -11,7 +12,16 @@ describe('ChipLiteSelectComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ChipLiteSelectComponent],
       imports: [FormsModule, MatIconModule]
-    });
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();;
   }));
 
   beforeEach(() => {

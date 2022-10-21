@@ -3,6 +3,5 @@ import { environment } from '../../environments/environment';
 
 export const estimateTakeoffConfig: EstimateTakeoffConfig = {
   estimateLineItemURI: environment.estimateLineItemURI,
-  estimateLineItemURIV2: environment.estimateLineItemURIV2,
-  takeoffOrchestratorURI: environment.takeoffOrchestratorURI,
+  estimateLineItemURIV2: environment.estimateLineItemURIV2
 };

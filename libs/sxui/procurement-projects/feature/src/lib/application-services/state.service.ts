@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isCreateOrdersSuccess$: Observable<any>;
   abstract isCreateOrdersFailure$: Observable<any>;
+  abstract isDigitalOrdersEnabled$: Observable<boolean>;
 
   abstract loadMyDistributors();
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);

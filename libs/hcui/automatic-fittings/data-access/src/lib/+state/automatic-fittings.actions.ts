@@ -1,19 +1,19 @@
 import { EstimateLineItem } from "@hcworkspace/hcui/estimate-takeoff/model";
-import { Annotation } from "@hcworkspace/shared/annotations/model";
+import { Annotation } from "@hcworkspace/shared/estimating/annotations/model";
 import { createAction, props } from "@ngrx/store";
 
-  export const generateAutomaticFittings = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings',
+  export const generateLineItemFittings = createAction(
+    '[AutomaticFittings] Generate Line Item Fittings',
     props<{ estimateLineItem: EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
   
-  export const generateAutomaticFittingsSuccess = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings Success',
+  export const generateLineItemFittingsSuccess = createAction(
+    '[AutomaticFittings] Generate Line Item Fittings Success',
     props<{ estimateLineItem:EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
   
-  export const generateAutomaticFittingsFailure = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings Failure',
+  export const generateLineItemFittingsFailure = createAction(
+    '[AutomaticFittings] Generate Line Item Fittings Failure',
     props<{ error: any }>()
   );
 
@@ -25,6 +25,11 @@ import { createAction, props } from "@ngrx/store";
   export const getConnectorPoints = createAction(
     '[AutomaticFittings] Get Connector Points',
     props<{ estimateLineItem: EstimateLineItem }>()
+  );
+
+  export const getCurrentAnnotationSolution = createAction(
+    '[AutomaticFittings] Get Current Annotation Solution',
+    props<{ annotationDetails: any[], estimateLineItem: EstimateLineItem }>()
   );
 
   export const getNodeSolverSolution = createAction(

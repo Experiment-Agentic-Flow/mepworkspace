@@ -11,7 +11,7 @@ import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Directive({
   selector: '[mepUniqueQuoteName]',

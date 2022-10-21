@@ -16,6 +16,7 @@ export class ItemLibrarySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
+  resultsFilteringSupported = false;
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 

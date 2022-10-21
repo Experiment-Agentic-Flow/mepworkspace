@@ -86,7 +86,8 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchBar,
-      searchProviderConfig.components.searchComponent?.componentOverride || SearchBarComponent
+      searchProviderConfig.components.searchComponent?.componentOverride || SearchBarComponent,
+      searchProviderConfig.components.searchComponent?.componentConfig
     );
 
     this.componentRegistrationService.registerComponent(

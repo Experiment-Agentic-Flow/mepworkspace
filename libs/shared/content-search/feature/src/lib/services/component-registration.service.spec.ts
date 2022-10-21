@@ -10,6 +10,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = new Array<{ id: string, name: string }>();
   selectedSearchProviderId = '';
+  isFilterIconVisible=false;
 }
 
 describe('ComponentRegistrationService', () => {

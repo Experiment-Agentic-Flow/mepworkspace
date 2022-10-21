@@ -18,9 +18,9 @@
 ></mep-mycontent-custom-item>
 
 <div
-  [mepBusy]="!isDataLoaded"
-  mepBusySize="large"
-  mepBusyPosition="centre"
+  [mepSpinner]="!isDataLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
   class="item-grid-holder"
   *transloco="let il; read: 'itemList'"
 >
@@ -30,8 +30,8 @@
     [deselectRow]="deselectRow$"
     (selectedItems)="onRowSelection($event)">
   </mep-item-list-grid>
- 
+
 </div>
 <ng-template #showNoItems>
-  <mep-no-items *ngIf="isDataLoaded" [message]="'itemList.noItemsMessage' | transloco"></mep-no-items>
+  <mep-no-items *ngIf="isDataLoaded" [message]="'itemManagerFeature.itemList.noItemsMessage' | transloco"></mep-no-items>
 </ng-template>

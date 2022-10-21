@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
@@ -8,7 +8,7 @@ export default class AnnotationsHelper {
     lines: AnnotationsHelper.generateAnnotationObjects_lines,
     connectedPolygon: AnnotationsHelper.generateConnectedPolygon,
     arrow: AnnotationsHelper.generateAnnotationObjects_arrow,
-    legend: AnnotationsHelper.generateLegend
+    legend: AnnotationsHelper.generateLegend,
   };
 
   static generateAnnotations(number, type, groupType, rawShapeExtension?) {
@@ -198,7 +198,7 @@ export default class AnnotationsHelper {
             strokeWidth: 4,
             id: 'circle-id-' + i,
             ordinal: i + 1,
-            description: 'description'
+            description: 'description',
           },
           extension
         )
@@ -324,7 +324,7 @@ export default class AnnotationsHelper {
         { x: 510, y: 430 },
         { x: 530, y: 490 },
         { x: 630, y: 505 },
-      ],     
+      ],
       initialize: function () {},
       _calcDimensions: function () {},
     });

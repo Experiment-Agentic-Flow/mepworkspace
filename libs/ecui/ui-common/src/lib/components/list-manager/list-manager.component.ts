@@ -1,8 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { Key } from 'ts-key-enum';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -13,12 +12,14 @@ import { Key } from 'ts-key-enum';
   ]
 })
 export class ListManagerComponent implements OnDestroy {
-  @Input() id: string;
-  @Input() hintItems: string[]; //e.g. the file's column headings
-  @Input() mappedItems: string[]; //the selected items in the order of hintItems
-  @Input() availableItems: string[]; //the items the user can choose from to populate the mappedItems
+  @Input() id: string = "list-manager";
+  @Input() listHeight: string;
+  @Input() mapToItems: string[]; //e.g. the file's column headings
+  @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
+  @Input() availableItems: string[]; //the items the user can choose from to assign to the mappedItems
 
-  @Input() hintListLabel: string = "Map To"; //the label above the left list
+  @Input() mapToListLabel: string = "Map To"; //the label above the left side of the left list
+  @Input() mappedLabel: string = "Mapped"; //the label above the right side of the left list
   @Input() availableListLabel: string = "Assign From"; //the label above the right list
 
   @Output() close = new EventEmitter<string[]>();
@@ -30,8 +31,8 @@ export class ListManagerComponent implements OnDestroy {
   moveUpText = "Move Up";
   moveDownText = "Move Down";
 
-  selectedItemList1: number;
-  selectedItemList2: number;
+  selectedItemList1: number = 0;
+  selectedItemList2: number = 0;
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -39,10 +40,10 @@ export class ListManagerComponent implements OnDestroy {
   }
 
   loadTranslations() {
-    // this.assignText = this.translation.translate("listManager.assign");
-    // this.removeText = this.translation.translate("listManager.remove");
-    // this.moveUpText = this.translation.translate("listManager.moveUp");
-    // this.moveDownText = this.translation.translate("listManager.moveDown");
+    this.assignText = this.translation.translate("listManager.assign");
+    this.removeText = this.translation.translate("listManager.remove");
+    this.moveUpText = this.translation.translate("listManager.moveUp");
+    this.moveDownText = this.translation.translate("listManager.moveDown");
   }
 
   languageChanged() {
@@ -64,56 +65,41 @@ export class ListManagerComponent implements OnDestroy {
   onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case '1': //set focus to list 1
-        if (this.hintItems && this.hintItems.length) {
-          if (this.selectedItemList1 == undefined)
-            this.selectedItemList1 = 0;
-          var element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-          if (element)
-            element.focus();
-        }
+        var element = document.getElementById(this.id + "-list1");
+        if (element)
+          element.focus();
         break;
 
       case '2': //set focus to list 2
-        if (this.hintItems && this.hintItems.length) {
-          if (this.selectedItemList2 == undefined)
-            this.selectedItemList2 = 0;
-          var element = document.getElementById("listmgr_list2_item" + this.selectedItemList2);
-          if (element)
-            element.focus();
-        }
+        var element = document.getElementById(this.id + "-list2");
+        if (element)
+          element.focus();
         break;
     }
   }
 
-  onKeyDownRowList1(event: KeyboardEvent, index: number) {
+  onKeyDownList1(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
       case '2': //set focus to list 2
-        if (this.selectedItemList2 == undefined)
-          this.selectedItemList2 = 0;
-        const element = document.getElementById("listmgr_list2_item" + this.selectedItemList2);
+        const element = document.getElementById(this.id + "-list2");
         if (element)
           element.focus();
         break;
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
-        break;
-
-      case KeyboardEventKey.Space:
-        this.selectedItemList1 = index;
-        select = index;
         break;
 
       case KeyboardEventKey.ArrowDown:
         if (event.ctrlKey) {
           this.onMoveDown();
         }
-        else if (this.selectedItemList1 + 1 < this.hintItems.length) {
+        else if (this.selectedItemList1 + 1 < this.mapToItems.length) {
           this.selectedItemList1 = this.selectedItemList1 + 1;
           select = this.selectedItemList1;
         }
@@ -139,9 +125,11 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr_list1_item" + select);
+      const element = document.getElementById(this.id + "-list1-item" + select);
       if (element)
-        element.focus();
+      {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+      }
     }
 
     if (processed) {
@@ -150,16 +138,16 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpRowList1(event: KeyboardEvent, index: number) {
+  onKeyUpList1(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         break;
 
       default:
-        processed = false
+        processed = false;
         break;
     }
 
@@ -169,28 +157,21 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyDownRowList2(event: KeyboardEvent, index: number) {
+  onKeyDownList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
       case '1': //set focus to list 1
-        if (this.selectedItemList1 == undefined)
-          this.selectedItemList1 = 0;
-        const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
+        const element = document.getElementById(this.id + "-list1");
         if (element)
           element.focus();
         break;
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
-        break;
-
-      case KeyboardEventKey.Space:
-        this.selectedItemList2 = index;
-        select = index;
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -213,9 +194,10 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr_list2_item" + select);
-      if (element)
-        element.focus();
+      const element = document.getElementById(this.id + "-list2-item" + select);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+      }
     }
 
     if (processed) {
@@ -224,16 +206,16 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpRowList2(event: KeyboardEvent, index: number) {
+  onKeyUpList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         break;
 
       default:
-        processed = false
+        processed = false;
         break;
     }
 
@@ -256,7 +238,8 @@ export class ListManagerComponent implements OnDestroy {
   }
 
   onAssign() {
-    this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+    if (this.selectedItemList2 < this.availableItems.length)
+      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
   }
 
   onRemove() {
@@ -265,49 +248,53 @@ export class ListManagerComponent implements OnDestroy {
 
   onMoveUp() {
     if (this.selectedItemList1 - 1 >= 0) {
-      //save the mapped value
-      const mapped = this.mappedItems[this.selectedItemList1];
-      //delete the value
-      this.mappedItems[this.selectedItemList1] = undefined;
+      //get the mapped value that we are moving
+      const mappedFrom = this.mappedItems[this.selectedItemList1];
+      //get the value of the slot we are moving to
+      const mappedTo = this.mappedItems[this.selectedItemList1 - 1];
+      //swap the values
+      this.mappedItems[this.selectedItemList1 - 1] = mappedFrom;
+      this.mappedItems[this.selectedItemList1] = mappedTo;
       //move the selection up one
       this.selectedItemList1 = this.selectedItemList1 - 1;
-      //assign the mapped value
-      this.mappedItems[this.selectedItemList1] = mapped;
       //set focus
-      const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-      if (element)
-        element.focus();
+      const element = document.getElementById(this.id + "-list1-item" + this.selectedItemList1);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+      }
     }
   }
 
   onMoveDown() {
-    if (this.selectedItemList1 + 1 < this.hintItems.length) {
-      //save the mapped value
-      const mapped = this.mappedItems[this.selectedItemList1];
-      //delete the value
-      this.mappedItems[this.selectedItemList1] = undefined;
+    if (this.selectedItemList1 + 1 < this.mapToItems.length) {
+      //get the mapped value that we are moving
+      const mappedFrom = this.mappedItems[this.selectedItemList1];
+      //get the value of the slot we are moving to
+      const mappedTo = this.mappedItems[this.selectedItemList1 + 1];
+      //swap the values
+      this.mappedItems[this.selectedItemList1 + 1] = mappedFrom;
+      this.mappedItems[this.selectedItemList1] = mappedTo;
       //move the selection down one
       this.selectedItemList1 = this.selectedItemList1 + 1;
-      //assign the mapped value
-      this.mappedItems[this.selectedItemList1] = mapped;
       //set focus
-      const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-      if (element)
-        element.focus();
+      const element = document.getElementById(this.id + "-list1-item" + this.selectedItemList1);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+      }
     }
   }
 
-  static deepCopy<T>(source: T): T {
-    return Array.isArray(source)
-    ? source.map(item => this.deepCopy(item))
-    : source instanceof Date
-    ? new Date(source.getTime())
-    : source && typeof source === 'object'
-    ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
-       Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
-       o[prop] = this.deepCopy(source[prop]);
-       return o;
-       }, Object.create(Object.getPrototypeOf(source)))
-    : source as T;
-  }
+  // static deepCopy<T>(source: T): T {
+  //   return Array.isArray(source)
+  //   ? source.map(item => this.deepCopy(item))
+  //   : source instanceof Date
+  //   ? new Date(source.getTime())
+  //   : source && typeof source === 'object'
+  //   ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
+  //      Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
+  //      o[prop] = this.deepCopy(source[prop]);
+  //      return o;
+  //      }, Object.create(Object.getPrototypeOf(source)))
+  //   : source as T;
+  // }
 }

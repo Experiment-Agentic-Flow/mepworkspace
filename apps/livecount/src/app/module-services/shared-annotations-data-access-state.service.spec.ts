@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationsDataAccessStateService } from './shared-annotations-data-access-state.service';
-import { MockService } from 'ng-mocks';
 
 describe('SharedAnnotationsDataAccessStateService', () => {
   let sharedAnnotationsDataAccessStateService: SharedAnnotationsDataAccessStateService;

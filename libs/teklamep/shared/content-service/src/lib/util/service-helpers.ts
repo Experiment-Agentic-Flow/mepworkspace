@@ -25,14 +25,25 @@ export class ServiceHelper {
     this.filesServiceBaseUrl = `${topazV3ApiUrl}files/v3/`;
     this.contentDiscoveryServiceBaseUrl = `${topazV3ApiUrl}discovery/v3/`;
     this.httpClient = httpClient;
+    this.isNotProdutionFF = topazV3ApiUrl.includes('stage');
   }
 
+  isNotProdutionFF: boolean;
+
   /**
-   * Get the component based on component id
+   * Get the component url based on component id
    * @param componentId
    */
   getComponentUrl(componentId: string) {
     return `${this.contentDiscoveryServiceBaseUrl}Components/${componentId}`;
+  }
+
+  /**
+   * Get the components search url
+   * @param componentId
+   */
+  getComponentsSearchUrl(pageNumber = this.firstPage, pageSize = 100) {
+    return `${this.contentDiscoveryServiceBaseUrl}ComponentSearches?pagesize=${pageSize}&pagenumber=${pageNumber}`;
   }
 
   /**
@@ -102,13 +113,44 @@ export class ServiceHelper {
    */
   composeViewName(viewBodyFilters: ViewBodyFilter[]): string {
     let hash = 0;
-    const filtersString = [].concat(...viewBodyFilters.map((item) => item.values)).join(this.stringEmpty);
+    const filtersString = []
+      .concat(...viewBodyFilters.map((item) => item.values))
+      .concat(viewBodyFilters.map((item) => item.property))
+      .join(this.stringEmpty);
     for (let i = 0; i < filtersString.length; i++) {
       const char = filtersString.charCodeAt(i);
       hash = hash * 31 + char;
       hash = Math.imul(hash, 1);
     }
     return Math.abs(hash).toString();
+  }
+
+  createSearchBodyParameters(searchValue: string, viewBodyFilters: ViewBodyFilter[]) {
+    let body = `
+    {
+      "search":{
+        "text": "${searchValue}"
+      },
+      "filters": [
+        {
+          "property": "continentCode",
+          "values": [
+            "EU"
+          ]
+        }`;
+
+    viewBodyFilters.forEach((filter) => {
+      const jsonString = JSON.stringify(filter);
+      body = `
+          ${body}
+          ,
+          ${jsonString}`;
+    });
+    body = `${body}
+            ]
+          }`;
+
+    return body;
   }
 
   /**

@@ -1,6 +1,6 @@
 import { StateService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { take, map } from 'rxjs/operators';
@@ -18,7 +18,7 @@ export class LuckinsDataAccessStateService extends StateService {
     super();
 
     this.customerIdentifier$ =
-    combineLatest([this.appSettingsFacade.companySettings$,this.estimateFacade.selectedEstimate$,this.itemManagerFacade.selectedFavorite$])
+    combineLatest([this.appSettingsFacade.applicationSettings$,this.estimateFacade.selectedEstimate$,this.itemManagerFacade.selectedFavorite$])
     .pipe(
       take(1),
       map(([companySettings, selectedEstimate,selectedFavorite]) => {

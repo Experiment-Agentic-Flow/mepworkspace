@@ -1,8 +1,8 @@
-import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
+import { LoginOrchestrationStateService } from './login-ochestration-state.service';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {

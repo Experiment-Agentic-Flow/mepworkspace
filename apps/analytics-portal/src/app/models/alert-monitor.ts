@@ -18,9 +18,9 @@
 */
 
 export enum AlertMonitor {
-  AdImpressions = 0,
-  AdClick = 1,
-  ItemSearches = 2,
-  ProductDownloads = 3,
-  ModelDownloads = 4
+  ADIMPRESSIONS = 0,
+  ADCLICKS = 1,
+  SEARCH = 2,
+  PRODUCTDOWNLOADS = 3,
+  MODELDOWNLOADS = 4
 }

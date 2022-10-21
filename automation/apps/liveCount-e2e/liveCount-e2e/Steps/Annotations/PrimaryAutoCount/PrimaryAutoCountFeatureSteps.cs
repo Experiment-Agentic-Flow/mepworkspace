@@ -1,0 +1,192 @@
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
+{
+  [Binding]
+  public class PrimaryAutoCountFeatureSteps
+  {
+    //Data
+    CanvasCoordinates xy325CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[7];
+    CanvasCoordinates xy290CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[6];
+    CanvasCoordinates xy360CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[9];
+    CanvasCoordinates xy350CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[8];
+    AutoCountProperties autoCountOriginalRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[0];
+    AutoCountProperties autoCountOriginalRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[1];
+    AutoCountProperties autoCountNinetyRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[2];
+    AutoCountProperties autoCountNinetyRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[3];
+    AutoCountProperties autoCountCustomRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[4];
+    AutoCountProperties autoCountCustomRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[5];
+    ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[0];
+    ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[1];
+    ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[2];
+    ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[3];
+
+    private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
+    private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private WaitHelper _waitHelper;
+
+    public PrimaryAutoCountFeatureSteps
+      (
+      GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
+      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      WaitHelper waitHelper
+      )
+    {
+      _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
+      _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _waitHelper = waitHelper;
+    }
+
+    [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence")]
+    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingOriginalRotationWithFiftyPercentConfidence()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy325CanvasCoordinates.xCoord,
+        xy290CanvasCoordinates.yCoord,
+        //end xy
+        xy360CanvasCoordinates.xCoord,
+        xy350CanvasCoordinates.yCoord
+      };
+      
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters ("AutoCount", "newPrimarySearch",
+                                       xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
+                                       0, 0, 0 );
+
+      _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
+    }
+
+    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for original rotation and (.*)")]
+    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForOriginalRotationAnd(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with seventy percent confidence")]
+    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingNineDegreesRotationWithSeventyPercentConfidence()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy325CanvasCoordinates.xCoord,
+        xy290CanvasCoordinates.yCoord,
+        //end xy
+        xy360CanvasCoordinates.xCoord,
+        xy350CanvasCoordinates.yCoord
+      };
+
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
+                                       xyCoords, "A1 90° Rotation 70%", sliderConfidence.seventyPercent, RotationOption.NinetyDegrees,
+                                       0, 0, 0);
+
+      _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
+    }
+
+    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for ninety degrees rotation and (.*)")]
+    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForNinetyDegreesRotationAnd(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [When(@"the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees")]
+    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderNinetyEndSliderOneHundredTwentyAndSliderIntervalThirtyOneDegrees()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy325CanvasCoordinates.xCoord,
+        xy290CanvasCoordinates.yCoord,
+        //end xy
+        xy360CanvasCoordinates.xCoord,
+        xy350CanvasCoordinates.yCoord
+      };
+
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
+                                       xyCoords, "A1 Custom Rotation 80%", sliderConfidence.eightyPercent, RotationOption.CustomRotations,
+                                       endSliderHandle.oneHundredTwentyDegrees, startSliderHandle.ninetyDegrees, sliderInterval.thirtyOneDegrees);
+
+      _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
+    }
+
+    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and (.*)")]
+    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForCustomRotationAnd(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+  }
+}
+
+
+
+
+
+
+

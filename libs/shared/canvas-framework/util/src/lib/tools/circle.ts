@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -98,7 +98,7 @@ export default class CircleTool extends AnnotationTool {
     this.circle = null;
     this.checkedDetailScale = false;
     this.runStarted = false;
-    
+
     super.resetToolState();
   }
 

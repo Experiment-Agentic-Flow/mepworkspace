@@ -1,0 +1,18 @@
+.projects-view-container {
+  height: 100%;
+}
+
+::ng-deep .dx-datagrid-columns-separator-transparent.dx-datagrid-columns-separator,
+::ng-deep .dx-datagrid-tracker.dx-state-invisible,
+::ng-deep .settings-popover#userSettingsPopover,
+::ng-deep mep-top-navigation {
+  display: none;
+}
+
+::ng-deep div > div[fxlayoutalign="start center"] {
+  display: none !important;
+}
+
+::ng-deep div > div#centralContainer {
+  max-height: 100% !important;
+}

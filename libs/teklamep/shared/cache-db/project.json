@@ -1,0 +1,30 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/cache-db",
+  "sourceRoot": "libs/teklamep/shared/cache-db/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/teklamep/shared/cache-db/**/*.ts", "libs/teklamep/shared/cache-db/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/cache-db/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/cache-db/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/cache-db/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/teklamep-shared-cache-db"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}

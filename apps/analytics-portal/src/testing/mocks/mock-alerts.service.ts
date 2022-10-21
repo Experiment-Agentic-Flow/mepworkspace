@@ -34,10 +34,14 @@ export class MockAlertsService {
     return of();
   }
 
-  public createAlert() {
+  public createAlert(): Observable<string> {
     return of('');
   }
   public deleteAlert(): Observable<string> {
+    return of('');
+  }
+
+  public editAlert(): Observable<string> {
     return of('');
   }
 }

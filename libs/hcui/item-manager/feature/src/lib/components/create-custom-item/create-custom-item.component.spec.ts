@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { ItemCatalogDescriptionComponent, ItemDetailsComponent } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';

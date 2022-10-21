@@ -17,13 +17,18 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
-    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order"
+    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order",
+    "sendOrderSuccess": "Order successfully emailed and details saved",
+    "sendOrderFailure": "Failed to send the order",
+    "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
+    "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
+    "emailFromName": "From {{name}}"
   },
-  "returnToBOM": "Return to BOM",
+  "return": "Back",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Delete Order",
   "deleteOrderSuccess": "The order was successfully deleted",
@@ -34,18 +39,33 @@
     "continue": "Yes, Delete",
     "cancel": "Cancel"
   },
+  "saveOrderSuccess": "The order was successfully saved",
+  "saveOrderFailure": "Failed to save the order",
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",
     "ordered": "Ordered",
-    "declined": "Declined"
+    "declined": "Declined",
+    "changesPending": "Changes Pending",
+    "unknown": "Unknown"
   },
   "orderItems": {
     "title": "Items in Order",
+    "subtitle": "The supplier has changes to your requested order.",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",
+    "costCode": "Cost Code",
+    "requiredWarning": "Required to sync to ERP",
+    "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
+    "submittedPrice": "Submitted Price",
+    "supplierPrice": "Supplier Price",
     "quantity": "Qty",
+    "submittedQuantity": "Submitted Quantity",
+    "supplierQuantity": "Supplier Quantity",
+    "resolution": "Resolution",
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
@@ -60,7 +80,17 @@
       "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
-    "deleteSuccess": "Successfully removed the item from the order"
+    "deleteSuccess": "Successfully removed the item from the order",
+    "syncConfirmation": {
+      "title": "Sync to your ERP?",
+      "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
+      "continue": "Yes, sync",
+      "cancel": "No, do not sync"
+    },
+    "syncCompleted": "Sync to ERP Completed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "dateTimeFormat": "MM/dd/yyyy @ h:mma z",
+    "syncedOn": "Synced on"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
@@ -70,5 +100,31 @@
     "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
     "cancel": "Cancel",
     "continue": "Proceed"
-  }
+  },
+  "orderListGrid":{
+    "po#": "PO #",
+    "supplier": "Supplier",
+    "projectName": "Project Name",
+    "bomName": "BOM Name",
+    "needByDate": "Required By Date",
+    "lastModified": "Last Modified",
+    "totalOrderAmount": "Total Cost of Order",
+    "totalOfItems": "Total Quantity of Order",
+    "status": "Status",
+    "dateFormat": "MM/dd/yyyy",
+    "noData": "No data"
+  },
+  "projects": "Projects",
+  "orders": "Orders",
+  "zeroQtyItemsDialog": {
+    "title": "Zero Quantity Items",
+    "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "A Required By Date must be entered",
+  "shippingAddressWarning": "A shipping address must be entered",
+  "search": "Search",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }

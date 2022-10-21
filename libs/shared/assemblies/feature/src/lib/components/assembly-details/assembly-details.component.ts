@@ -1,4 +1,5 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -7,12 +8,24 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
+  @Output() changeAssemblyName = new EventEmitter<string>();
+  @Input() assemblyName: string;
 
-  constructor() {}
+  assemblyNameForm: FormGroup;
 
-  ngOnInit() {}
+  constructor(private formBuilder: FormBuilder) {}
+
+  ngOnInit() {
+    this.assemblyNameForm = this.formBuilder.group({
+      assemblyName: this.assemblyName,
+    });
+  }
 
   onValidateAssembly(e) {
     this.validateAssembly.emit(e);
+  }
+
+  onChangeAssemblyName(assemblyName: string) {
+    this.changeAssemblyName.emit(assemblyName);
   }
 }

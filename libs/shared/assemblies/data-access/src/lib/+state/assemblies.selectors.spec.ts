@@ -1,4 +1,10 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  FolderStatusMode,
+  TopazItem,
+} from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -8,9 +14,9 @@ describe('Assemblies Selectors', () => {
     storeState = {
       assemblies: {
         isAssetManagerLoaded: false,
-        folders: []
-      }
-    }
+        folders: [],
+      },
+    };
   });
 
   describe('Get All Folders', () => {
@@ -25,7 +31,7 @@ describe('Assemblies Selectors', () => {
     it("getAllFolders() should return the 'folders' array", () => {
       const expectedFolders = [
         { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' }
+        { id: '1234', path: 'Folder2' },
       ] as AssemblyFolder[];
       storeState.assemblies.folders = expectedFolders;
       const result = assembliesQuery.getAllFolders(storeState);
@@ -37,27 +43,49 @@ describe('Assemblies Selectors', () => {
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
     const items: AssemblyItem[] = [
       {
+        base: 'Count',
+        quantity: 5,
+        id: '11',
+        topazId: '11topazId',
+      },
+      {
+        base: 'Length',
+        quantity: 22,
+        id: '12',
+        topazId: '12topazId',
+      },
+    ];
+    storeState.assemblies.assemblyItems = items;
+    const result = assembliesQuery.getAssemblyItems(storeState);
+
+    expect(result).toEqual(items);
+  });
+
+  it("getTopazItems() should return the 'topazItems' array", () => {
+    const items: TopazItem[] = [
+      {
         itemDescription: 'Item description 1',
         size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        id: '11'
+        id: '11',
+        measureType: 'Count',
+        hasMateria3DImage: false,
       },
       {
         itemDescription: 'Item description 2',
         size: '3/4',
-        base: 'Length',
-        quantity: 22,
         price: 1500,
         labor: 225,
         priceLaborUnit: 100,
-        id: '12'
-      }]
-    storeState.assemblies.assemblyItems = items;
-    const result = assembliesQuery.getAssemblyItems(storeState);
+        id: '12',
+        measureType: 'Count',
+        hasMateria3DImage: true,
+      },
+    ];
+    storeState.assemblies.topazItems = items;
+    const result = assembliesQuery.getTopazItems(storeState);
 
     expect(result).toEqual(items);
   });
@@ -67,6 +95,15 @@ describe('Assemblies Selectors', () => {
     storeState.assemblies.selectedFolder = expectedItem;
 
     const result = assembliesQuery.getSelectedFolder(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
+
+  it("getSelectedAssembly should return the 'selectedAssembly'", () => {
+    const expectedItem = { id: '123456', path: 'Folder1' } as Assembly;
+    storeState.assemblies.selectedAssembly = expectedItem;
+
+    const result = assembliesQuery.getSelectedAssembly(storeState);
 
     expect(result).toEqual(expectedItem);
   });
@@ -81,10 +118,19 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getSaveFolderStatus should return the 'error'", () => {
-    const expectedItem =  FolderStatusMode.Pending;
-    storeState.assemblies.saveFolderStatus = FolderStatusMode.Pending
+    const expectedItem = FolderStatusMode.Pending;
+    storeState.assemblies.saveFolderStatus = FolderStatusMode.Pending;
 
     const result = assembliesQuery.getSaveFolderStatus(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
+
+  it("getIsSpinnerVisible should return the 'isSpinnerVisible'", () => {
+    const expectedItem = true;
+    storeState.assemblies.isSpinnerVisible = expectedItem;
+
+    const result = assembliesQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toEqual(expectedItem);
   });

@@ -1,5 +1,4 @@
 {
-  "root": "apps/sxui",
   "sourceRoot": "apps/sxui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -60,9 +59,7 @@
           "apps/sxui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/sxui/src/styles"
-          ]
+          "includePaths": ["apps/sxui/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -152,9 +149,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -192,22 +187,14 @@
         "karmaConfig": "apps/sxui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": [
-          "apps/sxui/src/favicon.ico",
-          "apps/sxui/src/assets"
-        ]
+        "assets": ["apps/sxui/src/favicon.ico", "apps/sxui/src/assets"]
       },
-      "outputs": [
-        "testreports/sxui"
-      ]
+      "outputs": ["testreports/sxui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/sxui/**/*.ts",
-          "apps/sxui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/sxui/**/*.ts", "apps/sxui/**/*.html"]
       }
     }
   },

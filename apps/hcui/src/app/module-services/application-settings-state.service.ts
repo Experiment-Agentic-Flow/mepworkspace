@@ -1,46 +1,24 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
+
+import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
-  featureFlagsLoaded$: Observable<boolean>;
-  customerName$: Observable<string>;
-  customerId$: Observable<string>;
-  productSku$: Observable<string>;
-  isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
-  appUserRoutePath$: Observable<string> = of('projects');
-  applicationId$: Observable<string>;
+  selectedCustomer$: Observable<Customer>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
-    private luckinsSetupService: LuckinsSetupService,
-    private applicationSettingsFacade: ApplicationSettingsFacade
-  ) {
+    private licenseFacade: LicenseFacade
+    ) {
     super();
-    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountName));
-    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
-    this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
-    this.productSku$ = this.customerFacade.sku$;
-    this.isEUContent$ = this.licenseFacade.isEUContent$;
-    this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
-    this.applicationId$ = of(environment.applicationId);
+    this.selectedCustomer$ = this.customerFacade.selectedCustomer$ as Observable<Customer>;
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
-  }
-
-  createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
-    return this.luckinsSetupService.createCustomer(name, region);
   }
 }

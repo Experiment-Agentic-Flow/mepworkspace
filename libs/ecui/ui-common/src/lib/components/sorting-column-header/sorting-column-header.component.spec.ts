@@ -140,7 +140,7 @@ describe('SortingColumnHeaderComponent', () => {
     component.applySort();
 
     component.notSortable = true;
-    component.onClick();
+    component.onClick(new MouseEvent("click"));
 
     component.notSortable = false;
     component.columnHeadersLogic.rows = rows;
@@ -148,7 +148,7 @@ describe('SortingColumnHeaderComponent', () => {
     
     component.onSortBy = new EventEmitter();
     const spy = spyOn(component.onSortBy, 'emit').and.callThrough();
-    component.onClick();
+    component.onClick(new MouseEvent("click"));
     expect(spy).toHaveBeenCalled();
   });
 

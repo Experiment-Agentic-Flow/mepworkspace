@@ -23,7 +23,7 @@
       "outputs": ["testreports/ecui-shared-cost-library-feature"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

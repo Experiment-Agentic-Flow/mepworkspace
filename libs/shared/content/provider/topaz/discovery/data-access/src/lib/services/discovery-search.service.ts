@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
-import { Observable, EMPTY } from 'rxjs';
-import { map, take, expand, toArray } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
-import { DiscoveryDataFilter } from '../models/discovery-data-filter.model';
-import { DiscoveryItemViewModel } from '../models/discovery-item-view.model';
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { AccubidData, TopazItemResponse, TopazMultipleItemResponse, TopazSearchResponse, TradeServiceData } from '../models/topaz-responses.model';
+import { HttpClient } from '@angular/common/http';
+import {
+  AccubidData,
+  DiscoveryItemResponse,
+  TopazMultipleItemResponse,
+  TraserData,
+  DiscoveryItemViewModel,
+  DiscoverySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,73 +19,31 @@ import { AccubidData, TopazItemResponse, TopazMultipleItemResponse, TopazSearchR
 export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
 
-  getItemDetails(itemId: string, isNoToasterOnError: boolean = false): Observable<DiscoveryItemViewModel> {
-    return this.httpClient
-      .get<TopazItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`)
-      .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
+  search(
+    pageNumber: number,
+    pageSize: number,
+    searchOptions: DiscoverySearchFilter
+  ): Observable<SearchResponse<DiscoveryItemResponse>> {
+    pageSize = pageSize > 100 ? 100 : pageSize;
+    const url = `${this.config.topazDiscoveryURI}/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
+  }
+
+  getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {
+    return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`);
   }
 
   getMultipleItemsDetails(itemIds: string[]) {
     return this.httpClient
-      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds} )
-      .pipe(map((multiItemResponse) => multiItemResponse.items.map(topazItem => this.mapTopazResponseToViewModel(topazItem))));
+      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
+      .pipe(
+        map((multiItemResponse) =>
+          multiItemResponse.items.map((topazItem) => this.mapTopazResponseToViewModel(topazItem))
+        )
+      );
   }
 
-  search(searchConfig: DiscoveryDataFilter): Observable<DiscoveryItemViewModel[]> {
-    return this.doSearchRequests(searchConfig).pipe(
-      take(1),
-      map((searchResults) => searchResults.map((item) => this.mapTopazResponseToViewModel(item)))
-    );
-  }
-
-  doSearchRequests(searchConfig: DiscoveryDataFilter): Observable<TopazItemResponse[]> {
-    return this.doRequest<TopazSearchResponse>(searchConfig).pipe(
-      expand((httpResponse) => {
-        // Guard for a 204 response which happens if:
-        // 1. we request a page that doesn't exist (edge case comment below)
-        // 2. this is the initial search request and search matched no results
-        // ** NOTE ** this httpResponse will still be added to the accumulated responses, with body set to null -- this is handled in the map below
-        if (httpResponse.status === 204) {
-          return EMPTY;
-        }
-
-        // Topaz removed totalPages and totalItems in response, so we need to compare number of items in response with the page size
-        // If itemCount less than pageSize, we're done, but if itemCount == pageSize, do another request
-        // Edge case: if total results is exactly divisible by page size, we might request a non-existent page (but we will get a 204, see above)
-        if (httpResponse.body.itemCount < httpResponse.body.pageSize) {
-          return EMPTY;
-        }
-
-        if (httpResponse.body.itemCount === httpResponse.body.pageSize) {
-          searchConfig.pageNumber++;
-          return this.doRequest<TopazSearchResponse>(searchConfig);
-        }
-
-        // Else: complete the expand()
-        return EMPTY;
-
-        // This is how our requests worked when topaz had the totalPages in the response
-        // Leaving this here if/when totalPages is re-implemented ; this will replace two of the if-clauses above
-        // if (httpResponse.body.pageNumber < httpResponse.body.totalPages) {
-        //   searchConfig.pageNumber++;
-        //   return this.doRequest<TopazSearchResponse>(searchConfig);
-        // }
-      }),
-      toArray(),
-      map((httpResponses: HttpResponse<TopazSearchResponse>[]) => {
-        // If there was a 204 response we'll have a response object with a null body, need to exclude it
-        const filtered = httpResponses.filter((r) => !!r.body);
-        return [].concat(...filtered.map((r) => r.body.items));
-      })
-    );
-  }
-
-  doRequest<T>({ searchWords, pageNumber, pageSize, sort, continent }): Observable<HttpResponse<TopazSearchResponse>> {
-    const url = `${this.config.topazDiscoveryURI}/Components?Continent=NA&pageNumber=${pageNumber}&pageSize=${pageSize}&sort[property]=name&sort[direction]=0&searchText=${searchWords}&searchMode=AND`;
-    return this.httpClient.get<TopazSearchResponse>(url, { observe: 'response' });
-  }
-
-  mapTopazResponseToViewModel(topazItem: TopazItemResponse): DiscoveryItemViewModel {
+  mapTopazResponseToViewModel(topazItem: DiscoveryItemResponse): DiscoveryItemViewModel {
     const mappedData = <DiscoveryItemViewModel>{};
 
     if (topazItem) {
@@ -95,7 +59,6 @@ export class DiscoverySearchService {
       mappedData.productType = topazItem.product.type;
       mappedData.materialName = topazItem.attributes.material;
       mappedData.componentGroup = topazItem.componentGroup;
-
 
       // Topaz V3: usaArticleNumber and canArticleNumber were consolidated into catalogNumber
       // TODO: consolidate these in the view model and content data providers
@@ -116,7 +79,7 @@ export class DiscoverySearchService {
       const traserIndex = topazItem.contributors.findIndex((c) => c.provider == 'traser');
       if (traserIndex > -1) {
         //topazItem.traser = (topazItem.contributors[traserIndex].data as any) as TradeServiceData;
-        topazItem.traser = topazItem.contributors[traserIndex].data as TradeServiceData;
+        topazItem.traser = topazItem.contributors[traserIndex].data as TraserData;
 
         // Topaz V3: usaColumn3Price and canColumn3Price were consolidated into column3Price
         // TODO: consolidate these in the view model and content data providers
@@ -164,6 +127,15 @@ export class DiscoverySearchService {
           mappedData.manufacturerName = splitManufacturer[0];
         }
       }
+      const sources = [];
+      if(topazItem.references.internalSources?.find(src => src === "BuildingData") !== undefined) {
+        sources.push("buildingData");
+      }
+      if(topazItem.contributors?.find(cont => cont.provider === "materia") !== undefined) {
+        sources.push("materia");
+      }
+      mappedData.modelSources = sources
+
     }
 
     return mappedData;

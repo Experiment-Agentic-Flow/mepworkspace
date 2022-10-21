@@ -4,6 +4,7 @@ export interface ISearchPanelComponent {
   searchProviders: Array<{ id: string, name: string }> | null;
   searchText: string;
   selectedSearchProviderId: string | null;
+  isFilterIconVisible: boolean;
 
   clearSearch: EventEmitter<void>;
   searchProviderChanged: EventEmitter<string> | null;

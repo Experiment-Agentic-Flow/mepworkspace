@@ -1,5 +1,5 @@
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
+using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -7,11 +7,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
   public class CanvasAnnotationHelper
   {
     private WebDriverManager _webDriverManager;
+    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
 
     public CanvasAnnotationHelper(WebDriverManager WebDriverManager) 
     {
       _webDriverManager = WebDriverManager;
+      _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 
@@ -44,6 +46,21 @@ namespace MEP.automation.graphicalTakeoff.Helper
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xCoord, yCoord).ContextClick().Perform();
     }
+
+    public void MoveMouseToXYCoordsShiftLeftClick(int[] xyCoords)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyDown();
+
+      for (int i = 0; i < xyCoords.Length; i += 2)
+      {
+        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[i], xyCoords[i + 1]).Click();
+ 
+      }
+      actions.Perform();
+      _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyUp();
+    }
+
 
   }
 }

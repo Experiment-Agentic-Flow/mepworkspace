@@ -34,8 +34,8 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
     });
   }
 
-  onSizeChanged(size: string) {
-    this.estimateTakeoffFacade.setSelectedLineItemSize(size);
+  onSizeChanged(size) {
+    this.estimateTakeoffFacade.setSelectedLineItemSize(size.value);
   }
 
   ngOnDestroy(): void {

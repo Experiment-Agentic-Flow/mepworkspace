@@ -21,12 +21,15 @@ export const initialState: ApplicationSettingsState = {
 
 const applicationSettingsReducer = createReducer(
   initialState,
-  on(ApplicationSettingsActions.loadApplicationSettings, (state) => ({
-    ...state,
-    loaded: false,
-    error: null,
-    isApplicationSettingsPending: true,
-  })),
+  on(
+    ApplicationSettingsActions.loadApplicationSettings,
+    (state) => ({
+      ...state,
+      loaded: false,
+      error: null,
+      isApplicationSettingsPending: true,
+    })
+  ),
   on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => ({
     ...state,
     applicationSettings: applicationSettings,
@@ -63,11 +66,15 @@ const applicationSettingsReducer = createReducer(
     isApplicationSettingsPending: false,
     error: null,
   })),
-  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, { applicationSettings }) => ({
-    ...state,
-    applicationSettings: applicationSettings,
-    isApplicationSettingsPending: false
-  })),
+  on(
+    ApplicationSettingsActions.saveApplicationSettingsSuccess,
+    ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
+    (state, { applicationSettings }) => ({
+      ...state,
+      applicationSettings: applicationSettings,
+      isApplicationSettingsPending: false,
+    })
+  ),
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,

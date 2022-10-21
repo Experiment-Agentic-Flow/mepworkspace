@@ -1,23 +1,29 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
 describe('AutomaticFittings Actions', () => {
-  it('should return generateAutomaticFittings action', () => {
-    expect(AutomaticFittingsActions.generateAutomaticFittings({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
-      '[AutomaticFittings] Generate Automatic Fittings'
+  it('should return generateLineItemFittings action', () => {
+    expect(AutomaticFittingsActions.generateLineItemFittings({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
+      '[AutomaticFittings] Generate Line Item Fittings'
     );
   });
 
-  it('should return generateAutomaticFittingsSuccess action', () => {
-    expect(AutomaticFittingsActions.generateAutomaticFittingsSuccess({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
-      '[AutomaticFittings] Generate Automatic Fittings Success'
+  it('should return generateLineItemFittingsSuccess action', () => {
+    expect(AutomaticFittingsActions.generateLineItemFittingsSuccess({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
+      '[AutomaticFittings] Generate Line Item Fittings Success'
     );
   });
 
-  it('should return generateAutomaticFittingsFailure action', () => {
-    expect(AutomaticFittingsActions.generateAutomaticFittingsFailure({ error: "error" }).type).toBe(
-      '[AutomaticFittings] Generate Automatic Fittings Failure'
+  it('should return generateLineItemFittingsFailure action', () => {
+    expect(AutomaticFittingsActions.generateLineItemFittingsFailure({ error: "error" }).type).toBe(
+      '[AutomaticFittings] Generate Line Item Fittings Failure'
+    );
+  });
+
+  it('should return getCurrentAnnotationSolution action', () => {
+    expect(AutomaticFittingsActions.getCurrentAnnotationSolution({ annotationDetails: <any[]>{}, estimateLineItem: <EstimateLineItem>{} }).type).toBe(
+      '[AutomaticFittings] Get Current Annotation Solution'
     );
   });
 

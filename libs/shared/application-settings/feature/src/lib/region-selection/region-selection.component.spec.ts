@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -58,8 +58,7 @@ describe('RegionSelectionComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-              featureFlagsLoaded$: of(false),
-              license$: EMPTY,
+              improveIndustrySelectionEnabled$: of(false),
             }),
         },
         {
@@ -75,6 +74,118 @@ describe('RegionSelectionComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ApplicationSettingsConfigService, useFactory: () => configStub },
       ],
+    });
+  });
+
+  describe('All modes', () => {
+    it('should create', () => {
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      expect(component).toBeTruthy();
+    });
+
+    [true, false].forEach((value) =>
+      it(`should set the value improveIndustrySelectionEnabled to be the ${value} of improveIndustrySelectionEnabled$`, () => {
+        const appSettingsStateService = TestBed.inject(StateService);
+        appSettingsStateService.improveIndustrySelectionEnabled$ = of(value);
+        const fixture = TestBed.createComponent(RegionSelectionComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+
+        fixture.detectChanges();
+
+        expect(component.improveIndustrySelectionEnabled).toBe(value);
+      })
+    );
+
+    it('should set industry checked to the current industry if selectedIndustries is empty', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: [],
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'region.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'region.electrical' },
+      ]);
+    });
+
+    it('should set industry checked to the current industry if selectedIndustries is null', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: null,
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'region.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'region.electrical' },
+      ]);
+    });
+
+    it('should set selectedIndustries to an empty array if current industry has not been set', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: null,
+        industry: null,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.applicationSettingsModel.selectedIndustries.length).toEqual(0);
+    });
+
+    it('should set selectedIndustries to the current industry if an industry has been set', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: null,
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+    });
+
+    it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        { industry: DiscriminatorIndustry.Mechanical, checked: true, localisedIndustry: 'region.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'region.electrical' },
+      ]);
     });
   });
 
@@ -339,6 +450,96 @@ describe('RegionSelectionComponent', () => {
 
       const busyDirective = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(busyDirective.mepSpinner).toBeTruthy();
+    });
+  });
+  describe('onSelectedIndustriesChanged', () => {
+    it('should add the industry to the set of selected industries if checked and set isSubmitEnabled to true', () => {
+      const event = {
+        target: {
+          checked: true,
+        },
+      };
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      component.isSubmitEnabled = false;
+      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+
+      component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Electrical);
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([
+        DiscriminatorIndustry.Mechanical,
+        DiscriminatorIndustry.Electrical,
+      ]);
+      expect(component.isSubmitEnabled).toEqual(true);
+    });
+
+    it('should ignore the industry and not add twice to the list if it checked and already exists in the selected industry list and also set isSubmitEnabled to true', () => {
+      const event = {
+        target: {
+          checked: true,
+        },
+      };
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      component.isSubmitEnabled = false;
+      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+
+      component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Mechanical]);
+      expect(component.isSubmitEnabled).toEqual(true);
+    });
+
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to false if no there are no selected industries', () => {
+      const event = {
+        target: {
+          checked: false,
+        },
+      };
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      component.isSubmitEnabled = true;
+      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+
+      component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([]);
+      expect(component.isSubmitEnabled).toEqual(false);
+    });
+
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to true if other industries are still available', () => {
+      const event = {
+        target: {
+          checked: false,
+        },
+      };
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      component.isSubmitEnabled = true;
+      component.applicationSettingsModel = <any>{
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
+      };
+
+      component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(component.isSubmitEnabled).toEqual(true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });

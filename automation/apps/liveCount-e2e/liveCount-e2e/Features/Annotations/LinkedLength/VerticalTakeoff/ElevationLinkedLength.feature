@@ -1,0 +1,44 @@
+@ElevationLinkedLengthAnnotation
+Feature: Elevation Linked Length Annotation
+
+@linkedLengthElevationModeContextMenu
+Scenario: Draw linked length annotation with elevation vertical length by context menu
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment linked length annotation on default layer with default style with <elevationValue> by the context menu
+  Then the estimator validates the linked length with elevation via Annotation Properties Side Panel for <unitOfMeasure> 
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
+    | LcSelenium     | Imperial (feet, inches)      | 20.05          |
+    | LcSelenium     | Metric (centimeters, meters) | -30.33         |
+
+@linkedLengthElevationModeContextShortCutKey
+Scenario: Draw linked length annotation with elevation vertical length by shortcut key
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment linked length annotation on default layer with default style with <elevationValue> by the shortcut key
+  Then the estimator validates the linked length with elevation via Annotation Properties Side Panel for <unitOfMeasure> 
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
+    | LcSelenium     | Imperial (feet, inches)      | 20.05          |
+    | LcSelenium     | Metric (centimeters, meters) | -30.33         |
+
+ @ignore @updateVerticalElevationlinkedLength
+Scenario: Update vertical elevation length value for placed linked length annotation
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment linked length annotation on default layer with default style
+  And the estimator activates elevation mode by shortcut key when in run 
+  And the estimator applies <elevationValue>
+  Then the estimator applies a new vertical adder value in the Annotation Properties Side Panel 
+  And the estimator validates the linked length Annotation Properties Side Panel for <unitOfMeasure>
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
+    | LcSelenium     | Imperial (feet, inches)      | 10.5       |
+    | LcSelenium     | Metric (centimeters, meters) | 50.55      |

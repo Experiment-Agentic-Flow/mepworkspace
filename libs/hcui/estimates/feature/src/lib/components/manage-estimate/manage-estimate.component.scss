@@ -29,20 +29,6 @@
 }
 
 ::ng-deep #estimatePopupContent {
-  .ng-select .ng-select-container .ng-placeholder {
-    font-style: $font-style-italic;
-    color: $col_gray_5;
-    font-size: 13px;
-  }
-
-  .ng-select .ng-select-container .ng-value {
-    font-size: 13px;
-  }
-
-  .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
-    font-size: 13px;
-  }
-
   .ng-select.ng-invalid > .ng-select-container {
     border-bottom-color: $col_red;
     border-bottom-width: 2px;
@@ -68,10 +54,6 @@
   border-radius: 0px;
   box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
   z-index: 10100; /* in front of .dx-overlay-wrapper */
-
-  .ng-dropdown-panel-items .ng-option {
-    font-size: 13px;
-  }
 
   & .ng-option {
     white-space: normal;

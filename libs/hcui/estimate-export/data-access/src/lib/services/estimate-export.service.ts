@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Workbook, Worksheet, Row } from 'exceljs';
 import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { RowTemplate } from '../models/row-template.model';
 import { Bom } from '../models/bom.model';
@@ -15,22 +16,30 @@ import {
   FinalPricingSheetTemplate,
 } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../aplication-services/state.service';
 
 type fileSaverType = { saveAs: Function };
 
 @Injectable()
 export class EstimateExportService {
+  isSplitPriceLabourUnitEnabled: boolean;
+
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService
-  ) {}
+    private summaryCalculationsService: SummaryCalculationsService,
+    private stateService: StateService
+  ) {
+    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isSplitPriceLabourUnitEnabled = enabled;
+    });
+  }
 
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
@@ -236,22 +245,44 @@ export class EstimateExportService {
     worksheet.getColumn('K').values = laborValues;
     worksheet.getColumn('K').width = bomData.labor.translatedHeader.length;
 
-    const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
-    worksheet.getColumn('L').values = priceLaborUnitValues;
-    priceLaborUnitValues.forEach((entry) => {
-      columnWidth = bomData.priceLaborUnit.translatedHeader.length;
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('L').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
+    if (!this.isSplitPriceLabourUnitEnabled) {
+      const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
+      worksheet.getColumn('L').values = priceLaborUnitValues;
+      priceLaborUnitValues.forEach((entry) => {
+        columnWidth = bomData.priceLaborUnit.translatedHeader.length;
+        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('L').width = columnWidth + additionalWidth;
+        columnWidth = additionalWidth;
+      });
+    } else {
+      const priceUnitValues = [bomData.priceUnit.translatedHeader, ...bomData.priceUnit.values];
+      worksheet.getColumn('L').values = priceUnitValues;
+      priceUnitValues.forEach((entry) => {
+        columnWidth = bomData.priceUnit.translatedHeader.length;
+        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('L').width = columnWidth + additionalWidth;
+        columnWidth = additionalWidth;
+      });
+
+      const laborUnitValues = [bomData.laborUnit.translatedHeader, ...bomData.laborUnit.values];
+      worksheet.getColumn('M').values = laborUnitValues;
+      laborUnitValues.forEach((entry) => {
+        columnWidth = bomData.laborUnit.translatedHeader.length;
+        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('M').width = columnWidth + additionalWidth;
+        columnWidth = additionalWidth;
+      });
+    }
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    worksheet.getColumn('M').values = totalPriceValues;
-    worksheet.getColumn('M').width = bomData.totalPrice.translatedHeader.length;
+    const totalPriceColumnIndex = this.isSplitPriceLabourUnitEnabled ? 'N' : 'M';
+    worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
+    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
-    worksheet.getColumn('N').values = totalLaborValues;
-    worksheet.getColumn('N').width = bomData.totalLabor.translatedHeader.length;
+    const totalLaborColumnIndex = this.isSplitPriceLabourUnitEnabled ? 'O' : 'N';
+    worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
+    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length;
 
     columnsToDelete.forEach((columnNumber, index) => {
       worksheet.spliceColumns(columnNumber - index, 1);
@@ -652,6 +683,14 @@ export class EstimateExportService {
         values: bomList.map((bomElement) => bomElement.pricePerUnit),
         translatedHeader: this.translocoService.translate('estimateExport.bom.priceLaborUnit'),
       },
+      priceUnit: {
+        values: bomList.map((bomElement) => bomElement.priceQuantity),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.priceUnit'),
+      },
+      laborUnit: {
+        values: bomList.map((bomElement) => bomElement.laborQuantity),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.laborUnit'),
+      },
       labor: {
         values: bomList.map((bomElement) =>
           this.translocoLocaleService.localizeNumber(bomElement.labor, 'decimal', undefined, {
@@ -717,6 +756,8 @@ export class EstimateExportService {
         discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
         netPrice: pricedItem.netPrice,
         pricePerUnit: pricedItem.pricePerUnit,
+        priceQuantity: parseFloat(pricedItem.pricePerUnit),
+        laborQuantity: parseFloat(pricedItem.pricePerUnit),
         labor: pricedItem.laborHours,
         totalPrice: this.summaryCalculationsService.calculateTotalPrice(
           pricedItem.quantity,
@@ -750,6 +791,8 @@ export class EstimateExportService {
         discountMultiplier: estimateLineItem.unitPrice !== 0 ? estimateLineItem.discountMultiplier : null,
         netPrice: estimateLineItem.netPrice,
         pricePerUnit: estimateLineItem.priceLaborUnitDisplayValue,
+        priceQuantity: estimateLineItem.priceQuantity,
+        laborQuantity: estimateLineItem.laborQuantity,
         labor: estimateLineItem.labor,
         totalPrice: estimateLineItem.priceTotal,
         totalLabor: estimateLineItem.laborTotal,

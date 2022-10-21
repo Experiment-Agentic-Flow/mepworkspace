@@ -1,0 +1,69 @@
+<div class="w-100 h-100" style="padding: 16px" id="table-popup">
+  <div class="row">
+    <div class="modal-title">{{ titleText }}</div>
+    <div>
+    <i id="cancel" class="ticons ticons-content_close" tabindex="0" (click)="onCancel()" click-on-enter-or-space
+    style="left: 95%;position:absolute;color:#252A2E;font-size: 24px; cursor: pointer;"></i>
+  </div>
+  </div>
+
+  <div class="row">
+    <div class="modal-heading">
+      {{ messageText }}
+    </div>
+  </div>
+
+  <div class="mt-3" style="height: 240px; overflow-y: auto !important">
+    <table class="table">
+      <thead id="Table">
+        <tr class ="headerRow">
+          <td *ngFor="let columnInfo of columnInfos" [style.width.px]="columnInfo.width" data-placement="top">
+            {{ columnInfo.fieldDisplayName }}
+          </td>
+        </tr>
+      </thead>
+      <tbody id="Table">
+        <tr
+          *ngFor="let row of columnHeadersLogic.rows"
+          style="line-height: 2.5; cursor: pointer; overflow-y: visible; color: #212529"
+        >
+          <td
+            *ngFor="let columnInfo of columnInfos"
+            [style.width.px]="columnInfo.width"
+            data-placement="top"
+            title="{{ row[columnInfo.fieldName] }}"
+          >
+            {{ row[columnInfo.fieldName] }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div  class="modal-footer flex-row d-flex mt-3">
+    <div class="mr-3">
+      <primary-button
+        [text]="cancelText"
+        (onButton)="onCancel()"
+        isButtonMedium="true"
+        width="112px"
+        height="32px"
+        borderRadius="2px"
+        isColorChanged="true"
+        [id]="'cancel'"
+      ></primary-button>
+    </div>
+
+    <div>
+      <primary-button
+        [text]="confirmText"
+        (onButton)="onConfirm()"
+        isButtonMedium="true"
+        width="112px"
+        height="32px"
+        borderRadius="2px"
+        [id]="'confirm'"
+      ></primary-button>
+    </div>
+  </div>
+</div>

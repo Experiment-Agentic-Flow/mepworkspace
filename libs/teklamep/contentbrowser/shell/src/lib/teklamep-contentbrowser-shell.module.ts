@@ -11,7 +11,6 @@ import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/button
 import { DetailsComponent } from './details/details.component';
 import { SelectorComponent } from './selector/selector.component';
 import { GridSelectionListComponent } from './grid-selection-list/grid-selection-list.component';
-import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { EffectsModule } from '@ngrx/effects';
 import { ContentBrowserEffects } from './+state/content-browser.effects';
 import { StoreModule } from '@ngrx/store';
@@ -24,13 +23,14 @@ import { ErrorHandlerService, TeklamepSharedErrorModule } from '@hcworkspace/tek
 import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.component';
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { TeklamepSharedCacheDbModule } from '@hcworkspace/teklamep/shared/cache-db';
+import { TeklamepSharedSearchBarModule } from '@hcworkspace/teklamep/shared/search-bar';
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -49,17 +49,17 @@ const routes: Routes = [
     TeklamepSharedButtonsModule,
     TeklamepSharedEntityDetailsModule,
     TeklamepSharedErrorModule,
-    SharedContentSearchUiModule,
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('Entity', reducerEntity),
     EffectsModule.forFeature([ContentBrowserEffects]),
-    SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TeklamepSharedEntityListModule,
     TeklamepSharedStateModule,
     TeklamepSharedFiltersModule,
     TeklamepSharedGainsightModule,
-    TeklamepSharedDataSharingModule
+    TeklamepSharedDataSharingModule,
+    TeklamepSharedCacheDbModule,
+    TeklamepSharedSearchBarModule,
   ],
   declarations: [
     ContentBrowserShellComponent,

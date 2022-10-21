@@ -1,5 +1,6 @@
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -8,21 +9,86 @@ import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
 describe('Orders Reducer', () => {
+  const mockOrder1 = {
+    accountNo: 'account-no-1',
+    billingAddress: 'billing-address-1',
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    purchaseOrderNo: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-1',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-1',
+  } as OrderViewModel;
+
+  const mockOrder2 = {
+    accountNo: 'account-no-2',
+    billingAddress: 'billing-address-2',
+    bomName: 'bom-name-2',
+    contactEmails: ['contact-email-2'],
+    id: 'id-2',
+    internalNotes: 'internal-notes-2',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-2',
+    purchaseOrderNo: 'purchase-order-no-2',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-2',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-2',
+  } as OrderViewModel;
+
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
+
+  const mockOrderLineViews = [
+    {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      description: 'description-1',
+      id: 'id-1',
+      manufacturer: 'manufacturer-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+    },
+  ] as OrderLineViewModel[];
+
   describe('Create Orders', () => {
     it('should clear order id(s) when creating orders', () => {
       const action = OrdersActions.createOrders({ createOrdersRequest: <CreateOrdersRequest>{} });
 
-      const result = reducer(<OrdersState>{ orderIds: ['1'] }, action);
+      const result = reducer({ orderIds: ['1'] } as OrdersState, action);
 
       expect(result.orderIds).toEqual([]);
     });
+  });
 
-    it('should assign order id(s) when creating orders got success', () => {
-      const action = OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] });
+  describe('Sync Order', () => {
+    it('should clear order object when sync order', () => {
+      const action = OrdersActions.syncOrder({ order: mockOrder1, orderLines: mockOrderLineViews });
+
+      const result = reducer({ order: mockOrder1 } as OrdersState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+
+    it('should assign order object when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
 
       const result = reducer(initialState, action);
 
-      expect(result.orderIds).toEqual(['1', '2']);
+      expect(result.order.hasSynced).toBeTruthy();
+      expect(result.order.syncDateTime).toBeDefined();
     });
   });
 
@@ -31,9 +97,9 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.deleteOrderSuccess({ id: '1' });
 
       const result = reducer(
-        <OrdersState>{
+        {
           orderIds: ['1', '2'],
-        },
+        } as OrdersState,
         action
       );
 
@@ -44,12 +110,12 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.deleteOrderSuccess({ id: '1' });
 
       const result = reducer(
-        <OrdersState>{
+        {
           orderIds: ['1', '2'],
-          order: <OrderViewModel>{
+          order: {
             id: '1',
           },
-        },
+        } as OrdersState,
         action
       );
 
@@ -60,14 +126,14 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.deleteOrderSuccess({ id: '1' });
 
       const result = reducer(
-        <OrdersState>{
+        {
           orderIds: ['1', '2'],
           orderLines: [
-            <OrderLineViewModel>{
+            {
               orderId: '1',
             },
           ],
-        },
+        } as OrdersState,
         action
       );
 
@@ -80,18 +146,24 @@ describe('Orders Reducer', () => {
       const action = OrdersActions.deleteOrderLine({ id: '1' });
 
       const result = reducer(
-        <OrdersState>{
+        {
           orderLines: [
-            <OrderLineViewModel>{
+            {
               id: '1',
             },
-            <OrderLineViewModel>{ id: '2' },
+            { id: '2' },
           ],
-        },
+        } as OrdersState,
         action
       );
 
-      expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
+      expect(result.orderLines).toEqual([
+        {
+          id: '1',
+          isDeleted: true,
+        },
+        { id: '2' },
+      ] as OrderLineViewModel[]);
     });
   });
 
@@ -101,40 +173,8 @@ describe('Orders Reducer', () => {
 
       const result = reducer(
         <OrdersState>{
-          order: {
-            accountNo: 'account-no-1',
-            billingAddress: 'billing-address-1',
-            bomName: 'bom-name-1',
-            contactEmails: ['contact-email-1'],
-            id: 'id-1',
-            internalNotes: 'internal-notes-1',
-            isEmailToSupplier: false,
-            projectName: 'project-name-1',
-            purchaseOrderNo: 'purchase-order-no-1',
-            requiredByDate: new Date(),
-            shippingAddress: 'shipping-address-1',
-            status: OrderStatusEnum.Draft,
-            supplierName: 'supplier-name-1',
-            totalOrderCost: 1000,
-            totalOrderQuantity: 10,
-          },
-          orderLines: [
-            {
-              bomLineId: 'bom-line-id-1',
-              catalogNumber: 'catalog-number-1',
-              componentId: 'component-id-1',
-              currency: 'USD',
-              description: 'description-1',
-              id: 'id-1',
-              manufacturer: 'manufacturer-1',
-              orderId: 'order-id-1',
-              quantity: 10,
-              size: 'size-1',
-              totalPrice: 100,
-              unitPrice: 10,
-              uom: 1,
-            },
-          ],
+          order: mockOrder1,
+          orderLines: mockOrderLineViews,
         },
         action
       );
@@ -144,46 +184,66 @@ describe('Orders Reducer', () => {
     });
 
     it('should assign order and order lines when load order got success', () => {
-      const orderView: OrderViewModel = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      };
-      const orderLineViews: OrderLineViewModel[] = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ];
-      const action = OrdersActions.loadOrderSuccess({ orderView, orderLineViews });
+      const action = OrdersActions.loadOrderSuccess({ orderView: mockOrder1, orderLineViews: mockOrderLineViews });
 
       const result = reducer(initialState, action);
 
-      expect(result.order).toEqual(orderView);
-      expect(result.orderLines).toEqual(orderLineViews);
+      expect(result.order).toEqual(mockOrder1);
+      expect(result.orderLines).toEqual(mockOrderLineViews);
+    });
+  });
+
+  describe('Load Orders', () => {
+    it('should clear list of orders when load orders', () => {
+      const action = OrdersActions.loadOrders();
+
+      const result = reducer(
+        <OrdersState>{
+          orders: mockOrderViews,
+        },
+        action
+      );
+
+      expect(result.orders).toEqual([]);
+    });
+
+    it('should assign list of orders when load orders got succss', () => {
+      const action = OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews });
+      const result = reducer(initialState, action);
+
+      expect(result.orders).toEqual(mockOrderViews);
+    });
+  });
+
+  describe('Load Orders By OrderIds', () => {
+    it('should assign order id(s) when load multiple orders', () => {
+      const action = OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] });
+
+      const result = reducer(initialState, action);
+
+      expect(result.orderIds).toEqual(['1', '2']);
+    });
+  });
+
+  describe('Load Orders by projectId', () => {
+    it('should clear list of orders when load orders by projectId', () => {
+      const action = OrdersActions.loadOrdersByProjectId({ projectId: '1' });
+
+      const result = reducer(
+        <OrdersState>{
+          orders: mockOrderViews,
+        },
+        action
+      );
+
+      expect(result.orders).toEqual([]);
+    });
+
+    it('should assign list of orders when load orders by projectId got success', () => {
+      const action = OrdersActions.loadOrdersByProjectIdSuccess({ orderViews: mockOrderViews });
+      const result = reducer(initialState, action);
+
+      expect(result.orders).toEqual(mockOrderViews);
     });
   });
 
@@ -197,29 +257,9 @@ describe('Orders Reducer', () => {
     });
   });
 
-  describe('Delete order line', () => {
-    it('should delect order line by order line id', () => {
-      const action = OrdersActions.deleteOrderLine({ id: '1' });
-
-      const result = reducer(
-        <OrdersState>{
-          orderLines: [
-            <OrderLineViewModel>{
-              id: '1',
-            },
-            <OrderLineViewModel>{ id: '2' },
-          ],
-        },
-        action
-      );
-
-      expect(result.orderLines).toEqual([<OrderLineViewModel>{ id: '2' }]);
-    });
-  });
-
   describe('Order Line Quantity Updated', () => {
-    it('should update the line quantity & recalculated total price when recalculation was successful', () => {
-      const orderLines: OrderLineViewModel[] = <any>[
+    it('should update the line quantity when recalculation was successful', () => {
+      const orderLines = [
         {
           id: 'id-1',
           quantity: 1,
@@ -227,7 +267,7 @@ describe('Orders Reducer', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       const action = OrdersActions.orderLineRecalculateSuccess({
         lineId: 'id-1',
         newQuantity: 2,
@@ -238,11 +278,32 @@ describe('Orders Reducer', () => {
       const result = reducer(originalState, action);
 
       expect(result.orderLines[0].quantity).toEqual(2);
+    });
+
+    it('should update recalculated total price when recalculation was successful', () => {
+      const orderLines = [
+        {
+          id: 'id-1',
+          quantity: 1,
+          totalPrice: 1,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[];
+      const action = OrdersActions.orderLineRecalculateSuccess({
+        lineId: 'id-1',
+        newQuantity: 2,
+        newTotalPrice: 123,
+      });
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
       expect(result.orderLines[0].totalPrice).toEqual(123);
     });
 
     it('should revert the line quantity to its old value when recalculation has failed', () => {
-      const orderLines: OrderLineViewModel[] = <any>[
+      const orderLines = [
         {
           id: 'id-1',
           quantity: 2,
@@ -250,13 +311,207 @@ describe('Orders Reducer', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       const action = OrdersActions.orderLineRecalculateFailure({ lineId: 'id-1', oldQuantity: 1 });
 
       const originalState = { ...initialState, orderLines: orderLines };
       const result = reducer(originalState, action);
 
       expect(result.orderLines[0].quantity).toEqual(1);
+    });
+  });
+
+  describe('Save order success', () => {
+    it('should remove all items with isDeleted true when save order success', () => {
+      const action = OrdersActions.saveOrderSuccess();
+
+      const result = reducer(
+        {
+          orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+  });
+
+  describe('Send order success', () => {
+    it('should remove all items with isDeleted true when send order success', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Draft,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+
+    it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Draft,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should not change the status of the order if the previous status was not "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Ordered,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
+    });
+  });
+
+  describe('Send Order', () => {
+    it('should set the order in state', () => {
+      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent' } as OrderEmailRequestModel;
+      const action = OrdersActions.sendOrder({ order: mockOrder1, emailRequest: mockEmailRequest });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+  });
+
+  describe('Refresh Status', () => {
+    const orderLines = [
+      {
+        id: 'id-1',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-2',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-3',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-4',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-5',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-6',
+        quantity: 10,
+        totalPrice: 100,
+      },
+      {
+        id: 'id-7',
+        quantity: 10,
+        totalPrice: 100,
+      },
+    ] as OrderLineViewModel[];
+
+    it('should set the status of the order to changes pending', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Submitted,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.ChangesPending);
+    });
+
+    it('should set the supplier quantity and supplier price for the first item in line the same as its submitted price and quantity', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[0].supplierQuantity).toEqual(10);
+      expect(result.orderLines[0].supplierPrice).toEqual(100);
+    });
+
+    it('should set the supplier quantity to zero and supplier price for the second item in line the same as its submitted price', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[1].supplierQuantity).toEqual(0);
+      expect(result.orderLines[1].supplierPrice).toEqual(100);
+    });
+
+    it('should set the supplier price lower with one unit than submitted price and supplier quantity for the third item in line the same as its submitted quantity', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[2].supplierQuantity).toEqual(10);
+      expect(result.orderLines[2].supplierPrice).toEqual(99);
+    });
+
+    it('should set the supplier quantity lower with one unit than submitted quantity and supplier price for the fourth item in line the same as its submitted price', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[3].supplierQuantity).toEqual(9);
+      expect(result.orderLines[3].supplierPrice).toEqual(100);
+    });
+
+    it('should set the supplier quantity and supplier price lower with one unit than submitted price and quantity for the fifth item in line', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[4].supplierQuantity).toEqual(9);
+      expect(result.orderLines[4].supplierPrice).toEqual(99);
+    });
+
+    it('should set the supplier quantity and supplier price for the fifth and subsequent items in line the same as its submitted price and quantity', () => {
+      const action = OrdersActions.refreshStatus();
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      result.orderLines.slice(5).forEach((line) => {
+        expect(line.supplierQuantity).toEqual(10);
+        expect(line.supplierPrice).toEqual(100);
+      });
     });
   });
 });

@@ -15,15 +15,25 @@
       "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
       "successDelete": "Baugruppe wurde gelöscht",
       "failureDelete": "Baugruppe wurde nicht gelöscht",
+      "successSaveAssembly": "Baugruppe wurde gespeichert",
+      "failureSaveAssembly": "Baugruppe wurde nicht gespeichert",
       "createAssemblyButton": "Baugruppe erstellen",
-      "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten"
+      "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
+      "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
+      "saveButton":"Speichern",
+      "closeButton":"Schliessen"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
       "size": "Abmessung",
       "base": "Basis",
       "qty": "Menge",
-      "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
+      "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
+      "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+      "deleteButtonTooltip": "Artikel löschen",
+      "deleteButtonDisabledTooltip": "Wählen Sie einen zu löschenden Artikel aus",
+      "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",
+      "failureDeleteItem": "Artikel wurde nicht aus der Baugruppe gelöscht"
     },
     "assembliesContentSearch": {
       "library": "Bibliothek",
@@ -59,7 +69,8 @@
       "folderNamePlaceholder": "Name eingeben",
       "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
       "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
-      "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben"
+      "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
+      "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
     },
      "folderTree":{
      "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"

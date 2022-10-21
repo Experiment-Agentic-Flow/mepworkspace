@@ -10,11 +10,22 @@
 
 .snacktext {
     font-weight: 600;
-    font-size: 20px;
+    font-size: 14px;
 }
 
 .snackbutton {
-    color: #363545;
-    font-size: 20px;
-    font-weight: 600;
+    color: #0f0f0f;
+    font-size: 14px;
+    font-weight: 610;
 }
+
+
+.button:hover {
+    font-size: 14px;
+    font-weight: 610;
+    padding-left: 10px;
+    height: 32px;
+    background-color: rgba(37, 42, 46, 0.2);
+    border-radius: 3px;
+}
+

@@ -3,12 +3,12 @@ import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
-import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {

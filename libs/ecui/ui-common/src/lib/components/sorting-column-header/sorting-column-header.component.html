@@ -3,7 +3,7 @@
   [ngClass]="['centerVertical', (isCssMedium) ? 'sort-div-font-medium':'sort-div-font']"
   tabindex="0"
   style="cursor: pointer"
-  (click)="onClick()"
+  (click)="onClick($event)"
   (focus)="onFocus()"
   (blur)="onFocusOut()"
   style="flex-wrap: nowrap !important;"

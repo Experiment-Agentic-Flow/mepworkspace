@@ -13,7 +13,6 @@ import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
-import { ChipComponent } from './components/inputs/chip/chip.component';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 
 @NgModule({
@@ -38,7 +37,7 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-    ChipComponent,
+
     ToggleButtonComponent,
   ],
   declarations: [
@@ -49,7 +48,7 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-    ChipComponent,
+
     ToggleButtonComponent,
   ],
 })

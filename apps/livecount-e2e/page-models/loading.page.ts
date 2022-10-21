@@ -9,7 +9,7 @@ export class LoadingPage {
   BrowserWaitHelper: BrowserWaitHelper;
 
   //element locators
-  BusyBackground = element(by.css('[class="mep-busy-background"]'));
+  BusyBackground = element(by.css('[class="mep-spinner-background"]'));
 
   public async WaitForInvisibleBusyBackground() {
     await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(this.BusyBackground, 10000);

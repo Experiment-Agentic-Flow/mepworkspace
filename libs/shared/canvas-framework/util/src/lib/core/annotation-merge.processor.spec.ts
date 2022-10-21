@@ -1,18 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import DataSerializer from './data-serializer';
-import { AnnotationMergeProcessor } from './annotation-merge.processor';
+import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Utilities from './utilities';
-import PendingSelectionManager from './pending-selection.manager';
-import { Subject } from 'rxjs';
-import Selector from './selector';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
 import { AttachPoint } from '../models/attach-point';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AnnotationMergeProcessor } from './annotation-merge.processor';
+import DataSerializer from './data-serializer';
+import PendingSelectionManager from './pending-selection.manager';
+import Selector from './selector';
+import Utilities from './utilities';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -59,16 +60,16 @@ describe('AnnotationMergeProcessor', () => {
       expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith({ id: '123456' });
     });
 
-    it('should subscribe to pendingSelectionManager.annotationSelected$ and call mergeAnnotationGroups when the next value is emitted', () => {
-      spyOn(annotationMergeProcessor, 'mergeAnnotationGroups').and.callFake((first, second) => {
+    it('should subscribe to pendingSelectionManager.annotationSelected$ and call mergeGroupsFromObjects when the next value is emitted', () => {
+      spyOn(annotationMergeProcessor, 'mergeGroupsFromObjects').and.callFake((first, second) => {
         return;
       });
 
       annotationMergeProcessor.startMerge({ id: '123456' });
 
-      expect(annotationMergeProcessor.mergeAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationMergeProcessor.mergeGroupsFromObjects).not.toHaveBeenCalled();
       pendingSelectionManager.annotationsSelected$.next({ firstItemSelected: 'item1', secondItemSelected: 'item2' });
-      expect(annotationMergeProcessor.mergeAnnotationGroups).toHaveBeenCalledWith('item1', 'item2');
+      expect(annotationMergeProcessor.mergeGroupsFromObjects).toHaveBeenCalledWith('item1', 'item2');
     });
   });
 
@@ -89,7 +90,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should return false if the first group is null', () => {
       spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      const mergeValid = annotationMergeProcessor.isMergeSelectionValid(null, { id: 'group2' });
+      const mergeValid = annotationMergeProcessor.isMergeSelectionValid(null, [{ id: 'group2' }]);
 
       expect(mergeValid).toEqual(false);
     });
@@ -97,7 +98,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should return false if the first group is an empty array', () => {
       spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      const mergeValid = annotationMergeProcessor.isMergeSelectionValid([], { id: 'group2' });
+      const mergeValid = annotationMergeProcessor.isMergeSelectionValid([], [{ id: 'group2' }]);
 
       expect(mergeValid).toEqual(false);
     });
@@ -142,28 +143,32 @@ describe('AnnotationMergeProcessor', () => {
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.cannotBeSelf');
     });
 
-    it('should return false if the first groups groupType is not the same as the second groups groupType', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
-
-      const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
-        [{ id: 'group2', groupId: 'test2', groupType: 'line' }]
-      );
-
-      expect(mergeValid).toEqual(false);
-    });
-
-    it('should create warning toast with message if the first groups groupType is not the same as the second groups groupType', () => {
+    it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
       spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
-      annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
-        [{ id: 'group2', groupId: 'test2', groupType: 'line' }]
+      const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
+        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
+        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }]
       );
 
       expect(toastSpy).toHaveBeenCalledWith('en.canvas.toast.warning.mustBeSameType');
+      expect(mergeValid).toEqual(false);
+    });
+
+    it('should return true if verifying pointGroup against searchResults', () => {
+      const toastMock = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastMock, 'warning');
+      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+
+      const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
+        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
+        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults }]
+      );
+
+      expect(toastSpy).not.toHaveBeenCalled();
+      expect(mergeValid).toEqual(true);
     });
 
     it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
@@ -185,8 +190,8 @@ describe('AnnotationMergeProcessor', () => {
       });
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
-        [{ id: 'group2', groupId: 'test2', groupType: 'point' }]
+        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
+        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
       );
 
       expect(mergeValid).toEqual(false);
@@ -198,8 +203,8 @@ describe('AnnotationMergeProcessor', () => {
       });
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
-        [{ id: 'group2', groupId: 'test2', groupType: 'point' }]
+        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
+        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
       );
 
       expect(mergeValid).toEqual(false);
@@ -209,21 +214,22 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: 'point' }],
-        [{ id: 'group2', groupId: 'test2', groupType: 'point' }]
+        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
+        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
       );
 
       expect(mergeValid).toEqual(true);
     });
   });
 
-  describe('mergeAnnotationGroups()', () => {
+  describe('mergeGroupsFromObjects()', () => {
     it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return <any>{ id: 'group1' };
-        } else if (groupId === 'group2') {
-          return <any>{ id: 'group2' };
+          return [{ id: 'group1' }];
+        } 
+        if (groupId === 'group2') {
+          return [{ id: 'group2' }];
         }
         return null;
       });
@@ -231,35 +237,36 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
       annotationMergeProcessor.subscription = { unsubscribe: function () {} };
 
-      annotationMergeProcessor.mergeAnnotationGroups(
-        { groupType: 'pointGroup', groupId: 'group1' },
+      annotationMergeProcessor.mergeGroupsFromObjects(
+        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
-      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
-      expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
+      expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
     });
 
     it('should not call mergeGroups if the groups arent valid ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return <any>{ id: 'group1' };
-        } else if (groupId === 'group2') {
-          return <any>{ id: 'group2' };
+          return [{ id: 'group1' }];
+        } 
+        if (groupId === 'group2') {
+          return [{ id: 'group2' }];
         }
         return null;
       });
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(false);
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
 
-      annotationMergeProcessor.mergeAnnotationGroups(
-        { groupType: 'pointGroup', groupId: 'group1' },
+      annotationMergeProcessor.mergeGroupsFromObjects(
+        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
-      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
       expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
 
@@ -275,7 +282,7 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(false);
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
 
-      annotationMergeProcessor.mergeAnnotationGroups(null, null);
+      annotationMergeProcessor.mergeGroupsFromObjects(null, null);
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
       expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith(null, null);
@@ -288,48 +295,12 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
       annotationMergeProcessor.startMerge({ id: '123456' });
 
-      annotationMergeProcessor.mergeAnnotationGroups(
-        { groupType: 'pointGroup', groupId: 'group1' },
+      annotationMergeProcessor.mergeGroupsFromObjects(
+        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
       expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
-    });
-  });
-
-  describe('clearMergedAnnotationId()', () => {
-    it('should set the mergedAnnotationId back to empty', () => {
-      const firstGroupSelected = [
-        { id: 'item1', groupId: 'group1', ordinal: 1, set() {} },
-        { id: 'item2', groupId: 'group1', ordinal: 2, set() {} },
-        { id: 'item3', groupId: 'group1', ordinal: 3, set() {} },
-      ];
-      const secondGroupSelected = [
-        { id: 'item4', groupId: 'group2', ordinal: 1, set() {} },
-        { id: 'item5', groupId: 'group2', ordinal: 2, set() {} },
-        { id: 'item6', groupId: 'group2', ordinal: 3, set() {} },
-      ];
-
-      const expectedSaveObjects = [
-        {
-          group: [
-            jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-            jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-            jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-            jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
-            jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
-            jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
-          ],
-          crudOperation: 'save',
-        },
-        { group: [{ groupId: 'group2' }], crudOperation: 'delete' },
-      ];
-
-      annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
-
-      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual('item3');
-      annotationMergeProcessor.clearMergedAnnotationId();
-      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual('');
     });
   });
 
@@ -371,8 +342,6 @@ describe('AnnotationMergeProcessor', () => {
         context: null,
         actionType: ActionType.merge,
       });
-
-      expect(annotationMergeProcessor.getMergedAnnotationId()).toEqual('item3');
     });
 
     it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
@@ -381,7 +350,7 @@ describe('AnnotationMergeProcessor', () => {
         groupId: 'group1',
         ordinal: 2,
         set() {},
-        groupType: 'connectedLine',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         type: 'line',
         counted: true,
         totalIsoLength: 5,
@@ -390,13 +359,20 @@ describe('AnnotationMergeProcessor', () => {
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
-        { id: 'item1', groupId: 'group1', ordinal: 1, set() {}, groupType: 'connectedLine', type: 'circle' },
+        {
+          id: 'item1',
+          groupId: 'group1',
+          ordinal: 1,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
         {
           id: 'item2',
           groupId: 'group1',
           ordinal: 2,
           set() {},
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -407,7 +383,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 3,
           set() {},
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'circle',
           canvas: {
             add(annotation) {},
@@ -417,9 +393,30 @@ describe('AnnotationMergeProcessor', () => {
 
       const canvasSpy = spyOn(firstGroupSelected[2].canvas, 'add');
       const secondGroupSelected = [
-        { id: 'item4', groupId: 'group2', ordinal: 1, set() {}, groupType: 'connectedLine', type: 'circle' },
-        { id: 'item5', groupId: 'group2', ordinal: 2, set() {}, groupType: 'connectedLine', type: 'line' },
-        { id: 'item6', groupId: 'group2', ordinal: 3, set() {}, groupType: 'connectedLine', type: 'circle' },
+        {
+          id: 'item4',
+          groupId: 'group2',
+          ordinal: 1,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
+        {
+          id: 'item5',
+          groupId: 'group2',
+          ordinal: 2,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'line',
+        },
+        {
+          id: 'item6',
+          groupId: 'group2',
+          ordinal: 3,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
       ];
 
       const expectedSaveObjects = [
@@ -432,7 +429,7 @@ describe('AnnotationMergeProcessor', () => {
               id: 'itemClone',
               groupId: 'group1',
               ordinal: 4,
-              groupType: 'connectedLine',
+              groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
               type: 'line',
               counted: false,
               totalIsoLength: 0,
@@ -457,7 +454,7 @@ describe('AnnotationMergeProcessor', () => {
           id: 'item2',
           groupId: 'group1',
           ordinal: 2,
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -469,7 +466,7 @@ describe('AnnotationMergeProcessor', () => {
           id: 'itemClone',
           groupId: 'group1',
           ordinal: 4,
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'line',
           counted: false,
           totalIsoLength: 0,
@@ -501,7 +498,7 @@ describe('AnnotationMergeProcessor', () => {
         groupId: 'group1',
         ordinal: 2,
         set() {},
-        groupType: 'connectedLine',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         type: 'line',
         counted: true,
         totalIsoLength: 5,
@@ -510,13 +507,20 @@ describe('AnnotationMergeProcessor', () => {
       const recalculateLineFromPointSpy = spyOn(Utilities, 'recalculateLineFromPoint').and.returnValue();
 
       const firstGroupSelected = [
-        { id: 'item1', groupId: 'group1', ordinal: 1, set() {}, groupType: 'connectedLine', type: 'circle' },
+        {
+          id: 'item1',
+          groupId: 'group1',
+          ordinal: 1,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
         {
           id: 'item2',
           groupId: 'group1',
           ordinal: 2,
           set() {},
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -527,7 +531,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 3,
           set() {},
-          groupType: 'connectedLine',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           type: 'circle',
           canvas: {
             add(annotation) {},
@@ -535,9 +539,30 @@ describe('AnnotationMergeProcessor', () => {
         },
       ];
       const secondGroupSelected = [
-        { id: 'item4', groupId: 'group2', ordinal: 1, set() {}, groupType: 'connectedLine', type: 'circle' },
-        { id: 'item5', groupId: 'group2', ordinal: 2, set() {}, groupType: 'connectedLine', type: 'line' },
-        { id: 'item6', groupId: 'group2', ordinal: 3, set() {}, groupType: 'connectedLine', type: 'circle' },
+        {
+          id: 'item4',
+          groupId: 'group2',
+          ordinal: 1,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
+        {
+          id: 'item5',
+          groupId: 'group2',
+          ordinal: 2,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'line',
+        },
+        {
+          id: 'item6',
+          groupId: 'group2',
+          ordinal: 3,
+          set() {},
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          type: 'circle',
+        },
       ];
 
       const canvasSpy = spyOn(firstGroupSelected[2].canvas, 'add');
@@ -547,6 +572,36 @@ describe('AnnotationMergeProcessor', () => {
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
 
       expect(canvasSpy).not.toHaveBeenCalled();
+    });
+
+    it('should have a consistent group type when merging pointGroup to searchResults', () => {
+      const obj1 = {
+        id: 'id-1',
+        groupId: 'gid-1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+      const obj2 = {
+        id: 'id-2',
+        groupId: 'gid-2',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+
+      annotationMergeProcessor.mergeGroups([obj1], [obj2]);
+
+      const saveObjects: { group: any[]; crudOperation: string }[] = (
+        dataSerializer.saveAnnotationGroups as jasmine.Spy
+      ).calls.mostRecent().args[0];
+      const saved = saveObjects.find((x) => x.crudOperation === 'save');
+      expect(saved.group[0].groupType).toBe(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+      expect(saved.group[1].groupType).toBe(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
     });
   });
 });

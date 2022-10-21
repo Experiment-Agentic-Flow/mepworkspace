@@ -1,17 +1,17 @@
-import { TestBed, getTestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { fakeAsync, getTestBed, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-import { DistributorManagementConfig } from '../config/distributor-management.config';
-import { DistributorManagementService } from './distributor-management.service';
 import {
   Distributor,
   MyDistributor,
   Paginated,
-  SearchedDistributor,
+  SearchedDistributor
 } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorManagementConfig } from '../config/distributor-management.config';
+import { DistributorManagementService } from './distributor-management.service';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -142,12 +142,12 @@ describe('DistributorManagementService', () => {
           errors.push(result);
         },
       });
-      
+
       tick(15001); // First request timeout
       let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(requests[0].cancelled).toBeTruthy();
       expect(requests[1]).toBeDefined();
-      
+
       tick(15001); // Second request timeout
       requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(requests.length).toEqual(0);
@@ -234,7 +234,7 @@ describe('DistributorManagementService', () => {
         (result) => {
           emit = result;
         },
-        () => {}
+        () => { }
       );
 
       const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);

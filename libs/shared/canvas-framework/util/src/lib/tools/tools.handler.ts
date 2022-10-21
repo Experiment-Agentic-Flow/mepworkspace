@@ -3,7 +3,6 @@ import { Canvas } from 'fabric/fabric-impl';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
-import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 @Injectable({
@@ -43,8 +42,6 @@ export class AnnotationToolsHandler {
         this.activeCanvasService.cancelRun(data.isExternal);
         CallbackInvoker.invokeCancelRunCallback(data);
       });
-
-      Utilities.resetActiveTool();
     });
   }
 

@@ -124,6 +124,7 @@ describe('FiltersComponent', () => {
     editComponent: {
       editComponent: undefined,
       commonProperties: {},
+      initialPreselection: false,
     },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',

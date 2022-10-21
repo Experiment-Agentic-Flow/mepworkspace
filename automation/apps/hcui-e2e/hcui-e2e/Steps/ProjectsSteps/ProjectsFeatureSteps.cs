@@ -1,13 +1,8 @@
-using hcui_e2e.Helper;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Shouldly;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -45,7 +40,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is created and displayed in project overview page grid")]
     public void ThenProjectIsCreatedAndDisplayedInProjectOverviewPageGrid()
     {
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CreateProjectName);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
@@ -60,6 +56,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is not created")]
     public void ThenProjectIsNotCreated()
     {
+      _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsCreateProjectButtonDisplayed;
       Assert.True(value);
     }
@@ -68,16 +65,18 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
     {
       _projectHelper.CreateProject(OpenProjectName);
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       _projectsPage.OpenProject(OpenProjectName);
     }
 
     [Then(@"Project is opened and estimate overview page is displayed for the project")]
     public void ThenProjectIsOpenedAndEstimateOverviewPageIsDisplayedForTheProject()
     {
+      _estimatesPage.IsEstimatesPageVisible();
       bool value = _estimatesPage.IsCreateEstimateButtonDisplayed;
       Assert.True(value);
-      _projectsPage.ClickProjectsLink();
+      _projectHelper.NavigateToProjects();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -85,13 +84,15 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
       _projectHelper.CreateProject(EditProjectName1);
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       _projectHelper.EditProject(EditProjectName1, EditProjectName2);
     }
 
     [Then(@"Updated project details are displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreDisplayedInProjectOverviewPageGrid()
     {
+      _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(EditProjectName2);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
@@ -101,13 +102,15 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
       _projectHelper.CreateProject(CancelEditProjectName1);
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       _projectHelper.CancelEditProject(CancelEditProjectName1, CancelEditProjectName2);
     }
 
     [Then(@"Updated project details are not displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
+      _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
@@ -117,7 +120,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
       _projectHelper.CreateProject(DeleteProjectName);
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       NoOfProjectsBeforeDeletion = _projectsPage.ReturnNumberOfProjects();
       _projectHelper.DeleteProject(DeleteProjectName);
     }
@@ -133,7 +137,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {
       _projectHelper.CreateProject(CancelDeleteProjectName);
-      _projectsPage.ClickProjectsLink();
+      _estimatesPage.IsEstimatesPageVisible();
+      _projectHelper.NavigateToProjects();
       _projectHelper.CancelDeleteProject(CancelDeleteProjectName);
     }
 

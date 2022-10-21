@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -28,18 +28,24 @@ export const environment: IEnvironment = {
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
+  logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
+  contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/topaz/contractor-integration/v3',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  showToasts: true,
+  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //"http://localhost:50010/termsofservices";
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',
+   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+   requestSupplierFromAddress: 'noreply@trimble.com',
+   requestSupplierFromName:  'Trade Service',
+   requestSupplierToAddress:'suppliertoaddress_local@mailinator.com',
+   requestSupplierToName:'Supplier To Name'
 };

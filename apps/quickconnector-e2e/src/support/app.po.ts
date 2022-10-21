@@ -2,110 +2,89 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, by, element } from 'protractor';
+import config from '../../playwright.config';
+import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
+    
   readonly stringEmpty = '';
+  readonly url: string;
+  readonly username: string;
+  readonly password: string;
+  page: Page;
   fetch = require('node-fetch');
+    pageObject: any;
 
-  navigateTo(token: string, environment: string) {
-    let url = browser.baseUrl + '?';
-    url += environment ? `environment=${environment}&` : this.stringEmpty;
-    url += token ? `e2etoken=${token}&`: this.stringEmpty;
-
-    return browser.driver.get(url) as Promise<any>;
+  constructor(url: string, username: string, password: string) {
+    this.url = url;
+    this.username = username;
+    this.password = password;
   }
 
-  navigateToWrongUrl() {
-    return browser.driver.get(`${browser.baseUrl}?wrongURL`) as Promise<any>;
+  set setPage(page: Page) {
+    this.page = page;
   }
 
-  getTitleText() {
-    return browser.getTitle();
+  computeUrl(
+    accessToken: string,
+    page?: string
+  ):string {
+    let url = page ? config.use.baseURL + page : config.use.baseURL;
+    url += '?';
+    url += 'environment=e2e-testing'
+    url += accessToken ? '&e2etoken=' + accessToken  : this.stringEmpty;
+  
+    return url;
   }
 
-  getAvailableConnectionsLabel() {
-    return element(by.className('filter-label'));
+  computeUrlForUndefinedEnvironment(
+    accessToken: string,
+    page?: string
+  ):string {
+    let url = page ? config.use.baseURL + page : config.use.baseURL;
+    url += '?';
+    url += 'environment='
+    url += accessToken ? '&e2etoken=' + accessToken  : this.stringEmpty;
+  
+    return url;
   }
 
-  getSelectedConnectionLabel() {
-    return element(by.className('selected-label'));
+  computeUrlNoSolutions(
+    accessToken: string,
+    page?: string
+  ):string {
+    let url = page ? config.use.baseURL + page : config.use.baseURL;
+    url += '?';
+    url += 'environment=e2e-testing-no-solutions'
+    url += accessToken ? '&e2etoken=' + accessToken  : this.stringEmpty;
+  
+    return url;
   }
 
-  getGridContainer() {
-    return element(by.id('gridContainer'));
+  async navigateToUrl(url: string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
   }
 
-  getScrollableContainer() {
-    return element(by.className('dx-scrollable-scroll-content'));
+  async waitTimeout(time: number){
+    await this.page.waitForTimeout(time);
   }
 
-  getElementFromGridContainer() {
-    return this.getGridContainer().all(by.className('dx-row'));
-  }
-
-  getPropertiesFromGridContainer(index: any) {
-    return this.getElementFromGridContainer().get(index).element(by.className('desc-container'));
-  }
-
-  getNoSelectTextSpan() {
-    return element(by.className('no-select-text'));
-  }
-
-  getTextFromNoSelectTextSpan() {
-    return this.getNoSelectTextSpan().getText();
-  }
-
-  getConnectButton() {
-    return element(by.className('ok_button'));
-  }
-
-  getCancelButton() {
-    return element(by.className('cancel_button'));
-  }
-
-  getConnectButtonText() {
-    return this.getConnectButton().getText();
-  }
-
-  getCancelButtonText() {
-    return this.getCancelButton().getText();
-  }
-
-  getConnectionDetailContainer() {
-    return element(by.className('qc-solution-details')).element(by.className('solution-container'));
-  }
-
-  getPropertyValuesFromDetailArea(index: any) {
-    return this.getConnectionDetailContainer()
-      .all(by.className('flex-row'))
-      .get(index)
-      .all(by.className('prop-description'));
-  }
-
-  getErrorMessage() {
-    return element(by.className('text-message')).element(by.className('span-message'));
-  }
-
-  getNoDataToDisplayLabel() {
-    return element(by.className('dx-datagrid-nodata'));
-  }
-
-  getImageFromDetailArea() {
-    return element(by.className('qc-solution-details')).element(by.tagName('img'));
-  }
-
-  getLoadingPanel(){
-    return element(by.className('dx-loadpanel-wrapper'));
+  async pressKey(key: string) {
+    await this.page.keyboard.press(key);
   }
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${browser.params.credentials.username}`,
-      password: `${browser.params.credentials.password}`,
+      username: `${this.username}`,
+      password: `${this.password}`,
     };
 
-    const result = await this.fetch(`${browser.params.credentials.url}authentications/v3/Authentication/testing/`, {
+    const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {
       method: 'POST',
       body: JSON.stringify(jsonContent),
       headers: {
@@ -114,5 +93,122 @@ export class AppPage {
     });
 
     return result.json();
+  }
+
+  private async waitForLocator(className: string) {
+    await this.page.waitForSelector(className);
+    return this.page.locator(className);
+  }
+  
+  async getCssProperty(locator: Locator, cssPropertyName: string) {
+    const cssProperty = await locator.evaluate((el, cssPropertyName) => {
+      return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
+    }, cssPropertyName);
+    return cssProperty;
+  }
+
+  async getElementCountForSelected(){
+    return await this.waitForLocator(".properties-div .text-overflow .element-count");
+  }
+
+  async getElementDescriptionForSelected(){
+    return await this.waitForLocator(".properties-div .text-overflow .element-description");
+  }
+
+  async getElementCountFromGrid(index: any){
+    const element = await this.getEntityListEntry(index)
+    return  element.locator(".element-count").nth(index);
+  }
+
+  async getElementDescriptionFromGrid(index: any){
+    const element = await this.getEntityListEntry(index)
+    return element.locator(".element-description").nth(index);
+  }
+
+  async getWeb3dPanel() {
+    return await this.waitForLocator('.web3d-div');
+  }
+
+  async getAvailableConnectionsLabel() {
+    return await this.waitForLocator('.filter-label');
+  }
+  
+  async getSelectedConnectionLabel() {
+    return await this.waitForLocator('.selected-label');
+  }
+  async getEntityListEntry(index: number) {
+    return (await this.waitForLocator('#gridContainer .dx-row')).nth(index);
+  }
+
+  async getElementsFromGridContainer(){
+    return (await this.waitForLocator('#gridContainer .dx-row'));
+  }
+  
+  async getGridContainer() {
+    return await this.waitForLocator('#gridContainer');
+  }
+  
+  async getScrollableContainer() {
+    return await this.waitForLocator('.dx-scrollable-scroll-content');
+  }
+
+  async getPropertiesFromGridContainer(index: any) {
+    const gridContainer = await this.getEntityListEntry(index);
+    return gridContainer.nth(index).locator('.desc-container');
+  }
+
+  async getNoSelectTextSpan() {
+    return await this.waitForLocator('.no-select-text');
+  }
+
+  async getTextFromNoSelectTextSpan() {
+    return (await this.getNoSelectTextSpan()).textContent();
+  }
+
+  async getConnectButton() {
+    return await this.waitForLocator('.ok_button');
+  }
+
+  async getCancelButton() {
+    return await this.waitForLocator('.cancel_button');
+  }
+
+  async getConnectButtonText() {
+    return (await this.getConnectButton()).textContent();
+  }
+
+  async getCancelButtonText() {
+    return (await this.getCancelButton()).textContent();
+  }
+
+  async getConnectionDetailContainer() {
+    return await this.waitForLocator('.qc-solution-details .solution-container');
+  }
+
+  async getPropertyValuesFromDetailArea(index: any) {
+    return (await this.getConnectionDetailContainer())
+      .locator('.flex-row')
+      .nth(index)
+      .locator('.prop-description');
+  }
+
+  async getErrorMessage() {
+    return await this.waitForLocator('.text-message .span-message');
+  }
+
+  async getNoDataToDisplayLabel() {
+    return await this.waitForLocator('.dx-datagrid-nodata');
+  }
+
+  async getImageFromDetailArea() {
+    return await this.waitForLocator('.qc-solution-details img');
+  }
+
+  async getLoadingPanel(){
+    return await this.waitForLocator('.dx-loadpanel-wrapper');
+  }
+
+  async getLoadingPanelHidden(){
+    await this.page.waitForSelector('.dx-loadpanel-wrapper', {state: 'hidden'});
   }
 }

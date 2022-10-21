@@ -213,7 +213,8 @@
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
-      "supplierPriceTooltip": "Net Price set by Supplier Pricing"
+      "supplierPriceTooltip": "Net Price set by Supplier Pricing",
+      "summaryNetPriceTooltip": "Net Price set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -622,6 +623,8 @@
       "labor": "Labour",
       "hrs": "Hrs",
       "priceLaborUnit": "Price / Labour Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labour Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",
@@ -901,6 +904,7 @@
     "regionSelectBoxTitle": "Select Region",
     "regionSelectBoxText": "Choose your country",
     "industrySelectBoxTitle": "Select Industry",
+    "industriesSelectBoxTitle": "Select Industries",
     "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
@@ -909,6 +913,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "industryResetSuccessfully": "Industry successfully reset",
+    "industriesResetSuccessfully": "Selected industries updated successfully",
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
@@ -959,25 +964,6 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
-    "favorites": {
-      "library": "Library",
-      "assemblies": "Assemblies",
-      "addItemsToList": "Add Items To List",
-      "addItemsButton": "Add Items",
-      "addToListButton": "Add To List",
-      "createList": "Create List",
-      "editList": "Edit List",
-      "duplicateNameMessage": "Please enter a unique favourite list name.",
-      "seed": {
-        "editItemTooltip": "Trimble-provided lists cannot be edited",
-        "deleteItemTooltip": "Trimble-provided lists cannot be deleted",
-        "disabledButton": "Trimble-provided lists cannot be updated"
-      },
-      "languages": {
-        "languageGermanSwitzerland": "German (Switzerland)",
-        "languageFrenchSwitzerland": "French (Switzerland)"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
@@ -995,22 +981,6 @@
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
     "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list.",
     "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
-  },
-  "itemList": {
-    "description": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "sizeString": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labour",
-    "pricePer": "Price / Labour Unit",
-    "quantityIs": "Quantity Is",
-    "catalogNumber": "Catalogue Number",
-    "itemSource": "Item Source",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
-    "priceUnit": "Price Unit",
-    "laborUnit": "Labour Unit"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1045,6 +1015,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1064,13 +1035,13 @@
       "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
-        "quantity":"Quantity",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Estimator"
+        "quantity": "Quantity",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Estimator"
       },
-      "itemCount" :"Count",
-      "itemLength":"Length"
+      "itemCount": "Count",
+      "itemLength": "Length"
     }
   },
   "contacts": {
@@ -1110,7 +1081,7 @@
     "lastNameRequired": "Last name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first",
+    "emailAddressRequired": "Please add a contact first",
     "sidePanelButton": "Create Contact",
     "contactsPanel": {
       "titleForCreate": "Create Contact",
@@ -1281,12 +1252,13 @@
       "requestWorkBreakdownDataFailed": "Failed to load Work Breakdown data",
       "customerWorkBreakdownDataFailed": "Failed to setup Work Breakdown data",
       "referenceData": "Reference data not found for region {{region}} and industry {{industry}}",
-      "requestWorkBreakdownValueFailed": "Failed to create Work Breakdown value {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Failed to list Work Breakdown categories",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Failed to create additional Work Breakdown categories",
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Failed to add tag",
+      "deleteTagFail":"Failed to delete tag"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
@@ -1617,6 +1589,8 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "priceLaborUnit": "Price / Labour Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labour Unit",
       "labor": "Labour",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",

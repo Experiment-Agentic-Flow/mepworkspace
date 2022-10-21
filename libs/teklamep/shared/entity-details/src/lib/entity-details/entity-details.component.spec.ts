@@ -172,11 +172,11 @@ describe('EntityDetailsComponent', () => {
     component.tabs[1].disabled = false;
     spyOn(component, 'view3D');
     spyOn(component.switchTo3dAdditionalAction, 'emit');
-    component.hideWebGlViewer = true;
+    component.hideWeb3DViewer = true;
     component.tabPanelSectionChanged();
     expect(component.defaultIndex).toEqual((component as any).index3D);
     expect(component.view3D).toHaveBeenCalledTimes(1);
-    expect(component.hideWebGlViewer).toBe(false);
+    expect(component.hideWeb3DViewer).toBe(false);
     expect(component.switchTo3dAdditionalAction.emit).toHaveBeenCalledTimes(1);
   });
 
@@ -185,11 +185,11 @@ describe('EntityDetailsComponent', () => {
     component.tabs[1].disabled = false;
     spyOn(component, 'viewImage');
     spyOn(component.switchToImageAdditionalAction, 'emit');
-    component.hideWebGlViewer = false;
+    component.hideWeb3DViewer = false;
     component.tabPanelSectionChanged();
     expect(component.defaultIndex).toEqual((component as any).indexImage);
     expect(component.viewImage).toHaveBeenCalledTimes(1);
-    expect(component.hideWebGlViewer).toBe(true);
+    expect(component.hideWeb3DViewer).toBe(true);
     expect(component.switchToImageAdditionalAction.emit).toHaveBeenCalledTimes(1);
   });
 
@@ -202,7 +202,7 @@ describe('EntityDetailsComponent', () => {
     expect(result.name).toEqual((component as any).trimBimName);
   });
 
-  it('unloadWebGlViewer - valid viewerParent', () => {
+  it('unloadWeb3DViewer - valid viewerParent', () => {
     component.viewer = { unload() {} } as any;
     spyOn(component.viewer, 'unload').and.returnValue(
       new Promise((resolve, reject) => {
@@ -213,18 +213,18 @@ describe('EntityDetailsComponent', () => {
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
-    (component as any).unloadWebGlViewer();
+    (component as any).unloadWeb3DViewer();
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
-  it('unloadWebGlViewer - unload throws error', () => {
+  it('unloadWeb3DViewer - unload throws error', () => {
     component.viewer = { unload() {} } as any;
     spyOn(component.viewer, 'unload').and.returnValue(Promise.reject());
 
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
-    (component as any).unloadWebGlViewer();
+    (component as any).unloadWeb3DViewer();
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
@@ -248,7 +248,7 @@ describe('EntityDetailsComponent', () => {
     });
   });
 
-  using.cases([unknown, 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
+  using.cases([unknown, 0], ['validUrl', 1]).it('loadWeb3DViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
     component.viewerParent = new ElementRef(document.createElement('div'));
     spyOn(component.viewerParent.nativeElement, 'appendChild');
     spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
@@ -266,7 +266,7 @@ describe('EntityDetailsComponent', () => {
         reject();
       })
     );
-    (component as any).loadWebGlViewer();
+    (component as any).loadWeb3DViewer();
     expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(loadHaveBeenCalledTimes);
     // TODO: altough in coverage we see that method is called, the spy doesn't work
     // expect(component.viewer.load).toHaveBeenCalledTimes(
@@ -291,16 +291,16 @@ describe('EntityDetailsComponent', () => {
         tab3DStatus,
         viewImageCalledTimes,
         view3DCalledTimes,
-        loadWebGlCalledTimes,
-        unloadWebGlCalledTimes,
+        loadWeb3DCalledTimes,
+        unloadWeb3DCalledTimes,
         tab3DExpectedStatus,
         expectedSelectedindex
       ) => {
         component.selectedIndex = selectedIndex;
         component.defaultIndex = defaultIndex;
         component.entity = entity;
-        spyOn(component as any, 'loadWebGlViewer');
-        spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component as any, 'loadWeb3DViewer');
+        spyOn(component as any, 'unloadWeb3DViewer');
         spyOn(component as any, 'checkAvailableIndex');
         spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
@@ -308,8 +308,8 @@ describe('EntityDetailsComponent', () => {
         (component as any).setEntityAndSelectTab();
         expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
         expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
-        expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(loadWebGlCalledTimes);
-        expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(unloadWebGlCalledTimes);
+        expect((component as any).loadWeb3DViewer).toHaveBeenCalledTimes(loadWeb3DCalledTimes);
+        expect((component as any).unloadWeb3DViewer).toHaveBeenCalledTimes(unloadWeb3DCalledTimes);
         expect(component.tabs[(component as any).index3D].disabled).toBe(tab3DExpectedStatus);
         expect(component.selectedIndex).toBe(expectedSelectedindex);
       }

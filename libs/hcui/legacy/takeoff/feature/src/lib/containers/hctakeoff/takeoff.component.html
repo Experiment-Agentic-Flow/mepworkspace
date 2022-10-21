@@ -1,9 +1,9 @@
 <div
   id="takeoffMasterContainer"
   class="container-fluid takeoff-holder"
-  [mepBusy]="(loadTickSheetBusy$ | async) === false || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async)"
-  mepBusySize="large"
-  mepBusyPosition="centre"
+  [mepSpinner]="(loadTickSheetBusy$ | async) === false || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async)"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
   style="overflow: hidden"
 >
   <div class="row flex-x1-nowrap h-100">
@@ -99,7 +99,6 @@
           [appSettings]="appSettings"
           [activeAnnotations]="activeAnnotations"
           [activeDrawing]="activeDrawing"
-          [rotationChange]="currentRotation"
           (dataChangedEvent)="onDataChanged($event)"
           (inputRequiredEvent)="onInputRequired($event)"
           (notificationEvent)="onNotifyUser($event)"
@@ -167,7 +166,6 @@
         <div class="control-section-title">{{ t('currentDrawing') }}</div>
         <mep-drawing-select
           [manageDrawings]="false"
-          [showUploadDrawing]="true"
           [isDisabled]="isEditingTicksheet || (runActive$ | async)"
           (drawingSelectedEvent)="onDrawingSelected($event)"
         >

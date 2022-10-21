@@ -4,7 +4,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 import { concatMap, map, mapTo, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
@@ -26,9 +26,9 @@ export class GraphicalTakeoffEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
-    private stateService: StateService,
-  ) {  
-    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
+    private stateService: StateService
+  ) {
+    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
       this.enableDetachedWindow = enableDetachedWindow;
     });
   }
@@ -51,7 +51,7 @@ export class GraphicalTakeoffEffects {
           take(1),
           withLatestFrom(this.stateService.userId$, this.stateService.userName$),
           switchMap(([item, userId, userName]) => {
-         
+
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
               if (!item.user) {
@@ -135,7 +135,6 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateScaleSuccess),
       switchMap((action) => {
-        this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
@@ -193,55 +192,59 @@ export class GraphicalTakeoffEffects {
   );
 
   updateLineItemAnnotationGroup$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateLineItemAnnotationGroup),
-    switchMap((action) => {
-      const { isLineItemQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
-      const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateLineItemAnnotationGroup),
+      switchMap((action) => {
+        const { isLineItemQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
+        const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
-      this.estimateTakeoffFacade.updateLineItemQuantities(action.annotationGroup.estimateLineItemId, action.count, action.length);
+        this.estimateTakeoffFacade.updateLineItemQuantities(
+          action.annotationGroup.estimateLineItemId,
+          action.count,
+          action.length
+        );
 
-      const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantitiesUpdated$]).pipe(
-        filter(([error, success]) => error || success),
-        take(1),
-        map(([error, success]) => {
-          if (error) {
-            throw new Error('Estimate line item update failed');
-          } else {
-            // not adding user info here because unlike saveAnnotations$, this goes through annotations facade and effects (user info added there)
-            this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
-            return true;
-          }
-        })
-      );
+        const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantitiesUpdated$]).pipe(
+          filter(([error, success]) => error || success),
+          take(1),
+          map(([error, success]) => {
+            if (error) {
+              throw new Error('Estimate line item update failed');
+            } else {
+              // not adding user info here because unlike saveAnnotations$, this goes through annotations facade and effects (user info added there)
+              this.annotationsFacade.updateAnnotationGroup(action.annotationGroup);
+              return true;
+            }
+          })
+        );
 
-      const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupUpdated$]).pipe(
-        filter(([error, success]) => error || success),
-        take(1),
-        tap(([error, success]) => {
-          if (error) {
-            throw new Error('Annotation update failed');
-          } else {
-            return true;
-          }
-        })
-      );
+        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupUpdated$]).pipe(
+          filter(([error, success]) => error || success),
+          take(1),
+          tap(([error, success]) => {
+            if (error) {
+              throw new Error('Annotation update failed');
+            } else {
+              return true;
+            }
+          })
+        );
 
-      //wait for isEstimateItemQuantityUpdated to complete, then isAnnotationGroupUpdated to complete and then emit the final value from the last observable i.e 'true'.
-      return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
-        take(1),
-        switchMap((val, index) => {
-          this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
-          return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
-        }),
-        catchError((err) => {
-          this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
-          return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
-        })
-      );
-    })
-  )
-);
+        //wait for isEstimateItemQuantityUpdated to complete, then isAnnotationGroupUpdated to complete and then emit the final value from the last observable i.e 'true'.
+        return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
+          take(1),
+          switchMap((val, index) => {
+            this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
+            return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+            return of(GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: err }));
+          })
+        );
+      })
+    )
+  );
 
   deleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
@@ -312,26 +315,26 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  deleteLineItemsByAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
-      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
-      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-      tap(([action, _]) => {
-        this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
-      })
-    ), { dispatch: false }
+  deleteLineItemsByAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup),
+        tap((action) => {
+          this.estimateTakeoffFacade.deleteLineItemsByAnnotationGroup(action.itemIds, action.fittingId);
+        })
+      ),
+    { dispatch: false }
   );
 
-  deleteLineItemsByAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
-      withLatestFrom(this.stateService.featureDevAutomaticFittings$),
-      filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-      tap(([action, _]) => {
-        this.estimateTakeoffFacade.deleteLineItemsByAnnotations(action.itemIds, action.annotationDetails);
-      })
-    ), { dispatch: false }
+  deleteLineItemsByAnnotations$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(GraphicalTakeoffActions.deleteLineItemsByAnnotations),
+        tap((action) => {
+          this.estimateTakeoffFacade.deleteLineItemsByAnnotations(action.itemIds, action.annotationDetails);
+        })
+      ),
+    { dispatch: false }
   );
 
   deleteTakeoffSuccess$ = createEffect(() =>

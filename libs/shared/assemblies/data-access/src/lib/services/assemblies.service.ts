@@ -38,11 +38,11 @@ export class AssembliesService {
   }
 
   getAssembliesGridDataSource(folderId: string) {
-    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/file/files/${folderId}`);
+    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/files/folder/${folderId}`);
   }
 
   deleteAssembly(fileId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/file/files/delete?fileId=${fileId}`);
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
   }
 
   deleteAssembliesFolder(folderId: string) {

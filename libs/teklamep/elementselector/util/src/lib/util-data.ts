@@ -27,7 +27,6 @@ import {
   width3,
   width3Description,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 /**
  *  translation key for placeholder labels
@@ -180,12 +179,20 @@ export const disciplines: FilterItem[] = [
   },
 ];
 
+// disciplines enum 
+export enum Discipline {
+  /// Piping
+  Piping = 'Piping',
+  /// Ventilation
+  Ventilation = 'Ventilation',
+}
+
 /**
  *  categories map
  */
 export const pipeCategories: Map<string, Property[]> = new Map([['pipe', [type, nominalDiameter]]]);
-
-export const ductCategories: Map<string, Property[]> = new Map([['duct', [type, height, width]]]);
+export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Round', [type, nominalDiameter]]]);
+export const ductRectangularCategories: Map<string, Property[]> = new Map([['duct', [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
   ['elbow', [type, incomingDiameter, outgoingDiameter]],

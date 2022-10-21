@@ -8,6 +8,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   styleUrls: ['./apierror.component.scss']
 })
 export class ApierrorComponent {
+  $canLogout = this.mepAuthenticateFacade.hasIdToken$;
+
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
   }
 

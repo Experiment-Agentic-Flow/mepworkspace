@@ -6,6 +6,7 @@ import { SnackbarComponent } from "./snackbar.component"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import {APP_BASE_HREF} from '@angular/common';
+import { SnackbarColors } from "./snackbar.service";
 
 
 describe(SnackbarComponent.name, () => {
@@ -44,8 +45,13 @@ describe(SnackbarComponent.name, () => {
         elem = helper.getById("snackbar-btn-txt");
         expect(elem.innerText).toContain("retry");
 
-        showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+        showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
         fixture.detectChanges();
+        expect(comp.service.backGroundColor).toBe(SnackbarColors.warning);
+
+        showEmptyData("caller", "B", SnackbarEntryMessageType.Error, SnackbarEntryActionType.Undo);
+        fixture.detectChanges();
+        expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
 
         elem = helper.getById("snackbar-btn-txt");
         expect(elem.innerText).toContain("undo");

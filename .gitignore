@@ -20,6 +20,9 @@
 .settings/
 *.sublime-workspace
 
+# Angular
+/.angular
+
 # IDE - VSCode
 .vscode/*
 !.vscode/settings.json
@@ -64,6 +67,8 @@ bld/
 
 
 **/testreports
+
+automation/apps/*/LivingDoc.html
 
 apps/hcui-e2e/.env
 .favorites.json
@@ -121,3 +126,6 @@ apps/livecount-e2e/.env
 
 # Replaced the angular.json with nx workspace.json
 angular.json
+
+.angular
+*.html

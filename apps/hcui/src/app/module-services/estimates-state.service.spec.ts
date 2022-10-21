@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, LocalesRecord, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { BuildingDataSearchService } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { BuildingDataSearchService } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -33,7 +34,7 @@ describe('EstimatesStateService', () => {
       get industry$(){
         return EMPTY;
       },
-      companySettings$: of()
+      applicationSettings$: of()
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{

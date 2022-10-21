@@ -7,15 +7,17 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import {
-  ductCategories,
+  Discipline,
   ductFittingsCategories,
+  ductRectangularCategories,
+  ductRoundCategories,
   pipeCategories,
   RectangularShape,
   RoundShape,
   shapesFittings,
 } from '@hcworkspace/teklamep/elementselector/util';
 
-import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentService, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs/internal/observable/of';
@@ -65,15 +67,15 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RoundShape, name: RoundShape },
-      fitting: 'pipe',
-      expectedCategories: pipeCategories,
+      fitting: 'duct Round',
+      expectedCategories: ductRoundCategories,
     },
     {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RectangularShape, name: RectangularShape },
       fitting: 'duct',
-      expectedCategories: ductCategories,
+      expectedCategories: ductRectangularCategories,
     },
     {
       openMode: OpenMode.ForFittings,
