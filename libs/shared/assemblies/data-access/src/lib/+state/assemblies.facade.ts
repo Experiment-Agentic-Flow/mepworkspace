@@ -19,6 +19,7 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
+  dragAndDropItem$ = this.store.select(assembliesQuery.getDragAndDropItem);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -100,7 +101,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  updateAssemblyLocation(assemblyId: string, destinationFolderId: string) {
-    this.store.dispatch(AssembliesActions.updateAssemblyLocation({ assemblyId, destinationFolderId }));
+  updateAssemblyLocation(assemblyId: string, destinationFolderId: string, draggedRowIndex: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyLocation({ assemblyId, destinationFolderId, draggedRowIndex: draggedRowIndex }));
   }
 }
