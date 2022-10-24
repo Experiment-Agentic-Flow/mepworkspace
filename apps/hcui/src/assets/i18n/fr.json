@@ -901,6 +901,7 @@
     "CH": "Suisse",
     "mechanical": "CVS",
     "electrical": "Électricité",
+    "hvac": "HVAC",
     "regionSelectBoxTitle": "Sélectionner la région",
     "regionSelectBoxText": "Choisir votre pays",
     "industrySelectBoxTitle": "Sélectionner un secteur",
