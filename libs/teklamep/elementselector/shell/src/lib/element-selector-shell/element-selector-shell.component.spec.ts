@@ -181,6 +181,10 @@ describe('ElementSelectorShellComponent', () => {
           useValue: '',
         },
         {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
+        {
           provide: AptrinsicService,
           useValue: {
             aptrinsicTrack: (param1, param2) => {},
