@@ -50,13 +50,16 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'totalPrice',
         expect: {
           dataField: 'totalPrice',
+          alignment: 'right',
           name: 'totalPrice',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {
         propertyName: 'supplierPrice',
         expect: {
           dataField: 'supplierPrice',
+          alignment: 'right',
           name: 'supplierPrice',
           visible: false,
         },
@@ -74,6 +77,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
         propertyName: 'supplierQuantity',
         expect: {
           dataField: 'supplierQuantity',
+          alignment: 'right',
           name: 'supplierQuantity',
           visible: false,
         },
@@ -103,8 +107,20 @@ describe('OrderItemsGridColumnDefinitions', () => {
   });
 
   it('should have two decimal places for quantity column value', () => {
-    const assemblyGridDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
 
-    expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
+    expect(orderItemsGridColumnDefinitions.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+
+  it('should have two decimal places for supplier quantity column value', () => {
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(orderItemsGridColumnDefinitions.supplierQuantity.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+
+  it('should have two decimal places for supplier price column value', () => {
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(orderItemsGridColumnDefinitions.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
 });

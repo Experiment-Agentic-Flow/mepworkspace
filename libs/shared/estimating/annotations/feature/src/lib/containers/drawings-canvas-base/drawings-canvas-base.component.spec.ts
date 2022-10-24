@@ -1,7 +1,7 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -57,10 +57,10 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
@@ -1709,7 +1709,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             drawingLength: 1,
           };
 
-          spyOn(component,'calculateScaleMultiplierRatio');
+          spyOn(component, 'calculateScaleMultiplierRatio');
           spyOn(component, 'updateAnnotationsForScaleChange');
         });
 
@@ -2297,7 +2297,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
+        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
         const annotationGroup = {
           id: 'group_123',
           drawingId: 'draw_123',
@@ -2311,7 +2311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
           data: {
             linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-            viewData: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+            viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
           },
         } as CanvasCallback;
 

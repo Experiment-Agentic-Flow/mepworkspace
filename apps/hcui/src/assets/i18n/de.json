@@ -899,6 +899,7 @@
     "CH": "Schweiz",
     "mechanical": "Gebäudetechnik",
     "electrical": "Elektro",
+    "hvac": "HLK",
     "regionSelectBoxTitle": "Region auswählen",
     "regionSelectBoxText": "Ihr Land wählen",
     "industrySelectBoxTitle": "Branche wählen",

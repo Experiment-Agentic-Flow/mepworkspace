@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/annotation-layers/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/annotation-layers/feature/**/*.ts",
+          "libs/shared/estimating/annotation-layers/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/annotation-layers/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/annotation-layers/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/annotation-layers/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-annotation-layers-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

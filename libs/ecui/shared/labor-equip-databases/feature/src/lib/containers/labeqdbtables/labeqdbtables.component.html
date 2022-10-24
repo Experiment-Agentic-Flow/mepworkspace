@@ -29,7 +29,7 @@
             </icon-button>
           </div>
           <div class="toolbar-button">
-              <icon-button shouldShowCircle="false" [isSvgIcon]="true" [icon]="'common:matchcase'" [id]="table.id + 'matchcase'"
+            <icon-button shouldShowCircle="false" [isSvgIcon]="true" [icon]="'common:matchcase'" [id]="table.id + 'matchcase'"
               [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick(table.id)"
               [pressed]="table.matchCase" [pressedColor]="'#0063A3'">
             </icon-button>
@@ -90,11 +90,14 @@
             [disabled]="!table.selectedId"
           ></icon-button>
         </div>
-        <div class="button-wrapper">
-          <primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
-            (onButton)="onShowCreateModal(table.id, 'create')" [disabled]="snackBarIsOpen || hasLabEqDbError">
-          </primary-button>
-        </div>
+        <!--<div class="button-wrapper">-->
+          <!--<primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
+            (onButton)="onShowCreateModal(table.id, 'create')" (onKeyUp)="onKeyUpCreate($event, table.id)" [disabled]="snackBarIsOpen || hasLabEqDbError">
+          </primary-button>-->
+          <button class="dialog-ok-button button-wrapper" (click)="onShowCreateModal(table.id, 'create')" (keydown)="onKeyDownCreate($event, table.id)">
+            {{'+ ' + tl('create')}}
+          </button>
+        <!--</div>-->
       </div>
     </div>
     <div class="row align-items-center w-100 header-row">
@@ -108,7 +111,7 @@
         {{ 'lastModified' | transloco }}
       </div>
     </div>
-    <div class="container" [style.height]="'140px'" style="overflow:auto;" *ngIf="tablesLoaded">
+    <div class="container" [style.height]="'160px'" style="overflow:auto;" *ngIf="tablesLoaded">
       <div class="row align-items-center w-100"
         *ngFor="let item of table.items; let i = index">
         <twineworkspace-table-row class="w-100" [id]="table.id + '-row-' + i" [item]="item"
@@ -131,18 +134,18 @@
       <div class="col">
         <div class="row justify-content-between">
           <div id="new-record-dialog-title" class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewRecordCancel()" tabindex="0" (keydown)="onCloseKeyDown($event)">
+          <div class="dialog-close col-auto" (click)="onNewRecordCancel()" tabindex="0" (keydown)="onNewRecordCloseKeyDown($event)">
             <div class="dialog-x">&times;</div>
           </div>
         </div>
 
         <div *ngIf="showCodeFieldForNew" class="dialog-label row">Code</div>
-        <input *ngIf="showCodeFieldForNew" class="dialog-text-input row" type="text" id="new-record-code-input" [maxLength]="codeMaxLength" 
+        <input *ngIf="showCodeFieldForNew" class="dialog-text-input row" type="text" id="new-record-code-input" [maxLength]="codeMaxLength + 1" 
               autocomplete="off" (input)="onChangeNewRecordCode()" (keydown)="onNewRecordCodeKeyDown($event)">
         <div *ngIf="showCodeFieldForNew" class="dialog-text-input-error row" id="new-record-code-error"></div>
 
         <div class="dialog-label row">Name</div>
-        <input class="dialog-text-input row" type="text" id="new-record-name-input" [maxLength]="nameMaxLength" 
+        <input class="dialog-text-input row" type="text" id="new-record-name-input" [maxLength]="nameMaxLength + 1" 
               autocomplete="off" (input)="onChangeNewRecordName()" (keydown)="onNewRecordNameKeyDown($event)">
         <div class="dialog-text-input-error row" id="new-record-name-error"></div>
       </div>

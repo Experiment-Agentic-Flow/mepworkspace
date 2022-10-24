@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as StylesActions from '@hcworkspace/shared/styles/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';

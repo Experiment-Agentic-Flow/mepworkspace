@@ -1,5 +1,5 @@
 import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MockService } from 'ng-mocks';
 import ActiveTool from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';

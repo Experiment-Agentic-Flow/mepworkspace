@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   CanvasSettings,
   defaultData,
@@ -132,7 +132,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns)
     );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((userSettings) => userSettings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+      map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
 

@@ -1,5 +1,5 @@
 import { environment } from '../../environments/environment';
-import { LayersConfig } from '@hcworkspace/shared/layers/data-access';
+import { LayersConfig } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 
 export const layersConfig: LayersConfig = {
   organizerURI: environment.organizerURI,

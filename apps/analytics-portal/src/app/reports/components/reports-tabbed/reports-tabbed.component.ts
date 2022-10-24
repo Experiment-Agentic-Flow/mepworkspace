@@ -175,6 +175,10 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   public createManufacturerTabs() {
     this.reportTabs = [
       {
+        title: 'Content Health', name:'contentHealth', disabled: false, report: null, element: null,
+        tooltip: 'Quality of your content data and its performance in searches', dormant: null
+      },
+      {
         title: 'Ads', name: 'ads', disabled: false, report: null, element: null,
         tooltip: 'Search to Ads', dormant: null
       },

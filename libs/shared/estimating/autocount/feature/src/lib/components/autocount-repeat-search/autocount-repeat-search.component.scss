@@ -46,9 +46,13 @@
   }
 
   .select-item {
-    display: flex;
-    align-items: center;
-    height: 40px;
     padding-left: 12px;
+    margin-bottom: 15px;
+    margin-top: 10px;
+  }
+
+  .workspace-indent {
+    padding-left: 30px;
+    margin-top: 10px;
   }
 }

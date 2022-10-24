@@ -12,7 +12,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('AnnotationFiltersService', () => {

@@ -2,6 +2,7 @@ import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
+import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -23,6 +24,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
+import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 
 @Component({
   selector: 'mep-orders',
@@ -31,9 +33,9 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
-  @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
-  @ViewChild('returnToOrders', { static: true }) returnToOrders: TemplateRef<any>;
+  @ViewChild('backToPreviousPage', { static: true }) backToPreviousPage: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
+  @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
@@ -66,10 +68,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private stateService: StateService,
     private router: Router,
     private route: ActivatedRoute,
+    private location: Location,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService,
-    private orderTemplateService: OrderTemplateService
+    private orderTemplateService: OrderTemplateService,
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -142,12 +145,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  performReturnToBom() {
-    this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
-  }
-
-  performReturnToOrders() {
-    this.router.navigate([this.previousRoute]);
+  navigateToPreviousPage() {
+    this.location.back();
   }
 
   onOrderLineEditingChanged(isEditing: boolean) {
@@ -242,17 +241,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersToolbarItems = [
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'return-to-bom',
+        id: 'back-to-previous-page',
         location: 'before',
-        htmlTemplateRef: this.returnToBom,
-        hideItem$: of(this.previousRoute === this.myOrdersUrl),
-      },
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'return-to-orders',
-        location: 'before',
-        htmlTemplateRef: this.returnToOrders,
-        hideItem$: of(this.previousRoute !== this.myOrdersUrl),
+        htmlTemplateRef: this.backToPreviousPage
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -358,7 +349,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
       } else {
-        this.performReturnToBom();
+        this.navigateToPreviousPage();
       }
     });
 
@@ -475,6 +466,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+  }
+
+  onSyncOrderValidationChanged(event) {
+    if(event) {
+      this.orderItemsComponent.syncOrder();
+    }
+  }
+
+  onSyncOrder() {
+    this.orderDetailsComponent.submitSyncRequest();
   }
 
   ngOnDestroy(): void {

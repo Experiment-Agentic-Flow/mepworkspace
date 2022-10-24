@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateService } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
