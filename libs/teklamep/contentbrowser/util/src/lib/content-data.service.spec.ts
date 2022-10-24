@@ -28,7 +28,7 @@ describe('ContentDataService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ContentDataService, { provide: 'topazV3ApiUrl', useValue: 'mockedURL' }],
+      providers: [ContentDataService, { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },{ provide: 'predefinedServiceUrl', useValue: 'mockedURL' }],
       imports: [HttpClientTestingModule],
     });
     service = TestBed.inject(ContentDataService);

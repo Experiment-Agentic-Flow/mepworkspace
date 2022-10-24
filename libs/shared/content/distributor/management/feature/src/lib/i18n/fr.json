@@ -25,7 +25,8 @@
     "industries": {
       "Mechanical": "CVS",
       "Electrical": "Électricité",
-      "Plumbing": "Plomberie"
+      "Plumbing": "Plomberie",
+      "HVAC": "HVAC"
     },
     "search": "Rechercher",
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
