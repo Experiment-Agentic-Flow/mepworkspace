@@ -384,7 +384,13 @@ export class CanvasManager {
       new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
+      new PatternSearchTool(
+        this.patternUtils,
+        this.toastService,
+        this.translocoService,
+        this.utilities,
+        this.workspaceUtil
+      ),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
       new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
@@ -1930,15 +1936,9 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    // The drawing used to load at the center of the canvas with the size 300 with 150,
-    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.
-    // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
-    const DEFAULT_CENTER_TOP = 75;
-    const DEFAULT_CENTER_LEFT = 150;
-
     const imageOptions = {
-      top: DEFAULT_CENTER_TOP,
-      left: DEFAULT_CENTER_LEFT,
+      top: Config.DEFAULT_CENTER_TOP,
+      left: Config.DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1950,8 +1950,8 @@ export class CanvasManager {
       () => {
         const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
         //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = DEFAULT_CENTER_TOP;
-        image.left = DEFAULT_CENTER_LEFT;
+        image.top = Config.DEFAULT_CENTER_TOP;
+        image.left = Config.DEFAULT_CENTER_LEFT;
 
         if (transformMatrix) {
           this.applyTransform(image, transformMatrix);

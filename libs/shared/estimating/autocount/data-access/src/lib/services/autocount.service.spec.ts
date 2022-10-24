@@ -4,6 +4,7 @@ import {
   Count,
   RepeatSearchOptions,
   RepeatSearchSource,
+  RepeatSearchTarget,
   SearchResult,
   SearchTemplate,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -184,14 +185,35 @@ describe('AutocountService', () => {
 
   describe('repeatSearches', () => {
     it('should repeat searches on the server side', (done) => {
-      const repeatSearchSources = [{searchId:'searchId1', name: '_rename_'}, 'searchId2'] as RepeatSearchSource[];
-      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+      const repeatSearchSources = [{ searchId: 'searchId1', name: '_rename_' }, 'searchId2'] as RepeatSearchSource[];
+      const targets = [
+        {
+          fileUrl: 'fileUrl1',
+          workspaceLabel: 'label1',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+        {
+          fileUrl: 'fileUrl2',
+          workspaceLabel: 'label2',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+      ] as RepeatSearchTarget[];
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
         useExistingSubRegion: true,
       };
-      
+
       autocountService.repeatSearches(repeatSearchSources, targets, options).subscribe((result: any) => {
         expect(result).toBeTruthy();
         expect(result.data).toBe(true);
