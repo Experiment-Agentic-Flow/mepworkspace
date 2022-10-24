@@ -14,7 +14,7 @@ export class AuthorizationInterceptor implements HttpInterceptor {
   constructor() {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (req.url.includes('trimble')) {
+    if (req.url.includes('trimble') || req.url.includes('predefineddimensionsservice')) {
       if (UserConfig.AccessToken) {
         req = req.clone({ headers: req.headers.set('Authorization', `Bearer ${UserConfig.AccessToken}`) });
       } else {

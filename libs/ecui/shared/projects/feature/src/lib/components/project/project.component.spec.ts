@@ -19,10 +19,8 @@ import {
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import { WjInputDate } from '@grapecity/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-//import { environment } from "apps/ecui/src/environments/environment";
 
 describe('ProjectComponent', () => {
   let component: ProjectComponent;
@@ -85,7 +83,6 @@ describe('ProjectComponent', () => {
               projectURI: 'http://service/projects',
             },
           },
-          { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
           { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         ],
       }).compileComponents();

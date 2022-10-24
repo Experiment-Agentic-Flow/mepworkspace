@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -28,6 +30,8 @@ import { OrderTemplateService } from '../../services/order-template.service';
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
+  let location: SpyLocation;
+
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
@@ -98,6 +102,7 @@ describe('OrdersComponent', () => {
         { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
+        { provide: Location, useClass: SpyLocation },
       ],
     }).compileComponents();
   }));
@@ -157,33 +162,6 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to BOM Button', () => {
-    it('should be first item in the toolbar', () => {
-      initComponent();
-
-      const returnToBOM = component.ordersToolbarItems[0];
-
-      expect(returnToBOM.location).toEqual('before');
-      expect(component.displayBreadcrumb).toEqual(true);
-    });
-
-    it('should navigate to BOM when clicked', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-      initComponent();
-      component.breadCrumbs = [
-        { name: '', path: '/bom' },
-        { name: '', path: '/orders' },
-      ];
-
-      // Act
-      component.performReturnToBom();
-
-      // Assert
-      expect(router.navigate).toHaveBeenCalledWith(['/bom']);
-    });
-  });
-
   describe('Return to Orders Button', () => {
     it('should be first item in the toolbar', () => {
       const router = TestBed.inject(Router);
@@ -201,20 +179,14 @@ describe('OrdersComponent', () => {
       expect(component.displayBreadcrumb).toEqual(false);
     });
 
-    it('should navigate to MyOrders page when clicked', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
-          finalUrl: '/orders/myorders',
-        },
-      });
-
-      spyOn(router, 'navigate');
+    it('should navigate back from current location when clicked', () => {
+      const location = TestBed.inject(Location);
+      spyOn(location, 'back');
       initComponent();
 
-      component.performReturnToOrders();
+      component.navigateToPreviousPage();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/orders/myorders']);
+      expect(location.back).toHaveBeenCalled();
     });
   });
 
@@ -447,14 +419,10 @@ describe('OrdersComponent', () => {
         });
 
         it('should return previous page when all orders have been deleted', () => {
-          const router = TestBed.inject(Router);
-          spyOn(router, 'navigate');
+          const location = TestBed.inject(Location);
+          spyOn(location, 'back');
 
           initComponent();
-          component.breadCrumbs = [
-            { name: '', path: '/bom' },
-            { name: '', path: '/orders' },
-          ];
 
           orderIdsSubject.next(['1']);
           orderSubject.next(<OrderViewModel>{ id: '1' });
@@ -462,7 +430,7 @@ describe('OrdersComponent', () => {
           getDeleteOrderToolbarItem().itemClicked({});
           deleteSuccessSubject.next();
 
-          expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+          expect(location.back).toHaveBeenCalled();
         });
       });
 

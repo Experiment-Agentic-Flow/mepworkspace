@@ -67,4 +67,16 @@ describe('ApplicationSettingsDataAccessStateService', () => {
       })
     );
   });
+
+  describe('hvacIndustryEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
+        const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
+
+        expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });
