@@ -103,11 +103,16 @@ export class OrderItemsGridColumnDefinitions {
   get supplierQuantity(){
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierQuantity`),
-      cellTemplate: 'precisionTwoCell',
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent,
+      },
       dataField: 'supplierQuantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,
+      minWidth: 80,
     })
   }
   
