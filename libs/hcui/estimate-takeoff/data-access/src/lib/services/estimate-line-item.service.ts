@@ -19,6 +19,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, EstimateLineItemCreationConfig, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -36,7 +37,8 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private assemblyCalculationService: AssemblyCalculationService
+    private assemblyCalculationService: AssemblyCalculationService,
+    private stateService: StateService
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -152,9 +154,7 @@ export class EstimateLineItemService {
     );
   }
 
-  getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions, accessToken$?: Observable<string>) {
-    if (!requestOptions.authorizationToken)
-      throw new Error('Invalid options provided: authorization token was not provided!');
+  getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
@@ -171,7 +171,7 @@ export class EstimateLineItemService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
-        return accessToken$.pipe(
+        return this.stateService.accessToken$.pipe(
             tap(token => options.headers = { Authorization: `Bearer ${token}` }),
             take(1),
           ).toPromise();

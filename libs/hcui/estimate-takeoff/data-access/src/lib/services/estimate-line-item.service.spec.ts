@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -25,12 +25,17 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimateLineItemService', () => {
   beforeEach(() => {
     const configStub = {};
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
+
+    const stateServiceStub = MockService(StateService, {
+      accessToken$: of("accessToken"),
+    });
 
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
@@ -45,6 +50,7 @@ describe('EstimateLineItemService', () => {
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
       ],
     });
@@ -53,37 +59,6 @@ describe('EstimateLineItemService', () => {
   it('should be created', () => {
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     expect(service).toBeTruthy();
-  });
-
-  it('should validate that an authorization token has been specified', () => {
-    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
-      return store;
-    };
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
-    };
-
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    const requestOptions: RequestOptions = {
-      authorizationToken: '',
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-      },
-    };
-    expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
   });
 
   it('should validate that an estimate id has been specified', () => {
@@ -108,7 +83,6 @@ describe('EstimateLineItemService', () => {
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '',
@@ -130,7 +104,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -170,7 +143,6 @@ describe('EstimateLineItemService', () => {
 
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestoptions: RequestOptions = {
-      authorizationToken: 'token',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '123',
@@ -180,7 +152,7 @@ describe('EstimateLineItemService', () => {
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-    expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
+    expect(beforeSendOptions.headers.Authorization).toEqual('Bearer accessToken'); //TODOHERE
   });
 
   it('createAssembly() should post the AssemblyLineItem', () => {
@@ -268,7 +240,6 @@ describe('EstimateLineItemService', () => {
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '123',
@@ -296,7 +267,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -328,7 +298,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: undefined,
         estimateId: 'testEstimateId',
@@ -357,7 +326,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '5558-9666',
@@ -384,7 +352,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '5558-9666',
@@ -827,7 +794,6 @@ describe('EstimateLineItemService', () => {
     };
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -866,7 +832,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -901,7 +866,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
