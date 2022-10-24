@@ -31,10 +31,7 @@ export class ServiceHelper {
     this.contentDiscoveryServiceBaseUrl = `${topazV3ApiUrl}discovery/v3/`;
     this.predefinedServiceUrl = predefinedServiceUrl;
     this.httpClient = httpClient;
-    this.isNotProdutionFF = topazV3ApiUrl.includes('stage');
   }
-
-  isNotProdutionFF: boolean;
 
   /**
    * Get the predefined service url
