@@ -9,6 +9,10 @@ import {
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { HttpParams } from '@angular/common/http';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
@@ -339,6 +343,49 @@ describe('AnnotationsService', () => {
       expect(req.request.body).toEqual({
         descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
       });
+    });
+  });
+
+  describe('getWorkspacesByEstimateId', () => {
+    it('should call the annotations service to get annotations by estimate id and specific workspaces: polygon, rectangle', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const estimateId = 'estimateId';
+
+      subject.getWorkspacesByEstimateId(estimateId).subscribe();
+
+      const req = httpTestingController.expectOne(
+        uri +
+          `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.polygonWorkspace}&GroupTypes=${GROUP_TYPE.rectangleWorkspace}`
+      );
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
+    it('should call the annotations service to get annotations by estimate id and group types', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const estimateId = 'estimateId';
+      const groupTypes = [GROUP_TYPE.circle, GROUP_TYPE.connectedLine];
+
+      subject.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes).subscribe();
+
+      const req = httpTestingController.expectOne(
+        uri +
+          `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
+      );
+      expect(req.request.method).toEqual('GET');
     });
   });
 });
