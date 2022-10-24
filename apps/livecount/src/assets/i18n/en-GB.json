@@ -195,6 +195,7 @@
     "CH": "Switzerland",
     "mechanical": "Mechanical",
     "electrical": "Electrical",
+    "hvac": "HVAC",
     "regionSelectBoxTitle": "Select Region",
     "regionSelectBoxText": "Choose your country",
     "industrySelectBoxTitle": "Select Industry",

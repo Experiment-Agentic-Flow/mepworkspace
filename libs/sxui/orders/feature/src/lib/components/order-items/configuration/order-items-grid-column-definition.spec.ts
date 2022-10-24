@@ -79,7 +79,6 @@ describe('OrderItemsGridColumnDefinitions', () => {
         expect: {
           dataField: 'supplierQuantity',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
           name: 'supplierQuantity',
           visible: false,
         },
@@ -112,6 +111,12 @@ describe('OrderItemsGridColumnDefinitions', () => {
     const assemblyGridDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
 
     expect(assemblyGridDefinition.quantity.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+
+  it('should have two decimal places for supplier quantity column value', () => {
+    const assemblyGridDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(assemblyGridDefinition.supplierQuantity.customizeText({ value: 1.1234 })).toEqual('1.12');
   });
 
 });

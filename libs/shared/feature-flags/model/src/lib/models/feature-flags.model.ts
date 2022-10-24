@@ -51,6 +51,7 @@ export interface IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_ImproveIndustrySelection: boolean;
+  TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -65,6 +66,7 @@ export interface IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  TruEst_AccessCraftTable: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -128,6 +130,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_ImproveIndustrySelection: boolean;
+  TruEst_HVAC: boolean;
   LC_BetaTesting: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -142,6 +145,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  TruEst_AccessCraftTable: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -205,6 +209,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
   TruEst_ImproveIndustrySelection: false,
+  TruEst_HVAC: false,
   LC_BetaTesting: false,
   Twine_Estimate: false,
   Twine_CostLib: false,
@@ -219,4 +224,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
+  TruEst_AccessCraftTable: false
 };

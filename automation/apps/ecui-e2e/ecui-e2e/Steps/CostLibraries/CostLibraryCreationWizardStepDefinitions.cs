@@ -45,7 +45,7 @@ namespace ecui_e2e.Steps.CostLibraries
       }
     }
 
-    [When(@"the user clicks the Create button in the cost library creation wizard")]
+    [When(@"the user clicks the create button in the cost library creation wizard")]
     public void WhenUserClicksTheCreateButtonInTheCostLibraryCreationWizard()
     {
       _scenarioContext["costLibraryName"] = _costLibraryCreationWizardPage.GetCostLibraryName();

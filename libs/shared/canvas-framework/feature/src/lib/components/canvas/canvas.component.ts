@@ -163,6 +163,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
       this.isCrosshairEnabled = status;
     });
+
+    this.activeCanvasService.nextTakeoff$.pipe(takeWhile(() => this.isAlive)).subscribe((nextTakeOff) => {
+      if (this.detachedMode) {
+        return;
+      }
+      if (nextTakeOff && nextTakeOff.isLinkToEstimatingStep) {
+        this.canvasManager.disableAllTakeoff(false);
+      } else {
+        this.canvasManager.enableAllTakeoff();
+      }
+    });
   }
 
   private getSnapAngles(interval) {
