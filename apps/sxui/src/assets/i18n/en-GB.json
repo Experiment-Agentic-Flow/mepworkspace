@@ -41,7 +41,8 @@
   },
   "region": {
     "mechanical": "Mechanical",
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "hvac": "HVAC"
   },
   "countries": {
     "AF": "Afghanistan",

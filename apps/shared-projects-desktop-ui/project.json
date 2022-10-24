@@ -86,27 +86,6 @@
           "vendorChunk": false,
           "buildOptimizer": true
         },
-        "prod-eu": {
-          "budgets": [
-            {
-              "type": "anyComponentStyle",
-              "maximumWarning": "6kb"
-            }
-          ],
-          "fileReplacements": [
-            {
-              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
-              "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod-eu.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
         "prod": {
           "budgets": [
             {
@@ -143,9 +122,6 @@
         },
         "stg": {
           "browserTarget": "shared-projects-desktop-ui:build:stg"
-        },
-        "prod-eu": {
-          "browserTarget": "shared-projects-desktop-ui:build:prod-eu"
         },
         "prod": {
           "browserTarget": "shared-projects-desktop-ui:build:prod"

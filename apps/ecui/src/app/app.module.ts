@@ -21,17 +21,9 @@ import { NavigationSvgIconCollection } from '../assets/images/NavigationSvgIconC
 import { WizardSvgIconCollection } from '../assets/images/WizardSvgIconCollection';
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-// import { /*MepauthenticateModule, MepAuthApi,*/ WindowToken, windowProvider } from '@hcworkspace/ecui/mepauthenticate';
+import { UiCommonModule, StateService as EcuiUiCommonStateServiceInterface } from '@hcworkspace/ecui/ui-common';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
-//import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-//import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
-// import { /*featureReducer,*/ featureInitialState } from '@hcworkspace/ecui/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import {
-  ApplicationSettingsModule,
-  AppSettingsStateService as AppSettingsStateServiceInterface,
-} from '@hcworkspace/ecui/application-settings';
 
 //Translation
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
@@ -43,21 +35,13 @@ import {
   getBrowserCultureLang,
 } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-//import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 
 import * as wijmo from '@grapecity/wijmo';
 import { environment } from '../environments/environment';
-//import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
-//import { ApplicationSettingsModule } from '@hcworkspace/ecui/application-settings';
-import { applicationSettingsConfig as appSettingsConfig } from './module-configs/settings-service-config';
-//import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/ecui/application-settings';
-// import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
-// import { licenseConfig } from './module-configs/licenseConfig';
-//import { LicenseApiService } from './module-services/LicenseApi.service';
 import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
 import { unitConfig } from './module-configs/unit.config';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -74,18 +58,15 @@ import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.conf
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { SharedEstimatesFeatureModule } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SharedEstimatesFeatureModule, StateService as EcuiSharedEstimatesStateServiceInterface } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { SharedCostLibraryFeatureModule, StateService as EcuiSharedCostLibraryStateServiceInterface } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
-import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import {
-  SharedLabEqDbDataAccessModule,
-  SharedLabEqTradesDataAccessModule,
-} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SharedLabEqDbDataAccessModule, SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { UtilsCommonModule, StateService as EcuiUtilsCommonStateServiceInterface } from '@hcworkspace/ecui/utils-common';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -135,7 +116,7 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 
-import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { TwineSharedComponentsModule, StateService as EcuiSharedComponentsStateServiceInterface } from '@hcworkspace/ecui/shared/components';
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
@@ -208,6 +189,11 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
+import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
+import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
+import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
+import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 
@@ -225,7 +211,6 @@ const env = browserWindow['__environment'] || {};
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
-    { provide: AppSettingsStateServiceInterface, useExisting: '' },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -239,6 +224,12 @@ const env = browserWindow['__environment'] || {};
     translocoLoader,
     OrchestrationFacade,
     ApplicationSettingsFacade,
+    { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
+    { provide: EcuiSharedCostLibraryStateServiceInterface, useExisting: EcuiSharedCostLibraryStateService },
+    { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
+    { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
+    { provide: EcuiUtilsCommonStateServiceInterface, useExisting: EcuiUtilsCommonStateService },
+
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
@@ -341,7 +332,6 @@ const env = browserWindow['__environment'] || {};
     AppRoutingModule,
     UiCommonModule,
     FeatureToggleModule,
-    ApplicationSettingsModule.forRoot(appSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     EcuiGraphicalTakeoffFeatureModule,
     SharedProjectsFeatureModule,
