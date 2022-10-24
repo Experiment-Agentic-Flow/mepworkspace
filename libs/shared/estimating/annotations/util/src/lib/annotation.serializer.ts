@@ -18,6 +18,7 @@ export class AnnotationSerializer {
     'subJobId',
     'totalIsoLength',
     'description',
+    'customDescription',
   ];
 
   private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
