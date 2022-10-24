@@ -9,8 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
-import { EMPTY, of, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent } from './estimate.component';
 // Long path
@@ -95,6 +95,8 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { MultiWindowService } from 'ngx-multi-window';
+
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
 function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -139,6 +141,21 @@ export function estCompBeforeEachAsync() {
   const estimateItemFacadeStub = <any>{
     selectEstimateItem() { }
   }
+
+  const multiWindowService = MockService(MultiWindowService);
+  const knownWindow = {id: '1', name: '1', heartbeat: 1, stalled: true, self: false};
+  const windows = [
+    {
+      heartbeat: 1652242443509,
+      id: 'h61y4r1zgorse',
+      name: '1',
+      self: false,
+      stalled: false,
+    },
+  ];
+  spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+  spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
@@ -189,6 +206,7 @@ export function estCompBeforeEachAsync() {
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+      { provide: MultiWindowService, useValue: multiWindowService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),

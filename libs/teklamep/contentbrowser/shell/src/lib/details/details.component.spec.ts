@@ -93,6 +93,7 @@ describe('DetailsComponent', () => {
         ContentDataService,
         provideMockStore({ initialState: mockedState }),
         { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+        { provide: 'predefinedServiceUrl', useValue: 'mockedURL' },
         {
           provide: AptrinsicService,
           useValue: {
