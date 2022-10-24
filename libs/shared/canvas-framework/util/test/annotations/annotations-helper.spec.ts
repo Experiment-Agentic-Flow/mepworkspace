@@ -199,6 +199,7 @@ export default class AnnotationsHelper {
             id: 'circle-id-' + i,
             ordinal: i + 1,
             description: 'description',
+            customDescription: 'customDescription',
           },
           extension
         )

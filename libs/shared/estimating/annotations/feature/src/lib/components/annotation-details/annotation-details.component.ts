@@ -90,7 +90,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
-        this.customDescription = this.annotationGroupDetails.customDescription;
+        this.customDescription = this.annotationGroupDetails.customDescription || '';
         if (this.annotationGroupDetails.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.stickyNote) {
           this.previousNoteTextValue = this.annotationGroupDetails.annotations[0].text;
           this.text.setValue(this.annotationGroupDetails.annotations[0].text);
