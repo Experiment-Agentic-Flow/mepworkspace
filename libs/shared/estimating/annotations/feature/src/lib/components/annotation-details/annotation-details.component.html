@@ -32,6 +32,8 @@
           />
           <span class="include-in-length-text">{{ t('includeInLength') }}</span>
         </div>
+      </div>
+      <div class="row">
         <div class="annotation-details col" *ngIf="canApplyCustomDescription$ | async">
           <label class="theme-input-label">{{ t('customDescription') }}</label>
           <input

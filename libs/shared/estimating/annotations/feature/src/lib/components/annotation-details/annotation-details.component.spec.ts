@@ -253,7 +253,7 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('selectedAnnotationGroup$ should set customDescription if user types an input', () => {
+  it('selectedAnnotationGroup$ should set customDescription if user types an input', (done) => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
@@ -268,10 +268,11 @@ describe('AnnotationDetailsComponent', () => {
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
       expect(component.customDescription).toEqual('inputTestAnnotationGroup');
+      done();
     });
   });
 
-  it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', () => {
+  it('selectedAnnotationGroup$ should NOT set customDescription if user does NOT types an input', (done) => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
@@ -285,7 +286,8 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe(() => {
-      expect(component.customDescription).toEqual(null);
+      expect(component.customDescription).toEqual('');
+      done();
     });
   });
 
