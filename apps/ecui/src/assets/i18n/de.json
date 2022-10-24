@@ -352,6 +352,7 @@
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
+    "duplicateSuccess": "nl - Formula successfully duplicated",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
     "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
@@ -804,7 +805,9 @@
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
         "okButton": "nl - Ok",
-        "Takeoff2D": "nl - 2D Takeoff"
+        "Takeoff2D": "nl - 2D Takeoff",
+        "pressToLink": "nl - Press to link",
+        "linked": "nl - Linked"
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
@@ -1797,10 +1800,13 @@
   "labeqdbtables": {
     "title": "nl - Labor Database Tables"
   },
- "canvasSidePanel": {
+  "labeqratetable": {
+    "title": "nl - Labor Rate Table"
+  },
+  "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
-    "takeoffCalculator": "nl - Takeoff Calculator",
+    "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
     "line-label": "nl - Line"

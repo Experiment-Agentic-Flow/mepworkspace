@@ -96,6 +96,7 @@ export const environment = {
 
   reportIds: {
     manufacturer: {
+      contentHealth: '100959f7-e890-4f86-92ea-a53c591f8c6f',
       ads: '6228465f-4435-4f52-881e-82b3fefaab15',
       itemSearch: '812cce71-0ecc-4ae6-93dd-69d66957e563',
       downloads: '320285c3-cd08-4c58-a77a-82484efd8b34',

@@ -82,7 +82,7 @@ export class LicenseService {
   mapLicenseToTrimbleLicenseV3(license): TrimbleLicense {
     return {
       id: license.id,
-      productSku: '',
+      productSku: license.sku ?? '',
       features: license.features,
       accountId: license.accountId,
       uuid: license.Uuid,

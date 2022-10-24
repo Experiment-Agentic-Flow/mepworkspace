@@ -5,9 +5,9 @@ import {
   DeleteDrawingSuccess,
   DrawingsActionTypes,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
+import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
-import { Column } from 'devextreme/ui/data_grid';
+import { filter, map, mergeMap, reduce, switchMap, take, takeUntil } from 'rxjs/operators';
+import { Column, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -9,8 +9,11 @@ import {
   createExtensionMethods,
   createScrollOptions,
   MEPGridComponent,
+  MEPCellNotificationOptions,
   MEPGridOptions,
   redCellNotificationOptions,
+  amberCellNotificationOption,
+  defaultMEPCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -38,6 +41,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
+  @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
@@ -48,6 +52,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
+  orderCanBeSync = false;
   isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
@@ -55,6 +60,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
 
   constructor(
@@ -101,6 +108,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(): void {
+    this.setupDatasource();
     this.isOrderSynchronized();
   }
 
@@ -123,6 +131,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
+    this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+  }
+
+  setupDatasource(): void {
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
+      this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
+      if (this.gridOptions) {
+        this.gridOptions.dataSource = this.selectedOrderLines;
+      }
+    });
   }
 
   isOrderSynchronized(): void {
@@ -142,13 +160,64 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     switch (cell.column.dataField) {
       case this.ordersColumnsDefinitions.quantity.dataField:
         return this.showQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.supplierQuantity.dataField:
+        return this.showSupplierQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.supplierPrice.dataField:
+        return this.showSupplierPriceCellNotification(cell);
+      case this.ordersColumnsDefinitions.costCode.dataField:
+        return this.showCostCodeCellNotification(cell);
     }
+  };
+
+  private showCostCodeCellNotification = (cell) => {
+    let notification: MEPCellNotificationOptions;
+
+    if (this.syncToERPButtonEnabled) {
+      notification = redCellNotificationOptions;
+      notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`);
+      notification.visible = !cell.data[cell.column.dataField];
+    }
+
+    return notification;
   };
 
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data[cell.column.dataField] > 0);
+    return notification;
+  };
+
+  private showSupplierQuantityCellNotification = (cell) => {
+    let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
+    const isSupplierQuantityExisting = cell.data['supplierQuantity'] > 0;
+    const isSupplierQuantityDifferentThanRequested = cell.data['supplierQuantity'] !== cell.data['quantity'];
+
+    if (!isSupplierQuantityExisting) {
+      notification = redCellNotificationOptions;
+      notification.tooltip = this.translocoService.translate(
+        `${this.translationBaseSelector}.noSupplierQuantityTooltip`
+      );
+      notification.visible = true;
+    } else if (isSupplierQuantityDifferentThanRequested) {
+      notification = amberCellNotificationOption;
+      notification.notificationCssClass = 'notification';
+      notification.tooltip = this.translocoService.translate(
+        `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
+      );
+      notification.visible = true;
+    }
+
+    return notification;
+  };
+
+  private showSupplierPriceCellNotification = (cell) => {
+    const notification = amberCellNotificationOption;
+    notification.notificationCssClass = 'notification';
+    notification.tooltip = this.translocoService.translate(
+      `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
+    );
+    notification.visible = cell.data['supplierPrice'] !== cell.data['totalPrice'] && cell.data['supplierQuantity'] > 0;
     return notification;
   };
 
@@ -160,7 +229,28 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
       });
     }
+
+    if (event.newData.costCode != undefined) {
+      this.selectedOrderLines.forEach((orderLines) => {
+        if (orderLines.id === event.oldData.id) {
+          orderLines.costCode = event.newData.costCode;
+        }
+      });
+    }
   };
+
+  private onRowPrepared(event: RowPreparedEvent) {
+    if (
+      !!event.data &&
+      this.order.isDigital &&
+      this.order.status === OrderStatusEnum.ChangesPending &&
+      !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
+    ) {
+      Array.from(event.rowElement.children).forEach((cell: any) => {
+        cell.style.textDecoration = 'line-through';
+      });
+    }
+  }
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
@@ -216,41 +306,55 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
   }
 
+  syncOrderEvent = (event: boolean) => {
+    this.synOrderButtonClicked.emit(event);
+  };
+
   public syncOrder() {
-    const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
-    const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
-    const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
-    const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
+    this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    const result = this.confirmationDialogService.customOkConfirmation(
-      confirmationDialogTitle,
-      confirmationDialogMessage,
-      confirmationDialogContinue,
-      confirmationDialogCancel,
-      false,
-      '400px'
-    );
+    if (this.orderCanBeSync) {
+      const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
+      const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
+      const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
+      const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
 
-    result.afterClosed$
-      .pipe(
-        filter((isConfirmed) => !!isConfirmed),
-        take(1)
-      )
-      .subscribe(() => {
-        this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+      const result = this.confirmationDialogService.customOkConfirmation(
+        confirmationDialogTitle,
+        confirmationDialogMessage,
+        confirmationDialogContinue,
+        confirmationDialogCancel,
+        false,
+        '400px'
+      );
 
-        this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.syncDateTime = this.order.syncDateTime;
+      result.afterClosed$
+        .pipe(
+          filter((isConfirmed) => !!isConfirmed),
+          take(1)
+        )
+        .subscribe(() => {
+          this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+
+          this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.syncDateTime = this.order.syncDateTime;
+          });
+
+          this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            const orderNumber = this.order.purchaseOrderNo;
+
+            this.toastService.error(
+              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
+            );
+          });
         });
-
-        this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          const orderNumber = this.order.purchaseOrderNo;
-
-          this.toastService.error(
-            this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
-          );
-        });
-      });
+    } else {
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
+    }
   }
 
   private setVisibilityOfSyncButton() {
@@ -260,8 +364,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
+  private calculateOrderTotal(field: string): Observable<number> {
+    return this.ordersFacade.orderLines$.pipe(
+      filter((orderLines) => orderLines?.length > 0),
+      switchMap((orderLines) =>
+        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
+      )
+    );
+  }
+
   private setGridColumnEditing(order: OrderViewModel) {
-    const isEditable = !(order.isDigital && (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending))
+    const isEditable = !(
+      order.isDigital &&
+      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending)
+    );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
       .filter((column) => column.allowEditing)
@@ -278,7 +394,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   setGridColumnVisibility(order: OrderViewModel) {
     const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
-   
+
     columnsToBeVisible.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
     });

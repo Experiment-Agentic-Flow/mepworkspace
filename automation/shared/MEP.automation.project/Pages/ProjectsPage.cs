@@ -69,11 +69,11 @@ namespace MEP.automation.project.Pages
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);    
     
     public bool IsProjectDisplayedInGrid(string title)
-    {
-      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));      
+    {            
       bool isDisplayed;
       try
       {
+        IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));
         isDisplayed = ActionsHelper.IsElementDisplayed(ProjectName);
       }
       catch

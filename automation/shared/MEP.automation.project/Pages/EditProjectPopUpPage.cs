@@ -40,12 +40,12 @@ namespace MEP.automation.project.Pages
     private IWebElement _startDate => WebDriver.FindElement(By.Id("startDate")).FindElement(_byTextInput);
 
 
-    // *********************************                   Methods                       *****************************************************
-    public void ClickName() => ActionsHelper.Click(_name);
-
+    // *********************************                   Methods                       *****************************************************    
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
 
     public void ClickInviteEmailClear() => ActionsHelper.Click(By.CssSelector("[class=\"ticons ticons-clear\"]"));
+
+    public void ClickName() => ActionsHelper.Click(_name);
 
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
 

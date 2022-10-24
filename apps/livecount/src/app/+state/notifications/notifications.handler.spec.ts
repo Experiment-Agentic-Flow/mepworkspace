@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Style } from '@hcworkspace/shared/styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -10,9 +10,9 @@ import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/sh
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';

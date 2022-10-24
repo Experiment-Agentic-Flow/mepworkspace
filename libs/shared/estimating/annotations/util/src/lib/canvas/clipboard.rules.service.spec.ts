@@ -6,7 +6,7 @@ import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('ClipboardRulesService', () => {
   let clipboardRulesService: ClipboardRulesService, ruleResultFactory: RuleResultFactory;

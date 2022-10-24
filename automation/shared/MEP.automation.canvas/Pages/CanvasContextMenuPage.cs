@@ -23,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPasteContextMenu = By.Id("pasteMenuItem");
     private By _bySplitContextMenu = By.Id("splitMenuItem");
     private By _byUndoContextMenu = By.Id("undoInRunMenuItem");
+    private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
 
     // IWebElement elements
     private IWebElement AddersContextMenu => WebDriver.FindElement(_byAddersContextMenu);
@@ -35,6 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement PasteContextMenu => WebDriver.FindElement(_byPasteContextMenu);
     private IWebElement SplitContextMenu => WebDriver.FindElement(_bySplitContextMenu);
     private IWebElement UndoContextMenu => WebDriver.FindElement(_byUndoContextMenu);
+    private IWebElement DeleteContextMenu => WebDriver.FindElement(_byDeleteContextMenu);
 
     // Methods
     public void ClickAddersContextMenu() => ActionsHelper.Click(AddersContextMenu);
@@ -47,5 +49,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickPasteContextMenu() => ActionsHelper.Click(PasteContextMenu);
     public void ClickSplitContextMenu() => ActionsHelper.Click(SplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(UndoContextMenu);
+    public void ClickDeleteContextMenu() => ActionsHelper.Click(DeleteContextMenu);
   }
 }

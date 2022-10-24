@@ -12,6 +12,7 @@ import { map } from 'rxjs/operators';
 export class ApplicationSettingsStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
+  hvacIndustryEnabled$: Observable<boolean>;
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
@@ -19,5 +20,6 @@ export class ApplicationSettingsStateService extends StateService {
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ImproveIndustrySelection)
     );
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 }

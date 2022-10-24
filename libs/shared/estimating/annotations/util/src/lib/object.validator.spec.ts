@@ -1,6 +1,6 @@
 import ObjectValidator from './object.validator';
 import ObjectsHelper from './../../test/helpers/objects-helper.spec';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsConstants } from './config/annotation-constants';
 const { OBJECT_CONSTANTS } = AnnotationsConstants;
 

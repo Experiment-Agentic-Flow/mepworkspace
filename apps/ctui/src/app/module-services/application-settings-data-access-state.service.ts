@@ -12,6 +12,7 @@ import { environment } from '../../environments/environment';
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
   improveIndustrySelectionEnabled$: Observable<boolean>;
+  hvacIndustryEnabled$: Observable<boolean>;
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 
@@ -22,6 +23,7 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ImproveIndustrySelection)
     );
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

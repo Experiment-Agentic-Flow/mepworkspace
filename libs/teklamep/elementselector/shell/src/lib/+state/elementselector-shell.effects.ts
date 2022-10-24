@@ -57,21 +57,44 @@ export class ElementSelectorEffects {
   loadShapes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadDisciplinesSuccess, actions.changeDiscipline),
-      withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([action, store]) =>
-        this.filtersService.getAvailableShapes(store.discipline).pipe(
+      withLatestFrom(
+        this.store$.select((store) => store.filters),
+        this.store$.select((store) => store.editComponent)
+      ),
+      switchMap(([action, filtersStore, editStore]) =>
+        this.filtersService.getAvailableShapes(filtersStore.discipline).pipe(
           map((shapesQueryResult) => {
+            let shape: FilterItem = undefined;
+            if (
+              editStore.editComponent != undefined &&
+              editStore.editComponent.attributes != undefined &&
+              editStore.editComponent.attributes.shape != undefined
+            ) {
+              shape = {
+                name: editStore.editComponent.attributes.shape,
+                id: editStore.editComponent.attributes.shape,
+              };
+            }
+            if (editStore.commonProperties != undefined && editStore.commonProperties.shape != undefined) {
+              shape = {
+                name: editStore.commonProperties.shape,
+                id: editStore.commonProperties.shape,
+              };
+            }
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
               shapes: UserConfig.IsShapeGiven
                 ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape)
                 : shapesQueryResult,
+              shape,
             });
           })
         )
       ),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
+      catchError((err) => {
+        return of(sharedActions.displayError({ newError: err }));
+      })
     )
   );
 
