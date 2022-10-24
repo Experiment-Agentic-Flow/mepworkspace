@@ -75,7 +75,7 @@ namespace hcui_e2e.Pages.Contacts
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
+    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.ONE_SECOND);
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
     public string NameDisplayedValue()
