@@ -376,7 +376,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     let crumbs = [];
     this.itemManagerFacade.setHeader('');
     crumbs.push({
-      name: this.translocoService.translate('itemManager.favoriteLists'),
+      name: this.translocoService.translate('itemManagerFeature.favorites.favoriteLists'),
       path: '/mycontent/favorites',
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
@@ -385,7 +385,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   get favoriteListsTitle() {
     // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
     // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
-    return this.translocoService.translate('itemManager.favoriteLists');
+    return this.translocoService.translate('itemManagerFeature.favorites.favoriteLists');
   }
 
   editFavorite(data): FavoriteViewModel {
