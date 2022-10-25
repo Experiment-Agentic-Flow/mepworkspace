@@ -27,11 +27,11 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    dragAndDropItem: {} as DragAndDropItem
+    dragAndDropItem: {} as DragAndDropItem,
   };
 
   const router: Router = {
-    navigate: () => { },
+    navigate: () => {},
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -351,7 +351,6 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-
   describe('updateAssemblyItems', () => {
     it(`should dispatch an action to update items `, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -371,7 +370,33 @@ describe('AssembliesFacade', () => {
       ];
       subject.updateAssemblyItems(expectedAssemblyItems);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems }));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems })
+      );
+    });
+  });
+
+  describe('updateAssemblyLocation', () => {
+    it(`should dispatch an action to update Assembly Location`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.updateAssemblyLocation('assemblyId', 'destinationFolderId', 1);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssemblyLocation({
+          assemblyId: 'assemblyId',
+          destinationFolderId: 'destinationFolderId',
+          draggedRowIndex: 1,
+        })
+      );
+    });
+  });
+
+  describe('updateAssemblyLocationFinished', () => {
+    it(`should dispatch an action to update Assembly Location Finished`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.updateAssemblyLocationFinished();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyLocationFinished());
     });
   });
 });

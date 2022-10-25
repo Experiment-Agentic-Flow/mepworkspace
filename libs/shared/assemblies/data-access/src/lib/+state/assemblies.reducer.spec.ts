@@ -3,6 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   DragAndDropItem,
+  DragAndDropStatus,
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
@@ -22,7 +23,7 @@ describe('Assemblies Reducer', () => {
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      dragAndDropItem: {} as DragAndDropItem
+      dragAndDropItem: {} as DragAndDropItem,
     };
   });
 
@@ -419,7 +420,7 @@ describe('Assemblies Reducer', () => {
   describe('saveAssembly', () => {
     it('should set isSpinnerVisible on true', () => {
       const expectedItem = true;
-      const selectAssemblyAction = AssembliesActions.saveAssembly({name:'name'});
+      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name' });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
@@ -502,12 +503,108 @@ describe('Assemblies Reducer', () => {
       ];
 
       initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.updateAssemblyItems({assemblyItems:expectedAssemblyItems});
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
         assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('updateAssemblyLocation', () => {
+    it('should update the drag and drop item', () => {
+      const dragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.done,
+        itemRowIndex: 2,
+      };
+
+      const expectedDragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.loading,
+        itemRowIndex: 3,
+      };
+
+      initialState.dragAndDropItem = dragAndDropItem;
+      const action = AssembliesActions.updateAssemblyLocation({
+        assemblyId: '1',
+        destinationFolderId: '2',
+        draggedRowIndex: 3,
+      });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        dragAndDropItem: expectedDragAndDropItem,
+      });
+    });
+  });
+
+  describe('updateAssemblyLocationSuccess', () => {
+    it('should update the drag and drop item', () => {
+      const dragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.loading,
+        itemRowIndex: 2,
+      };
+
+      const expectedDragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.done,
+        itemRowIndex: 2,
+      };
+
+      initialState.dragAndDropItem = dragAndDropItem;
+      const action = AssembliesActions.updateAssemblyLocationSuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        dragAndDropItem: expectedDragAndDropItem,
+      });
+    });
+  });
+
+  describe('updateAssemblyLocationFailure', () => {
+    it('should update the drag and drop item', () => {
+      const dragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.done,
+        itemRowIndex: 2,
+      };
+
+      const expectedDragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.failed,
+        itemRowIndex: 2,
+      };
+
+      initialState.dragAndDropItem = dragAndDropItem;
+      const action = AssembliesActions.updateAssemblyLocationFailure();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        dragAndDropItem: expectedDragAndDropItem,
+      });
+    });
+  });
+
+  describe('updateAssemblyLocationFinished', () => {
+    it('should reset the drag and drop item', () => {
+      const dragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.done,
+        itemRowIndex: 2,
+      };
+
+      const expectedDragAndDropItem: DragAndDropItem = {
+        status: DragAndDropStatus.none,
+        itemRowIndex: -1,
+      };
+
+      initialState.dragAndDropItem = dragAndDropItem;
+      const action = AssembliesActions.updateAssemblyLocationFinished();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        dragAndDropItem: expectedDragAndDropItem,
       });
     });
   });

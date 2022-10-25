@@ -97,6 +97,7 @@ export class AssembliesEffects {
   updateAssemblyLocation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.updateAssemblyLocation),
+      //why switchMap ?
       switchMap((action) => this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
         map(() => {
           this.toastService.success(

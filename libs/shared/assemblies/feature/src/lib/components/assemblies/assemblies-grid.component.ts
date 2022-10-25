@@ -1,9 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  AssembliesFacade,
-  AssembliesService
-} from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder, DragAndDropStatus } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -12,7 +9,7 @@ import {
   createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -36,7 +33,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   toolbarItems = [];
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Input() dragAndDropGroup = "none";
+  @Input() dragAndDropGroup = 'none';
 
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -72,15 +69,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.assembliesFacade.dragAndDropItem$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((draggedItem) => (draggedItem.status === DragAndDropStatus.done) || (draggedItem.status === DragAndDropStatus.failed))
-      ).subscribe((draggedItem) => {
+        filter(
+          (draggedItem) =>
+            draggedItem.status === DragAndDropStatus.done || draggedItem.status === DragAndDropStatus.failed
+        )
+      )
+      .subscribe((draggedItem) => {
         if (draggedItem.status === DragAndDropStatus.done) {
           this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
         } else if (draggedItem.status === DragAndDropStatus.failed) {
           const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
           this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
-          
-          this.assembliesFacade.updateAssemblyLocationFinished();
+
+          this.assembliesFacade.updateAssemblyLocationFinished(); //way cleanup only on failed ?
         }
       });
   }
@@ -117,18 +118,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   setupDataSource(folderId) {
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        withLatestFrom(this.assembliesFacade.selectedAssembly$)
-      )
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
       .subscribe(([data, selectedAssembly]) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
         const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
         if (hasSelectedKey) {
           this.gridOptions.selectedRowKeys = [selectedAssembly.id];
-        }
-        else {
+        } else {
           this.gridOptions.selectedRowKeys = [];
           this.assembliesFacade.selectAssembly(null);
         }
