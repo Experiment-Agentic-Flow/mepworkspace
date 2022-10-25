@@ -7,6 +7,7 @@ export class GainsightUser {
   plan: string;
   subscriptionId: string;
   RegionNameCustom: string;
-  IndustrySettingCustom: string;
   BrowserLanguage: string;
+  isElectricalUser: boolean;
+  isMechanicalUser: boolean;
 }

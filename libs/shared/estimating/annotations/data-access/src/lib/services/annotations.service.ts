@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable } from 'rxjs';
@@ -12,7 +12,10 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
+const { GROUP_TYPE } = AnnotationsConstants;
 @Injectable({
   providedIn: 'root',
 })
@@ -28,6 +31,13 @@ export class AnnotationsService {
     formData.append('values', JSON.stringify(annotationGroup));
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
+
+  updateLinkedViewAnnotation(annotationGroup: AnnotationGroup,viewport: TransformMatrix): Observable<AnnotationGroup[]> {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(annotationGroup));
+    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update', {annotationGroup,viewport});
+  }
+
 
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
@@ -126,5 +136,22 @@ export class AnnotationsService {
       `${this.annotationsConfig.annotationsURI}/annotations/updatedescriptionsbytakeoffids`,
       body
     );
+  }
+
+  getWorkspacesByEstimateId(estimateId: string) {
+    const groupTypes = [GROUP_TYPE.polygonWorkspace, GROUP_TYPE.rectangleWorkspace];
+    return this.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes);
+  }
+
+  getAnnotationsByEstimateIdAndGroupTypes(estimateId: string, groupTypes: string[]): Observable<AnnotationGroup[]> {
+    let params = new HttpParams();
+
+    groupTypes.forEach((groupType: string) => {
+      params = params.append('GroupTypes', groupType);
+    });
+
+    return this.httpClient.get<AnnotationGroup[]>(`${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`, {
+      params,
+    });
   }
 }

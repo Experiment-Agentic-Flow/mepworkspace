@@ -14,8 +14,8 @@ import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-a
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';

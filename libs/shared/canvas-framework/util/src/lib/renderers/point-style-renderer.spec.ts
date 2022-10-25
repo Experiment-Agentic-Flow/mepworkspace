@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';

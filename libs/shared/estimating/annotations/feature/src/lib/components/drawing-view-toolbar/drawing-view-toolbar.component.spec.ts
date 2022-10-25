@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';

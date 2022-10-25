@@ -23,9 +23,6 @@ describe('AssetManagerService', () => {
       clearInMemoryDatabase() {},
       initWeb3d() {},
       fitGridToView() {},
-      subscribeItemDeleted(callback: (id: string) => void) {},
-      subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
-      subscribeItemUpdated(callback: (assemblyItem: Item) => void) {},
       assemblyItemsUpdated(callback: (assemblyItemList: Item[]) => void) {},
       updateItemLength(id: string, length: number) {},
       updateItemCount(id: string, count: number) {},
@@ -209,37 +206,13 @@ describe('AssetManagerService', () => {
     expect(fitGridToViewSpy).toHaveBeenCalled();
   }));
 
-  describe('subscribeItemInserted', () => {
-    it('should call assetManager and subscribe to item inserted', () => {
-      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'subscribeItemInserted');
-
-      assembliesService.subscribeItemInserted();
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('subscribeItemUpdated', () => {
+  describe('assemblyItemsUpdated', () => {
     it('should call assetManager and subscribe to item updated', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'subscribeItemUpdated');
+      const spy = spyOn(assetManagerConfig, 'assemblyItemsUpdated');
 
-      assembliesService.subscribeItemUpdated();
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('subscribeItemDeleted', () => {
-    it('should call assetManager and subscribe to item deleted', () => {
-      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'subscribeItemDeleted');
-
-      assembliesService.subscribeItemDeleted();
+      assembliesService.assemblyItemsUpdated();
 
       expect(spy).toHaveBeenCalled();
     });

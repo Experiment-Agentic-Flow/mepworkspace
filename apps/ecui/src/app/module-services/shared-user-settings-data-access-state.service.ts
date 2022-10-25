@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SharedUserSettingsDataAccessStateService extends StateService {
+export class SharedUserSettingsDataAccessStateService {
   defaultKeyboardShortcuts$ = of({
     [KEY_BINDING_ACTION.pan]: 'p',
     [KEY_BINDING_ACTION.select]: 's',

@@ -20,7 +20,7 @@ describe('Assemblies Reducer', () => {
       error: {},
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     };
   });
 
@@ -70,6 +70,7 @@ describe('Assemblies Reducer', () => {
       folders: expectedFolders,
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
+      isSpinnerVisible: false
     });
   });
 
@@ -88,6 +89,95 @@ describe('Assemblies Reducer', () => {
       folders: expectedFolders,
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
+      isSpinnerVisible: false
+    });
+  });
+
+  it('editFolder - should  set error null, saveFolderStatus : FolderStatusMode.None and start spinner' , () => {
+    const folder: AssemblyFolder = {
+      id: '123',
+      path: 'Folder1',
+      parentId: '25',
+      folderName: 'name',
+      hasItems: true,
+    };
+    const editFolderAction = AssembliesActions.editFolder({
+      selectedFolder: folder,
+      newFolderName: '',
+    });
+
+    const newState = reducer(initialState, editFolderAction);
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None, isSpinnerVisible: true });
+  });
+
+  it('editFolderSuccess - should  set the edited folder', () => {
+    const editedFolder: AssemblyFolder = {
+      id: '123',
+      path: 'Folder1',
+      parentId: '25',
+      folderName: 'new name',
+      hasItems: true,
+    };
+    const editFolderSuccessAction = AssembliesActions.editFolderSuccess({
+      editedFolder: editedFolder,
+    });
+    const folders: AssemblyFolder[] = [
+      {
+        id: '123',
+        path: 'Folder1',
+        parentId: '25',
+        folderName: 'name',
+        hasItems: true,
+      },
+      {
+        id: '1234',
+        path: 'Folder2',
+        parentId: '25',
+        folderName: 'name 2',
+        hasItems: true,
+      },
+    ];
+    const expectedFolders: AssemblyFolder[] = [
+      {
+        id: '123',
+        path: 'Folder1',
+        parentId: '25',
+        folderName: 'new name',
+        hasItems: true,
+      },
+      {
+        id: '1234',
+        path: 'Folder2',
+        parentId: '25',
+        folderName: 'name 2',
+        hasItems: true,
+      },
+    ];
+    initialState.folders = folders;
+
+    const newState = reducer(initialState, editFolderSuccessAction);
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+      selectedFolder: editedFolder,
+      isSpinnerVisible: false
+    });
+  });
+
+  it('editFolderFailure - should  set error and and saveFolderStatus : FolderStatusMode.Pending', () => {
+    const editFolderFailureAction = AssembliesActions.editFolderFailure({
+      error: { error: 'error' },
+    });
+    initialState.error = null;
+
+    const newState = reducer(initialState, editFolderFailureAction);
+    expect(newState).toEqual({
+      ...initialState,
+      error: { error: 'error' },
+      saveFolderStatus: FolderStatusMode.Pending,
+      isSpinnerVisible: false
     });
   });
 
@@ -173,6 +263,7 @@ describe('Assemblies Reducer', () => {
       ...initialState,
       error: { error: 'error' },
       saveFolderStatus: FolderStatusMode.Pending,
+      isSpinnerVisible: false
     });
   });
 
@@ -185,7 +276,7 @@ describe('Assemblies Reducer', () => {
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None, isSpinnerVisible: true });
   });
 
   it('resetError - should  set error on null', () => {
@@ -201,9 +292,9 @@ describe('Assemblies Reducer', () => {
     initialState.selectedAssembly = {
       id: '1',
       assemblyDescription: 'name',
-      createdDate: new Date(),
+      createdDate: new Date().toString(),
       createdBy: 'somebody',
-      modifiedDate: new Date(),
+      modifiedDate: new Date().toString(),
       modifiedBy: 'somebody',
       path: 'path',
       assetName: 'name',
@@ -306,7 +397,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -359,7 +450,7 @@ describe('Assemblies Reducer', () => {
           hasMateria3DImage: true,
         },
       ];
-      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -404,6 +495,7 @@ describe('Assemblies Reducer', () => {
       });
     });
   });
+
   describe('saveAssemblySuccess', () => {
     it('should set selectAssembly', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
@@ -417,10 +509,19 @@ describe('Assemblies Reducer', () => {
   describe('saveAssembly', () => {
     it('should set isSpinnerVisible on true', () => {
       const expectedItem = true;
-      const selectAssemblyAction = AssembliesActions.saveAssembly({name:'name'});
+      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name' });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+    });
+  });
+
+  describe('saveAssemblyFailure', () => {
+    it('should stop spinner', () => {
+      const saveAssemblyAction = AssembliesActions.saveAssemblyFailure({error: { error: 'error' } });
+
+      const newState = reducer(initialState, saveAssemblyAction);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
     });
   });
 
@@ -458,6 +559,49 @@ describe('Assemblies Reducer', () => {
 
       initialState.assemblyItems = assemblyItems;
       const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('updateAssemblyItems', () => {
+    it('should update the assemblies items', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItems({assemblyItems:expectedAssemblyItems});
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({

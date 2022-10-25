@@ -1,7 +1,7 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
-import { MockService, MockComponent } from 'ng-mocks';
+import { MockService, MockComponent, MockDirective } from 'ng-mocks';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 
 import { OrderListGridComponent } from './order-list-grid.component';
@@ -11,88 +11,87 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
   let fixture: ComponentFixture<OrderListGridComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const mockGridOptions = () => ({
-        height: '500px',
-        editing: {},
-        columns: [{}] as any,
-        dataSource: [],
-      });
+  beforeEach(waitForAsync(() => {
+    const mockGridOptions = () => ({
+      height: '500px',
+      editing: {},
+      columns: [{}] as any,
+      dataSource: [],
+    });
 
-      const gridConfigFactoryStub = MockService(OrderListGridConfig, {
-        getGridOptions: () => mockGridOptions()
-      });
+    const gridConfigFactoryStub = MockService(OrderListGridConfig, {
+      getGridOptions: () => mockGridOptions(),
+    });
 
-      const gridColumnDefinitionStub = MockService(OrderListGridColumnDefinition, {
-        po: {
-          dataField: 'po'
-        },
-        supplier: {
-          dataField: 'supplier'
-        },
-        projectName: {
-          dataField: 'projectName'
-        },
-        bomName: {
-          dataField: 'bomName'
-        },
-        needByDate: {
-          dataField: 'needByDate'
-        },
-        lastModified: {
-          dataField: 'lastModified'
-        },
-        totalOrderAmount: {
-          dataField: 'totalOrderAmount'
-        },
-        totalOfItems: {
-          dataField: 'totalOfItems'
-        },
-        status: {
-          dataField: 'status'
-        }
-      });
+    const gridColumnDefinitionStub = MockService(OrderListGridColumnDefinition, {
+      po: {
+        dataField: 'po',
+      },
+      supplier: {
+        dataField: 'supplier',
+      },
+      projectName: {
+        dataField: 'projectName',
+      },
+      bomName: {
+        dataField: 'bomName',
+      },
+      needByDate: {
+        dataField: 'needByDate',
+      },
+      lastModified: {
+        dataField: 'lastModified',
+      },
+      totalOrderAmount: {
+        dataField: 'totalOrderAmount',
+      },
+      totalOfItems: {
+        dataField: 'totalOfItems',
+      },
+      status: {
+        dataField: 'status',
+      },
+    });
 
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY,
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
+      orders$: EMPTY,
+      orderLines$: EMPTY,
+      isLoadOrder$: EMPTY,
+      orderIds$: EMPTY,
+      ordersBreadcrumbs$: EMPTY,
+      orderSelected: () => {},
+      deleteOrder: () => {},
+      isDeleteOrderSuccess$: EMPTY,
+      isDeleteOrderFailure$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [OrderListGridComponent, MockComponent(MEPGridComponent)],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
-          { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
-        ]
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
+        { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
+        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+      ],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(OrderListGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(OrderListGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -126,7 +125,7 @@ describe('OrderListGridComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should set isBusy to false', ()=> {
+    it('should set isBusy to false', () => {
       component.isBusy = true;
       component.ngOnChanges();
 

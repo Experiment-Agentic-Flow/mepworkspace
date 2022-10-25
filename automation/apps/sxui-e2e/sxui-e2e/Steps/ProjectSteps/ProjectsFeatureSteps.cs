@@ -14,20 +14,28 @@ namespace sxui_e2e.Steps.ProjectSteps
   [Binding]
   public sealed class ProjectsFeatureSteps
   {
+    private CreateProjectPopUpPage _createProjectPopUpPage;
+    private EditProjectPopUpPage _editProjectPopUpPage;
     private ProjectDetailPage _projectDetailPage;
+    private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
-    private ProjectsPage _projectsPage;
+    private ProjectsPage _projectsPage;        
 
-   
-    public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");   
-    public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string EditProjectName = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string NewEditProjectName = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");    
+    private static string _timeStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+    public string CreateProjectName = $"CreateProject_{_timeStamp}";    
+    public string DeleteProjectName = $"DeleteProject_{_timeStamp}";
+    public string EditProjectName = $"EditProject_{_timeStamp}";
+    public string NewEditProjectName = $"NewEditProject_{_timeStamp}";
+    public string UrlName = "projects";  
 
 
-    public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, ProjectDetailPage projectDetailPage)
+    public ProjectsFeatureSteps(CreateProjectPopUpPage createProjectPopUpPage, EditProjectPopUpPage editProjectPopUpPage, ProjectDetailPage projectDetailPage, ProjectFields projectFields, ProjectHelper projectHelper, ProjectsPage projectsPage)
     {
+      
+      _createProjectPopUpPage = createProjectPopUpPage;
+      _editProjectPopUpPage = editProjectPopUpPage;
       _projectDetailPage = projectDetailPage;
+      _projectFields = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
     }
@@ -35,47 +43,48 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
-      _projectHelper.CreateProject(CreateProjectName, "projects");
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectsPage.ClickProjectsLink();
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
-      _projectsPage.WaitUntilCreateButtonVisible();
+      ProjectFieldsData projectFieldsData = JsonConvert.DeserializeObject<List<ProjectFieldsData>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];     
+      _projectFields.ProjectDescription = projectFieldsData.ProjectDescription;
+      _projectFields.ProjectStartDate = projectFieldsData.ProjectStartDate;
+      _projectFields.ProjectEndDate = projectFieldsData.ProjectEndDate;
+      _projectFields.ProjectInviteEmail = projectFieldsData.ProjectInviteEmail;
+      SetUpProject(CreateProjectName, _projectFields, UrlName);
+      _projectDetailPage.ClickEditIcon();      
     }
 
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
-    {     
-      bool value = _projectsPage.IsProjectDisplayedInGrid(CreateProjectName);
-      Assert.True(value);
-      _projectHelper.DeleteAllProjects();
+    {      
+      Assert.Equal(CreateProjectName, _editProjectPopUpPage.ReturnName());
+      Assert.Equal(_projectFields.ProjectDescription, _editProjectPopUpPage.ReturnDescription());
+      Assert.Equal(_projectFields.ProjectStartDate, _editProjectPopUpPage.ReturnStartDate());
+      Assert.Equal(_projectFields.ProjectEndDate, _editProjectPopUpPage.ReturnEndDate());
+      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+      Assert.Equal(_projectFields.ProjectInviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
+      _editProjectPopUpPage.ClickCancelButton();
+      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+      _projectHelper.DeleteAllProjects();      
     }
 
     [When(@"the user deletes all projects")]
     public void WhenTheUserDeletesAllProjects()
-    {
-      _projectHelper.CreateProject(DeleteProjectName, "projects");
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+    {      
+      SetUpProject(DeleteProjectName, _projectFields, UrlName);
       _projectHelper.DeleteAllProjects();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
     }
 
     [Then(@"all the projects are deleted")]
     public void ThenAllTheProjectsAreDeleted()
-    {
-      string value = _projectsPage.ReturnNoItemsMessage();      
+    {       
       Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      Assert.Equal(message.NoProjectMessage, value);
+      Assert.Equal(message.NoProjectMessage, _projectsPage.ReturnNoItemsMessage());
     }
 
     [When(@"the user edits a project")]
     public void WhenTheUserEditsAProject()
-    {
-      _projectHelper.CreateProject(EditProjectName, "projects");
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+    {      
+      SetUpProject(EditProjectName, _projectFields, UrlName);          
       _projectsPage.ClickProjectsLink();     
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
@@ -87,10 +96,16 @@ namespace sxui_e2e.Steps.ProjectSteps
 
     [Then(@"the project is edited")]
     public void ThenTheProjectIsEdited()
-    {
-      string value = _projectsPage.ReturnProjectName(NewEditProjectName);
-      Assert.Equal(NewEditProjectName, value);
+    {      
+      Assert.Equal(NewEditProjectName, _projectsPage.ReturnProjectName(NewEditProjectName));
       _projectHelper.DeleteAllProjects();
+    }
+
+    private void SetUpProject(string projectName, ProjectFields projectFields, string urlName)
+    {
+      _projectHelper.CreateProject(projectName, urlName, projectFields);
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
     }
   }
 }

@@ -34,7 +34,7 @@ export const initialState: AssembliesState = {
   error: null,
   saveFolderStatus: null,
   topazItems: [],
-  isSpinnerVisible: false
+  isSpinnerVisible: false,
 };
 
 const assembliesReducer = createReducer(
@@ -55,32 +55,51 @@ const assembliesReducer = createReducer(
     ...state,
     saveFolderStatus: FolderStatusMode.None,
     error: null,
+    isSpinnerVisible: true,
   })),
   on(AssembliesActions.createFolderSuccess, (state, action) => ({
     ...state,
     folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
     error: null,
     saveFolderStatus: FolderStatusMode.Done,
+    isSpinnerVisible: false,
   })),
-
   on(AssembliesActions.createFolderFailure, (state, action) => ({
     ...state,
     error: action.error,
     saveFolderStatus: FolderStatusMode.Pending,
+    isSpinnerVisible: false,
   })),
-
+  on(AssembliesActions.editFolder, (state) => ({
+    ...state,
+    saveFolderStatus: FolderStatusMode.None,
+    error: null,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.editFolderSuccess, (state, action) => ({
+    ...state,
+    folders: state.folders.map((item) => (item.id === action.editedFolder.id ? action.editedFolder : item)),
+    error: null,
+    saveFolderStatus: FolderStatusMode.Done,
+    selectedFolder: action.editedFolder,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.editFolderFailure, (state, action) => ({
+    ...state,
+    error: action.error,
+    saveFolderStatus: FolderStatusMode.Pending,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
   })),
-
   on(AssembliesActions.unloadFolders, (state, action) => ({
     ...state,
     folders: state.folders.filter((obj) => {
       return obj.parentId !== action.parentFolderId;
     }),
   })),
-
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
@@ -139,7 +158,7 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.addTopazItem, (state, action) => {
-    const allTopazItems: TopazItem[] = [action.topazItem, ...state.topazItems];
+    const allTopazItems: TopazItem[] = [...action.topazItems, ...state.topazItems];
     const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
     return {
       ...state,
@@ -159,6 +178,12 @@ const assembliesReducer = createReducer(
       assemblyItems: updatedItems,
     };
   }),
+  on(AssembliesActions.updateAssemblyItems, (state, action) => {
+    return {
+      ...state,
+      assemblyItems: action.assemblyItems,
+    };
+  }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
@@ -167,6 +192,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.saveAssembly, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.saveAssemblyFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
   }))
 );
 

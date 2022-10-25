@@ -11,6 +11,7 @@ test.describe('Element Selector advanced tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const fittingsOpenMode = 'forfittings';
+  const localhost = 'http://localhost:4200/';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -22,6 +23,10 @@ test.describe('Element Selector advanced tests', () => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
     await pageObject.navigateToUrl(computedUrl);
+  });
+
+  test('Test should check if the page is running', async ({ page }) => {
+    expect(page.url()).toContain(localhost);
   });
 
   test('Test if selection of another filter is working', async () => {

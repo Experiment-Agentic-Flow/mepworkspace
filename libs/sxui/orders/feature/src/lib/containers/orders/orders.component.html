@@ -11,10 +11,12 @@
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
       <mep-sxui-order-details
+        (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
         (detailsChanged)="onOrderDetailsChanged($event)"
         (statusChanged)="onOrderStatusChanged($event)"
         (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
+        [syncOrderEnabled]="orderStatusIsOrdered"
       ></mep-sxui-order-details>
     </div>
 
@@ -22,6 +24,7 @@
       <mep-sxui-order-items
         [order]="order"
         [syncToERPButtonEnabled]="orderStatusIsOrdered"
+        (synOrderButtonClicked)="onSyncOrder()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"
@@ -34,14 +37,8 @@
   <mep-sxui-order-selection (orderSelected)="onOrderSelected($event)" #orderSelection></mep-sxui-order-selection>
 </ng-template>
 
-<ng-template #returnToBom>
-  <span class="return-to-bom" *transloco="let t; read: 'orders'" (click)="performReturnToBom()">
-    &lt;&nbsp;<span class="underline-text">{{ t('returnToBOM') }}</span>
-  </span>
-</ng-template>
-
-<ng-template #returnToOrders>
-  <span class="return-to-orders" *transloco="let t; read: 'orders'" (click)="performReturnToOrders()">
-    &lt;&nbsp;<span class="underline-text">{{ t('orders') }}</span>
+<ng-template #backToPreviousPage>
+  <span class="backToPreviousPage" *transloco="let t; read: 'orders'" (click)="navigateToPreviousPage()">
+    &lt;&nbsp;<span class="underline-text">{{ t('return') }}</span>
   </span>
 </ng-template>

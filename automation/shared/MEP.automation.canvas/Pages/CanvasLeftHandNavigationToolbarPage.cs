@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -11,21 +10,26 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       _webDriverManager = WebDriverManager;
     }
+    //Elements
+    private By _byActualSizeButton = By.Id("canvasToolZoomActualSize");
+    private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
+    private By _byLeftHandnavigationToolbar = By.CssSelector("[class=\"side-bar vertical-center\"]");
 
     // IWebElement elements
-    private IWebElement actualSizeButton => WebDriver.FindElement(By.Id("canvasToolZoomActualSize"));
-    private IWebElement fitToWindowButton => WebDriver.FindElement(By.Id("canvasToolFitToWindow"));
+    private IWebElement ActualSizeButton => WebDriver.FindElement(_byActualSizeButton);
+    private IWebElement FitToWindowButton => WebDriver.FindElement(_byFitToWindowButton);
+    private IWebElement LeftHandnavigationToolbar => WebDriver.FindElement(_byLeftHandnavigationToolbar);
 
-    // Methods - the Thread.Sleep it is provisional until the HON-18031 task is completed.
+    // Methods
     public void ClickActualSizeButton()
     {
-      Thread.Sleep(3000);
-      ActionsHelper.Click(actualSizeButton);
+      WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar);
+      ActionsHelper.Click(ActualSizeButton);
     }
     public void ClickFitToWindowButton()
     {
-      Thread.Sleep(3000);
-      ActionsHelper.Click(fitToWindowButton);
+      WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar);
+      ActionsHelper.Click(FitToWindowButton);
     }
   }
 }

@@ -329,23 +329,24 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 this.updateItem(entry.fieldName, value);
               }
             }
-          } else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
-            if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
-              const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
-              if (!unit) {
-                value = "";
-                this.updateItem(entry.fieldName, value);
-              }
-            }
-          } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
-            if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
-              const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
-              if (!kqt) {
-                value = "";
-                this.updateItem(entry.fieldName, value);
-              }
-            }
-          }
+          } 
+          // else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
+          //   if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
+          //     //const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
+          //     //if (!unit) {
+          //       //value = "";
+          //      // this.updateItem(entry.fieldName, value);
+          //     //}
+          //   }
+          // } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
+          //   if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
+          //     //const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
+          //     //if (!kqt) {
+          //      // value = "";
+          //     //  this.updateItem(entry.fieldName, value);
+          //    // }
+          //   }
+          // }
 
           logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
           logic.errorStateChanged = this.errorStateChanged;

@@ -33,6 +33,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
@@ -70,9 +71,7 @@ describe('AssemblyBuilderComponent', () => {
       initWeb3d() {
         return null;
       },
-      subscribeItemDeleted() {},
-      subscribeItemInserted() {},
-      subscribeItemUpdated() {},
+      assemblyItemsUpdated(){},
       saveAssembly() {
         return of();
       },
@@ -80,7 +79,20 @@ describe('AssemblyBuilderComponent', () => {
         return of();
       },
       addedItem$: NEVER,
-      updatedItem$: NEVER,
+      updatedItems$: [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ],
       deletedItem$: NEVER,
     } as any;
 
@@ -280,71 +292,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(undefined);
     });
 
-    it('should subscribe to item inserted', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'subscribeItemInserted');
-
-      initComponent();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should subscribe to item deleted', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'subscribeItemDeleted');
-
-      initComponent();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
     it('should subscribe to item update', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'subscribeItemUpdated');
-
-      initComponent();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should call assembliesFacade to add assembly item', () => {
-      const item: Item = {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '2',
-          description: 'itemDescription',
-          base: 'Count',
-          size: '2',
-          measureType: 'Count',
-          quantity: 1,
-        },
-      };
-
-      const assemblyItem: AssemblyItem = {
-        id: '1',
-        topazId: '2',
-        quantity: 1,
-        base: 'Count',
-      };
-
-      const topazItems = [
-        {
-          id: '55',
-        },
-      ] as TopazItem[];
-
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
-
-      initComponent();
-
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
-
-      expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
-    });
-
-    it('should call assembliesFacade to search for new topaz item', () => {
       const item: Item = {
         id: '1',
         assemblyItemData: {
@@ -364,75 +312,14 @@ describe('AssemblyBuilderComponent', () => {
       ] as TopazItem[];
 
       const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
+      assetManagerService.updatedItems$ = new Subject<Item[]>();
 
       initComponent();
 
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
+      (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
 
       expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
-    });
-
-    it('should NOT call assembliesFacade to search for topaz item if the topaz id is already in store', () => {
-      const item: Item = {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '2',
-          description: 'itemDescription',
-          base: 'Count',
-          size: '2',
-          measureType: 'Count',
-          quantity: 1,
-        },
-      };
-
-      const topazItems = [
-        {
-          id: '2',
-        },
-      ] as TopazItem[];
-
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
-
-      initComponent();
-
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
-
-      expect(assembliesFacade.searchForTopazItems).not.toHaveBeenCalled();
-    });
-
-    it('should call assembliesFacade to delete assembly item', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.deletedItem$ = new Subject<string>();
-
-      initComponent();
-      (assetManagerService.deletedItem$ as Subject<string>).next('test');
-
-      expect(assembliesFacade.deleteAssemblyItemSuccess).toHaveBeenCalledWith('test');
-    });
-
-    it('should call assembliesFacade to update assembly item', () => {
-      const item: Item = {
-        id: '1',
-        assemblyItemData: {
-          sourceId: '2',
-          description: 'itemDescription',
-          base: 'Count',
-          size: '2',
-          measureType: 'Count',
-          quantity: 1,
-        },
-      };
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.updatedItem$ = new Subject<Item>();
-
-      initComponent();
-      (assetManagerService.updatedItem$ as Subject<Item>).next(item);
-
-      expect(assembliesFacade.updateAssemblyItem).toHaveBeenCalledWith(item.id, item.assemblyItemData.quantity);
     });
   });
 

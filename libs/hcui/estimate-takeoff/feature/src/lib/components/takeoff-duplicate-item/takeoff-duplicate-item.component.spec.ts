@@ -1,24 +1,23 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingSelectionComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
@@ -28,50 +27,44 @@ describe('TakeoffDuplicateItemComponent', () => {
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
   let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
-  beforeEach(
-    waitForAsync(() => {
-      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
-      const stateServiceStub = MockService(StateService, {
-        currencySymbol$: of(undefined),
-        customerWbsNodes$: of([]),
-        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
-      });
-      const estimateItemServiceStub = MockService(EstimateLineItemService, {
-        getAssemblyContents() {
-          return of([]);
-        },
-      });
-      const toastServiceStub: ToastService = <any>{
-        error() {},
-        success() {},
-      };
-      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
+    const stateServiceStub = MockService(StateService, {
+      currencySymbol$: of(undefined),
+      customerWbsNodes$: of([]),
+      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
+    });
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
-        declarations: [
-          TakeoffDuplicateItemComponent,
-          SliderPanelTestDoubleComponent,
-          MockComponent(TakeoffItemBasicDetailComponent),
-          MockComponent(PricingLaborComponent),
-          MockComponent(DxNumberBoxComponent),
-          MockComponent(DrawingSelectionComponent),
-          MockDirective(ClearButtonDirective),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(WbsExtendedSelectionComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
-          { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+      duplicateEstimateLineItem() {},
+      isLineItemDuplicated$: EMPTY,
+      isLineItemError$: EMPTY,
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [
+        TakeoffDuplicateItemComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(TakeoffItemBasicDetailComponent),
+        MockComponent(PricingLaborComponent),
+        MockComponent(DxNumberBoxComponent),
+        MockComponent(DrawingSelectionComponent),
+        MockDirective(ClearButtonDirective),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -290,57 +283,17 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      estimateItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      expect(estimateItemService.duplicateEstimateLineItem).toHaveBeenCalled();
-    });
-
-    it('should show translated message when an item duplication is success', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: false,
-        estimateId: 'estimateId',
-        id: 'id',
-        labor: 1,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: 1,
-        quantity: 1,
-      };
-      const quantityNumberBox = fixture.debugElement
-        .query(By.directive(DxNumberBoxComponent))
-        .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(of({}));
-
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.successDuplicate', { itemDescription: 'description' } as any)
-        .and.returnValue('Duplicated successfully');
-
-      spyOn(toastService, 'success');
-
-      component.onDuplicateButtonClicked();
-      fixture.detectChanges();
-
-      expect(toastService.success).toHaveBeenCalledWith('Duplicated successfully');
+      expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should emit duplicationSuccess an item duplication is success', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
@@ -356,9 +309,12 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
+
       const duplicationSuccessSpy = spyOn(component.duplicationSuccess, 'emit');
 
       component.onDuplicateButtonClicked();
@@ -368,7 +324,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should close duplicate slider when item duplication is success', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
@@ -384,7 +339,9 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
@@ -397,7 +354,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should NOT close duplicate slider when item duplication fails', () => {
       component.isOpen = true;
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
@@ -414,7 +370,9 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
       const errorMessage = { message: 'Server error' };
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(throwError(errorMessage));
       const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
@@ -426,49 +384,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.isOpen).toBeTruthy();
     });
 
-    it('should show a translated error message when item duplication fails', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const translocoService = TestBed.inject(TranslocoService);
-      const toastService = TestBed.inject(ToastService);
-
-      component.duplicateItem = <any>{
-        itemDescription: 'description',
-        catalogNumber: 'catalog-number',
-        sizeString: 'size',
-        isAssembly: false,
-        estimateId: 'estimateId',
-        id: 'id',
-        labor: 1,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: 1,
-      };
-
-      const quantityNumberBox = fixture.debugElement
-        .query(By.directive(DxNumberBoxComponent))
-        .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
-
-      const errorMessage = { message: 'Server error' };
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
-        .createSpy('duplicateEstimateLineItem')
-        .and.returnValue(throwError(errorMessage));
-
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.failureDuplicate', { itemDescription: 'description' } as any)
-        .and.returnValue('Duplication failed');
-
-      spyOn(toastService, 'error');
-
-      component.onDuplicateButtonClicked();
-      fixture.detectChanges();
-
-      expect(toastService.error).toHaveBeenCalledWith('Duplication failed');
-    });
-
     it('should hide spinner when an item duplication fails', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
@@ -486,7 +402,9 @@ describe('TakeoffDuplicateItemComponent', () => {
       quantityNumberBox.onValueChanged.emit({ value: 123 });
 
       const errorMessage = { message: 'Server error' };
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(throwError(errorMessage));
       component.showBusy = true;
@@ -497,7 +415,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should update the id,AnnotationGroup and origin of duplicating object before duplicating', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
         catalogNumber: 'catalog-number',
@@ -515,14 +432,16 @@ describe('TakeoffDuplicateItemComponent', () => {
         .injector.get(DxNumberBoxComponent);
       quantityNumberBox.onValueChanged.emit({ value: 123 });
 
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
       Guid.create = jasmine.createSpy('create').and.returnValue('new id');
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+      expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledWith(
         jasmine.objectContaining({
           annotationGroupId: null,
           id: 'new id',
@@ -532,8 +451,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
 
     it('should initialize Wbs fields, set the children id with a GUID and annotationGroupId with null before duplicating', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-
       const workBreakdown2 = <any>{
         id: '12',
         nodeName: 'node12_test',
@@ -604,14 +521,15 @@ describe('TakeoffDuplicateItemComponent', () => {
         },
       };
 
-      estimateLineItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
       Guid.create = jasmine.createSpy('create').and.returnValue('new id');
       component.onDuplicateButtonClicked();
       fixture.detectChanges();
 
-      expect(estimateLineItemService.duplicateEstimateLineItem).toHaveBeenCalledWith(
+      expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledWith(
         jasmine.objectContaining({
           itemDescription: 'description',
           catalogNumber: 'catalog-number',
@@ -916,23 +834,6 @@ describe('TakeoffDuplicateItemComponent', () => {
     });
   });
 
-  describe('itemChange$', () => {
-    it('should NOT fetch content or calculate price and labour while duplicating an item', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      component = fixture.componentInstance;
-      component.duplicateItem = {
-        estimateId: 'estimateId',
-        id: 'id',
-        quantity: 1,
-        drawingId: '1243',
-      } as any;
-      estimateLineItemService.getAssemblyContents = jasmine.createSpy('getAssemblyContents').and.returnValue(of([]));
-      component.itemChange$.next(component.duplicateItem);
-      fixture.detectChanges();
-
-      expect(estimateLineItemService.getAssemblyContents).not.toHaveBeenCalled();
-    });
-  });
 
   describe('workbreakdowns details and wbsMetadata', () => {
     it('should set selected items', () => {
@@ -1055,8 +956,8 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(WbsExtendedSelectionComponent))
         .injector.get(WbsExtendedSelectionComponent);
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      estimateItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
 
@@ -1224,8 +1125,8 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       Guid.create = jasmine.createSpy('create').and.returnValue('new id');
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      estimateItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
 
@@ -1253,7 +1154,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         jasmine.objectContaining(expectedWbsNodes)
       );
 
-      expect(estimateItemService.duplicateEstimateLineItem).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.duplicateEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should call setWbsPropertiesForLineItem with selected wbs before duplicating', () => {
@@ -1332,8 +1233,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       const formGroup: FormGroup = component.duplicateAuditTrailForm.controls['workBreakdowns'] as FormGroup;
       formGroup.setControl('WorkBreakdown3', new FormControl(workBreakdown3));
 
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      estimateItemService.duplicateEstimateLineItem = jasmine
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
         .and.returnValue(of({}));
       Guid.create = jasmine.createSpy('create').and.returnValue('new id');

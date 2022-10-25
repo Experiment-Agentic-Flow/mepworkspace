@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/user-settings/model';
+import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Injectable({
@@ -14,10 +16,14 @@ export class SharedCanvasFrameworkUtilStateService extends StateService {
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
 
-  constructor(sharedUserSettingsFacade: SharedUserSettingsFacade, symbolPointsFacade: SymbolPointsFacade) {
+  constructor(sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService, symbolPointsFacade: SymbolPointsFacade) {
     super();
-    this.renderSettings$ = sharedUserSettingsFacade.renderSettings$;
-    this.canvasSettings$ = sharedUserSettingsFacade.canvasSettings$;
+    this.renderSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((settings) => settings?.performanceSettings ?? defaultData.performanceSettings as CanvasRenderSettings)
+    );
+    this.canvasSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((settings) => settings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+    );
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }
 }

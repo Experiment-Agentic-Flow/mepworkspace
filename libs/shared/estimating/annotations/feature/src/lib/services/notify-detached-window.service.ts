@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { StateService } from '../application-services/state.service';
 import { takeUntil } from 'rxjs/operators';
