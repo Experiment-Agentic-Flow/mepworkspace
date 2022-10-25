@@ -1342,6 +1342,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should call console.log when the command is measurementSummary`, () => {
+        const consoleSpy = spyOn(console, 'log');
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(consoleSpy).toHaveBeenCalledTimes(1);
+        expect(consoleSpy).toHaveBeenCalledWith("Measurement summary launched");
+      });
+
       describe('toggleAddersAndElevations command', () => {
         it(`should call toggleAdderElevationPane`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -3138,7 +3151,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('closeFilterAndViewsPanel', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and 
+    it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;

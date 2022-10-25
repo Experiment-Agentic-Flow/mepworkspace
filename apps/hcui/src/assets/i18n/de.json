@@ -1017,6 +1017,7 @@
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing":"Zeichnung umbenennen",
+    "measurementSummary":"Zusammenfassung der Messung",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
