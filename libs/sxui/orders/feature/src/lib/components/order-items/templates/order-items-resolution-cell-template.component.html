@@ -1,0 +1,26 @@
+<div *transloco="let t; read: 'orders.orderItems'">
+    <div
+      *dxTemplate="let cell of 'orderItemsResolutionCellTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      <div *ngIf="isResolutionOptionsVisible(cell)" class="resolution-buttons-wrapper">
+        <div class="button-container">
+          <button id="btnDecline" #declineButton class="t-input-icon clear ticons ticons-clear"></button>
+          <dx-tooltip [target]="declineButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('declineIconTooltip') }}</p>
+            </div>
+          </dx-tooltip>
+        </div>
+        <div class="button-container">
+          <button id="btnAccept" #acceptButton class="t-input-icon clear ticons ticons-check"></button>
+          <dx-tooltip [target]="acceptButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('acceptIconTooltip') }}</p>
+            </div>
+          </dx-tooltip>
+        </div>
+      </div>
+    </div>
+  </div>

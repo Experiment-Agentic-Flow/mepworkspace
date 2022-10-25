@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-color/annotation-color.component';
@@ -11,18 +11,20 @@ import { AnnotationPointTextComponent } from 'libs/shared/estimating/annotations
 import { AnnotationStyleInputsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
   let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
   let takeoffCalculatorService: TakeoffCalculatorService;
+  let multiWindowService: MultiWindowService;
 
   const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -31,6 +33,9 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     spyOnAllFunctions(annotationsFacade);
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
+    multiWindowService = MockService(MultiWindowService);
+    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0}
+    spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -50,19 +55,14 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+        { provide: MultiWindowService, useValue: multiWindowService },
       ],
     }).compileComponents();
   });
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
+  
   function createComponent() {
     fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -81,17 +81,11 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
         annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
         annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-
         createComponent();
         component.ngOnInit();
 
-        const emits = [];
-        component.isOpen$.subscribe((value) => {
-          emits.push(value);
-        });
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
+        expect(component.isOpen).toBe(
           annotationGroup &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
@@ -129,6 +123,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyFillColor$.subscribe((color) => result.push(color));
@@ -166,6 +161,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyOutlineColor$.subscribe((color) => result.push(color));
@@ -203,6 +199,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.canApplyLineColor$.subscribe((color) => result.push(color));
@@ -240,6 +237,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
+        component.ngOnInit();
 
         const result = [];
         component.getLineLabel$.subscribe((label) => result.push(label));
@@ -263,4 +261,18 @@ describe('EcuiAnnotationPropertiesComponent', () => {
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
+
+  it("should set flags on panel close",()=>{
+    createComponent();
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+
+    component.ngOnInit();
+    expect(component.isOpen).toBeTruthy();
+    expect(component.showOnlyTakeoffCalc).toBeTruthy();
+    
+    component.onPanelClosed();
+    expect(component.isOpen).toBeFalsy();
+    expect(component.showOnlyTakeoffCalc).toBeFalsy();
+
+  })
 });

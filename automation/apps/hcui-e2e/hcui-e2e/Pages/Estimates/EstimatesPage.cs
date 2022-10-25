@@ -117,7 +117,7 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
       ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
-      ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
+      ActionsHelper.MoveToElement(_firstEstimate, _byDataTestFieldName);
       ActionsHelper.Click(_firstEstimate);
     }
     public void ClickOnEstimateName(string estimateName)
@@ -145,7 +145,8 @@ namespace hcui_e2e.Pages.Estimates
       bool isDisplayed;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_estimateName);
+        IWebElement EstimateName = WebDriver.FindElement(By.CssSelector("[title=\"" + estimateName + "\"]"));
+        isDisplayed = ActionsHelper.IsElementDisplayed(EstimateName);
       }
       catch
       {
