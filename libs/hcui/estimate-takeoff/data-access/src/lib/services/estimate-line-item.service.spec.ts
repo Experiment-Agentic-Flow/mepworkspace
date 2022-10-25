@@ -28,7 +28,6 @@ import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/mod
 import { StateService } from '../application-services/state.service';
 
 describe('EstimateLineItemService', () => {
-
   const accessTokenValue = "accessToken";
 
   beforeEach(() => {
