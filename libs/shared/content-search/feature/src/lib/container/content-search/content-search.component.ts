@@ -74,11 +74,11 @@ export class ContentSearchComponent implements OnInit {
     // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
     // to be maintained. https://jira.trimble.tools/browse/HON-11344
     setTimeout(() => {
-        this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
-        this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
-        this.isFeatureScopeAdded = true;
-      }, this.scopeRegistrationDelay);
-    }
+      this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
+      this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+      this.isFeatureScopeAdded = true;
+    }, this.scopeRegistrationDelay);
+  }
 
   ngAfterViewInit() {
     this.options.api = this.contentSearchService;
@@ -93,18 +93,13 @@ export class ContentSearchComponent implements OnInit {
     this.eventPublisherService.publishEvent(e.actionKey, e.args);
   };
 
-  onRowDblClicked(e)
-  {
+  onRowDblClicked(e) {
     this.publishAddSearchItem();
   }
 
-  private publishAddSearchItem()
-  {
+  private publishAddSearchItem() {
     this.searchFacade.selectedSearchResults$
-      .pipe(
-        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
-        take(1)
-      )
+      .pipe(withLatestFrom(this.searchProviderFacade.selectedSearchProvider$), take(1))
       .subscribe(([selectedResults, selectedProvider]) => {
         this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItem, {
           providerKey: selectedProvider.key,

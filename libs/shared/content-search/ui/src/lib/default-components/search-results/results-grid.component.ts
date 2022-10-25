@@ -18,7 +18,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
-  @ViewChild(ContentHostDirective, {static: true}) templateHost: ContentHostDirective;
+  @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
 
   private _selectedItems: string[];
   get selectedItems(): string[] {
@@ -50,7 +50,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.loadCustomCellTemplates(this.config.columnDefinitions);
   }
 
-  onRowDblClicked(){
+  onRowDblClicked() {
     this.rowDblClicked.emit();
   }
 

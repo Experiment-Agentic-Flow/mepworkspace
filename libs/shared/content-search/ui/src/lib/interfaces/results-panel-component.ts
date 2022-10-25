@@ -18,5 +18,5 @@ export interface ISearchResultsPanelComponent {
   componentBusy: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: boolean;
-  showBeginYourSearchImage: boolean
+  showBeginYourSearchImage: boolean;
 }

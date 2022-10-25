@@ -84,10 +84,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     this.searchProviderFacade.selectedSearchProvider$
-      .pipe(
-        takeUntil(this.componentSubscriptionActive),
-        withLatestFrom(this.searchFacade.pageSize$)
-      )
+      .pipe(takeUntil(this.componentSubscriptionActive), withLatestFrom(this.searchFacade.pageSize$))
       .subscribe(([provider, currentPageSize]) => {
         if (this.options.pageSize != null && this.options.pageSize > 0) {
           this.searchFacade.updatePageSize(this.options.pageSize);
@@ -127,9 +124,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       .pipe(takeUntil(this.componentSubscriptionActive))
       .subscribe((isComponentBusy) => (this.isComponentBusy = isComponentBusy));
 
-    component.rowDblClicked
-    .pipe(takeUntil(this.componentSubscriptionActive))
-    .subscribe(_ => {
+    component.rowDblClicked.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((_) => {
       this.itemRowDblClicked.emit();
     });
   }

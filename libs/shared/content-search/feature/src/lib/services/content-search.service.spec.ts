@@ -4,11 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import {
   ContentSearchAdapter,
   SearchFacade,
-  SearchProviderFacade
+  SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import {
   ISearchPanelComponent,
-  ISearchResultsPanelComponent, PageChangeParams, ResultsComponentConfig, ResultsGridComponent, SearchBarComponent
+  ISearchResultsPanelComponent,
+  PageChangeParams,
+  ResultsComponentConfig,
+  ResultsGridComponent,
+  SearchBarComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -35,7 +39,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = null;
   selectedSearchProviderId = '';
-  isFilterIconVisible=false;
+  isFilterIconVisible = false;
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -63,7 +67,7 @@ class MockProviderConfig implements ContentSearchProviderConfig {
   components = {
     searchComponent: {
       componentOverride: undefined,
-      componentConfig: undefined
+      componentConfig: undefined,
     },
     resultsComponent: {
       componentConfig: undefined,
@@ -240,7 +244,8 @@ describe('ContentSearchService', () => {
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
           ContentPanelComponentKey.searchBar,
-          MockSearchBarComponent,undefined
+          MockSearchBarComponent,
+          undefined
         );
       });
 
