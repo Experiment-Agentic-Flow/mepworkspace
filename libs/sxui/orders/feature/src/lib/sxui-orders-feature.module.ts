@@ -27,6 +27,7 @@ import { OrderListComponent } from './containers/order-list/order-list.component
 import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -78,6 +79,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderDetailsComponent,
     OrderItemsComponent,
     OrderItemsCellTemplateComponent,
+    OrderItemsResolutionCellTemplateComponent,
     OrderSelectionComponent,
     OrderListComponent,
     MyOrdersComponent,
