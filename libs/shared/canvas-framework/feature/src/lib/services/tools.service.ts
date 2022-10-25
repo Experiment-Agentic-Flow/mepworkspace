@@ -1,19 +1,19 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Guid } from 'guid-typescript';
-import { of, Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
-import { ToolsProvider } from './tools.provider';
 import {
   CanvasCommand,
   CanvasCommandRequest,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { Observable, of } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { ToolsProvider } from './tools.provider';
 
 @Injectable({
   providedIn: 'root',
@@ -574,6 +574,7 @@ export class ToolsService implements OnDestroy {
     if (this.enableLegend) {
       tools.push(this.toolsProvider.legend);
     }
+    tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.copy);

@@ -105,20 +105,7 @@ describe('ConnectedLineTool', () => {
         getPolarCoords: { x: 10, y: 20 },
       },
       Selector: {
-        getObjectGroup: [
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 1,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_lines(1, {
-            ordinal: 2,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 3,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-        ],
+        getObjectGroup: AnnotationsHelper.generateAnnotationObjects_connectedLine(2),
       },
       UncountUtils: {
         isUncountActive: false,
@@ -1519,6 +1506,28 @@ describe('ConnectedLineTool', () => {
       expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
       expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveToPointer', () => {
+    it('should have the same custom description after add to run', () => {
+      const customDescriptionValue = 'customDescription';
+      const lastPoint = {
+        customDescription: customDescriptionValue,
+      };
+      spyResults.Selector.getObjectGroup = [{}, lastPoint];
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+      const circleOptions = getBuildCircleOptions();
+
+      expect(circleOptions).toEqual(
+        jasmine.objectContaining({
+          customDescription: 'customDescription',
+        })
+      );
     });
   });
 });

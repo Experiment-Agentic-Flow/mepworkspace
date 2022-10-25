@@ -49,14 +49,10 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      // values: [fitting],
-      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
+      values: [fitting],
     };
     let manufacturersList = [];
-    return this.getProductClassifications(
-      PropertyConstants.ManufacturerName,
-      this.helpers.isNotProdutionFF ? [/*disciplineFilter,*/ fittingsFilter] : [disciplineFilter, fittingsFilter]
-    ).pipe(
+    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
       map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
         if (!manufacturers) {
@@ -66,20 +62,11 @@ export class ContentService implements IContentService {
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(
-              PropertyConstants.ProductLine,
-              this.helpers.isNotProdutionFF
-                ? [
-                    // disciplineFilter,
-                    fittingsFilter,
-                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-                  ]
-                : [
-                    disciplineFilter,
-                    fittingsFilter,
-                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-                  ]
-            )
+            this.getProductClassifications(PropertyConstants.ProductLine, [
+              disciplineFilter,
+              fittingsFilter,
+              { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+            ])
           );
         });
         return forkJoin(requests);
@@ -127,16 +114,13 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      // values: [fitting],
-      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
+      values: [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = this.helpers.isNotProdutionFF
-      ? [/*disciplineFilter,*/ fittingsFilter, productLineFilter]
-      : [disciplineFilter, fittingsFilter, productLineFilter];
+    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (fitting.toLocaleUpperCase() === 'TEE') {

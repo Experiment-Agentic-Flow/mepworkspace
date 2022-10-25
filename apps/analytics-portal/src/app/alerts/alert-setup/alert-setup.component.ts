@@ -275,7 +275,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(alert);
-        this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
       },
       (err) => this.errorService.navigateToErrorPage())
@@ -286,14 +285,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       this.subscriptions.push(
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         this.stateService.hideModalProgress();
-        const alerts = this.stateService.alerts;
         const newAlert = this.processOldAlert();
         newAlert.alertDefinitionId = response.data;
         newAlert.trigger = AlertTrigger[alert.trigger.toString()];
         newAlert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(newAlert);
-        alerts.push(newAlert);
-        this.stateService.setAlerts(alerts);
         this.returnEvent.emit(newAlert);
       },
       (err) => this.errorService.navigateToErrorPage())
