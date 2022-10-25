@@ -1,9 +1,4 @@
-import {
-  ComponentFixture, fakeAsync,
-  TestBed,
-  tick,
-  waitForAsync
-} from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   ScopedStore,
@@ -12,7 +7,7 @@ import {
   SearchFacade,
   SearchFilterEffects,
   SearchFilterFacade,
-  SearchProviderFacade
+  SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -314,6 +309,31 @@ describe('ContentSearchComponent', () => {
     });
   });
 
+  it('should publish an event when item has been double clicked', () => {
+    const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+    eventService.publishEvent = jasmine.createSpy('publishEvent');
+
+    const searchFacade = TestBed.inject(SearchFacade);
+    searchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+    searchProviderFacade.selectedSearchProvider$ = of(<any>{
+      key: 'provider-key',
+      searchAdapter: { keywordSearchSupported: true },
+    });
+
+    const fixture = TestBed.createComponent(ContentSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onRowDblClicked({});
+
+    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      providerKey: 'provider-key',
+      data: {},
+    });
+  });
+
   describe('Breadcrumbs', () => {
     it('should show the breadcrumb panel when there are filter categories selected', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -378,31 +398,4 @@ describe('ContentSearchComponent', () => {
       expect(breadCrumbPanelComponent).toBeNull();
     });
   });
-
-  describe('publishAddSearchItem', () =>{
-    it('should publish actionKey and action args when double clicked', (done) => {
-      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.publishEvent = jasmine.createSpy('publishEvent');
-
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}]);
-
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key', searchAdapter: { keywordSearchSupported: true } });
-
-      const fixture = TestBed.createComponent(ContentSearchComponent);
-      fixture.detectChanges();
-
-      fixture.componentInstance.onRowDblClicked({ e: event });
-
-      searchFacade.selectedSearchResults$.subscribe(() => {
-        expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
-          providerKey: 'provider-key',
-          data: {},
-        });
-        done();
-      });
-    });
-  });
-
 });

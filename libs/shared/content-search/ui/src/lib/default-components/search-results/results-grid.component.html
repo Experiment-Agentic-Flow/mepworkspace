@@ -34,11 +34,17 @@
         dataField="{{ column.dataField }}"
         caption="{{ column.caption }}"
         headerCellTemplate="defaultHeaderCell"
-        [cellTemplate]="column.customCellTemplate?.templateName ? column.customCellTemplate.templateName : (!!column.translateCellText ? 'translatedCell' : 'defaultCell')"
+        [cellTemplate]="
+          column.customCellTemplate?.templateName
+            ? column.customCellTemplate.templateName
+            : !!column.translateCellText
+            ? 'translatedCell'
+            : 'defaultCell'
+        "
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         allowSorting="{{ column.allowSorting }}"
-        [minWidth]="column.width ? column.width : (gridTotalCount > 0 ? 150 : 0)"
+        [minWidth]="column.width ? column.width : gridTotalCount > 0 ? 150 : 0"
         [visible]="column.visible !== false"
       >
         <dxo-format
@@ -80,17 +86,19 @@
 
     <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
     <ng-template mepContentHost></ng-template>
-
   </dx-data-grid>
-  <div id="beginYourSearch"
-  [hidden]="!showBeginYourSearchImage"
-  >
+  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage">
     <div class="begin-your-search">
       <mep-begin-your-search
-        [title]="config.beginYourSearchTextTitle || ('contentSearch.defaultComponents.searchResults.beginYourSearch.title' | transloco)"
-        [message]="config.beginYourSearchTextMessage || ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)"
+        [title]="
+          config.beginYourSearchTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.title' | transloco)
+        "
+        [message]="
+          config.beginYourSearchTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
+        "
       ></mep-begin-your-search>
     </div>
   </div>
 </div>
-
