@@ -124,6 +124,7 @@ export const environment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
 };
 

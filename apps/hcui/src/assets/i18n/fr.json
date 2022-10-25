@@ -807,6 +807,8 @@
       "searchResults": "Résultats de recherche",
       "activateCrosshair": "Afficher les pointeurs",
       "deactivateCrosshair": "Masquer les pointeurs",
+      "hideAnnotations": "Masquer les annotations",
+      "showAnnotations": "Afficher les annotations",
       "keyboardShortcuts": "Raccourcis clavier:",
       "showOrHideHelpMenu": "Afficher/masquer ce menu d'aide",
       "autoCountSearch": "Nouvelle recherche de comptage automatique",
@@ -1017,6 +1019,7 @@
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
+    "measurementSummary":"Aperçu des mesures",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

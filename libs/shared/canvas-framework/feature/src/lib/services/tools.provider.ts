@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -533,6 +533,23 @@ export class ToolsProvider {
     };
   }
 
+  get toggleAnnotations(): CanvasCommand {
+    return {
+      id: 'canvasToolToggleAnnotations',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleAnnotations,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.hideAnnotations'),
+      onName: this.translocoService.translate('takeoff.footer.showAnnotations'),
+      cssIcon: 'ticons ticons-eye_visibility_off',
+      offCssIcon: 'ticons ticons-eye_visibility',
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',
@@ -595,6 +612,20 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('canvas.renameDrawing'),
       svgIcon: this.assetPath('rename-drawing.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
+  get measurementSummary() {
+    return {
+      id: 'canvasMeasurementSummary',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.measurementSummary,
+      category: TOOL_CATEGORY.drawing,
+      name: this.translocoService.translate('canvas.measurementSummary'),
+      svgIcon: this.assetPath('measurement-summary.svg'),
       enabled: true,
       active: false,
       state: false,
