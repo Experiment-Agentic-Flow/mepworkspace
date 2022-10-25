@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   Count,
+  RepeatSearchTarget,
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchTemplate,
@@ -60,7 +61,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.updateCounts({ drawingUrl, counts }));
   }
 
-  repeatSearches(searchIds: string[], targets: { fileUrl: string }[]) {
+  repeatSearches(searchIds: string[], targets: RepeatSearchTarget[]) {
     this.store.dispatch(AutocountActions.repeatSearches(searchIds, targets));
   }
 
