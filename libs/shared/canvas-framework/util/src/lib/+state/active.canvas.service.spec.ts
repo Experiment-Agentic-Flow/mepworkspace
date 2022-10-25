@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
-import { MockService } from 'ng-mocks';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { CanvasManager } from '../..';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -74,7 +72,7 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('reviewOnDrawingInProgress()', () => {
+  describe('setSecondarySearchAreaInProgress()', () => {
     [true, false].forEach((value) => {
       it(`should set secondary search area in progress to ${value}`, () => {
         activeCanvasService.setSecondarySearchAreaInProgress(value);
@@ -89,6 +87,15 @@ describe('ActiveCanvasService', () => {
       it(`should set crosshair enabled status ${value}`, () => {
         activeCanvasService.toggleCrosshair(value);
         expect(activeCanvasService.isCrossHairEnabled).toEqual(value);
+      });
+    });
+  });
+
+  describe('toggleAnnotations()', () => {
+    [true, false].forEach((value) => {
+      it(`should set toggleAnnotations status to ${value}`, () => {
+        activeCanvasService.toggleAnnotations(value);
+        expect(activeCanvasService.hideAnnotations).toEqual(value);
       });
     });
   });

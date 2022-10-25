@@ -555,6 +555,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.options.counted = true;
         this.options.multiPageId = lastCircle.multiPageId;
         this.options.description = lastCircle.description;
+        this.options.customDescription = lastCircle.customDescription;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
         const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
