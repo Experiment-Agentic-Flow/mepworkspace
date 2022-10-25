@@ -1,0 +1,125 @@
+using liveCount_e2e.TestData;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
+{
+  [Binding]
+  class AddToRunUnlinkedLengthAnnotationFeatureSteps
+  {
+    //Coordinate Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+
+    //Annotation Properties Data - Imperial
+    AnnotationProperties annotationPropertiesImperialUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Imperial.json"))[0];
+
+    //Annotation Properties Data - Metric
+    AnnotationProperties annotationPropertiesMetricUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Metric.json"))[0];
+
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    public AddToRunUnlinkedLengthAnnotationFeatureSteps
+     (
+     CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
+     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     )
+    {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+    }
+
+    [When(@"the estimator activates add to run by context menu")]
+    public void WhenTheEstimatorActivatesAddToRunByContextMenu()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addToRun");
+    }
+
+    [When(@"the estimator draws additional segment")]
+    public void WhenTheEstimatorDrawsAdditionalSegment()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) unlinked length increased by add to run")]
+    public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForUnlinkedLengthIncreasedByAddToRun(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(annotationPropertiesImperialUnlinkedLengthAddToRun1Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(annotationPropertiesMetricUnlinkedLengthAddToRun1Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure"); ;
+          break;
+      }
+    }
+
+    [When(@"the estimator activates add to run by shortcut key")]
+    public void WhenTheEstimatorActivatesAddToRunByShortcutKey()
+    {
+      int[] xyCoords = {
+        // add to Run Coordinates
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      int[] xyCoords2 = {
+        // Coordinates to Select Annotation
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _canvasKeyboardShortcutsHelper.AddToRunDefaultKeyboardShortcut();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+    }
+  }
+}
