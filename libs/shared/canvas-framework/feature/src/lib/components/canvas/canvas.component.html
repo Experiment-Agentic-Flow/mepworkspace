@@ -21,10 +21,3 @@
 
 <mep-canvas-context-menu target="#canvasContainer" [adderElevationPaneOpen]="adderElevationPaneOpen">
 </mep-canvas-context-menu>
-
-<div
-  id="disabled-canvas-overlay"
-  *ngIf="isDisabled"
-  (click)="$event.stopPropagation();"
-  (dblclick)="$event.stopPropagation();"
-></div>
