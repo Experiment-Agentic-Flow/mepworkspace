@@ -28,13 +28,16 @@ import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/mod
 import { StateService } from '../application-services/state.service';
 
 describe('EstimateLineItemService', () => {
+
+  const accessTokenValue = "accessToken";
+
   beforeEach(() => {
     const configStub = {};
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
     const stateServiceStub = MockService(StateService, {
-      accessToken$: of("accessToken"),
+      accessToken$: of(accessTokenValue),
     });
 
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -152,7 +155,7 @@ describe('EstimateLineItemService', () => {
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-    expect(beforeSendOptions.headers.Authorization).toEqual('Bearer accessToken'); //TODOHERE
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${ accessTokenValue }`);
   });
 
   it('createAssembly() should post the AssemblyLineItem', () => {
