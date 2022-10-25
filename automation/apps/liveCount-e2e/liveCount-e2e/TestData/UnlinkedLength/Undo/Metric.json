@@ -1,0 +1,13 @@
+[
+  {
+    // Scenario : Draw a 3 segment unlinked length annotation Undo 1 Point - Metric
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "3 of 3",
+    "totalLength": "15.21 m",
+    "totalSegments": "2 of 2",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]

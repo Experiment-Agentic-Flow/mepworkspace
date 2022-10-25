@@ -14,7 +14,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     // By Elements
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byLayerDropdown = By.Id("layer-selector");
-    private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byAreaQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(1) > span");
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
     private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
@@ -40,7 +39,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement styleDropdown => WebDriver.FindElement(_byStyleDropdown);
     private IWebElement layerDropdown => WebDriver.FindElement(_byLayerDropdown);
     private IWebElement annotationType => WebDriver.FindElement(_byAnnotationType);
-    private IWebElement userName => WebDriver.FindElement(_byUserName);
     private IWebElement areaQuantity => WebDriver.FindElement(_byAreaQuantity);
     private IWebElement perimeterQuantity => WebDriver.FindElement(_byPerimeterQuantity);
     private IWebElement totalLength => WebDriver.FindElement(_byTotalLength);
@@ -65,7 +63,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _byStyleDropdown);
     public string ReturnTextLayerDropdown() => ActionsHelper.ReturnText(layerDropdown, _byLayerDropdown);
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(annotationType, _byAnnotationType);
-    public string ReturnTextUserName() => ActionsHelper.ReturnText(userName, _byUserName);
     public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(areaQuantity, _byAreaQuantity);
     public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(perimeterQuantity, _byPerimeterQuantity);
     public string ReturnTextTotalLength() => ActionsHelper.ReturnText(totalLength, _byTotalLength);
