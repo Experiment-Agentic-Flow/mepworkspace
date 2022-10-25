@@ -137,6 +137,21 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
+    [
+      [true], [false]
+    ].forEach((scenario) => {
+      it('should call setTooltips with the value from projectsGrid.toolbarItemDisabled$', () => {
+        const projectsGridStub = <any>{
+          toolbarItemDisabled$: of(scenario[0]),
+        };
+        component.projectsGrid = projectsGridStub;
+        const setSpy = spyOn(component, 'setTooltips');
+        fixture.detectChanges();
+
+        expect(setSpy).toHaveBeenCalledWith(scenario[0]);
+      });
+    });
+
     it('should overwrite projectsGrid.setToolbarOrder', () => {
       const setSpy = spyOn(component, 'setToolbarOrder');
       fixture.detectChanges();
@@ -232,6 +247,22 @@ describe('ProjectsComponent', () => {
       item.itemClicked(null);
 
       expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should set the tooltipText for editItem and selectItem', () => {
+      component.projectsGrid = projectsGridStub;
+
+      component.editTooltipText$.next("edit");
+      component.selectTooltipText$.next("select");
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const editAction = component.toolbarItems.find((x) => x.template === 'editAction');
+      const selectAction = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+      expect(editAction.tooltipText$.value).toEqual("edit");
+      expect(selectAction.tooltipText$.value).toEqual("select");
     });
   });
 
@@ -334,5 +365,43 @@ describe('ProjectsComponent', () => {
 
       expect(selectSpy).toHaveBeenCalledWith('OnProjectSelected', ['test']);
     });
-  })
+  });
+
+  describe('setTooltips', () => {
+    it('should translate the strings as expected if isDisabled is true', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.setTooltips(true);
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if isDisabled is false', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.setTooltips(false);
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+  });
 });

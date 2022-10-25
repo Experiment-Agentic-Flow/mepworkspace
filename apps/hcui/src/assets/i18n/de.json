@@ -807,6 +807,8 @@
       "searchResults": "Suchergebnisse",
       "activateCrosshair": "Fadenkreuz anzeigen",
       "deactivateCrosshair": "Fadenkreuz ausblenden",
+      "hideAnnotations": "Anmerkungen ausblenden",
+      "showAnnotations": "Anmerkungen anzeigen",
       "keyboardShortcuts": "Tastenkombinationen:",
       "showOrHideHelpMenu": "Dieses Hilfemenü ein-/ausblenden",
       "autoCountSearch": "Neue automatische Zählsuche",
