@@ -22,7 +22,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IReadOnlyCollection<IWebElement> WorkspaceScalesCombobox => WebDriver.FindElements(_byCreateWorkspaceCombobox);
 
     // IWebElement elements
-    private IWebElement CreateWorkspaceModalDialog => WebDriver.FindElement(_byCreateWorkspaceModalDialog);
     private IWebElement CreateWorkspaceNameField => WebDriver.FindElement(_byCreateWorkspaceNameInputField);
     private IWebElement CreateWorkspaceSaveButton => WebDriver.FindElement(_byCreateWorkspaceSaveButton);
     private IWebElement CreateWorkspaceScaleDropdown => WebDriver.FindElement(_byCreateWorkspaceScaleDropdown);
