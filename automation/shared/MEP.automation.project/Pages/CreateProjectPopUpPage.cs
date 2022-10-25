@@ -10,10 +10,15 @@ namespace MEP.automation.project.Pages
     {
     }
 
-    // *********************************                   By Elements                   *****************************************************       
+    // *********************************                   By Elements                   *****************************************************
+    private By _byAccountId = By.Id("accountProjectId");
+    private By _byAddress = By.Id("projectAddress");
     private By _byDescription = By.Id("projectDescription");
-    private By _byEndDate = By.Id("endDate");   
+    private By _byEndDate = By.Id("endDate");
+    private By _byEstimator = By.Id("estimator");
+    private By _byInternalId = By.Id("internalProjectId");
     private By _byInviteEmail = By.CssSelector("div.ng-input input");
+    private By _byManager = By.Id("projectManager");
     private By _byName = By.Id("projectName");
     private By _byPagePopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byStartDate = By.Id("startDate");
@@ -21,25 +26,23 @@ namespace MEP.automation.project.Pages
 
 
     // *********************************                   IWebElements                  *****************************************************
-    private IWebElement _accountId => WebDriver.FindElement(By.Id("accountProjectId"));
-    private IWebElement _address => WebDriver.FindElement(By.Id("projectAddress"));
+    private IWebElement _accountId => WebDriver.FindElement(_byAccountId);
+    private IWebElement _address => WebDriver.FindElement(_byAddress);
     private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
     public IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateProject"));
     private IWebElement _createProjectPopUpTitle => WebDriver.FindElement(_byPagePopUp);      
     private IWebElement _description => WebDriver.FindElement(_byDescription);    
     private IWebElement _endDate => WebDriver.FindElement(_byEndDate).FindElement(_byTextInput);    
-    private IWebElement _estimator => WebDriver.FindElement(By.Id("estimator"));
-    private IWebElement _internalId => WebDriver.FindElement(By.Id("internalProjectId"));
+    private IWebElement _estimator => WebDriver.FindElement(_byEstimator);
+    private IWebElement _internalId => WebDriver.FindElement(_byInternalId);
     private IWebElement _inviteEmail => WebDriver.FindElement(_byInviteEmail);
-    private IWebElement _manager => WebDriver.FindElement(By.Id("projectManager"));
+    private IWebElement _manager => WebDriver.FindElement(_byManager);
     private IWebElement _name => WebDriver.FindElement(_byName);    
     private IWebElement _startDate => WebDriver.FindElement(_byStartDate).FindElement(_byTextInput);
 
 
 
     // *********************************                   Methods                       *****************************************************
-
-   
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
 
     public void ClickCreateButton() => ActionsHelper.Click(_createButton);
@@ -71,6 +74,5 @@ namespace MEP.automation.project.Pages
       ActionsHelper.MoveToElement(_createProjectPopUpTitle, _byPagePopUp);
       return ActionsHelper.IsElementDisplayed(_createProjectPopUpTitle);
     }
-   
   }
 }
