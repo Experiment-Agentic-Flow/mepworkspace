@@ -72,6 +72,12 @@ export class ActiveCanvasService {
     return this.isCrossHairEnabledSubject.getValue();
   }
 
+  private toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
+  toggleAnnotations$ = this.toggleAnnotationsSubject.asObservable();
+  public get hideAnnotations(): boolean {
+    return this.toggleAnnotationsSubject.getValue();
+  }
+
   enableCanvas() {
     this.isCanvasEnabledSubject.next(true);
   }
@@ -126,6 +132,10 @@ export class ActiveCanvasService {
 
   toggleCrosshair(state: boolean) {
     this.isCrossHairEnabledSubject.next(state);
+  }
+
+  toggleAnnotations(state: boolean) {
+    this.toggleAnnotationsSubject.next(state);
   }
 
   setReviewOnDrawingInProgress(state: boolean) {

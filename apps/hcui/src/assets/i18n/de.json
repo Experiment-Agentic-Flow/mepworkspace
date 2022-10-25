@@ -807,6 +807,8 @@
       "searchResults": "Suchergebnisse",
       "activateCrosshair": "Fadenkreuz anzeigen",
       "deactivateCrosshair": "Fadenkreuz ausblenden",
+      "hideAnnotations": "Anmerkungen ausblenden",
+      "showAnnotations": "Anmerkungen anzeigen",
       "keyboardShortcuts": "Tastenkombinationen:",
       "showOrHideHelpMenu": "Dieses Hilfemenü ein-/ausblenden",
       "autoCountSearch": "Neue automatische Zählsuche",
@@ -1015,6 +1017,7 @@
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing":"Zeichnung umbenennen",
+    "measurementSummary":"Zusammenfassung der Messung",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"

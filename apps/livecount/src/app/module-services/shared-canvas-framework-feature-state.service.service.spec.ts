@@ -538,5 +538,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
       expect(subject.canvasSettings$).toBeObservable(hot('a', { a: defaultData.canvasSettings }));
     });
-  });  
+  });
+
+  describe('featureMeasurementSummary$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
 
-
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class CanvasToasterPage : BasePageModel
@@ -19,8 +18,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement ToasterMessageBox => WebDriver.FindElement(_byToasterMessageBox);
 
     // Methods
-    public string ReturnTextToasterMessageBox() => ActionsHelper.ReturnText(ToasterMessageBox, _byToasterMessageBox);
-
+    public string ReturnTextToasterMessageBox()
+    {
+      var greenToasterMessage = ActionsHelper.ReturnText(ToasterMessageBox, _byToasterMessageBox);
+      return greenToasterMessage;
+    }
   }
 }
 

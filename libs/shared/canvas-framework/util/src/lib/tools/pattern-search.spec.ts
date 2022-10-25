@@ -80,7 +80,7 @@ describe('PatternSearchTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    patternSearchTool = new PatternSearchTool(toastService, translocoService, utilities, workspaceUtil);
+    patternSearchTool = new PatternSearchTool(patternUtils, toastService, translocoService, utilities, workspaceUtil);
     patternSearchTool.initialize(canvas);
   });
 
@@ -175,7 +175,7 @@ describe('PatternSearchTool', () => {
         { x: -224.04, y: -389.4799999999999 },
         { x: -151.6, y: -389.4799999999999 },
       ];
-      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 906.89,
         centerY: 4027.37,
@@ -223,7 +223,7 @@ describe('PatternSearchTool', () => {
         { x: 182.73716743981092, y: -573.7200173310355 },
         { x: 233.95998266896441, y: -624.942832560189 },
       ];
-      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 990.5,
         centerY: 2271.5,
@@ -271,7 +271,7 @@ describe('PatternSearchTool', () => {
         { x: 281.81247059158585, y: -115.24825107707417 },
         { x: 347.9075294084142, y: -153.4082510770742 },
       ];
-      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
       const secondarySearchArea = {
         centerX: 1152.5,
         centerY: 1536.5,
@@ -362,7 +362,7 @@ describe('PatternSearchTool', () => {
         { x: 5, y: 6 },
         { x: 7, y: 8 },
       ];
-      (utilities.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
+      (patternUtils.buildSubRegionPoints as jasmine.Spy).and.returnValue(workspacePoints);
 
       (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.callFake((x: number, y: number) => {
         return { x, y };
@@ -376,7 +376,7 @@ describe('PatternSearchTool', () => {
       expect(actualArea.points).toEqual(workspacePoints);
 
       expect(workspaceUtil.getWorkspaceForAnnotation).toHaveBeenCalledWith(rectangle);
-      expect(utilities.buildSubRegionPoints).toHaveBeenCalledWith(workspace);
+      expect(patternUtils.buildSubRegionPoints).toHaveBeenCalledWith(workspace);
       expect(Calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
     });
 
