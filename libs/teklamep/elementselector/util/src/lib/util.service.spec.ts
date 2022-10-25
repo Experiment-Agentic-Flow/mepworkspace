@@ -20,7 +20,7 @@ import {
   RoundShape,
   SelectableProperties,
 } from '..';
-import { ContentService, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, Property, Dimension, category } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs';
 
 describe('UtilsService', () => {
@@ -135,27 +135,30 @@ describe('UtilsService', () => {
     });
   });
 
+  [
+    { components : [{ component: 'component' }], expectedComponets:[{ component: 'component' }], dimensions: { connectionTypes : { connectionType1: '' },categoryData : [{ angle: '15' }]}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
+    { components : [], expectedComponets:[], dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Round', getCollectionListCalls:0, getDimensionForUP:0},
+    { components : null, expectedComponets:[],dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
+  ].forEach((args) => {
   it('getSelectableProperties unspecified pls', async () => {
-    const components = [{ component: 'component' }];
-    const connectionTypes = { connectionType1: '' };
-    const categoryData = [{ angle: '15' }];
+
     spyOn(utilService as any, 'addSelectableItemsForUnspecifiedPLS');
-    spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(components));
+    spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(args.components));
     spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs').and.returnValue(
-      of({ connectionTypes, categoryData })
+      of(args.dimensions)
     );
 
     const result = await utilService
-      .getSelectableProperties('discipline', 'shape', 'category', 'unspecifiedpls', pipeFittingsCategories, false)
+      .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories, false)
       .toPromise();
 
-    expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
-    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(1);
-    expect(result.components).toEqual(components);
-    expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(connectionTypes);
-    expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(categoryData);
+    expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(args.getCollectionListCalls);
+    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(args.getDimensionForUP);
+    expect(result.components).toEqual(args.expectedComponets);
+    expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(args.dimensions.connectionTypes);
+    expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(args.dimensions.categoryData);
   });
-
+});
   using
     .cases(
       ['DN80', MeasureUnit.DN],
