@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/graphical-takeoff-settings/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/graphical-takeoff-settings/feature/**/*.ts",
+          "libs/shared/estimating/graphical-takeoff-settings/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/graphical-takeoff-settings/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/graphical-takeoff-settings/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/graphical-takeoff-settings/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-graphical-takeoff-settings-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

@@ -1,5 +1,5 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -41,14 +41,14 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -287,7 +287,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
 
-       this.defaultUserSettings = this.getDefaultUserSettings();
+    this.defaultUserSettings = this.getDefaultUserSettings();
   }
 
   getScalesData() {
@@ -1099,12 +1099,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             existingGroup
           ),
           {
-            a: event.data.viewData.zoomValue,
+            a: event.data.viewport.zoomValue,
             b: 0,
             c: 0,
-            d: event.data.viewData.zoomValue,
-            tx: event.data.viewData.absolutePanX,
-            ty: event.data.viewData.absolutePanY,
+            d: event.data.viewport.zoomValue,
+            tx: event.data.viewport.absolutePanX,
+            ty: event.data.viewport.absolutePanY,
           }
         );
         break;

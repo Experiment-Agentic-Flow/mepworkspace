@@ -1,4 +1,4 @@
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface Annotation {
   id: string;
@@ -75,6 +75,7 @@ export interface Annotation {
   transformMatrix: string;
   type: string;
   description?: string;
+  customDescription?: string;
   userName?: string;
   version?: number;
   vertexStroke?: string;
@@ -93,6 +94,7 @@ export interface Annotation {
   multiPageId?: string;
   subJobId?: string;
   objects?: any;
+  points?: { x: number; y: number }[];
 }
 
 export interface MultiDrawingLink {
@@ -138,4 +140,5 @@ export interface AnnotationPropertiesToUpdate {
   symbolPointId?: string;
   radius?: number;
   linePattern?: any;
+  customDescription?: any;
 }

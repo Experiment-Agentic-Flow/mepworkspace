@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/user-settings/model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -541,7 +541,7 @@ describe('ANNOTATION CANVAS', function () {
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
         expect(window.setTimeout).toHaveBeenCalled();
-        const timeoutMs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args[1];
+        const timeoutMs = (window.setTimeout as any as jasmine.Spy).calls.mostRecent().args[1];
         expect(timeoutMs).toBe(750);
       });
 
@@ -552,7 +552,7 @@ describe('ANNOTATION CANVAS', function () {
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
         expect(window.setTimeout).toHaveBeenCalled();
-        const timeoutMs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args[1];
+        const timeoutMs = (window.setTimeout as any as jasmine.Spy).calls.mostRecent().args[1];
         expect(timeoutMs).toBe(defaultTimeoutMs);
       });
     });

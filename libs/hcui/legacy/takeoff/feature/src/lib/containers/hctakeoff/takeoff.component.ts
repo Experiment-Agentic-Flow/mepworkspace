@@ -1,10 +1,7 @@
 import { getCurrencySymbol } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  AuditTrailRecord,
-  TakeoffViewModel,
-} from '@hcworkspace/hcui/legacy/takeoff/model';
+import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { SettingsService, StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -17,7 +14,7 @@ import {
   LinkType,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import notify from 'devextreme/ui/notify';
@@ -25,7 +22,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { InstructionsService } from '../../services/instructions.service';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Component({
   selector: 'mep-takeoff',

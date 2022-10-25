@@ -49,10 +49,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "undo":
           _canvasContextMenuPage.ClickUndoContextMenu();
           break;
+        case "delete":
+          _canvasContextMenuPage.ClickDeleteContextMenu();
+          break;
+        case "multiPage":
+          _canvasContextMenuPage.ClickMultiPageContextMenu();
+          break;
         default:
           break;
       }
     }
-
   }
 }

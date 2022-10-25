@@ -1,14 +1,24 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 // import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from '../../app.constants';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
@@ -25,7 +35,7 @@ export class LoginOrchestrationEffects {
     private licenseFacade: LicenseFacade,
     private aptrinsicService: AptrinsicService,
     private tokenParserService: TokenParserService
-  ) { }
+  ) {}
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -54,8 +64,8 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-       localStorage.removeItem("closeTabs");
-       return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+        localStorage.removeItem('closeTabs');
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
   );
@@ -80,10 +90,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [
-        LicenseActions.loadInitialFeatureFlags(),
-        new RequestLoadUserSettings(),
-        loadScales()])
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
     )
   );
 
@@ -96,13 +103,8 @@ export class LoginOrchestrationEffects {
 
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        LicenseActions.loadLicenseSuccess
-      ),
-      mergeMap((action) => [
-        OrchestrationActions.sendGainsightInfo(),
-        OrchestrationActions.doWorkBehindFeatureFlag(),
-      ])
+      ofType(LicenseActions.loadLicenseSuccess),
+      mergeMap((action) => [OrchestrationActions.sendGainsightInfo(), OrchestrationActions.doWorkBehindFeatureFlag()])
     )
   );
 
@@ -112,7 +114,7 @@ export class LoginOrchestrationEffects {
         ofType(MepAuthenticateActionTypes.LogoutSuccess),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         tap(([action, _]) => {
-          localStorage.setItem("closeTabs","true");
+          localStorage.setItem('closeTabs', 'true');
         })
       ),
     { dispatch: false }
@@ -125,7 +127,7 @@ export class LoginOrchestrationEffects {
         withLatestFrom(
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
-          this.customerFacade.customer$,
+          this.customerFacade.customer$
         ),
         map(([_, sessionToken, license, customer]) => {
           const userFields = new GainsightUser();

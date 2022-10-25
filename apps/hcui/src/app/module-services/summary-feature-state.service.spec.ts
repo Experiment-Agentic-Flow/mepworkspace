@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

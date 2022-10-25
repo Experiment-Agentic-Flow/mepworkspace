@@ -4,7 +4,7 @@ import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimat
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -72,7 +72,6 @@ describe('GraphicalTakeoffStateService', () => {
     const licenseFacadeStub = <any>{
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
-      featureDevAutomaticFittings$: of(),
       featureAutomaticFittings$: of(),
       featureDevAddTakeoffSaga$: of(),
     };

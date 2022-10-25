@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Assembly, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -257,6 +257,48 @@ describe('AssembliesEffects', () => {
     expect(subject.createFolderStructure$).toBeObservable(
       hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
     );
+  });
+
+  describe('editFolder$', () => {
+    it('should dispatch an action to editFolderSuccess when folder was edited', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const editResponse = of({ id: '123', path: 'assemblies/New', parentId: 'id' });
+      const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+
+      const folderServiceResponse = cold('a', { a: editResponse });
+      const serviceSpy = spyOn(serviceStub, 'editFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' }),
+      });
+
+      expect(subject.editFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.editFolderSuccess({ editedFolder: <any>editResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to editFolderFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'editFolder').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' }),
+      });
+
+      expect(subject.editFolder$).toBeObservable(
+        hot('-a', { a: AssembliesActions.editFolderFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
   });
 
   describe('deleteFolder$', () => {
@@ -563,7 +605,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
       );
     });
 
@@ -598,10 +640,9 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
       );
     });
-
 
     it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
@@ -610,7 +651,7 @@ describe('AssembliesEffects', () => {
           longDescription: 'dimmer',
           pricePerUnit: '9BX9',
           measureType: 'Count',
-          modelSources: []
+          modelSources: [],
         },
       ] as DiscoveryItemViewModel[];
 
@@ -631,7 +672,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
       );
     });
 

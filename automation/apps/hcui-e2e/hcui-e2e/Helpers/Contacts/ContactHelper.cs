@@ -53,7 +53,7 @@ namespace hcui_e2e.Helpers.Contacts
     {
       NavigateToContactHelper();
       contactsPage.ClickFirstContactName();
-      contactsPage.ClickTrashCanButton();
+      contactsPage.ClickDeleteButton();
       contactsPage.ClickCancelDeleteButton();
       contactsPage.WaitForCreateButtonToBeInvisibile();
     }
@@ -109,10 +109,10 @@ namespace hcui_e2e.Helpers.Contacts
 
     private void NavigateToContactHelper()
     {
-      waitHelper.WaitUntilElementIsVisible(_byMenuContacts, Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(_byMenuContacts);
       contactsPage.ClickMenuContacts();
-      waitHelper.WaitUntilUrlContains("contacts", Times.MINUTE);
-      waitHelper.WaitUntilElementIsVisible(_byCreateContact, Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("contacts");
+      waitHelper.WaitUntilElementIsVisible(_byCreateContact);
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/styles/model';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasRenderer } from './canvas-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
 import * as C2S from 'canvas2svg';

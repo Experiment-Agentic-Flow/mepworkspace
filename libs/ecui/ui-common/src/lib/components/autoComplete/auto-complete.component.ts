@@ -150,9 +150,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         if(option && this.tabPressed) {
             let index = this.suggestions.findIndex((suggestion) => suggestion.toString() === this.textInput.value);
             this.textInput.value = this.searchProvider.suggestions[index].text;
-            if (this.searchProvider.suggestions[0].namedValue.name) {                
-                this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
-            }
+            // Commenting the below code because of MEPTW-4222
+            // if (this.searchProvider.suggestions[0].namedValue.name) {                
+            //     this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
+            // }
         }
         this.suggestionEntered.emit(this.id);
         //this.hideDropdown();
@@ -211,9 +212,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 this.textInput.errorCode = '';
                 if (this.textInput.hasValue) {
                   const value = this.searchProvider.getEnteredValue(this.textInput.value);
-                  if (!value && !this.turnOffError) {
-                    this.textInput.errorCode = 'noMatchesFound';
+                  if (!value && !this.turnOffError && this.textInput.hasChanges) {
+                    
+                    const option = this.suggestions.find(i=> i.toString() === this.textInput.value)
+                    if (!option){
+                      this.textInput.errorCode = 'noMatchesFound';
+                    }
+                    
                   }
+                  
                 }
             }
         
@@ -256,11 +263,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             if (this.textInput.errorCode === "noMatchesFound")
                 this.textInput.errorCode = "";
         }
-        const option = this.suggestions.find(i=> i.toString() === this.textInput.value)
-        if (option) {
-            this.searchProvider.reloadSuggestions(this.noSortNeeded);
-        }
-        if (this.visible) {
+        this.searchProvider.reloadSuggestions(this.noSortNeeded);
+        if (this.visible && this.tabPressed) {
             setTimeout(() => this.showDropdown(), 250);
         }
         //this.focus.emit(this);
@@ -395,10 +399,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
 
         if (event.key === KeyboardEventKey.Tab) {
-            const input = document.getElementById(`${this.id}Input`);
-            if (input) {
-                input.click();
-            }
+            this.tabPressed = false;
         }
 
         if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
@@ -496,6 +497,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
+    textInputClick() {
+        this.tabPressed = false
+        this.showDropdown();
+    }
+
     onKeyUpItem(event: KeyboardEvent) {
         if (event && event.key !== KeyboardEventKey.Escape) {
             if (event.stopPropagation) {
@@ -587,7 +593,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             dropdown.classList.add('show');
     }
 
-    private hideDropdown () {
+    hideDropdown () {
         const dropdown = document.getElementById(this.id + "DropDown");
         if (dropdown && dropdown.classList.contains('show'))
             dropdown.classList.remove('show');

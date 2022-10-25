@@ -22,13 +22,8 @@ import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys'
 import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import {
-  Catalog,
-  Region,
-  DiscriminatorIndustry,
-  Discriminator,
-} from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Catalog, Region, DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   StateService,
   TakeoffFacade,
@@ -47,7 +42,7 @@ import {
   CreateJobItemModel,
   PricingViewModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

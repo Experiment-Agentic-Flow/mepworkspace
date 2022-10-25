@@ -1,16 +1,16 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
-import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
-  TOOL_CATEGORY,
+  TOOL_CATEGORY
 } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TranslocoService } from '@ngneat/transloco';
+import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
+import { take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 
 @Component({
@@ -80,6 +80,14 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.toggleCrosshair) {
+          tool.state = value;
+        }
+      });
+    });
+
+    this.activeCanvasService.toggleAnnotations$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.tools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAnnotations) {
           tool.state = value;
         }
       });

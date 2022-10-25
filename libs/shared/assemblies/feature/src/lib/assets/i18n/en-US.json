@@ -57,19 +57,26 @@
       "failureDelete": "Folder was not deleted",
       "permanentlyDeleteFolder": "Confirm you want to delete folder and all of its contents",
       "addAssembliesFolder": "Add a folder",
-      "noData": "No data"
+      "noData": "No data",
+      "editAssembliesFolderTooltip": "Edit folder name",
+      "selectAssembliesFolderToEditTooltip": "Select a folder to edit"
     },
     "manageFolder": {
       "createNewFolder": "Create New Folder",
+      "editFolder": "Rename Folder",
+      "editFolderSuccess": "Folder was renamed",
+      "editFolderFailure": "Folder was not renamed",
       "folderNameLabel": "Folder Name",
       "folderNameRequired": "Folder name is required",
       "create": "Create",
+      "save": "Save",
       "cancel": "Cancel",
       "addTopLevelFolder":"Add top level folder",
       "folderNamePlaceholder": "Enter name",
       "createNewFolderSuccess": "New folder was successfully created",
       "createNewFolderFailure": "New folder was not added",
-      "invalidFolderName": "You entered an invalid name"
+      "invalidFolderName": "You entered an invalid name",
+      "uniqueFolderNameRequired": "Unique folder name is required"
     },
      "folderTree":{
       "searchPlaceholder": "Search entire assembly library"

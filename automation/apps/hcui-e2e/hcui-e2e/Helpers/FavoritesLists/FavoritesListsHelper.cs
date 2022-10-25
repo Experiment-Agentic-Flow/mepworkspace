@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
@@ -102,7 +103,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesLstName);
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickModalSubmit();
           break;
         }
@@ -143,7 +144,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickModalSubmit();
           i--;
           count--;
@@ -154,7 +155,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-      Equals(listDeleted, true);
+      Assert.True(listDeleted);
     }
 
     public void DeleteAllFavoritesLists()
@@ -173,7 +174,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         try
         {
           WaitForAllThreeSpinnersToBeInvisible();
-          favoritesListsPage.ClickDeleteButton();
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           WaitForAllThreeSpinnersToBeInvisible();
           favoritesListsPage.WaitForCancelButtonToBeVisible();
           favoritesListsPage.ClickModalSubmit();
@@ -232,7 +233,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void CheckNoItemsMessage()
     {
-      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"), Times.MINUTE);
+      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"));
       favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
     }
 
@@ -291,7 +292,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       favoritesListsPage.WaitCatalogNumberExists();
       favoritesListsPage.ClickFavoriteItemAt(0);
       WaitForAllThreeSpinnersToBeInvisible();
-      favoritesListsPage.ClickDeleteButton();
+      favoritesListsPage.ClickDeleteFavouriteItemButton();
       WaitForAllThreeSpinnersToBeInvisible();
     }
 

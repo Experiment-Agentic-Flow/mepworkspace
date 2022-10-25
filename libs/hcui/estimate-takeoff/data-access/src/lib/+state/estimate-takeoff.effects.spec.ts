@@ -180,6 +180,47 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
+  describe('duplicateEstimateLineItem$', () => {
+    it('should call duplicateEstimateLineItem() method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
+      const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(of(lineItem));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const successToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.duplicateEstimateLineItem$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(successToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', () => {
+      actions$.next(
+        EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' } })
+      );
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: '500 Server error', status: 500 };
+      spyOn(estimateItemService, 'duplicateEstimateLineItem').and.returnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.duplicateEstimateLineItem$.subscribe((result) => {
+        expect(toastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
+  });
+
   describe('createEstimateLineItem$', () => {
     it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
@@ -269,7 +310,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith(['12345'], '12345');
+      expect(serviceSpy).toHaveBeenCalledWith(['12345']);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -652,7 +693,7 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }));
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
@@ -761,7 +802,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2'], 'id3');
+      expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {

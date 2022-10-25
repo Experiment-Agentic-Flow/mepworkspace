@@ -7,13 +7,14 @@ import {
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { LegendPosition } from '@hcworkspace/shared/drawings/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
+import ActiveCanvas from '../+state/active-canvas';
 
 /**
  * data persistence functions
@@ -44,12 +45,12 @@ export default class DataSerializer {
    * @returns {objectsToSerialze}  as a JSON object array
    * returns new objects with rawShape in json format
    */
-  serializeAllObjects(objectsToSerialize: any) {
+  serializeAllObjects(objectsToSerialize: any[]) {
     let objects = [];
-    for (var obj in objectsToSerialize) {
-      const object = this.serializeObject(objectsToSerialize[obj]);
+    objectsToSerialize.forEach(obj => {
+      const object = this.serializeObject(obj);
       objects.push(object);
-    }
+    });
     return objects;
   }
 
@@ -164,6 +165,7 @@ export default class DataSerializer {
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
     let objects = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
+    let viewport = null;
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
@@ -207,6 +209,10 @@ export default class DataSerializer {
           }
         }
 
+        if (annotation.groupType === CANVAS_OBJECT_GROUP_TYPE.linkedView) {
+          viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+        }
+
         const object = this.serializeObject(annotation);
 
         objects.push(object);
@@ -218,7 +224,13 @@ export default class DataSerializer {
       }
     }
 
-    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount };
+    return {
+      objects: objects,
+      takeoffIdsToDelete: takeoffIdsToDelete,
+      options: options,
+      groupCount: groupCount,
+      viewport: viewport,
+    };
   }
 
   /**

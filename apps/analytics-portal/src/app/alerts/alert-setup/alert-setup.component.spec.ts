@@ -18,7 +18,7 @@ import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
 import { AlertViewModel } from '../../models/alert-view-model';
-import { BsDatepickerInputDirective } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerInputDirective, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { MockDirective } from 'ng-mocks';
 
 describe('AlertSetupComponent', () => {
@@ -34,7 +34,7 @@ describe('AlertSetupComponent', () => {
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
       ],
-      imports: [ReactiveFormsModule]
+      imports: [ReactiveFormsModule, BsDatepickerModule.forRoot()]
     })
     .compileComponents();
   });
@@ -126,6 +126,19 @@ describe('AlertSetupComponent', () => {
     expect(countControl.hasValidator(Validators.required)).toBeTruthy();
   });
 
+  it('should require dateRange for count', () => {
+    expect(component).toBeTruthy();
+    component.alert.dataStartDate = 'date';
+    component.alert.trigger = AlertTrigger.DAILY;
+
+    component.onTriggerFreqChange(AlertTrigger[AlertTrigger.COUNT]);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
   it('should run onTriggerFreqChange() for daily', () => {
     expect(component).toBeTruthy();
 
@@ -158,12 +171,46 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
 
+  it('should set a new notifiactionEndDate if adjustedDate is true', () => {
+    component.adjustedDate = true;
+    component.notificationDateValidation(false, 7, 8);
+
+    expect(component.alertForm.value.notificationEndDate).not.toEqual('');
+  });
+
   it('should set selectedAds in control to alert value ', () => {
     component.alert.ads = [];
 
     component.ngOnInit();
 
     expect(component.alertForm.value.selectedAds).toEqual([]);
+  });
+
+  it('should set exisitng emails onInit when they exist', () => {
+    component.alert.emailSharing = [{
+      email: 'test1@test.com',
+      alertSharingGuid: 'guid',
+      isDeleted: false,
+      sendWelcomeNotification: false
+    },
+    {
+      email: 'test2@test.com',
+      alertSharingGuid: 'guid',
+      isDeleted: false,
+      sendWelcomeNotification: false
+    }];
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.alertsEmailSharing.length).toEqual(2);
+  });
+
+  it('should not set exisitng emails onInit when they are null', () => {
+    component.alert.emailSharing = null;
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.alertsEmailSharing.length).toEqual(0);
   });
 
   it('should validate the date range', () => {
@@ -456,6 +503,18 @@ describe('AlertSetupComponent', () => {
   });
   */
 
+  it('should return null from checkCompanies if monitor is not search', () => {
+    component.alertForm.value.monitorSelection = AlertMonitor.ADCLICKS;
+
+    expect(component.checkCompanies()).toEqual(null);
+  });
+
+  it('should return an empty array from checkCompanies if monitor is search', () => {
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.SEARCH];
+
+    expect(component.checkCompanies().length).toEqual(0);
+  });
+
   it('should return true from searchCommodities if the search term is in a commodity name', () => {
     const item = {
       catalogCode: 'abcde',
@@ -494,6 +553,20 @@ describe('AlertSetupComponent', () => {
   it('should return false from disableFilterSelection if ads are selected', () => {
     component.alertForm.value.catalogNumbers = [];
     component.alertForm.value.selectedAds = [1, 2, 3];
+
+    expect(component.disableFilterSelection()).toEqual(false);
+  });
+
+  it('should return false from disableFilterSelection if there are no catalog numbers', () => {
+    component.alertForm.value.catalogNumbers = null;
+    component.alertForm.value.selectedAds = [1, 2, 3];
+
+    expect(component.disableFilterSelection()).toEqual(false);
+  });
+
+  it('should return false from disableFilterSelection if there are no ads', () => {
+    component.alertForm.value.catalogNumbers = [];
+    component.alertForm.value.selectedAds = null;
 
     expect(component.disableFilterSelection()).toEqual(false);
   });
@@ -601,12 +674,12 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
-    for(let i = 0; i < 100; i++){
+    for(let i = 0; i < 30; i++){
       let commodityName = 'com';
-      if(i > 10 && i < 30) {
+      if(i > 10 && i < 20) {
         commodityName = 'com2';
       }
-      else if(i >= 30){
+      else if(i >= 20){
         commodityName = 'com3';
       }
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
@@ -620,7 +693,7 @@ describe('AlertSetupComponent', () => {
 
     component.onScroll({end: 10});
 
-    expect(component.catalogNumberBuffer.length).toEqual(30);
+    expect(component.catalogNumberBuffer.length).toEqual(20);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
@@ -728,5 +801,70 @@ describe('AlertSetupComponent', () => {
     component.emails = ['a@a.com', 'b@b.com'];
     component.validateEmailList();
     expect(component.validEmailList).toBeTrue();
+  });
+
+  it('should return true from triggerIsCount if the count trigger is selected', () => {
+    component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.COUNT]);
+
+    expect(component.triggerIsCount).toBeTrue();
+  });
+
+  it('should return true from triggerIsCount if the count trigger is not selected', () => {
+    component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
+
+    expect(component.triggerIsCount).toBeFalse();
+  });
+
+  it('should return null from processEmails if there are no emails entered', () => {
+    component.alertForm.value.alertsEmailSharing = [];
+
+    expect(component.processEmails()).toEqual(null);
+  });
+
+  it('should delete and add emails properly in processEmails', () => {
+    component.alertForm.value.alertsEmailSharing = ['email2@gmail.com', 'email3.gmail.com'];
+    component.alert.emailSharing = [
+      {
+        email: 'email1@gmail.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false
+      },
+      {
+        email: 'email2@gmail.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false
+      }
+    ];
+
+    const processed = component.processEmails();
+    expect(processed[0].isDeleted).toBeTrue();
+    expect(processed[2].sendWelcomeNotification).toBeTrue();
+  });
+
+  it('should set largeSelectAll to true if the catalog is large enough', () => {
+    component.catalogNumberSelect = [];
+    for (let index = 0; index < 100001; index++) {
+      component.catalogNumberSelect.push({
+        catalogCode: index.toString(),
+        commodity: (index % 1000).toString()
+      });
+    }
+    component.selectAllCatalogs();
+    expect(component.largeSelectAll).toBeTrue();
+    component.catalogNumberSelect = [];
+  });
+
+  it('should set largeSelectAll to false when clearing catalogs', () => {
+    component.largeSelectAll = true;
+    component.clearAllCatalogs();
+    expect(component.largeSelectAll).toBeFalse();
+  });
+
+  it('should not allow catalogs to be removed when largeSelectAll is true', () => {
+    component.largeSelectAll = true;
+    component.removeCatalog();
+    expect(component.alertForm.value.catalogNumbers.length).toEqual(1);
   });
 });

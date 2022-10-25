@@ -19,9 +19,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byElevationContextMenu = By.Id("toggleElevationMenuItem");
     private By _byMergeContextMenu = By.Id("mergeMenuItem");
+    private By _byMultiPageContextMenu = By.Id("multiPageRunMenuItem");
     private By _byPasteContextMenu = By.Id("pasteMenuItem");
     private By _bySplitContextMenu = By.Id("splitMenuItem");
     private By _byUndoContextMenu = By.Id("undoInRunMenuItem");
+    private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
 
     // IWebElement elements
     private IWebElement AddersContextMenu => WebDriver.FindElement(_byAddersContextMenu);
@@ -30,9 +32,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement CopyContextMenu => WebDriver.FindElement(_byCopyContextMenu);
     private IWebElement ElevationContextMenu => WebDriver.FindElement(_byElevationContextMenu);
     private IWebElement MergeContextMenu => WebDriver.FindElement(_byMergeContextMenu);
+    private IWebElement MultiPageContextMenu => WebDriver.FindElement(_byMultiPageContextMenu);
     private IWebElement PasteContextMenu => WebDriver.FindElement(_byPasteContextMenu);
     private IWebElement SplitContextMenu => WebDriver.FindElement(_bySplitContextMenu);
     private IWebElement UndoContextMenu => WebDriver.FindElement(_byUndoContextMenu);
+    private IWebElement DeleteContextMenu => WebDriver.FindElement(_byDeleteContextMenu);
 
     // Methods
     public void ClickAddersContextMenu() => ActionsHelper.Click(AddersContextMenu);
@@ -41,8 +45,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickCopyContextMenu() => ActionsHelper.Click(CopyContextMenu);
     public void ClickElevationContextMenu() => ActionsHelper.Click(ElevationContextMenu);
     public void ClickMergeContextMenu() => ActionsHelper.Click(MergeContextMenu);
+    public void ClickMultiPageContextMenu() => ActionsHelper.Click(MultiPageContextMenu);
     public void ClickPasteContextMenu() => ActionsHelper.Click(PasteContextMenu);
     public void ClickSplitContextMenu() => ActionsHelper.Click(SplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(UndoContextMenu);
+    public void ClickDeleteContextMenu() => ActionsHelper.Click(DeleteContextMenu);
   }
 }

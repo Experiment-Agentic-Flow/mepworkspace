@@ -1,35 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { of } from 'rxjs';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { environment } from '../../environments/environment';
-import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
-  let licenseFacade: Partial<LicenseFacade>;
   let drawingFacade: Partial<DrawingsFacade>;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
-    licenseFacade = {
+    const licenseFacadeStub = <any>{
       featureFlagData$: of(),
     };
-    const sharedSettingsFacadeStub = <any>{
-      canvasSettings$: of(''),
-      polarSettings$: of(''),
-      saveUserSettings() {},
+    const sharedGraphicalTakeoffSettingsStateService = <any>{
+      userSettings$: of('')
     };
     const stylesFacadeStub = {};
     const layersFacadeStub = {
@@ -37,18 +35,18 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     };
     drawingFacade = {
       selectedDrawing$: of(),
-      previousDrawing() {},
-      nextDrawing() {},
-      selectPreviouslySelectedDrawing() {},
-      selectNextSelectedDrawing() {},
+      previousDrawing() { },
+      nextDrawing() { },
+      selectPreviouslySelectedDrawing() { },
+      selectNextSelectedDrawing() { },
     };
 
     TestBed.configureTestingModule({
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacade },
@@ -59,6 +57,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableCopyPasteAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
@@ -68,6 +67,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         environment.features.mergeSplit = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
@@ -78,6 +78,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableDimensionTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Dimension: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDimensionTool$).toBeObservable(hot('a', { a: value }));
@@ -87,6 +88,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableHighlighterTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Highlighter: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableHighlighterTool$).toBeObservable(hot('a', { a: value }));
@@ -96,6 +98,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableRectangularWorkspaceTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RectangularWorkspace: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableRectangularWorkspaceTool$).toBeObservable(hot('a', { a: value }));
@@ -105,6 +108,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enablePolygonWorkspaceTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolygonWorkspace: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enablePolygonWorkspaceTool$).toBeObservable(hot('a', { a: value }));
@@ -114,6 +118,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableManualLinkedCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableManualLinkedCountTool$).toBeObservable(hot('a', { a: value }));
@@ -123,6 +128,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         environment.features.manualCountTool = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
@@ -134,6 +140,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.lengthTool = false;
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
@@ -143,6 +150,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableManualLinkedLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableManualLinkedLengthTool$).toBeObservable(hot('a', { a: value }));
@@ -152,6 +160,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableAutoCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
@@ -161,6 +170,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enablePolarModeTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enablePolarModeTool$).toBeObservable(hot('a', { a: value }));
@@ -171,6 +181,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
@@ -182,15 +193,18 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.multiPageRuns = false;
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
+
   describe('enableLayers$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
@@ -200,6 +214,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableDrawingCompare$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
@@ -209,6 +224,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableDebugTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDebugTool$).toBeObservable(hot('a', { a: value }));
@@ -218,6 +234,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableLinkedViewTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LinkedViews: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLinkedViewTool$).toBeObservable(hot('a', { a: value }));
@@ -227,11 +244,57 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableDetachedWindowSelect$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('enableAreaTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        environment.features.areaTool = false;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on environment feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        environment.features.areaTool = value;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableLegend$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        environment.features.drawingLegend = false;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on environment feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        environment.features.drawingLegend = value;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: false } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+
   });
 
   it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
@@ -466,4 +529,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       });
     });
   });
+
+  describe('canvasSettings$', () => {
+    it(`should provide value default value`, () => {
+      const value = <any>{ canvasSettings: {} };
+      const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService) as SharedGraphicalTakeoffSettingsStateService;
+      sharedGraphicalTakeoffSettingsStateService.userSettings$ = hot('a', { a: { value } });
+      const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+      expect(subject.canvasSettings$).toBeObservable(hot('a', { a: defaultData.canvasSettings }));
+    });
+  });  
 });

@@ -45,7 +45,7 @@ import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { Column } from 'devextreme/ui/data_grid';
 import { FilteringService } from '../../services/filtering.service';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SummaryGridNaElectricalConfig } from './configuration/summary-grid-na-electrical.config';
 import { SummaryGridNaMechanicalConfig } from './configuration/summary-grid-na-mechanical.config';
 import { SummaryGridUkConfig } from './configuration/summary-grid-uk.config';

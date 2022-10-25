@@ -355,6 +355,7 @@
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
+    "duplicateSuccess": "Formula successfully duplicated",
     "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
     "namePlaceHolder": "Enter a Formula Name",
     "defaultNameFormat": "Formula [[index]]",
@@ -807,7 +808,9 @@
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
-        "Takeoff2D": "2D Takeoff"
+        "Takeoff2D": "2D Takeoff",
+        "pressToLink": "Press to link",
+        "linked": "Linked"
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1473,6 +1476,8 @@
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
       "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
       "keyboardShortcuts": "Keyboard Shortcuts:",
       "showOrHideHelpMenu": "Show / hide this help menu",
       "autoCountSearch": "New Auto Count Search",
@@ -1823,10 +1828,13 @@
   "labeqdbtables": {
     "title": "Labor Database Tables"
   },
+  "labeqratetable": {
+    "title": "Labor Rate Table"
+  },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
-    "takeoffCalculator": "Takeoff Calculator",
+    "itemCalculator": "Item Calculator",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line"

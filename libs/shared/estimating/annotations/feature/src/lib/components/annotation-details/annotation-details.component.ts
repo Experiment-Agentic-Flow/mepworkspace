@@ -11,8 +11,8 @@ import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -37,9 +37,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateNoteForm: FormGroup;
   updateNoteTextValue: Subject<string> = new Subject();
   updateNoteTextValue$ = this.updateNoteTextValue.asObservable();
+  private updateCustomDescriptionTextValue: Subject<string> = new Subject();
+  private updateCustomDescriptionTextValue$ = this.updateCustomDescriptionTextValue.asObservable();
   unsubscribe = new Subject();
   selectedAnnotationSegment: Annotation;
   includeInLength: boolean;
+  groupId: string;
+  customDescription: string = '';
 
   get detailScale() {
     return this.form.get('detailScale');
@@ -51,12 +55,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.updateNoteForm.get('text');
   }
 
+  canApplyCustomDescription$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
+    map((annotationGroup) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]);
+    })
+  );
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     formBuilder: FormBuilder,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
@@ -75,9 +86,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
       if (this.annotationGroupDetails?.annotations[0]) {
+        this.groupId = this.annotationGroupDetails.annotations[0].groupId;
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
+        this.customDescription = this.annotationGroupDetails.customDescription || '';
         if (this.annotationGroupDetails.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.stickyNote) {
           this.previousNoteTextValue = this.annotationGroupDetails.annotations[0].text;
           this.text.setValue(this.annotationGroupDetails.annotations[0].text);
@@ -111,6 +124,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       )
       .subscribe((selectedNoteTextValue) => {
         this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+      });
+
+    this.updateCustomDescriptionTextValue$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged(),
+        debounceTime(1000)
+      )
+      .subscribe((customDescription: string) => {
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          customDescription: customDescription,
+        });
       });
 
     this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((annotationId) => {
@@ -172,6 +198,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     if (event && this.previousNoteTextValue != event) {
       this.updateNoteTextValue.next(event);
     }
+  }
+
+  onChangeCustomDescriptionText(description: string) {
+    this.updateCustomDescriptionTextValue.next(description);
   }
 
   canDisplayAreaAndPerimeter() {

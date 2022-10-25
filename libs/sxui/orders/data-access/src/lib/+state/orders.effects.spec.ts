@@ -152,7 +152,6 @@ describe('OrdersEffects', () => {
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
           },
@@ -192,7 +191,6 @@ describe('OrdersEffects', () => {
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
           },
@@ -416,7 +414,7 @@ describe('OrdersEffects', () => {
     });
   });
 
-  xdescribe('sendOrder$', () => {
+  describe('sendOrder$', () => {
     it('should return a succeeded action when send order succeeds', () => {
       const order = { id: '1' } as OrderViewModel;
       const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
@@ -466,7 +464,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
-      expect(sendOrderSpy).toHaveBeenCalledWith(order, orderLines, emailRequest);
+      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
     });
 
     it('should trigger the save digital order service call when the order is digital', () => {
@@ -492,7 +490,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
-      //TODO: expect(sendDigitalOrderSpy).toHaveBeenCalledWith(order, orderLines, emailRequest);
+      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines]);
     });
 
     it('should return an action when send order fails', () => {
@@ -550,41 +548,6 @@ describe('OrdersEffects', () => {
 
   describe('loadOrder$', () => {
     it('should return an action when load order got success', () => {
-      const orderView = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: false,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      } as OrderViewModel;
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ] as OrderLineViewModel[];
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(mockOrder1));
       spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(mockOrderLineViews));

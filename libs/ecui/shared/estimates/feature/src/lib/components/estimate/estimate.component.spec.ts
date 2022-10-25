@@ -9,9 +9,9 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
-
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent } from './estimate.component';
 // Long path
 import {
@@ -39,7 +39,7 @@ import {
   EstimateItemsFacade
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
@@ -64,7 +64,7 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspager
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import {
   UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
-  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames, ModalAdapter
+  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames, ModalAdapter, ViewInfo, SpreadsheetComponent
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
@@ -93,8 +93,9 @@ import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
+import { MultiWindowService } from 'ngx-multi-window';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -130,16 +131,34 @@ export function estCompBeforeEachAsync() {
     getUnits: () => { return of([]) }
   };
   const navigationFacadeStub = {
-    setIsSidebarExpanded() {}
+    setIsSidebarExpanded() { }
   };
-  const appSettingsFacadeStub = <any>{
-    get userAppData$() { return of({ value: { settings: { Views: new ViewSettingsDto() } } }) },
-    saveUserAppSettings: () => {}
+  const stateServiceStub = <any>{
+    get userSettings$() { return of({ value: { addItemsToEstimateBrowser: undefined, settings: {} } }) },
+    saveUserSettings: () => { }
   };
 
   const estimateItemFacadeStub = <any>{
-    selectEstimateItem() {}
+    selectEstimateItem() { }
   }
+
+  const multiWindowService = MockService(MultiWindowService);
+  const knownWindow = {id: '1', name: '1', heartbeat: 1, stalled: true, self: false};
+  const windows = [
+    {
+      heartbeat: 1652242443509,
+      id: 'h61y4r1zgorse',
+      name: '1',
+      self: false,
+      stalled: false,
+    },
+  ];
+  spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+  spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+
+  let takeoffCalculatorService: TakeoffCalculatorService;
+  takeoffCalculatorService = MockService(TakeoffCalculatorService);
+  takeoffCalculatorService.changes$ = EMPTY;
 
   TestBed.configureTestingModule({
     imports: [
@@ -179,13 +198,15 @@ export function estCompBeforeEachAsync() {
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
       { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-      // TODO: Use ApplicationSettingsFacadeStub when complete
-      { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+      { provide: StateService, useFactory: () => stateServiceStub },
+      { provide: EcuiUiCommonStateService, useFactory: () => stateServiceStub },
       { provide: EstimateService, useFactory: () => estimateServiceStub },
       { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-      { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub},
+      { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
+      { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+      { provide: MultiWindowService, useValue: multiWindowService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -206,14 +227,14 @@ export function estCompBeforeEachAsync() {
     ]
   }).overrideModule(MatIconModule, {
     remove: {
-       declarations: [MatIcon],
-       exports: [MatIcon]
+      declarations: [MatIcon],
+      exports: [MatIcon]
     },
     add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent]
-   }
-   }).compileComponents();
+      declarations: [MockMatIconComponent],
+      exports: [MockMatIconComponent]
+    }
+  }).compileComponents();
 }
 
 export function setupGrid(component: EstimateComponent) {
@@ -299,6 +320,7 @@ describe('EstimateComponent', () => {
   it('initialize', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
+
     expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
     expect(component.views.length).toBe(10);
     expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
@@ -343,8 +365,8 @@ describe('EstimateComponent', () => {
 
     const ci1 = new CostItem(estimate.id, '1');
 
-    const item = new EstimateItem(estimate.id,'1');
-     item.costs= {};
+    const item = new EstimateItem(estimate.id, '1');
+    item.costs = {};
     item.costs[ctMat.code] = ci1;
     // For bad item
     //JSON.stringify('itemDescription');
@@ -401,12 +423,12 @@ describe('EstimateComponent', () => {
     estimateItems[0].childItems.push(new EstimateItem(component.estimate, 'test'));
     const itemService = TestBed.inject(CostLibraryItemService);
     const itemServiceSpy = spyOn(itemService, 'duplicateImage');
-    const itemSpy = itemServiceSpy.and.returnValue(of([{id:estimateItems[0].id, exisitingImageId:estimateItems[0].imageId, imageName: estimateItems[0].imageName, newImageId: "456"}]) as any)
+    const itemSpy = itemServiceSpy.and.returnValue(of([{ id: estimateItems[0].id, exisitingImageId: estimateItems[0].imageId, imageName: estimateItems[0].imageName, newImageId: "456" }]) as any)
     component.doProcessAddedEstimateItems(estimateItems);
     expect(itemSpy).not.toHaveBeenCalled();
 
 
-    estimateItems[0].imageId="123";
+    estimateItems[0].imageId = "123";
     estimateItems[0].imageName = "Image1";
     estimateItems[0].assemblyHeaderId = undefined;
     component.doProcessAddedEstimateItems(estimateItems);
@@ -493,40 +515,78 @@ describe('EstimateComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
-  it('should add and subtract with takeoffqty value', () => {
-    component.onAdd(11);
-
+  it('should add takeoffqty result value to estimate grid takeoffqty cell for normal item', () => {
     component.estimate = new Estimate('1', 'test');
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
-    item.takeoffUnit = "acre";
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = item;
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
-    component.takeoffCalculator.takeoffCalculatorState.result.unit = "acre";
 
-    component.onAdd(11);
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, false);
+    expect(component.takeoffCalculator.takeoffCalculatorState.result.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
+  });
 
-    component.onSubtract(2);
-    expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(14);
-
-    // Assm header
+  it('should subtract takeoffqty result value to estimate grid takeoffqty cell for Assembly header item', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
     component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
-    component.takeoffCalculatorEstimateItem.assemblyHeaderId = '4';
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
     component.takeoffCalculatorEstimateItem.childItems = [item];
 
     component.assemblyMemberCalculationResults = [new FormulaResult()];
     component.assemblyMemberCalculationResults[0].value = 6;
     component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
 
-    component.onAdd(11);
+    const resultValue = 11;
+    component.onAddOrSubtract(resultValue, true);
+    expect(component.takeoffCalculatorEstimateItem.isAssemblyHeader).toBe(true);
+  });
 
-    // Error
-    spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
-    component.onAdd(11);
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if got error on update item takeoff qty', () => {
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.typeId = '2';
+    const item = new EstimateItem('1', '3');
+    item.takeoffQuantity = 5;
+    item.takeoffUnit = 'acre';
+    component.takeoffCalculatorEstimateItem = new EstimateItem('1', '2');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+    component.takeoffCalculatorEstimateItem.childItems = [item];
+
+    component.assemblyMemberCalculationResults = [new FormulaResult()];
+    component.assemblyMemberCalculationResults[0].value = 6;
+    component.assemblyMemberCalculationResults[0].unit = 'sqft';
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = 'acre';
+
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
+  });
+
+  it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
+    component.takeoffCalculatorEstimateItem = undefined;
+    const resultValue = 11;
+    const updateItemTakeoffQtySpy = spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
+    component.onAddOrSubtract(resultValue, false);
+    expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
   });
 
   it('clear deleted WbsType', () => {
@@ -637,6 +697,7 @@ describe('EstimateComponent', () => {
     const sort = EditingViewSortInfo.fromViewSortInfo(sorts[0]);
     component.chipHelper.chipItems.push(sort);
     component.chipListRow = undefined;
+    component.estimateGrid = { nativeElement: { style: { height: "" } } };
     component.ngAfterViewChecked();
     expect(component.estimateGrid.nativeElement.style.height).toBeDefined();
 
@@ -747,11 +808,11 @@ describe('EstimateComponent', () => {
     const wbsSvc = TestBed.inject(WbsService);
     spyOn(wbsSvc, 'get').and.returnValue(of([wbs1, wbs2, wbs3a, wbs3b]) as any);
 
-    const item = new EstimateItem( eid,'1');
+    const item = new EstimateItem(eid, '1');
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     workBreakDownIds[lvl2.code] = wbs3a.id;
-    item.costs  = {};
-    item.workBreakDownIds =  workBreakDownIds;
+    item.costs = {};
+    item.workBreakDownIds = workBreakDownIds;
 
     const result: EstimateItem[] = [];
     result.push(item);
@@ -902,7 +963,7 @@ describe('EstimateComponent', () => {
     if (oldId) bottomWbsItem.id = oldId;
 
     // Dbl click 1st WBS cell
-    component.gridCellDblClicked({event: undefined, rowIndex: 0, columnIndex: 0});
+    component.gridCellDblClicked({ event: undefined, rowIndex: 0, columnIndex: 0 });
     component.openChooseBox(0, 99, undefined);
     component.doUnitConversion(1, 'm', 'ft');
     component.chooserClose();
@@ -935,7 +996,7 @@ describe('EstimateComponent', () => {
 
       // TODO: Right logic
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
-      component.totalsPageItemAdded({item: totalsPageItem, method: ChangeMethod.RowAdd});
+      component.totalsPageItemAdded({ item: totalsPageItem, method: ChangeMethod.RowAdd });
       expect(totalsPageItem.estimateId).toBe(component.estimate.id);
 
       component.totalsPageItemDeleted(totalsPageItem);
@@ -952,14 +1013,14 @@ describe('EstimateComponent', () => {
     setupRows(1, component);
 
     const spy1 = spyOn(component.itemExplorerDialog, 'show');
-    component.gridRowHeaderDblClicked({event: undefined, rowIndex: 0});
+    component.gridRowHeaderDblClicked({ event: undefined, rowIndex: 0 });
     expect(spy1).toHaveBeenCalled();
 
     const spy2 = spyOn(component.itemExplorerDialog, 'hide');
     component.hideItemExplorer(undefined);
     expect(spy2).toHaveBeenCalled();
 
-    component.gridCellDblClicked({event: undefined, rowIndex: 0, columnIndex: 0});
+    component.gridCellDblClicked({ event: undefined, rowIndex: 0, columnIndex: 0 });
 
     //TODO:
     // component.viewState.setSelectionToCell(0, 0);
@@ -968,7 +1029,7 @@ describe('EstimateComponent', () => {
     component.changeView(ViewInfoKeys.TotalsPage);
     fixture.detectChanges();
     const setManageTotalsPagePanelVisibiltySpy = spyOn(component, 'setManageTotalsPagePanelVisibilty');
-    component.gridRowHeaderDblClicked({event: undefined, rowIndex: 0});
+    component.gridRowHeaderDblClicked({ event: undefined, rowIndex: 0 });
     expect(setManageTotalsPagePanelVisibiltySpy).not.toHaveBeenCalled();
 
     component.hideItemExplorer(undefined);
@@ -976,7 +1037,7 @@ describe('EstimateComponent', () => {
     component.hideItemExplorer(undefined);
 
     // Coverage
-    component.hideRepriceDialog({repriceDetails: undefined});
+    component.hideRepriceDialog({ repriceDetails: undefined });
     component.hideRepriceDialog(undefined);
   });
 
@@ -1011,7 +1072,7 @@ describe('EstimateComponent', () => {
     expect(sharedEstSpy).toHaveBeenCalled();
 
     const clSpy = spyOnProperty(TestBed.inject(CostLibrariesFacade), 'allCostlibraries$', 'get').and.returnValue(of([
-      {name: 'CL1', isOnline: true}, {name: 'CL2', isOnline: true}
+      { name: 'CL1', isOnline: true }, { name: 'CL2', isOnline: true }
     ]) as any);
     component.ngOnInit();
     expect(clSpy).toHaveBeenCalled();
@@ -1056,7 +1117,7 @@ describe('EstimateComponent', () => {
     component.gridSelectedItemChanged(viewRow1);
 
     entity1.type = TotalsPageRowItemType.CostType;
-    entity1.estimate = <any>{totalsPageItemNetCostId: '1'}
+    entity1.estimate = <any>{ totalsPageItemNetCostId: '1' }
     component.gridSelectedItemChanged(viewRow1);
 
     component.itemFieldChanged('id1', 'takeoffUnit', ChangeMethod.CellEdit);
@@ -1131,7 +1192,53 @@ describe('EstimateComponent', () => {
     })
   })
 
-  it("On adding new wbs, It should update the list of field Infos",()=>{
+  it("On adding new wbs, It should update the list of field Infos", () => {
+    const eid = '1';
+    setupServices(eid);
+
+    const wt1 = new WbsTypeDto();
+    wt1.rootWorkBreakDownTypeId = '1';
+    wt1.id = '1';
+    wt1.name = "Alternate [1]";
+    wt1.code = "Alternate_1";
+
+    const wt2 = new WbsTypeDto();
+    wt2.rootWorkBreakDownTypeId = wt1.rootWorkBreakDownTypeId;
+    wt2.id = '11';
+    wt2.name = "Level 1";
+    wt2.code = wt1.code + "#1";
+    wt2.parentWorkBreakDownTypeId = wt1.id;
+
+    spyOn(TestBed.inject(WbsTypeService), 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([wt1, wt2]) as any);
+
+    const data = { wbsTypeId: wt1.rootWorkBreakDownTypeId, caller: 'alternate' };
+    component.onWBSCreate(data);
+    expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
+    expect(component.wbsCreateCaller).toBe(data.caller);
+
+    // Coverage
+    component.onEditWbsItems(data);
+    const stub1 = TestBed.inject(WbsItemNotifier);
+    stub1.itemsUpdated.emit({ wbsTypeId: wt1.id, changeType: ChangeType.Update });
+    const stub2 = TestBed.inject(WbsHierarchyNotifier);
+    stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Update });
+    stub2.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Delete });
+
+    let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
+    wbsType.wbsItems = new RepositoryById<WbsItem>();
+    wbsType.wbsItems.add(new WbsItem('id', 'id', '11', 'item 1'));
+    component.estimate = new Estimate('test', 'test');
+    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
+    component.estimate.wbsTypes.add(wbsType);
+    component.estimate.info.alternateWbsTypeIds = ['wt1'];
+    component.editingWbsInEstimateWbsTypeId = "id";
+
+    component.onCloseWbsItemsTable([{ code: '1', id: '1', isOnline: true, name: 'wbs edited' }]);
+    expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual("wbs edited");
+    expect(component.alternateWbsTypeIds).toBeDefined();
+  })
+
+  it("On deleting the wbs, It should update the list of field Infos",()=>{
     const eid = '1';
     setupServices(eid);
 
@@ -1155,26 +1262,12 @@ describe('EstimateComponent', () => {
     expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
     expect(component.wbsCreateCaller).toBe(data.caller);
 
-    // Coverage
-    component.onEditWbsItems(data);
-    const stub1 = TestBed.inject(WbsItemNotifier);
-    stub1.itemsUpdated.emit({wbsTypeId: wt1.id, changeType: ChangeType.Update});
-    const stub2 = TestBed.inject(WbsHierarchyNotifier);
-    stub2.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Update});
-    stub2.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Delete});
+    component.estimate.info.alternateWbsTypeIds = ['2'];
 
-    let wbsType = {code:'1', id: '1',isOnline: false, name: 'wbs'} as WbsType;
-    wbsType.wbsItems = new RepositoryById<WbsItem>();
-    wbsType.wbsItems.add(new WbsItem('id','id','11','item 1'));
-    component.estimate = new Estimate('test', 'test');
-    component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
-    component.estimate.wbsTypes.add(wbsType);
-    component.estimate.info.alternateWbsTypeIds = ['wt1'];
-    component.editingWbsInEstimateWbsTypeId = "id";
+    const stub1 = TestBed.inject(WbsHierarchyNotifier);
+    stub1.itemsUpdated.emit({wbsHierarchyId: wt1.id, changeType: ChangeType.Delete});
 
-    component.onCloseWbsItemsTable([{code:'1', id: '1',isOnline: true, name: 'wbs edited'}]);
-    expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual("wbs edited");
-    expect(component.alternateWbsTypeIds).toBeDefined();
+    expect(component.estimate.wbsHierarchies.getAll().length).toBe(1);
   })
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
@@ -1194,7 +1287,79 @@ describe('EstimateComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  
+  describe('takeoffCalculatorService', () => {
+    function createComponent() {
+      fixture = TestBed.createComponent(EstimateComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    }
+
+    it('store function should be called when click on Add button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":false}' };
+      component.onAdd(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('store function should be called when click on Subtract button ', () => {
+      createComponent();
+      let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
+      let expected = { value: '{"resultValue":3,"subtract":true}' };
+      component.onSubtract(3);
+
+      expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
+    });
+
+    it('changes should be detected whenever variable is changed', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      var change = { key: component.variableKey, value: { value: '{"linked":true}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.variableLinkStatusChanged.linked).toBe(true);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: { value: '{"resultValue":3,"subtract":false}' } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, false);
+    });
+
+    it('changes should be detected whenever takeoff quantity result is changed with subtract button click', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: '{"resultValue":3,"subtract":true}' };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).toHaveBeenCalledWith(3, true);
+    });
+
+    it('should not call onAddOrSubtract function if change value is null after change detection', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const onAddOrSubtractSpy = spyOn(component, 'onAddOrSubtract');
+      var change = { key: component.takeoffQuantityResultKey, value: null };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(onAddOrSubtractSpy).not.toHaveBeenCalled();
+    });
+  });
+
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();

@@ -56,11 +56,12 @@ import {
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  updateLinkedViewAnnotationSuccess,
   toggleEstimatingFilters,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -325,6 +326,23 @@ export function annotationsReducer(
         annotationGroups: [...updatedList, action.payload],
         annotationsSaved: buildAnnotationsSaved([group.id]),
         isAnnotationGroupUpdated: true,
+      };
+      break;
+    }
+    case updateLinkedViewAnnotationSuccess.type: {
+      const linkedViewgroups = action.payload;
+      const updatedList = [...state.annotationGroups];
+
+      linkedViewgroups.forEach((group) => {
+        const groupIndex = updatedList.findIndex((x) => x.id === group.id);
+        if (groupIndex > -1) {
+          updatedList.splice(groupIndex, 1, group);
+        }
+      });
+
+      state = {
+        ...state,
+        annotationGroups: [...updatedList],
       };
       break;
     }

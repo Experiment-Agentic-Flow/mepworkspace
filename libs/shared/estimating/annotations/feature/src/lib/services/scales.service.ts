@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { distinctUntilChanged, map } from 'rxjs/operators';
-import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
+import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Injectable({
   providedIn: 'root',
