@@ -131,6 +131,7 @@ describe('ToolbarTemplatesComponent', () => {
       { buttonId: 'editButton', buttonTemplate: 'editAction' },
       { buttonId: 'addButton', buttonTemplate: 'addAction' },
       { buttonId: 'createButton', buttonTemplate: 'createAction' },
+      { buttonId: 'selectButton', buttonTemplate: 'selectAction' },
       { buttonId: 'customButton', buttonTemplate: 'customAction' },
     ].forEach((testCase) => {
       it(`should invoke the toolbar items click event handler when the ${testCase.buttonTemplate} item clicked`, () => {

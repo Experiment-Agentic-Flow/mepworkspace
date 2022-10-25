@@ -807,6 +807,8 @@
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
       "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
       "keyboardShortcuts": "Keyboard Shortcuts:",
       "showOrHideHelpMenu": "Show / hide this help menu",
       "autoCountSearch": "New Auto Count Search",
@@ -1017,6 +1019,7 @@
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
     "renameDrawing":"Rename Drawing",
+    "measurementSummary":"Measurement Summary",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
