@@ -21,7 +21,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || (isCanvasDisabled$ | async)"
+    [disabled]="isNoDrawing || (takeoffEditingDisabled$ | async)"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -152,7 +152,7 @@
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
-    <mep-canvas-alert *ngIf="isCanvasDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+    <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
   </div>
 
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
@@ -194,7 +194,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
-    [disabled]="isNoDrawing || (isCanvasDisabled$ | async)"
+    [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
@@ -208,7 +208,6 @@
   <mep-canvas
     *ngIf="!isPhysicalDrawing"
     id="canvas"
-    [isDisabled]="isCanvasDisabled$ | async"
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
