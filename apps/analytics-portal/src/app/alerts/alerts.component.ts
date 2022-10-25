@@ -69,6 +69,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
             notificationEndDate: alert.notificationEndDate,
             emailSharing: alert.emailSharing
           });
+          if(this.selectedItem !== null &&
+            alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
+            this.selectedItem = alerts[i];
+          }
         }
       }
 
@@ -120,9 +124,12 @@ export class AlertsComponent implements OnInit, OnDestroy {
     if(this.editing) {
       successMsg = 'Alert changes saved!';
     }
+    this.selectedItem = alert;
+    if(this.editing || this.isCreating){
+      this.ngOnInit();
+    }
     this.isCreating = false;
     this.editing = false;
-    this.selectedItem = alert;
     if (alert !== null){
       this.toastService.success(successMsg);
     }
