@@ -51,7 +51,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
       ]),
       selectedEstimateId$: EMPTY,
-      accessToken$: EMPTY,
       selectedDrawing$: of(<Drawing>{}),
       splitPriceAndLaborUnitEnabled$: of(false),
     });
@@ -532,9 +531,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
     it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimateId = '88877434532432';
-      const accessToken = '979659659-23131-2313';
       stateService.selectedEstimateId$ = of(estimateId);
-      stateService.accessToken$ = of(accessToken);
 
       const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       const dataSource = <DataSource>{
@@ -552,7 +549,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       fixture.detectChanges();
 
       const expectedRequestOptions = <RequestOptions>{
-        authorizationToken: accessToken,
         filterOptions: <FilterOptions>{
           estimateId: estimateId,
           catalog: 'Custom',
@@ -858,28 +854,28 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       it('should emit addAssemblyItem with assemblyItemQuantity and assemblyItemFrequency to 1 and drawing information', () => {
         const toastService: ToastService = TestBed.inject(ToastService);
         const successSpy = spyOn(toastService, 'success');
-  
+
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.returnValue('Successfully added item to the assembly');
-  
+
         const stateService: StateService = TestBed.inject(StateService);
         const selectedDrawing = <any>{ id: '1', name: 'Level 1' };
         stateService.selectedDrawing$ = of(selectedDrawing);
         stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
-  
+
         const expectedId = '112';
         Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
-  
+
         const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-  
+
         component.selectedCustomItems = <any>[{ id: '100' }];
         const deselectSpy = spyOn(component.shouldDeselectRow, 'next');
         const addAssemblyItemSpy = spyOn(component.addAssemblyItem, 'emit');
-  
+
         component.addCustomItemToAssembly();
-  
+
         const expectedAssembly = <any>{
           ...testcase.expectedAssembly,
           id: expectedId,
