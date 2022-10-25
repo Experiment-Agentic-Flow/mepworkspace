@@ -435,6 +435,22 @@ describe('ResultsPanelComponent', () => {
       expect(searchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
 
+    it('should emit that an item has been double clicked', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      const itemDblClickedSpy = spyOn(fixture.componentInstance.itemRowDblClicked, 'emit');
+
+      resultsComponentMock.rowDblClicked.emit();
+
+      expect(itemDblClickedSpy).toHaveBeenCalled();
+    });
+
     it('should display a busy spinner if component is busy', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
