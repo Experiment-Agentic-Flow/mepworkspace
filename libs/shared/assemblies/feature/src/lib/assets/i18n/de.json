@@ -74,5 +74,6 @@
     },
      "folderTree":{
      "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"
-    }
+    },
+    "noDataText": "Keine Artikel zum Anzeigen vorhanden."
 }
