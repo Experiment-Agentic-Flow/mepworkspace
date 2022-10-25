@@ -26,7 +26,6 @@ describe('CustomItemsOverviewComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
-      accessToken$: EMPTY,
       wbsLastCreatedNode$: EMPTY,
       currencySymbol$: EMPTY,
       isEUContent$: EMPTY,
@@ -580,14 +579,11 @@ describe('CustomItemsOverviewComponent', () => {
     >;
     const dataSource = <any>{ reload: () => {} };
     let selectedEstimateIdSubject: BehaviorSubject<string>;
-    let accessTokenSubject: BehaviorSubject<string>;
 
     beforeEach(() => {
       selectedEstimateIdSubject = new BehaviorSubject('estimate-id-1');
-      accessTokenSubject = new BehaviorSubject('access-token-1');
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = selectedEstimateIdSubject.asObservable();
-      stateService.accessToken$ = accessTokenSubject.asObservable();
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       getDataSourceConfigurationSpy = spyOn(estimateItemService, 'getDataSourceConfiguration');
       getDataSourceConfigurationSpy.and.returnValue(dataSource);
@@ -601,10 +597,6 @@ describe('CustomItemsOverviewComponent', () => {
 
     it("should setup datasource by setting catalog as 'custom' in filter options", () => {
       expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].filterOptions.catalog).toEqual(Catalog.Custom);
-    });
-
-    it('should setup datasource by setting authorization token in request option', () => {
-      expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].authorizationToken).toEqual('access-token-1');
     });
 
     it('shoule load datasource on custom items grid by given request options', () => {
