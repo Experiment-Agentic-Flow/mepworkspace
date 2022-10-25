@@ -30,11 +30,18 @@ const applicationSettingsReducer = createReducer(
       isApplicationSettingsPending: true,
     })
   ),
-  on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => ({
-    ...state,
-    applicationSettings: applicationSettings,
-    isApplicationSettingsPending: false,
-  })),
+  on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => {
+    const updatedApplicationSettings = {...applicationSettings};
+    const selectedIndustries = getSelectedIndustries(applicationSettings);
+    updatedApplicationSettings.selectedIndustries = selectedIndustries;
+
+    return {
+      ...state,
+      applicationSettings: updatedApplicationSettings,
+      isApplicationSettingsPending: false,
+    }
+
+  }),
   on(ApplicationSettingsActions.buildApplicationSettings, (state) => ({
     ...state,
     error: null,
@@ -68,13 +75,18 @@ const applicationSettingsReducer = createReducer(
   })),
   on(
     ApplicationSettingsActions.saveApplicationSettingsSuccess,
-    ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
-    (state, { applicationSettings }) => ({
-      ...state,
-      applicationSettings: applicationSettings,
-      isApplicationSettingsPending: false,
-    })
-  ),
+    ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess, (state, { applicationSettings }) => {
+      
+      const updatedApplicationSettings = {...applicationSettings};
+      const selectedIndustries = getSelectedIndustries(applicationSettings);
+      updatedApplicationSettings.selectedIndustries = selectedIndustries;
+  
+      return {
+        ...state,
+        applicationSettings: updatedApplicationSettings,
+        isApplicationSettingsPending: false,
+      }
+  }),
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,
@@ -83,4 +95,13 @@ const applicationSettingsReducer = createReducer(
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
   return applicationSettingsReducer(state, action);
+}
+
+function getSelectedIndustries(applicationSettings) {
+  //Set the selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+   return [applicationSettings.industry];
+  }
+
+  return applicationSettings.selectedIndustries;
 }

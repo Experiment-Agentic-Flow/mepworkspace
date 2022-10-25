@@ -1,18 +1,18 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ToolsService } from './tools.service';
+import { inject, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { ToolsService } from './tools.service';
 
-import { ToolsProvider } from './tools.provider';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -508,6 +508,7 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.legend,
+        toolsProvider.toggleAnnotations,
         toolsProvider.pointText,
         toolsProvider.crosshair,
         toolsProvider.copy,

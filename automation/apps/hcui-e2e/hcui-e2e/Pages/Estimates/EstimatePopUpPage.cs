@@ -58,11 +58,11 @@ namespace hcui_e2e.Pages.Estimates
       WaitHelper.WaitUntilElementExists(_byEstimatePopupContent);
       WaitHelper.WaitUntilElementExists(_byEstimateName);
       WaitHelper.WaitUntilElementToBeClickable(_estimateName);
-      ActionsHelper.SendKeys(_estimateName, estimateName);
+      ActionsHelper.ClearAndSendKeys(_estimateName, estimateName);
     }
     public void EnterEstimateId(string estimateId)
     {
-      ActionsHelper.SendKeys(_estimateId, estimateId);
+      ActionsHelper.ClearAndSendKeys(_estimateId, estimateId);
     }
     public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate)
     {

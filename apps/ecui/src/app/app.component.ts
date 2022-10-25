@@ -1,7 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -21,6 +20,8 @@ import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
+import { MultiWindowService } from 'ngx-multi-window';
+import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 
 @Component({
   selector: 'twine-root',
@@ -84,7 +85,6 @@ export class AppComponent implements OnInit {
     private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
@@ -92,7 +92,9 @@ export class AppComponent implements OnInit {
     private aptrinsicService: AptrinsicService,
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private stateService: StateService,
+    private multiWindowService: MultiWindowService
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
@@ -144,11 +146,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-        /*this.applicationSettingsFacade.companySettings$.subscribe(data=>console.log("companySettings", data))
-        this.customerFacade.customer$.subscribe(data => {
-          console.log("customer", data)
-          this.applicationSettingsFacade.loadCompanySettings(data.organization_id)
-        })*/
 
         this.userName = x.name;
         this.userEmail = x.email;
@@ -168,11 +165,6 @@ export class AppComponent implements OnInit {
           //     email: this.userEmail,
           //   });
           // }
-        }
-
-        // Check expired token
-        if (new Date(x.expires) > new Date()) {
-          this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
     this.logRocketService.initLogRocket();
@@ -260,6 +252,12 @@ export class AppComponent implements OnInit {
 
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       this.showEstimateHeader(estimate);
+    });
+
+    this.stateService.selectedEstimateItem$.subscribe((estimateItem) => {
+      if(this.location.path().match(this.drawingsURL)){
+        this.multiWindowService.name = estimateItem.estimateId;
+      }
     });
 
     this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {

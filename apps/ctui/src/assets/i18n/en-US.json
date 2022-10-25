@@ -23,7 +23,8 @@
   },
   "region": {
     "mechanical": "Mechanical",
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "hvac": "HVAC"
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Delete",

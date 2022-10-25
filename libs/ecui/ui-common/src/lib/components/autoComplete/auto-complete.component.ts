@@ -588,7 +588,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             dropdown.classList.add('show');
     }
 
-    private hideDropdown () {
+    hideDropdown () {
         const dropdown = document.getElementById(this.id + "DropDown");
         if (dropdown && dropdown.classList.contains('show'))
             dropdown.classList.remove('show');

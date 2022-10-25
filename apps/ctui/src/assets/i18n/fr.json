@@ -23,7 +23,8 @@
   },
   "region": {
     "mechanical": "CVS",
-    "electrical": "Électricité"
+    "electrical": "Électricité",
+    "hvac": "HVAC"
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Supprimer",
