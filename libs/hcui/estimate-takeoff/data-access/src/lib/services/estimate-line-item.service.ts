@@ -9,7 +9,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map } from 'rxjs/operators';
+import { map, take, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, EstimateLineItemCreationConfig, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -36,7 +37,8 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private assemblyCalculationService: AssemblyCalculationService
+    private assemblyCalculationService: AssemblyCalculationService,
+    private stateService: StateService
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -153,8 +155,6 @@ export class EstimateLineItemService {
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.authorizationToken)
-      throw new Error('Invalid options provided: authorization token was not provided!');
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
@@ -166,16 +166,19 @@ export class EstimateLineItemService {
       loadUrl =  `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
     }
 
-    let errorHandlerWithMethod: (error) => void;
+    let errorHandler: (error) => void;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
-        errorHandlerWithMethod = (error) => this.onErrorHandler(method, error);
-        return this.onBeforeSend(method, options, requestOptions);
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        return this.stateService.accessToken$.pipe(
+            tap(token => options.headers = { Authorization: `Bearer ${token}` }),
+            take(1),
+          ).toPromise();
       },
       loadUrl: loadUrl,
       updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
-      errorHandler: (error) => errorHandlerWithMethod(error),
+      errorHandler: (error) => errorHandler(error),
     };
 
     options.loadParams = {
@@ -326,14 +329,6 @@ export class EstimateLineItemService {
     };
 
     return estimateLineItem;
-  }
-
-  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-
-    return options;
   }
 
   private onErrorHandler(method, error: Error) {

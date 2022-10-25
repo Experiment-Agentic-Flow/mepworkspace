@@ -207,6 +207,19 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('measurement summary', () => {
+    it('should define COMMAND.measurementSummary', () => {
+      const canvasCommand = toolsProvider.measurementSummary;
+      expect(canvasCommand.id).toEqual('canvasMeasurementSummary');
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing);
+      expect(canvasCommand.command).toEqual(COMMAND.measurementSummary);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing);
+      expect(canvasCommand.enabled).toEqual(true);
+      expect(canvasCommand.active).toEqual(false);
+      expect(canvasCommand.state).toEqual(false);
+    })
+  });
+
   describe('toggleAnnotations', () => {
     it('should define COMMAND.toggleAnnotations', () => {
       const canvasCommand = toolsProvider.toggleAnnotations;
