@@ -1,11 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  Count,
-  SearchResult,
-  SearchTemplate,
-  RepeatSearchOptions,
+  Count, RepeatSearchOptions,
   RepeatSearchSource,
+  RepeatSearchTarget, SearchResult,
+  SearchTemplate
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
@@ -73,12 +72,12 @@ export class AutocountService {
 
   repeatSearches(
     repeatSearchSources: RepeatSearchSource[],
-    targets: Array<{ fileUrl: string }>,
+    repeatSearchTargets: RepeatSearchTarget[],
     options?: RepeatSearchOptions
   ) {
     const requestData = {
       sources: repeatSearchSources,
-      targets,
+      targets: repeatSearchTargets,
       options,
     };
 

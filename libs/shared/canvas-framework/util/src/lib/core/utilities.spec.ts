@@ -838,48 +838,4 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
-
-  describe('buildSubRegionPoints()', () => {
-    it('should return empty array for unknown workspace type', function () {
-      const result = utilities.buildSubRegionPoints({ type: 'notEvenAWorkspace' });
-      expect(result).toEqual([]);
-    });
-
-    it('should return 4 point array with coords for rectangleWorkspace', () => {
-      const rectangleWorkspace = {
-        type: 'rectangleWorkspace',
-        left: 200,
-        top: 250,
-        width: 5,
-        height: 10,
-      };
-
-      const result = utilities.buildSubRegionPoints(rectangleWorkspace);
-
-      expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(4);
-      expect(result[0]).toEqual({ x: 197.5, y: 245 });
-      expect(result[1]).toEqual({ x: 197.5, y: 255 });
-      expect(result[2]).toEqual({ x: 202.5, y: 255 });
-      expect(result[3]).toEqual({ x: 202.5, y: 245 });
-    });
-
-    it('should return point array with coords for polygonWorkspace', () => {
-      const polygonWorkspace = {
-        type: 'polygonWorkspace',
-        points: [
-          { x: 10, y: 20 },
-          { x: 35, y: 45 },
-          { x: 80, y: 110 },
-        ],
-      };
-      const result = utilities.buildSubRegionPoints(polygonWorkspace);
-
-      expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(3);
-      expect(result[0]).toEqual({ x: 10, y: 20 });
-      expect(result[1]).toEqual({ x: 35, y: 45 });
-      expect(result[2]).toEqual({ x: 80, y: 110 });
-    });
-  });
 });
