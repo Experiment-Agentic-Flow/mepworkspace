@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Assembly, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
-import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -598,10 +598,9 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
       );
     });
-
 
     it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
@@ -610,7 +609,7 @@ describe('AssembliesEffects', () => {
           longDescription: 'dimmer',
           pricePerUnit: '9BX9',
           measureType: 'Count',
-          modelSources: []
+          modelSources: [],
         },
       ] as DiscoveryItemViewModel[];
 
@@ -631,7 +630,7 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForTopazItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addTopazItem({topazItems: [topazItem] }) })
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
       );
     });
 
@@ -675,6 +674,58 @@ describe('AssembliesEffects', () => {
         hot('-a', { a: AssembliesActions.updateAssemblyItem3DFailure({ error: 'error' }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateAssemblyLocation', () => {
+    it('should dispatch an action to updateAssemblyLocationSuccess after update assembly location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'updateAssemblyLocation').and.returnValue(of({}));
+      
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.updateAssemblyLocation({
+          assemblyId: 'id',
+          destinationFolderId: 'folderId',
+          draggedRowIndex: 1,
+        }),
+      });
+
+      expect(subject.updateAssemblyLocation$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.updateAssemblyLocationSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedSuccess');
+    });
+
+    it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'updateAssemblyLocation').and.returnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+      
+      actions$ = hot('-a', {
+        a: AssembliesActions.updateAssemblyLocation({
+          assemblyId: 'id',
+          destinationFolderId: 'folderId',
+          draggedRowIndex: 1,
+        }),
+      });
+
+      expect(subject.updateAssemblyLocation$).toBeObservable(
+        hot('-a', { a: AssembliesActions.updateAssemblyLocationFailure() })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
     });
   });
 });

@@ -5,7 +5,7 @@ import {
   DragAndDropItem,
   DragAndDropStatus,
   FolderStatusMode,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -38,7 +38,7 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
-  dragAndDropItem: { status: DragAndDropStatus.none, itemRowIndex: -1 }
+  dragAndDropItem: { status: DragAndDropStatus.none, itemRowIndex: -1 },
 };
 
 const assembliesReducer = createReducer(
@@ -128,7 +128,7 @@ const assembliesReducer = createReducer(
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
-    selectedFolder: action.folder
+    selectedFolder: action.folder,
   })),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
@@ -180,19 +180,19 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.updateAssemblyLocation, (state, action) => ({
     ...state,
-    dragAndDropItem: { status: DragAndDropStatus.loading, itemRowIndex: action.draggedRowIndex }
+    dragAndDropItem: { status: DragAndDropStatus.loading, itemRowIndex: action.draggedRowIndex },
   })),
   on(AssembliesActions.updateAssemblyLocationSuccess, (state, action) => ({
     ...state,
-    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.done }
+    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.done },
   })),
   on(AssembliesActions.updateAssemblyLocationFailure, (state, action) => ({
     ...state,
-    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.failed }
+    dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.failed },
   })),
   on(AssembliesActions.updateAssemblyLocationFinished, (state, action) => ({
     ...state,
-    dragAndDropItem: initialState.dragAndDropItem
+    dragAndDropItem: initialState.dragAndDropItem,
   }))
 );
 

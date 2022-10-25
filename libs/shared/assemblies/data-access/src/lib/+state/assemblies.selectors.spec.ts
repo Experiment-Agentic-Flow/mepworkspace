@@ -2,6 +2,8 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
+  DragAndDropItem,
+  DragAndDropStatus,
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
@@ -131,6 +133,18 @@ describe('Assemblies Selectors', () => {
     storeState.assemblies.isSpinnerVisible = expectedItem;
 
     const result = assembliesQuery.getIsSpinnerVisible(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
+
+  it('getDragAndDropItem should return the drag and drop item', () => {
+    const expectedItem: DragAndDropItem = {
+      status: DragAndDropStatus.done,
+      itemRowIndex: 1,
+    };
+    storeState.assemblies.dragAndDropItem = expectedItem;
+
+    const result = assembliesQuery.getDragAndDropItem(storeState);
 
     expect(result).toEqual(expectedItem);
   });
