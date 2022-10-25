@@ -17,6 +17,7 @@
     (onOptionChanged)="gridOptionChanged($event)"
     (onSelectionChanged)="selectedRowChanged($event)"
     (onContentReady)="datasourceReady($event)"
+    (onRowDblClick)="onRowDblClicked($event)"
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
@@ -76,10 +77,10 @@
     >
       {{ config.columnDefinitions[cell.column.index].translateCellText(cell.text) }}
     </div>
-    
+
     <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
     <ng-template mepContentHost></ng-template>
-  
+
   </dx-data-grid>
   <div id="beginYourSearch"
   [hidden]="!showBeginYourSearchImage"
