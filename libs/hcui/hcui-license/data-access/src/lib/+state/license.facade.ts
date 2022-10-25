@@ -51,6 +51,7 @@ export class LicenseFacade {
   featureDevAddTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_AddTakeoff_Saga));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
   featureImproveIndustrySelection$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
+  featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
 
   constructor(private store: Store<{ license: LicenseState }>) {}

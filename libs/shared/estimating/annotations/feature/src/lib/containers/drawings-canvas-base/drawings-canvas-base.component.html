@@ -148,7 +148,7 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">

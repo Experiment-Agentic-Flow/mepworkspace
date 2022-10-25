@@ -11,6 +11,7 @@ import { map } from 'rxjs/operators';
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
   improveIndustrySelectionEnabled$: Observable<boolean>;
+  hvacIndustryEnabled$: Observable<boolean>;
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 
@@ -19,7 +20,9 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ImproveIndustrySelection));
+      map((data) => data.TruEst_ImproveIndustrySelection)
+    );
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 
   createLuckinsCustomer(name: string, region): Observable<string> {

@@ -9,7 +9,6 @@
     "ctui-content-providers-feature": "libs/ctui/content-providers/feature",
     "ctui-e2e": "apps/ctui-e2e",
     "ecui": "apps/ecui",
-    "ecui-application-settings": "libs/ecui/application-settings",
     "ecui-e2e": "apps/ecui-e2e",
     "ecui-formula-engine-data-access": "libs/ecui/twineui/formula-engine/data-access",
     "ecui-formula-engine-feature": "libs/ecui/twineui/formula-engine/feature",

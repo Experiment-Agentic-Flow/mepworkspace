@@ -57,13 +57,19 @@
       "failureDelete": "Le dossier n'a pas été supprimé",
       "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
       "addAssembliesFolder": "Ajouter un dossier",
-      "noData": "Pas de données"
+      "noData": "Pas de données",
+      "editAssembliesFolderTooltip": "Modifier le nom du dossier",
+      "selectAssembliesFolderToEditTooltip": "Sélectionner un dossier à modifier"
     },
     "manageFolder": {
       "createNewFolder": "Créer un nouveau dossier",
+      "editFolder": "Renommer le dossier",
+      "editFolderSuccess": "Le dossier a été renommé",
+      "editFolderFailure": "Le dossier n'a pas été renommé",
       "folderNameLabel": "Nom du dossier",
       "folderNameRequired": "Nom de dossier requis",
       "create": "Créer",
+      "save":"Enregistrer",
       "cancel": "Annuler",
       "addTopLevelFolder":"Ajouter un dossier racine",
       "folderNamePlaceholder": "Entrer un nom",
