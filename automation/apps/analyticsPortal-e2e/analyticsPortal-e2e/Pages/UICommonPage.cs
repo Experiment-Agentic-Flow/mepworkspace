@@ -3,9 +3,8 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
-using System.Threading;
-using System;
 using SeleniumExtras.WaitHelpers;
+using System;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -99,7 +98,6 @@ namespace analyticsPortal_e2e.Pages
 
     public void clickTileMyProfile() => profileButton.Click();
     private void pressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
-    //public void EnterUserName(string usrName) => userNameTextbox.SendKeys(usrName);
 
   }
 }

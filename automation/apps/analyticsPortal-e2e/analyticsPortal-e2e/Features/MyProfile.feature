@@ -1,124 +1,131 @@
-Feature: Test the MyProfile Modal
-  Open the MyProfile modal and validate the information on this modal
-  Verify the operation of controls on this modal that is available for all User roles
+Feature: MyProfile Modal
+  Open the MyProfile modal and validate the user information displayed
+  Verify the operation of controls for all User roles
 
-#@All
-#Scenario: Display MyProfile information for the User
-# Given the user '<UserRole>' has logged in
-# When User opens the MyProfile modal
-#	Then Profile information for this User is displayed
+@Ignore
+@All
+Scenario: Display MyProfile information for each User role
+ Given the user '<UserRole>' has logged in
+ When User opens the MyProfile modal
+ Then Profile information for this User is displayed
 
-  #   Examples:
-	# | UserRole         | 
- 	#	| Internal         | 
-	# | Manufacturer     | 
-	# | Contractor       |
+     Examples:
+	 | UserRole         |
+   | Internal         | 
+	 | Manufacturer     | 
+	 | Contractor       |
 
-#@All
- #Scenario: Edit MyProfile for the User
- # Given the user '<UserRole>' has logged in
- # When User opens the MyProfile modal
- # And Update the user-editable fields and Save
- # Then Check that changes are now displayed in MyProfile
+
+@Ignore
+@All
+ Scenario: Edit MyProfile for each User role
+  Given the user '<UserRole>' has logged in
+  When User opens the MyProfile modal
+  And Update the user-editable fields and Save
+  Then Updated information is displayed in MyProfile
   
-  #   Examples:
-	# | UserRole         | 
- 	#	| Internal         | 
-	# | Manufacturer     | 
-	# | Contractor       |
+     Examples:
+	 | UserRole         |
+   | Internal         | 
+	 | Manufacturer     | 
+	 | Contractor       |
 
-#@All
- #Scenario: Edit MyProfile - Check Cancel/no change operation
- # Given the user '<UserRole>' has logged in
- # When User opens the MyProfile modal
- # And User updates and clicks Cancel/Close buttons
- # Then Verify no change to user-editable fields
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         | 
-	# | Manufacturer     | 
-	# | Contractor       |
+@Ignore
+@All
+ Scenario: Edit MyProfile : Check Cancel/no change operation
+  Given the user '<UserRole>' has logged in
+  When User opens the MyProfile modal
+  And User makes changes and clicks Cancel/Close buttons
+  Then Verify no change to user-editable fields in MyProfile
 
-#@All
- #Scenario: Display MyProfile > Choose Company information for Internal User
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # Then Verify the default report settings are correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
+    Examples:
+	 | UserRole         | 
+ 	 | Internal         | 
+	 | Manufacturer     | 
+	 | Contractor       |
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         | 
 
-#@All
- #Scenario: Edit MyProfile - Select Contractor report
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # And User changes Report Type from Internal to Contractor
- # And User selects a Contractor company and Affiliate by drop-down control
- # Then Verify the information is correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
+@Ignore
+@All
+ Scenario: Display MyProfile : Choose A Company tab for Internal User
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button
+  Then Default report settings are displayed on Choose A Company tab
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         |
+    Examples:
+	 | UserRole |
+	 | Internal |
 
-#@All
- #Scenario: Edit MyProfile - Select Manufacturer report
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # And User changes Report Type from Internal to Manufacturer
- # And User selects a Manufacturer company and Affiliate by drop-down control
- # Then Verify the information is correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         |
+@Ignore
+@All
+ Scenario: Edit MyProfile : Choose A Company > Select Contractor report
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button and selects Contractor report type
+  And User selects a Contractor company and Affiliate
+  Then Report settings are updated on Choose a Company tab
 
-#@All
- #Scenario: Edit MyProfile - Select Internal report
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # And User changes Report Type from Contractor to Internal
- # Then Verify the information is correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
+    Examples:
+	 | UserRole         | 
+ 	 | Internal         |
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         |
 
-#@All
- #Scenario: Edit MyProfile - Select Manufacturer report by text entry
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # And User changes Report Type from Internal to Manufacturer
- # And User selects Company by text entry and selects Affiliate
- # Then Verify the information is correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
+@Ignore
+@All
+ Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button and selects Manufacturer report type
+  And User selects a Manufacturer company and Affiliate
+  Then Report settings are updated on Choose a Company tab
 
-  #  Examples:
-	# | UserRole         | 
- 	#	| Internal         |
+    Examples:
+	 | UserRole         | 
+ 	 | Internal         |
 
-#@All
- #Scenario: Edit MyProfile Choose Company - Check cancel/no change operation
- # Given the user 'Internal' has logged in
- # When User opens the MyProfile modal
- # And User clicks Choose Customer button
- # And User changes Report Type from Internal to Manufacturer
- # And User selects a Manufacturer company and Affiliate by drop-down control
- # And User clicks X to check Company field is cleared
- # And User clicks Cancel button
- # Then Verify the information is correct on this tab
- # And Navigate to Reports page and verify Report displayed is correct
 
-  #  Examples:
-	# | UserRole         | 
- 	# | Internal         |
+@Ignore
+@All
+ Scenario: Edit MyProfile : Choose A Company > Select Internal report
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button and selects Contractor report type
+  And User changes Report Type from Contractor to Internal
+  Then Report settings are updated on Choose a Company tab
+
+    Examples:
+	 | UserRole         |
+   | Internal         |
+
+
+@Ignore
+@All
+ Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report by text entry
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button and selects Manufacturer report type
+  And User selects Company and Affiliate by text-entry
+  Then Report settings are updated on Choose a Company tab
+
+    Examples:
+	 | UserRole         | 
+ 	 | Internal         |
+
+
+@Ignore
+@All
+ Scenario: Edit MyProfile : Choose A Company > Check cancel/no change operation
+  Given the user 'Internal' has logged in
+  When User opens the MyProfile modal
+  And User clicks Choose Customer button and selects Manufacturer report type
+  And User selects a Manufacturer company and Affiliate
+  And User tests X to clear setting in Company field
+  And User tests Cancel button
+  Then Verify no change to Report settings on Choose a Company tab
+
+    Examples:
+	 | UserRole         | 
+ 	 | Internal         |
