@@ -102,7 +102,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
           Assert.Equal(annotationPropertiesImperial1Undo.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(annotationPropertiesImperial1Undo.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(annotationPropertiesImperial1Undo.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(annotationPropertiesImperial1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(annotationPropertiesImperial1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(annotationPropertiesImperial1Undo.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(annotationPropertiesImperial1Undo.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperial1Undo.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -113,7 +113,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
           Assert.Equal(annotationPropertiesMetric1Undo.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(annotationPropertiesMetric1Undo.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(annotationPropertiesMetric1Undo.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(annotationPropertiesMetric1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(annotationPropertiesMetric1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(annotationPropertiesMetric1Undo.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(annotationPropertiesMetric1Undo.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetric1Undo.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
