@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using TechTalk.SpecFlow;
+using Xunit;
+using Newtonsoft.Json;
 
 namespace hcui_e2e.Steps.DrawingSteps
 {
@@ -42,7 +44,7 @@ namespace hcui_e2e.Steps.DrawingSteps
       waitHelper.WaitUntilUrlContains("drawings");
 
       string URL = _webDriverManager.WebDriver.Url;
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings",URL);
     }
 
   }

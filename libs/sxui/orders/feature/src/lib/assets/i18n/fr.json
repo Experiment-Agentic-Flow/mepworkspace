@@ -77,6 +77,8 @@
       "enabled": "Supprimer l'article de la commande",
       "disabled": "Sélectionnez un article pour le supprimer de la commande"
     },
+    "acceptIconTooltip":"Accepter la modification",
+    "declineIconTooltip":"Refuser la modification",
     "deleteConfirmation": {
       "title": "Supprimer l'article ?",
       "message": "Cette action supprimera l'article du bon de commande.",
