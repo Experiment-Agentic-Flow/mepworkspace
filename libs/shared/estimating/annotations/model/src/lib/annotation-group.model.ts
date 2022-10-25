@@ -14,6 +14,7 @@ export interface AnnotationGroup {
   subJobId?: string;
   totalIsoLength?: number;
   description?: string;
+  customDescription?: string;
 }
 
 export interface AnnotationUser {

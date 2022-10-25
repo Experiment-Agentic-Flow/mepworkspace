@@ -807,6 +807,8 @@
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
       "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
       "keyboardShortcuts": "Keyboard Shortcuts:",
       "showOrHideHelpMenu": "Show / hide this help menu",
       "autoCountSearch": "New Auto Count Search",

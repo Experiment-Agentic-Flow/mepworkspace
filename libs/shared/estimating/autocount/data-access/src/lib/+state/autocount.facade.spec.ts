@@ -3,6 +3,7 @@ import {
   Count,
   RepeatSearchOptions,
   RepeatSearchSource,
+  RepeatSearchTarget,
   SearchResult,
   SearchTemplate,
   SelectedMatch,
@@ -157,7 +158,28 @@ describe('AutocountFacade', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
 
       const searchIds = ['searchId1', 'searchId2'];
-      const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
+      const targets: RepeatSearchTarget[] = [
+        {
+          fileUrl: 'fileUrl1',
+          workspaceLabel: 'label1',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+        {
+          fileUrl: 'fileUrl2',
+          workspaceLabel: 'label2',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+      ];
 
       autocountFacade.repeatSearches(searchIds, targets);
 
@@ -172,12 +194,12 @@ describe('AutocountFacade', () => {
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,        
+        useExistingSubRegion: true,
       };
       const repeatSearchSource: RepeatSearchSource = {
         searchId: 'searchId1',
-        name: '_rename_'
-      }
+        name: '_rename_',
+      };
 
       autocountFacade.rerunSearch(repeatSearchSource, fileUrl, options);
 

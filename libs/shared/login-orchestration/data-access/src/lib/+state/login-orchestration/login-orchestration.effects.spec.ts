@@ -109,7 +109,7 @@ describe('LoginOrchestrationEffects', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
-      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
@@ -156,7 +156,7 @@ describe('LoginOrchestrationEffects', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
-      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
@@ -205,7 +205,7 @@ describe('LoginOrchestrationEffects', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
-      const customer = { id: 'accountId', name: 'accountName', sku: 'sku' } as any;
+      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
