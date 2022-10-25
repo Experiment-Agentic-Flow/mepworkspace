@@ -21,12 +21,11 @@
     },
     "companySettings": "Paramètres de l'enterprise"
   },
-  "region": {    
+  "region": {
     "mechanical": "CVS",
     "electrical": "Électricité"
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Supprimer",
-  "cancelButton": "Annuler",
-  "noDataText": "Il n'y a pas d'articles à afficher."
+  "cancelButton": "Annuler"
 }

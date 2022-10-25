@@ -27,6 +27,5 @@
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Delete",
-  "cancelButton": "Cancel",
-  "noDataText": "There are no items to display."
+  "cancelButton": "Cancel"
 }
