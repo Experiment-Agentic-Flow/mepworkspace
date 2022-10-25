@@ -1048,11 +1048,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    const columnInfo = this.getSelectedColumnInfo();
-
-    if ( ! columnInfo) {
-      return;
-    }
+    const columnInfo = this.getSelectedColumnInfo();    
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
@@ -1074,6 +1070,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     } else {
       switch (event.key) {
         case KeyboardEventKey.Escape: {
+          if ( ! columnInfo) {
+            return;
+          }
           if (this.isBooleanEditor(columnInfo) || this.isAutoCompleteEditor(columnInfo) || this.isUnitEditor(columnInfo)) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
           }
@@ -1109,6 +1108,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
         case KeyboardEventKey.ArrowUp:
         case KeyboardEventKey.ArrowDown:
+          if ( ! columnInfo) {
+            return;
+          }
           if ((this.columnUsesCustomEditor(columnInfo)) && this.customEditorIsActive) {
             event.stopPropagation();
             event.preventDefault();
@@ -1155,6 +1157,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         default:
           if (this.textEditorIsActive || this.customEditorIsActive) {
             break;
+          }
+
+          if ( ! columnInfo) {
+            return;
           }
 
           const isSpace = event.key === KeyboardEventKey.Space;

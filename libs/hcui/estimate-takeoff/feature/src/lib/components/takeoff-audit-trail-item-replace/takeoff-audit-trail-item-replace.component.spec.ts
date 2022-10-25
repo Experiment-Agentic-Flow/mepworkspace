@@ -54,7 +54,6 @@ describe('TakeoffReplaceItemComponent', () => {
         <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
-      accessToken$: of('testAccessToken'),
       selectedDrawing$: of(<Drawing>{}),
     });
 
@@ -293,7 +292,6 @@ describe('TakeoffReplaceItemComponent', () => {
     const dataSource: DataSource = <any>{};
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('id');
-    stateService.accessToken$ = of('token');
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
