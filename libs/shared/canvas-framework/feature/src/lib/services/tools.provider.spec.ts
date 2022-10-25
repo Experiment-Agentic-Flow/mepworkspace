@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { ToolsProvider } from './tools.provider';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { ToolsProvider } from './tools.provider';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
@@ -217,6 +217,17 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
       expect(canvasCommand.state).toEqual(false);
+    })
+  });
+
+  describe('toggleAnnotations', () => {
+    it('should define COMMAND.toggleAnnotations', () => {
+      const canvasCommand = toolsProvider.toggleAnnotations;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleAnnotations);
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
+      expect(canvasCommand.cssIcon).toEqual('ticons ticons-eye_visibility_off');
+      expect(canvasCommand.offCssIcon).toEqual('ticons ticons-eye_visibility');
     });
   });
 });

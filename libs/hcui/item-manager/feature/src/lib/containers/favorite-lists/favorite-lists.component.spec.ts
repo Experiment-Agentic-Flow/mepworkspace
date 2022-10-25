@@ -259,10 +259,12 @@ describe('FavoriteListsComponent', () => {
       expect(component.industryList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
     });
 
@@ -298,6 +300,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
     });
 
@@ -510,7 +513,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -581,7 +586,7 @@ describe('FavoriteListsComponent', () => {
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
       component.allIndustriesList = [
         { industry: 'Electrical', localisedIndustry: 'Électricité' },
-        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+        { industry: 'Mechanical', localisedIndustry: 'CVS' },
       ];
 
       component.editItem();
@@ -601,7 +606,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -618,7 +625,7 @@ describe('FavoriteListsComponent', () => {
       component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
       component.allIndustriesList = [
         { industry: 'Electrical', localisedIndustry: 'Électricité' },
-        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+        { industry: 'Mechanical', localisedIndustry: 'CVS' },
       ];
 
       component.editItem();
@@ -638,7 +645,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();

@@ -62,6 +62,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Prix soumis",
     "supplierPrice": "Prix du fournisseur",
+    "supplierPriceDifferentTooltip": "Le prix du fournisseur pour cet article est différent du prix soumis.",
     "quantity": "Qté",
     "submittedQuantity": "Quantité soumise",
     "supplierQuantity": "Quantité du fournisseur",
@@ -69,11 +70,15 @@
     "totalCost": "Coût total de la commande",
     "totalQuantity": "Quantité totale de la commande",
     "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
+    "noSupplierQuantityTooltip": "Le fournisseur ne peut pas fournir cet article.",
+    "supplierQuantityDifferentTooltip": "Le fournisseur ne peut pas fournir la quantité soumise pour cet article.",
     "quantityRangeWarning": "La quantité doit être supérieure à 0",
     "deleteIconTooltip": {
       "enabled": "Supprimer l'article de la commande",
       "disabled": "Sélectionnez un article pour le supprimer de la commande"
     },
+    "acceptIconTooltip":"Accepter la modification",
+    "declineIconTooltip":"Refuser la modification",
     "deleteConfirmation": {
       "title": "Supprimer l'article ?",
       "message": "Cette action supprimera l'article du bon de commande.",

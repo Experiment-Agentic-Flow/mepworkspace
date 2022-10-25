@@ -62,6 +62,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Submitted Price",
     "supplierPrice": "Supplier Price",
+    "supplierPriceDifferentTooltip": "The supplier price for this item is different than the submitted price",
     "quantity": "Qty",
     "submittedQuantity": "Submitted Quantity",
     "supplierQuantity": "Supplier Quantity",
@@ -69,11 +70,15 @@
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "noSupplierQuantityTooltip": "The supplier cannot provide this item",
+    "supplierQuantityDifferentTooltip": "The supplier cannot provide the submitted quantity for this item",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"
     },
+    "acceptIconTooltip":"Accept the requested change",
+    "declineIconTooltip":"Decline the requested change",
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",

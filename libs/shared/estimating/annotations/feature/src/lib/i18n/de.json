@@ -73,7 +73,9 @@
     "includeInLength": "In die Länge einbeziehen",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
-    "stylePresetLabel": "Voreingestellter Stil"
+    "stylePresetLabel": "Voreingestellter Stil",
+    "customDescription": "Bezeichnung",
+    "enterDescription": "Beschreibung eingeben"
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",
