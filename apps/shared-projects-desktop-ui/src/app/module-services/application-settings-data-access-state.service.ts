@@ -10,16 +10,18 @@ import { environment } from '../../environments/environment';
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
   improveIndustrySelectionEnabled$: Observable<boolean>;
+  hvacIndustryEnabled$: Observable<boolean>;
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 
-  constructor(private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
-    ) {
+  constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_ImproveIndustrySelection)
+    );
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 
   createLuckinsCustomer(): Observable<string> {

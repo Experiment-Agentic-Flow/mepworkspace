@@ -1,6 +1,7 @@
 export * from './lib/count.model';
 export * from './lib/match.model';
 export * from './lib/match-extended';
+export * from './lib/repeat-search-target.model';
 export * from './lib/repeat-search-options.model';
 export * from './lib/repeat-search-source.model';
 export * from './lib/selected-match.model';
