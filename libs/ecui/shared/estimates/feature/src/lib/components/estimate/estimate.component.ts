@@ -1037,6 +1037,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (change.key === this.variableKey) {
           let oldValue = new CanvasLink();
           let newValue: any;
+          // TODO: oldValue is backend GET value 
+          // TODO: this.variableLinkChanges need to assigned by comparing (change) with backend GET 
           if (this.variableLinkChanges) {
             oldValue.annotationId = this.variableLinkChanges.annotationId;
             oldValue.drawingId = this.variableLinkChanges.drawingId;
@@ -1073,6 +1075,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             newValue
           );
           trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+          trackableChangeUpdate.fromValues = oldValue ? trackableChangeUpdate.fromValues : {};
 
           this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
