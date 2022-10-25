@@ -94,6 +94,7 @@ export interface Annotation {
   multiPageId?: string;
   subJobId?: string;
   objects?: any;
+  points?: { x: number; y: number }[];
 }
 
 export interface MultiDrawingLink {
