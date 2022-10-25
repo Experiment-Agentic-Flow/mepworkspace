@@ -1,8 +1,8 @@
-Feature: Visit Each Page - for each User role
+Feature: Visit Each CA Page
 	To visit each page in Construction Analytics for Manufacturer role (AKA RegionIndustryId)
 
  @All
-Scenario: Visit each page in Construction Analytics for Manufacturer user
+Scenario: Visit each CA page : Manufacturer user
   Given the user 'Manufacturer' has logged in
   When User navigates to Second page in CA
 	Then Assert that correct page is displayed
@@ -19,7 +19,7 @@ Scenario: Visit each page in Construction Analytics for Manufacturer user
 
 
  @All
-  Scenario: Visit each page in Construction Analytics for Contractor user
+  Scenario: Visit each CA page : Contractor user
   Given the user 'Contractor' has logged in
   When User navigates to Second page in CA
 	Then Assert that correct page is displayed
@@ -34,7 +34,7 @@ Scenario: Visit each page in Construction Analytics for Manufacturer user
 
 
  @All
-  Scenario: Visit each page in Construction Analytics for Internal user
+  Scenario: Visit each CA page : Internal user
   Given the user 'Internal' has logged in
   When User navigates to Second page in CA
 	Then Assert that correct page is displayed
