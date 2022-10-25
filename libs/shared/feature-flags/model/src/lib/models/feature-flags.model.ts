@@ -66,6 +66,8 @@ export interface IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  CX_Distributor_Management_UK: boolean;
+  TruEst_CX_Supplier_Pricing_UK: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -144,6 +146,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
+  CX_Distributor_Management_UK: boolean;
+  TruEst_CX_Supplier_Pricing_UK: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -222,4 +226,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
+  CX_Distributor_Management_UK: false,
+  TruEst_CX_Supplier_Pricing_UK: false,
 };
