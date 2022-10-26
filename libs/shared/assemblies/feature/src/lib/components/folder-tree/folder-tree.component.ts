@@ -7,8 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  defaultEditToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -29,7 +28,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
   @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
-  @Input() dragAndDropGroup = "none";
+  @Input() dragAndDropGroup = 'none';
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
@@ -234,12 +233,22 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onAdd(e) {
     const destinationComponent = e.toComponent;
-    const destinationFolder = (destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex)))?.data as AssemblyFolder;
+    const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
+      ?.data as AssemblyFolder;
     const assemblyItem = e.itemData as Assembly;
 
     if (Boolean(destinationFolder) && Boolean(assemblyItem)) {
-      this.assembliesFacade.updateAssemblyLocation(assemblyItem.id, destinationFolder.id, e.fromIndex);
+      this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id, e.fromIndex);
     }
+  }
+
+  onFolderEdited(newFolderName) {
+    this.assembliesFacade.editFolder(this.selectedFolder.value, newFolderName);
+  }
+
+  editFolder() {
+    this.isEditFolder = true;
+    this.isManageFolderPopUpVisible = true;
   }
 
   onFolderEdited(newFolderName) {

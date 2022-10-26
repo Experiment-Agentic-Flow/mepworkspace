@@ -31,7 +31,7 @@ describe('AssembliesFacade', () => {
   };
 
   const router: Router = {
-    navigate: () => { },
+    navigate: () => {},
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -364,7 +364,6 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-
   describe('updateAssemblyItems', () => {
     it(`should dispatch an action to update items `, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -384,7 +383,33 @@ describe('AssembliesFacade', () => {
       ];
       subject.updateAssemblyItems(expectedAssemblyItems);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems }));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems })
+      );
+    });
+  });
+
+  describe('moveAssembly', () => {
+    it(`should dispatch an action to move Assembly`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.moveAssembly('assemblyId', 'destinationFolderId', 1);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.moveAssembly({
+          assemblyId: 'assemblyId',
+          destinationFolderId: 'destinationFolderId',
+          draggedRowIndex: 1,
+        })
+      );
+    });
+  });
+
+  describe('moveAssemblyFinished', () => {
+    it(`should dispatch an action to move assembly finished`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.moveAssemblyFinished();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.moveAssemblyFinished());
     });
   });
 });

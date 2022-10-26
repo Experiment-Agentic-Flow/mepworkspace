@@ -881,7 +881,7 @@ describe('FolderTreeComponent', () => {
     it('should cancel event when dropInsideItem is false', () => {
       initializeComponent();
 
-      let eventObject = { dropInsideItem: false, cancel: false }
+      let eventObject = { dropInsideItem: false, cancel: false };
       component.onDragChange(eventObject);
 
       expect(eventObject.cancel).toBeTruthy();
@@ -894,16 +894,18 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       const componentStub = {
-        getNodeByKey: () => { return { data: { id: '1235-5346' } as AssemblyFolder }; },
-        getKeyByRowIndex: () => { }
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
       };
       const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
 
-      const assemblyItem = {id: '12323'} as Assembly;
-      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 }
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 };
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.updateAssemblyLocation).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
       expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
     });
   });
