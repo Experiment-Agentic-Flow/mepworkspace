@@ -204,7 +204,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   populateNavItems() {
     let crumbs = [];
     crumbs.push({
-      name: this.translocoService.translate('itemManager.favoriteLists'),
+      name: this.translocoService.translate('itemManagerFeature.favorites.favoriteLists'),
       path: '/mycontent/favorites',
     });
     crumbs.push({
