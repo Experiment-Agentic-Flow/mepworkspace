@@ -1,8 +1,8 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -69,7 +69,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
       })
     );
   }
-  
+
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType) => {
@@ -135,31 +135,8 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
       ) {
         label = this.translocoService.translate('sharedAnnotations.sidebar.outline-label');
       }
-      if (
-        [
-          GROUP_TYPE.highlighter,
-          GROUP_TYPE.highlighterLine,
-        ].includes(groupType)
-      ) {
+      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
         label = this.translocoService.translate('sharedAnnotations.sidebar.highlighter-label');
-      }
-
-      return label;
-    })
-  );
-
-  getWidthLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
-    takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
-      let label = this.translocoService.translate('stylesFeature.style.strokeWidth');
-
-      if (
-        [
-          GROUP_TYPE.highlighter,
-          GROUP_TYPE.highlighterLine,
-        ].includes(groupType)
-      ) {
-        label = this.translocoService.translate('stylesFeature.style.highlighterWidth');
       }
 
       return label;
