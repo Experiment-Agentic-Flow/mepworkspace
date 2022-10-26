@@ -90,18 +90,25 @@ export class SolutionDetailsComponent implements OnInit {
       this.deserializedSolution.elements.forEach((element) => {
         this.selectedSolution.uniqueArticleData.forEach((articleData) => {
           if (element.propertySet.trimbleId == articleData.trimbleId) {
-            var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
-            if (matrixTransform != null) {
+            if(this.selectedSolution.uniqueArticleData.length == 1){
+              //Load without matrix transform
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
-                this.viewer.load(file, { transform: matrixTransform });
+                this.viewer.load(file, { fitToView: true });
               });
+            }else{
+              var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
+              if (matrixTransform != null) {
+                this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
+                  this.viewer.load(file, { transform: matrixTransform });
+
+                  //Focus camera after loading the model
+                  this.focusCamera();
+                });
+              }
             }
           }
         });
       });
-
-      //Focus camera after loading the preview
-      this.focusCamera();
     }
   }
 
@@ -134,6 +141,9 @@ export class SolutionDetailsComponent implements OnInit {
     viewer.tools.get(Orbit).useWorldCenter = true;
     viewer.tools.get(Zoom).useWorldCenter = true;
     viewer.applyQualityPreset(QualityPreset.HighQuality);
+
+    //Descrese the fov in order to fit in the view the bigger components
+    viewer.camera.fieldOfView = 45;
 
     viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
 
