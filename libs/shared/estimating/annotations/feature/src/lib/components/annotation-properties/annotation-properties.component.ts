@@ -113,6 +113,8 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
         GROUP_TYPE.dimensionLine,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
       ].includes(groupType);
     })
   );
@@ -132,6 +134,32 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         ].includes(groupType)
       ) {
         label = this.translocoService.translate('sharedAnnotations.sidebar.outline-label');
+      }
+      if (
+        [
+          GROUP_TYPE.highlighter,
+          GROUP_TYPE.highlighterLine,
+        ].includes(groupType)
+      ) {
+        label = this.translocoService.translate('sharedAnnotations.sidebar.highlighter-label');
+      }
+
+      return label;
+    })
+  );
+
+  getWidthLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
+    takeUntil(this.unsubscribe$),
+    map((groupType: string) => {
+      let label = this.translocoService.translate('stylesFeature.style.strokeWidth');
+
+      if (
+        [
+          GROUP_TYPE.highlighter,
+          GROUP_TYPE.highlighterLine,
+        ].includes(groupType)
+      ) {
+        label = this.translocoService.translate('stylesFeature.style.highlighterWidth');
       }
 
       return label;

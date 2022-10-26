@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
@@ -18,6 +18,7 @@ const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly unsubscribe$ = new Subject();
 
+  @Input() label = '';
   updateAnnotationStyleForm: FormGroup;
   selectedAnnotationIds: string[];
   groupId: string;
@@ -158,6 +159,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           GROUP_TYPE.searchResults,
           GROUP_TYPE.connectedLine,
           GROUP_TYPE.arrow,
+          GROUP_TYPE.highlighter,
+          GROUP_TYPE.highlighterLine,
         ].includes(annotationGroupType) ||
         (GROUP_TYPE.dimensionLine === annotationGroupType && selectedAnnotations[0]?.type === TYPE.line)
       );
@@ -178,6 +181,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         GROUP_TYPE.searchResults,
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
       ].includes(groupType);
     })
   );
