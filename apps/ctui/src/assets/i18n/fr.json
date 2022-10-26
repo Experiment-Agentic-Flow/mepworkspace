@@ -21,9 +21,10 @@
     },
     "companySettings": "Paramètres de l'enterprise"
   },
-  "region": {    
+  "region": {
     "mechanical": "CVS",
-    "electrical": "Électricité"
+    "electrical": "Électricité",
+    "hvac": "HVAC"
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Supprimer",

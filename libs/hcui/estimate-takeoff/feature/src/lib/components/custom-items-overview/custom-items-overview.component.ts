@@ -60,15 +60,15 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([selectedEstimateId, accessToken]) => {
+    this.stateService.selectedEstimateId$.pipe(
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe((selectedEstimateId) => {
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
-          authorizationToken: accessToken,
           filterOptions: filter,
         };
         this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(

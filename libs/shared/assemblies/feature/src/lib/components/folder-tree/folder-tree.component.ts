@@ -7,6 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -33,13 +34,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
-  isCreateFolderPopUpVisible = false;
+  isManageFolderPopUpVisible = false;
   //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
   folderIdsToExpand: string[] = [];
   selectedFolderId: string;
+  isEditFolder = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -180,7 +182,25 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
         itemClicked: (action: MEPToolbarItem) => {
-          this.isCreateFolderPopUpVisible = true;
+          this.isManageFolderPopUpVisible = true;
+        },
+      }),
+      createToolbarItem({
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedFolder.asObservable().pipe(map((val) => !val)),
+        tooltipText$: this.selectedFolder
+          .asObservable()
+          .pipe(
+            map((folder) =>
+              folder
+                ? this.translocoService.translate('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip')
+                : this.translocoService.translate(
+                    'assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip'
+                  )
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editFolder();
         },
       }),
       {
@@ -222,6 +242,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  onFolderEdited(newFolderName) {
+    this.assembliesFacade.editFolder(this.selectedFolder.value, newFolderName);
+  }
+
+  editFolder() {
+    this.isEditFolder = true;
+    this.isManageFolderPopUpVisible = true;
+  }
+
   deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation(
       this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
@@ -241,7 +270,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onClosePopup() {
-    this.isCreateFolderPopUpVisible = false;
+    this.isManageFolderPopUpVisible = false;
+    this.isEditFolder = false;
   }
 
   ngOnDestroy() {

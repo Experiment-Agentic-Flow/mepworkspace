@@ -33,6 +33,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();

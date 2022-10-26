@@ -27,7 +27,7 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    dragAndDropItem: {} as DragAndDropItem
+    dragAndDropItem: {} as DragAndDropItem,
   };
 
   const router: Router = {
@@ -98,6 +98,19 @@ describe('AssembliesFacade', () => {
         );
       });
     });
+  });
+
+  it('editFolder should dispatch editFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+
+    subject.editFolder(assemblyFolder, 'New');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' })
+    );
   });
 
   it('unloadFolders should dispatch a unloadFolders action', () => {

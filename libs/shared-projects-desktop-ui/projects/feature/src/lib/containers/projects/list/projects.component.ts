@@ -45,6 +45,7 @@ export class ProjectsComponent implements OnInit {
       .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
         this.toolbarItemDisabled$.next(isDisabled);
         this.selectedProjectId = selectedProjectId;
+        this.setTooltips(isDisabled);
 
         if (allUserProjects.length < 1) {
           this.setEmptyGridToolbarItems();
@@ -54,6 +55,17 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
     };
+  }
+
+  setTooltips(isDisabled: boolean) {
+    if(isDisabled) {
+      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectDisabledTooltip'));
+      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+    }
+    else {
+      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectTooltip'));
+      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
+    }
   }
 
   setEmptyGridToolbarItems() {
@@ -87,6 +99,9 @@ export class ProjectsComponent implements OnInit {
     editItem.itemClicked = (e) => {
       this.editProject(e);
     };
+
+    editItem.tooltipText$ = this.editTooltipText$;
+    selectItem.tooltipText$ = this.selectTooltipText$;
 
     this.projectsGrid.gridOptions.toolbarOptions.items = [editItem, selectItem, createItem];
     this.toolbarItems = this.projectsGrid.gridOptions.toolbarOptions.items;

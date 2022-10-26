@@ -559,6 +559,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+  it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_HVAC: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureHvacIndustry$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
   it('featureDevNodeSolver$ should return whether the current user has the TruEst_Dev_NodeSolver feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -570,6 +585,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureDevNodeSolver$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureMeasurementSummary$ should return whether the current user has the TruEst_LC_MeasurementSummary feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_LC_MeasurementSummary: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureMeasurementSummary$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

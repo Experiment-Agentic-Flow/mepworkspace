@@ -29,6 +29,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
   }
 
+  editFolder(selectedFolder, newFolderName) {
+    this.store.dispatch(AssembliesActions.editFolder({ selectedFolder, newFolderName }));
+  }
+
   unloadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }

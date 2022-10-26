@@ -1,18 +1,18 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ToolsService } from './tools.service';
+import { inject, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { ToolsService } from './tools.service';
 
-import { ToolsProvider } from './tools.provider';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -50,6 +50,7 @@ describe('ToolsService', () => {
     selectedDrawing$: of(),
     keyboardShortcuts$: of(),
     enableLinkedViewTool$: of(),
+    featureMeasurementSummary$: of(),
   } as StateService;
 
   let toolsProvider: ToolsProvider;
@@ -508,6 +509,7 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.legend,
+        toolsProvider.toggleAnnotations,
         toolsProvider.pointText,
         toolsProvider.crosshair,
         toolsProvider.copy,
@@ -571,6 +573,18 @@ describe('ToolsService', () => {
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
+    });
+
+    it('should include measurement summary tool if featureMeasurementSummary is true', () => {
+      stateService.featureMeasurementSummary$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.measurementSummary);
+    });
+
+    it('should not include measurement summary tool if featureMeasurementSummary is false', () => {
+      stateService.featureMeasurementSummary$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).not.toContain(toolsProvider.measurementSummary);
     });
   });
 
