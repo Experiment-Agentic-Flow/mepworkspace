@@ -50,21 +50,6 @@ export class AssembliesService {
   addNewFolder(folderName: string, parentFolderId: string) {
     return this.httpClient
       .post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, {
-        folderName: folderName,
-        parentFolderId: parentFolderId,
-      })
-      .pipe(
-        map((item) => {
-          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
-          return newItem;
-        })
-      );
-  }
-
-  editFolder(id: string, folderName: string, parentFolderId: string) {
-    return this.httpClient
-      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/rename`, {
-        id,
         folderName,
         parentFolderId,
       })
@@ -76,7 +61,10 @@ export class AssembliesService {
       );
   }
 
-  updateAssemblyLocation(assemblyId, destinationFolderId) {
-    return this.httpClient.put<any>(`${this.assembliesConfig.assetURI}/files/updateFile`, { fileId: assemblyId, parentFolderId: destinationFolderId });
+  moveAssembly(assemblyId: string, destinationFolderId: string) {
+    return this.httpClient.put<any>(`${this.assembliesConfig.assetURI}/files/updateFile`, {
+      fileId: assemblyId,
+      parentFolderId: destinationFolderId,
+    });
   }
 }

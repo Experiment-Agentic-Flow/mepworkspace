@@ -26,7 +26,7 @@ export class AssembliesEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stateService: StateService
-  ) { }
+  ) {}
 
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
@@ -114,21 +114,23 @@ export class AssembliesEffects {
     )
   );
 
-  updateAssemblyLocation$ = createEffect(() =>
+  moveAssembly$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.updateAssemblyLocation),
-      switchMap((action) => this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
-          );
-          return AssembliesActions.updateAssemblyLocationSuccess();
-        }),
-        catchError(() => {
-          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
-          return of(AssembliesActions.updateAssemblyLocationFailure());
-        })
-      ))
+      ofType(AssembliesActions.moveAssembly),
+      concatMap((action) =>
+        this.assembliesService.moveAssembly(action.assemblyId, action.destinationFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+            );
+            return AssembliesActions.moveAssemblySuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+            return of(AssembliesActions.moveAssemblyFailure());
+          })
+        )
+      )
     )
   );
 
