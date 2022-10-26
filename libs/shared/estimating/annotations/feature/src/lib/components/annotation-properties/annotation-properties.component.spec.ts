@@ -1,9 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -346,41 +346,6 @@ describe('AnnotationPropertiesComponent', () => {
       it('should be the correct url', () => {
         createComponent();
         expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
-      });
-    });
-  });
-
-  describe('getWidthLabel$', () => {
-    [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.rectangle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.connectedLine, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.arrow, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.circle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.pointGroup, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.highlighter, expected: 'en.stylesFeature.style.highlighterWidth' },
-      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.stylesFeature.style.highlighterWidth' },
-      { groupType: GROUP_TYPE.linkedView, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.searchBox, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.stickyNote, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.legend, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.searchResults, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.stylesFeature.style.strokeWidth' },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.stylesFeature.style.strokeWidth' },
-    ].forEach((testCase) => {
-      it(`getWidthLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
-
-        createComponent();
-
-        expect(component.getWidthLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
   });
