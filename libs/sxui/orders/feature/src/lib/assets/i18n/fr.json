@@ -53,6 +53,7 @@
     "title": "Articles de la commande",
     "subtitle": "Le fournisseur a modifié la commande que vous avez passée.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Accepter toutes les modifications",
     "itemDescription": "Description de l'article",
     "size": "Dimensions",
     "price": "Prix",
