@@ -23,7 +23,7 @@ export class ItemManagerStateService extends StateService {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
-  accessCraftTableEnabled$: Observable<any>;
+  accessCraftTableEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,

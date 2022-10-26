@@ -74,7 +74,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
         if (
-          accessCraftTableEnabled == true &&
+          accessCraftTableEnabled  &&
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
           companySettings.industry === DiscriminatorIndustry.Electrical
         ) {

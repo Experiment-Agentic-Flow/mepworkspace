@@ -12,6 +12,6 @@ export abstract class StateService {
   abstract assembliesContentProviders$: Observable<ContentProvider[]>;
   abstract improveIndustrySelectionEnabled$: Observable<boolean>;
   abstract customerId$: Observable<string>;
-  abstract accessCraftTableEnabled$: Observable<any>;
+  abstract accessCraftTableEnabled$: Observable<boolean>;
 
 }
