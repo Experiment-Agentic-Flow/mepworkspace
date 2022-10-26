@@ -187,6 +187,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+  describe('featureMeasurementSummary$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 
   it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
     const facadeSpy = spyOn(drawingsFacade, 'nextDrawing');

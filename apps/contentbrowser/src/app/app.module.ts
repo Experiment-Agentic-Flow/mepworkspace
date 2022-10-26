@@ -61,6 +61,7 @@ import { AuthorizationInterceptor, CacheInterceptor } from '@hcworkspace/teklame
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
+    { provide: 'predefinedServiceUrl', useValue: environment.predefinedServiceUrl },
     { provide: 'topazV3ApiUrl', useValue: environment.topazV3ApiUrl },
     { provide: 'gainsightKey', useValue: environment.gainsightKey },
     httpLoader,

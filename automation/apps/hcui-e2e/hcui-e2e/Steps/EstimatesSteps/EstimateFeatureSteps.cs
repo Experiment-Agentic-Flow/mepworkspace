@@ -9,6 +9,7 @@ using Shouldly;
 using System;
 using System.Threading;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.EstimatesSteps
 {
@@ -60,7 +61,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateDetailsAreDisplayedInEstimatesOverviewPageGrid()
     {
       _estimateHelper.NavigateToEstimates();
-      Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -114,8 +116,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Updated estimate details are displayed in estimate overview page grid")]
     public void ThenUpdatedEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
     {
-      _estimatesPage.ClickClearSearchIcon();
-      Equals(_estimatesPage.IsEstimateDisplayedInGrid(editEstimateName), true);
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -128,7 +130,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Updated estimate details are not displayed in estimate overview page grid")]
     public void ThenUpdatedEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
-      Equals(_estimatesPage.IsEstimateDisplayedInGrid(cancelEditEstimateName), false);
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -149,7 +152,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is deleted and estimate details are not displayed in estimate overview page grid")]
     public void ThenEstimateIsDeletedAndEstimateDetailsAreNotDisplayedInEstimateOverviewPageGrid()
     {
-      Equals(_estimatesPage.IsNoEstimatesTextDisplayed(), true);
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      Assert.False(value);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -162,7 +166,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is not deleted and estimate details are displayed in estimate overview page grid")]
     public void ThenEstimateIsNotDeletedAndEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
     {
-      Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
   }

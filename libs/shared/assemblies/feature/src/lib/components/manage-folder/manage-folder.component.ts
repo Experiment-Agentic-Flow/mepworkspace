@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -10,17 +10,20 @@ import { takeUntil } from 'rxjs/operators';
   templateUrl: './manage-folder.component.html',
   styleUrls: ['./manage-folder.component.scss'],
 })
-export class ManageFolderComponent implements OnInit, OnDestroy {
+export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() isPopUpVisible: boolean;
+  @Input() isEditFolder: boolean;
   @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
   @Output() folderAdded: EventEmitter<any> = new EventEmitter();
+  @Output() folderEdited: EventEmitter<any> = new EventEmitter();
 
   manageFolderForm: FormGroup;
   isOnSubmit = false;
   parentFolder: AssemblyFolder;
   errorKey: string = null;
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -54,6 +57,14 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
           this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
         }
       });
+
+    this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+  }
+
+  ngOnChanges(): void {
+    if (this.isEditFolder){
+      this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
+    }
   }
 
   public get showWarningForInvalidFolderName() {
@@ -70,7 +81,11 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     if (this.manageFolderForm.invalid) {
       return;
     }
-    this.addNewFolder();
+    if (this.isEditFolder) {
+      this.editFolder();
+    } else {
+      this.addNewFolder();
+    }
   }
 
   addNewFolder() {
@@ -79,6 +94,11 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
       folderName: this.manageFolderForm.get('folderName').value,
     }
     this.folderAdded.emit(newFolderData);
+  }
+
+  editFolder() {
+    let newfolderName = this.manageFolderForm.get('folderName').value;
+    this.folderEdited.emit(newfolderName);
   }
 
   closePopUp() {

@@ -53,11 +53,19 @@ export class UtilsService {
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
+      let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
+      let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
+      if (!unspecifiedCategory) {
+        return of({ selectableItems: {}, components });
+      }
       return forkJoin([
         this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges),
-        this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategoriesMap[mapKey]),
+        this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
       ]).pipe(
         map(([componentsData, dimensions]) => {
+          if (!componentsData || componentsData.lengh === 0 || !dimensions) {
+            return { selectableItems: {}, components };
+          }
           this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
           this.unspecifiedPlsCategoryData = dimensions.categoryData;
           components = componentsData;

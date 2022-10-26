@@ -8,23 +8,21 @@ import { AssembliesConfig } from '../config/assemblies.config';
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
   createFolderStructure() {
     return this.httpClient.post(`${this.assembliesConfig.assetURI}/folders/create-structure`, {});
   }
 
   getFoldersByParentId(parentId: string) {
-    return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`)
-      .pipe(
-        map((items) => {
-          const newItems = items.map((assemblyFolder) =>
-            this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId)
-          );
-          return newItems;
-        })
-      );
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`).pipe(
+      map((items) => {
+        const newItems = items.map((assemblyFolder) =>
+          this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId)
+        );
+        return newItems;
+      })
+    );
   }
 
   mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
@@ -50,11 +48,31 @@ export class AssembliesService {
   }
 
   addNewFolder(folderName: string, parentFolderId: string) {
-    return this.httpClient.post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, { folderName: folderName, parentFolderId: parentFolderId }).pipe(
-      map((item) => {
-        const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
-        return newItem;
+    return this.httpClient
+      .post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, {
+        folderName: folderName,
+        parentFolderId: parentFolderId,
       })
-    );
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+          return newItem;
+        })
+      );
+  }
+
+  editFolder(id: string, folderName: string, parentFolderId: string) {
+    return this.httpClient
+      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/rename`, {
+        id,
+        folderName,
+        parentFolderId,
+      })
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+          return newItem;
+        })
+      );
   }
 }
