@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -25,12 +25,19 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../application-services/state.service';
 
 describe('EstimateLineItemService', () => {
+  const accessTokenValue = "accessToken";
+
   beforeEach(() => {
     const configStub = {};
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
+
+    const stateServiceStub = MockService(StateService, {
+      accessToken$: of(accessTokenValue),
+    });
 
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
@@ -45,6 +52,7 @@ describe('EstimateLineItemService', () => {
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
       ],
     });
@@ -53,37 +61,6 @@ describe('EstimateLineItemService', () => {
   it('should be created', () => {
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     expect(service).toBeTruthy();
-  });
-
-  it('should validate that an authorization token has been specified', () => {
-    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemService);
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
-      return store;
-    };
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
-    };
-
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    const requestOptions: RequestOptions = {
-      authorizationToken: '',
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-      },
-    };
-    expect(() => estimateLineItemSummaryService.getDataSourceConfiguration(null, requestOptions)).toThrow();
   });
 
   it('should validate that an estimate id has been specified', () => {
@@ -108,7 +85,6 @@ describe('EstimateLineItemService', () => {
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '',
@@ -130,7 +106,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -170,7 +145,6 @@ describe('EstimateLineItemService', () => {
 
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestoptions: RequestOptions = {
-      authorizationToken: 'token',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '123',
@@ -180,13 +154,12 @@ describe('EstimateLineItemService', () => {
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-    expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${ accessTokenValue }`);
   });
 
-  it('createAssembly() should post the AssemblyLineItem with a valid children PriceLaborUnit when isPriceLaborSplitEnabled is false', () => {
+  it('createAssembly() should post the AssemblyLineItem', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'https://estimatelineitemservice';
-    const isPriceLaborSplitEnabled = false;
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -218,55 +191,12 @@ describe('EstimateLineItemService', () => {
         },
       ],
     };
-    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
+    subject.createAssembly(assembly).subscribe();
 
     const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(assembly);
     expect(assembly.children[0].priceLaborUnit).toEqual(4);
-  });
-
-  it('createAssembly() should post the AssemblyLineItem with children PriceLaborUnit 0 when isPriceLaborSplitEnabled is true', () => {
-    const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'https://estimatelineitemservice';
-    const isPriceLaborSplitEnabled = true;
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    const assembly: EstimateLineItem = <EstimateLineItem>{
-      id: '55',
-      isAssembly: true,
-      assemblyCount: 1,
-      assemblyLength: 10,
-      children: [
-        {
-          discountMultiplier: 1,
-          quantity: 2,
-          unitPrice: 3,
-          priceLaborUnit: 4,
-          laborTotal: 5,
-          measureType: ItemMeasureType.Count,
-          assemblyLength: 0,
-          assemblyCount: 1,
-        },
-        {
-          discountMultiplier: 6,
-          quantity: 7,
-          unitPrice: 8,
-          priceLaborUnit: 9,
-          laborTotal: 10,
-          measureType: ItemMeasureType.Length,
-          assemblyLength: 10,
-          assemblyCount: 0,
-        },
-      ],
-    };
-    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
-
-    const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(assembly);
-    expect(assembly.children[0].priceLaborUnit).toEqual(0);
   });
 
   it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
@@ -312,7 +242,6 @@ describe('EstimateLineItemService', () => {
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(undefined);
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '123',
@@ -340,7 +269,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
@@ -372,7 +300,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: undefined,
         estimateId: 'testEstimateId',
@@ -401,7 +328,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '5558-9666',
@@ -428,7 +354,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: '5558-9666',
@@ -593,7 +518,7 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItems(['id1', 'id2'], 'id3').subscribe();
+    subject.deleteEstimateLineItems(['id1', 'id2']).subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
     expect(request.request.method).toEqual('DELETE');
@@ -764,8 +689,8 @@ describe('EstimateLineItemService', () => {
             priceLaborUnit: 4,
             laborTotal: 5,
             measureType: ItemMeasureType.Count,
-            priceQuantity: 100,
-            laborQuantity: 10,
+            priceQuantity: 0,
+            laborQuantity: 0,
           },
           {
             discountMultiplier: 6,
@@ -774,8 +699,8 @@ describe('EstimateLineItemService', () => {
             priceLaborUnit: 9,
             laborTotal: 10,
             measureType: ItemMeasureType.Length,
-            priceQuantity: 10,
-            laborQuantity: 100,
+            priceQuantity: 0,
+            laborQuantity: 0,
           },
         ],
       };
@@ -813,7 +738,7 @@ describe('EstimateLineItemService', () => {
             discountMultiplier: 1,
             quantity: 2,
             unitPrice: 3,
-            priceLaborUnit: 4,
+            priceLaborUnit: 0,
             laborTotal: 5,
             measureType: ItemMeasureType.Count,
             priceQuantity: 100,
@@ -823,7 +748,7 @@ describe('EstimateLineItemService', () => {
             discountMultiplier: 6,
             quantity: 7,
             unitPrice: 8,
-            priceLaborUnit: 9,
+            priceLaborUnit: 0,
             laborTotal: 10,
             measureType: ItemMeasureType.Length,
             priceQuantity: 10,
@@ -871,7 +796,6 @@ describe('EstimateLineItemService', () => {
     };
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
-      authorizationToken: 'accessToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -910,7 +834,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -945,7 +868,6 @@ describe('EstimateLineItemService', () => {
     });
 
     const requestOptions: RequestOptions = {
-      authorizationToken: 'authorizationToken',
       filterOptions: <FilterOptions>{
         catalog: Catalog.Custom,
         estimateId: 'testEstimateId',
@@ -1112,7 +1034,7 @@ describe('EstimateLineItemService', () => {
   });
 
   describe('getContentItemDetails', () => {
-    it('should get the item details', () => {
+    it('should get the item details and set priceQuantity, laborQuantity with 1 and priceLaborUnit with 0 when isSplitPriceAndLaborUnitEnabled is true', () => {
       const contentItem = <ContentItem>{
         itemId: 'itemId',
         itemDescription: 'itemDescription',
@@ -1149,7 +1071,85 @@ describe('EstimateLineItemService', () => {
 
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       let estimateLineItem: EstimateLineItem;
-      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
+      subject.getContentItemDetails(mockCreationConfig, true).subscribe((result) => {
+        estimateLineItem = result;
+      });
+
+      const expectedEstimateLineItem: EstimateLineItem = <any>{
+        id: '1',
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        discountMultiplier: 1,
+        drawingId: 'drawing id 1',
+        drawingName: 'drawing 1',
+        estimateId: '1',
+        manufacturer: 'manufacturerName',
+        catalogNumber: 'catalogNumber',
+        material: 'material',
+        itemType: 'itemType',
+        measureType: ItemMeasureType.Count,
+        origin: Origin.Manual,
+        priceLaborUnit: 0,
+        priceLaborUnitDisplayValue: '1 M',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        quantity: 1,
+        sizeString: 'size',
+        sizes: [],
+        unitPrice: 100,
+        labor: 10,
+        wbsMetadata: undefined,
+        isAssembly: false,
+        assemblyItemFrequency: 1,
+        assemblyItemQuantity: 1,
+        laborTotal: 0,
+        netPrice: 0,
+        priceTotal: 0,
+      };
+
+      expect(estimateLineItem).toEqual(expectedEstimateLineItem);
+      expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
+    });
+
+    it('should get the item details and set priceQuantity, laborQuantity with 0 and priceLaborUnit with 1 when isSplitPriceAndLaborUnitEnabled is false', () => {
+      const contentItem = <ContentItem>{
+        itemId: 'itemId',
+        itemDescription: 'itemDescription',
+        catalog: Catalog.TopazNaElectrical,
+        manufacturerName: 'manufacturerName',
+        materialName: 'material',
+        priceLaborUnit: 1,
+        priceLaborUnitMeasure: 'M',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'size',
+        unitPrice: 100,
+        laborHours: 10,
+        itemType: 'itemType',
+        catalogNumber: 'catalogNumber',
+        measureType: ItemMeasureType.Count,
+        estimateId: '1',
+        quantity: 5,
+      };
+
+      const contentProvider = <any>{
+        providerKey: 'topaz-electrical-us',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentItem)),
+      };
+
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+      const mockCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: '1',
+        contentProvider: contentProvider,
+        drawingId: 'drawing id 1',
+        drawingName: 'drawing 1',
+      };
+
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      let estimateLineItem: EstimateLineItem;
+      subject.getContentItemDetails(mockCreationConfig, false).subscribe((result) => {
         estimateLineItem = result;
       });
 
@@ -1170,8 +1170,8 @@ describe('EstimateLineItemService', () => {
         origin: Origin.Manual,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1 M',
-        priceQuantity: 1,
-        laborQuantity: 1,
+        priceQuantity: 0,
+        laborQuantity: 0,
         quantity: 1,
         sizeString: 'size',
         sizes: [],
@@ -1212,7 +1212,7 @@ describe('EstimateLineItemService', () => {
 
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       let estimateLineItem: EstimateLineItem;
-      subject.getContentItemDetails(mockCreationConfig).subscribe((result) => {
+      subject.getContentItemDetails(mockCreationConfig, false).subscribe((result) => {
         estimateLineItem = result;
       });
 

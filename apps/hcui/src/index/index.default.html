@@ -5,6 +5,20 @@
     <title>Estimation MEP</title>
     <base href="/" />
 
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+    style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
+    img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.mepdevelopment.com *.mepdevelopment.net;
+    font-src 'self' fonts.gstatic.com;
+    object-src 'self';
+    connect-src 'self' wss: localhost:* *.google-analytics.com *.stage.connect.trimble.com *.trimbleplatform.ninja *.aptrinsic.com *.mepdevelopment.com *.mepdevelopment.net *.ipify.org *.lr-ingest.io *.nr-data.net *.amazonaws.com *.trimblepaas.com *.azure-api.net *.trimblecloud.com *.signalr.net *.sketchup.com;
+    worker-src 'self' blob: data:;
+    frame-src 'self' *.stage.connect.trimble.com
+    ">
+    <!-- End Content Security Policy -->
+
     <!-- default Google Tag Manager -->
     <script>
       (function (w, d, s, l, i) {

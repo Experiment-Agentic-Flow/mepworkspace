@@ -20,7 +20,9 @@
     <mep-manage-folder
       (closeManageFolderPopUp)="onClosePopup()"
       (folderAdded)="onFolderAdded($event)"
-      [isPopUpVisible]="isCreateFolderPopUpVisible"
+      [isPopUpVisible]="isManageFolderPopUpVisible"
+      (folderEdited)="onFolderEdited($event)"
+      [isEditFolder]="isEditFolder"
     >
     </mep-manage-folder>
   </div>
@@ -38,6 +40,7 @@
     (onContentReady)="onContentReady()"
     [expandedRowKeys]="folderIdsToExpand"
     [selectedRowKeys]="selectedFolderId"
+    (onCellClick)="onCellClick($event)"
   >
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>

@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -86,9 +86,9 @@ describe('Circle Tool', () => {
 
   describe('onMouseDown', () => {
     it('should add a circle object', () => {
-     circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-     const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
-      
+      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
       expect(canvas.getPointer).toHaveBeenCalled();
       expect(ObjectFactory.buildCircle).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(circle);
@@ -114,10 +114,10 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
-      
+
       circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       circleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
-      
+
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.circleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
       expect(areaTextOptions.text).toBe('Area: 12.34ft');
@@ -133,7 +133,7 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
-      
+
       circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       circleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 

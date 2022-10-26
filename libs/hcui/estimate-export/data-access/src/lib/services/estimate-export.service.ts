@@ -16,7 +16,7 @@ import {
   FinalPricingSheetTemplate,
 } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
@@ -16,17 +16,18 @@ import { LogService } from '../../../services/log.service';
 })
 export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostBinding('class') class = 'modus-content-rows';
-  @ViewChild('scoreReport', { read: ElementRef }) scoreReport: ElementRef;
-  @ViewChild('engagementTrendsReport', { read: ElementRef }) report2: ElementRef;
-  @ViewChild('adsReport', { read: ElementRef }) adsReport: ElementRef;
-  @ViewChild('searchReport', { read: ElementRef }) searchReport: ElementRef;
-  @ViewChild('marketShareReport', { read: ElementRef }) marketShareReport: ElementRef;
-  @ViewChild('quoteWinsReport', { read: ElementRef }) quoteWinsReport: ElementRef;
-  @ViewChild('quoteLossesReport', { read: ElementRef }) quoteLossesReport: ElementRef;
-  @ViewChild('downloadsReport', { read: ElementRef }) downloadsReport: ElementRef;
+  @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
 
   public subscriptions: Subscription[] = [];
   public lockPremium = true;
+  public reportTiles: {
+    title: string;
+    name: string;
+    premium: boolean;
+    report: EmbedReportViewModel;
+    element: ElementRef;
+    buttonLink: string;
+  }[];
 
   private expirationTimers: any[] = [];
 
@@ -39,7 +40,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   public get isInternalRoleSelected(): boolean {
     return this.stateService.effectiveRole === CustomerRole.internal;
   }
+
   ngAfterViewInit(): void {
+    this.addElementsToTiles();
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
       this.initReportsInternal();
     }
@@ -50,6 +53,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
 
   ngOnInit(): void {
     this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    this.createTiles();
   }
 
   ngOnDestroy(): void {
@@ -66,56 +70,49 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     } );
   }
 
+  public createTiles(){
+    this.reportTiles = [
+      {title: 'Engagement Trends', name: 'engagementTrends',
+        premium: false, report: null, element: null,
+        buttonLink: null},
+      {title: 'Advertisements', name: 'ads',
+        premium: false, report: null, element: null,
+        buttonLink: '/reports/ads'},
+      {title: 'Search', name: 'search',
+        premium: false, report: null, element: null,
+        buttonLink: '/reports/itemSearch'},
+      {title: 'Downloads', name: 'downloads',
+        premium: false, report: null, element: null,
+        buttonLink: '/reports/downloads'},
+      {title: 'Quote Wins', name: 'quoteWins',
+        premium: true, report: null, element: null,
+        buttonLink: '/reports/quotes'},
+      {title: 'Quote Losses', name: 'quoteLosses',
+        premium: true, report: null, element: null,
+        buttonLink: '/reports/quotes'},
+      {title: 'Analytics Score', name: 'score',
+        premium: true, report: null, element: null,
+        buttonLink: null}
+    ];
+  }
+
+  public addElementsToTiles() {
+    this.reportViews.forEach((reportElement, index) => {
+      this.reportTiles[index].element = reportElement;
+    });
+  }
+
   public initReportsExternal(): void {
     const ids = environment.homeReportIds.manufacturer;
     const customerGuid = this.stateService.currentUser.customerCTidv1;
 
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.score).subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.scoreReport.nativeElement, ids.score);
-      }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.engagementTrends)
+    this.reportTiles.forEach((tile) => {
+      this.subscriptions.push(
+        this.reportService.getEmbedReport(customerGuid, ids[tile.name])
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement, ids.engagementTrends);
+          this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.ads)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.adsReport.nativeElement, ids.ads);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.search)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.searchReport.nativeElement, ids.search);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.marketShare)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.marketShareReport.nativeElement, ids.marketShare);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.quoteWins)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.quoteWinsReport.nativeElement, ids.quoteWins);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.quoteLosses)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.quoteLossesReport.nativeElement, ids.quoteLosses);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getEmbedReport(customerGuid, ids.downloads)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.downloadsReport.nativeElement, ids.downloads);
-        }));
+    });
   }
 
   public initReportsInternal(): void {
@@ -126,53 +123,13 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
         this.stateService.effectiveChildCustomerId.toString() :
         this.stateService.effectiveParentCustomerId.toString();
 
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.score, role)
-      .subscribe((x: EmbedReportViewModel) => {
-        this.embedReport(x, this.scoreReport.nativeElement, ids.score);
-      }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.engagementTrends, role)
+    this.reportTiles.forEach((tile) => {
+      this.subscriptions.push(
+        this.reportService.getInternalEmbedReport(customerId, ids[tile.name], role)
         .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.report2.nativeElement, ids.engagementTrends);
+          this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.ads, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.adsReport.nativeElement, ids.ads);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.search, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.searchReport.nativeElement, ids.search);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.marketShare, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.marketShareReport.nativeElement, ids.marketShare);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.quoteWins, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.quoteWinsReport.nativeElement, ids.quoteWins);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.quoteLosses, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.quoteLossesReport.nativeElement, ids.quoteLosses);
-        }));
-
-    this.subscriptions.push(
-      this.reportService.getInternalEmbedReport(customerId, ids.downloads, role)
-        .subscribe((x: EmbedReportViewModel) => {
-          this.embedReport(x, this.downloadsReport.nativeElement, ids.downloads);
-        }));
+    });
   }
 
   public isChildCustomerSelected(): boolean {

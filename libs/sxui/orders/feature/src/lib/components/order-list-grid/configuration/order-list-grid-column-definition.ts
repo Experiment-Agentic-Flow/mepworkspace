@@ -1,3 +1,4 @@
+import { PurchaseOrderCellTemplateComponent } from './../templates/purchase-order-cell-template.component';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
@@ -18,7 +19,11 @@ export class OrderListGridColumnDefinition {
       name: 'po',
       sortOrder: 'asc',
       minWidth: 50,
-      allowSearch: true
+      allowSearch: true,
+      customCellTemplate: {
+        templateName: 'purchaseOrderTemplate',
+        component: PurchaseOrderCellTemplateComponent
+      }
     });
   }
 

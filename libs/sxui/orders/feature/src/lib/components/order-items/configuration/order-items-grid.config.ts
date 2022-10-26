@@ -16,8 +16,12 @@ export class OrderItemsGridConfig {
       this.columnDefinitions.id,
       this.columnDefinitions.description,
       this.columnDefinitions.size,
+      this.columnDefinitions.costCode,
       this.columnDefinitions.totalPrice,
+      this.columnDefinitions.supplierPrice,
       this.columnDefinitions.quantity,
+      this.columnDefinitions.supplierQuantity,
+      this.columnDefinitions.resolution,
     ];
   }
 }

@@ -66,4 +66,8 @@ test.describe('Content Browser batch change/preselection tests', () => {
         : await expect(breadcrumbNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
     })
   );
+  
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

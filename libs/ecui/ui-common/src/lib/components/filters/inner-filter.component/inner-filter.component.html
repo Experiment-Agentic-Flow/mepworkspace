@@ -19,7 +19,8 @@
                     includeMagicLabel="false"
                     alwaysShowLabel="false"
                     icon="wizard:chevrondown"
-                    [textAlign]="left"
+                    [isSvgIcon]="true"
+                    textAlign="left"
                     [source]="conditions"
                     [selectedValue]="filterSource.conditionId"
                     (onSelected)="onCondChanged($event)">

@@ -61,8 +61,11 @@ export class FiltersComponent implements OnInit {
     this.filtersStore.pipe(select(fromESShellReducer.getAvailableShapes)).subscribe((data) => {
       if (data.shapes && !!data.shapes.length && !data.shapes.every((shape) => this.shapes.includes(shape))) {
         this.shapes = data.shapes;
-        this.currentShape = data.shapes[0];
       }
+    });
+
+    this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
+        this.currentShape = data.shape;   
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
@@ -92,7 +95,7 @@ export class FiltersComponent implements OnInit {
           }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
-            this.currentFitting = this.categories.find((f) => f.id === fitting) || this.categories[0];
+            this.currentFitting = this.categories.find((category) =>  fitting.includes(category.id)) || this.categories[0];
             this.isFitting = UserConfig.OpenMode === OpenMode.ForFittings;
           }
         });

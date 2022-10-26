@@ -30,9 +30,12 @@ export const initialState: OrdersState = {
 const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
-  on(OrdersActions.loadOrdersByOrderIds, (state, { orderIds: orderIds }) => ({ ...state, orderIds })),
+  on(OrdersActions.loadOrdersByOrderIds, (state, { orderIds }) => ({ ...state, orderIds })),
   on(OrdersActions.syncOrder, (state) => ({ ...state })),
-  on(OrdersActions.syncOrderSuccess, (state, { order }) => ({ ...state, order: {...order, hasSynced: true, syncDateTime: new Date() }})),
+  on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
+    ...state,
+    order: { ...order, hasSynced: true, syncDateTime: new Date() },
+  })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],
@@ -57,18 +60,19 @@ const ordersReducer = createReducer(
   on(OrdersActions.loadOrders, (state) => ({ ...state, orders: [] })),
   on(OrdersActions.loadOrdersSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews
+    orders: action.orderViews,
   })),
-  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders:[] })),
+  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders: [] })),
   on(OrdersActions.loadOrdersByProjectIdSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews
+    orders: action.orderViews,
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
-    const orderLines = cloneDeep(state.orderLines);
+    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
+
     return {
       ...state,
       orderLines,
@@ -89,16 +93,29 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
+  on(OrdersActions.sendOrder, (state, { order }) => ({ ...state, order })),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {
       ...state,
       order: {
         ...state.order,
-        status: status
+        status: status,
       },
-      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted)
-    }
+      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
+    };
+  }),
+  on(OrdersActions.refreshStatus, (state) => {
+    const orderLines = cloneDeep(state.orderLines);
+    setupMockSupplierValues(orderLines);
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.ChangesPending,
+      },
+      orderLines,
+    };
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
@@ -108,4 +125,32 @@ const ordersReducer = createReducer(
 
 export function reducer(state: OrdersState | undefined, action: Action) {
   return ordersReducer(state, action);
+}
+
+function setupMockSupplierValues(orderLines: OrderLineViewModel[]) {
+  const mockValue = 1;
+  orderLines.forEach((order: OrderLineViewModel, index) => {
+    switch (index) {
+      case 1:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = 0;
+        break;
+      case 2:
+        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierQuantity = order.quantity;
+        break;
+      case 3:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = order.quantity - mockValue;
+        break;
+      case 4:
+        order.supplierPrice = order.totalPrice - mockValue;
+        order.supplierQuantity = order.quantity - mockValue;
+        break;
+      default:
+        order.supplierPrice = order.totalPrice;
+        order.supplierQuantity = order.quantity;
+        break;
+    }
+  });
 }

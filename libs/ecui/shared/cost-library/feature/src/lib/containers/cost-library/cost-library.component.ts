@@ -40,7 +40,6 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -80,10 +79,10 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EstimateFieldsLoader } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -240,7 +239,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //private formulaService: FormulaService,
     private chipPanelService: ChipPanelService,
     private translation: TranslocoService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private stateService: StateService,
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
@@ -270,7 +269,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.loadLibrary();
     });
 
-    this.applicationSettingsFacade.userAppData$.subscribe((userAppDataDto) => {
+    this.stateService.userSettings$.subscribe((userAppDataDto) => {
       if (userAppDataDto) {
         this.userAppData.loadFromDto(userAppDataDto);
       }
@@ -343,7 +342,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsTypeVM.connectWbsTypes(systemWbsTypes);
           const systemWbses = wbsitems.map((wbsDto) => WbsVM.fromDto(wbsDto, systemWbsTypes));
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
-          const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
+          let costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
           const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
           
@@ -366,6 +365,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
             wbsTypesForImport.push(syswt);
           });
+
+          // remove deleted costTypes for fieldname list
+          costTypes = costTypes.filter(ct => ! ct.isDeleted);
 
           const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
@@ -1383,7 +1385,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
     if (!this.userAppData.value) {
-      this.userAppData.value = { } as UserDataModelValue;
+      this.userAppData.value = { } as any;
     }
 
     if (selection) {
@@ -1394,7 +1396,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
     this.userAppData.value.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
-    this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+    this.stateService.saveUserSettings(this.userAppData.toDto());
   }
 
   onKeyUpRadioButtonSelection(event: KeyboardEvent, type: string) {
@@ -1477,12 +1479,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
         this.importItems(ops);
         this.costLibraryItemsImportModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }

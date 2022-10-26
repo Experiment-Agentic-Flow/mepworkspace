@@ -62,13 +62,13 @@ export class BaseComboComponent {
     }
 })
 export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
-    @Input() fontIcon = false;
+    @Input() isSvgIcon = false;
     @Input() icon: string;
     @Input() iconLeft: string;
     @Input() id: string;
     @Input() placeHolder: string;
     @Input() title: string;
-    @Input() textAlign: string;;
+    @Input() textAlign: string;
     @Input() disabled: boolean;
     @Input() source: any;
     @Input() selectedValue: string;

@@ -68,14 +68,6 @@ describe('SummaryNewComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  // it('should display the summary toolbar component', () => {
-  //   const fixture = TestBed.createComponent(SummaryNewComponent);
-  //   fixture.detectChanges();
-
-  //   const toolbar = fixture.debugElement.query(By.directive(SummaryToolbarComponent));
-  //   expect(toolbar).toBeTruthy();
-  // });
-
   describe('notifications', () => {
     it('should load summary notifications on load', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
@@ -156,42 +148,6 @@ describe('SummaryNewComponent', () => {
       summaryGrid.quoteContactFormChanged.emit({});
 
       expect(fixture.componentInstance.canDeactivateChanged.emit).toHaveBeenCalledWith({});
-    });
-  });
-
-  describe('Check for price update', () => {
-    const contentViewTypeSubject = new Subject<ContentViewType>();
-    let fixture: ComponentFixture<SummaryNewComponent>;
-    let priceUpdateService: PriceUpdateService;
-
-    beforeEach(() => {
-      priceUpdateService = TestBed.inject(PriceUpdateService);
-      spyOn(priceUpdateService, 'checkForPriceUpdate');
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = new BehaviorSubject('estimate-id-1').asObservable();
-      stateService.contentViewType$ = contentViewTypeSubject.asObservable();
-      fixture = TestBed.createComponent(SummaryNewComponent);
-      fixture.detectChanges();
-    });
-
-    it('should check price update for UK region', () => {
-      contentViewTypeSubject.next(ContentViewType.UK);
-
-      expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('estimate-id-1', [Catalog.Luckins]);
-    });
-
-    it('should check price update for Swiss region', () => {
-      contentViewTypeSubject.next(ContentViewType.Swiss);
-
-      expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('estimate-id-1', [Catalog.LuckinsIGH]);
-    });
-
-    it('should stop content view type stream', () => {
-      contentViewTypeSubject.next(ContentViewType.UK);
-      fixture.destroy();
-      contentViewTypeSubject.next(ContentViewType.Swiss);
-
-      expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledTimes(1);
     });
   });
 });

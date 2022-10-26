@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';

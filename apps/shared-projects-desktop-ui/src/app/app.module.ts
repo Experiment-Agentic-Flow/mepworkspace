@@ -46,7 +46,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DataPersistence } from '@nrwl/angular';
-
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
@@ -71,6 +71,9 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
+
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -151,6 +154,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedGainsightDataAccessModule,
     SharedProjectsDesktopUiProjectsDataAccessModule,
     SharedProjectsDesktopUiProjectsFeatureModule,
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
 
   bootstrap: [AppComponent],

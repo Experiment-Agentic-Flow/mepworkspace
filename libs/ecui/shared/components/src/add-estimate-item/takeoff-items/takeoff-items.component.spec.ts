@@ -41,7 +41,7 @@ describe('TakeoffItemsComponent', () => {
     const dummyElement = document.createElement("card");
     dummyElement.id = "estimate-Takeoff-items-card";
     dummyElement.scrollTop = 0;
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue({} as HTMLElement);
+    spyOn(document, 'getElementById').and.returnValue({} as HTMLElement);
 
     fixture.detectChanges();
   });

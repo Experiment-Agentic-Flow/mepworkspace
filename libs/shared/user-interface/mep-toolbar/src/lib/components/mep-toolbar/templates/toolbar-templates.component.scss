@@ -85,3 +85,54 @@
   font-size: 14px;
   color: #0d6aa8;
 }
+
+#selectContainer {
+  box-sizing: content-box;
+
+  min-width: 132px;
+  min-height: 31px;
+
+  padding: 0px;
+  margin: 0px;
+
+  /* Primary Palette/Trimble Blue */
+  border: 1px solid $col_trimble_blue;
+  border-radius: 2px;
+
+  &:has(> .button-outline-secondary:not(.btn-disabled)):hover {
+    border-color: $col_blue_light;
+    background-color: #DCEDF9;
+  }
+
+  &:has(> .button-outline-secondary.btn-disabled) {
+    border-color: rgba($col_trimble_blue, 0.3);
+  }
+
+  .button-outline-secondary {
+    margin: 0px;
+    padding: 8px 16px;
+    height: 32px;
+    width: 100%;
+    min-width: 96px;
+    min-height: 16px;
+
+    &:not(.btn-disabled) {
+      color: $col_trimble_blue;
+
+      &:active {
+        color: #0E416C;
+      }
+
+      &:hover {
+        color: $col_blue_light;
+      }
+    }
+
+    &.btn-disabled {
+      color: rgba($col_trimble_blue, 0.3);
+      background-color: $col_white;
+    }
+  }
+
+
+}

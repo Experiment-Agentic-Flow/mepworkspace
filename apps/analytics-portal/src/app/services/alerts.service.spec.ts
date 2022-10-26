@@ -4,6 +4,7 @@ import { StateService } from 'apps/analytics-portal/src/app/services/state.servi
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { CreateAlertViewModel } from '../models/create-alert-view-model';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -50,9 +51,17 @@ describe('AlertsService', () => {
   }));
 
   it('should make the correct get call when createAlert is called', fakeAsync(() => {
-    const req = new AlertViewModel();
+    const req = new CreateAlertViewModel();
     const getSpy = spyOn(http, 'post').and.returnValue(of(req));
     service.createAlert(req);
+
+    expect(getSpy).toHaveBeenCalled();
+  }));
+
+  it('should make the correct get call when editAlert is called', fakeAsync(() => {
+    const req = new AlertViewModel();
+    const getSpy = spyOn(http, 'put').and.returnValue(of(req));
+    service.editAlert(req);
 
     expect(getSpy).toHaveBeenCalled();
   }));

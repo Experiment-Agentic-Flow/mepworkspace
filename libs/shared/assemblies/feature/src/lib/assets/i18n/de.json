@@ -29,6 +29,7 @@
       "base": "Basis",
       "qty": "Menge",
       "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
+      "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
       "deleteButtonTooltip": "Artikel löschen",
       "deleteButtonDisabledTooltip": "Wählen Sie einen zu löschenden Artikel aus",
       "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",
@@ -56,19 +57,26 @@
       "failureDelete": "Ordner wurde nicht gelöscht",
       "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten",
       "addAssembliesFolder": "Ordner hinzufügen",
-      "noData": "Keine Daten"
+      "noData": "Keine Daten",
+      "editAssembliesFolderTooltip": "Ordnername bearbeiten",
+      "selectAssembliesFolderToEditTooltip": "Wählen Sie einen Ordner zum Bearbeiten"
     },
     "manageFolder": {
       "createNewFolder": "Neuen Ordner erstellen",
+      "editFolder": "Ordner umbenennen",
+      "editFolderSuccess": "Ordner wurde umbenannt",
+      "editFolderFailure": "Order wurde nicht umbenannt",
       "folderNameLabel": "Ordnername",
       "folderNameRequired": "Ordnername ist erforderlich",
       "create": "Erstellen",
+      "save": "Speichern",
       "cancel": "Abbrechen",
       "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
       "folderNamePlaceholder": "Name eingeben",
       "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
       "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
-      "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben"
+      "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
+      "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
     },
      "folderTree":{
      "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"

@@ -175,29 +175,6 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      [
-        { productType: 'Elbow 45', type: 'test' },
-        { productType: 'elbow', type: 'test' },
-      ],
-      [
-        { productType: 'Concentric Reducer', type: 'test' },
-        { productType: 'reducer', type: 'test' },
-      ],
-      [
-        { productType: 'Tee', type: 'test' },
-        { productType: 'Tee', type: 'test' },
-      ]
-    )
-    .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
-      (UserConfig as any).commonProperties = commonProperties;
-
-      (UserConfig as any).mapCommonPropertiesProductType();
-
-      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
-    });
-
-  using
-    .cases(
       ['', OpenMode.ForFlowpaths],
       [OpenMode.ForPumps, OpenMode.ForPumps],
       [OpenMode.ForValves, OpenMode.ForValves],
@@ -257,15 +234,6 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?e2etoken=${e2eAccessToken}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
-    });
-
-  using
-    .cases(['true', true], ['', undefined])
-    .it('Set show bendable pipes from URL', (showBendablePipes, expectedShowBendablePipes) => {
-      (UserConfig as any).featureFlags = {};
-      const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
-      UserConfig.setBoundObject(params);
-      expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
     });
 
   using

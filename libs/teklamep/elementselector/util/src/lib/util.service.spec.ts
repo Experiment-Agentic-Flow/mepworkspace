@@ -20,9 +20,8 @@ import {
   RoundShape,
   SelectableProperties,
 } from '..';
-import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { BehaviorSubject, of } from 'rxjs';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, Property, Dimension, category } from '@hcworkspace/teklamep/shared/content-service';
+import { of } from 'rxjs';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -71,6 +70,10 @@ describe('UtilsService', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+      },
       ],
     });
 
@@ -106,7 +109,8 @@ describe('UtilsService', () => {
         shape,
         input.category,
         'test',
-        pipeFittingsCategories
+        pipeFittingsCategories, 
+        false
       );
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
@@ -114,14 +118,15 @@ describe('UtilsService', () => {
     });
 
   [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
+    { productLine: null, fitting: 'fitting',isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:true },
   ].forEach((args) => {
     it('getSelectableProperties null productLine or fitting', async () => {
       spyOn((utilService as any).contentService, 'getCollectionList');
 
       const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories)
+        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, args.isBatchChanges)
         .toPromise();
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
@@ -131,43 +136,29 @@ describe('UtilsService', () => {
   });
 
   [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
+    { components : [{ component: 'component' }], expectedComponets:[{ component: 'component' }], dimensions: { connectionTypes : { connectionType1: '' },categoryData : [{ angle: '15' }]}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
+    { components : [], expectedComponets:[], dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Round', getCollectionListCalls:0, getDimensionForUP:0},
+    { components : null, expectedComponets:[],dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
   ].forEach((args) => {
-    it('getSelectableProperties null productLine or fitting', async () => {
-      spyOn((utilService as any).contentService, 'getCollectionList');
-
-      const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories)
-        .toPromise();
-
-      expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
-      expect(result.selectableItems).toEqual({});
-      expect(result.components).toEqual([]);
-    });
-  });
-
   it('getSelectableProperties unspecified pls', async () => {
-    const components = [{ component: 'component' }];
-    const connectionTypes = { connectionType1: '' };
-    const categoryData = [{ angle: '15' }];
+
     spyOn(utilService as any, 'addSelectableItemsForUnspecifiedPLS');
-    spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(components));
+    spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(args.components));
     spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs').and.returnValue(
-      of({ connectionTypes, categoryData })
+      of(args.dimensions)
     );
 
     const result = await utilService
-      .getSelectableProperties('discipline', 'shape', 'category', 'unspecifiedpls', pipeFittingsCategories)
+      .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories, false)
       .toPromise();
 
-    expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
-    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(1);
-    expect(result.components).toEqual(components);
-    expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(connectionTypes);
-    expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(categoryData);
+    expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(args.getCollectionListCalls);
+    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(args.getDimensionForUP);
+    expect(result.components).toEqual(args.expectedComponets);
+    expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(args.dimensions.connectionTypes);
+    expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(args.dimensions.categoryData);
   });
-
+});
   using
     .cases(
       ['DN80', MeasureUnit.DN],

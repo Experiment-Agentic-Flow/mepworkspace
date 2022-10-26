@@ -61,7 +61,7 @@
           </div>
           <div id="unit-type" class="col-2 pl-2" style="cursor: pointer">
             <bs-combo-box #comboBoxUnitType *ngIf="isEditable; else nonSelectedRowUnitType"
-              [id]="'unit-type' + unitRow?.unit?.id" [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'"
+              [id]="'unit-type' + unitRow?.unit?.id" fontSize="14px" icon="arrow_drop_down"
               iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true" [items]="localUnitTypes"
               [selectedValue]="localUnitTypes?.length > 0 ? unitRow?.unitTypeId : undefined" [textPath]="'typeName'"
               [keyPath]="'id'" [disabled]="isDisabled || unitRow?.unit.isBaseUnit || unitRow?.isAssociatedWithOtherUnit"
@@ -87,7 +87,7 @@
           </div>
           <div id="unit-system" class="col-2 pl-2 text-left" style="cursor: pointer">
             <bs-combo-box #comboBoxUnitSystem *ngIf="isEditable; else nonSelectedRowUnitSystem"
-              [id]="'unit-system' + unitRow?.unit?.id" [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'"
+              [id]="'unit-system' + unitRow?.unit?.id" fontSize="14px" icon="arrow_drop_down"
               iconSize="24px" height="37px" width="100%" menuWidth="100%" [items]="localUnitSystems"
               [selectedValue]="localUnitSystems?.length > 0 ? unitRow?.unitSystemId : undefined"
               [disabled]="isDisabled || unitRow?.unit.isBaseUnit || unitRow?.isAssociatedWithOtherUnit || unitRow?.unitSystemId === noneUnitSystemId"

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { DrawingCompareConfig, ImageName, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import { DrawingCompareConfig, ImageName, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('DrawingCompareProcessor', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
@@ -143,7 +143,7 @@ describe('DrawingCompareProcessor', () => {
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
       expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
       expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
-      
+
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
       });
@@ -169,7 +169,7 @@ describe('DrawingCompareProcessor', () => {
           return;
         }
       );
-      
+
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'original' });
@@ -229,7 +229,7 @@ describe('DrawingCompareProcessor', () => {
       const optionsSpy = spyOn(fabric.Image.prototype, 'setOptions').and.callThrough();
       spyOn(fabric.util as any, 'applyTransformToObject');
 
-      await expectAsync(drawingCompareProcessor.loadImage(imageConfig)).toBeRejected()
+      await expectAsync(drawingCompareProcessor.loadImage(imageConfig)).toBeRejected();
     });
   });
 
@@ -258,17 +258,17 @@ describe('DrawingCompareProcessor', () => {
 
   describe('addImageToCanvas()', () => {
     it('should add image to the background canvas', () => {
-        const image = new fabric.Image();
-        image.setOptions({
-          top: 75,
-          left: 150,
-          originX: 'center',
-          originY: 'center',
-          width: 2300,
-          height: 1800,
-          opacity: 1,
-          name: 'original',
-        });
+      const image = new fabric.Image();
+      image.setOptions({
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      });
 
       drawingCompareProcessor.addImageToCanvas(image);
 
@@ -277,21 +277,21 @@ describe('DrawingCompareProcessor', () => {
   });
 
   describe('hideImage()', () => {
-    [{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null].forEach(imageObject => {
+    [{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null].forEach((imageObject) => {
       it(`should do nothing if there is no matching canvas image (image is: ${JSON.stringify(imageObject)})`, () => {
-        const image = <any>{ opacity: .42, name: 'frodo' };
+        const image = <any>{ opacity: 0.42, name: 'frodo' };
         (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([image]);
 
         drawingCompareProcessor.hideImage(ImageName.revised);
 
         expect(ActiveCanvas.backgroundCanvas.getObjects).toHaveBeenCalled();
-        expect(image.opacity).toBe(.42);
+        expect(image.opacity).toBe(0.42);
       });
     });
 
     it('should find the specified image in the canvas objects and set it to hidden', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
-      const revisedImage = <any>{ opacity: .65, name: ImageName.revised };
+      const revisedImage = <any>{ opacity: 0.65, name: ImageName.revised };
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
 
       drawingCompareProcessor.hideImage(ImageName.original);
@@ -303,35 +303,38 @@ describe('DrawingCompareProcessor', () => {
 
   describe('hideAnnotations()', () => {
     it(`should not hide annotations if name values do not match`, () => {
-      const objects = [{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null];
+      const objects = [{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
 
       drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
 
       expect(ActiveCanvas.canvas.getObjects).toHaveBeenCalled();
-      expect(objects[0].opacity).toBe(.42);
-      expect(objects[1].opacity).toBe(.42);
+      expect(objects[0].opacity).toBe(0.42);
+      expect(objects[1].opacity).toBe(0.42);
     });
 
     it('should find the specified annotations in the canvas objects and set them to hidden', () => {
-      const objects = [{ opacity: 1, name: ManualAlignStep.step1 }, { opacity: .65, name: ManualAlignStep.step2 }];
+      const objects = [
+        { opacity: 1, name: ManualAlignStep.step1 },
+        { opacity: 0.65, name: ManualAlignStep.step2 },
+      ];
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
 
       drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
 
       expect(ActiveCanvas.canvas.getObjects).toHaveBeenCalled();
       expect(objects[0].opacity).toBe(0);
-      expect(objects[1].opacity).toBe(.65);
+      expect(objects[1].opacity).toBe(0.65);
     });
   });
 
   describe('removeAllAnnotations()', () => {
     it(`should not remove annotations if name values do not match`, () => {
-      const objects = <any>[{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null];
+      const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.canvas._objects = objects;
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      (ActiveCanvas.canvas.remove as jasmine.Spy).and.callFake((obj:any)=>{
-        const i = ActiveCanvas.canvas._objects.findIndex(canvasObj => canvasObj === obj);
+      (ActiveCanvas.canvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+        const i = ActiveCanvas.canvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.canvas._objects.splice(i);
       });
 
@@ -343,11 +346,14 @@ describe('DrawingCompareProcessor', () => {
     });
 
     it('should remove all annotations that were added during manual alignment', () => {
-      const objects = <any>[{ opacity: 1, name: ManualAlignStep.step1}, { opacity: 1, name: ManualAlignStep.step2}];
+      const objects = <any>[
+        { opacity: 1, name: ManualAlignStep.step1 },
+        { opacity: 1, name: ManualAlignStep.step2 },
+      ];
       ActiveCanvas.canvas._objects = objects;
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      (ActiveCanvas.canvas.remove as jasmine.Spy).and.callFake((obj:any)=>{
-        const i = ActiveCanvas.canvas._objects.findIndex(canvasObj => canvasObj === obj);
+      (ActiveCanvas.canvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+        const i = ActiveCanvas.canvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.canvas._objects.splice(i);
       });
 
@@ -361,11 +367,11 @@ describe('DrawingCompareProcessor', () => {
 
   describe('removeAllImages()', () => {
     it(`should not remove images if name values do not match`, () => {
-      const objects = <any>[{ opacity: .42, name: 'frodo' }, { opacity: .42 }, null];
+      const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.backgroundCanvas._objects = objects;
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj:any)=>{
-        const i = ActiveCanvas.backgroundCanvas._objects.findIndex(canvasObj => canvasObj === obj);
+      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+        const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
       });
 
@@ -378,14 +384,14 @@ describe('DrawingCompareProcessor', () => {
 
     it('should remove all images that were added during manual alignment', () => {
       const objects = <any>[
-        { opacity: .65, name: ImageName.revised},
-        { opacity: 0, name: ImageName.revisedNoTransformations},
-        { opacity: 1, name: ImageName.original}
+        { opacity: 0.65, name: ImageName.revised },
+        { opacity: 0, name: ImageName.revisedNoTransformations },
+        { opacity: 1, name: ImageName.original },
       ];
       ActiveCanvas.backgroundCanvas._objects = objects;
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj:any)=>{
-        const i = ActiveCanvas.backgroundCanvas._objects.findIndex(canvasObj => canvasObj === obj);
+      (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+        const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
       });
 
@@ -400,7 +406,7 @@ describe('DrawingCompareProcessor', () => {
   describe('getImageObject()', () => {
     it('should find the specified image in the canvas objects and return it', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
-      const revisedImage = <any>{ opacity: .65, name: ImageName.revised };
+      const revisedImage = <any>{ opacity: 0.65, name: ImageName.revised };
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
 
       const result = drawingCompareProcessor.getImageObject(ImageName.original);
@@ -413,7 +419,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('getCanvasCenter()', () => {
     it('should return the center values of the canvas', () => {
-      const centerSpy = (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy);
+      const centerSpy = ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy;
 
       const result = drawingCompareProcessor.getCanvasCenter();
 
@@ -430,7 +436,7 @@ describe('DrawingCompareProcessor', () => {
         top: 0,
         left: 0,
         opacity: 0,
-        name: ImageName.revised
+        name: ImageName.revised,
       });
 
       const getImageSpy = spyOn(drawingCompareProcessor, 'getImageObject').and.returnValue(revisedImage);
@@ -441,7 +447,7 @@ describe('DrawingCompareProcessor', () => {
 
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.revised);
       expect(centerSpy).toHaveBeenCalled();
-      expect(transformSpy.calls.all()[0].args[1]).toEqual([1,0,0,1,0,0]);
+      expect(transformSpy.calls.all()[0].args[1]).toEqual([1, 0, 0, 1, 0, 0]);
 
       expect(result.opacity).toBe(1);
       expect(result.name).toBe(ImageName.revisedNoTransformations);
@@ -461,6 +467,4 @@ describe('DrawingCompareProcessor', () => {
       expect(transformSpy).not.toHaveBeenCalled();
     });
   });
-
-  
 });

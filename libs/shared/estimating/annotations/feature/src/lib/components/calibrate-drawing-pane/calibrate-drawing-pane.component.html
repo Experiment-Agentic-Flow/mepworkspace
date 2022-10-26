@@ -1,0 +1,46 @@
+<div class="docked-pane" id="dockedPane">
+  <div class="pane-header" id="paneHeader">
+    <h2 id="paneHeaderText">{{ titleText }}</h2>
+  </div>
+  <div class="pane-message" id="paneMessage">
+    {{ messageText }}
+  </div>
+  <form *transloco="let t" id="paneForm" [formGroup]="paneForm">
+    <div class="pane-input-container form-group col-md-12" id="paneInputContainer">
+      <label class="pane-input-label" for="paneInput" id="paneInputLabel">
+        {{ inputLabelText }}
+        <span *ngIf="isInputRequired" class="item-required-mark">&nbsp;*</span>
+      </label>
+      <input
+        type="number"
+        id="paneInput"
+        class="t-input pane-input-field form-control input-with-icon input-with-clear"
+        [placeholder]="inputPlaceholderText"
+        [required]="isInputRequired"
+        (focus)="onInputChanged($event)"
+        (keyup)="onInputChanged($event)"
+        (change)="onInputChanged($event)"
+        min="0.001"
+        autocomplete="off"
+        formControlName="paneInput"
+        step="0.001"
+      />
+      <button
+        id="clearInputButton"
+        *ngIf="!!paneInput.value"
+        class="t-input-icon clear ticons ticons-clear"
+        (click)="clearPaneInput()"
+        placement="top"
+        ngbTooltip="{{ t('clear') }}"
+      ></button>
+    </div>
+  </form>
+  <div class="pane-button-container" id="paneButtonContainer">
+    <button id="pane-button-secondary" class="t-button secondary-color" (click)="cancel($event)">
+      {{ cancelText }}
+    </button>
+    <button id="pane-button-primary" class="t-button" (click)="submit($event)" [disabled]="isSubmitDisabled">
+      {{ submitText }}
+    </button>
+  </div>
+</div>

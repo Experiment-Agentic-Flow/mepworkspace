@@ -81,7 +81,6 @@
             width="100%"
             menuWidth="100%"
             placeholder=""
-            fontIcon="true"
             icon="arrow_drop_down"
             iconColor="#363545"
             iconSize="24px"
@@ -92,12 +91,12 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [squareBackground]="true" [pressedSquare]="'true'" 
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
-            [fontIcon]="true" [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
-            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'" [squareBackground]="true">
+            [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
+            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">
           <div style.margin-right="20px">
@@ -120,17 +119,18 @@
               [escapeKeyReverts]="false"
               [backgroundColor]="'white'"
               [divWidth]="'300px'"
+              leftIcon="search"
             ></text-input>
           </div>
             <icon-button *ngFor="let item of toolbarHelper.findItems" 
-                [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedSquare]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? false : true" [pressedCircle]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? true : false" [squareBackground]="true" [pressedColor]="'#444444'">
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
         </ng-container>
         <div class="row" style="position: absolute; right: 5px;">
           <icon-button
-              [fontIcon]="true" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
-              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed" [pressedCircle]="'true'" [squareBackground]="true" [pressedColor]="'#444444'">
+              [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
+              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
           </icon-button>
         </div>
   </div>
@@ -151,7 +151,7 @@
                 <chip-lite-delete
                     *ngFor="let chip of chipHelper.chipItems"
                     [id]="chip.id + '-sortItems'"
-                    [fontIcon]="true"
+                    [isSvgIcon]="false"
                     [customized]="true"
                     class="m-1 drop-box"
                     [label]="chip.name"
@@ -296,6 +296,7 @@
                       [isAnEmptyRow]="!selectedRowIsQuantifiable"
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
+                      [variableLinkStatus]="variableLinkStatusChanged"
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"

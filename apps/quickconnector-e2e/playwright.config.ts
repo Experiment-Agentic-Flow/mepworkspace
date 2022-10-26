@@ -1,0 +1,61 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import type { PlaywrightTestConfig } from '@playwright/test';
+import { TestOptions } from './playwright.base';
+
+const config: PlaywrightTestConfig<TestOptions> = {
+  testDir: './src/integration',
+  timeout: 30 * 9000,
+  expect: {
+    timeout: 5000,
+  },
+  use: {
+    headless: true,
+    baseURL: 'http://localhost:4200/',
+    browserName: 'chromium',
+    trace: 'off',
+  },
+  webServer: {
+    command: 'npm start quickconnector',
+    port: 4200,
+    timeout: 240 * 1000,
+  },
+  projects: [
+    {
+      name: 'local',
+      use: {
+        username: 'taftester2+MEP2@trimbleautomation.com',
+        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        url: 'https://dev-services.trimbleplatform.ninja/',
+      },
+    },
+    {
+      name: 'dev',
+      use: {
+        username: 'taftester2+MEP2@trimbleautomation.com',
+        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        url: 'https://dev-services.trimbleplatform.ninja/',
+      },
+    },
+    {
+      name: 'stg',
+      use: {
+        username: 'taftester2+MEP2@trimbleautomation.com',
+        password: 'XKrmTRK9yx3Q2jYvRfqyUXU74B5srQTh',
+        url: 'https://dev-services.trimbleplatform.ninja/',
+      },
+    },
+    {
+      name: 'prod',
+      use: {
+        username: 'taftester2+MEP2@trimbleautomation.com',
+        password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',
+        url: 'https://services.trimbleplatform.com/',
+      },
+    },
+  ],
+};
+
+export default config;

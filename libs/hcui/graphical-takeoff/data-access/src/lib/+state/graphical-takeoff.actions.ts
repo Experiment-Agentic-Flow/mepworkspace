@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
 

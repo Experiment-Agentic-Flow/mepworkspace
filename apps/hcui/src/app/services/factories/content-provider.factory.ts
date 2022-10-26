@@ -6,9 +6,9 @@ import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
-  FavoriteViewModel,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   BuildingDataContentProvider,

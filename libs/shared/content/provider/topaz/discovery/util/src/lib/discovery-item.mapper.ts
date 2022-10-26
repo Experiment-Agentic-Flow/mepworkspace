@@ -23,6 +23,8 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse, isSplitPriceLaborEn
   discoveryItem.priceLaborUnit = priceLaborDetail.priceLaborUnit;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
 
+  discoveryItem.modelSources = determineModelSources(response);
+
   return discoveryItem;
 };
 
@@ -85,5 +87,16 @@ const determinePriceLaborDetail = (
     priceLaborUnit,
   };
 };
+
+const determineModelSources = (response: DiscoveryItemResponse): string[] => {
+  const sources = [];
+  if(response.references.internalSources?.find(src => src === "BuildingData") != undefined) {
+    sources.push("buildingData");
+  }
+  if(response.contributors?.find(cont => cont.provider === "materia") != undefined) {
+    sources.push("materia");
+  }
+  return sources;
+}
 
 export const discoveryItemMapper = { mapToDiscoveryItem, determinePriceLaborDetail, componentSize };

@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/drawing-scales/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/drawing-scales/feature/**/*.ts",
+          "libs/shared/estimating/drawing-scales/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/drawing-scales/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/drawing-scales/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/drawing-scales/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-drawing-scales-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

@@ -1,6 +1,6 @@
 import Config from '../config/config';
 import Decoration from './decoration';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import Calculate from './calculate';
@@ -41,12 +41,12 @@ describe('Decoration', () => {
         {
           id: 'decoration-0-id',
           sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
-          set: () => {}
+          set: () => {},
         },
         {
           id: 'decoration-1-id',
           sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
-          set: () => {}
+          set: () => {},
         },
       ];
 
@@ -124,8 +124,8 @@ describe('Decoration', () => {
           });
 
           it('show yellow arrow when linkDecoration', function () {
-           objWithDecorations.adder = 1;
-           objWithDecorations.text = '3';
+            objWithDecorations.adder = 1;
+            objWithDecorations.text = '3';
             Config.showAdderAndElevation = false;
 
             objWithDecorations.decorations.length = 1;
@@ -140,9 +140,7 @@ describe('Decoration', () => {
             expect(decorations[0].visible).toBe(true);
             expect(decorations[0].isVisible).toBe(true);
             expect(decorations[0].hidden).toBe(false);
-
           });
-
 
           it('skip adder decoration', function () {
             objWithDecorations.adder = 1;
@@ -393,7 +391,7 @@ describe('Decoration', () => {
       const results = Decoration.drawCrossPoint(1, 1, 1, null);
 
       expect(results.line1).toBeDefined();
-      expect(results.line2).toBeDefined()
+      expect(results.line2).toBeDefined();
     });
 
     it('should set identical lineOptions for both lines', () => {
@@ -429,13 +427,13 @@ describe('Decoration', () => {
         x - radius * multiplier,
         y + radius * multiplier,
         x + radius * multiplier,
-        y - radius * multiplier
+        y - radius * multiplier,
       ];
       const line2Coords = [
         x + radius * multiplier,
         y + radius * multiplier,
         x - radius * multiplier,
-        y - radius * multiplier
+        y - radius * multiplier,
       ];
 
       const lineSpy = spyOn(fabric, 'Line').and.callThrough();
@@ -448,14 +446,13 @@ describe('Decoration', () => {
     });
   });
 
-
   describe('drawCrossPoint', () => {
     it('should return two fabric Lines', () => {
-      const results = <any> Decoration.drawLink( { position: 'left', multiDrawingLink: <any>{}});
-      const expected = <any> {
-        fill: "#FFBE00",
+      const results = <any>Decoration.drawLink({ position: 'left', multiDrawingLink: <any>{} });
+      const expected = <any>{
+        fill: '#FFBE00',
         specialType: 'linkDecoration',
-      }
+      };
       expect(results.specialType).toEqual(expected.specialType);
       expect(results.fill).toEqual(expected.fill);
     });
@@ -463,18 +460,18 @@ describe('Decoration', () => {
 
   describe('updateDecorationText', () => {
     [
-      {specialType: DecorationSpecialTypes.lengthDecoration, isChanged: true},
-      {specialType: DecorationSpecialTypes.areaDecoration, isChanged: true},
-      {specialType: DecorationSpecialTypes.perimeterDecoration, isChanged: true},
-      {specialType: DecorationSpecialTypes.adderDecoration, isChanged: true},
-      {specialType: DecorationSpecialTypes.elevationDecoration, isChanged: false},
-      {specialType: DecorationSpecialTypes.textDecoration, isChanged: false},
-      {specialType: DecorationSpecialTypes.linkDecoration, isChanged: false},
-      {specialType: 'default', isChanged: false}
-    ].forEach(({specialType, isChanged}) => {
+      { specialType: DecorationSpecialTypes.lengthDecoration, isChanged: true },
+      { specialType: DecorationSpecialTypes.areaDecoration, isChanged: true },
+      { specialType: DecorationSpecialTypes.perimeterDecoration, isChanged: true },
+      { specialType: DecorationSpecialTypes.adderDecoration, isChanged: true },
+      { specialType: DecorationSpecialTypes.elevationDecoration, isChanged: false },
+      { specialType: DecorationSpecialTypes.textDecoration, isChanged: false },
+      { specialType: DecorationSpecialTypes.linkDecoration, isChanged: false },
+      { specialType: 'default', isChanged: false },
+    ].forEach(({ specialType, isChanged }) => {
       it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {
-        const object = {length: 1, area: 1, permimeter: 1, adder: 1};
-        const decoration = {specialType: specialType, text: specialType};
+        const object = { length: 1, area: 1, permimeter: 1, adder: 1 };
+        const decoration = { specialType: specialType, text: specialType };
 
         const result = Decoration.updateDecorationText(object, decoration) !== specialType;
 

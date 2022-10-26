@@ -12,6 +12,11 @@
   "estimator": "Calculateur",
   "projectManager": "Chef de projet",
   "internalProjectId": "ID de projet interne",
+  "internalProjectIdPlaceholder": "Enter internal project ID",
   "accountProjectId": "ID de projet de comptabilité",
-  "editProjectTooltip": "Modifier le projet"
+  "editProjectTooltip": "Modifier le projet",
+  "editProjectDisabledTooltip": "To edit a project, select a project",
+  "createProject": "Créer un projet",
+  "selectProject": "Select Project",
+  "selectProjectTooltip" : "To select a project, select a row"
 }

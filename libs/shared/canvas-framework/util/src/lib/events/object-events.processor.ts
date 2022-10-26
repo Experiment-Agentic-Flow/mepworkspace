@@ -3,8 +3,8 @@ import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils
-} from '@hcworkspace/shared/annotations/util';
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -278,7 +278,7 @@ export class ObjectEventsProcessor {
 
   onSelectionCleared() {
     ActiveCanvas.canvas.requestRenderAll();
-    
+
     if (!ActiveCanvas.processEvent.select) {
       return;
     }

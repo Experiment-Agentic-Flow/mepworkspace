@@ -5,10 +5,10 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
-import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { Directive, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TakeoffMode } from '../../models/takeoff-mode';
 
 @Directive({ selector: '[readOnly]' })
 class ReadOlnyStubDirective {

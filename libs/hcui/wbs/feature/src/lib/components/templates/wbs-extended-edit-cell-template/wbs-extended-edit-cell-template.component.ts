@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
@@ -7,6 +7,7 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
   selector: 'mep-wbs-extended-edit-cell-template',
   templateUrl: './wbs-extended-edit-cell-template.component.html',
   styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: WBSGridExtensionMethods;
@@ -14,6 +15,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   isAlive = true;
   categoryActiveNodes: WbsNode[];
   selectedTags: WbsNode[] = [];
+  previousCategoryActiveNodes: WbsNode[] = [];
 
   constructor() {
     super();

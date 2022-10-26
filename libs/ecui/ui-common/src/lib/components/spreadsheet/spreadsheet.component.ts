@@ -16,7 +16,6 @@ import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
 import { PrintOptionComponent } from './print-option/print-option.component';
 import { BsComponentModalComponent } from '../modals/bs-component-modal.component/bs-component-modal.component';
-import { AutoCompleteComponent } from '../autoComplete/auto-complete.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { SearchProvider, SuggestionSelection } from '../autoComplete/search-providers';
 import { ChangeMethod } from '../../../../../utils-common/src/lib/components/change/change-method';
@@ -35,11 +34,11 @@ import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadshee
 import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
-import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
+import { StateService } from '../../application-services/state.service';
 
 export interface AutoCompleteCustomEditor {
   getTextLogic: (fieldName: string) => TextInputLogic;
@@ -140,7 +139,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.userAppData.value.gridSettings.gridOptions = gridOptions;
-    this.appSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+    this.stateService.saveUserSettings(this.userAppData.toDto());
   }
   
   getGridOptions(): GridOptions {
@@ -167,9 +166,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private licenseFacade: LicenseFacade,
     //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private stateService: StateService
   ) {
-    this.appSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+    this.stateService.userSettings$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
 
@@ -178,6 +177,11 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.helper = new SpreadsheetHelper(this);
     this.initializeBooleanComboBoxData();
   }
+
+  getGridTextInputElement(): HTMLInputElement {
+    return document.getElementById('theGridTextInput') as HTMLInputElement;  
+  }
+
 
   editColumnLabel(columnIndex: number) {
     const view = this.viewState.getViewInfo();
@@ -264,7 +268,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       const columnInfo = dc.columnInfo;
       if (item) {
         valid = true;
-        const elem = document.getElementById('theGridTextInput');
+        const elem = this.getGridTextInputElement();
 
         if (elem && elem instanceof HTMLInputElement) {
           const existingText = this.viewState.getViewStateCellEdit().getGridEditText(item, columnInfo, true);
@@ -402,10 +406,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get autoCompleteSearchProvider(): SearchProvider {
     if (this.customAutoCompleteEditor) {
-      const selection = this.viewState.getSelection();
-      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-      if (dc) {
-        return this.customAutoCompleteEditor.getSearchProvider(dc.columnInfo.fieldName);
+      const columnInfo = this.getSelectedColumnInfo();
+      if (columnInfo) {
+        return this.customAutoCompleteEditor.getSearchProvider(columnInfo.fieldName);
       }
     }
 
@@ -414,10 +417,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get autoCompleteTextInputLogic(): TextInputLogic {
     if (this.customAutoCompleteEditor) {
-      const selection = this.viewState.getSelection();
-      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-      if (dc) {
-        return this.customAutoCompleteEditor.getTextLogic(dc.columnInfo.fieldName);
+      const columnInfo = this.getSelectedColumnInfo();
+      if (columnInfo) {
+        return this.customAutoCompleteEditor.getTextLogic(columnInfo.fieldName);
       }
     }
 
@@ -426,10 +428,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get autoCompletePlaceholder(): string {
     if (this.customAutoCompleteEditor) {
-      const selection = this.viewState.getSelection();
-      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-      if (dc) {
-        return this.customAutoCompleteEditor.getPlaceholder(dc.columnInfo.fieldName);
+      const columnInfo = this.getSelectedColumnInfo();
+      if (columnInfo) {
+        return this.customAutoCompleteEditor.getPlaceholder(columnInfo.fieldName);
       }
     }
 
@@ -438,10 +439,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get autoCompleteDisabled(): boolean {
     if (this.customAutoCompleteEditor) {
-      const selection = this.viewState.getSelection();
-      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-      if (dc) {
-        return this.customAutoCompleteEditor.getDisabled(dc.columnInfo.fieldName);
+      const columnInfo = this.getSelectedColumnInfo();
+      if (columnInfo) {
+        return this.customAutoCompleteEditor.getDisabled(columnInfo.fieldName);
       }
     }
 
@@ -944,6 +944,12 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     if ( ! columnInfo)
       return undefined;
 
+    const viewRec = this.getDataItemByRowIndex(rowIndex);
+
+    return { dataItem: viewRec, columnInfo: columnInfo};
+  }
+
+  getDataItemByRowIndex(rowIndex: number): ViewRec {
     // need to figure out how to make UTs work when using this.viewState.getRowAtIndex instead of this.flexGrid.rows;
     //const row = this.viewState.getRowAtIndex(rowIndex);
     const row = this.flexGrid.rows[rowIndex];
@@ -956,7 +962,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     if ( ! viewRec)
       return undefined;
 
-    return { dataItem: viewRec, columnInfo: columnInfo};
+    return viewRec;
   }
 
   getSelectedColumnIndex(): number {
@@ -966,6 +972,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       return selection.range.column1;
 
     return -1;
+  }
+
+  
+  getSelectedColumnInfo(): ColumnInfo {
+    const index = this.getSelectedColumnIndex();
+    const columnInfo = this.viewState.getColumnAtIndex(index);
+
+    return columnInfo;
   }
 
   getSelectedRowIndex(): number {
@@ -980,7 +994,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   onTextInputKeydown(event: KeyboardEvent): void {
     if (event.ctrlKey) {
       if (event.key === 'x' || event.key === 'c') {
-        const element = document.getElementById('theGridTextInput') as HTMLInputElement;
+        const element = this.getGridTextInputElement();
         if (element) {
           const selectedText = InputUtils.getSelectedText(element);
           if (selectedText) {
@@ -1018,24 +1032,23 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.updateRegularCell();
   }
 
+  getRowCount() {
+    return this.viewState.getRowCount();
+  }
+
+  getColumnCount() {
+    return this.viewState.columns.length;
+  }
+
   // Key event handler; move it out when the right place is ready
   onKeyDownGrid(event: KeyboardEvent) {
     //console.log(`onKeyDownGrid: key=${event.key} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
-    if (this.viewState.getRowCount() <= 0) {
+    if (this.getRowCount() <= 0) {
       // rows is created as empty array, not undef
       return;
     }
 
-    const columnIndex = this.getSelectedColumnIndex();
-    const rowIndex = this.getSelectedRowIndex();
-    const dc = columnIndex >= 0 ? this.getDataItemAndColumnInfo(rowIndex, columnIndex) : undefined; //what about row selection?
-
-    //const row = this.flexGrid.selection.row;
-    //const dataItem = this.flexGrid.rows[row].dataItem;
-    //if (!dataItem || ViewRow.isDummyRow(dataItem)) {
-    if (columnIndex >= 0 && ! dc) {
-      return;
-    }
+    const columnInfo = this.getSelectedColumnInfo();    
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
@@ -1043,77 +1056,33 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    const twCol = dc ? dc.columnInfo : undefined;  //row selection?
-
-    // if (this._currentCustomEditorRow !== -1 /*&& twCol && ((this.unitComboEnabled && this.isUnitEditor(twCol)) || this.isAutoCompleteEditor(twCol) || this.isBooleanEditor(twCol))*/) {
-    //   //don't do anything if already editing in a custom editor
-    //   return;
-    // }
-
-    // this is handled by this.viewState.fieldChangeAllowed()
-    //if (twCol && this.isAssemblyRowFormulaCell(twCol.fieldName, rowIndex)) {
-    //  return;
-    //}
-
-    // numeric columns - restrict to number keys
-    // Commenting this out, because we don't assume to know what is allowable based on localization.
-    // We could probably reasonable assume to exclude letters.  But I think
-    // it makes more sense to validate the result rather than just not enter edit mode
-    /*
-    const column = this.gridColumns[columnIndex];
-    if (column !== undefined && column.dataType === DataType.Number) {
-        const key = Number(event.key);
-        if (event.key.length === 1 && event.key !== '.' && event.key !== '-' && isNaN(key) && !event.ctrlKey) {
-          event.preventDefault();
-          event.stopPropagation();
-          return;
-        }
-    }
-    */
-
-    // TODO: Improve it using switch/cmds
     if (event.key === KeyboardEventKey.Control || event.key === KeyboardEventKey.Shift || event.key === KeyboardEventKey.Alt) {
-      // lets ignore these upfront
+      // lets ignore these upfront, twe do not repond to just a Ctrl key etc pushed
     } else if (event.ctrlKey && ! event.altKey && ! event.shiftKey) {
       if (event.key === KeyboardEventKey.End) {
-        const rowCount = this.viewState.viewTable.getRowCount();
-        const columnCount = this.viewState.columns.length;
+        const rowCount = this.getRowCount();
+        const columnCount = this.getColumnCount();
         this.viewState.setSelectionToCell(rowCount - 1 , columnCount - 1);
+      } else if (event.key === KeyboardEventKey.Home) {
+        this.viewState.setSelectionToCell(0, 0);
       }
       this.commandKeyPressed.emit(event);
-      // if (event.key.length === 1) {
-      //   const keyCharacter = event.key.toUpperCase();
-      //   switch (keyCharacter) {
-      //     case 'C':
-      //       event.preventDefault();
-      //       this.clipboardCopy();
-      //       break;
-
-      //     case 'V':
-      //       event.preventDefault();
-      //       this.clipboardPaste();
-      //       break;
-
-      //     case 'X':
-      //       event.preventDefault();
-      //       this.clipboardCut();
-      //       break;
-
-      //     case 'D':
-      //       event.preventDefault();
-      //       this.filldown();
-      //       break;
-      //   }
-      // }
-    } else if(event.key === KeyboardEventKey.Escape) {
-      if(this.isBooleanEditor(twCol) || this.isAutoCompleteEditor(twCol) || this.isUnitEditor(twCol)) {
-        this.customEditEnded(this._customEditorRow, this._customEditorCol);
-      }
-      else if (this.textEditorIsActive) {
-        this.customEditEnded(this._textEditorRow, this._textEditorCol);
-      }
     } else {
       switch (event.key) {
+        case KeyboardEventKey.Escape: {
+          if ( ! columnInfo) {
+            return;
+          }
+          if (this.isBooleanEditor(columnInfo) || this.isAutoCompleteEditor(columnInfo) || this.isUnitEditor(columnInfo)) {
+            this.customEditEnded(this._customEditorRow, this._customEditorCol);
+          }
+          else if (this.textEditorIsActive) {
+            this.customEditEnded(this._textEditorRow, this._textEditorCol);
+          }
+        
+          break; 
+        }
+        
         case KeyboardEventKey.Delete:
           //commented the below line for MEPTW-1955, Pressing the delete to clear the text when the grid cell is in edit mode
           // event.preventDefault();
@@ -1139,7 +1108,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
         case KeyboardEventKey.ArrowUp:
         case KeyboardEventKey.ArrowDown:
-          if ((twCol && this.columnUsesCustomEditor(twCol)) && this.customEditorIsActive) {
+          if ( ! columnInfo) {
+            return;
+          }
+          if ((this.columnUsesCustomEditor(columnInfo)) && this.customEditorIsActive) {
             event.stopPropagation();
             event.preventDefault();
           }
@@ -1187,28 +1159,35 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             break;
           }
 
+          if ( ! columnInfo) {
+            return;
+          }
+
           const isSpace = event.key === KeyboardEventKey.Space;
           const isF2 = event.key === KeyboardEventKey.F2;
+          const rowIndex = this.getSelectedRowIndex();
+          const columnIndex = this.getSelectedColumnIndex();
+          const dataItem = this.getDataItemByRowIndex(rowIndex);
 
           if (isSpace) {
             event.stopPropagation();
             event.preventDefault();
           }
 
-          if (twCol && this.isChoosable && this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn) {
+          if (this.isChoosable && this.isChoosable(dataItem, columnInfo.fieldName).isChoosableColumn) {
             if (isF2) {
               this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex});
             }
             break;
           }
 
-          if (this.isAutoCompleteEditor(twCol) && isF2) {
+          if (this.isAutoCompleteEditor(columnInfo) && isF2) {
             //this case is already handled in onKeyUpGrid
             break;
           }
 
           const key = isF2 ? undefined : event.key;
-          if (this.isBooleanEditor(twCol)) {
+          if (this.isBooleanEditor(columnInfo)) {
             if (isSpace)
               this.startEditing(rowIndex, columnIndex);
           } else if ((!key || key.length === 1 || key === "")) {
@@ -1264,8 +1243,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     const selection = this.viewState.getSelection();
     let row = selection.range.row1;
     let column = selection.range.column1;
-    let rowCount = this.viewState.viewTable.getRowCount();
-    let columnCount = this.viewState.columns.length;
+    let rowCount = this.getRowCount();
+    let columnCount = this.getColumnCount();
     const doWrapAround = true;
 
     const newRowColumn = ViewSelection.moveSelectedCellBy(row, column, rowIncr, columnIncr, rowCount, columnCount, doWrapAround);
@@ -1538,7 +1517,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   showInsertColumnModal() {
     this.insertColumn.init();
     this.insertColumnModal.show();
-    document.getElementById('searchTextInput').focus();
+    const elem = this.getGridTextInputElement();
+    if (elem)
+      elem.focus();
   }
 
   get insertColumnModalStyle(): { [key: string]: string } {
@@ -1724,7 +1705,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     const columIndex = this.getSelectedColumnIndex();
     const rowIndex = this.getSelectedRowIndex();
     if (rowIndex >= 0 && columIndex >= 0) {
-      if (!key || key == "F2") {
+      if (!key || key == KeyboardEventKey.F2) {
         //const column = this.viewState.getColumns()[col];
         text = this.viewState.getViewStateCellEdit().getGridEditText(viewRec, twCol, true);
       }
@@ -1820,7 +1801,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.clipboardModal.hide();
     if (!value) {
       this.userAppData.value.settings[SpreadsheetComponent.keyContAskClipboardFF] = true;
-      this.appSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+      this.stateService.saveUserSettings(this.userAppData.toDto());
     }
   }
 }

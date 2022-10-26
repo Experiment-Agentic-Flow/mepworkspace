@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -20,7 +20,7 @@ describe('StickyNoteTool', () => {
           setCoords: jasmine.createSpy('obj.setCoords'),
           enterEditing: jasmine.createSpy('obj.enterEditing'),
           selectAll: jasmine.createSpy('obj.selectAll'),
-          canvas: Object.assign ({setActiveObject: jasmine.createSpy('obj.setActiveObject')})
+          canvas: Object.assign({ setActiveObject: jasmine.createSpy('obj.setActiveObject') }),
         },
         options,
         {
@@ -55,7 +55,7 @@ describe('StickyNoteTool', () => {
     it('should return false if tool name is not stickyNote', () => {
       //Arrange
       ActiveTool.tool.name = '';
-      
+
       //Act
       const result = stickyNoteTool.isActive();
 
@@ -66,7 +66,7 @@ describe('StickyNoteTool', () => {
     it('should return false if ActiveMode.mode.name has value MODES.pan', () => {
       //Arrange
       ActiveMode.mode.name = MODES.pan;
-      
+
       //Act
       const result = stickyNoteTool.isActive();
 
@@ -78,10 +78,10 @@ describe('StickyNoteTool', () => {
       //Arrange
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.stickyNote;
       ActiveMode.mode.name = MODES.select;
-      
+
       //Act
       const result = stickyNoteTool.isActive();
-      
+
       //Assert
       expect(result).toEqual(true);
     });
