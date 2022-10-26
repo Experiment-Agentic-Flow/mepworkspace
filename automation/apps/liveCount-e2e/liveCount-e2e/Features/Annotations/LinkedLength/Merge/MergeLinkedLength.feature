@@ -90,7 +90,7 @@ Scenario: Merge placed linked length annotation into another linked length annot
 
 
 @mergeLength @cancelMerge
-Scenario: Cancel linked lenth run merge
+Scenario: Cancel linked length run merge
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale

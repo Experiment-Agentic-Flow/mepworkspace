@@ -229,13 +229,13 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],
 ]);
 
-export const unspecifiedCategoriesMap: Record<string, string>={
+export const unspecifiedCategoriesMap: Map<string,Record<string, string>>=new Map([[RectangularShape, {
   'duct': 'FLOWPATHRECT',
   'elbow':'BENDRECT',
   'tee':'TEERECT', 
   'coupling':'COUPLINGRECT',
   'reducer':'REDUCERRECT'
-}
+}]]);
 
 /**
  * scss classes
