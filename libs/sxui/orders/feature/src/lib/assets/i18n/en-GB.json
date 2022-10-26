@@ -53,6 +53,7 @@
     "title": "Items in Order",
     "subtitle": "The supplier has changes to your requested order.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Accept All Changes",
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",

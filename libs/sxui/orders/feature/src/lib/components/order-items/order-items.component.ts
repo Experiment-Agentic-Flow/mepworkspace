@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -63,6 +63,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
+  isAcceptAllChangesEnabled$: Observable<boolean>;
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -82,6 +83,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
+      this.setVisibilityOfAcceptAllChangesButton();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
@@ -310,6 +312,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.synOrderButtonClicked.emit(event);
   };
 
+  acceptAllChanges() {
+    const orderLinesIds = this.selectedOrderLines
+      .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
+      .map((orderLine) => orderLine.id);
+    this.ordersFacade.orderLineResolutionStatus(orderLinesIds, ResolutionEnum.Accepted);
+  }
+
   public syncOrder() {
     this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
@@ -362,6 +371,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
+
+  private setVisibilityOfAcceptAllChangesButton() {
+    this.isAcceptAllChangesEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+  }
+
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+    return (
+      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      orderLine.supplierQuantity > 0
+    );
   }
 
   private calculateOrderTotal(field: string): Observable<number> {
