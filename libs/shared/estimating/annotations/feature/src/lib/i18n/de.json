@@ -84,6 +84,7 @@
     "fill-label": "Füllung",
     "outline-label": "Umriss",
     "line-label": "Linie",
+    "highlighter-label": "Textmarker",
     "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen."
   },
   "canvas": {
