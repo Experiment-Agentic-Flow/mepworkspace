@@ -26,7 +26,7 @@ export class AssembliesEffects {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stateService: StateService
-  ) { }
+  ) {}
 
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
@@ -97,19 +97,20 @@ export class AssembliesEffects {
   updateAssemblyLocation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.updateAssemblyLocation),
-      //why switchMap ?
-      switchMap((action) => this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
-          );
-          return AssembliesActions.updateAssemblyLocationSuccess();
-        }),
-        catchError(() => {
-          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
-          return of(AssembliesActions.updateAssemblyLocationFailure());
-        })
-      ))
+      concatMap((action) =>
+        this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+            );
+            return AssembliesActions.updateAssemblyLocationSuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+            return of(AssembliesActions.updateAssemblyLocationFailure());
+          })
+        )
+      )
     )
   );
 
@@ -277,7 +278,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
-    hasMateria3DImage: item.modelSources.find(cont => cont === "materia") !== undefined
+    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
   };
 
   return topazItem;

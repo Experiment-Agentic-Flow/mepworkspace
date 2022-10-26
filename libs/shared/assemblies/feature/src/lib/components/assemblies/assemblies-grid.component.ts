@@ -80,9 +80,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         } else if (draggedItem.status === DragAndDropStatus.failed) {
           const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
           this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
-
-          this.assembliesFacade.updateAssemblyLocationFinished(); //way cleanup only on failed ?
+         
         }
+        this.assembliesFacade.updateAssemblyLocationFinished(); 
       });
   }
 
