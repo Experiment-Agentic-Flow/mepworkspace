@@ -34,6 +34,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "copy":
           _canvasContextMenuPage.ClickCopyContextMenu();
           break;
+        case "delete":
+          _canvasContextMenuPage.ClickDeleteContextMenu();
+          break;
         case "elevation":
           _canvasContextMenuPage.ClickElevationContextMenu();
           break;
@@ -56,6 +59,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
           break;
       }
     }
-
   }
 }

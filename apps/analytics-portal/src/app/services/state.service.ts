@@ -270,15 +270,6 @@ export class StateService {
     this.setAlerts(alertList);
   }
 
-  public editAlert(alert: AlertViewModel){
-    const alertList = this.alerts;
-    const index = alertList.indexOf(
-      alertList.find((x) => x.alertDefinitionId === alert.alertDefinitionId)
-    );
-    alertList[index] = alert;
-    this.setAlerts(alertList);
-  }
-
   public setDataSharingAccepted(dataSharingAccepted: boolean) {
     this.subjectDataSharingAccepted.next(dataSharingAccepted);
   }

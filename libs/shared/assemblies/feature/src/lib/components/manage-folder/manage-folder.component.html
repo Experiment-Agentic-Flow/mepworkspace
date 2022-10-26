@@ -1,4 +1,4 @@
-<div *transloco="let t" class="manage-folder-container">
+<div *transloco="let t" class="manage-folder-container" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="right">
   <dx-popup
     id="manageFolderPopUp"
     [width]="400"
@@ -8,7 +8,7 @@
     [showCloseButton]="false"
     [closeOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ t('assemblies.manageFolder.createNewFolder') }}"
+    title="{{ isEditFolder ? t('assemblies.manageFolder.editFolder') : t('assemblies.manageFolder.createNewFolder') }}"
     [wrapperAttr]="{ class: 'manage-folder-dialog' }"
     (onHiding)="onPopupHiding($event)"
   >
@@ -47,7 +47,7 @@
         </div>
 
         <div class="form-group">
-          <label class="checkbox-container">
+          <label class="checkbox-container" *ngIf="!isEditFolder">
             <input type="checkbox" #addTopLevelFolder id="addTopLevelFolder" name="addTopLevelFolder" formControlName="addTopLevelFolder"/>
             <span> {{ t('assemblies.manageFolder.addTopLevelFolder') }}</span>
           </label>
@@ -62,7 +62,7 @@
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateFolder" form="manageFolderForm" type="submit">
-        {{ t('assemblies.manageFolder.create') }}
+        {{ isEditFolder ? t('assemblies.manageFolder.save') : t('assemblies.manageFolder.create') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

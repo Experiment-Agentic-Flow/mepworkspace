@@ -46,7 +46,7 @@ export class ContentSearchService {
     private searchProviderFacade: SearchProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
     private configurationService: ContentSearchConfigurationService,
-    private searchFacade: SearchFacade,
+    private searchFacade: SearchFacade
   ) {}
 
   /**
