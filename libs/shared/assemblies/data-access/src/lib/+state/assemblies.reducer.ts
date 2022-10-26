@@ -197,25 +197,29 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
   })),
+  on(AssembliesActions.saveAssemblyFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.moveAssembly, (state, action) => ({
     ...state,
+    isSpinnerVisible: true,
     dragAndDropItem: { status: DragAndDropStatus.loading, itemRowIndex: action.draggedRowIndex },
   })),
   on(AssembliesActions.moveAssemblySuccess, (state, action) => ({
     ...state,
+    isSpinnerVisible: false,
     dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.done },
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
+    isSpinnerVisible: false,
     dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.failed },
   })),
   on(AssembliesActions.moveAssemblyFinished, (state, action) => ({
     ...state,
-    dragAndDropItem: initialState.dragAndDropItem,
-  })),
-  on(AssembliesActions.saveAssemblyFailure, (state, action) => ({
-    ...state,
     isSpinnerVisible: false,
+    dragAndDropItem: initialState.dragAndDropItem,
   }))
 );
 
