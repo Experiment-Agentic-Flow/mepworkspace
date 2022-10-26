@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -44,7 +44,7 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -803,6 +803,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.measurementSummary) {
+      console.log('Measurement summary launched');
+      return;
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();
@@ -1099,12 +1104,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             existingGroup
           ),
           {
-            a: event.data.viewData.zoomValue,
+            a: event.data.viewport.zoomValue,
             b: 0,
             c: 0,
-            d: event.data.viewData.zoomValue,
-            tx: event.data.viewData.absolutePanX,
-            ty: event.data.viewData.absolutePanY,
+            d: event.data.viewport.zoomValue,
+            tx: event.data.viewport.absolutePanX,
+            ty: event.data.viewport.absolutePanY,
           }
         );
         break;

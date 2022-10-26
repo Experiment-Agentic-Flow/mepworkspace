@@ -28,7 +28,7 @@
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
     "emailFromName": "From {{name}}"
   },
-  "returnToBOM": "Zurück zur Stückliste",
+  "return": "Zurück",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Bestellung löschen",
   "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
@@ -62,6 +62,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Angegebener Preis",
     "supplierPrice": "Lieferantenpreis",
+    "supplierPriceDifferentTooltip": "Der Lieferantenpreis für diesen Artikel weicht von dem angegebenen Preis ab",
     "quantity": "Menge",
     "submittedQuantity": "Angegebene Menge",
     "supplierQuantity": "Lieferant Menge",
@@ -69,11 +70,15 @@
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
+    "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
+    "supplierQuantityDifferentTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
       "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
     },
+    "acceptIconTooltip":"Beantragte Änderung akzeptieren",
+    "declineIconTooltip":"Beantragte Änderung ablehnen",
     "deleteConfirmation": {
       "title": "Artikel entfernen?",
       "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",

@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/scales/model';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   Legend,

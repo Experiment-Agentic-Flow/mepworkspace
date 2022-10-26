@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
@@ -57,6 +57,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
+  featureMeasurementSummary$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -127,7 +128,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDebugTool$ = of(environmentFeatures.debugTools);
 
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((userSettings) => userSettings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+      map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
     this.polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
 
@@ -172,6 +173,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
+    this.featureMeasurementSummary$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
     );
   }
 

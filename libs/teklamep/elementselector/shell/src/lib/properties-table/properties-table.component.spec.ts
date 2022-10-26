@@ -180,6 +180,10 @@ describe('PropertiesTableComponent', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
         UtilsService,
         ErrorHandlerService,
         {

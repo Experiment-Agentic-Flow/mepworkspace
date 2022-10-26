@@ -25,7 +25,7 @@ describe('AssembliesFacade', () => {
     error: null,
     saveFolderStatus: null,
     topazItems: [],
-    isSpinnerVisible: false
+    isSpinnerVisible: false,
   };
   const router: Router = {
     navigate: () => {},
@@ -95,6 +95,19 @@ describe('AssembliesFacade', () => {
         );
       });
     });
+  });
+
+  it('editFolder should dispatch editFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+
+    subject.editFolder(assemblyFolder, 'New');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' })
+    );
   });
 
   it('unloadFolders should dispatch a unloadFolders action', () => {
@@ -229,10 +242,10 @@ describe('AssembliesFacade', () => {
       assemblyDescription: 'descr',
       assetName: 'name',
       createdBy: 'smb',
-      createdDate: new Date(),
+      createdDate: new Date().toString(),
       id: '1',
       modifiedBy: 'smb',
-      modifiedDate: new Date(),
+      modifiedDate: new Date().toString(),
       path: 'path',
     };
 
@@ -277,9 +290,9 @@ describe('AssembliesFacade', () => {
         measureType: 'Count',
         hasMateria3DImage: false,
       };
-      subject.addTopazItem(topazItem);
+      subject.addTopazItem([topazItem]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItem }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addTopazItem({topazItems: [topazItem] }));
     });
   });
 
@@ -346,5 +359,29 @@ describe('AssembliesFacade', () => {
     const emits = [];
     subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
     expect(emits[0]).toEqual(expected);
+  });
+
+
+  describe('updateAssemblyItems', () => {
+    it(`should dispatch an action to update items `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ];
+      subject.updateAssemblyItems(expectedAssemblyItems);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({assemblyItems: expectedAssemblyItems}));
+    });
   });
 });
