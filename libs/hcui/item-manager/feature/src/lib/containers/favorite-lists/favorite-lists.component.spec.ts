@@ -889,7 +889,7 @@ describe('FavoriteListsComponent', () => {
       component.populateNavItems();
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'itemManager.favoriteLists', path: '/mycontent/favorites' },
+        { name: 'itemManagerFeature.favorites.favoriteLists', path: '/mycontent/favorites' },
       ]);
     });
   });
