@@ -13,13 +13,13 @@
     [className]="propertiesVerticalView ? 'vertical' : 'horizontal'"
     #gridContainer
     id="gridContainer"
-    [dataSource]="customStore"
+    [dataSource]="isContentAvailable ? customStore : []"
     [showBorders]="false"
     rowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
     [remoteOperations]="true"
-    [noDataText]="t(noDataText)"
+    [noDataText]="noDataText"
     (onRowClick)="selectItem($event)"
     (onContentReady)="preselectElementInEditMode($event)"
   >
