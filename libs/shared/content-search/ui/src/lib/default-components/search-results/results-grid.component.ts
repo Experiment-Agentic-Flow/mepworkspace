@@ -50,7 +50,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.loadCustomCellTemplates(this.config.columnDefinitions);
   }
 
-  onRowDblClicked() {
+  onRowDblClicked(_: any) {
     this.rowDblClicked.emit();
   }
 
