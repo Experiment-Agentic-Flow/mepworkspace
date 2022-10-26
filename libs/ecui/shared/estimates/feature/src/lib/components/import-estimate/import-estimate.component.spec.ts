@@ -8,6 +8,7 @@ import { ImportEstimateComponent, ImportEstimateData } from './import-estimate.c
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 describe(ImportEstimateComponent.name, () => {
     let component: ImportEstimateComponent;
@@ -57,25 +58,26 @@ describe(ImportEstimateComponent.name, () => {
 
         component.estimateChanged(est.id);
         expect(data.sourceEstimate).toBeDefined();
-        expect(component.name.hasValue).toBeTruthy();
+        expect(component.nameLogic.hasValue).toBeTruthy();
         expect(component.toolTipName).toBeTruthy();
         expect(component.okDisabled).toBeFalsy();
         expect(data.panelHeight).toBe(ImportEstimateData.panelHeightImportWithSource);
 
-        component.checkBoxClicked('quant');
-        component.checkBoxClicked('item');
-        component.checkBoxClicked('wbs');
-        component.checkBoxClicked('totalspageitem');
-        expect(data.includeItems).toBeFalsy();
+        component.checkBoxClicked(data.clearQuantitiesFieldName);
+        component.checkBoxClicked(data.includeWbsesFieldName);
+        component.checkBoxClicked(data.includeTotalsPageItemsFieldName);
+        expect(data.includeItems).toBeTruthy();
         expect(data.clearQuantities).toBeTruthy();
         expect(data.includeWbses).toBeFalsy();
         expect(data.includeTotalsPageItems).toBeFalsy();
 
-        component.checkBoxClicked('item');
-        expect(data.includeItems).toBeTruthy();
+        component.checkBoxClicked(data.includeItemsFieldName);
+        expect(data.includeItems).toBeFalsy();
+        expect(data.clearQuantities).toBeFalsy();
 
-        component.name.value = 'Estimate 1.1';
-        expect(component.name.validatorBlur()).toBeTruthy();
+
+        component.nameLogic.value = 'Estimate 1.1';
+        expect(component.nameLogic.validatorBlur()).toBeTruthy();
 
         const estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
         estimates[0].name = 'a'.repeat(256);
@@ -84,12 +86,12 @@ describe(ImportEstimateComponent.name, () => {
         const test = new MEPEstimateDto();
         test.name = 'a'.repeat(256);
 
-        const name = ImportEstimateComponent.getFreeName(test, estimates);
+        const name = FieldUtils.getCopyOfName(test.name, estimates.map(e => e.name), undefined, component.copyOfTemplate, component.copyCountOfTemplate);
         expect(name !== test.name).toBeTruthy();
 
         estimates.push(test);
         const temp = new MEPEstimateDto();
         temp.name = 'a'.repeat(256);
-        ImportEstimateComponent.getFreeName(temp, estimates);
+        FieldUtils.getCopyOfName(temp.name, estimates.map(e => e.name), undefined, component.copyOfTemplate, component.copyCountOfTemplate);
     });
 });

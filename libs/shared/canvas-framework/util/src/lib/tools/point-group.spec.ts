@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -45,7 +45,7 @@ describe('PointGroupTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
     ActiveMode.isPanning = false;
-    
+
     spyResults = {
       Selector: {
         getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
@@ -408,6 +408,7 @@ describe('PointGroupTool', () => {
             height: 25,
             pointText: null,
             description: 'description',
+            customDescription: 'customDescription',
           })
         );
 
@@ -442,6 +443,7 @@ describe('PointGroupTool', () => {
             selectable: false,
             pointText: null,
             description: 'description',
+            customDescription: 'customDescription',
           })
         );
       });
@@ -633,7 +635,7 @@ describe('PointGroupTool', () => {
         pointGroupTool.undoInRun();
         pointGroupTool.undoInRun();
 
-        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, {isExternal: true});
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
       });
     });
   });

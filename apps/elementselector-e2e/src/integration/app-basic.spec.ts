@@ -120,4 +120,8 @@ test.describe('Element Selector basic tests', () => {
 
     await expect(propertyTextbox).toHaveClass(ClassNames.disabledClass);
   });
+
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

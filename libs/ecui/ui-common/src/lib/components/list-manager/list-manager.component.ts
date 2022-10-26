@@ -1,8 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { Key } from 'ts-key-enum';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -144,7 +143,7 @@ export class ListManagerComponent implements OnDestroy {
     let select: number;
 
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         break;
 
       default:
@@ -212,7 +211,7 @@ export class ListManagerComponent implements OnDestroy {
     let select: number;
 
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         break;
 
       default:

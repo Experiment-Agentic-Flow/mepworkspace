@@ -1,7 +1,11 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 export abstract class StateService {
   abstract activeDrawing$: Observable<Drawing>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract selectedEstimateId$: Observable<string>;
+
+  abstract getWorkspacesByEstimateId(estimateId: string): Observable<AnnotationGroup[]>;
 }

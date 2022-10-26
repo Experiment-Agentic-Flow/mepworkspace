@@ -11,4 +11,5 @@ export class DiscoveryItem {
   priceLaborUnit: number;
   size: string;
   unitPrice: number;
+  modelSources: string[];
 }

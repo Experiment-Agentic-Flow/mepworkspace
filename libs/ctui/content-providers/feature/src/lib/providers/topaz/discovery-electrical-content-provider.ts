@@ -13,6 +13,7 @@ import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
+import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryElectricalContentProvider implements ContentProvider {
@@ -96,6 +97,15 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
 
   getGridColumns(translation: any): GridColumn[] {
     return [
+      {
+        dataField: 'modelSources',
+        caption: '3D',
+        width: 48,
+        customCellTemplate: {
+          templateName: 'modelSourcesCell',
+          component: ModelSourcesTemplateComponent
+        }
+      },
       {
         dataField: 'catalogNumber',
         caption: translation.catalogNumber,

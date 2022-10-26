@@ -28,6 +28,8 @@ export const environment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
+  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/laborequipdatabases',
+  laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/laborequiptrades',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units',
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
@@ -84,7 +86,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CA: '', UK: '', CH: '' },
+  regionLocales: { US: 'en-US', CH: 'de'},
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -121,6 +123,7 @@ export const environment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
 };
 

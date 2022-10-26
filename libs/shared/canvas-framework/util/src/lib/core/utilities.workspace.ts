@@ -1,6 +1,6 @@
 import sortBy from 'lodash/sortBy';
 import groupBy from 'lodash/groupBy';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import Selector from './selector';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
@@ -200,7 +200,7 @@ export default class WorkspaceUtil {
 
     return workspaces;
   }
-  
+
   private getWorkspacePoints(workspace: any) {
     let workspacePoints = [],
       isRectangleWorkspace = workspace.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
@@ -222,5 +222,4 @@ export default class WorkspaceUtil {
 
     return workspacePoints;
   }
-
 }

@@ -64,6 +64,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.sendOrder({order, emailRequest}));
   }
 
+  refreshStatus() {
+    this.store.dispatch(OrdersActions.refreshStatus());
+  }
+
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {
     this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, newQuantity }));
   }

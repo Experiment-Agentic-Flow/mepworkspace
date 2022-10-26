@@ -159,3 +159,30 @@ tbody tr {
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+
+.button-container {
+  display: inline-block;
+}
+
+.toolbar-button {
+  position: relative;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  margin-right: 16px;
+}
+
+.button-wrapper {
+  display: inline-block;
+}
+
+.text-input-wrapper {
+  display: inline-block;
+  margin: -8px;
+  padding: -8px;
+  margin-right: 16px;
+  position: relative;
+  top: 8px;
+}

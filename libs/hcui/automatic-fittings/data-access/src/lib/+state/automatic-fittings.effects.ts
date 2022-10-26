@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, switchMap, withLatestFrom, map } from 'rxjs/operators';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';

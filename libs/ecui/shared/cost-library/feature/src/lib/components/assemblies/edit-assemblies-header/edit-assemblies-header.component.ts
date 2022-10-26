@@ -315,6 +315,8 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   isChecked(key: string): boolean {
     this.assemblyToggleItem[key] = this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.any(id => id === key);
     const toggleFlag = this.assemblyToggleItem[key];
+    
+    // WTF?
     this.assemblyToggle.emit(this.assemblyToggleItem);
     return toggleFlag;
   }

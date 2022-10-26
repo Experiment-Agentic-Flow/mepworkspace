@@ -29,7 +29,7 @@ namespace hcui_e2e.Pages.Contacts
     private IReadOnlyCollection<IWebElement> _countryToSelect => WebDriver.FindElements(By.ClassName("country-dropdown"));
     private IWebElement _createButton => WebDriver.FindElement(By.Id("createNewContact"));
     private IWebElement _createContactButton => WebDriver.FindElement(By.Id("sidePanelButton"));
-    private IWebElement _deleteButton => WebDriver.FindElement(By.Id("deleteButton"));
+    private IWebElement _deleteButton => WebDriver.FindElement(By.Id("deleteContact"));
     private IWebElement _editButton => WebDriver.FindElement(By.Id("editButton"));
     private IWebElement _emailDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"email\"]"));
     private IWebElement _emailTextbox => WebDriver.FindElement(By.Name("email"));
@@ -42,7 +42,6 @@ namespace hcui_e2e.Pages.Contacts
     private IWebElement _saveButton => WebDriver.FindElement(By.Id("createNewContact"));
     private IWebElement _stateProvinceRegionTextbox => WebDriver.FindElement(By.Name("stateProvince"));
     private IWebElement _telephoneNumberTextbox => WebDriver.FindElement(By.Name("phoneNumber"));
-    private IWebElement _trashCanButton => WebDriver.FindElement(By.Id("deleteButton"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
     private IWebElement _zipPostalCodeTextbox => WebDriver.FindElement(By.Name("postalCode"));
 
@@ -59,7 +58,6 @@ namespace hcui_e2e.Pages.Contacts
     public void ClickMenuContacts() => ActionsHelper.Click(_menuContacts);
     public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
-    public void ClickTrashCanButton() => ActionsHelper.Click(_trashCanButton);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);
     public string CompanyDisplayedValue() => ActionsHelper.ReturnText(_companylDisplayed, By.CssSelector("[data-test-field=\"company\"]"));
     public int CountOfAllContactsDisplayed() => ActionsHelper.ReturnCount(_allContactNames, By.CssSelector("[data-test-field=\"name\"]"), Times.THIRTY_SECONDS);
@@ -77,7 +75,7 @@ namespace hcui_e2e.Pages.Contacts
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
     public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
+    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.ONE_SECOND);
     public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
     public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
     public string NameDisplayedValue()

@@ -56,13 +56,13 @@ describe('HomeManufacturerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call embedReport() 8 times when calling initReportsExternal()', () => {
+  it('should call embedReport() 7 times when calling initReportsExternal()', () => {
     const spy = spyOn(component, 'embedReport');
     component.initReportsExternal();
-    expect(spy).toHaveBeenCalledTimes(8);
+    expect(spy).toHaveBeenCalledTimes(7);
   });
 
-  it('should call embedReport() 8 times when calling initReportsInternal()', () => {
+  it('should call embedReport() 7 times when calling initReportsInternal()', () => {
     const spy = spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
@@ -70,7 +70,21 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveParentCustomerId('999');
     state.setEffectiveChildCustomerId('999');
     component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalledTimes(8);
+    expect(spy).toHaveBeenCalledTimes(7);
+  });
+
+  it('should create 7 tiles in the array', () => {
+    component.createTiles();
+    expect(component.reportTiles.length).toEqual(7);
+  });
+
+  it('should assign an element to each tile when calling addElementsToTabs', () => {
+    component.createTiles();
+    component.addElementsToTiles();
+
+    for(const tile of component.reportTiles){
+      expect(tile.element).not.toBeNull();
+    }
   });
 
   it('should call isChildCustomerSelected when internal role is not selected', () => {

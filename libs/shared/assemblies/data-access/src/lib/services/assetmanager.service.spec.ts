@@ -1,9 +1,10 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
 
 describe('AssetManagerService', () => {
   beforeEach(() => {
@@ -11,8 +12,8 @@ describe('AssetManagerService', () => {
 
     const assetManager: IAssetManager = {
       createAssembly() {},
-      addItem(topazItem: TopazItem, metadata?: Map<string, string>) {},
-      updateItem(itemId: string, metadata: Map<string, string>) {},
+      createLengthTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
+      createCountTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
       deleteItem(itemId: string) {},
       getItems() {},
       getItem(id: string) {},
@@ -22,8 +23,9 @@ describe('AssetManagerService', () => {
       clearInMemoryDatabase() {},
       initWeb3d() {},
       fitGridToView() {},
-      subscribeItemDeleted(callback: (id: string) => void) {},
-      subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
+      assemblyItemsUpdated(callback: (assemblyItemList: Item[]) => void) {},
+      updateItemLength(id: string, length: number) {},
+      updateItemCount(id: string, count: number) {},
     } as IAssetManager;
 
     TestBed.configureTestingModule({
@@ -44,18 +46,28 @@ describe('AssetManagerService', () => {
   it('should return the assembly items', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const items: any[] = [
+    const items: Item[] = [
       {
         id: '1',
-        name: 'Item description 1',
-        count: 5,
-        metadata: {},
+        assemblyItemData: {
+          sourceId: '1',
+          description: 'desc',
+          size: '2',
+          base: 'Count',
+          measureType: 'Count',
+          quantity: 3,
+        },
       },
       {
         id: '2',
-        name: 'Item description 2',
-        count: 1,
-        metadata: {},
+        assemblyItemData: {
+          sourceId: '1',
+          description: 'desc 2',
+          size: '2',
+          base: 'Count',
+          measureType: 'Count',
+          quantity: 3,
+        },
       },
     ];
     spyOn(assetManagerConfig, 'getItems').and.returnValue(items);
@@ -65,31 +77,62 @@ describe('AssetManagerService', () => {
     expect(result.length > 0);
   });
 
-  it('should add the item', () => {
-    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const spy = spyOn(assetManagerConfig, 'addItem').and.returnValue(Promise.resolve());
+  describe('addItem', () => {
+    it('should add count type  item', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'createCountTypeItem').and.returnValue(Promise.resolve());
 
-    const topazItem = {
-      binaryUrl: 'binaryUrl',
-      id: '121',
-      name: 'name',
-      owner: 'owner',
-      creationDate: new Date().toDateString(),
-    };
-    const metadata: Map<string, any> = new Map();
-    metadata.set('itemDescription', 'Item description 1');
-    metadata.set('size', '1/2');
-    metadata.set('base', 'Cnt');
-    metadata.set('quantity', 5);
-    metadata.set('price', 250);
-    metadata.set('labor', 12);
-    metadata.set('priceLaborUnit', 10);
-    metadata.set('topazId', '121');
+      const topazItem: TopazItem = {
+        id: '121',
+        itemDescription: 'name',
+        size: '3',
+        price: 3,
+        labor: 2,
+        priceLaborUnit: 1,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      };
+      const assemblyItemData: AssemblyItemData = {
+        sourceId: '121',
+        description: 'name',
+        size: '3',
+        base: 'Count',
+        measureType: 'Count',
+        quantity: 1,
+      };
+      assembliesService.addItem(topazItem, 'accessToken');
 
-    assembliesService.addItem(topazItem, metadata);
+      expect(spy).toHaveBeenCalledWith(assemblyItemData, 'accessToken');
+    });
 
-    expect(spy).toHaveBeenCalledWith(topazItem, metadata);
+    it('should add length type item', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'createLengthTypeItem').and.returnValue(Promise.resolve());
+
+      const topazItem: TopazItem = {
+        id: '121',
+        itemDescription: 'name',
+        size: '3',
+        price: 3,
+        labor: 2,
+        priceLaborUnit: 1,
+        measureType: 'Length',
+        hasMateria3DImage: true,
+      };
+      const assemblyItemData: AssemblyItemData = {
+        sourceId: '121',
+        description: 'name',
+        size: '3',
+        base: 'Count',
+        measureType: 'Length',
+        quantity: 1,
+      };
+      assembliesService.addItem(topazItem, 'accessToken');
+
+      expect(spy).toHaveBeenCalledWith(assemblyItemData, 'accessToken');
+    });
   });
 
   it('should return the assembly when getAssembly is called', () => {
@@ -129,8 +172,8 @@ describe('AssetManagerService', () => {
       Promise.resolve({ id: '1' } as any)
     );
 
-    assembliesService.saveAssembly('name', 'folderPath', 'username', 'accessToken');
-    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'folderPath', 'username', 'accessToken');
+    assembliesService.saveAssembly('name', 'id', 'username', 'accessToken');
+    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'id', 'username', 'accessToken');
   }));
 
   it('should open assembly when openAssembly is called', fakeAsync(function () {
@@ -163,25 +206,13 @@ describe('AssetManagerService', () => {
     expect(fitGridToViewSpy).toHaveBeenCalled();
   }));
 
-  describe('subscribeItemInserted', () => {
-    it('should call assetManager and subscribe to item inserted', () => {
+  describe('assemblyItemsUpdated', () => {
+    it('should call assetManager and subscribe to item updated', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'subscribeItemInserted');
+      const spy = spyOn(assetManagerConfig, 'assemblyItemsUpdated');
 
-      assembliesService.subscribeItemInserted();
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('subscribeItemDeleted', () => {
-    it('should call assetManager and subscribe to item deleted', () => {
-      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'subscribeItemDeleted');
-
-      assembliesService.subscribeItemDeleted();
+      assembliesService.assemblyItemsUpdated();
 
       expect(spy).toHaveBeenCalled();
     });
@@ -196,6 +227,32 @@ describe('AssetManagerService', () => {
       assembliesService.clearInMemoryDatabase();
 
       expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateItem', () => {
+    it('should call updateItemCount when measure type is Count', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
+      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+
+      assembliesService.updateItem('1', 'Count', 10);
+
+      expect(spyUpdateItemCount).toHaveBeenCalledWith('1', 10);
+      expect(spyUpdateItemLength).not.toHaveBeenCalled();
+    });
+
+    it('should call spyUpdateItemLength when measure type is Length', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
+      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+
+      assembliesService.updateItem('1', 'Length', 10);
+
+      expect(spyUpdateItemLength).toHaveBeenCalledWith('1', 10);
+      expect(spyUpdateItemCount).not.toHaveBeenCalled();
     });
   });
 });

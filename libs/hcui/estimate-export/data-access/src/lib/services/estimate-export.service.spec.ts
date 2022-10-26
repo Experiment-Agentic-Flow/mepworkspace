@@ -18,14 +18,13 @@ import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateExportService', () => {
-
   let estimateExportStateServiceStub: StateService;
 
   beforeEach(() => {
@@ -352,8 +351,7 @@ describe('EstimateExportService', () => {
       expect(bomData.size.values[0]).toEqual(expectedBomData.size);
     });
 
-    it('should update BOM worksheet with BOM information when PriceLaborUnit is not enabled', () => {  
-    
+    it('should update BOM worksheet with BOM information when PriceLaborUnit is not enabled', () => {
       const estimate = <any>{ region: 'US', id: '1' };
       const bomData: BomSheetTemplate = {
         itemType: {
@@ -486,7 +484,7 @@ describe('EstimateExportService', () => {
       expect(worksheet.getCell('L1').value).toEqual(bomData.priceLaborUnit.translatedHeader);
       expect(worksheet.getCell('M1').value).toEqual(bomData.totalPrice.translatedHeader);
       expect(worksheet.getCell('N1').value).toEqual(bomData.totalLabor.translatedHeader);
-      
+
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
         const itemTypeCell = worksheet.getCell('A' + rowNumber);
@@ -524,8 +522,7 @@ describe('EstimateExportService', () => {
       });
     });
 
-    it('should update BOM worksheet with BOM information when PriceLaborUnit is enabled', () => {  
-    
+    it('should update BOM worksheet with BOM information when PriceLaborUnit is enabled', () => {
       const estimate = <any>{ region: 'US', id: '1' };
       const bomData: BomSheetTemplate = {
         itemType: {
@@ -633,8 +630,8 @@ describe('EstimateExportService', () => {
           totalLabor: 1,
         },
       ];
-       const stateServiceStub = TestBed.inject(StateService);
-       stateServiceStub.isSplitPriceLabourUnitEnabled$ = of(true);
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isSplitPriceLabourUnitEnabled$ = of(true);
 
       const workbook: Workbook = new Workbook();
       const worksheet: Worksheet = workbook.addWorksheet('BOM');
@@ -659,7 +656,7 @@ describe('EstimateExportService', () => {
       expect(worksheet.getCell('M1').value).toEqual(bomData.laborUnit.translatedHeader);
       expect(worksheet.getCell('N1').value).toEqual(bomData.totalPrice.translatedHeader);
       expect(worksheet.getCell('O1').value).toEqual(bomData.totalLabor.translatedHeader);
-      
+
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
         const itemTypeCell = worksheet.getCell('A' + rowNumber);
@@ -674,9 +671,9 @@ describe('EstimateExportService', () => {
         const netPriceCell = worksheet.getCell('J' + rowNumber);
         const laborCell = worksheet.getCell('K' + rowNumber);
         const priceUnitCell = worksheet.getCell('L' + rowNumber);
-        const laborUnitCell =  worksheet.getCell('M' + rowNumber) ;
-        const totalPriceCell = worksheet.getCell('N' + rowNumber) ;
-        const totalLaborCell =  worksheet.getCell('O' + rowNumber) ;
+        const laborUnitCell = worksheet.getCell('M' + rowNumber);
+        const totalPriceCell = worksheet.getCell('N' + rowNumber);
+        const totalLaborCell = worksheet.getCell('O' + rowNumber);
         if (rowNumber > 1) {
           expect(itemTypeCell.value).toEqual(bomData.itemType.values[i]);
           expect(catalogNumberCell.value).toEqual(bomData.catalogNumber.values[i]);

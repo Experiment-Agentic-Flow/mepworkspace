@@ -7,7 +7,8 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesState } from './estimates.reducer';
 
 describe('Estimates Selectors', () => {

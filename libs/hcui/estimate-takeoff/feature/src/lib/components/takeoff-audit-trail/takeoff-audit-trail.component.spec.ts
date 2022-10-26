@@ -23,9 +23,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get selectedEstimateId$() {
       return of('test');
     },
-    get accessToken$() {
-      return of('testToken');
-    },
     toggleAttachmentsSlider() {},
     get currencySymbol$() {
       return of('US');
@@ -82,9 +79,7 @@ describe('TakeoffAuditTrailComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
     const estimateId = '12231-544324';
-    const accessToken = '0000545452';
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(estimateId));
-    spyOnProperty(stateService, 'accessToken$').and.returnValue(of(accessToken));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration');
@@ -95,7 +90,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
     const expectedRequestOptions = {
-      authorizationToken: accessToken,
       filterOptions: {
         estimateId: estimateId,
       },

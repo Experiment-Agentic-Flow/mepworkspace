@@ -14,7 +14,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
@@ -33,6 +33,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
@@ -43,32 +44,56 @@ describe('AssemblyBuilderComponent', () => {
 
     const assetManager: AssetManagerService = {
       addItem() {
-        return '';
+        return of();
       },
-      getAssembly() {},
+      getAssembly() {
+        return of();
+      },
       getItems() {
-        return [];
+        return of([]);
       },
-      updateAssemblyName() {},
-      updateItem() {},
-      getItem() {
-        return null;
+      updateItem() {
+        return of();
       },
-      deleteItem() {},
+      deleteItem() {
+        return of();
+      },
       clearInMemoryDatabase() {},
       createAssembly() {
-        return of(true);
+        return of();
       },
       getViewer() {
-        return '<div>viewer<div/>';
+        return '<div>viewer<div/>' as any;
       },
-      fitGridToView() {},
+      fitGridToView() {
+        return Promise.resolve();
+      },
       initWeb3d() {
         return null;
       },
-      init() {},
-      subscribeItemDeleted() {},
-      subscribeItemInserted() {},
+      assemblyItemsUpdated(){},
+      saveAssembly() {
+        return of();
+      },
+      openAssembly() {
+        return of();
+      },
+      addedItem$: NEVER,
+      updatedItems$: [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ],
+      deletedItem$: NEVER,
     } as any;
 
     TestBed.configureTestingModule({
@@ -267,45 +292,17 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(undefined);
     });
 
-    it('should subscribe to item inserted', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'subscribeItemInserted');
-
-      initComponent();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should subscribe to item deleted', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'subscribeItemDeleted');
-
-      initComponent();
-
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should call assembliesFacade to add assembly item', () => {
-      const metadata: Map<string, any> = new Map();
-      metadata.set('size', '1/2');
-      metadata.set('base', 'Count');
-      metadata.set('quantity', 1);
-      metadata.set('price', 250);
-      metadata.set('labor', 12);
-      metadata.set('priceLaborUnit', 10);
-
+    it('should subscribe to item update', () => {
       const item: Item = {
         id: '1',
-        topazId: '2',
-        name: 'itemDescription',
-        metadata,
-      };
-
-      const assemblyItem: AssemblyItem = {
-        id: '1',
-        topazId: '2',
-        quantity: 1,
-        base: 'Count',
+        assemblyItemData: {
+          sourceId: '2',
+          description: 'itemDescription',
+          base: 'Count',
+          size: '2',
+          measureType: 'Count',
+          quantity: 1,
+        },
       };
 
       const topazItems = [
@@ -315,72 +312,14 @@ describe('AssemblyBuilderComponent', () => {
       ] as TopazItem[];
 
       const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
+      assetManagerService.updatedItems$ = new Subject<Item[]>();
 
       initComponent();
 
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
-
-      expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
-    });
-
-    it('should call assembliesFacade to search for new topaz item', () => {
-      const item: Item = {
-        id: '1',
-        topazId: '2',
-        name: 'itemDescription',
-      };
-
-      const topazItems = [
-        {
-          id: '55',
-        },
-      ] as TopazItem[];
-
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
-
-      initComponent();
-
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
+      (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
 
       expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
-    });
-
-    it('should NOT call assembliesFacade to search for topaz item if the topaz id is already in store', () => {
-      const item: Item = {
-        id: '1',
-        topazId: '2',
-        name: 'itemDescription',
-      };
-
-      const topazItems = [
-        {
-          id: '2',
-        },
-      ] as TopazItem[];
-
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.addedItem$ = new Subject<Item>();
-
-      initComponent();
-
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-      (assetManagerService.addedItem$ as Subject<Item>).next(item);
-
-      expect(assembliesFacade.searchForTopazItems).not.toHaveBeenCalled();
-    });
-
-    it('should call assembliesFacade to delete assembly item', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      assetManagerService.deletedItem$ = new Subject<string>();
-
-      initComponent();
-      (assetManagerService.deletedItem$ as Subject<string>).next('test');
-
-      expect(assembliesFacade.deleteAssemblyItemSuccess).toHaveBeenCalledWith('test');
     });
   });
 
@@ -455,5 +394,18 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
     });
+  });
+
+  it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
+    initComponent();
+    component.isSpinnerVisible$ = of(false);
+    assembliesFacade.isSpinnerVisible$ = of(true);
+    component.ngOnInit();
+
+    const result = [];
+    component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+      result.push(isSpinnerVisible);
+    });
+     expect(result[0]).toEqual(true);
   });
 });

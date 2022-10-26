@@ -8,9 +8,9 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { category, ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { map, switchMap } from 'rxjs/operators';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { map } from 'rxjs/operators';
+import { unspecifiedCategoriesMap } from './util-data';
 
 @Injectable()
 export class UtilsService {
@@ -39,9 +39,11 @@ export class UtilsService {
     shape: string,
     fitting: string,
     productLine: string,
-    fittingsMap: Map<string, Property[]>
+    fittingsMap: Map<string, Property[]>,
+    isBatchChanges: boolean
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    const properties = fittingsMap.get(fitting);
+    let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
+    const properties = fittingsMap.get(mapKey);
     let components = [];
 
     if (!productLine || !fitting) {
@@ -51,11 +53,19 @@ export class UtilsService {
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
+      let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
+      let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
+      if (!unspecifiedCategory) {
+        return of({ selectableItems: {}, components });
+      }
       return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, shape, productLine),
-        this.contentService.getDimensionsForUnspecifiedPLs(fitting),
+        this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges),
+        this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
       ]).pipe(
         map(([componentsData, dimensions]) => {
+          if (!componentsData || componentsData.lengh === 0 || !dimensions) {
+            return { selectableItems: {}, components };
+          }
           this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
           this.unspecifiedPlsCategoryData = dimensions.categoryData;
           components = componentsData;
@@ -65,7 +75,7 @@ export class UtilsService {
       );
     }
 
-    return this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
+    return this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges).pipe(
       map((data) => {
         components = data;
 
@@ -220,13 +230,15 @@ export class UtilsService {
 
     (Object.keys(dimensions.openings) as Array<string>).forEach((opening) => {
       let openingProperty = properties.find((property) => property.propertyName === opening);
-      if (!selectableItems[openingProperty.propertyName]) {
-        selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
-      }
+      if (openingProperty != undefined) {
+        if (!selectableItems[openingProperty.propertyName]) {
+          selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
+        }
 
-      dimensions.openings[opening].forEach((openingValue) => {
-        selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
-      });
+        dimensions.openings[opening].forEach((openingValue) => {
+          selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
+        });
+      }
     });
 
     properties.forEach((prop) => {

@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
@@ -491,7 +491,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
         fixture.detectChanges();
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
@@ -686,7 +686,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         const component = fixture.componentInstance;
-        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
         component.measureTypeValue$ = of(ItemMeasureType.Length);
         component.showAutomaticFittings = true;
         component.annotationGroupId = 'annotationGroupId';
@@ -1449,7 +1449,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         id: userId,
         name: userName,
       },
-    };
+    } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [
@@ -1539,7 +1539,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         id: annotation.user.id,
         name: annotation.user.name,
       },
-    };
+    } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [
@@ -1600,7 +1600,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
-      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
       fixture.detectChanges();
       spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       component.isOpen = true;

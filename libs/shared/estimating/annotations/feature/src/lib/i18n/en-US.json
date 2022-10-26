@@ -1,0 +1,184 @@
+{
+  "alert": {
+    "canvasDisabled": "Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again."
+  },
+  "filters": {
+    "annotationFilters": "Filters",
+    "users": "Users",
+    "layers": "Layers",
+    "layerDefault": "Default",
+    "annotationType": "Annotation Type",
+    "nonTakeoff": "Non Takeoff",
+    "linked": "Linked",
+    "unlinked": "Unlinked",
+    "unknown": "Unknown",
+    "estimatingFilters": "Estimating Filters",
+    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off."
+  },
+  "views": {
+    "views": "Views"
+  },
+  "adderElevationPane": {
+    "adder": "Adder",
+    "elevation": "Elevation",
+    "commit": "Commit",
+    "confirmAdderValue": "Confirm adder value",
+    "changeAdderValue": "Change adder value",
+    "confirmElevationValue": "Confirm elevation value",
+    "changeElevationValue": "Change elevation value",
+    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
+    "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
+  },
+  "linkTakeoff": {
+    "cancel": "Cancel",
+    "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
+    "linkToEstimating": "Link to Estimating",
+    "linkExistingTakeoffAnnotationToast": "Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.",
+    "linkToEstimatingToast": "Select an existing takeoff annotation, then click Link to Estimating."
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties",
+    "style": "Style",
+    "highlighter": "Freehand Highlighter",
+    "highlighterLine": "Line Highlighter",
+    "stickyNote": "Note",
+    "arrow": "Arrow",
+    "rectangleWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Count",
+    "searchResults": "Count",
+    "connectedLine": "Length",
+    "connectedPolygon": "Polygon",
+    "areaAnnotation": "Area",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "user": "User",
+    "unknown": "Unknown",
+    "totalLength": "Total Length",
+    "totalCount": "Total Count",
+    "of": "of",
+    "totalSegments": "Total Segments",
+    "area": "Area",
+    "perimeter": "Perimeter",
+    "includeInCount": "Include in Count",
+    "text": "Text",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale",
+    "pointText": "Point Text",
+    "pointTextPlaceholder": "Enter Point Text",
+    "adderLabel": "Adder",
+    "elevationLabel": "Elevation",
+    "multipleValues": "Multiple values",
+    "includeInLength": "Include in Length",
+    "linked": "Linked",
+    "unlinked": "Unlinked",
+    "stylePresetLabel": "Style Preset",
+    "customDescription": "Description",
+    "enterDescription": "Enter description"
+  },
+  "sidebar": {
+    "annotationDetails": "Annotation Details",
+    "apply": "Apply",
+    "close": "Close",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line",
+    "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties."
+  },
+  "canvas": {
+    "calibratedScaleName": "Calibrated",
+    "flyout": {
+      "totalCount": "Total Count",
+      "totalSegments": "Total Segments",
+      "totalLength": "Total Length",
+      "of": "of"
+    }
+  },
+  "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "delete": "Delete",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    },
+    "renameCurrentDrawing": "Rename Current Drawing",
+    "nameRequired": "Name is required",
+    "duplicateDrawingName": "Please enter a unique drawing name",
+    "cancel": "Cancel",
+    "commit": "Commit"
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Create Workspace",
+    "cancelButton": "Cancel",
+    "saveButton": "Save",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale",
+    "doNotAskAgainThisSession": "Don't ask me again this session"
+  },
+  "deleteTakeoff": {
+    "title": "Delete Takeoff",
+    "deleteButton": "Delete",
+    "cancelButton": "Cancel",
+    "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
+  },
+  "drawingCompare": {
+    "title": "Drawing Compare",
+    "compareButton": "Compare",
+    "cancelButton": "Cancel",
+    "manualAlignButton": "Manual Align",
+    "manualAlignAgainButton": "Manual Align Again",
+    "copyAllAnnotationsButton": "Copy All Annotations",
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations. The selected drawing's scale will be set to match the scale of the original drawing when the annotations are copied to the selected drawing.",
+    "name": "Name",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "noDrawings": "No Drawings",
+    "noScaleSet": "No Scale Set",
+    "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
+    "manualAlignSuccessToastMsg": "Drawings aligned using the chosen alignment points. Copy your annotations to the new drawing or click Manual Align Again to refine the drawing alignment.",
+    "firstManualAlignToastMsg": "Drawing 1: Place two alignment points on the first drawing. It is important to choose the same two points on each drawing.",
+    "secondManualAlignToastMsg": "Drawing 2: Select the same two points in the same order on the second drawing. It is important to choose the same two points used in the first drawing.",
+    "next": "Next",
+    "old": "OLD",
+    "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
+    "scaleChangeNotificationMsg": {
+      "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
+      "okButton": "OK",
+      "cancelButton": "Cancel"
+    },
+    "errorNotification": {
+      "unsuccessful": "The drawing compare process was not successful. Please try again."
+    }
+  },
+  "quantityPopup": {
+    "lengthMeasurement": "Length Measurement",
+    "enterTotalLength": "Please enter the total length",
+    "quantity": "Quantity",
+    "enterQuantity": "Enter Quantity",
+    "quantityRequired": "Quantity is required",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "multiPageRun": {
+    "toast": {
+      "toastContent": "Select the next drawing for the continued measurement",
+      "multiPageRunInprogress": "Multi-page run in progress",
+      "cancelButton": "Cancel",
+      "noScale": "The scale has not been set for this drawing. Please select a scale",
+      "deleteWarning": "You cannot delete a linked point to a run on another drawing"
+    }
+  }
+}

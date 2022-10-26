@@ -1,21 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  ActionType,
-  Annotation,
-  AnnotationPropertiesToUpdate,
-  CalibrationKnownLength,
-  CrudOperation,
-  DrawingCompareConfig, ImageName,
-  ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
-} from '@hcworkspace/shared/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-  ObjectUtils
-} from '@hcworkspace/shared/annotations/util';
-import {
   CanvasCommand,
   CanvasTool,
   CANVAS_CALLBACK_NAME,
@@ -24,8 +8,25 @@ import {
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationPropertiesToUpdate,
+  CalibrationKnownLength,
+  CrudOperation,
+  DrawingCompareConfig,
+  ImageName,
+  ManualAlignStep,
+  SCALE_TO_BE_CALIBRATED_ID
+} from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -53,7 +54,6 @@ import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
-import Filter from './core/filter';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -383,7 +383,13 @@ export class CanvasManager {
       new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
+      new PatternSearchTool(
+        this.patternUtils,
+        this.toastService,
+        this.translocoService,
+        this.utilities,
+        this.workspaceUtil
+      ),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
       new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
@@ -395,7 +401,6 @@ export class CanvasManager {
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
-    this.setPolarMode(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
     this.setTextureSize(2048);
@@ -519,6 +524,7 @@ export class CanvasManager {
     if (ActiveCanvas.drawingId !== drawingId) {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
+        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
       });
       CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
@@ -538,6 +544,7 @@ export class CanvasManager {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
   }
+
   fitToViewport() {
     ActiveCanvas.fitToViewport();
   }
@@ -614,12 +621,14 @@ export class CanvasManager {
       console.error(error);
     });
 
-    if (originalImageConfig.transformMatrix){
+    if (originalImageConfig.transformMatrix) {
       //The matrix on teh original drawing will move the image x and y amount from the centre.
       //We need to allow for this by adding adding the difference from teh centre to the returned matrix
-      revisedImageConfig.transformMatrix.tx = originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
-      revisedImageConfig.transformMatrix.ty = originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
-      this.applyTransform(originalImage,originalImageConfig.transformMatrix);
+      revisedImageConfig.transformMatrix.tx =
+        originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
+      revisedImageConfig.transformMatrix.ty =
+        originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
+      this.applyTransform(originalImage, originalImageConfig.transformMatrix);
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -640,14 +649,17 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-     
-      this.applyTransform(revisedImage,revisedImageConfig.transformMatrix,Math.abs(originalImage.angle).toFixed(0) === '0');
+      this.applyTransform(
+        revisedImage,
+        revisedImageConfig.transformMatrix,
+        Math.abs(originalImage.angle).toFixed(0) === '0'
+      );
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
       // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-     //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
-      const width = revisedImage.width +  originalImage.width;
+      //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
+      const width = revisedImage.width + originalImage.width;
       const height = revisedImage.height + originalImage.height;
       const dimensionToUse = width > height ? width : height;
       if (dimensionToUse > fabric.textureSize) {
@@ -655,10 +667,9 @@ export class CanvasManager {
       }
 
       //Set the viewport to fit the larger of the two images
-      if (revisedImage.width > originalImage.width){
+      if (revisedImage.width > originalImage.width) {
         ActiveCanvas.fitImageToViewport(revisedImageConfig.image);
-      }
-      else{
+      } else {
         ActiveCanvas.fitImageToViewport(originalImageConfig.image);
       }
 
@@ -671,30 +682,30 @@ export class CanvasManager {
     }
   }
 
-  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]){
+  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
     // get the current transform matrix, from the image.
     var currentT = image.calcTransformMatrix();
-   
+
     // multiply the matrices together to get the combined transform
     var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
-    
+
     // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
     var options = fabric.util.qrDecompose(mT);
- 
+
     return options;
   }
 
-  getTransformMatrixAsArray(transformMatrix: TransformMatrix){
+  getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
     const { a, b, c, d, tx, ty } = transformMatrix;
-    
+
     return [a, b, c, d, tx, ty];
   }
 
-  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true){
+  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
-     if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations){
+    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
       const newCenter = { x: options.translateX, y: options.translateY };
       delete options.translateX;
       delete options.translateY;
@@ -702,20 +713,19 @@ export class CanvasManager {
       image.set(options);
       image.top = newCenter.y;
       image.left = newCenter.x;
-     }
-     else{
+    } else {
       const existingLeft = image.left;
       const existingTop = image.top;
-      
+
       //Apply transform when the drawing has been rotated.
       image.set(options);
-      
+
       //reset the top and left back to its current position
       image.left = existingLeft;
       image.top = existingTop;
       transformMatrix.tx = 0;
       transformMatrix.ty = 0;
-     }
+    }
   }
 
   setTextureSize(size: number) {
@@ -739,7 +749,7 @@ export class CanvasManager {
       this.bindObjectDecorations();
       this.toggleShadows(Config.renderShadows);
 
-      this.selectObjectsByIds(defaultSelectedIds)
+      this.selectObjectsByIds(defaultSelectedIds);
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
@@ -976,7 +986,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.autoCount) {
+    if (ActiveTool.tool?.name !== TOOLS.autoCount && !this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1118,7 +1128,7 @@ export class CanvasManager {
           }
         });
 
-      this.utilities.setObjectSpecialStyle(objToUpdate);
+        this.utilities.setObjectSpecialStyle(objToUpdate);
 
         objToUpdate.dirty = true;
       });
@@ -1475,7 +1485,7 @@ export class CanvasManager {
   private prepareObjectDetailScaleToSave(obj: any, objectGroup: any[], objectsToSave: any[]) {
     const collidingObjects = this.workspaceUtil.getCollidingObjects(obj);
 
-    if (collidingObjects.length > 0 && obj.detailScale?.drawingUoM?.isMetric) {
+    if (collidingObjects.length > 0) {
       let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, obj.detailScale);
 
       changedObjects = changedObjects.filter(
@@ -1595,14 +1605,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  filterCanvas(filter: any) {
-    if (filter) {
-      Filter.filterByProperty(filter.property, [filter.key], true);
-    } else {
-      Filter.showAll();
-    }
-  }
-
   showAnnotations() {
     if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       Utilities.showAnnotations();
@@ -1641,7 +1643,7 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  private disableAllTakeoff(renderCanvas: any) {
+  disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1658,7 +1660,7 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  private enableAllTakeoff() {
+  enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1925,15 +1927,9 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    // The drawing used to load at the center of the canvas with the size 300 with 150,
-    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.
-    // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
-    const DEFAULT_CENTER_TOP = 75;
-    const DEFAULT_CENTER_LEFT = 150;
-
     const imageOptions = {
-      top: DEFAULT_CENTER_TOP,
-      left: DEFAULT_CENTER_LEFT,
+      top: Config.DEFAULT_CENTER_TOP,
+      left: Config.DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1945,16 +1941,16 @@ export class CanvasManager {
       () => {
         const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
         //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = DEFAULT_CENTER_TOP;
-        image.left = DEFAULT_CENTER_LEFT;
+        image.top = Config.DEFAULT_CENTER_TOP;
+        image.left = Config.DEFAULT_CENTER_LEFT;
 
         if (transformMatrix) {
-          this.applyTransform(image,transformMatrix);
+          this.applyTransform(image, transformMatrix);
           delete imageOptions.angle;
           delete imageOptions.top;
           delete imageOptions.left;
         }
-        
+
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();

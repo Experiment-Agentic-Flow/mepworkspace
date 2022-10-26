@@ -27,22 +27,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
 
-    combineLatest([this.stateService.contentViewType$, this.stateService.selectedEstimateId$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([contentViewType, selectedEstimateId]) => {
-        let catalogs = [];
-
-        switch (contentViewType) {
-          case ContentViewType.UK:
-            catalogs = [Catalog.Luckins];
-            break;
-          case ContentViewType.Swiss:
-            catalogs = [Catalog.LuckinsIGH];
-            break;
-        }
-
-        this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
-      });
+    /* Removed code for checking price update on HON-14981*/
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {

@@ -1,0 +1,35 @@
+<div *dxTemplate="let cell of 'drawingThumbnailTemplate'" id="thumbnail-container" class="container">
+  <div class="thumbnail-body" data-test="upload-spinner" [mepSpinner]="cell.data.isConverting">
+    <img
+      *ngIf="!cell.data.isConverting && (cell.data.imagePath || cell.data.pngPath)"
+      class="thumbnail-path"
+      [src]="cell.data.thumbnailPath"
+      [ngStyle]="
+        cell.data.transformMatrix
+          ? {
+              transform:
+                'matrix( ' +
+                cell.data.transformMatrix.a +
+                ', ' +
+                cell.data.transformMatrix.b +
+                ', ' +
+                cell.data.transformMatrix.c +
+                ', ' +
+                cell.data.transformMatrix.d +
+                ', 0, 0 )'
+            }
+          : { transform: 'rotate(' + cell.data.rotation + 'deg)' }
+      "
+      [ngClass]="[cell.data.rotation % 180 == 0 ? 'img-fluid' : 'h-100']"
+    />
+    <svg-icon
+      *ngIf="!cell.data.isConverting && !cell.data.imagePath && !cell.data.pngPath"
+      [src]="physicalDrawingImage"
+      [svgStyle]="{ 'height.px': '74', 'width.px': '70', stroke: '#6A6E79', 'margin-top': '-12px' }"
+    ></svg-icon>
+    <span class="physical-drawing-text" *ngIf="!cell.data.isConverting && !cell.data.imagePath && !cell.data.pngPath">{{
+      'drawings.physicalDrawing' | transloco
+    }}</span>
+    <i *ngIf="!cell.data.isConverting" class="ticons ticons-launch thumbnail-expand"></i>
+  </div>
+</div>

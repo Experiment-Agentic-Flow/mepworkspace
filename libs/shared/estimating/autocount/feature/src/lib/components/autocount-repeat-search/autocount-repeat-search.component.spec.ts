@@ -1,15 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NEVER, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AutocountRepeatSearchComponent } from './autocount-repeat-search.component';
 import { hot } from 'jasmine-marbles';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { PatternUtils } from 'libs/shared/canvas-framework/util/src/lib/core/utilities.pattern';
 
 describe('AutocountRepeatSearchComponent', () => {
   let component: AutocountRepeatSearchComponent;
@@ -17,18 +19,24 @@ describe('AutocountRepeatSearchComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let searchResultService: SearchResultService;
+  let patternUtils: PatternUtils;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeDrawingSearches$ = NEVER;
+    autocountFacade.activeDrawingSearches$ = EMPTY;
 
     stateService = MockService(StateService);
-    stateService.activeDrawing$ = NEVER;
-    stateService.allDrawings$ = NEVER;
+    stateService.activeDrawing$ = EMPTY;
+    stateService.allDrawings$ = EMPTY;
+    stateService.selectedEstimateId$ = EMPTY;
+    stateService.getWorkspacesByEstimateId = () => of([] as AnnotationGroup[]);
+    spyOnAllFunctions(stateService);
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
+
+    patternUtils = MockService(PatternUtils);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -47,15 +55,19 @@ describe('AutocountRepeatSearchComponent', () => {
           provide: SearchResultService,
           useValue: searchResultService,
         },
+        {
+          provide: PatternUtils,
+          useValue: patternUtils,
+        },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    initComponent();
+    createComponent();
   });
 
-  function initComponent() {
+  function createComponent() {
     fixture = TestBed.createComponent(AutocountRepeatSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -74,7 +86,7 @@ describe('AutocountRepeatSearchComponent', () => {
 
       autocountFacade.activeDrawingSearches$ = hot('-a|', { a: searchResults });
 
-      initComponent();
+      createComponent();
 
       expect(component.searchResults$).toBeObservable(
         hot('-a|', { a: searchResults.filter((s) => s.isDone && s.isRepeatable) })
@@ -92,7 +104,7 @@ describe('AutocountRepeatSearchComponent', () => {
       stateService.activeDrawing$ = of(actualDrawing);
       stateService.allDrawings$ = hot('-a|', { a: drawings });
 
-      initComponent();
+      createComponent();
 
       expect(component.allDrawings$).toBeObservable(
         hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== actualDrawing.id) })
@@ -108,9 +120,33 @@ describe('AutocountRepeatSearchComponent', () => {
       stateService.activeDrawing$ = of(undefined);
       stateService.allDrawings$ = hot('-a|', { a: drawings });
 
-      initComponent();
+      createComponent();
 
       expect(component.allDrawings$).toBeObservable(hot('--|'));
+    });
+
+    it('should get workspaces by estimate Id', () => {
+      const estimateId = 'estimateId1';
+
+      stateService.selectedEstimateId$ = of(estimateId);
+
+      const group1 = {
+        id: 'id1',
+        estimateId,
+        annotations: [{ groupType: 'polygonWorkspace' } as Annotation],
+      } as AnnotationGroup;
+
+      const group2 = {
+        id: 'id2',
+        estimateId,
+        annotations: [{ groupType: 'rectangleWorkspace' } as Annotation],
+      } as AnnotationGroup;
+
+      (stateService.getWorkspacesByEstimateId as jasmine.Spy).and.returnValue(of([group1, group2]));
+
+      createComponent();
+
+      expect(component.allWorkspaces).toEqual([group1.annotations[0], group2.annotations[0]]);
     });
   });
 
@@ -125,67 +161,118 @@ describe('AutocountRepeatSearchComponent', () => {
 
     it('should reset selected items for searches and drawings', () => {
       component.selectedSearches = new Set(['searchId1', 'searchId2']);
-      component.selectedDrawings = new Set(['drawingsId1', 'drawingId2']);
+      component.repeatTargets = [
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+      ];
 
       component.onCancel();
 
       expect([...component.selectedSearches]).toEqual([]);
-      expect([...component.selectedDrawings]).toEqual([]);
+      expect(component.repeatTargets).toEqual([]);
     });
   });
 
   describe('onSearch', () => {
-    it('should repeat selected searches on multiple drawings', () => {
+    it('should repeat selected searches on multiple drawings - no workspaces', async () => {
       const searchIds = ['searchId1', 'searchId2'];
-      const targets = ['fileUrl1', 'fileUrl2'];
 
       component.selectedSearches = new Set(searchIds);
-      component.selectedDrawings = new Set([...targets]);
+      component.repeatTargets = [{ pngPath: 'path1' }, { pngPath: 'path2' }];
 
+      spyOn(patternUtils, 'buildRequestTargetData').and.returnValue(
+        Promise.resolve([{ fileUrl: 'path1' }, { fileUrl: 'path2' }])
+      );
       spyOn(component.close, 'emit');
 
-      component.onSearch();
+      await component.onSearch();
 
       expect(autocountFacade.repeatSearches).toHaveBeenCalledWith(searchIds, [
-        { fileUrl: 'fileUrl1' },
-        { fileUrl: 'fileUrl2' },
+        { fileUrl: 'path1' },
+        { fileUrl: 'path2' },
       ]);
 
       expect([...component.selectedSearches]).toEqual([]);
-      expect([...component.selectedDrawings]).toEqual([]);
+      expect(component.repeatTargets).toEqual([]);
     });
 
-    it('should emit close', () => {
+    it('should repeat selected searches on multiple drawings - with workspaces', async () => {
       const searchIds = ['searchId1', 'searchId2'];
-      const targets = ['fileUrl1', 'fileUrl2'];
 
       component.selectedSearches = new Set(searchIds);
-      component.selectedDrawings = new Set(targets);
+      component.repeatTargets = [
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1', label: 'label1' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2', label: 'label2' } as Annotation },
+      ];
+
+      const repeatSearchTargets: RepeatSearchTarget[] = [
+        {
+          fileUrl: 'path1',
+          workspaceLabel: 'label1',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+        {
+          fileUrl: 'path2',
+          workspaceLabel: 'label2',
+          subRegionPoints: [
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+            { x: 2, y: 3 },
+          ],
+        },
+      ];
+
+      spyOn(patternUtils, 'buildRequestTargetData').and.returnValue(Promise.resolve(repeatSearchTargets));
+      spyOn(component.close, 'emit');
+
+      await component.onSearch();
+
+      expect(autocountFacade.repeatSearches).toHaveBeenCalledWith(searchIds, repeatSearchTargets);
+
+      expect([...component.selectedSearches]).toEqual([]);
+      expect(component.repeatTargets).toEqual([]);
+    });
+
+    it('should emit close', async () => {
+      const searchIds = ['searchId1', 'searchId2'];
+
+      component.selectedSearches = new Set(searchIds);
+      component.repeatTargets = [
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+      ];
 
       const cancelSpy = spyOn(component.close, 'emit');
 
-      component.onSearch();
+      await component.onSearch();
 
       expect(cancelSpy).toHaveBeenCalled();
     });
 
     it('should reset selected searches and drawings', () => {
       const searchIds = ['searchId1', 'searchId2'];
-      const targets = ['fileUrl1', 'fileUrl2'];
 
       component.selectedSearches = new Set(searchIds);
-      component.selectedDrawings = new Set(targets);
+      component.repeatTargets = [
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+      ];
 
       component.onCancel();
 
       expect([...component.selectedSearches]).toEqual([]);
-      expect([...component.selectedDrawings]).toEqual([]);
+      expect(component.repeatTargets).toEqual([]);
     });
   });
 
   describe('getSearchTitle()', () => {
     it('should call SearchResultService to get title of search result', () => {
-      initComponent();
       component.getSearchTitle({} as SearchResult);
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
@@ -209,21 +296,64 @@ describe('AutocountRepeatSearchComponent', () => {
     });
   });
 
-  describe('onDrawingItemClicked()', () => {
-    it('should add searchId into selectedDrawings collection', () => {
-      component.onDrawingItemClicked({ pngPath: 'pngPath' } as Drawing);
+  describe('onRepeatTargetItemClicked()', () => {
+    it('should add drawing into repeatTargets collection', () => {
+      component.onRepeatTargetItemClicked({ pngPath: 'pngPath', imagePath: 'svgPath' } as Drawing);
 
-      expect(component.selectedDrawings.size).toEqual(1);
-      expect([...component.selectedDrawings.values()]).toEqual(['pngPath']);
+      expect(component.repeatTargets.length).toEqual(1);
+      expect(component.repeatTargets).toEqual([{ pngPath: 'pngPath', svgPath: 'svgPath', workspace: undefined }]);
     });
 
-    it('should remove drawing pngPath from the selectedDrawings collection if it is added', () => {
-      component.selectedDrawings = new Set(['pngPath_1', 'pngPath_2']);
+    it('should add drawing and workspace into repeatTargets collection', () => {
+      component.onRepeatTargetItemClicked(
+        { pngPath: 'pngPath', imagePath: 'svgPath' } as Drawing,
+        { id: 'workspace2' } as Annotation
+      );
 
-      component.onDrawingItemClicked({ pngPath: 'pngPath_1' } as Drawing);
-
-      expect(component.selectedDrawings.size).toEqual(1);
-      expect([...component.selectedDrawings.values()]).toEqual(['pngPath_2']);
+      expect(component.repeatTargets.length).toEqual(1);
+      expect(component.repeatTargets).toEqual([
+        { pngPath: 'pngPath', svgPath: 'svgPath', workspace: { id: 'workspace2' } as Annotation },
+      ]);
     });
+
+    it('should remove drawing and workspace from the repeatTargets collection if it is added', () => {
+      component.repeatTargets = [
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+      ];
+
+      component.onRepeatTargetItemClicked(
+        { pngPath: 'pngPath1', imagePath: 'svgPath1' } as Drawing,
+        { id: 'workspace1' } as Annotation
+      );
+
+      expect(component.repeatTargets.length).toEqual(1);
+      expect(component.repeatTargets).toEqual([
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+      ]);
+    });
+  });
+
+  describe('checkTargetAlreadySelected()', () => {
+    [true, false].forEach((contains) =>
+      it(`should return ${contains} if repeatTargets collection ${
+        contains ? 'contains' : 'does not contain'
+      } selected target`, () => {
+        const workspace1 = { id: 'workspace1' } as Annotation;
+        const workspace2 = { id: 'workspace2' } as Annotation;
+        component.repeatTargets = [{ pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: workspace1 }];
+
+        if (contains) {
+          component.repeatTargets = [
+            { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: workspace1 },
+            { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: workspace2 },
+          ];
+        }
+
+        const result = component.checkTargetAlreadySelected('pngPath1', workspace1);
+
+        expect(result).toEqual(contains);
+      })
+    );
   });
 });

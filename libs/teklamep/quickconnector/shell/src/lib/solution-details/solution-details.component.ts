@@ -21,12 +21,7 @@ export class SolutionDetailsComponent implements OnInit {
   isSelectedSolution = false;
 
   //Default quaternion for the camera angle
-  cameraRotation: Quaternion = {
-    w: 0.742,
-    x: 0.55,
-    y: 0.228,
-    z: 0.307
-  };
+  cameraRotation = new Quaternion(0.55, 0.228, 0.307, 0.742);
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;
@@ -36,7 +31,7 @@ export class SolutionDetailsComponent implements OnInit {
   @ViewChild('viewerParent') viewerParent: ElementRef;
   viewer: Web3DViewer;
 
-  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) {}
+  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) { }
 
   ngOnInit(): void {
     this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
@@ -73,7 +68,7 @@ export class SolutionDetailsComponent implements OnInit {
       this.viewerParent.nativeElement.children.length > 0
     ) {
       this.viewer.getModels().forEach((trb) => {
-        this.viewer.unload(trb.modelId).catch(() => {});
+        this.viewer.unload(trb.modelId).catch(() => { });
       });
     }
   }
@@ -95,18 +90,25 @@ export class SolutionDetailsComponent implements OnInit {
       this.deserializedSolution.elements.forEach((element) => {
         this.selectedSolution.uniqueArticleData.forEach((articleData) => {
           if (element.propertySet.trimbleId == articleData.trimbleId) {
-            var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
-            if (matrixTransform != null) {
+            if (this.selectedSolution.uniqueArticleData.length == 1) {
+              //Load without matrix transform
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
-                this.viewer.load(file, { transform: matrixTransform });
+                this.viewer.load(file, { fitToView: true });
               });
+            } else {
+              var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
+              if (matrixTransform != null) {
+                this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
+                  this.viewer.load(file, { transform: matrixTransform });
+
+                  //Focus camera after loading the model
+                  this.focusCamera();
+                });
+              }
             }
           }
         });
       });
-
-      //Focus camera after loading the preview
-      this.focusCamera();
     }
   }
 
@@ -121,7 +123,7 @@ export class SolutionDetailsComponent implements OnInit {
   private instantiateWeb3DViewer() {
     // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
     const consoleLog = console.log;
-    console.log = () => {};
+    console.log = () => { };
 
     const settings = {
       background: {
@@ -139,6 +141,9 @@ export class SolutionDetailsComponent implements OnInit {
     viewer.tools.get(Orbit).useWorldCenter = true;
     viewer.tools.get(Zoom).useWorldCenter = true;
     viewer.applyQualityPreset(QualityPreset.HighQuality);
+
+    //Descrese the fov in order to fit in the view the bigger components
+    viewer.camera.fieldOfView = 45;
 
     viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
 

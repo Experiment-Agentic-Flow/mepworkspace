@@ -1,9 +1,17 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationGroup,
+  DrawingCompareConfig,
+  ImageConfig,
+  ImageName,
+  ManualAlignStep,
+  OriginalImageConfig,
+  RevisedImageConfig,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +23,7 @@ export class DrawingCompareProcessor {
     drawings: DrawingCompareConfig,
     transformMatrix: TransformMatrix
   ): [OriginalImageConfig, RevisedImageConfig] {
-    const DEFAULT_CENTER_TOP = 0; 
+    const DEFAULT_CENTER_TOP = 0;
     const DEFAULT_CENTER_LEFT = 0;
 
     const { originalDrawing, revisedDrawing } = drawings;
@@ -39,7 +47,7 @@ export class DrawingCompareProcessor {
 
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
-   
+
     image.setOptions(imageConfig.options);
 
     const result = new Promise<fabric.Image>((resolve, reject) => {

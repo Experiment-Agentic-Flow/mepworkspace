@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
@@ -77,7 +77,6 @@ export class LegendItemProcessor {
       this.setDescription(annotation, legendItem);
     });
 
-  
     if (legendItem.type.key === GROUP_TYPE.connectedLine) {
       legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedLength;
     } else if (legendItem.type.key === GROUP_TYPE.pointGroup) {

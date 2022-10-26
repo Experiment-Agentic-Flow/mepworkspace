@@ -234,7 +234,6 @@ describe('OrdersFacade', () => {
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
           },
@@ -404,6 +403,19 @@ describe('OrdersFacade', () => {
       subject.sendOrder(order, emailRequest);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ order, emailRequest }));
+    });
+  });
+
+  describe('refreshStatus', () => {
+    it('should dispatch an action to refresh order status', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+
+      subject.refreshStatus();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.refreshStatus());
     });
   });
 

@@ -1,4 +1,4 @@
-import { SymbolPointsConfig } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsConfig } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { environment } from '../../environments/environment';
 
 export const symbolPointsConfig: SymbolPointsConfig = {

@@ -1,6 +1,6 @@
-<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
+<div id="resultsView">
   <dx-data-grid
-    *ngIf="!showBeginYourSearchImage; else beginYourSearch"
+    [hidden]="showBeginYourSearchImage"
     #resultsGrid
     id="contentSearchResultsGrid"
     height="100%"
@@ -10,13 +10,14 @@
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
     [hoverStateEnabled]="true"
-    noDataText="{{ t('noResultsText') }}"
+    noDataText="{{ 'contentSearch.defaultComponents.searchResults.noResultsText' | transloco }}"
     [showRowLines]="true"
     [showColumnLines]="true"
     [showBorders]="true"
     (onOptionChanged)="gridOptionChanged($event)"
     (onSelectionChanged)="selectedRowChanged($event)"
     (onContentReady)="datasourceReady($event)"
+    (onRowDblClick)="onRowDblClicked()"
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
@@ -33,11 +34,17 @@
         dataField="{{ column.dataField }}"
         caption="{{ column.caption }}"
         headerCellTemplate="defaultHeaderCell"
-        [cellTemplate]="!!column.translateCellText ? 'translatedCell' : 'defaultCell'"
+        [cellTemplate]="
+          column.customCellTemplate?.templateName
+            ? column.customCellTemplate.templateName
+            : !!column.translateCellText
+            ? 'translatedCell'
+            : 'defaultCell'
+        "
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         allowSorting="{{ column.allowSorting }}"
-        [minWidth]="gridTotalCount > 0 ? 150 : 0"
+        [minWidth]="column.width ? column.width : gridTotalCount > 0 ? 150 : 0"
         [visible]="column.visible !== false"
       >
         <dxo-format
@@ -77,18 +84,21 @@
       {{ config.columnDefinitions[cell.column.index].translateCellText(cell.text) }}
     </div>
 
-    <!-- <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
-    </div> -->
+    <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
+    <ng-template mepContentHost></ng-template>
   </dx-data-grid>
-  <ng-template #beginYourSearch>
-    <div id="beginYourSearch">
-      <div class="begin-your-search">
-        <mep-begin-your-search
-          [title]="config.beginYourSearchTextTitle || t('beginYourSearch.title')"
-          [message]="config.beginYourSearchTextMessage || t('beginYourSearch.message')"
-        ></mep-begin-your-search>
-      </div>
+  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage">
+    <div class="begin-your-search">
+      <mep-begin-your-search
+        [title]="
+          config.beginYourSearchTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.title' | transloco)
+        "
+        [message]="
+          config.beginYourSearchTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
+        "
+      ></mep-begin-your-search>
     </div>
-  </ng-template>
+  </div>
 </div>

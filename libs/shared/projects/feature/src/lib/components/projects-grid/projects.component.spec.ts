@@ -312,28 +312,6 @@ describe('ProjectsComponent', () => {
 
       expect(deleteSpy).toHaveBeenCalledWith(component.selectedProject);
     });
-
-    it('should hide the delete button if isDeleteHidden is true', () => {
-      component.isDeleteHidden = true;
-
-      component.ngOnInit();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.hideItem$.subscribe((value) => {
-        expect(value).toBeTruthy();
-      });
-    });
-
-    it('should not hide the delete button if isDeleteHidden is false', () => {
-      component.isDeleteHidden = false;
-
-      component.ngOnInit();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.hideItem$.subscribe((value) => {
-        expect(value).toBeFalsy();
-      });
-    });
   });
 
   describe('editProject', () => {

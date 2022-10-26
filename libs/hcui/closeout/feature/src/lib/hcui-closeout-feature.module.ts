@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -59,6 +58,7 @@ import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.co
 import { SubquoteComponent } from './components/subquote/subquote.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
+import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 
@@ -165,9 +165,9 @@ export const estimateCloseoutRoutes = (menuType) => [
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    EstimateModelsModule,
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
+    
   ],
   declarations: [
     CloseoutComponent,
@@ -210,6 +210,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutSubContractorsComponent,
     EstimateCloseoutFinalPricingComponent,
+    WorkBreakdownCategoryColorDirective
   ],
 })
 export class HcuiCloseoutFeatureModule {}

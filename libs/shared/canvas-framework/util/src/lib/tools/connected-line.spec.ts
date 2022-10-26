@@ -1,5 +1,9 @@
-import { DrawingCount } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -101,20 +105,7 @@ describe('ConnectedLineTool', () => {
         getPolarCoords: { x: 10, y: 20 },
       },
       Selector: {
-        getObjectGroup: [
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 1,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_lines(1, {
-            ordinal: 2,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 3,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-        ],
+        getObjectGroup: AnnotationsHelper.generateAnnotationObjects_connectedLine(2),
       },
       UncountUtils: {
         isUncountActive: false,
@@ -1352,7 +1343,7 @@ describe('ConnectedLineTool', () => {
         const continueRunCallBack = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .map((call) => call.args[0])
-          .find(c => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
+          .find((c) => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
 
         const runInfo = continueRunCallBack.data.runInfo as MultiPageRunInfo;
         expect(runInfo).not.toBeNull();
@@ -1515,6 +1506,28 @@ describe('ConnectedLineTool', () => {
       expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
       expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveToPointer', () => {
+    it('should have the same custom description after add to run', () => {
+      const customDescriptionValue = 'customDescription';
+      const lastPoint = {
+        customDescription: customDescriptionValue,
+      };
+      spyResults.Selector.getObjectGroup = [{}, lastPoint];
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+      const circleOptions = getBuildCircleOptions();
+
+      expect(circleOptions).toEqual(
+        jasmine.objectContaining({
+          customDescription: 'customDescription',
+        })
+      );
     });
   });
 });

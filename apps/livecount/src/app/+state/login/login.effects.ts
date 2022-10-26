@@ -4,13 +4,13 @@ import {
   updateApplicationSettingsLoading,
   applicationSettingsFailure,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';

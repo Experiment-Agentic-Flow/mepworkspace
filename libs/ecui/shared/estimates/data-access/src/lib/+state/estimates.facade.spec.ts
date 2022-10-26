@@ -3,21 +3,21 @@ import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 
-import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState, ClearCreatedEstimate } from './estimates.actions';
-import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
-import { EMPTY, of } from 'rxjs';
-import { PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/ecui/utils-common';
+import { EstimateStatus, LaborUnits, MeasurementSystem, PhysicalDrawing, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { EMPTY, of } from 'rxjs';
+import { EstimatesConfig } from '../config/estimate.config';
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { ClearCreatedEstimate, ClearDeletedEstimate, ClearEstimatesState, CreateEstimate, DeleteEstimate, LoadEstimates, SelectEstimate, UpdateEstimate } from './estimates.actions';
+import { estimatesReducer, EstimatesState, initialEstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
 interface TestSchema {
