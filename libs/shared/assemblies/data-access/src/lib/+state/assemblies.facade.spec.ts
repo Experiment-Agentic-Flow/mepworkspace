@@ -376,13 +376,13 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('updateAssemblyLocation', () => {
-    it(`should dispatch an action to update Assembly Location`, () => {
+  describe('moveAssembly', () => {
+    it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.updateAssemblyLocation('assemblyId', 'destinationFolderId', 1);
+      subject.moveAssembly('assemblyId', 'destinationFolderId', 1);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.updateAssemblyLocation({
+        AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
           destinationFolderId: 'destinationFolderId',
           draggedRowIndex: 1,
@@ -391,12 +391,12 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('updateAssemblyLocationFinished', () => {
-    it(`should dispatch an action to update Assembly Location Finished`, () => {
+  describe('moveAssemblyFinished', () => {
+    it(`should dispatch an action to move assembly finished`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.updateAssemblyLocationFinished();
+      subject.moveAssemblyFinished();
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyLocationFinished());
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.moveAssemblyFinished());
     });
   });
 });

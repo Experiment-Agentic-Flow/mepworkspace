@@ -513,7 +513,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('updateAssemblyLocation', () => {
+  describe('moveAssembly', () => {
     it('should update the drag and drop item', () => {
       const dragAndDropItem: DragAndDropItem = {
         status: DragAndDropStatus.done,
@@ -526,7 +526,7 @@ describe('Assemblies Reducer', () => {
       };
 
       initialState.dragAndDropItem = dragAndDropItem;
-      const action = AssembliesActions.updateAssemblyLocation({
+      const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
         destinationFolderId: '2',
         draggedRowIndex: 3,
@@ -540,7 +540,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('updateAssemblyLocationSuccess', () => {
+  describe('moveAssemblySuccess', () => {
     it('should update the drag and drop item', () => {
       const dragAndDropItem: DragAndDropItem = {
         status: DragAndDropStatus.loading,
@@ -553,7 +553,7 @@ describe('Assemblies Reducer', () => {
       };
 
       initialState.dragAndDropItem = dragAndDropItem;
-      const action = AssembliesActions.updateAssemblyLocationSuccess();
+      const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -563,7 +563,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('updateAssemblyLocationFailure', () => {
+  describe('moveAssemblyFailure', () => {
     it('should update the drag and drop item', () => {
       const dragAndDropItem: DragAndDropItem = {
         status: DragAndDropStatus.done,
@@ -576,7 +576,7 @@ describe('Assemblies Reducer', () => {
       };
 
       initialState.dragAndDropItem = dragAndDropItem;
-      const action = AssembliesActions.updateAssemblyLocationFailure();
+      const action = AssembliesActions.moveAssemblyFailure();
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -586,7 +586,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('updateAssemblyLocationFinished', () => {
+  describe('moveAssemblyFinished', () => {
     it('should reset the drag and drop item', () => {
       const dragAndDropItem: DragAndDropItem = {
         status: DragAndDropStatus.done,
@@ -599,7 +599,7 @@ describe('Assemblies Reducer', () => {
       };
 
       initialState.dragAndDropItem = dragAndDropItem;
-      const action = AssembliesActions.updateAssemblyLocationFinished();
+      const action = AssembliesActions.moveAssemblyFinished();
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({

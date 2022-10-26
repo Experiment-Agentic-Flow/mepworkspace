@@ -677,10 +677,10 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('updateAssemblyLocation', () => {
-    it('should dispatch an action to updateAssemblyLocationSuccess after update assembly location', () => {
+  describe('moveAssembly', () => {
+    it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = spyOn(serviceStub, 'updateAssemblyLocation').and.returnValue(of({}));
+      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(of({}));
       
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
@@ -688,16 +688,16 @@ describe('AssembliesEffects', () => {
       const subject = TestBed.inject(AssembliesEffects);
 
       actions$ = hot('-a', {
-        a: AssembliesActions.updateAssemblyLocation({
+        a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
           destinationFolderId: 'folderId',
           draggedRowIndex: 1,
         }),
       });
 
-      expect(subject.updateAssemblyLocation$).toBeObservable(
+      expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.updateAssemblyLocationSuccess(),
+          a: AssembliesActions.moveAssemblySuccess(),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -706,7 +706,7 @@ describe('AssembliesEffects', () => {
 
     it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = spyOn(serviceStub, 'updateAssemblyLocation').and.returnValue(cold('#', {}, 'error'));
+      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(cold('#', {}, 'error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
@@ -714,15 +714,15 @@ describe('AssembliesEffects', () => {
       const subject = TestBed.inject(AssembliesEffects);
       
       actions$ = hot('-a', {
-        a: AssembliesActions.updateAssemblyLocation({
+        a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
           destinationFolderId: 'folderId',
           draggedRowIndex: 1,
         }),
       });
 
-      expect(subject.updateAssemblyLocation$).toBeObservable(
-        hot('-a', { a: AssembliesActions.updateAssemblyLocationFailure() })
+      expect(subject.moveAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.moveAssemblyFailure() })
       );
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');

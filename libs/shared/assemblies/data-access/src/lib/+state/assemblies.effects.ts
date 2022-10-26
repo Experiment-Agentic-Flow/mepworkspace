@@ -94,20 +94,20 @@ export class AssembliesEffects {
     )
   );
 
-  updateAssemblyLocation$ = createEffect(() =>
+  moveAssembly$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.updateAssemblyLocation),
+      ofType(AssembliesActions.moveAssembly),
       concatMap((action) =>
-        this.assembliesService.updateAssemblyLocation(action.assemblyId, action.destinationFolderId).pipe(
+        this.assembliesService.moveAssembly(action.assemblyId, action.destinationFolderId).pipe(
           map(() => {
             this.toastService.success(
               this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
             );
-            return AssembliesActions.updateAssemblyLocationSuccess();
+            return AssembliesActions.moveAssemblySuccess();
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
-            return of(AssembliesActions.updateAssemblyLocationFailure());
+            return of(AssembliesActions.moveAssemblyFailure());
           })
         )
       )

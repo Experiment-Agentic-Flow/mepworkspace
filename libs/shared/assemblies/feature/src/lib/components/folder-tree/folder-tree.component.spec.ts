@@ -43,7 +43,7 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) }
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -63,7 +63,7 @@ describe('FolderTreeComponent', () => {
       component.onSelectionChanged(<any>{
         selectedRowsData: [assembliesFolders],
         selectedRowKeys: [],
-        component: { navigateToRow(key) { } }
+        component: { navigateToRow(key) {} },
       });
       fixture.detectChanges();
 
@@ -85,7 +85,7 @@ describe('FolderTreeComponent', () => {
     [
       { selected: true, ctrlOn: true, stopPropagationCalledTimes: 1 },
       { selected: true, ctrlOn: false, stopPropagationCalledTimes: 0 },
-      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 }
+      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 },
     ].forEach((testData) => {
       it(`when clicked row selected=${testData.selected} and CTRLKyePressed=${testData.ctrlOn}, stopImmediatePropagation calls=${testData.stopPropagationCalledTimes}`, () => {
         initializeComponent();
@@ -94,8 +94,8 @@ describe('FolderTreeComponent', () => {
           row: { isSelected: testData.selected },
           event: {
             ctrlKey: testData.ctrlOn,
-            stopImmediatePropagation() { }
-          }
+            stopImmediatePropagation() {},
+          },
         } as any;
         const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
 
@@ -822,7 +822,7 @@ describe('FolderTreeComponent', () => {
     it('should cancel event when dropInsideItem is false', () => {
       initializeComponent();
 
-      let eventObject = { dropInsideItem: false, cancel: false }
+      let eventObject = { dropInsideItem: false, cancel: false };
       component.onDragChange(eventObject);
 
       expect(eventObject.cancel).toBeTruthy();
@@ -835,16 +835,18 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       const componentStub = {
-        getNodeByKey: () => { return { data: { id: '1235-5346' } as AssemblyFolder }; },
-        getKeyByRowIndex: () => { }
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
       };
       const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
 
-      const assemblyItem = {id: '12323'} as Assembly;
-      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 }
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 };
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.updateAssemblyLocation).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
       expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
     });
   });
