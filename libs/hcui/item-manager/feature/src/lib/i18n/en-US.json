@@ -7,6 +7,7 @@
     "addToListButton": "Add To List",
     "createList": "Create List",
     "editList": "Edit List",
+    "favoriteLists": "Favorites Lists",
     "duplicateNameMessage": "Please enter a unique favorite list name.",
     "seed": {
       "editItemTooltip": "Trimble-provided lists cannot be edited",
@@ -16,7 +17,13 @@
     "languages": {
       "languageGermanSwitzerland": "German (Switzerland)",
       "languageFrenchSwitzerland": "French (Switzerland)"
-    }
+    },
+    "addFavoriteListError": "An error occured while saving the favorite list. Please try again.",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Failed to add item to the list",
+    "saveFavoriteListItemSuccess": "Successfully added to list",
+    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favorite list.",
+    "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
   },
   "itemList": {
     "description": "Item Description",

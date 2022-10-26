@@ -57,6 +57,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
+  featureMeasurementSummary$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -171,6 +172,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
+    this.featureMeasurementSummary$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
     );
   }
 
