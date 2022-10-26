@@ -107,7 +107,7 @@ export class RepriceEstimateItem {
             if (sourceValue) {
               let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
               this.costsRepricing(estimateItem, fieldName, sourceValue, getPropertyName);
-              if (this.estimateItems.length === 1) {
+              if (!this.repriceComplete) {
                  this.repriceComplete = true;
               }
             } else {
@@ -137,7 +137,7 @@ export class RepriceEstimateItem {
             }
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             this.wbsRepricing(estimateItem, fieldName, item);
-            if (fields.length === 1) {
+            if (!this.repriceComplete) {
                this.repriceComplete = true;
             }
           } else {

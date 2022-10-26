@@ -106,6 +106,7 @@ describe('PropertiesTableComponent', () => {
     editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344', componentId: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
     commonProperties: { manufacturerName: 'test' },
     isComponentLoading: false,
+    initialPreselection: false,
   };
 
   const property: Property = {
@@ -154,6 +155,7 @@ describe('PropertiesTableComponent', () => {
       editComponent: undefined,
       commonProperties: {},
       isCompononentLoading: false,
+      initialPreselection: false,
     },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',
@@ -176,6 +178,10 @@ describe('PropertiesTableComponent', () => {
         provideMockStore({ initialState: mockedState }),
         {
           provide: 'topazV3ApiUrl',
+          useValue: '',
+        },
+        {
+          provide: 'predefinedServiceUrl',
           useValue: '',
         },
         UtilsService,
@@ -251,6 +257,7 @@ describe('PropertiesTableComponent', () => {
         commonProperties: testEditComponent.commonProperties,
         editComponent: undefined,
         isComponentLoading: false,
+        initialPreselection: true,
       },
     });
 
@@ -272,7 +279,6 @@ describe('PropertiesTableComponent', () => {
     component.preselectElement(event, emptyProperty, propertyIndex);
 
     expect((component as any).initialPreselection).toBe(false);
-    expect((component as any).countPreselect).toBe(0);
   });
 
   it('should get catalog article data template based on contributors list', () => {
@@ -316,7 +322,6 @@ describe('PropertiesTableComponent', () => {
       component.preselectElement(event, property, propertyIndex);
 
       expect((component as any).initialPreselection).toBe(true);
-      expect((component as any).countPreselect).toBe(0);
     });
 
   using

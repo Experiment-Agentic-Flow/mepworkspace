@@ -157,7 +157,6 @@ import { Pass, PassType, PassValue } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { RepriceComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component";
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
@@ -170,7 +169,6 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
-import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -179,7 +177,9 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
-import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -345,6 +345,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
+  variableLinkStatusChanged: TakeoffVariable;
+  takeoffQuantityResultKey = 'takeoffQuantityResult';
+  variableKey = 'variable';
+
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
   // Helpers
@@ -423,8 +427,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private readonly estimateItemFacade: EstimateItemsFacade
+    private stateService: StateService,
+    private readonly estimateItemFacade: EstimateItemsFacade,
+    public takeoffCalculatorService: TakeoffCalculatorService,
+    private multiWindowService: MultiWindowService
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -453,9 +459,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState(this.viewState);
+    this.findState = new FindState();
+    this.viewState.loadFindState(this.findState);
 
-    this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+    this.stateService.userSettings$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
 
@@ -558,7 +565,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.itemService,
       this.costTypeService,
       this.costLibraryFacade,
-      this.applicationSettingsFacade
+      this.stateService
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -737,6 +744,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
           this.setTakeoffCalculatorEstimateItem(estimateItem);
+          let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
+
+          knownWindowsList.forEach( tab =>{
+            this.multiWindowService.sendMessage(tab.id , 'estimateItemSelected', estimateItem);
+          });
+          
         }
       }
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -1012,6 +1025,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
+    this.takeoffCalculatorService.changes$.subscribe((change) => {
+      if (change.value) {
+        if (change.key === this.variableKey) {
+          this.variableLinkStatusChanged = JSON.parse(change.value.value);
+        }
+
+        if (change.key === this.takeoffQuantityResultKey) {
+          let value: { resultValue: number; subtract: boolean };
+
+          if (change.value.hasOwnProperty('value')) {
+            value = JSON.parse(change.value.value);
+          } else {
+            value = JSON.parse(change.value);
+          }
+
+          this.onAddOrSubtract(value.resultValue, value.subtract);
+        }
+      }
+    });
+    
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
@@ -2065,12 +2098,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
         break;
     }
@@ -2435,6 +2468,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.updateEstimate({ fieldName: this.fieldNameForAlternateIds, oldValue: oldValue });
       this.reloadAlternateComponent();
       this.updateAlternateAndRefresh();
+    } else {
+      this.reloadAlternateComponent();
     }
   }
 
@@ -2645,11 +2680,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   onAdd(result: number) {
-    this.onAddOrSubtract(result, false);
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
+    let value = JSON.stringify({ resultValue: result, subtract: false });
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onSubtract(result: number) {
-    this.onAddOrSubtract(result, true);
+    this.takeoffCalculatorService.clear(this.takeoffQuantityResultKey );  
+    let value = JSON.stringify({ resultValue: result, subtract: true });
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {
@@ -3240,7 +3279,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   navigateToDrawingsPage(){
     const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-    window.open(url, '_blank');
+    let currentWindowId = this.multiWindowService.id;
+    let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.id !== currentWindowId);
+    let tabPresentForCurrentEstimate = knownWindowsList.filter(tab=> tab.name === this.estimate.id);
+    let newWindowAdded;
+    console.log("navigateToDrawingsPage", knownWindowsList);
+
+    if(knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0){
+      this.multiWindowService.onWindows().subscribe((knownWindows) => {
+          newWindowAdded = knownWindows.filter(window=> window.id !== currentWindowId);
+        },
+        (err) => {
+          console.log('error');
+        }
+      );
+      window.open(url, '_blank');
+    }
+    else{
+      //TODO
+    }
+    
   }
 
   get selectModalStyle(): { [key: string]: string } {
@@ -3259,5 +3317,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffToolsList.push(item);
 
     return takeoffToolsList;
+  }
+
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
+    if (modalAdapter) {
+      modalAdapter.confirmClicked(event);
+    }
   }
 }

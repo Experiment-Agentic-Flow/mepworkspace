@@ -26,6 +26,8 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       price: { dataField: 'unitPrice' },
       labor: { dataField: 'labor' },
       pricePerUnit: { dataField: 'priceLaborUnit' },
+      priceUnit: { dataField: 'priceQuantity' },
+      laborUnit: { dataField: 'laborQuantity' },
     };
 
     TestBed.configureTestingModule({
@@ -57,6 +59,8 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       'unitPrice',
       'labor',
       'priceLaborUnit',
+      'priceQuantity',
+      'laborQuantity',
     ];
     const config = TestBed.inject(TakeoffSelectedReplacementItemGridConfig);
 

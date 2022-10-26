@@ -6,7 +6,24 @@ const puppeteer = require('puppeteer');
 
 process.env.CHROME_BIN = puppeteer.executablePath();
 
-module.exports = () => {
+module.exports = (libPath) => {
+  // 'scope/name/type' default value which will be used in case it was not provided a libPath (this value will be overwritten in libraries where karma.conf has not been modified)
+  // we can throw an error if we update all the karma.conf files instead of the default value
+  // we don't have to update all the karma files at once
+  const path = libPath || 'scope/name/type';
+
+  // determine route path relative to library. It adds "../" for each directory it needs to go back
+  const dirCount = [...path].reduce((acc, x) => (x === '/' ? acc + 1 : acc), 0); // counts the / in the path
+  let dirPrefix = '../../';
+  for (let i = 0; i < dirCount; i++) {
+    dirPrefix += '../';
+  }
+
+  const name = path.replaceAll('/', '-');
+  const outputDir = `${dirPrefix}/testreports/${name}`;
+  const outputFile = `${name}.xml`;
+  const coverageDir = `${outputDir}/coverage`;
+
   return {
     basePath: '',
     frameworks: ['jasmine', '@angular-devkit/build-angular'],
@@ -28,8 +45,8 @@ module.exports = () => {
     },
 
     junitReporter: {
-      outputDir: 'testreports',
-      outputFile: 'appname.xml',
+      outputDir,
+      outputFile,
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
@@ -39,7 +56,7 @@ module.exports = () => {
     },
 
     coverageReporter: {
-      dir: 'testreports/appname/coverage',
+      dir: coverageDir,
       subdir: '.',
       reporters: [{ type: 'html' }, { type: 'lcovonly' }, { type: 'clover' }, { type: 'text-summary' }],
       'report-config': {
@@ -65,11 +82,13 @@ module.exports = () => {
     logLevel: constants.LOG_INFO,
     autoWatch: true,
     browserNoActivityTimeout: 60000,
-    failOnEmptyTestSuite: false,
+    failOnEmptyTestSuite: true,
     singleRun: false,
     captureTimeout: 120000,
     browserDisconnectTolerance: 1,
     browserDisconnectTimeout: 200000,
+    browserSocketTimeout: 8 * 60 * 40000,
+    pingTimeout: 8 * 60 * 40000,
     browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {

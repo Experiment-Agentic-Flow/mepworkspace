@@ -64,6 +64,24 @@
   ></ng-container>
 </div>
 
+<div *dxTemplate="let action of 'selectAction'" id="selectContainer" #selectContainer>
+  <button
+    *ngIf="!(action.hideItem$ | async)"
+    id="{{ action.id ? action.id : 'selectButton' }}"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="btn button-outline-secondary action-button"
+    type="button"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+    (click)="onItemClicked('select', action)"
+  >
+    {{ action.text }}
+  </button>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: selectContainer }"
+  ></ng-container>
+</div>
+
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
   <button
     *ngIf="!(action.hideItem$ | async)"

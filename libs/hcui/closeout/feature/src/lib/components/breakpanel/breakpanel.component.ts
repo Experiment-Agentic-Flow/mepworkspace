@@ -6,7 +6,7 @@ import { combineLatest } from 'rxjs';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 export class LocalizedBreakdownType {

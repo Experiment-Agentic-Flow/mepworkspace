@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
-  ObjectUtils
-} from '@hcworkspace/shared/annotations/util';
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
-
+import ActiveCanvas from '../+state/active-canvas';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 
 describe('DataSerializer', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
@@ -276,13 +277,16 @@ describe('DataSerializer', () => {
       });
     });
 
-    it('should return a command object with all properties set', () => {
+    it('should return a command object with all properties set except viewport if annotation grouptype is not linked view', () => {
       (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
       spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+
+      ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom');
 
       const annotation1 = {
         id: '1234',
@@ -329,6 +333,50 @@ describe('DataSerializer', () => {
       );
       expect(returnedCommand.options).toEqual(<any>{ unCount: true, recalcOrdinal: true });
       expect(returnedCommand.groupCount).toEqual(<any>{ countedCount: 4, countedLength: 10.1, countedSegments: 8 });
+      expect(returnedCommand.viewport).toEqual(null);
+      expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).not.toHaveBeenCalled();
+    });
+
+    it('should set the viewport property if annotations group type is linkedView', () => {
+      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+        countedCount: 5,
+        countedLength: 10.1,
+        countedSegments: 8,
+      });
+
+      ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
+        zoomValue: 1.2,
+        absolutePanX: 159.36,
+        absolutePanY: -256.78,
+      });
+
+      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+
+      const annotation1 = {
+        id: '1234',
+        counted: true,
+        groupId: '1234',
+        shadow: true,
+        drawingId: 'draw_1',
+        set() {},
+        ordinal: 0,
+        groupType: 'linkedView',
+      };
+      spyOn(annotation1, 'set');
+
+      const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
+        [annotation1],
+        [{ id: '5678' }, { id: '1234', groupId: '1234' }],
+        { unCount: true, recalcOrdinal: true }
+      );
+
+      expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
+      expect(returnedCommand.viewport).toEqual({
+        zoomValue: 1.2,
+        absolutePanX: 159.36,
+        absolutePanY: -256.78,
+      });
     });
   });
 

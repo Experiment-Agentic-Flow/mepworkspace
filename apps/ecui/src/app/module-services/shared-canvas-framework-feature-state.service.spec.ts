@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -21,11 +22,11 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     licenseFacade = {
       featureFlagData$: of(),
     };
-    const sharedSettingsFacadeStub = <any>{
-      canvasSettings$: of(''),
-      polarSettings$: of(''),
-      saveUserSettings() {},
+
+    const sharedGraphicalTakeoffSettingsStateService = <any>{
+      userSettings$: of('')
     };
+
     const stylesFacadeStub = {};
     const layersFacadeStub = {
       activeLayerId$: of(),
@@ -38,7 +39,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
+        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
@@ -441,5 +442,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         styleId: 'default',
       });
     });
+  });
+
+  describe('featureMeasurementSummary$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

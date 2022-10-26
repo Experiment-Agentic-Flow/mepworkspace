@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';

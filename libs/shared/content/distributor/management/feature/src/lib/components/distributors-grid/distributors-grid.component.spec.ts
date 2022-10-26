@@ -128,7 +128,7 @@ describe('DistributorsGridComponent', () => {
   describe('Delete Distributor', () => {
     it('should show disable tooltip text on hover delete button when no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
         .and.returnValue('Select a distributor to remove' as any);
 
@@ -141,7 +141,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should show disable tooltip text on hover delete button when submitted status distributor is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
         .and.returnValue('Submitted distributors cannot be removed' as any);
 
@@ -155,7 +155,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should show delete tooltip text on hover delete button when approved/rejected distributor is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
         .and.returnValue('Remove Distributor' as any);
 
@@ -169,7 +169,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should disable delete button when no row selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
         .and.returnValue('Select a distributor to remove' as any);
 
@@ -182,7 +182,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should disable delete button when submitted distributor is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
         .and.returnValue('Submitted distributors cannot be removed' as any);
 
@@ -196,7 +196,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should enable delete button when approved/rejected distributor is selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
+      spyOn(translocoService, 'translateObject' as any)
         .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
         .and.returnValue('Remove Distributor' as any);
 

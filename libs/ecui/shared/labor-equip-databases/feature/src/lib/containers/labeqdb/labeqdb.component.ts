@@ -20,6 +20,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Guid } from 'guid-typescript';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -38,17 +39,18 @@ export class LabEqDbTableComponent implements OnInit {
   featureRateTablesAndCrews = false;
   showFind = false;
   findLogic = new TextInputLogic();
-  matchcase = false;
-  matchwholeword = false;
+  matchCase = false;
+  matchWholeWord = false;
   
   constructor(
-    public LabEqDbService: LabEqDbService,
-    public LabEqDbfacade: LabEqDbsFacade,
+    //public labEqDbService: LabEqDbService,
+    public labEqDbFacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
-    private licenseFacade: LicenseFacade
-  ) {
+    private licenseFacade: LicenseFacade,
+    private readonly router: Router)
+  {
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
@@ -63,9 +65,9 @@ export class LabEqDbTableComponent implements OnInit {
 
   ngOnInit() {
 
-    if (this.findTextInput) {
-      this.findTextInput.textInput = this.findLogic;
-    }
+    // if (this.findTextInput) {
+    //   this.findTextInput.textInput = this.findLogic;
+    // }
 
     //TODO: load allLabEqDbs
     //this.allLabEqDbs = [];
@@ -81,10 +83,20 @@ export class LabEqDbTableComponent implements OnInit {
 
   toggleFind() {
     this.showFind = !this.showFind;
+    if (this.showFind) {
+      setTimeout(() => {
+        this.findTextInput.doFocus();
+      }, 1);
+    }
   }
 
   onSelectRow(id: string) {
     this.selectedLabEqDbId = id;
+  }
+
+  onDoubleClickRow(id: string) {
+    this.selectedLabEqDbId = id;
+    this.editSelectedLabEqDb();
   }
 
   isLabEqDbNameUnique(name: string): boolean {
@@ -99,6 +111,9 @@ export class LabEqDbTableComponent implements OnInit {
     if (! this.isLabEqDbNameUnique(name))
       return "Name must be unique";
     
+    if (name.length > this.nameMaxLength)
+      return "Name must be " + this.nameMaxLength + " characters or less";
+    
     const db = new LabEqDbDto();
     db.id = Guid.create().toString();
     db.name = name;
@@ -111,7 +126,19 @@ export class LabEqDbTableComponent implements OnInit {
     return "";
   }
 
-  onCloseKeyDown(event) {
+  // buttonBarKeyDown(event: KeyboardEvent) {
+  //   if (event.key == ' ')
+  //     event.preventDefault();
+  //   // event.stopPropagation();
+  // }
+
+  // buttonBarKeyUp(event: KeyboardEvent) {
+  //   if (event.key == ' ')
+  //     event.preventDefault();
+  //   // event.stopPropagation();
+  // }
+
+  onNewLabEqCloseKeyDown(event) {
     switch (event.key) {
       case "Enter":
       case " ":
@@ -147,15 +174,15 @@ export class LabEqDbTableComponent implements OnInit {
   }
 
   findTextIn(findIn: string, text: string): boolean {
-    if (!this.matchcase && !this.matchwholeword) {
+    if (!this.matchCase && !this.matchWholeWord) {
       text = text.toLowerCase();
       return findIn.toLowerCase().includes(text);
     }
-    else if (this.matchcase && !this.matchwholeword) {
+    else if (this.matchCase && !this.matchWholeWord) {
       return findIn.includes(text);
     }
-    else if (this.matchwholeword) {
-      if (! this.matchcase) {
+    else if (this.matchWholeWord) {
+      if (! this.matchCase) {
         findIn = findIn.toLowerCase();
         text = text.toLowerCase();
       }
@@ -278,11 +305,11 @@ export class LabEqDbTableComponent implements OnInit {
   }
 
   onmatchcaseClick() {
-    this.matchcase = !this.matchcase;
+    this.matchCase = !this.matchCase;
   }
 
   onmatchwholewordClick() {
-    this.matchwholeword = !this.matchwholeword;
+    this.matchWholeWord = !this.matchWholeWord;
   }
 
   get haveAnyDatabases() {
@@ -309,7 +336,8 @@ export class LabEqDbTableComponent implements OnInit {
   }
   
   editSelectedLabEqDb() {
-    //TODO: navigate to the selected labeqdb's tables page
+    if (this.selectedLabEqDbId)
+      this.router.navigate(['labor/tables', this.selectedLabEqDbId]);
   }
 
   private blankOutNewLabEqDbName() {
@@ -321,13 +349,26 @@ export class LabEqDbTableComponent implements OnInit {
 
   private setNewLabEqDbError(error: string) {
     const div = document.getElementById("new-labeqdb-name-input-error") as HTMLElement;
+    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
+
     if (div) {
-      if (error)
+      if (error) {
         div.style.backgroundColor = "white";
-      else
+      }
+      else {
         div.style.backgroundColor = "transparent";
+      }
 
       div.innerText = error;
+    }
+
+    if (input) {
+      if (error) {
+        input.style.borderBottomColor = "red";
+      }
+      else {
+        input.style.borderBottomColor = "#009AD9";
+      }
     }
   }
 
@@ -342,10 +383,13 @@ export class LabEqDbTableComponent implements OnInit {
     const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
     let error = "";
     if (input) {
-      const name = input.value;
+      const name = input.value.trim();
       const unique = this.isLabEqDbNameUnique(name);
       if (! unique) {
         error = "Name must be unique";
+      }
+      else if (name.length > this.nameMaxLength) {
+        error = "Name must be " + this.nameMaxLength + " characters or less";
       }
     }
 
@@ -355,7 +399,7 @@ export class LabEqDbTableComponent implements OnInit {
   onNewLabEqDbOK() {
     const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
     if (input) {
-      const error = this.addLabEqDb(input.value);
+      const error = this.addLabEqDb(input.value.trim());
       if (error) {
         this.setNewLabEqDbError(error);
       } else {

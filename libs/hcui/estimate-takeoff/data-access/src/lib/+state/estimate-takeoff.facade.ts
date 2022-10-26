@@ -4,7 +4,6 @@ import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
@@ -56,6 +55,10 @@ export class EstimateTakeoffFacade {
 
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
+  }
+
+  duplicateEstimateLineItem(lineItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
   }
 
   setSelectedLineItem(item: EstimateLineItem) {

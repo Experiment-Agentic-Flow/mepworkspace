@@ -1,6 +1,7 @@
 <div class="ecuiAnnotationPropertiesContainer"  *transloco="let tl; read:'canvasSidePanel'">
     <mep-slider-panel
         id="ecuiAnnotationPropertiesSlider"
+        #ecuiAnnotationPropertiesSlider
         [canTrapFocus]="false"
         [panelWidth]="382"
         [panelHeight]="'calc(100% - 86px)'"
@@ -18,6 +19,7 @@
                 <h2 class="title" id="headerTitle">{{ 'canvasSidePanel.annotationProperties' | transloco }}</h2>
             </ng-template>
             <ng-template #panelContent>
+              <div *ngIf="!showOnlyTakeoffCalc">
                 <mep-annotation-style></mep-annotation-style>
                 <div class="row colors-container">
                   <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
@@ -44,21 +46,22 @@
                 <div>
                   <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
                 </div>
-                <div id="takeoff-calculator-header">
-                    <h3 id="takeoff-calculator-title">{{ tl('takeoffCalculator') }}</h3>
+              </div>
+              <div>
+                <div id="item-calculator-header">
+                    <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                 </div>
                 <twineworkspace-takeoff-calculator  
+                [canLinkVariable]="true"
                 [unitByCodeRepository]="unitByCodeRepository"
                 [estimateItem]="selectedEstimateItem"
                 (onAdd)="onAdd($event)"
                 (onSubtract)="onSubtract($event)"
-              ></twineworkspace-takeoff-calculator>
+                ></twineworkspace-takeoff-calculator>
+              </div>
             </ng-template>
 
             <ng-template #panelFooter>
-                <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onPanelClosed()">
-                  {{ 'canvasSidePanel.close' | transloco }}
-                </button>
             </ng-template>
     </mep-slider-panel>
 </div>

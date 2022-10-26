@@ -7,7 +7,7 @@ import { TestOptions } from './playwright.base';
 
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
-  timeout: 30 * 3000 * 2,
+  timeout: 30 * 9000,
   expect: {
     timeout: 5000,
   },

@@ -27,50 +27,48 @@
                         [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
                         [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
                     </div>
-                    <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_down'" [id]="'findNext'"
-                      [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [fontColor]="'#0063A3'" [pressed]="true"
+                    <icon-button [isSvgIcon]="false" [icon]="'chevron_down'" [id]="'findNext'"
+                      [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [iconColor]="'#0063A3'"
                       [pressedColor]="'#0063A3'">
                     </icon-button>
-                    <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_up'" [id]="'findPrevious'"
-                      [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [fontColor]="'#0063A3'" [pressed]="true"
+                    <icon-button [isSvgIcon]="false" [icon]="'chevron_up'" [id]="'findPrevious'"
+                      [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [iconColor]="'#0063A3'"
                       [pressedColor]="'#0063A3'">
                     </icon-button>
-                    <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchcase'" [id]="'matchcase'"
-                      [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [fontColor]="'#0063A3'" [pressed]="findMatchCase"
+                    <icon-button [isSvgIcon]="true" [icon]="'common:matchcase'" [id]="'matchcase'"
+                      [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [iconColor]="'#0063A3'" [pressed]="findMatchCase"
                       [pressedColor]="'#0063A3'">
                     </icon-button>
                     <div class="mr-5">
-                      <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
-                        [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [fontColor]="'#0063A3'"
+                      <icon-button [isSvgIcon]="true" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
+                        [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [iconColor]="'#0063A3'"
                         [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'">
                       </icon-button>
                     </div>
                   </ng-container>
                   
-                  <icon-button id="find" fontIcon="true" shouldShowCircle="false" icon="search" class="library-icon"
+                  <icon-button id="find" icon="search" class="library-icon"
                     title="{{ 'Find' | transloco }}" pressedColor="#217CBB" [pressed]="showFind" (onButton)="toggleFind()">
                   </icon-button>
                   <!-- Find logic ends-->
                   
-                  <icon-button id="settings" fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
+                  <icon-button id="settings" icon="settings" class="library-icon"
                     title="{{ 'settings' | transloco }}" [disabled]="settingsPanel?.isVisible" (onButton)="settingsPanel.show()">
                   </icon-button>
 
                   <!-- TODO: Uncomment when needed
                                   <icon-button
                                     id="gridon"
-                                    fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon"
+                                    icon="model_grid" class="library-icon"
                                     title="View Grid"
                                     (onButton)="importTestData()">
                                   </icon-button>
                                   -->
                   <!-- #filter is required for ViewChild -->
-                  <!-- We are removing the filter feature for now 
-                    <icon-button id="filter" #filter fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon"
+                  <!-- <icon-button id="filter" #filter icon="filter" class="library-icon"
                     pressedColor="#009AD9" [pressed]="showFilter" title="{{ 'filterIcon' | transloco }}" (onButton)="toggleFilter()"
                     [disabled]="!itemSelected">
-                  </icon-button> 
-                  -->
+                  </icon-button> -->
 
 
                 <div class="row radioButton">
@@ -180,7 +178,7 @@
                     (keydown)="onKeyDown($event)"
                     [error]="translate('noMatchesFound')"
                     [placeHolder]="translate('noWbsFound')"
-                    [disabled]="itemSelected"
+                    [disabled]="!itemSelected"
                   >
                   </simple-text-input-with-auto-suggest-options>
                 </div>

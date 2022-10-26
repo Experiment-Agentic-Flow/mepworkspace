@@ -1,5 +1,5 @@
-import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';

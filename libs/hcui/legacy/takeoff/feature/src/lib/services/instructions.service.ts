@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';

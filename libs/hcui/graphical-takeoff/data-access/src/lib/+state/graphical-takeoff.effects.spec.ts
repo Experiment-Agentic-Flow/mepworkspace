@@ -6,8 +6,8 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup, Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -24,9 +24,6 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       enableDetachedWindows$: of(true),
-      get featureDevAutomaticFittings$() {
-        return of(false);
-      },
       notifyActiveAnnotationsUpdated() {},
     };
 
@@ -516,10 +513,8 @@ describe('GraphicalTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const stateService = TestBed.inject(StateService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
-      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
@@ -1220,10 +1215,8 @@ describe('GraphicalTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const stateService = TestBed.inject(StateService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
-      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       const annotationGroup = {
         id: 'test-group-id',

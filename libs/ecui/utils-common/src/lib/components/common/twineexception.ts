@@ -12,9 +12,9 @@ export interface IExceptionLogger {
     logException(ex: any, showAlert: boolean): void {
       console.log("TwnEx", ex);
 
-      // if (showAlert && environment.env === "dev") {
-      //   alert("TwineException:\r\n" + JSON.stringify(ex));
-      // }
+      if (showAlert && TwineException.environment_env === "dev") {
+         alert("TwineException:\r\n" + JSON.stringify(ex));
+      }
     }
   
     // Maybe someday
@@ -27,6 +27,7 @@ export interface IExceptionLogger {
   // Drop it if no longer needed
   export class TwineException {
     private static logger = new ConsoleLogger();
+    static environment_env = localStorage.getItem('environment_env');
     static logException(ex: any, showAlert = false): void {
       TwineException.logger.logException(ex, showAlert);
     }

@@ -214,7 +214,7 @@ describe('AttributeComponent', () => {
     setupComponent();
     const elem = document.createElement("div");
     elem.appendChild(document.createElement('div'));
-    document.getElementById = jasmine.createSpy('spy1').and.returnValue(elem as any);
+    spyOn(document, 'getElementById').and.returnValue(elem as any);
 
     fixture.detectChanges();
   });

@@ -29,16 +29,16 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingListComponent,
   DrawingListItemComponent,
   DrawingRotationComponent,
   DrawingScaleComponent,
   DrawingSelectComponent,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -253,108 +253,108 @@ describe('TakeoffComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const logsFacade: LogsFacade = <any>{
-        get allLogs$() {
-          return;
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
+      loadUserLogs() {},
+      saveLog() {},
+    };
+
+    const toolsService = MockService(ToolsService);
+    spyOn(toolsService, 'getTools').and.callFake(() => {
+      const tools: Array<CanvasCommand> = [
+        // View Tools
+        {
+          // Select Mode (default)
+          id: '0',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.views,
+          name: 'Select',
+          tool: { name: 'select' },
+          cssIcon: 'fa fa-mouse-pointer',
+          svgIcon: null,
+          enabled: true,
+          default: true,
+          active: true,
+          allowAnnotations: true,
+          hotkey: KEY_BINDING_ACTION.select,
+          order: 0,
         },
-        loadUserLogs() {},
-        saveLog() {},
-      };
+        {
+          // Pan Mode
+          id: '2',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.modes,
+          name: 'Pan',
+          tool: { name: 'pan' },
+          cssIcon: 'fas fa-arrows-alt',
+          svgIcon: null,
+          enabled: true,
+          default: false,
+          active: false,
+          allowAnnotations: false,
+          hotkey: KEY_BINDING_ACTION.pan,
+          order: 2,
+        },
+      ];
+      return tools;
+    });
 
-      const toolsService = MockService(ToolsService);
-      spyOn(toolsService, 'getTools').and.callFake(() => {
-        const tools: Array<CanvasCommand> = [
-          // View Tools
-          {
-            // Select Mode (default)
-            id: '0',
-            type: TOOL_TYPE.mode,
-            command: COMMAND.changeMode,
-            category: TOOL_CATEGORY.views,
-            name: 'Select',
-            tool: { name: 'select' },
-            cssIcon: 'fa fa-mouse-pointer',
-            svgIcon: null,
-            enabled: true,
-            default: true,
-            active: true,
-            allowAnnotations: true,
-            hotkey: KEY_BINDING_ACTION.select,
-            order: 0,
-          },
-          {
-            // Pan Mode
-            id: '2',
-            type: TOOL_TYPE.mode,
-            command: COMMAND.changeMode,
-            category: TOOL_CATEGORY.modes,
-            name: 'Pan',
-            tool: { name: 'pan' },
-            cssIcon: 'fas fa-arrows-alt',
-            svgIcon: null,
-            enabled: true,
-            default: false,
-            active: false,
-            allowAnnotations: false,
-            hotkey: KEY_BINDING_ACTION.pan,
-            order: 2,
-          },
-        ];
-        return tools;
-      });
+    const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
-      const routes: Routes = [{ path: 'summary', component: FakeComponent }];
-
-      TestBed.configureTestingModule({
-        declarations: [
-          TakeoffComponent,
-          MockComponent(DrawingSelectComponent),
-          DrawingListComponent,
-          DrawingListItemComponent,
-          DrawingScaleComponent,
-          DrawingRotationComponent,
-          MepSpinnerDirectiveStub,
-          FakeComponent,
-          MockComponent(CanvasComponent),
-          MockComponent(NotificationPanelComponent),
-          MockComponent(TakeoffTicksheetComponent),
-          MockComponent(TicksheetTotalsComponent),
-          MockComponent(HoverPanelComponent),
-        ],
-        imports: [
-          StoreModule.forRoot({}),
-          StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
-          FormsModule,
-          DxDataGridModule,
-          DxColorBoxModule,
-          DxSelectBoxModule,
-          DxTextBoxModule,
-          DxTooltipModule,
-          DxDropDownBoxModule,
-          DxPopupModule,
-          DxListModule,
-          DxTreeViewModule,
-          NgSelectModule,
-          HttpClientTestingModule,
-          RouterTestingModule.withRoutes(routes),
-          TranslocoTestingModule,
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-          { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
-          { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-          { provide: LogsFacade, useFactory: () => logsFacade },
-          { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-          { provide: ContentDataService, useValue: contentDataServiceStub },
-          { provide: InstructionsService, useFactory: () => ticksheetStub },
-          { provide: PicklistsFacade, useFactory: () => picklistsStub },
-          { provide: ToolsService, useFactory: () => toolsService },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: StateService, useValue: takeoffStateServiceStub },
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [
+        TakeoffComponent,
+        MockComponent(DrawingSelectComponent),
+        DrawingListComponent,
+        DrawingListItemComponent,
+        DrawingScaleComponent,
+        DrawingRotationComponent,
+        MepSpinnerDirectiveStub,
+        FakeComponent,
+        MockComponent(CanvasComponent),
+        MockComponent(NotificationPanelComponent),
+        MockComponent(TakeoffTicksheetComponent),
+        MockComponent(TicksheetTotalsComponent),
+        MockComponent(HoverPanelComponent),
+      ],
+      imports: [
+        StoreModule.forRoot({}),
+        StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+        FormsModule,
+        DxDataGridModule,
+        DxColorBoxModule,
+        DxSelectBoxModule,
+        DxTextBoxModule,
+        DxTooltipModule,
+        DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
+        DxTreeViewModule,
+        NgSelectModule,
+        HttpClientTestingModule,
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule,
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+        { provide: ContentDataService, useValue: contentDataServiceStub },
+        { provide: InstructionsService, useFactory: () => ticksheetStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsStub },
+        { provide: ToolsService, useFactory: () => toolsService },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useValue: takeoffStateServiceStub },
+      ],
+    }).compileComponents();
     })
   );
 

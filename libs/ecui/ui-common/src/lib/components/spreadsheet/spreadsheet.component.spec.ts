@@ -3,12 +3,12 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
 import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@grapecity/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -32,7 +32,7 @@ import {
   ViewInfo,
   ViewRow,
   ViewSettingsDto,
-  ColumnOperationData, ColumnInfoOperations
+  ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -96,11 +96,11 @@ describe(SpreadsheetComponent.name, () => {
   };
 
   beforeEach(waitForAsync(() => {
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+    const stateServiceStub = <any>{
+      get userSettings$() {
+        return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
       },
-      saveUserAppSettings: () => {}
+      saveUserSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -133,7 +133,7 @@ describe(SpreadsheetComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
@@ -359,7 +359,19 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('onKeyDownGrid', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SpreadsheetComponent);
+      component = fixture.componentInstance;
+      component.viewState = new ViewState();
+
+      component.getRowCount = () => 1;
+      component.getColumnCount = () => 1;
+    });      
+    
     it('trivial', () => {
+      setupViewColumns();
+      setupRows(3);
+
       // No rows
       expect(component.onKeyDownGrid(createKeyboardEvent('c', true))).toBeUndefined();
       component.initializeGrid();
@@ -760,6 +772,20 @@ describe(SpreadsheetComponent.name, () => {
   //   expect(component.chooseBox).toBeDefined();
   // });
 
+  it('should setGridOptions', () => {
+    const gridOptions = new GridOptions();
+
+    gridOptions.rowHeight = RowHeight.tall;     
+    component.setGridOptions(gridOptions);
+    gridOptions.rowHeight = RowHeight.medium;     
+    component.setGridOptions(gridOptions);
+    gridOptions.rowHeight = RowHeight.thin;     
+    component.setGridOptions(gridOptions);
+
+    expect(component.getGridOptions().rowHeight).toBe(RowHeight.thin);
+  });
+  
+
   it('unhideColumnLeft', () => {
     component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
@@ -784,6 +810,54 @@ describe(SpreadsheetComponent.name, () => {
     // Cover for contextMenu
     spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
+  });
+
+  it('should work w/ autocomplete', () => {
+    let provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeUndefined();
+
+    let logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeUndefined();
+
+    let placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
+
+    let disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
+    const save = component.getSelectedColumnInfo;
+    component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
+
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeTruthy();
+
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeTruthy();
+
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeTruthy();
+
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
+
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeFalsy();
+
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeFalsy();
+
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
+
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
+
+    component.getSelectedColumnInfo = save; 
+
   });
 
   it('should work w/ formulas', () => {

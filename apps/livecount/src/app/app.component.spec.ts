@@ -1,60 +1,45 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of } from 'rxjs';
-import { NotificationsFacade } from './+state/notifications/notifications.facade';
+import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 
-const notificationsFacadeStub: NotificationsFacade = <any>{
-  notificationsStatus$: of(),
-};
-const navigationFacadeStub = {
-  menuType$: EMPTY,
-  isMenuTypeLoaded$: EMPTY,
-};
-
-const estimationsFacadeStub = <EstimatesFacade>{
-  selectedEstimate$: of(<Estimate>{}),
-};
-
-const licenseFacadeStub: LicenseFacade = <any>{
-  license$: EMPTY,
-};
-
-const customerFacadeStub = <any>{
-  customer$: of(),
-};
-
-const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-  applicationSettings$: of(),
-};
-
 describe('AppComponent', () => {
+  let component: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let aptrinsicService: AptrinsicService;
+
+  const navigationFacadeStub = {
+    menuType$: EMPTY,
+    isMenuTypeLoaded$: EMPTY,
+  };
+
+  const estimationsFacadeStub = <EstimatesFacade>{
+    selectedEstimate$: of(<Estimate>{}),
+  };
+
   beforeEach(async () => {
+    aptrinsicService = MockService(AptrinsicService);
+    spyOnAllFunctions(aptrinsicService);
+
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         {
           provide: LogRocketService,
           useFactory: () =>
@@ -62,41 +47,24 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
-        {
-          provide: MepAuthenticateFacade,
-          useFactory: () =>
-            MockService(MepAuthenticateFacade, {
-              isLogRocketEnabled$: EMPTY,
-              sessionToken$: EMPTY,
-              isTrimbleAdmin$: NEVER,
-              logout() {
-                return true;
-              },
-            }),
-        },
-        {
-          provide: AptrinsicService,
-          useFactory: () =>
-            MockService(AptrinsicService, {
-              initializeGainsight() {},
-              aptrinsicIdentify() {},
-            }),
-        },
+        { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 
   it(`should have as title 'livecount'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('livecount');
+    expect(component.title).toEqual('livecount');
   });
 
   it('it should set title as estimate name if the menu type is Jobs', () => {
@@ -151,12 +119,17 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should call initLogRocket', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
-    app.ngOnInit();
-    expect(initLogRocketSpy).toHaveBeenCalled();
+  describe('ngOnInit', () => {
+    it('should call initLogRocket', () => {
+      const logRocketService = TestBed.inject(LogRocketService);
+      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket');
+      component.ngOnInit();
+      expect(initLogRocketSpy).toHaveBeenCalled();
+    });
+
+    it('should initialize Aptrinsic', () => {
+      component.ngOnInit();
+      expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+    });
   });
 });

@@ -1,13 +1,12 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { of, EMPTY } from 'rxjs';
+import { EventEmitter } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { SearchProviderFacade, SearchFacade, SearchFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { BreadcrumbPanelComponent } from './breadcrumb-panel.component';
-import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { EventEmitter } from '@angular/core';
-import { MockDirective, MockService } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('BreadcrumbPanelComponent', () => {
   let breadcrumbComponentMock: IBreadcrumbPanelComponent;
@@ -34,7 +33,7 @@ describe('BreadcrumbPanelComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        declarations: [BreadcrumbPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
+        declarations: [BreadcrumbPanelComponent, ContentHostDirective],
         providers: [
           { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
           { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },

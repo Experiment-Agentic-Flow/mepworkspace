@@ -1,6 +1,6 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';

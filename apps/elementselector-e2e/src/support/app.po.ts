@@ -59,6 +59,10 @@ export class AppPage {
     });
   }
 
+  async close() {
+    await this.page.close();
+  }
+
   async getAccessToken() {
     const jsonContent = {
       username: `${this.username}`,

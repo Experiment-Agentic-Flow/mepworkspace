@@ -1,0 +1,15 @@
+<div *ngIf="showFlyout$ | async">
+  <div *transloco="let t; read: 'sharedAnnotations.canvas.flyout'">
+    <div id="annotation-flyout" *ngIf="canDisplay()">
+      <div *ngIf="totalCount">
+        <label> {{ t('totalCount') }}: {{ countedCount }} {{ t('of') }} {{ totalCount }} </label>
+      </div>
+      <div *ngIf="totalSegments">
+        <label> {{ t('totalSegments') }}: {{ countedSegments }} {{ t('of') }} {{ totalSegments }} </label>
+      </div>
+      <div *ngIf="countedLength">
+        <label> {{ t('totalLength') }}: {{ countedLength }} {{ annotationLengthUom }}</label>
+      </div>
+    </div>
+  </div>
+</div>

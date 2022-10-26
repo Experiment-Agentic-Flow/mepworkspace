@@ -47,6 +47,18 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
+  it('should return duplicateEstimateLineItem action', () => {
+    expect(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Estimate Line Item',
+      );
+  });
+
+  it('should return duplicateEstimateLineItemSuccess action', () => {
+    expect(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} }).type).toBe(
+      '[EstimateTakeoff] Duplicate Estimate Line Item Success',
+      );
+  });
+
   it('should return setLineItemDescriptionUniqueError action', () => {
     expect(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }).type).toBe(
       '[EstimateTakeoff] Set Line Item Description Unique Error'

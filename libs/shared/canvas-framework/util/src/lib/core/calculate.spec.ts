@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { ImageName } from '@hcworkspace/shared/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -117,7 +117,7 @@ describe('Calculate', () => {
 
       it('should not set area text', () => {
         Calculate.setAndRenderPolygonPerimeter(polygon);
-       
+
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       });
@@ -217,10 +217,12 @@ describe('Calculate', () => {
 
   describe('getCanvasCoordsFromPatternCoords', () => {
     it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is not rotated', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -237,10 +239,12 @@ describe('Calculate', () => {
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is center and drawing is rotated with 90 degrees', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:50,y:60})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -250,17 +254,19 @@ describe('Calculate', () => {
         angle: 90,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-     
+
       const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
       expect(result).toEqual({ x: 2057.4, y: -1273.6 });
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is not center', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -280,10 +286,12 @@ describe('Calculate', () => {
 
   describe('getPatternCoordsFromCanvasCoords', () => {
     it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is not rotated', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -300,10 +308,12 @@ describe('Calculate', () => {
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is rotated with 90 degrees', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:50,y:60})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -320,10 +330,12 @@ describe('Calculate', () => {
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is not center', () => {
-      spyOn(Calculate,"determineTopLeft").and.returnValue({x:10,y:20})
-      
+      spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
+
       const backgroundImage = {
-        calcCoords: () => {return {}},
+        calcCoords: () => {
+          return {};
+        },
         left: 150,
         top: 75,
         width: 4032,
@@ -342,45 +354,44 @@ describe('Calculate', () => {
 
   describe('getCoordinatesWithOriginTopLeft', () => {
     it('should calculate coordinantes based on top left origin depending on the image name being original ', () => {
-      const originalImage = {       
+      const originalImage = {
         width: 4000,
         height: 3000,
-        name: ImageName.original
+        name: ImageName.original,
       } as any as fabric.Image;
 
-      const revisedImage = {       
+      const revisedImage = {
         width: 2000,
         height: 3000,
-        name: ImageName.revised
+        name: ImageName.revised,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.add(originalImage);
       ActiveCanvas.backgroundCanvas.add(revisedImage);
 
-      const result = Calculate.getCoordinatesWithOriginTopLeft(150,800,ImageName.original);
+      const result = Calculate.getCoordinatesWithOriginTopLeft(150, 800, ImageName.original);
 
       expect(result).toEqual({ x: 1850, y: 2300 });
     });
-    
+
     it('should calculate coordinantes based on top left origin depending on the image name being revised ', () => {
-      const originalImage = {       
+      const originalImage = {
         width: 4000,
         height: 3000,
-        name: ImageName.original
+        name: ImageName.original,
       } as any as fabric.Image;
 
-      const revisedImage = {       
+      const revisedImage = {
         width: 2000,
         height: 3000,
-        name: ImageName.revised
+        name: ImageName.revised,
       } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.add(originalImage);
       ActiveCanvas.backgroundCanvas.add(revisedImage);
 
-      const result = Calculate.getCoordinatesWithOriginTopLeft(350,750,ImageName.revised);
+      const result = Calculate.getCoordinatesWithOriginTopLeft(350, 750, ImageName.revised);
 
       expect(result).toEqual({ x: 650, y: 2250 });
     });
-    
   });
 
   describe('determineTopLeft', () => {
@@ -418,7 +429,7 @@ describe('Calculate', () => {
         tl: { x: -250, y: -500 },
         tr: { x: 250, y: -500 },
         br: { x: 250, y: 500 },
-        bl: { x: -250, y: 500 }
+        bl: { x: -250, y: 500 },
       };
 
       const expected = { top: -500, left: -250, width: 500, height: 1000 };
@@ -440,7 +451,7 @@ describe('Calculate', () => {
         { x: -150.8, y: -390.2799999999999 },
       ];
     });
-    
+
     it('should return false if points are outside of polygon', function () {
       const areInside = Calculate.isPointInPolygon({ x: -225, y: -391.5 }, workspace);
 

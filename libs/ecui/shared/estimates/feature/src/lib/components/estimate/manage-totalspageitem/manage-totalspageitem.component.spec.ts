@@ -125,53 +125,6 @@ describe('ManageTotalsPageItemComponent', () => {
     expect(netCost.valueColumnDisplay).toBe(0);
   });
 
-  it('ngOnInit', () => {
-    // const router = TestBed.inject(Router);
-    // spyOnProperty(router, 'url', 'get').and.returnValue('/projects/12/estimates/1213');
-
-    // const estimateService = TestBed.inject(EstimateService);
-    // spyOn(estimateService, 'getById').and.returnValue(of(new MEPEstimateDto()));
-
-    // let appConfigFacade = TestBed.get(AppconfigFacade);
-    // let setMenuExpand = spyOn(appConfigFacade, 'setNavMenuExpand');
-
-    // component.ngOnInit();
-    // expect(setMenuExpand).toHaveBeenCalled();
-  });
-
-  it('Coverage', () => {
-    const items = [
-      new TotalsPageItem('eid', '1', 'Net Costs', TotalsPageItemType.NetCosts),
-      new TotalsPageItem('eid', '2', 'Grand Total', TotalsPageItemType.GrandTotal)
-    ];
-    items[0].order = 1;
-    items[1].order = 2;
-
-    component.totalsPageItems = items;
-    component.ngOnChanges();
-    expect(items[1].order).toBe(component.totalsPageItems.length);
-
-    ['markup', 'subtotal', 'spacer'].forEach(type => {
-      component.createTotalsPageItem(type);
-      expect(component.totalsPageItem).toBeDefined();
-    });
-
-    const costTypes = CostTypeTemplates.getMockCostTypes()
-    component.loadFromCostTypes([costTypes[0]]);
-    component.languageChanged();
-
-    component.selectedId = 'none';
-    component.selectedId = '1';
-    component.totalsPageItems = items;
-    component.ngOnChanges();
-
-    component.breadcrumbClicked({action: BreadcrumbAction.ToEstimate});
-    component.totalsPageItemGetRowToggleInfo(component.totalsPageItemList[1]);
-    component.getRowDragDropInfo(1);
-    component.showSnackbar('msg', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, {});
-    component.showSnackbar('msg', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
-  });
-
   it('on Subtotal Changing', () => {
     const subtotal = new TotalsPageEditItem();
     subtotal.totalsPageItem.id = 'Id1';

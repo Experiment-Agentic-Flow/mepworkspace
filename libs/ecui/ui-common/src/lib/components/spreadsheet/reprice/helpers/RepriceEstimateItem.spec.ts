@@ -8,6 +8,7 @@ import { BsComponentModalComponent } from '../../../modals/bs-component-modal.co
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { TablePopupComponent } from '../../table-popup/table-popup.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BsSimpleModalComponent } from '../../../modals/bs-simple-modal.component/bs-simple-modal.component';
 
 describe('RepriceEstimateItem', () => {
   let translation;
@@ -117,6 +118,29 @@ describe('RepriceEstimateItem', () => {
     results.push(item);
     spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
     expect(subject.applyRepicing).toHaveBeenCalled;
+  });
+
+  it('should show popup for deleted cost centers', () => {
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+    const adapter = new ModalAdapter('simpleModal', new BsSimpleModalComponent());
+    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+    let estimateItem = new EstimateItem(new Estimate('', ''), '1');
+    estimateItem.costLibraryItemId = 'CLItemId';
+    estimateItem.costLibraryId = 'LibraryID';
+    let estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+    let fieldNames: string[] = [];
+    fieldNames.push('costItemsByCode.Labor.rate');
+    let input = new RepriceDetails();
+    input.costCenterId = 'CostcenterID';
+    input.libraryId = 'LibraryID';
+    input.estimateItems = estimateItems;
+    input.fieldNames = fieldNames;
+    const spy = spyOn(adapter, 'show');
+    subject = new RepriceEstimateItem(clItemSvc, costLibraryFacade, [adapter], translation);
+    adapter.confirmClicked(estimateItem);
+    subject.applyRepicing(input);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should apply repricing for wbs fields', () => {

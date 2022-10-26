@@ -16,8 +16,8 @@ import {
   MeasureUnit,
   UtilsService,
   pipeCategories,
-  ductCategories,
   Discipline,
+  ductRectangularCategories,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -34,7 +34,6 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
-
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
     error: ErrorState;
@@ -91,6 +90,7 @@ describe('ElementSelectorEffects', () => {
       editComponent: undefined,
       commonProperties: {},
       isComponentLoading: false,
+      initialPreselection: false,
     },
   };
 
@@ -154,7 +154,10 @@ describe('ElementSelectorEffects', () => {
     noContent: false,
   };
   const testShapes = [{ id: 'testShape', name: 'testShape' }];
-  const testDisciplines = [{ id: 'testDiscipline', name: 'testDiscipline' }, { id: 'testDiscipline2', name: 'testDiscipline2' }];
+  const testDisciplines = [
+    { id: 'testDiscipline', name: 'testDiscipline' },
+    { id: 'testDiscipline2', name: 'testDiscipline2' },
+  ];
   const error = 'Error';
   const warning = 'Warning';
 
@@ -170,6 +173,10 @@ describe('ElementSelectorEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'topazV3ApiUrl',
+          useValue: '',
+        },
+        {
+          provide: 'predefinedServiceUrl',
           useValue: '',
         },
         {
@@ -231,7 +238,7 @@ describe('ElementSelectorEffects', () => {
     spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
     spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Discipline').and.returnValue(mockDiscipline);
-  
+
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -267,31 +274,46 @@ describe('ElementSelectorEffects', () => {
     );
   });
 
-  it('loadShapes$', () => {
+  using
+    .cases(
+      [null, undefined, undefined],
+      [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }, undefined],
+      [undefined, { id: 'Rectangular', name: 'Rectangular' }, { shape: 'Rectangular' }],
+      [undefined, undefined, { shape: undefined }]
+    )
+    .it('loadShapes$', (editComponent, expectedShape, commonProperties) => {
+      spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
 
-    spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+      store.setState({
+        ...initialState,
+        editComponent: {
+          ...initialState.editComponent,
+          editComponent,
+          commonProperties
+        },
+      });
 
-    actions$ = hot('-a', {
-      a: actions.loadDisciplinesSuccess({
-        commonProperties: null,
-        editComponent: null,
-        disciplines: [],
-      }),
+      actions$ = hot('-a', {
+        a: actions.loadDisciplinesSuccess({
+          commonProperties: commonProperties,
+          editComponent: editComponent,
+          disciplines: [],
+        }),
+      });
+
+      expect(esEffects.loadShapes$).toBeObservable(
+        hot('-a', {
+          a: actions.loadShapesSuccess({
+            commonProperties: commonProperties,
+            editComponent: editComponent,
+            shapes: testShapes,
+            shape: expectedShape,
+          }),
+        })
+      );
     });
 
-    expect(esEffects.loadShapes$).toBeObservable(
-      hot('-a', {
-        a: actions.loadShapesSuccess({
-          commonProperties: null,
-          editComponent: null,
-          shapes: testShapes,
-        }),
-      })
-    );
-  });
-
   it('loadShapes$- given shape', () => {
-    
     spyOnProperty(UserConfig, 'IsShapeGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Shape').and.returnValue(testShapes[0].id);
     spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
@@ -310,6 +332,7 @@ describe('ElementSelectorEffects', () => {
           commonProperties: null,
           editComponent: null,
           shapes: testShapes,
+          shape:undefined
         }),
       })
     );
@@ -544,13 +567,13 @@ describe('ElementSelectorEffects', () => {
 
   using
     .cases(
-      [null, null, 'Tee'],
-      [{ product: { class: 'Elbow', type: '-' } }, null, 'elbow'],
-      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround']
+      [null, null, 'Tee', undefined],
+      [{ product: { class: 'Elbow', type: '-' }, attributes:{shape:"Rectangular"} }, null, 'elbow', "Rectangular"],
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround', undefined]
     )
-    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
+    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting, shape) => {
       actions$ = hot('-a', {
-        a: actions.loadShapesSuccess({ editComponent, commonProperties, shapes: [] }),
+        a: actions.loadShapesSuccess({ editComponent, commonProperties, shapes: [], shape:shape }),
       });
 
       const service = TestBed.inject(FiltersService);
@@ -579,7 +602,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [] }),
+      a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [], shape: undefined }),
     });
 
     const service = TestBed.inject(FiltersService);
@@ -595,8 +618,8 @@ describe('ElementSelectorEffects', () => {
       [
         Discipline.Ventilation,
         'flowpathrect',
-        new Map<string, Property[]>([['flowpathrect', ductCategories.get('flowpathrect')]]),
-        ductCategories.get('flowpathrect'),
+        new Map<string, Property[]>([['flowpathrect', ductRectangularCategories.get('flowpathrect')]]),
+        ductRectangularCategories.get('flowpathrect'),
       ],
       [
         Discipline.Piping,
@@ -674,7 +697,7 @@ describe('ElementSelectorEffects', () => {
       const service = TestBed.inject(ContentService);
       const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
-      
+
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.loadToBeEditedComponentSuccess({
@@ -768,14 +791,14 @@ describe('ElementSelectorEffects', () => {
       );
     });
 
-    [
-      { listOfElemets: testDisciplines, valueToSearch: 'Piping', result:testDisciplines },
-      { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id,result:[testDisciplines[0]]  },
-    ].forEach((args) => {
-      it('getCorrectElements$', () => {
-        const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
-  
-        expect(result).toEqual(args.result);
-      });
-    });    
+  [
+    { listOfElemets: testDisciplines, valueToSearch: 'Piping', result: testDisciplines },
+    { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id, result: [testDisciplines[0]] },
+  ].forEach((args) => {
+    it('getCorrectElements$', () => {
+      const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
+
+      expect(result).toEqual(args.result);
+    });
+  });
 });

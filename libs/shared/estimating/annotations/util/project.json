@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/annotations/util/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/annotations/util/**/*.ts",
+          "libs/shared/estimating/annotations/util/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/annotations/util/src/test.ts",
+        "tsConfig": "libs/shared/estimating/annotations/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/annotations/util/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-annotations-util"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

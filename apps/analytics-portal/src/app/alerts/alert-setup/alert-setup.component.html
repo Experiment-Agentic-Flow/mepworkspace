@@ -12,19 +12,19 @@
                   <div>
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
-                        <input id="ad-impressions-count" type="radio"  value="AdImpressions" name="monitorSelection"
+                        <input id="ad-impressions-count" type="radio"  value="ADIMPRESSIONS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-impressions-count" class="radio-label">Ad Impression Count</label>
                     </div>
 
                     <div>
-                        <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
+                        <input id="ad-click-count" type="radio" value="ADCLICKS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
 
                     <div>
-                      <input id="item-searches-count" type="radio" value="ItemSearches" name="monitorSelection"
+                      <input id="item-searches-count" type="radio" value="SEARCH" name="monitorSelection"
                           formControlName="monitorSelection">
                       <label for="item-searches" class="radio-label item-search-count-label">Item Search Count</label>
                     </div>
@@ -34,26 +34,26 @@
                 <div class="form-group">
                     <label for="triggerSelection">How frequently do you want to receive notifications?</label>
                     <div>
-                        <input id="daily" type="radio" value="Daily" name="triggerSelection"
-                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Daily')">
+                        <input id="daily" type="radio" value="DAILY" name="triggerSelection"
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('DAILY')">
                         <label for="daily" class="radio-label">Daily</label>
                     </div>
 
                     <div>
-                        <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
-                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Weekly')">
+                        <input id="weekly" type="radio" value="WEEKLY" name="triggerSelection"
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('WEEKLY')">
                         <label for="weekly" class="radio-label">Weekly</label>
                     </div>
 
                     <div>
-                        <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
-                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Monthly')">
+                        <input id="monthly" type="radio" value="MONTHLY" name="triggerSelection"
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('MONTHLY')">
                         <label for="monthly" class="radio-label">Monthly</label>
                     </div>
 
                     <div>
-                        <input id="specific-count" type="radio" value="Count" name="triggerSelection"
-                            formControlName="triggerSelection" (click)="onTriggerFreqChange('Count')">
+                        <input id="specific-count" type="radio" value="COUNT" name="triggerSelection"
+                            formControlName="triggerSelection" (click)="onTriggerFreqChange('COUNT')">
                         <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>
                     <div class="form-group">
@@ -80,16 +80,6 @@
                         <label *ngIf="!validDateRange && dateRangeRequired" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
                 </div>
 
-                <div class="form-group">
-                    <label for="send-email">Do you want to receive email notifications?</label>
-                    <div style="display: flex;">
-                        <input class="form-control" id="send-email" type="checkbox" name="sendEmail"
-                            formControlName="sendEmail">
-                        <label for="send-email" style="margin-left: 10px;">Send email notifications
-                            to:
-                            {{userEmail}}</label>
-                    </div>
-                </div>
               </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
@@ -166,8 +156,10 @@
                             (search)="searchCommodities($event)"
                             [searchFn]="searchFn"
                             (scroll)="onScroll($event)"
-                            (scrollToEnd)="onScrollToEnd()">
-                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                            (scrollToEnd)="onScrollToEnd()"
+                            (clear)="clearAllCatalogs()"
+                            (remove)="removeCatalog()">
+                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
                                   <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
@@ -176,19 +168,29 @@
                                   <span class="ng-value-label">{{items.length - 10}} more...</span>
                               </div>
                             </ng-template>
+                            <ng-template ng-multi-label-tmp let-clear="clearAllCatalogs" *ngIf="largeSelectAll">
+                              <div class="ng-value">
+                              <span class="ng-value-label">All {{hideCatalogs.length}} Selected</span>
+                              </div>
+                            </ng-template>
                             <ng-template ng-header-tmp>
                               <div>
                                 <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
                               </div>
                             </ng-template>
-                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
+                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
                             </ng-template>
-                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
+                            <ng-template ng-notfound-tmp *ngIf="largeSelectAll">
+                              <div class="ng-option disabled">
+                                  All Catalogs Selected
+                              </div>
+                          </ng-template>
                         </ng-select>
                       </div>
                   </div>
@@ -206,7 +208,7 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border shadow-sm">
-              <div>
+              <div class="searches-page">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
@@ -228,12 +230,27 @@
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                 </div>
+                <div class="form-group">
+                    <label for="email-sharing">Who should receive notifications?</label>
+                    <ng-select
+                    id="email-sharing-select"
+                    formControlName="alertsEmailSharing"
+                    [items]="emails"
+                    [multiple]="true"
+                    addTagText="Add "
+                    [addTag]="newEmail"
+                    (add)="onAdd($event)"
+                    (remove)="onRemove($event)"
+                    (change)="validateEmailList()">
+                  </ng-select>
+                  <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email addresses are invalid.</label>
+                </div>
               </div>
             </div>
             <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
             <button class="btn btn-primary next-button" type="submit"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
-            this.alertForm.value.notificationEndDate === null">Next</button>
+            this.alertForm.value.notificationEndDate === null || this.validEmailList === false">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
         </form>
     </div>
@@ -248,19 +265,19 @@
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
-                        <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
+                        <input id="ad-impressions-count" type="radio" value="ADIMPRESSIONS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
                     </div>
 
                     <div>
-                        <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
+                        <input id="ad-click-count" type="radio" value="ADCLICKS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
 
                     <div>
-                      <input class="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
+                      <input class="item-search-count" type="radio" value="SEARCH" name="monitorSelection"
                           formControlName="monitorSelection">
                       <label for="item-search-count" class="radio-label item-search-count-label">Item Search Count</label>
                   </div>
@@ -269,25 +286,25 @@
                 <div class="form-group">
                     <label for="triggerSelection">How frequently do you want to receive notifications?</label>
                     <div>
-                        <input id="daily" type="radio" value="Daily" name="triggerSelection"
+                        <input id="daily" type="radio" value="DAILY" name="triggerSelection"
                             formControlName="triggerSelection">
                         <label for="daily" class="radio-label">Daily</label>
                     </div>
 
                     <div>
-                        <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
+                        <input id="weekly" type="radio" value="WEEKLY" name="triggerSelection"
                             formControlName="triggerSelection">
                         <label for="weekly" class="radio-label">Weekly</label>
                     </div>
 
                     <div>
-                        <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
+                        <input id="monthly" type="radio" value="MONTHLY" name="triggerSelection"
                             formControlName="triggerSelection">
                         <label for="monthly" class="radio-label">Monthly</label>
                     </div>
 
                     <div>
-                        <input id="specific-count" type="radio" value="Count" name="triggerSelection"
+                        <input id="specific-count" type="radio" value="COUNT" name="triggerSelection"
                             formControlName="triggerSelection">
                         <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>
@@ -312,16 +329,6 @@
                         [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }" >
                 </div>
 
-                <div class="form-group">
-                    <label for="send-email">Do you want to receive email notifications?</label>
-                    <div style="display: flex;">
-                        <input class="form-control" id="send-email" type="checkbox" name="sendEmail"
-                            formControlName="sendEmail">
-                        <label for="send-email" style="margin-left: 10px;">Send email notifications
-                            to:
-                            {{userEmail}}</label>
-                    </div>
-                </div>
                 <div class="form-group" *ngIf="adSelection">
                     <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
@@ -361,6 +368,19 @@
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                </div>
+               <div class="form-group">
+                <label for="email-sharing">Who should receive notifications?</label>
+                <ng-select
+                id="email-sharing-select-review"
+                formControlName="alertsEmailSharing"
+                [items]="emails"
+                [multiple]="true"
+                addTagText="Add "
+                [addTag]="newEmail"
+                [disabled]="true">
+              </ng-select>
+            </div>
+
               </div>
             </div>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>

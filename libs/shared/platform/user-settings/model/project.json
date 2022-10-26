@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/platform/user-settings/model/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/shared/platform/user-settings/model/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/user-settings/model/src/test.ts",
+        "tsConfig": "libs/shared/platform/user-settings/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/user-settings/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-user-settings-model"]
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { GraphicalTakeoffDataAccessStateService } from './graphical-takeoff-data-access-state.service';

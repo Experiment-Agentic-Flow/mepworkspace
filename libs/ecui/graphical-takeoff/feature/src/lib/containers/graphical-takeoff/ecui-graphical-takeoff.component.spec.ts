@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {} from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -11,13 +10,17 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
+import { Message, MultiWindowService } from 'ngx-multi-window';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
+  let multiWindowService: MultiWindowService;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -39,18 +42,20 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     isAnnotationPropertiesOpen$() {
       return of(false);
     },
-  }
-
+  };
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-
+    multiWindowService = MockService(MultiWindowService);
+    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0, data: new EstimateItem('1', '')}
+    spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
+    
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {},
-      selectedEstimateItem$: of(),
+      selectedEstimateItem$: of(new EstimateItem('1', '')),
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -68,6 +73,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(EcuiAnnotationPropertiesComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
@@ -77,6 +83,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: MultiWindowService, useValue: multiWindowService },
       ],
     }).compileComponents();
   });
@@ -91,6 +98,14 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should receive message from multiwindow service',()=>{
+    component.selectedEstimateItem = undefined;
+    const estimateItem = new EstimateItem('1', '');
+    component.ngOnInit();
+
+    expect(component.selectedEstimateItem.estimateId).toEqual('1');
+  })
 
   describe('onCanvasCallback', () => {
     it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
