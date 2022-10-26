@@ -1,0 +1,35 @@
+[
+  {
+    // Scenario : Moved Start Point 3 Segment Run - Metric
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "28.66 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    // Scenario : Moved Interior Point 3 Segment Run - Metric
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "31.21 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    // Scenario : Moved End Point 3 Segment Run - Metric
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "26.06 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]
