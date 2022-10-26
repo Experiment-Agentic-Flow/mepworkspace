@@ -1,0 +1,13 @@
+[
+  {
+    // Scenario : Draw a 3 segment unlinked length annotation Add To Run 1 segment - Metric
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "5 of 5",
+    "totalLength": "32.67 m",
+    "totalSegments": "4 of 4",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]
