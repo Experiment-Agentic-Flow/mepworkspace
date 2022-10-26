@@ -346,7 +346,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  variableLinkChanges: TakeoffVariable;
+  newChanges: TakeoffVariable;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
   selectedEstimateItem: EstimateItem;
@@ -1037,41 +1037,39 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (change.key === this.variableKey) {
           let oldValue = new CanvasLink();
           let newValue: any;
-          // TODO: oldValue is backend GET value 
-          // TODO: this.variableLinkChanges need to assigned by comparing (change) with backend GET 
-          if (this.variableLinkChanges) {
-            oldValue.annotationId = this.variableLinkChanges.annotationId;
-            oldValue.drawingId = this.variableLinkChanges.drawingId;
-            oldValue.variableId = this.variableLinkChanges.variable.id;
-            oldValue.variableName = this.variableLinkChanges.variable.name;
+          const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+
+          this.newChanges = JSON.parse(change.value.value).variable;
+
+          if (estimateItem.canvasLinks.hasOwnProperty(this.newChanges.variable.name)) {
+            let oldCanvasLink: CanvasLink;
+            Object.keys(estimateItem.canvasLinks).forEach(key => {
+              if(this.newChanges.variable.name == key) {
+                oldCanvasLink = estimateItem.canvasLinks[key];
+              }
+          });
+            oldValue.annotationId = oldCanvasLink.annotationId;
+            oldValue.drawingId = oldCanvasLink.drawingId;
+            oldValue.variableId = oldCanvasLink.variableId;
+            oldValue.variableName = oldCanvasLink.variableName;
           } else {
             oldValue = null;
           }
 
-          this.variableLinkChanges = JSON.parse(change.value.value).variable;
+          let newCanvasLink = new CanvasLink();
+          newCanvasLink.annotationId = this.newChanges.annotationId;
+          newCanvasLink.drawingId = this.newChanges.drawingId;
+          newCanvasLink.variableId = this.newChanges.variable.id;
+          newCanvasLink.variableName = this.newChanges.variable.name
 
-          let canvasLink = new CanvasLink();
-          canvasLink.annotationId = this.variableLinkChanges.annotationId;
-          canvasLink.drawingId = this.variableLinkChanges.drawingId;
-          canvasLink.variableId = this.variableLinkChanges.variable.id;
-          canvasLink.variableName = this.variableLinkChanges.variable.name
-
-
-            //let json = JSON.stringify(canvasLink);
-
-            newValue = JSON.stringify({ [canvasLink.variableName]: canvasLink });
+          newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
           
-
-          const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-
-          //estimateItem.canvasLinks = { [variableName]: canvasLink }
-
           let trackableChangeUpdate = new TrackableChangeUpdate(
             estimateItem.id,
             estimateItem.id,
             EstimateItem.typeId,
             EstimateItem.nameof("canvasLinks"),
-            oldValue ? JSON.stringify({ [canvasLink.variableName]: oldValue }) : null,
+            oldValue ? JSON.stringify({ [newCanvasLink.variableName]: oldValue }) : null,
             newValue
           );
           trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
