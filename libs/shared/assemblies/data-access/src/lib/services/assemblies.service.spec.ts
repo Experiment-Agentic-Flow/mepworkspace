@@ -197,8 +197,8 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('updateAssemblyLocation', () => {
-    it('should call updateFile', () => {
+  describe('moveAssembly', () => {
+    it('should call put method on files', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assetURI = 'http://customassemblies.service';
 
@@ -209,7 +209,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.moveAssembly('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://customassemblies.service/files/updateFile');
+      const request = httpTestingController.expectOne('http://customassemblies.service/files');
       request.flush('');
       
       expect(request.request.method).toEqual('PUT');
