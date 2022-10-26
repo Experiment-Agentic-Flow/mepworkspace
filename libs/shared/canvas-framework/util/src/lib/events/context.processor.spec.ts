@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -108,7 +108,7 @@ describe('ContextProcessor', () => {
 
         it('should return the annotation if it is not selectable but is workspace', () => {
           (testAnnotation as any).selectable = false;
-          (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);          
+          (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
 
           const result = contextProcessor.buildContextInfo(pointer);
           expect(result.selectedObject).toEqual(testAnnotation);
@@ -125,7 +125,7 @@ describe('ContextProcessor', () => {
         it('should return the annotation if it is locked and workspace', () => {
           (testAnnotation as any).selectable = true;
           testAnnotation.locked = true;
-          
+
           (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
 
           const result = contextProcessor.buildContextInfo(pointer);
@@ -432,7 +432,7 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('canToggleLockWorkspace()', () => {  
+  describe('canToggleLockWorkspace()', () => {
     it('should return false if selected object is not workspace', () => {
       (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(false);
 
@@ -744,7 +744,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canLinkToEstimating(contextInfo);
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' },
+        { id: 'test-selected-object-id' } as Annotation,
         'test-tool-name'
       );
       expect(result).toBe(true);
@@ -761,7 +761,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canLinkToEstimating(contextInfo);
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
-        { id: 'test-selected-object-id' },
+        { id: 'test-selected-object-id' } as Annotation,
         'test-tool-name'
       );
       expect(result).toBe(false);

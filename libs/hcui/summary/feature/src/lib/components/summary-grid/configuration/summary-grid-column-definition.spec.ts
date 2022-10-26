@@ -8,7 +8,7 @@ import { SummaryNotficationCellTemplateComponent } from '../templates/summary-no
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {

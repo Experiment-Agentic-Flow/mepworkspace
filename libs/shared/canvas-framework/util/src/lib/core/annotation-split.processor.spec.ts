@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

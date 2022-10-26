@@ -12,11 +12,11 @@ import { LabEqDbsFacade } from './labeqdb.facade';
 
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LoadLabEqDbs, LabEqDbsLoaded, CreateLabEqDb, LabEqDbEdit, LabEqDbDelete, RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbEditError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
-import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer } from './labeqdb.reducer';
+import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LabEqDbService } from '../services/labeqdbs.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
@@ -52,10 +52,10 @@ describe('LabEqDbsFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('labeqdb', LabEqDbsReducer, { initialState: initialLabEqDbState }),
+          StoreModule.forFeature(LABEQDBS_FEATURE_KEY, LabEqDbsReducer, { initialState: initialLabEqDbState }),
           EffectsModule.forFeature([LabEqDbsEffects])
         ],
-        providers: [LabEqDbsFacade, Store, LabEqDbService, { provide: CostLibraryConfig, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
+        providers: [LabEqDbsFacade, Store, LabEqDbService, { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } }]
       })
       class CustomFeatureModule { }
 

@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -28,32 +30,34 @@ import { OrderTemplateService } from '../../services/order-template.service';
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
+  let location: SpyLocation;
+
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
     });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        activeOrderLines$: EMPTY,
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY,
-        isSaveOrderSuccess$: EMPTY,
-        isSaveOrderFailure$: EMPTY,
-        isSendOrderSuccess$: EMPTY,
-        isSendOrderFailure$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        saveOrder: () => {},
-        sendOrder: () => {},
-        loadOrdersByOrderIds: () => {},
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      activeOrderLines$: EMPTY,
+      order$: EMPTY,
+      orders$: EMPTY,
+      orderLines$: EMPTY,
+      isLoadOrder$: EMPTY,
+      orderIds$: EMPTY,
+      ordersBreadcrumbs$: EMPTY,
+      isDeleteOrderSuccess$: EMPTY,
+      isDeleteOrderFailure$: EMPTY,
+      isSaveOrderSuccess$: EMPTY,
+      isSaveOrderFailure$: EMPTY,
+      isSendOrderSuccess$: EMPTY,
+      isSendOrderFailure$: EMPTY,
+      orderSelected: () => {},
+      deleteOrder: () => {},
+      saveOrder: () => {},
+      sendOrder: () => {},
+      loadOrdersByOrderIds: () => {},
+    });
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
@@ -98,6 +102,7 @@ describe('OrdersComponent', () => {
         { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
+        { provide: Location, useClass: SpyLocation },
       ],
     }).compileComponents();
   }));
@@ -133,31 +138,55 @@ describe('OrdersComponent', () => {
 
       expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1', '2']);
     });
-  });
 
-  describe('Return to BOM', () => {
-    it('should be first item in the toolbar', () => {
+    it('should change to array if orderIds which from query params is string', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({ orderIds: '1' });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
       initComponent();
 
-      const returnToBOM = component.ordersToolbarItems[0];
-
-      expect(returnToBOM.location).toEqual('before');
+      expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1']);
     });
 
-    it('should navigate to BOM when clicked', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+    it('should not load orders if orderIds undefined from query prams', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({});
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
       initComponent();
-      component.breadCrumbs = [
-        { name: '', path: '/bom' },
-        { name: '', path: '/orders' },
-      ];
 
-      // Act
-      component.performReturnToBom();
+      expect(loadOrderByOrderIdsSpyOn.calls.all().length).toEqual(0);
+    });
+  });
 
-      // Assert
-      expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+  describe('Return to Orders Button', () => {
+    it('should be first item in the toolbar', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/orders/myorders',
+        },
+      });
+
+      initComponent();
+
+      const returnToOrders = component.ordersToolbarItems[0];
+
+      expect(returnToOrders.location).toEqual('before');
+      expect(component.displayBreadcrumb).toEqual(false);
+    });
+
+    it('should navigate back from current location when clicked', () => {
+      const location = TestBed.inject(Location);
+      spyOn(location, 'back');
+      initComponent();
+
+      component.navigateToPreviousPage();
+
+      expect(location.back).toHaveBeenCalled();
     });
   });
 
@@ -197,7 +226,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Delete Order', () => {
+  describe('Delete Order Button', () => {
     const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
 
     it('should provide id to identify delete order toolbar item', () => {
@@ -211,7 +240,7 @@ describe('OrdersComponent', () => {
       expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
     });
 
-    describe('Delete Order Click', () => {
+    describe('Delete Order Button Click', () => {
       it('should show the delete confirmation dialog', () => {
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -390,14 +419,10 @@ describe('OrdersComponent', () => {
         });
 
         it('should return previous page when all orders have been deleted', () => {
-          const router = TestBed.inject(Router);
-          spyOn(router, 'navigate');
+          const location = TestBed.inject(Location);
+          spyOn(location, 'back');
 
           initComponent();
-          component.breadCrumbs = [
-            { name: '', path: '/bom' },
-            { name: '', path: '/orders' },
-          ];
 
           orderIdsSubject.next(['1']);
           orderSubject.next(<OrderViewModel>{ id: '1' });
@@ -405,7 +430,7 @@ describe('OrdersComponent', () => {
           getDeleteOrderToolbarItem().itemClicked({});
           deleteSuccessSubject.next();
 
-          expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+          expect(location.back).toHaveBeenCalled();
         });
       });
 
@@ -641,7 +666,7 @@ describe('OrdersComponent', () => {
         purchaseOrderNo: 'PO13',
       } as OrderViewModel);
       const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
+      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
       stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
@@ -677,7 +702,7 @@ describe('OrdersComponent', () => {
 
         orderLinesSubject.next(validOrderLines);
         component.isOrderDetailsInvalid$.next(false);
-        component.isOrderEmailToSupplier$.next(true);
+        component.onOrderEmailToSupplierCheckChanged(true);
 
         component.onOrderLineEditingChanged(false);
 
@@ -751,6 +776,40 @@ describe('OrdersComponent', () => {
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
+
+        describe('Refresh Status Button', () => {
+          it('should not be visible when order is not digital and status is not submitted', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: false,
+              status: OrderStatusEnum.Draft,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+
+          it('should be visible when order is digital and status is submitted', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
       });
 
       describe('Digital', () => {
@@ -779,6 +838,59 @@ describe('OrdersComponent', () => {
 
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+
+        describe('Refresh Status', () => {
+          it('should be visible if the order has submitted status', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+
+          [
+            { orderStatus: OrderStatusEnum.Declined },
+            { orderStatus: OrderStatusEnum.Draft },
+            { orderStatus: OrderStatusEnum.Ordered },
+            { orderStatus: OrderStatusEnum.ChangesPending },
+          ].forEach(({ orderStatus }) => {
+            it('should not be visible if the order has not submitted status', () => {
+              const ordersFacade = TestBed.inject(OrdersFacade);
+              ordersFacade.order$ = of({ id: '1', isDigital: true, status: orderStatus } as OrderViewModel);
+              initComponent();
+
+              let emit: boolean;
+              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+              resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+              expect(emit).toBeTruthy();
+            });
+          });
+
+          it('should dispatch refresh status action if you click refresh status icon', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            spyOn(ordersFacade, 'refreshStatus');
+            initComponent();
+
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.itemClicked({});
+
+            expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+          });
         });
       });
 
@@ -1058,6 +1170,9 @@ describe('OrdersComponent', () => {
             ],
           },
         },
+        previousNavigation: <NavigationExtras>{
+          finalUrl: 'finalUrl-test',
+        },
       });
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
@@ -1219,5 +1334,23 @@ describe('OrdersComponent', () => {
 
       expect(component.orderStatusIsOrdered).toBeFalsy();
     });
+  });
+
+  describe('SyncOrderValidation', () => {
+    it('should call the syncOrder function from OrderDetail component', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+
+      const orderItemsComponent = fixture.debugElement
+      .query(By.directive(OrderItemsComponent))
+      .injector.get(OrderItemsComponent);
+
+      component.orderItemsComponent = orderItemsComponent;
+
+      const result = spyOn(component.orderItemsComponent , 'syncOrder');
+      component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    })
   });
 });

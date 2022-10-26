@@ -1,8 +1,7 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil, tap } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -10,6 +9,8 @@ import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model'
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { OrderStatusService } from '../../services/order-status.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -18,10 +19,12 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
+  @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
   orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -29,6 +32,8 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   OrderStatus = OrderStatusEnum;
+  selectedProjectAddress: string;
+  isOrderReadonly = false;
 
   private unsubscribe$ = new Subject();
 
@@ -44,30 +49,54 @@ export class OrderDetailsComponent implements OnInit {
   get shippingAddressControl() {
     return this.orderForm?.get('shippingAddress');
   }
+  get glCodeControl() {
+    return this.orderForm?.get('glCode');
+  }
+  get vendorCodeControl() {
+    return this.orderForm?.get('vendorCode');
+  }
+  get erpJobCodeControl() {
+    return this.orderForm?.get('erpJobCode');
+  }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
   get orderStatus() {
     return this.order.status;
   }
+  get billingAddressControl() {
+    return this.orderForm?.get('billingAddress');
+  }
 
   isSubmitted = false;
+  isSyncSubmitted = false;
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
-    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
-  ) {}
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private orderStatusService: OrderStatusService,
+    private stateService: StateService
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
 
   submit() {
     this.isSubmitted = true;
     this.validate();
   }
 
+  submitSyncRequest() {
+    this.isSyncSubmitted = true;
+    this.validateSyncRequest();
+    this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
+      && this.glCodeControl.valid && this.vendorCodeControl.valid);
+  }
+
   ngOnInit(): void {
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupOrderStatuses();
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.selectedProjectAddress = project.address?.text;
     });
 
     this.setupOrderForm();
@@ -77,19 +106,22 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((order) => {
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
+      filter(([order, _]) => !!order),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.isOrderReadonly = this.order.isDigital && this.order.status === OrderStatusEnum.Submitted;
         this.resetForm();
+        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
       });
   }
 
-  onStatusChanged(event) {
+  onStatusChanged(_: any) {
+    this.isSyncSubmitted = false;
     this.statusChanged.emit(this.order.status);
+    this.syncOrderValidationChnaged.emit(false);
+    this.validateSyncRequest();
   }
 
   onSelectedContactsChange(contacts) {
@@ -101,7 +133,6 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isSubmitted = false;
-    
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
@@ -110,18 +141,29 @@ export class OrderDetailsComponent implements OnInit {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
     if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
-      return { required: true }
+      return { required: true };
     }
     return null;
   }
 
   requiredValidator(control: AbstractControl) {
     const value = control?.value;
-    const isEmpty = !value || (typeof(value) === 'string' && value.trim() === '');
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
 
     if (isEmpty && this.isFormValidationEnabled()) {
       return { required: true };
     }
+    return null;
+  }
+
+  maxLenghtValidator(control: AbstractControl) {
+    const value = control?.value;
+    const validation = (typeof(value) === 'string' && value.length > 50);
+
+    if(validation && this.isFormValidationEnabled()) {
+      return { maxlength: true };
+    }
+
     return null;
   }
 
@@ -134,27 +176,6 @@ export class OrderDetailsComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
-  private setupOrderStatuses() {
-    this.orderStatuses = [
-      {
-        key: OrderStatusEnum.Draft,
-        translation: this.translocoService.translateObject('orders.orderStatuses.draft'),
-      },
-      {
-        key: OrderStatusEnum.Submitted,
-        translation: this.translocoService.translateObject('orders.orderStatuses.submitted'),
-      },
-      {
-        key: OrderStatusEnum.Ordered,
-        translation: this.translocoService.translateObject('orders.orderStatuses.ordered'),
-      },
-      {
-        key: OrderStatusEnum.Declined,
-        translation: this.translocoService.translateObject('orders.orderStatuses.declined'),
-      },
-    ];
-  }
-
   private setupOrderForm() {
     this.orderForm = this.formBuilder.group({
       status: null,
@@ -162,6 +183,10 @@ export class OrderDetailsComponent implements OnInit {
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
+      billingAddress: null,
+      glCode: [null, [this.requiredValidator.bind(this)]],
+      vendorCode: [null, [this.requiredValidator.bind(this)]],
+      erpJobCode: [null, [this.requiredValidator.bind(this), this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
     });
 
@@ -176,17 +201,17 @@ export class OrderDetailsComponent implements OnInit {
         this.order.requiredByDate = this.requiredByDateControl.value;
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
+        this.order.billingAddress = this.billingAddressControl.value;
+        this.order.erpJobCode = this.erpJobCodeControl.value;
+        this.order.glCode = this.glCodeControl.value;
+        this.order.vendorCode = this.vendorCodeControl.value;
 
         this.detailsChanged.emit(this.order);
       });
 
-    this.orderForm.statusChanges
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((_) => {
-        this.validationChanged.emit({ isFormValid: this.orderForm.valid });
-      });
+    this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.validationChanged.emit({ isFormValid: this.orderForm.valid });
+    });
   }
 
   private resetForm() {
@@ -200,10 +225,17 @@ export class OrderDetailsComponent implements OnInit {
         contactEmails: this.order.contactEmails,
         requiredByDate: this.order.requiredByDate,
         shippingAddress: this.order.shippingAddress,
+        billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
         internalNotes: this.order.internalNotes,
       },
       { emitEvent: false }
     );
+  }
+
+  private validateSyncRequest() {
+    this.erpJobCodeControl.updateValueAndValidity();
+    this.glCodeControl.updateValueAndValidity();
+    this.vendorCodeControl.updateValueAndValidity();
   }
 
   private validate() {
@@ -213,7 +245,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private isFormValidationEnabled() {
-    var validationEnabled = (this.order.status && this.order.status !== OrderStatusEnum.Draft) || this.isEmailToSupplierControl?.value || this.order.isDigital;
+    var validationEnabled =
+      (this.order.status && this.order.status !== OrderStatusEnum.Draft) ||
+      this.isEmailToSupplierControl?.value ||
+      this.order.isDigital;
     return validationEnabled;
   }
 }

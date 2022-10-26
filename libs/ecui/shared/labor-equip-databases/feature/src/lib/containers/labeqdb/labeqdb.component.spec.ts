@@ -13,7 +13,7 @@ import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/sh
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -27,7 +27,8 @@ import {
   BsSimpleModalComponent,
   TextInputErrorComponent,
   MoreMenuComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  IconButtonComponent
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -36,6 +37,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
 
 describe('LabEqDbTableComponent', () => {
   let component: LabEqDbTableComponent;
@@ -105,10 +107,14 @@ describe('LabEqDbTableComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, BsComponentModalComponent ],
+      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, 
+        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
+        BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([
+          { path: 'labor/tables/1', component: LabEqDbTableComponent }
+        ]),
         MatIconModule,
         FormsModule,
         HttpClientModule,
@@ -121,7 +127,7 @@ describe('LabEqDbTableComponent', () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/LabEqDbs' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
@@ -158,8 +164,8 @@ describe('LabEqDbTableComponent', () => {
     allLabEqDbDtos.push(labEqDb);
 
     component.allLabEqDbs = allLabEqDbDtos;
-    component.matchcase = false;
-    component.matchwholeword = false;
+    component.matchCase = false;
+    component.matchWholeWord = false;
 
     fixture.detectChanges();
   });
@@ -237,7 +243,7 @@ describe('LabEqDbTableComponent', () => {
   it('should onCloseKeyDown', () => {
     const onNewLabEqDbCancel = spyOn(component, "onNewLabEqDbCancel");
     const event = new KeyboardEvent("keydown", {key: "Enter"});
-    component.onCloseKeyDown(event);
+    component.onNewLabEqCloseKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 
@@ -268,30 +274,30 @@ describe('LabEqDbTableComponent', () => {
     component.doFindNext("Tes");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
+    component.matchWholeWord = true;
     component.doFindNext("Tes");
     expect(component.selectedLabEqDbId).toBe("1");
 
     component.doFindNext("Test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
-    component.matchcase = true;
+    component.matchWholeWord = true;
+    component.matchCase = true;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = false;
-    component.matchcase = true;
+    component.matchWholeWord = false;
+    component.matchCase = true;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = false;
-    component.matchcase = false;
+    component.matchWholeWord = false;
+    component.matchCase = false;
     component.doFindNext("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
-    component.matchcase = false;
+    component.matchWholeWord = true;
+    component.matchCase = false;
     component.doFindNext("2");
     expect(component.selectedLabEqDbId).toBe("2");
 
@@ -320,30 +326,30 @@ describe('LabEqDbTableComponent', () => {
     component.doFindPrevious("Tes");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
+    component.matchWholeWord = true;
     component.doFindPrevious("Tes");
     expect(component.selectedLabEqDbId).toBe("2");
 
     component.doFindPrevious("Test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = true;
-    component.matchcase = true;
+    component.matchWholeWord = true;
+    component.matchCase = true;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = false;
-    component.matchcase = true;
+    component.matchWholeWord = false;
+    component.matchCase = true;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("1");
 
-    component.matchwholeword = false;
-    component.matchcase = false;
+    component.matchWholeWord = false;
+    component.matchCase = false;
     component.doFindPrevious("test");
     expect(component.selectedLabEqDbId).toBe("2");
 
-    component.matchwholeword = true;
-    component.matchcase = false;
+    component.matchWholeWord = true;
+    component.matchCase = false;
     component.doFindPrevious("1");
     expect(component.selectedLabEqDbId).toBe("1");
 
@@ -435,16 +441,16 @@ describe('LabEqDbTableComponent', () => {
 
   it('should onmatchcaseClick', () => {
     component.onmatchcaseClick();
-    expect(component.matchcase).toBe(true);
+    expect(component.matchCase).toBe(true);
     component.onmatchcaseClick();
-    expect(component.matchcase).toBe(false);
+    expect(component.matchCase).toBe(false);
   });
 
   it('should onmatchwholewordClick', () => {
     component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(true);
+    expect(component.matchWholeWord).toBe(true);
     component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(false);
+    expect(component.matchWholeWord).toBe(false);
   });
 
   it('should onShowCreateModal', () => {

@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -30,9 +30,7 @@ export default class RectangleTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() &&
-      ActiveTool.tool &&
-      AnnotationsConstants.GROUP_TYPE.rectangle == ActiveTool.tool.name;
+    return super.isActive() && ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.rectangle == ActiveTool.tool.name;
   }
 
   onMouseDown(event): void {

@@ -33,7 +33,7 @@
   <div *ngIf="showFormatTypeComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatType')" inputId="{{id}}-formattype-combo" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formattype-combo" [itemFontIcon]="true" [itemsSource]="formatTypes" [selectedValue]="selectedFormatTypeId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatChanged($event)">      
     </bs-combo-box>
   </div>
@@ -41,7 +41,7 @@
   <div *ngIf="showFormatDateTypeComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatDateType')" inputId="{{id}}-formatdatetype-combo" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formatdatetype-combo" [itemFontIcon]="true" [itemsSource]="formatDateTypes" [selectedValue]="selectedFormatDateTypeId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatDateTimeChanged($event)">      
     </bs-combo-box>
   </div>
@@ -49,7 +49,7 @@
   <div *ngIf="showFormatTimeTypeComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatTimeType')" inputId="{{id}}-formattimetype-combo" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formattimetype-combo" [itemFontIcon]="true" [itemsSource]="formatTimeTypes" [selectedValue]="selectedFormatTimeTypeId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatDateTimeChanged($event)">      
     </bs-combo-box>
   </div>
@@ -57,7 +57,7 @@
   <div *ngIf="showFormatDecimalComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatDecimal')" inputId="{{id}}-formatdecimal-combo" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formatdecimal-combo" [itemFontIcon]="true" [itemsSource]="formatDecimals" [selectedValue]="selectedFormatDecimalId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatDecimalChanged($event)">      
     </bs-combo-box>
   </div>
@@ -65,7 +65,7 @@
   <div *ngIf="showFormatThousandSepsComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatThousandSeps')" inputId="{{id}}-formatthousandseps-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formatthousandseps-combo" [itemFontIcon]="true" [itemsSource]="formatThousandSeps" [selectedValue]="selectedFormatThousandSepsId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      fontSize="14px" icon="arrow_drop_down" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatThousandSepsChanged($event)">      
     </bs-combo-box>
   </div>
@@ -73,7 +73,7 @@
   <div *ngIf="showFormatAlignmentComboBox" style="width: 384px; height: 87px; padding-top: 20px">
     <input-label [label]="tl('formatAlignment')" inputId="{{id}}-formatalignment-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-formatalignment-combo" [itemFontIcon]="true" [itemsSource]="formatAlignments" [selectedValue]="selectedFormatAlignmentId" [disabled]="false"
-      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+      [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
       (onItem)="formatAlignmentChanged($event)">      
     </bs-combo-box>
   </div>

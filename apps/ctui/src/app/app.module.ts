@@ -1,3 +1,4 @@
+
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -64,6 +65,7 @@ import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.se
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
@@ -76,6 +78,7 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -117,6 +120,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     EstimateModelsModule,
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     CtuiContentProvidersFeatureModule,
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
   providers: [
     {
@@ -143,7 +147,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager('stg'),
+      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },

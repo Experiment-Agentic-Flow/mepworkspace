@@ -10,7 +10,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable()
 export class ItemManagerEffects {
@@ -162,7 +162,7 @@ export class ItemManagerEffects {
       ]),
       catchError(_ => {
          return of(
-           ItemManagerActions.addFavoriteListFailed(this.translocoService.translateObject('itemManager.addFavoriteListError'))
+           ItemManagerActions.addFavoriteListFailed(this.translocoService.translateObject('itemManagerFeature.favorites.addFavoriteListError'))
          );
        })
   ));
@@ -276,7 +276,7 @@ export class ItemManagerEffects {
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManager.loadFavoriteError'))
+            ItemManagerActions.loadFavoriteFailed(this.translocoService.translateObject('itemManagerFeature.favorites.loadFavoriteError'))
           );
         })
       )
@@ -288,11 +288,11 @@ export class ItemManagerEffects {
     concatMap( action => {
       return this.itemManagerService.saveFavoriteItems(action.payload.favoriteId,action.payload.favoriteListItem).pipe(
         map(savedItems => {
-          this.toastService.success(this.translocoService.translate('itemManager.saveFavoriteListItemSuccess'));
+          this.toastService.success(this.translocoService.translate('itemManagerFeature.favorites.saveFavoriteListItemSuccess'));
           return ItemManagerActions.addFavoriteListItemSuccess(savedItems[0]);
         }),
         catchError((err) => {
-          this.toastService.error(this.translocoService.translateObject('itemManager.saveFavoriteListItemError'));
+          this.toastService.error(this.translocoService.translateObject('itemManagerFeature.favorites.saveFavoriteListItemError'));
           return of(ItemManagerActions.addFavoriteListItemFailed({message: err}));
         })
       )

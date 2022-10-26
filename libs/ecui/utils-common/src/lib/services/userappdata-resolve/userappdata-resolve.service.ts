@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { filter, take } from 'rxjs/operators';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserAppDataResolverService implements Resolve<any> {
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}
+  constructor(private stateService: StateService) {}
 
   resolve() {
-    const success$ = this.applicationSettingsFacade.userAppDataLoaded$.pipe(filter(loaded => loaded === true));
+    const success$ = this.stateService.isUserSettingsLoaded$.pipe(filter(loaded => loaded === true));
     return success$.pipe(take(1));
   }
 }

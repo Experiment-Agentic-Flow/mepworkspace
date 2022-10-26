@@ -1,17 +1,20 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { RepeatSearchTarget, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
 })
 export class PatternUtils {
-  constructor(private utilities: Utilities) {}
+  constructor(private utilities: Utilities, private imageUtil: ImageUtil) {}
 
   createSecondarySearchAreaRectangle(secondarySearchArea: SecondarySearchArea): fabric.Rect {
     const options = {
@@ -39,9 +42,91 @@ export class PatternUtils {
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;
     rectangle.height += rectangle.strokeWidth;
-    
+
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
     return rectangle;
+  }
+
+  buildSubRegionPoints(workspace: any): { x: number; y: number }[] {
+    switch (workspace.type) {
+      case GROUP_TYPE.rectangleWorkspace: {
+        const x = workspace.left - workspace.width / 2;
+        const y = workspace.top + workspace.height / 2;
+
+        const min_x = x;
+        const min_y = y - workspace.height;
+        const max_x = x + workspace.width;
+        const max_y = y;
+
+        return [
+          { x: min_x, y: min_y },
+          { x: min_x, y: max_y },
+          { x: max_x, y: max_y },
+          { x: max_x, y: min_y },
+        ];
+      }
+      case GROUP_TYPE.polygonWorkspace:
+        return workspace.points.map((point) => ({
+          x: point.x,
+          y: point.y,
+        }));
+      default:
+        console.warn('Cannot build sub-region points: given workspace is not a known workspace type.', workspace);
+        return [];
+    }
+  }
+
+  async buildRequestTargetData(
+    targets: { pngPath: string; svgPath?: string; workspace?: Annotation }[]
+  ): Promise<RepeatSearchTarget[]> {
+    const repeatTargetPromises = [];
+
+    targets.forEach((target) => {
+      repeatTargetPromises.push(this.buildRepeatSearchTarget(target));
+    });
+
+    return Promise.all(repeatTargetPromises);
+  }
+
+  private async buildRepeatSearchTarget(target: { pngPath: string; svgPath?: string; workspace?: Annotation }) {
+    let repeatSearchTarget: RepeatSearchTarget = { fileUrl: target.pngPath };
+
+    if (target.workspace) {
+      const { workspaceLabel, subRegionPoints } = await this.buildWorkspaceRepeatData(
+        target.pngPath,
+        target.svgPath,
+        target.workspace
+      );
+
+      repeatSearchTarget.workspaceLabel = workspaceLabel;
+      repeatSearchTarget.subRegionPoints = subRegionPoints;
+    }
+
+    return repeatSearchTarget;
+  }
+
+  private async buildWorkspaceRepeatData(pngPath: string, svgPath: string, workspace: Annotation) {
+    const imgPath = svgPath ? svgPath : pngPath;
+    const imageDPI = svgPath ? Config.SVG_IMAGE_DPI : Config.PNG_IMAGE_DPI;
+
+    const img = await this.imageUtil.loadImage(imgPath);
+
+    const workspaceLabel = workspace ? workspace.label : '';
+    const workspacePoints = this.buildSubRegionPoints(workspace);
+
+    const subRegionPoints = workspacePoints.map((point) => {
+      return Calculate.getPatternCoordsFromImageCoords(point.x, point.y, {
+        left: Config.DEFAULT_CENTER_LEFT,
+        top: Config.DEFAULT_CENTER_TOP,
+        width: img.width,
+        height: img.height,
+        originX: 'center',
+        originY: 'center',
+        dpi: imageDPI,
+      });
+    });
+
+    return { workspaceLabel, subRegionPoints };
   }
 }

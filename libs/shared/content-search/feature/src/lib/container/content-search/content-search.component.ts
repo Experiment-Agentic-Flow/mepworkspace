@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
   ScopedStore,
@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchService } from '../../services/content-search.service';
+import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
 
 @Component({
   selector: 'mep-content-search',
@@ -47,7 +48,8 @@ export class ContentSearchComponent implements OnInit {
     private searchEffects: SearchEffects,
     private filterEffects: SearchFilterEffects,
     searchFilterFacade: SearchFilterFacade,
-    searchProviderFacade: SearchProviderFacade
+    private searchProviderFacade: SearchProviderFacade,
+    private searchFacade: SearchFacade
   ) {
     this.showSearchPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
@@ -72,11 +74,11 @@ export class ContentSearchComponent implements OnInit {
     // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
     // to be maintained. https://jira.trimble.tools/browse/HON-11344
     setTimeout(() => {
-        this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
-        this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
-        this.isFeatureScopeAdded = true;
-      }, this.scopeRegistrationDelay);
-    }
+      this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
+      this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+      this.isFeatureScopeAdded = true;
+    }, this.scopeRegistrationDelay);
+  }
 
   ngAfterViewInit() {
     this.options.api = this.contentSearchService;
@@ -90,4 +92,19 @@ export class ContentSearchComponent implements OnInit {
   onItemSelected = (e: { actionKey: string; args: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.args);
   };
+
+  onRowDblClicked(e) {
+    this.publishAddSearchItem();
+  }
+
+  private publishAddSearchItem() {
+    this.searchFacade.selectedSearchResults$
+      .pipe(withLatestFrom(this.searchProviderFacade.selectedSearchProvider$), take(1))
+      .subscribe(([selectedResults, selectedProvider]) => {
+        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItem, {
+          providerKey: selectedProvider.key,
+          data: selectedResults[0],
+        });
+      });
+  }
 }

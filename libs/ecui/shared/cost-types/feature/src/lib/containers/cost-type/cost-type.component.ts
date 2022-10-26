@@ -118,6 +118,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         this.allCostTypes = [...this.allCostTypes, duplicatedRecord];
         const costType = this.allCostTypes.find((ct) => ct.costType.id === this.duplicatedCostTypeId);
         if (costType) {
+          const localizationMessage = this.translation.translate('costTypes.duplicateSuccess');
+          this.showSnackbar(
+            localizationMessage,
+            SnackbarEntryMessageType.Success,
+            SnackbarEntryActionType.None
+          );
           setTimeout(() => {
             if (costType.nameInput && costType.nameInput.input) {
               const element = costType.nameInput.input.nativeElement;

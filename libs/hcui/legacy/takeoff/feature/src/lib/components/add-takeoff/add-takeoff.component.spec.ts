@@ -10,7 +10,7 @@ import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 
 const mockNewTakeoff: AuditTrailRecord = {

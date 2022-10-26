@@ -17,7 +17,7 @@ import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { BehaviorSubject, of } from 'rxjs';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SearchFilter } from '@hcworkspace/teklamep/shared/search-bar';
 describe('ContentBrowserShellComponent', () => {
@@ -141,6 +141,7 @@ describe('ContentBrowserShellComponent', () => {
         ErrorHandlerService,
         ContentDataService,
         { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+        { provide: 'predefinedServiceUrl', useValue: 'mockedURL' },
         provideMockStore({ initialState: mockedState }),
         {
           provide: AptrinsicService,
@@ -199,8 +200,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(true);
     spyOn((component as any).cacheService, 'clearCache');
@@ -229,8 +229,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(false);
     spyOn((component as any).cacheService, 'clearCache');
@@ -258,8 +257,7 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('some');
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
@@ -347,6 +345,45 @@ describe('ContentBrowserShellComponent', () => {
 
     expect(window['TEST'].setErrorCode).toHaveBeenCalledTimes(0);
     expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(1);
+  });
+
+  it('getAdditionalParametersForNewRelic', () => {
+    const testProperties: FilterProperties = {
+      componentGroup: 'someComponentGroup',
+      discipline: 'someDiscipline',
+      manufacturers: ['manufacturer1', 'manufacturer2'],
+      productType: 'someProductType',
+      additionalFilters: [
+        new AdditionalFilter('someName1', '', null, 0, ['someValue1', 'someValue2']),
+        new AdditionalFilter('someName2', '', null, 0, 'someValue3'),
+      ],
+    };
+
+    component.trimbleIdForEdit = 'someId';
+    (component as any).filterProperties = testProperties;
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+      issuedId: 'someId',
+      manufacturer: 'manufacturer1,manufacturer2',
+      discipline: 'someDiscipline',
+      componentGroup: 'someComponentGroup',
+      productType: 'someProductType',
+      someName1: 'someValue1,someValue2',
+      someName2: 'someValue3',
+    });
+  });
+
+  it('getAdditionalParametersForNewRelic - not edit mode', () => {
+    component.trimbleIdForEdit = undefined;
+
+    const result = (component as any).getAdditionalParametersForNewRelic();
+
+    expect(result).toEqual({
+      errorType: 'warning',
+    });
   });
 
   it('setSelectedItem defined object', () => {

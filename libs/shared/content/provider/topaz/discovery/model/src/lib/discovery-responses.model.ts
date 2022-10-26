@@ -42,6 +42,7 @@ export class DiscoveryContributor {
 export class DiscoveryReference {
   upcCode: string;
   catalogNumber: string;
+  internalSources?: string[];
 }
 
 export class AccubidData {

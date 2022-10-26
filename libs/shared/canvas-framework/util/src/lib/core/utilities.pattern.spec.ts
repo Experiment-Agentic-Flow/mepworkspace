@@ -1,17 +1,21 @@
-import Config from '../config/config';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import Calculate from './calculate';
-import { PatternUtils } from './utilities.pattern';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
-import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ImageUtil } from '@hcworkspace/shared/legacy/util';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { CanvasManager } from '../canvas-manager';
+import Config from '../config/config';
+import Calculate from './calculate';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-import { CanvasManager } from '../canvas-manager';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { PatternUtils } from './utilities.pattern';
+
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('PatternUtils', () => {
   let patternUtils: PatternUtils;
@@ -19,6 +23,7 @@ describe('PatternUtils', () => {
 
   let canvasManager: CanvasManager;
   let canvas: AnnotationCanvas;
+  let imageUtil: ImageUtil;
 
   beforeEach(() => {
     utilities = MockService(Utilities);
@@ -27,6 +32,9 @@ describe('PatternUtils', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    imageUtil = MockService(ImageUtil);
+    spyOnAllFunctions(imageUtil);
+
     patternUtils = TestBed.configureTestingModule({
       providers: [
         {
@@ -34,6 +42,10 @@ describe('PatternUtils', () => {
           useValue: utilities,
         },
         { provide: CanvasManager, useValue: canvasManager },
+        {
+          provide: ImageUtil,
+          useValue: imageUtil,
+        },
       ],
     }).inject(PatternUtils);
   });
@@ -58,7 +70,7 @@ describe('PatternUtils', () => {
       };
       options = {
         groupId: 'searchId',
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        groupType: GROUP_TYPE.secondarySearchAreaRectangle,
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
         angle: 360,
@@ -133,7 +145,7 @@ describe('PatternUtils', () => {
         ...rectangle,
         strokeWidth: 2,
         height: rectangle.height + 2,
-        width: rectangle.width + 2
+        width: rectangle.width + 2,
       });
       expect(buildRectangleOptions.angle).toBe(360);
       expect(getCanvasSpy).toHaveBeenCalled();
@@ -170,5 +182,202 @@ describe('PatternUtils', () => {
         expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
       })
     );
+  });
+
+  describe('buildSubRegionPoints()', () => {
+    it('should return empty array for unknown workspace type', function () {
+      const result = patternUtils.buildSubRegionPoints({ type: 'notEvenAWorkspace' });
+      expect(result).toEqual([]);
+    });
+
+    it('should return 4 point array with coords for rectangleWorkspace', () => {
+      const rectangleWorkspace = {
+        type: 'rectangleWorkspace',
+        left: 200,
+        top: 250,
+        width: 5,
+        height: 10,
+      };
+
+      const result = patternUtils.buildSubRegionPoints(rectangleWorkspace);
+
+      expect(Array.isArray(result)).toBe(true);
+      expect(result.length).toBe(4);
+      expect(result[0]).toEqual({ x: 197.5, y: 245 });
+      expect(result[1]).toEqual({ x: 197.5, y: 255 });
+      expect(result[2]).toEqual({ x: 202.5, y: 255 });
+      expect(result[3]).toEqual({ x: 202.5, y: 245 });
+    });
+
+    it('should return point array with coords for polygonWorkspace', () => {
+      const polygonWorkspace = {
+        type: 'polygonWorkspace',
+        points: [
+          { x: 10, y: 20 },
+          { x: 35, y: 45 },
+          { x: 80, y: 110 },
+        ],
+      };
+      const result = patternUtils.buildSubRegionPoints(polygonWorkspace);
+
+      expect(Array.isArray(result)).toBe(true);
+      expect(result.length).toBe(3);
+      expect(result[0]).toEqual({ x: 10, y: 20 });
+      expect(result[1]).toEqual({ x: 35, y: 45 });
+      expect(result[2]).toEqual({ x: 80, y: 110 });
+    });
+  });
+
+  describe('buildRequestTargetData()', () => {
+    beforeEach(() => {
+      (imageUtil.loadImage as jasmine.Spy).and.returnValue({ width: 100, height: 200 } as HTMLImageElement);
+      spyOn(Calculate, 'getPatternCoordsFromImageCoords').and.returnValue({ x: 100, y: 200 });
+    });
+
+    it('should build request target data from search targets - svg', async () => {
+      const targets = [
+        {
+          pngPath: 'pngPath1',
+          svgPath: 'svgPath1',
+          workspace: {
+            id: 'workspace1',
+            width: 100,
+            height: 50,
+            top: 10,
+            left: 5,
+            type: GROUP_TYPE.rectangleWorkspace,
+            label: 'label1',
+          } as Annotation,
+        },
+        {
+          pngPath: 'pngPath2',
+          svgPath: 'svgPath2',
+          workspace: {
+            id: 'workspace2',
+            width: 200,
+            height: 100,
+            top: 20,
+            left: 10,
+            type: GROUP_TYPE.polygonWorkspace,
+            label: 'label2',
+            points: [
+              { x: 10, y: 5 },
+              { x: 10, y: 5 },
+              { x: 10, y: 5 },
+            ],
+          } as Annotation,
+        },
+      ];
+
+      const requestTargetData = await patternUtils.buildRequestTargetData(targets);
+
+      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jasmine.Spy).calls.mostRecent().args[2];
+
+      expect(Calculate.getPatternCoordsFromImageCoords).toHaveBeenCalledTimes(7);
+
+      expect(latestCall).toEqual({
+        left: 150,
+        top: 75,
+        width: 100,
+        height: 200,
+        originX: 'center',
+        originY: 'center',
+        dpi: 96,
+      });
+
+      expect(requestTargetData).toEqual([
+        {
+          fileUrl: 'pngPath1',
+          workspaceLabel: 'label1',
+          subRegionPoints: [
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+          ],
+        },
+        {
+          fileUrl: 'pngPath2',
+          workspaceLabel: 'label2',
+          subRegionPoints: [
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+          ],
+        },
+      ]);
+    });
+
+    it('should build request target data from search targets - png', async () => {
+      const targets = [
+        {
+          pngPath: 'pngPath1',
+          workspace: {
+            id: 'workspace1',
+            width: 100,
+            height: 50,
+            top: 10,
+            left: 5,
+            type: GROUP_TYPE.rectangleWorkspace,
+            label: 'label1',
+          } as Annotation,
+        },
+        {
+          pngPath: 'pngPath2',
+          workspace: {
+            id: 'workspace2',
+            width: 200,
+            height: 100,
+            top: 20,
+            left: 10,
+            type: GROUP_TYPE.polygonWorkspace,
+            label: 'label2',
+            points: [
+              { x: 10, y: 5 },
+              { x: 10, y: 5 },
+              { x: 10, y: 5 },
+            ],
+          } as Annotation,
+        },
+      ];
+
+      const requestTargetData = await patternUtils.buildRequestTargetData(targets);
+
+      const latestCall = (Calculate.getPatternCoordsFromImageCoords as jasmine.Spy).calls.mostRecent().args[2];
+
+      expect(Calculate.getPatternCoordsFromImageCoords).toHaveBeenCalledTimes(7);
+
+      expect(latestCall).toEqual({
+        left: 150,
+        top: 75,
+        width: 100,
+        height: 200,
+        originX: 'center',
+        originY: 'center',
+        dpi: 150,
+      });
+
+      expect(requestTargetData).toEqual([
+        {
+          fileUrl: 'pngPath1',
+          workspaceLabel: 'label1',
+          subRegionPoints: [
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+          ],
+        },
+        {
+          fileUrl: 'pngPath2',
+          workspaceLabel: 'label2',
+          subRegionPoints: [
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+            { x: 100, y: 200 },
+          ],
+        },
+      ]);
+    });
   });
 });

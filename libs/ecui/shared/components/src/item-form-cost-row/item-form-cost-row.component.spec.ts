@@ -124,7 +124,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     const elem = document.createElement('div');
     elem.className = "show";
-    document.getElementById = jasmine.createSpy('spy').and.returnValue(elem);
+    spyOn(document, 'getElementById').and.returnValue(elem);
   });
 
   it('should create', () => {

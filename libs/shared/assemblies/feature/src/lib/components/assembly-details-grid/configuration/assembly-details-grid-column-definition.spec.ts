@@ -1,115 +1,167 @@
-
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
-import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-
-import { AssemblyDetailsGridComponent } from './../assembly-details-grid.component';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
-import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
 
-describe('AssembliesGridColumnDefinition', () => {
-  let component: AssemblyDetailsGridComponent;
-  let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
-  const config: AssembliesConfig = {} as any;
-  const activatedRouteMock = {
-    paramMap: of({
-      get: () => {},
-    }),
-  } as any;
-
-  beforeEach(async () => {
-    const mockGridOptions = <MEPGridOptions>{
-      columns: [
-        { dataField: 'itemDescription' },
-        { dataField: 'size' },
-        { dataField: 'base' },
-        { dataField: 'quantity' },
-      ],
-    };
-    const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
-      getGridOptions: () => {
-        return mockGridOptions;
-      },
-    });
-
-    const assembliesFacadeStub = {
-      get assemblyItems$() {
-        return of();
-      },
-      loadAssemblyItems() { return of([]);},
-      getAssembly(){  return of();}
-    }
-
-    await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
-      declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
-      providers: [
-        AssemblyDetailsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
-        { provide: AssembliesConfig, useFactory: () => config },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-      ],
-    }).compileComponents();
-  });
-
+describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
-    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [AssemblyDetailsGridColumnDefinition]
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('configure assemblies details grid columns', () => {
+    const cases = [
+      {
+        propertyName: 'itemDescription',
+        expected: {
+          dataField: 'itemDescription',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          minWidth: 130,
+          width: '40%',
+        },
+      },
+      {
+        propertyName: 'size',
+        expected: {
+          dataField: 'size',
+          caption: 'caption',
+          cssClass: 'read-only-cell',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        }
+      },
+      {
+        propertyName: 'base',
+        expected: {
+          dataField: 'base',
+          caption: 'caption',
+          cssClass: 'read-only-cell',
+          allowSorting: false,
+          allowResizing: false,
+          allowSearch: false,
+          allowFiltering: false,
+          width: 100,
+        },
+      },
+      {
+        propertyName: 'quantity',
+        expected: {
+          dataField: 'quantity.value',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          width: 90,
+        },
+      }
+    ];
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
-  describe('Grid options', () => {
-    it('should set the right columns for the grid and the editing mode to cell', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
-
-      dataFields.forEach((dataField, index) => {
-        expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
+        Object.keys(testData.expected).forEach((key) => {
+          expect(columnDefinitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
       });
-      expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
-    });
-  });
+    })
+  })
 
-  describe('quantity custom validation', () => {
-    it('should not validate when quantity is zero', () => {
-      const eventArg = {
-        value: 0,
+  describe('validateQuantity', () => {
+    it(`should return true for quantity > 0`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
       };
+      const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeFalsy();
+      const result = columnDefinitions.validateQuantity({ value: 3 });
+
+      expect(result).toBeTrue();
     });
 
-    it('should not validate when quantity is smaller than zero', () => {
-      const eventArg = {
-        value: -9,
-      };
+    [0, -2].forEach((quantity) => {
+      it(`should return false for quantity < 0`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeFalsy();
+        const result = columnDefinitions.validateQuantity({ value: quantity });
+
+        expect(result).toBeFalse();
+      });
     });
 
-    it('should validate when quantity is greater than zero', () => {
+    it('should validate quantity when measureType is Count and hasMateria3DImage', () => {
       const eventArg = {
         value: 9,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
       };
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantity(eventArg);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity and return false when measureType is Count  hasMateria3DImage is true and current value lower than the initial one', () => {
+      const eventArg = {
+        value: 8,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 10, value: 10 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should validate quantity and return true when measureType is not Count', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Length',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity and return true when hasMateria3DImage is false', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: false,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
   });

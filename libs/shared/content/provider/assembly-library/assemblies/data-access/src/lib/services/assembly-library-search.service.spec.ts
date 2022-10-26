@@ -1,10 +1,11 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -36,15 +37,17 @@ describe('AssemblyLibrarySearchService', () => {
         files: [
           {
             id: "1234",
-            assemblyDescription: "assembly 1",
+            assetName: "assembly 1",
             assetType: "struct",
-            path: "root/folder1"
+            path: "root/folder1",
+            downloadUrl: "http://test"
           },
           {
             id: "5678",
-            assemblyDescription: "assembly 2",
+            assetName: "assembly 2",
             assetType: "wire",
-            path: "root/folder3"
+            path: "root/folder3",
+            downloadUrl: "http://test2"
           },
         ],
         count: "53"        
@@ -57,6 +60,7 @@ describe('AssemblyLibrarySearchService', () => {
           name: "assembly 1",
           assemblyType: "struct",
           path: "root/folder1",
+          downloadUrl: "http://test",
           components:[]
         },
         {
@@ -64,6 +68,7 @@ describe('AssemblyLibrarySearchService', () => {
           name:  "assembly 2",
           assemblyType: "wire",
           path: "root/folder3",
+          downloadUrl: "http://test2",
           components:[]
         }]
       }
@@ -72,7 +77,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssembliesByKeywordSearch(size, searchString).subscribe((result) => results.push(result));
 
-      const expectedUrl = `${config.assetServiceURI}/files/search?searchString=${searchString}&size=${size}`;
+      const expectedUrl = `${config.assetServiceURI}/files/search?searchString=${searchString}&size=${size}&verbose=false`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(serverResponse);
 
@@ -193,7 +198,7 @@ describe('AssemblyLibrarySearchService', () => {
               unitPrice: 0,
               productType: "Wedge Anchor"
           }
-      ]
+      ] as DiscoveryItemViewModel[]
       ));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, "getAssembly").and.returnValue(of({

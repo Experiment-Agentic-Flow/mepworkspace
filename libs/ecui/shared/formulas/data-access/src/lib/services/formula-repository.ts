@@ -103,6 +103,10 @@ export class FormulaRepository {
         }));
     }
 
+    restore(formulaID: string): Observable<FormulaDto> {
+        return this._formulaService.restore(formulaID);
+    }
+
     delete(formulaId: string): Observable<boolean> {
         if (this._repository) {
             this._repository.removeById(formulaId);

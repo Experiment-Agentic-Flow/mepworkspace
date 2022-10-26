@@ -1,65 +1,85 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxTemplateModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { Component } from '@angular/core';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridModule } from 'devextreme-angular';
 import { SummaryWbsGroupingTemplateComponent } from './summary-wbs-grouping-template.component';
 
-describe('SummaryWbsGroupingTemplateComponent', () => {
-  let component: SummaryWbsGroupingTemplateComponent;
-  let fixture: ComponentFixture<SummaryWbsGroupingTemplateComponent>;
+@Component({
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    <mep-summary-wbs-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
+    </mep-summary-wbs-grouping-template>
+  </dx-data-grid>`,
+})
+class WrapperComponent {
+  dataSource = [];
+  columns = [];
+  extensionMethods: MEPExtensionMethods;
+  isGroupingApplied: boolean;
+}
 
+describe('SummaryWbsGroupingTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxTemplateModule)],
-      declarations: [SummaryWbsGroupingTemplateComponent],
+      imports: [TranslocoTestingModule, DxDataGridModule],
+      declarations: [SummaryWbsGroupingTemplateComponent, WrapperComponent],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SummaryWbsGroupingTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  it('getTreeName() should return displayValue of the groupingInfo', () => {
-    const groupingInfo = {
-      displayValue: 'Phase 1',
-    };
-    expect(component.getTreeName(groupingInfo)).toEqual(groupingInfo.displayValue);
-  });
-
-  it('getTreeColor() should return the color from cellLookupData', () => {
-    const fixture = TestBed.createComponent(SummaryWbsGroupingTemplateComponent);
+  it('should return displayValue of the groupingInfo', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const rowData = { column: { dataField: 'workBreakdown3' }, displayValue: 'Phase 3' };
-    const cellLookupData = { color: '#FFBE00' };
+    const rowData = { workBreakdown3: 'test' };
+    component.dataSource = [rowData];
+    component.columns = [
+      {
+        dataField: 'workBreakdown3',
+        cellTemplate: 'summaryWbsGroupTemplate',
+      },
+    ];
 
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+    const cellLookupData = { column: { dataField: 'workBreakdown3' }, displayValue: 'test', key: '1', color: '#00000' };
+    fixture.componentInstance.extensionMethods = <MEPExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
+    };
 
-    const result = component.getTreeColor(rowData);
-    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
-    expect(result).toEqual(cellLookupData.color);
-  });
+    fixture.detectChanges();
+    tick(100);
 
-  [
-    { color: '#FFBE00', displayValue: undefined },
-    { color: undefined, displayValue: 'Phase 3' },
-  ].forEach((testCase) =>
-    it('getTreeColor() should not return the color when color or rowData dispayValue is undefined', () => {
-      const fixture = TestBed.createComponent(SummaryWbsGroupingTemplateComponent);
-      const component = fixture.componentInstance;
-      const rowData = { column: { dataField: 'workBreakdown3' }, displayValue: testCase.displayValue };
-      const cellLookupData = { color: testCase.color };
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('#summaryWbsGrouping') as HTMLDivElement;
+    expect(cellTemplate.innerText).toEqual('test');
+  }));
 
-      spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+  it('should set the color from cellLookupData ', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const rowData = { workBreakdown3: 'test' };
+    const component = fixture.componentInstance;
+    component.dataSource = [rowData];
+    component.columns = [
+      {
+        dataField: 'workBreakdown3',
+        cellTemplate: 'summaryWbsGroupTemplate',
+      },
+    ];
 
-      const result = component.getTreeColor(rowData);
-      expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
-      expect(result).toEqual(undefined);
-    })
-  );
+    const cellLookupData = { column: { dataField: 'workBreakdown3' }, workBreakdown3: 'test', color: 'green' };
+    fixture.componentInstance.extensionMethods = <MEPExtensionMethods>{
+      loadCellLookupData: () => cellLookupData,
+    };
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector(
+      'span[id="summaryWbsGroupingBgColor"]'
+    ) as HTMLSpanElement;
+
+    expect(cellTemplate.style.background).toEqual('green');
+  }));
 });

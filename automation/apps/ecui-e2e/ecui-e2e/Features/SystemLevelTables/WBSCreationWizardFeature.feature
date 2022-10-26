@@ -1,4 +1,3 @@
-@CostLibraries
 Feature: WBS Creation Wizard
 
 Background:

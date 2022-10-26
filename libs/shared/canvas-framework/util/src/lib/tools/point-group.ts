@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
@@ -27,11 +27,7 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(
-    private dataSerializer: DataSerializer,
-    private utilities: Utilities,
-    private decoration: Decoration
-  ) {
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private decoration: Decoration) {
     super();
   }
 
@@ -73,6 +69,7 @@ export default class PointGroupTool extends AnnotationTool {
         this.options.jobId = lastPoint.jobId;
         this.options.jobName = lastPoint.jobName;
         this.options.description = lastPoint.description;
+        this.options.customDescription = lastPoint.customDescription;
         ActiveTool.tool.activeSymbolPath = lastPoint.svgPath;
         ActiveTool.tool.svgWidth = lastPoint.width;
         ActiveTool.tool.svgHeight = lastPoint.height;
@@ -185,7 +182,8 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool): boolean {
-    return super.isActive() && (
+    return (
+      super.isActive() &&
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')

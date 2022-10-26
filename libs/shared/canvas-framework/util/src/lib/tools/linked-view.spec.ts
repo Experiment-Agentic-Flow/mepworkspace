@@ -1,5 +1,5 @@
 import { fakeAsync, flush } from '@angular/core/testing';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -16,7 +16,6 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import LinkedViewTool from './linked-view';
 
-
 describe('LinkedViewTool', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
@@ -25,7 +24,7 @@ describe('LinkedViewTool', () => {
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
-    spyOn(dataSerializer,"serializeObject").and.returnValue(<any>{id:"12345"});
+    spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>{ id: '12345' });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -43,7 +42,7 @@ describe('LinkedViewTool', () => {
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
     ActiveTool.tool.paused = false;
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(Utilities,"resetActiveTool").and.returnValue();
+    spyOn(Utilities, 'resetActiveTool').and.returnValue();
   });
 
   afterEach(() => {
@@ -56,7 +55,7 @@ describe('LinkedViewTool', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
 
-        spyOn(linkedViewTool,"addLink");
+        spyOn(linkedViewTool, 'addLink');
         linkedViewTool.onMouseUp({ e: event });
         expect(linkedViewTool.addLink).not.toHaveBeenCalled();
       });
@@ -65,8 +64,8 @@ describe('LinkedViewTool', () => {
     describe('if main button (left click) was pressed', () => {
       it('should do nothing if in pan mode', () => {
         ActiveMode.mode.name = MODES.pan;
-        const event = { e: {button: 0 }};
-        spyOn(linkedViewTool,"addLink");
+        const event = { e: { button: 0 } };
+        spyOn(linkedViewTool, 'addLink');
 
         linkedViewTool.onMouseUp({ e: event });
 
@@ -84,21 +83,20 @@ describe('LinkedViewTool', () => {
       });
 
       it('should call addLink if active is not paused ', () => {
-        const event = { e: {button: 0 }};
+        const event = { e: { button: 0 } };
 
-        spyOn(linkedViewTool,"addLink").and.returnValue();
+        spyOn(linkedViewTool, 'addLink').and.returnValue();
 
         linkedViewTool.onMouseUp(event);
 
         expect(linkedViewTool.addLink).toHaveBeenCalledWith(event);
-
       });
     });
   });
 
   describe('isActive', () => {
     it('should return true if active tool name is linkedView', () => {
-      ActiveTool.tool.name = "linkedView";
+      ActiveTool.tool.name = 'linkedView';
 
       const isActive = linkedViewTool.isActive();
 
@@ -106,7 +104,7 @@ describe('LinkedViewTool', () => {
     });
 
     it('should return false if active tool name is not linkedView', () => {
-      ActiveTool.tool.name = "test";
+      ActiveTool.tool.name = 'test';
 
       const isActive = linkedViewTool.isActive();
 
@@ -116,22 +114,28 @@ describe('LinkedViewTool', () => {
 
   describe('addLink', () => {
     it('should load play2 SVG Icon and render the canvas', () => {
-      const event = {e: {id: "call_test"}};
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({x: 120, y: 450});
-      (dataSerializer.serializeObject as jasmine.Spy).and.returnValue({id: "12345"});
-      spyOn(ObjectUtils,"generateGuid").and.returnValue("group_test_id");
-      spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
-      spyOn(ObjectFactory,"buildLinkedView").and.returnValue(<any>{id: "test"});
+      const event = { e: { id: 'call_test' } };
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 120, y: 450 });
+      (dataSerializer.serializeObject as jasmine.Spy).and.returnValue({ id: '12345' });
+      spyOn(ObjectUtils, 'generateGuid').and.returnValue('group_test_id');
+      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
+        zoomValue: 123,
+        absolutePanX: 456,
+        absolutePanY: 789,
+      });
+      spyOn(ObjectFactory, 'buildLinkedView').and.returnValue(<any>{ id: 'test' });
 
       linkedViewTool.addLink(event);
 
-      expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{id: "test"});
-      expect(ObjectFactory.buildLinkedView).toHaveBeenCalledWith(jasmine.objectContaining({
-        ordinal: 1,
-        groupId: "group_test_id",
-        left: 120,
-        top: 450
-      }));
+      expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
+      expect(ObjectFactory.buildLinkedView).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          ordinal: 1,
+          groupId: 'group_test_id',
+          left: 120,
+          top: 450,
+        })
+      );
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(ObjectUtils.generateGuid).toHaveBeenCalled();
       expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event.e]);
@@ -140,19 +144,24 @@ describe('LinkedViewTool', () => {
         name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
         type: 'notify',
         data: {
-          linkData: [{id: "12345"}],
-          viewData: {zoomValue: 123, absolutePanX: 456, absolutePanY: 789},
-        }});
+          linkData: [{ id: '12345' }],
+          viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+        },
+      });
     });
   });
 
   describe('cancelRun', () => {
     it('should remove the unsaved linked view annotations from the canvas and reset the tool state ', () => {
-      const event = {e: {button: 0}};
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({x: 120, y: 450});
-      spyOn(ActiveCanvas.backgroundCanvas,'getCanvasPanZoom').and.returnValue({zoomValue: 123, absolutePanX: 456, absolutePanY: 789});
+      const event = { e: { button: 0 } };
+      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 120, y: 450 });
+      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
+        zoomValue: 123,
+        absolutePanX: 456,
+        absolutePanY: 789,
+      });
       spyOn(linkedViewTool, 'resetLinkAnnotations');
-      spyOn(ObjectFactory,"buildLinkedView").and.returnValue(<any>{id: "test"});
+      spyOn(ObjectFactory, 'buildLinkedView').and.returnValue(<any>{ id: 'test' });
       spyOn(ObjectUtils, 'destroy');
       linkedViewTool.addLink(event);
 
@@ -195,5 +204,4 @@ describe('LinkedViewTool', () => {
       expect(linkedViewTool['currentLinkAnnotations'].length).toBe(0);
     });
   });
-
 });

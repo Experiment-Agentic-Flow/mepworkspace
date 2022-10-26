@@ -1,20 +1,15 @@
-import { Injectable } from "@angular/core";
-import Connection from "./connection";
-import DataSerializer from "./data-serializer";
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import Utilities from "./utilities";
-import { AttachPoint } from "../models/attach-point";
+import { Injectable } from '@angular/core';
+import Connection from './connection';
+import DataSerializer from './data-serializer';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import Utilities from './utilities';
+import { AttachPoint } from '../models/attach-point';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationAddPointProcessor {
-
-  constructor(
-      private dataSerializer: DataSerializer,
-      private utilities: Utilities,
-      private connection: Connection
-  ) { }
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private connection: Connection) {}
 
   // From the previous implementation of this in LiveCount:
   // FROM:
@@ -28,7 +23,6 @@ export class AnnotationAddPointProcessor {
   // ------O-------------------O--------------------O------
 
   addPointToLine(group, selectedObject, canvasClickPoint, saveImmediately = true) {
-
     // set everything up
     const clickedPoint = new fabric.Point(canvasClickPoint.x, canvasClickPoint.y);
     const line = selectedObject;
@@ -39,16 +33,16 @@ export class AnnotationAddPointProcessor {
 
     // remove existing connections
     Connection.disconnect(prevCircle, line.id);
-    Connection.disconnect(nextCircle, line.id); 
+    Connection.disconnect(nextCircle, line.id);
 
     // create the new circle
     const circle = this.utilities.cloneDistinct(prevCircle);
 
     // shift everything over in the annotations to make room for the new point and line
-    group.forEach(x => x.ordinal = x.ordinal > line.ordinal ? x.ordinal + 2 : x.ordinal);
+    group.forEach((x) => (x.ordinal = x.ordinal > line.ordinal ? x.ordinal + 2 : x.ordinal));
 
     newLine.set({
-      ordinal: line.ordinal + 2
+      ordinal: line.ordinal + 2,
     });
 
     // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
@@ -61,8 +55,8 @@ export class AnnotationAddPointProcessor {
     });
 
     // clean up any left-over connections (such as from the line before prevCircle)
-    circle.connectionIds?.forEach(c => {
-      Connection.disconnect(circle, c.lineId)
+    circle.connectionIds?.forEach((c) => {
+      Connection.disconnect(circle, c.lineId);
     });
 
     // add the new connections
@@ -81,8 +75,14 @@ export class AnnotationAddPointProcessor {
     circle.setCoords();
 
     // and save (unless we don't want to quite yet as we are still processing the new object)
-    if(saveImmediately) {
-      this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.addPoint });
+    if (saveImmediately) {
+      this.dataSerializer.saveObjects(group, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.addPoint,
+      });
     }
 
     return group;
@@ -95,7 +95,7 @@ export class AnnotationAddPointProcessor {
    * @param {fabric.Line} line The line used to check the point against
    * @return {fabric.Point} The point on the line closest to the supplied point
    */
-   movePointToLine(point: fabric.Point, line: fabric.Line): fabric.Point {
+  movePointToLine(point: fabric.Point, line: fabric.Line): fabric.Point {
     const a = new fabric.Point(line.x1, line.y1);
     const b = new fabric.Point(line.x2, line.y2);
 

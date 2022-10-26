@@ -1,5 +1,5 @@
 export class KeyQuantityTypeDto {
-    static constraints = {name: {minLength: 3, maxLength: 35}};
+    static constraints = {name: {maxLength: 35}};
     id: string;
     name: string;
 

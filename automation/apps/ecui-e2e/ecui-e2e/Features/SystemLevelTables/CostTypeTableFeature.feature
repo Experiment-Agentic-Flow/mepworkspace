@@ -1,4 +1,3 @@
-
 Feature: Cost Type Table Page Feature
 
 Background:
@@ -6,7 +5,7 @@ Background:
 
 @Smoke
 Scenario: Create new cost type
-  Given the cost library admin clicked the +Add button on the cost type table
+  Given the cost library admin clicked the Add button on the cost type table
   When the admin gives the cost type a "unique" name
   And selects a cost category
   Then "Cost Type successfully added." notification should appear on the snackbar

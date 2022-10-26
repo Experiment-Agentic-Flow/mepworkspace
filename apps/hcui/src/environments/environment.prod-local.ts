@@ -1,5 +1,5 @@
-import { LocalesRecord, Product } from '@hcworkspace/data-models/estimate-models';
-
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { IEnvironment } from './ienvironment';
 import { environment as prodEnvironment } from './environment.prod';
 
@@ -75,6 +75,7 @@ export const environment: IEnvironment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

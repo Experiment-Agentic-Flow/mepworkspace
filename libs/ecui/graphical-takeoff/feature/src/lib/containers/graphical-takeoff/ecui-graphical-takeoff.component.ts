@@ -1,32 +1,33 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
-export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterViewInit {
+export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
-  isAnnotationPropertiesOpen$: Observable<boolean>;
 
   selectedEstimateItem: EstimateItem;
   constructor(
     private stateService: StateService,
     private annotationsFacade: AnnotationsFacade,
-    public readonly unitRepository: UnitRepository
+    public readonly unitRepository: UnitRepository,
+    private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit(): void {
@@ -35,16 +36,19 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
     this.unitRepository.getUnits().subscribe((units) => {
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
 
-      this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem: any) => {
+      this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
         if (selectedEstimateItem) {
           this.selectedEstimateItem = selectedEstimateItem;
         }
       });
-    });
-  }
 
-  ngAfterViewInit(): void {
-    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$
+      this.multiWindowService.onMessage().subscribe((value: Message) => {
+        if(value.event === "estimateItemSelected"){
+          this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
+          this.selectedEstimateItem.fromDto(value.data);
+        }
+      });
+    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

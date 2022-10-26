@@ -59,7 +59,8 @@ export class SortingColumnHeaderComponent<T extends object> {
             this.onSortBy.emit(this.fieldName);
     }
 
-    onClick() {
+    onClick(event: Event) {
+        event.stopPropagation();
         if ( ! this.notSortable)
             this.applySort();
     }

@@ -66,6 +66,38 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryFilldown(state, 2)).toBeFalsy();
     });
 
+    it("should query and execute executeExpandAllRows", () => {
+      let state = new CommandState(true);
+      expect(subject.queryExpandAllRows(state)).toBeFalsy();
+      expect(subject.executeExpandAllRows()).toBeTruthy();
+    });
+
+    it("should query and execute executeCollapseAllRows", () => {
+      let state = new CommandState(true);
+      expect(subject.queryCollapseAllRows(state)).toBeFalsy();
+      expect(subject.executeCollapseAllRows()).toBeTruthy();
+    });
+
+    it("should query and execute executeExpandRow", () => {
+      let state = new CommandState(true);
+      expect(subject.queryExpandRow(state)).toBeFalsy();
+      expect(subject.executeExpandRow()).toBeTruthy();
+    });
+
+    it("should query and execute executeCollapseRow", () => {
+      let state = new CommandState(true);
+      expect(subject.queryCollapseRow(state)).toBeFalsy();
+      expect(subject.executeCollapseRow()).toBeTruthy();
+    });
+
+    it("should query and execute queryPrintView and executeExportView", () => {
+      let state = new CommandState(true);
+      expect(subject.queryPrintView(state)).toBeTruthy();
+      expect(subject.executePrintView()).toBeFalsy();
+      expect(subject.queryExportView(state)).toBeTruthy();
+      expect(subject.executeExportView()).toBeFalsy();
+    });
+
     it("should delete Rows", () => {
         let rows = [];
 

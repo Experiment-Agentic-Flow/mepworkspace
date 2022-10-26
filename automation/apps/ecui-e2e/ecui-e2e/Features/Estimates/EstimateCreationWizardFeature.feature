@@ -1,4 +1,3 @@
-@Estimates
 Feature: Estimate Creation Wizard
 
 Background:

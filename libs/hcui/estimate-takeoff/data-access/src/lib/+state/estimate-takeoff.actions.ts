@@ -2,7 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export const calculateAssemblyPriceLaborSuccess = createAction(
@@ -76,6 +76,15 @@ export const duplicateAssembly = createAction(
 export const duplicateAssemblySuccess = createAction(
   '[EstimateTakeoff] Duplicate Assembly Success',
   props<{ assembly: EstimateLineItem }>()
+);
+
+export const duplicateEstimateLineItem = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Item',
+  props<{ lineItem: EstimateLineItem }>()
+);
+export const duplicateEstimateLineItemSuccess = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Item Success',
+  props<{ lineItem: EstimateLineItem }>()
 );
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
@@ -205,6 +214,8 @@ const estimateTakeoffActions = union({
   deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
   duplicateAssemblySuccess,
+  duplicateEstimateLineItem,
+  duplicateEstimateLineItemSuccess,
   estimateTakeoffError,
   graphicalQuantityChanged,
   setSelectedLineItem,

@@ -9,7 +9,7 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map } from 'rxjs/operators';
+import { map, take, tap } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, EstimateLineItemCreationConfig, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -36,24 +37,11 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private assemblyCalculationService: AssemblyCalculationService
+    private assemblyCalculationService: AssemblyCalculationService,
+    private stateService: StateService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
-    const assemblyLength = assembly.assemblyLength;
-    const assemblyCount = assembly.assemblyCount;
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
-          labor: child.labor,
-        }
-    );
-
+  createAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`,
       assembly
@@ -88,11 +76,11 @@ export class EstimateLineItemService {
         discountMultiplier: child.discountMultiplier,
         quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
         unitPrice: child.unitPrice,
-        priceLaborUnit: child.priceLaborUnit,
+        priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
         labor: child.labor,
         measureType: child.measureType,
-        priceQuantity: child.priceQuantity,
-        laborQuantity: child.laborQuantity,
+        priceQuantity: isPriceLaborSplitEnabled ? child.priceQuantity : 0,
+        laborQuantity: isPriceLaborSplitEnabled ? child.laborQuantity : 0,
       })),
     };
 
@@ -167,8 +155,6 @@ export class EstimateLineItemService {
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.authorizationToken)
-      throw new Error('Invalid options provided: authorization token was not provided!');
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
@@ -180,17 +166,19 @@ export class EstimateLineItemService {
       loadUrl =  `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
     }
 
-    let errorHandlerWithMethod: (error) => void;
+    let errorHandler: (error) => void;
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
-        errorHandlerWithMethod = (error) => this.onErrorHandler(method, error);
-        return this.onBeforeSend(method, options, requestOptions);
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        return this.stateService.accessToken$.pipe(
+            tap(token => options.headers = { Authorization: `Bearer ${token}` }),
+            take(1),
+          ).toPromise();
       },
       loadUrl: loadUrl,
-      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
       updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
-      errorHandler: (error) => errorHandlerWithMethod(error),
+      errorHandler: (error) => errorHandler(error),
     };
 
     options.loadParams = {
@@ -268,24 +256,24 @@ export class EstimateLineItemService {
     );
   }
 
-  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
+  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig, isSplitPriceAndLaborUnitEnabled: boolean) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
         const estimateLineItem = this.mapToEstimateLine(
           estimateLineItemCreationConfig.estimateId,
           { ...contentItem, quantity: 1 },
           estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName
+          estimateLineItemCreationConfig.drawingName,
+          isSplitPriceAndLaborUnitEnabled
         );
         return estimateLineItem;
       })
     );
   }
 
-  deleteEstimateLineItems(keys: string[], estimateId: string) {
+  deleteEstimateLineItems(keys: string[]) {
     const request = {
       keys,
-      estimateId,
     };
 
     const httpOptions = {
@@ -303,7 +291,7 @@ export class EstimateLineItemService {
     );
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null, isPriceLaborSplitEnabled: boolean) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
@@ -320,9 +308,9 @@ export class EstimateLineItemService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
-      priceQuantity: contentItem.priceQuantity,
-      laborQuantity: contentItem.laborQuantity,
-      priceLaborUnit: contentItem.priceLaborUnit,
+      priceQuantity: isPriceLaborSplitEnabled ? contentItem.priceQuantity : 0,
+      laborQuantity: isPriceLaborSplitEnabled ? contentItem.laborQuantity : 0,
+      priceLaborUnit: isPriceLaborSplitEnabled ? 0 : contentItem.priceLaborUnit,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
         : '',
@@ -341,14 +329,6 @@ export class EstimateLineItemService {
     };
 
     return estimateLineItem;
-  }
-
-  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-
-    return options;
   }
 
   private onErrorHandler(method, error: Error) {

@@ -355,7 +355,8 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
       }
       return false;
     }
-    if (this.textInput.value.length > this.consts.maxLengths.name) {
+   
+    if (this.textInput.hasValue && this.textInput.value.length > this.consts.maxLengths.name) {
       this.textInput.errorCode = 'chipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);

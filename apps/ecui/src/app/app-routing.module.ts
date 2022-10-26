@@ -19,10 +19,15 @@ import {
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
+import {
+  drawingRoutes,
+  DrawingsResolver,
+  TakeoffOptionsComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { LabEqDbTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqDbTableComponent, LabEqRateTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqDbTablesComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
@@ -72,7 +77,13 @@ const appRoutes: Routes = [
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
-  { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/tables/:labeqdbId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
+  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
+  {
+    path: 'libraries/cost/keyquantitytypetable',
+    component: KeyQuantityTypeTableComponent,
+    canActivate: [...authGuards],
+  },
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>
@@ -91,19 +102,21 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
     canActivate: [...authGuards],
-    resolve: [DrawingsResolver]
+    resolve: [DrawingsResolver],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/ecui/graphical-takeoff/feature').then((m) => m.EcuiGraphicalTakeoffFeatureModule),
-    canActivate: [...authGuards]
+    canActivate: [...authGuards],
   },
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     canActivate: [...authGuards],
     data: {
       topBarElements: <TopBarElements>{

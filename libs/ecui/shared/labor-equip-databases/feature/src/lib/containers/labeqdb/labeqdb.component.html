@@ -10,47 +10,39 @@
           <div *ngIf="true" class="text-input-wrapper">
             <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
               [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-              [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
+              [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
               [backgroundColor]="'white'" [divWidth]="'300px'">
             </text-input>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_down'" [id]="'findNext'"
-              [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [fontColor]="'#0063A3'" [pressed]="true"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" [icon]="'chevron_down'" [id]="'findNext'" [title]="tl('costLibrary.findNext')" 
+              (onButton)="onFindNext()">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_up'" [id]="'findPrevious'"
-              [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [fontColor]="'#0063A3'" [pressed]="true"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" [icon]="'chevron_up'" [id]="'findPrevious'" [title]="tl('costLibrary.findPrevious')" 
+              (onButton)="onFindPrevious()">
             </icon-button>
           </div>
           <div class="toolbar-button">
-              <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchcase'" [id]="'matchcase'"
-              [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [fontColor]="'#0063A3'" [pressed]="matchCase"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" icon="common:matchcase" id="matchcase" [isSvgIcon]="true" [title]="tl('costLibrary.matchCase')" 
+              (onButton)="onmatchcaseClick()" [pressed]="matchCase" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
-              [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [fontColor]="'#0063A3'"
-              [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" icon="common:matchwholeword" id="matchwholeword" [isSvgIcon]="true" [title]="tl('costLibrary.matchWholeWord')" 
+              (onButton)="onmatchwholewordClick()" [pressed]="matchWholeWord" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
         </ng-container>
         <div class="toolbar-button">
           <icon-button
             id="find-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="search"
             class="library-icon"
             title="{{ 'costLibrary.find' | transloco }}"
             (onButton)="toggleFind()"
-            [squareBackground]="true"
-            pressedColor="#217CBB"
             [pressed]="showFind"
             [disabled]="! haveAnyDatabases"
           ></icon-button>
@@ -58,42 +50,30 @@
         <div class="toolbar-button">
           <icon-button
             id="duplicate-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="content_copy"
             class="library-icon"
             title="{{ 'duplicate' | transloco }}"
             (onButton)="duplicateSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>
         <div class="toolbar-button">
           <icon-button
             id="delete-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="delete"
             class="library-icon"
             title="{{ 'delete' | transloco }}"
             (onButton)="deleteSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>
         <div class="toolbar-button">
           <icon-button
             id="edit-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="edit"
             class="library-icon"
             title="{{ 'edit' | transloco }}"
             (onButton)="editSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>
@@ -119,7 +99,8 @@
       <div class="row align-items-center w-100 m-0"
         *ngFor="let labEqDb of allLabEqDbs; let i = index">
         <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
-          (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)">
+          (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)"
+          (doubleClicked)="onDoubleClickRow($event)">
         </twineworkspace-labeqdb-row>
       </div>
     </div>
@@ -136,12 +117,12 @@
       <div class="col">
         <div class="row justify-content-between">
           <div class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewLabEqDbCancel()" tabindex="0" (keydown)="onCloseKeyDown($event)">
+          <div class="dialog-close col-auto" (click)="onNewLabEqDbCancel()" tabindex="0" (keydown)="onNewLabEqCloseKeyDown($event)">
             <div class="dialog-x">&times;</div>
           </div>
         </div>
         <div class="dialog-label row">Name</div>
-        <input class="dialog-text-input row" type="text" id="new-labeqdb-name-input" [maxLength]="nameMaxLength" 
+        <input class="dialog-text-input row" type="text" id="new-labeqdb-name-input" [maxLength]="nameMaxLength + 1" 
               autocomplete="off" (input)="onChangeNewLabEqDbName()" (keydown)="onNewLabEqNameKeyDown($event)">
         <div class="dialog-text-input-error row" id="new-labeqdb-name-input-error"></div>
       </div>

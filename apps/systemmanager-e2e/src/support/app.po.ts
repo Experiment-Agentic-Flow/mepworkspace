@@ -40,6 +40,10 @@ export class AppPage {
     });
   }
 
+  async close() {
+    await this.page.close();
+  }
+
   delay(time: number) {
     return new Promise(function (resolve) {
       setTimeout(resolve, time);
