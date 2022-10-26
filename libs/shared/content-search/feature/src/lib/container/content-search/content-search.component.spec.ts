@@ -1,81 +1,85 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { ContentSearchComponent } from './content-search.component';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
 import { By } from '@angular/platform-browser';
-import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
-import { ResultsPanelComponent } from '../../components/content-panels/results-panel/results-panel.component';
 import {
   ScopedStore,
   ScopeService,
   SearchEffects,
+  SearchFacade,
   SearchFilterEffects,
   SearchFilterFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
-import { EventPublisherService } from '../../services/event-publisher.service';
-import { ContentSearchOptions } from '../../models/content-search-options';
-import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
-import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
-import { ContentSearchService } from '../../services/content-search.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
+import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
+import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
+import { ResultsPanelComponent } from '../../components/content-panels/results-panel/results-panel.component';
+import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
+import { ContentSearchOptions } from '../../models/content-search-options';
+import { ContentSearchService } from '../../services/content-search.service';
+import { EventPublisherService } from '../../services/event-publisher.service';
+import { ContentSearchComponent } from './content-search.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
   let fixture: ComponentFixture<ContentSearchComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const eventPublisherServiceStub = {
-        publishEvent() {},
-        completeEventStreams() {},
-      };
+  beforeEach(waitForAsync(() => {
+    const eventPublisherServiceStub = {
+      publishEvent() {},
+      completeEventStreams() {},
+    };
 
-      const contentSearchServiceStub = MockService(ContentSearchService);
+    const contentSearchServiceStub = MockService(ContentSearchService);
 
-      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
-        selectedSearchProvider$: of(<any>{ searchAdapter: { filterCategoriesSupported: true } }),
-        searchProviders$: of(),
-      });
+    const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+      selectedSearchProvider$: of(<any>{ searchAdapter: { filterCategoriesSupported: true } }),
+      searchProviders$: of(),
+    });
 
-      const searchFilterFacadeStub = MockService(SearchFilterFacade, {
-        selectedFilterCategories$: of([]),
-      });
+    const searchFilterFacadeStub = MockService(SearchFilterFacade, {
+      selectedFilterCategories$: of([]),
+    });
 
-      const scopedStoreStub = MockService(ScopedStore);
-      const scopeServiceStub = MockService(ScopeService);
-      const searchEffectsStub = MockService(SearchEffects);
-      const filterEffectsStub = MockService(SearchFilterEffects);
+    const searchFacadeStub = MockService(SearchFacade, {
+      selectedSearchResults$: of([]),
+    });
 
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
-        declarations: [
-          ContentSearchComponent,
-          MockComponent(SearchPanelComponent),
-          MockComponent(FilterPanelComponent),
-          MockComponent(ResultsPanelComponent),
-          MockComponent(ActionPanelComponent),
-          MockComponent(BreadcrumbPanelComponent),
-          MockComponent(BeginYourSearchComponent),
-          MockDirective(SpinnerDirective),
-        ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
+    const scopedStoreStub = MockService(ScopedStore);
+    const scopeServiceStub = MockService(ScopeService);
+    const searchEffectsStub = MockService(SearchEffects);
+    const filterEffectsStub = MockService(SearchFilterEffects);
 
-      TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
-      TestBed.overrideProvider(EventPublisherService, { useFactory: () => eventPublisherServiceStub });
-      TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
-      TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
-      TestBed.overrideProvider(ScopedStore, { useFactory: () => scopedStoreStub });
-      TestBed.overrideProvider(ScopeService, { useFactory: () => scopeServiceStub });
-      TestBed.overrideProvider(SearchEffects, { useFactory: () => searchEffectsStub });
-      TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [
+        ContentSearchComponent,
+        MockComponent(SearchPanelComponent),
+        MockComponent(FilterPanelComponent),
+        MockComponent(ResultsPanelComponent),
+        MockComponent(ActionPanelComponent),
+        MockComponent(BreadcrumbPanelComponent),
+        MockComponent(BeginYourSearchComponent),
+        MockDirective(SpinnerDirective),
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+
+    TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
+    TestBed.overrideProvider(EventPublisherService, { useFactory: () => eventPublisherServiceStub });
+    TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
+    TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
+    TestBed.overrideProvider(SearchFacade, { useFactory: () => searchFacadeStub });
+    TestBed.overrideProvider(ScopedStore, { useFactory: () => scopedStoreStub });
+    TestBed.overrideProvider(ScopeService, { useFactory: () => scopeServiceStub });
+    TestBed.overrideProvider(SearchEffects, { useFactory: () => searchEffectsStub });
+    TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContentSearchComponent);
@@ -211,7 +215,13 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the actions panel with the configured action options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true, isTooltipVisible:false, tooltipEnabledText:'',  tooltipDisabledText:'' };
+      configuredOptions.actions.addSearchItem = {
+        text: 'add',
+        isVisible: true,
+        isTooltipVisible: false,
+        tooltipEnabledText: '',
+        tooltipDisabledText: '',
+      };
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -296,6 +306,31 @@ describe('ContentSearchComponent', () => {
         providerKey: 'provider-key',
         data: { id: '1' },
       });
+    });
+  });
+
+  it('should publish an event when item has been double clicked', () => {
+    const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+    eventService.publishEvent = jasmine.createSpy('publishEvent');
+
+    const searchFacade = TestBed.inject(SearchFacade);
+    searchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+    searchProviderFacade.selectedSearchProvider$ = of(<any>{
+      key: 'provider-key',
+      searchAdapter: { keywordSearchSupported: true },
+    });
+
+    const fixture = TestBed.createComponent(ContentSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onRowDblClicked({});
+
+    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      providerKey: 'provider-key',
+      data: {},
     });
   });
 

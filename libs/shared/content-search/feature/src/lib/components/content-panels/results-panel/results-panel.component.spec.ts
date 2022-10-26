@@ -1,65 +1,64 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of, BehaviorSubject } from 'rxjs';
-import { ResultsPanelComponent } from './results-panel.component';
-import { ComponentCreatorService } from '../../../services/component-creator.service';
-import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
-import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { EventEmitter } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { MockDirective, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { ContentHostDirective } from '../../../directives/content-host.directive';
+import { ComponentCreatorService } from '../../../services/component-creator.service';
+import { ResultsPanelComponent } from './results-panel.component';
 
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
-  beforeEach(
-    waitForAsync(() => {
-      resultsComponentMock = {
-        config: undefined,
-        selectedItems: [],
-        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
-        setSearchResults: (results: any[]) => {},
-        paginationMode: 'client',
-        pageSize: undefined,
-        pageChanged: new EventEmitter(),
-        selectedItemsChanged: new EventEmitter(),
-        componentBusy: new EventEmitter(),
-        enableColumnFilter: false,
-        showBeginYourSearchImage: true,
-      };
+  beforeEach(waitForAsync(() => {
+    resultsComponentMock = {
+      config: undefined,
+      selectedItems: [],
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+      setSearchResults: (results: any[]) => {},
+      paginationMode: 'client',
+      pageSize: undefined,
+      pageChanged: new EventEmitter(),
+      selectedItemsChanged: new EventEmitter(),
+      componentBusy: new EventEmitter(),
+      rowDblClicked: new EventEmitter(),
+      enableColumnFilter: false,
+      showBeginYourSearchImage: true,
+    };
 
-      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
-        loadComponent() {
-          return EMPTY;
-        },
-      });
+    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+      loadComponent() {
+        return EMPTY;
+      },
+    });
 
-      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
-        selectedSearchProvider$: EMPTY,
-      });
+    const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+      selectedSearchProvider$: EMPTY,
+    });
 
-      const searchFacadeStub = MockService(SearchFacade, {
-        updateSearchTerm() {},
-        isSearching$: EMPTY,
-        pageSize$: EMPTY,
-        pageNumber$: EMPTY,
-        totalResultsCount$: EMPTY,
-        searchResults$: EMPTY,
-        selectedSearchResults$: EMPTY,
-        updatePageSize() {},
-      });
+    const searchFacadeStub = MockService(SearchFacade, {
+      updateSearchTerm() {},
+      isSearching$: EMPTY,
+      pageSize$: EMPTY,
+      pageNumber$: EMPTY,
+      totalResultsCount$: EMPTY,
+      searchResults$: EMPTY,
+      selectedSearchResults$: EMPTY,
+      updatePageSize() {},
+    });
 
-      TestBed.configureTestingModule({
-        declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
-        providers: [
-          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-          { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-          { provide: SearchFacade, useFactory: () => searchFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
+      providers: [
+        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+        { provide: SearchFacade, useFactory: () => searchFacadeStub },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -434,6 +433,22 @@ describe('ResultsPanelComponent', () => {
       resultsComponentMock.selectedItemsChanged.emit(['key-1', 'key-2']);
 
       expect(searchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
+    });
+
+    it('should emit that an item has been double clicked', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      const itemDblClickedSpy = spyOn(fixture.componentInstance.itemRowDblClicked, 'emit');
+
+      resultsComponentMock.rowDblClicked.emit();
+
+      expect(itemDblClickedSpy).toHaveBeenCalled();
     });
 
     it('should display a busy spinner if component is busy', () => {

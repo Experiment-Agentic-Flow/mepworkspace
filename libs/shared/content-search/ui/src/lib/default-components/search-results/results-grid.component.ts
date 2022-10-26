@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, EventEmitter, ViewChild, Output, Type } from '@angular/core';
-import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
-import { ResultsComponentConfig } from '../../interfaces/results-component-config';
+import { Component, EventEmitter, Input, OnInit, Output, Type, ViewChild } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { GridColumn } from '../../interfaces/grid-column';
 import { ContentHostDirective } from '../../directives/content-host.directive';
-import { TranslocoService } from '@ngneat/transloco';
+import { GridColumn } from '../../interfaces/grid-column';
+import { ResultsComponentConfig } from '../../interfaces/results-component-config';
+import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -19,8 +18,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
-  @ViewChild(ContentHostDirective, {static: true}) templateHost: ContentHostDirective;
-  
+  @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
+
   private _selectedItems: string[];
   get selectedItems(): string[] {
     return this._selectedItems;
@@ -33,6 +32,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectedItemsChanged: EventEmitter<string[]> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
+  @Output() rowDblClicked: EventEmitter<any> = new EventEmitter();
 
   get pageIndex() {
     return this._pageIndex;
@@ -46,8 +46,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   constructor() {}
 
-  ngOnInit(): void { 
+  ngOnInit(): void {
     this.loadCustomCellTemplates(this.config.columnDefinitions);
+  }
+
+  onRowDblClicked() {
+    this.rowDblClicked.emit();
   }
 
   setSearchResults(results: any[] = []) {
