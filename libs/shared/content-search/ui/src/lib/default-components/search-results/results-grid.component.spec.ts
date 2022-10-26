@@ -634,7 +634,7 @@ describe('ResultsGridComponent', () => {
   describe('onRowDblClicked', () => {
     it('should emit on double click', () => {
       const spy = spyOn(component.rowDblClicked, 'emit');
-      component.onRowDblClicked({});
+      component.onRowDblClicked();
       expect(spy).toHaveBeenCalled();
     });
   });
