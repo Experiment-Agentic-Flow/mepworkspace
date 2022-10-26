@@ -924,7 +924,6 @@
     "select": "Select...",
     "namePlaceholder": "Enter name",
     "industry": "Industry",
-    "addFavoriteListError": "An error occured while saving the favourite list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -959,10 +958,6 @@
     "manufacturer": "Manufacturer",
     "startTypingToFilter": "Start typing to filter",
     "loadItemListError": "loadItemListError",
-    "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Failed to add item to the list",
-    "saveFavoriteListItemSuccess": "Successfully added to list",
-    "favoriteLists": "Favourites Lists",
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
@@ -981,9 +976,7 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
-    "noFavoritesMessage": "There are no lists here! Click \"Create List\" to add your first favourite list.",
-    "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1020,6 +1013,7 @@
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
     "renameDrawing":"Rename Drawing",
+    "measurementSummary":"Measurement Summary",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"

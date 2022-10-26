@@ -17,30 +17,27 @@ import { Component } from '@angular/core';
 import { ContentHostDirective } from '../../directives/content-host.directive';
 
 @Component({ selector: 'mock-cell-template' })
-class MockCellTemplateComponent {
-}
+class MockCellTemplateComponent {}
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ResultsGridComponent, BeginYourSearchComponent, ContentHostDirective],
-        imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
-        providers: [
-          { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [ResultsGridComponent, BeginYourSearchComponent, ContentHostDirective],
+      imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(ResultsGridComponent);
-      component = fixture.componentInstance;
-      component.config = { columnDefinitions: [] };
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(ResultsGridComponent);
+    component = fixture.componentInstance;
+    component.config = { columnDefinitions: [] };
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -605,11 +602,11 @@ describe('ResultsGridComponent', () => {
     it('should clear selection if no selected items', () => {
       component.config = { columnDefinitions: [] };
       component.dataGrid.instance.selectRows = jasmine.createSpy('selectRows');
-      
+
       component.selectedItems = ['1'];
       component.showBeginYourSearchImage = false;
       fixture.detectChanges();
-      
+
       component.dataGrid.instance.clearSelection = jasmine.createSpy('clearSelection');
 
       component.selectedItems = undefined;
@@ -623,12 +620,22 @@ describe('ResultsGridComponent', () => {
     it(`should create the cell template in the DOM`, () => {
       const fixture = TestBed.createComponent(ResultsGridComponent);
       fixture.componentInstance.config = <any>{
-        columnDefinitions: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+        columnDefinitions: [
+          { customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } },
+        ],
       };
       fixture.detectChanges();
 
       const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
       expect(templateElement).toBeTruthy();
+    });
+  });
+
+  describe('onRowDblClicked', () => {
+    it('should emit on double click', () => {
+      const spy = spyOn(component.rowDblClicked, 'emit');
+      component.onRowDblClicked();
+      expect(spy).toHaveBeenCalled();
     });
   });
 });

@@ -14,7 +14,7 @@
       [title]="title" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
       [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts" [isReadOnly]="isReadOnly" [isReadOnlyCell]="isReadOnlyCell"
       [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut()" [simulateNextInputControlOnEnter]="false"
-      (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
+      (rightIconClick)="onRightIconClick()" (click)="textInputClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
       [leftIcon]="leftIcon" [leftIconFontSize]="leftIconFontSize" [leftIconColor]="leftIconColor" (initialized)="initializer()" (editingComplete)="editingCompleted()"
       (collapseDropdown)="hideDropdown()">
       <!-- Don't use TI's label-->
