@@ -4,6 +4,21 @@ NREUM.init = {
   privacy: { cookies_enabled: false },
   ajax: { deny_list: ['bam.nr-data.net'] },
 };
+
+NREUM.loader_config = {
+  accountID: '3062828',
+  trustKey: '2320350',
+  agentID: '1103185291',
+  licenseKey: 'NRJS-95ab180dd8ecc2b5993',
+  applicationID: '1103185291',
+};
+NREUM.info = {
+  beacon: 'bam.nr-data.net',
+  errorBeacon: 'bam.nr-data.net',
+  licenseKey: 'NRJS-95ab180dd8ecc2b5993',
+  applicationID: '1103185291',
+  sa: 1,
+};
 window.NREUM || (NREUM = {}),
   (__nr_require = (function (t, e, n) {
     function r(n) {
@@ -35,7 +50,7 @@ window.NREUM || (NREUM = {}),
           }
           var o,
             i = t('ee'),
-            a = t(32),
+            a = t(31),
             s = {};
           try {
             (o = localStorage.getItem('__nr_flags').split(',')),
@@ -86,7 +101,7 @@ window.NREUM || (NREUM = {}),
             i('err', [t, n]);
           }
           var i = t('handle'),
-            a = t(33),
+            a = t(32),
             s = t('ee'),
             c = t('loader'),
             f = t('gos'),
@@ -372,8 +387,8 @@ window.NREUM || (NREUM = {}),
               });
           }
           var o = t('ee').get('fetch'),
-            i = t(33),
-            a = t(32);
+            i = t(32),
+            a = t(31);
           e.exports = o;
           var s = window,
             c = 'fetch-',
@@ -513,7 +528,7 @@ window.NREUM || (NREUM = {}),
             i = t('ee').get('promise'),
             a = t('ee').getOrSetContext,
             s = o(i),
-            c = t(32),
+            c = t(31),
             f = NREUM.o.PR;
           (e.exports = i),
             f &&
@@ -776,7 +791,7 @@ window.NREUM || (NREUM = {}),
               !!NREUM.init.distributed_tracing.cors_use_tracecontext_headers
             );
           }
-          var l = t(29),
+          var l = t(28),
             h = t(18);
           e.exports = { generateTracePayload: r, shouldGenerateTrace: s };
         },
@@ -1060,8 +1075,8 @@ window.NREUM || (NREUM = {}),
             };
           }
           var i = t('handle'),
-            a = t(32),
-            s = t(33),
+            a = t(31),
+            s = t(32),
             c = t('ee').get('tracer'),
             f = t('loader'),
             u = t(25),
@@ -1207,21 +1222,12 @@ window.NREUM || (NREUM = {}),
           }
           var i = new Date().getTime(),
             a = i,
-            s = t(34);
+            s = t(33);
           (e.exports = r), (e.exports.offset = a), (e.exports.getLastTimestamp = o);
         },
         {},
       ],
       27: [
-        function (t, e, n) {
-          function r(t) {
-            return !(!t || !t.protocol || 'file:' === t.protocol);
-          }
-          e.exports = r;
-        },
-        {},
-      ],
-      28: [
         function (t, e, n) {
           function r(t, e) {
             var n = t.getEntries();
@@ -1288,7 +1294,7 @@ window.NREUM || (NREUM = {}),
               p,
               l = t('handle'),
               h = t('loader'),
-              m = t(31),
+              m = t(30),
               v = t(23),
               w = NREUM.o.EV;
             if ('PerformanceObserver' in window && 'function' == typeof window.PerformanceObserver) {
@@ -1317,7 +1323,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      29: [
+      28: [
         function (t, e, n) {
           function r() {
             function t() {
@@ -1349,7 +1355,7 @@ window.NREUM || (NREUM = {}),
             var n = null,
               r = 0,
               o = window.crypto || window.msCrypto;
-            o && o.getRandomValues && Uint8Array && (n = o.getRandomValues(new Uint8Array(31)));
+            o && o.getRandomValues && Uint8Array && (n = o.getRandomValues(new Uint8Array(t)));
             for (var i = [], a = 0; a < t; a++) i.push(e().toString(16));
             return i.join('');
           }
@@ -1357,7 +1363,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      30: [
+      29: [
         function (t, e, n) {
           function r(t, e) {
             if (!o) return !1;
@@ -1379,7 +1385,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      31: [
+      30: [
         function (t, e, n) {
           function r(t) {
             function e() {
@@ -1399,7 +1405,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      32: [
+      31: [
         function (t, e, n) {
           function r(t, e) {
             var n = [],
@@ -1413,7 +1419,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      33: [
+      32: [
         function (t, e, n) {
           function r(t, e, n) {
             e || (e = 0), 'undefined' == typeof n && (n = t ? t.length : 0);
@@ -1424,7 +1430,7 @@ window.NREUM || (NREUM = {}),
         },
         {},
       ],
-      34: [
+      33: [
         function (t, e, n) {
           e.exports = {
             exists:
@@ -1496,7 +1502,7 @@ window.NREUM || (NREUM = {}),
           }
           var c = 'nr@context',
             f = t('gos'),
-            u = t(32),
+            u = t(31),
             d = {},
             p = {},
             l = (e.exports = o());
@@ -1552,78 +1558,77 @@ window.NREUM || (NREUM = {}),
       loader: [
         function (t, e, n) {
           function r() {
-            if (!S++) {
-              var t = (T.info = NREUM.info),
-                e = v.getElementsByTagName('script')[0];
+            if (!T++) {
+              var t = (O.info = NREUM.info),
+                e = m.getElementsByTagName('script')[0];
               if ((setTimeout(f.abort, 3e4), !(t && t.licenseKey && t.applicationID && e))) return f.abort();
-              c(R, function (e, n) {
+              c(E, function (e, n) {
                 t[e] || (t[e] = n);
               });
               var n = a();
-              s('mark', ['onload', n + T.offset], null, 'api'), s('timing', ['load', n]);
-              var r = v.createElement('script');
+              s('mark', ['onload', n + O.offset], null, 'api'), s('timing', ['load', n]);
+              var r = m.createElement('script');
               0 === t.agent.indexOf('http://') || 0 === t.agent.indexOf('https://')
                 ? (r.src = t.agent)
-                : (r.src = h + '://' + t.agent),
+                : (r.src = l + '://' + t.agent),
                 e.parentNode.insertBefore(r, e);
             }
           }
           function o() {
-            'complete' === v.readyState && i();
+            'complete' === m.readyState && i();
           }
           function i() {
-            s('mark', ['domContent', a() + T.offset], null, 'api');
+            s('mark', ['domContent', a() + O.offset], null, 'api');
           }
           var a = t(26),
             s = t('handle'),
-            c = t(32),
+            c = t(31),
             f = t('ee'),
-            u = t(30),
-            d = t(27),
-            p = t(21),
-            l = t(23),
-            h = p.getConfiguration('ssl') === !1 ? 'http' : 'https',
-            m = window,
-            v = m.document,
-            w = 'addEventListener',
-            g = 'attachEvent',
-            y = m.XMLHttpRequest,
-            x = y && y.prototype,
-            b = !d(m.location);
+            u = t(29),
+            d = t(21),
+            p = t(23),
+            l = d.getConfiguration('ssl') === !1 ? 'http' : 'https',
+            h = window,
+            m = h.document,
+            v = 'addEventListener',
+            w = 'attachEvent',
+            g = h.XMLHttpRequest,
+            y = g && g.prototype,
+            x = !1;
           NREUM.o = {
             ST: setTimeout,
-            SI: m.setImmediate,
+            SI: h.setImmediate,
             CT: clearTimeout,
-            XHR: y,
-            REQ: m.Request,
-            EV: m.Event,
-            PR: m.Promise,
-            MO: m.MutationObserver,
+            XHR: g,
+            REQ: h.Request,
+            EV: h.Event,
+            PR: h.Promise,
+            MO: h.MutationObserver,
           };
-          var E = '' + location,
-            R = {
+          var b = '' + location,
+            E = {
               beacon: 'bam.nr-data.net',
               errorBeacon: 'bam.nr-data.net',
-              agent: 'js-agent.newrelic.com/nr-spa-1215.min.js',
+              agent: 'js-agent.newrelic.com/nr-spa-1216.min.js',
             },
-            O = y && x && x[w] && !/CriOS/.test(navigator.userAgent),
-            T = (e.exports = {
+            R = g && y && y[v] && !/CriOS/.test(navigator.userAgent),
+            O = (e.exports = {
               offset: a.getLastTimestamp(),
               now: a,
-              origin: E,
+              origin: b,
               features: {},
-              xhrWrappable: O,
+              xhrWrappable: R,
               userAgent: u,
-              disabled: b,
+              disabled: x,
             });
-          if (!b) {
+          if (!x) {
             t(20),
-              t(28),
-              v[w]
-                ? (v[w]('DOMContentLoaded', i, l(!1)), m[w]('load', r, l(!1)))
-                : (v[g]('onreadystatechange', o), m[g]('onload', r)),
+              t(27),
+              m[v]
+                ? (m[v]('DOMContentLoaded', i, p(!1)), h[v]('load', r, p(!1)))
+                : (m[w]('onreadystatechange', o), h[w]('onload', r)),
               s('mark', ['firstbyte', a.getLastTimestamp()], null, 'api');
-            var S = 0;
+            var T = 0;
           }
         },
         {},
@@ -1717,7 +1722,7 @@ window.NREUM || (NREUM = {}),
             return e;
           }
           var u = t('ee'),
-            d = t(33),
+            d = t(32),
             p = 'nr@original',
             l = Object.prototype.hasOwnProperty,
             h = !1;
@@ -1729,17 +1734,3 @@ window.NREUM || (NREUM = {}),
     {},
     ['loader', 2, 17, 5, 3, 4]
   ));
-NREUM.loader_config = {
-  accountID: '3062828',
-  trustKey: '2320350',
-  agentID: '1103112415',
-  licenseKey: '1c2b8de7cc71c931a1b613ffe2434c277026NRAL',
-  applicationID: '1103112415',
-};
-NREUM.info = {
-  beacon: 'bam.nr-data.net',
-  errorBeacon: 'bam.nr-data.net',
-  licenseKey: '1c2b8de7cc71c931a1b613ffe2434c277026NRAL',
-  applicationID: '1103112415',
-  sa: 1,
-};
