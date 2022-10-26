@@ -86,6 +86,7 @@
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",
+    "highlighter-label": "Highlighter",
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties."
   },
   "canvas": {
