@@ -101,11 +101,11 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  updateAssemblyLocation(assemblyId: string, destinationFolderId: string, draggedRowIndex: number) {
-    this.store.dispatch(AssembliesActions.updateAssemblyLocation({ assemblyId, destinationFolderId, draggedRowIndex }));
+  moveAssembly(assemblyId: string, destinationFolderId: string, draggedRowIndex: number) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId, draggedRowIndex }));
   }
 
-  updateAssemblyLocationFinished() {
-    this.store.dispatch(AssembliesActions.updateAssemblyLocationFinished());
+  moveAssemblyFinished() {
+    this.store.dispatch(AssembliesActions.moveAssemblyFinished());
   }
 }

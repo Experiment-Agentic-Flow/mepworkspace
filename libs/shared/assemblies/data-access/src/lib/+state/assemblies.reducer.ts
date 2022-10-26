@@ -178,19 +178,19 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.updateAssemblyLocation, (state, action) => ({
+  on(AssembliesActions.moveAssembly, (state, action) => ({
     ...state,
     dragAndDropItem: { status: DragAndDropStatus.loading, itemRowIndex: action.draggedRowIndex },
   })),
-  on(AssembliesActions.updateAssemblyLocationSuccess, (state, action) => ({
+  on(AssembliesActions.moveAssemblySuccess, (state, action) => ({
     ...state,
     dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.done },
   })),
-  on(AssembliesActions.updateAssemblyLocationFailure, (state, action) => ({
+  on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
     dragAndDropItem: { ...state.dragAndDropItem, status: DragAndDropStatus.failed },
   })),
-  on(AssembliesActions.updateAssemblyLocationFinished, (state, action) => ({
+  on(AssembliesActions.moveAssemblyFinished, (state, action) => ({
     ...state,
     dragAndDropItem: initialState.dragAndDropItem,
   }))

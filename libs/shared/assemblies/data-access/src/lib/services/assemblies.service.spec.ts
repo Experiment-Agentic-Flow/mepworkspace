@@ -207,7 +207,7 @@ describe('AssembliesService', () => {
 
 
       const result = [];
-      assembliesService.updateAssemblyLocation('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
+      assembliesService.moveAssembly('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://customassemblies.service/files/updateFile');
       request.flush('');
