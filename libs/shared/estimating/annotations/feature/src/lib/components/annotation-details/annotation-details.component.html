@@ -3,7 +3,6 @@
     <div id="annotation-header">
       <h3 id="annotation-title">{{ t('annotationProperties') }}</h3>
     </div>
-
     <div id="annotation-content">
       <div class="row">
         <div class="annotation-type" [ngClass]="annotationCount ? 'col-5' : 'col'" *ngIf="!!annotationType">
@@ -32,6 +31,19 @@
             (change)="onIncludeInLengthChange($event)"
           />
           <span class="include-in-length-text">{{ t('includeInLength') }}</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="annotation-details col" *ngIf="canApplyCustomDescription$ | async">
+          <label class="theme-input-label">{{ t('customDescription') }}</label>
+          <input
+            id="description-input"
+            type="text"
+            class="theme-input"
+            [value]="customDescription"
+            (keyup)="onChangeCustomDescriptionText($event.target.value)"
+            placeholder="{{ t('enterDescription') }}"
+          />
         </div>
       </div>
       <div class="annotation-details">

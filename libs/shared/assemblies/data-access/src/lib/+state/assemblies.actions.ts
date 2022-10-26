@@ -112,3 +112,12 @@ export const updateAssemblyLocation = createAction('[Assemblies] Update Assembly
 export const updateAssemblyLocationSuccess = createAction('[Assemblies] Update Assembly Location Success');
 export const updateAssemblyLocationFailure = createAction('[Assemblies] Update Assembly Location Failure');
 export const updateAssemblyLocationFinished = createAction('[Assemblies] Update Assembly Finished');
+export const editFolder = createAction(
+  '[Assemblies] Edit Folder',
+  props<{ selectedFolder: AssemblyFolder; newFolderName: string }>()
+);
+export const editFolderSuccess = createAction(
+  '[Assemblies] Edit Folder Success',
+  props<{ editedFolder: AssemblyFolder }>()
+);
+export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure', props<{ error: any }>());

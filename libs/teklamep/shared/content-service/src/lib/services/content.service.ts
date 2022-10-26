@@ -27,99 +27,6 @@ export class ContentService implements IContentService {
 
   constructor(private helpers: ServiceHelper) {}
 
-  // hardcoded data
-  readonly listOFDimensions: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionCategroyData: Record<string, string>[] = [
-    {
-      type: 'Aluminium',
-      material: 'Aluminium',
-      subcategory: 'Standard',
-    },
-    {
-      type: 'Galvanized Steel',
-      material: 'Galvanized Steel',
-      subcategory: 'Standard',
-    },
-  ];
-
-  // hardcoded data
-  readonly listOFDimensionsBend: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-    width2Description: ['100', '200', '300'],
-    height2Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsBendConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-    connectionType2: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionBendData: Record<string, string>[] = [
-    {
-      type: '15',
-      angle: '15',
-      subcategory: 'Flowing',
-    },
-    {
-      type: '30',
-      angle: '30',
-      subcategory: 'Flowing',
-    },
-    {
-      type: '15 InsideSharp',
-      angle: '15',
-      subcategory: 'SharpInside',
-    },
-    {
-      type: '15 Sharp',
-      angle: '15',
-      subcategory: 'Sharp',
-    },
-  ];
-
-  // hardcoded data
-  readonly listOFDimensionsTee: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-    width2Description: ['100', '200', '300'],
-    height2Description: ['100', '200', '300'],
-    width3Description: ['100', '200', '300'],
-    height3Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsTeeConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-    connectionType2: '0',
-    connectionType3: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionTeeData: Record<string, string>[] = [
-    {
-      type: 'T piece 45',
-      angle: '45',
-      subcategory: 'Sharp',
-    },
-    {
-      type: 'T piece 90',
-      angle: '90',
-      subcategory: 'Sharp',
-    },
-  ];
-
-  readonly listUnspecifiedElems: Dimension = {
-    openings: this.listOFDimensions,
-    categoryData: this.listOFDimensionCategroyData,
-    connectionTypes: this.listOFDimensionsConnectionTypes,
-  };
 
   /**
    *
@@ -142,14 +49,10 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      // values: [fitting],
-      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
+      values: [fitting],
     };
     let manufacturersList = [];
-    return this.getProductClassifications(
-      PropertyConstants.ManufacturerName,
-      this.helpers.isNotProdutionFF ? [/*disciplineFilter,*/ fittingsFilter] : [disciplineFilter, fittingsFilter]
-    ).pipe(
+    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
       map((data) => (data as any)?.classifications.items),
       mergeMap((manufacturers) => {
         if (!manufacturers) {
@@ -159,20 +62,11 @@ export class ContentService implements IContentService {
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(
-              PropertyConstants.ProductLine,
-              this.helpers.isNotProdutionFF
-                ? [
-                    // disciplineFilter,
-                    fittingsFilter,
-                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-                  ]
-                : [
-                    disciplineFilter,
-                    fittingsFilter,
-                    { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
-                  ]
-            )
+            this.getProductClassifications(PropertyConstants.ProductLine, [
+              disciplineFilter,
+              fittingsFilter,
+              { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
+            ])
           );
         });
         return forkJoin(requests);
@@ -220,16 +114,13 @@ export class ContentService implements IContentService {
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
-      // values: [fitting],
-      values: this.helpers.isNotProdutionFF && fitting == 'pipe' ? ['pipe', 'Duct Round'] : [fitting],
+      values: [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = this.helpers.isNotProdutionFF
-      ? [/*disciplineFilter,*/ fittingsFilter, productLineFilter]
-      : [disciplineFilter, fittingsFilter, productLineFilter];
+    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (fitting.toLocaleUpperCase() === 'TEE') {
@@ -415,21 +306,8 @@ export class ContentService implements IContentService {
    * @returns
    */
   getDimensionsForUnspecifiedPLs(category: string): Observable<Dimension> {
-    if (category.toLowerCase().includes('elbow')) {
-      return of({
-        categoryData: this.listOFDimensionBendData,
-        openings: this.listOFDimensionsBend,
-        connectionTypes: this.listOFDimensionsBendConnectionTypes,
-      });
-    }
-    if (category.toLowerCase().includes('tee')) {
-      return of({
-        categoryData: this.listOFDimensionTeeData,
-        openings: this.listOFDimensionsTee,
-        connectionTypes: this.listOFDimensionsTeeConnectionTypes,
-      });
-    }
-    return of(this.listUnspecifiedElems);
+
+    return this.helpers.httpGet<Dimension>(this.helpers.getPredefinedServiceUrl(category));
   }
   /**
    * Gets json property

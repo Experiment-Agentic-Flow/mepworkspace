@@ -43,7 +43,7 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) }
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
@@ -63,7 +63,7 @@ describe('FolderTreeComponent', () => {
       component.onSelectionChanged(<any>{
         selectedRowsData: [assembliesFolders],
         selectedRowKeys: [],
-        component: { navigateToRow(key) { } }
+        component: { navigateToRow(key) {} },
       });
       fixture.detectChanges();
 
@@ -85,7 +85,7 @@ describe('FolderTreeComponent', () => {
     [
       { selected: true, ctrlOn: true, stopPropagationCalledTimes: 1 },
       { selected: true, ctrlOn: false, stopPropagationCalledTimes: 0 },
-      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 }
+      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 },
     ].forEach((testData) => {
       it(`when clicked row selected=${testData.selected} and CTRLKyePressed=${testData.ctrlOn}, stopImmediatePropagation calls=${testData.stopPropagationCalledTimes}`, () => {
         initializeComponent();
@@ -94,8 +94,8 @@ describe('FolderTreeComponent', () => {
           row: { isSelected: testData.selected },
           event: {
             ctrlKey: testData.ctrlOn,
-            stopImmediatePropagation() { }
-          }
+            stopImmediatePropagation() {},
+          },
         } as any;
         const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
 
@@ -147,6 +147,7 @@ describe('FolderTreeComponent', () => {
       expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
     });
   });
+
   describe('onRowCollapsed', () => {
     it('should select the parent node when the row is collapsed and selected node is not undefined', fakeAsync(() => {
       initializeComponent();
@@ -380,13 +381,25 @@ describe('FolderTreeComponent', () => {
     }));
   });
 
-  it('onClosePopup should set isCreateFolderPopUpVisible to false', () => {
-    initializeComponent();
-    component.isCreateFolderPopUpVisible = true;
+  describe('onClosePopup', () => {
+    it('should set isManageFolderPopUpVisible to false', () => {
+      initializeComponent();
+      component.isManageFolderPopUpVisible = true;
 
-    component.onClosePopup();
+      component.onClosePopup();
 
-    expect(component.isCreateFolderPopUpVisible).toBeFalsy();
+      expect(component.isManageFolderPopUpVisible).toBeFalsy();
+    });
+
+    it('should set isEditFolder to false', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      component.isEditFolder = true;
+
+      component.onClosePopup();
+
+      expect(component.isEditFolder).toBeFalsy();
+    });
   });
 
   it('onRowExpanding should trigger a loadFolders action', () => {
@@ -524,19 +537,25 @@ describe('FolderTreeComponent', () => {
 
       component.setToolbarItems();
 
-      expect(component.toolbarItems[1]).toEqual(
-        jasmine.objectContaining({
-          template: 'addAction',
-          location: 'after',
-        })
-      );
       expect(component.toolbarItems[0]).toEqual(
         jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
+      expect(component.toolbarItems[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'addAction',
+          location: 'after',
+        })
+      );
       expect(component.toolbarItems[2]).toEqual(
+        jasmine.objectContaining({
+          template: 'editAction',
+          location: 'after',
+        })
+      );
+      expect(component.toolbarItems[3]).toEqual(
         jasmine.objectContaining({
           htmlTemplateRef: component.searchPanel,
           location: 'before',
@@ -553,32 +572,33 @@ describe('FolderTreeComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.addAssembliesFolder');
     });
+    [0, 2].forEach((value) => {
+      it('should set disabledItem$ to true when folder selected', () => {
+        const mockFolder = {
+          id: '123',
+          path: 'path',
+          parentId: '789',
+          folderName: 'Folder',
+          hasItems: true,
+        };
+        initializeComponent();
+        component.selectedFolder.next(mockFolder);
 
-    it('should set disabledItem$ to true when folder selected', () => {
-      const mockFolder = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      initializeComponent();
-      component.selectedFolder.next(mockFolder);
+        let result;
+        component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
 
-      let result;
-      component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+        expect(result).toBeFalsy();
+      });
 
-      expect(result).toBeFalsy();
-    });
+      it('should set disabledItem$ to false when folder not selected', () => {
+        initializeComponent();
+        component.selectedFolder.next(null);
 
-    it('should set disabledItem$ to false when folder not selected', () => {
-      initializeComponent();
-      component.selectedFolder.next(null);
+        let result;
+        component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
 
-      let result;
-      component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
-
-      expect(result).toBeTruthy();
+        expect(result).toBeTruthy();
+      });
     });
 
     it('should call translate for delete enabled tooltip text', () => {
@@ -610,15 +630,44 @@ describe('FolderTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip');
     });
 
-    it('should set isCreateFolderPopUpVisible to true when create item clicked', () => {
+    it('should call translate for edit enabled tooltip text', () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(mockFolder);
+
+      component.toolbarItems[2].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
+    });
+
+    it('should call translate for edit disabled tooltip text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(null);
+
+      component.toolbarItems[2].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
+    });
+
+    it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
       initializeComponent();
 
-      component.isCreateFolderPopUpVisible = false;
+      component.isManageFolderPopUpVisible = false;
 
       component.setToolbarItems();
       component.toolbarItems[1].itemClicked();
 
-      expect(component.isCreateFolderPopUpVisible).toBeTruthy();
+      expect(component.isManageFolderPopUpVisible).toBeTruthy();
     });
 
     it('should call deleteSelectedFolder when item clicked', () => {
@@ -629,6 +678,16 @@ describe('FolderTreeComponent', () => {
       component.toolbarItems[0].itemClicked();
 
       expect(spyAssemblyDelete).toHaveBeenCalled();
+    });
+
+    it('should call editFolder when item clicked', () => {
+      initializeComponent();
+      const spyEditFolder = spyOn(component, 'editFolder');
+
+      component.setToolbarItems();
+      component.toolbarItems[2].itemClicked();
+
+      expect(spyEditFolder).toHaveBeenCalled();
     });
   });
 
@@ -847,5 +906,53 @@ describe('FolderTreeComponent', () => {
       expect(assembliesFacade.updateAssemblyLocation).toHaveBeenCalledOnceWith('12323', '1235-5346', 3);
       expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
     });
+  });
+  describe('editFolder', () => {
+    it('should set isEditFolder to true', () => {
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      initializeComponent();
+      component.isEditFolder = false;
+      component.selectedFolder.next(selectedFolderDataMock);
+
+      component.editFolder();
+
+      expect(component.isEditFolder).toBeTruthy();
+    });
+
+    it('should set isManageFolderPopUpVisible to true', () => {
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      initializeComponent();
+      component.isManageFolderPopUpVisible = false;
+      component.selectedFolder.next(selectedFolderDataMock);
+
+      component.editFolder();
+
+      expect(component.isManageFolderPopUpVisible).toBeTruthy();
+    });
+  });
+
+  it('onFolderEdited should call editFolder with selected folder and new folder name', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    initializeComponent();
+    const folderDataMock = {
+      folderName: 'name',
+    } as AssemblyFolder;
+    component.selectedFolder.next(folderDataMock);
+
+    component.onFolderEdited('new');
+
+    expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder.value, 'new');
   });
 });

@@ -803,6 +803,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.measurementSummary) {
+      console.log('Measurement summary launched');
+      return;
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();

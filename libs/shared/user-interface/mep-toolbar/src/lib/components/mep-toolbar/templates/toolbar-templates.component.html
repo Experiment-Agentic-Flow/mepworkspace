@@ -68,7 +68,7 @@
   <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'selectButton' }}"
-    [disabled]="action.disableItem$ | async"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="btn button-outline-secondary action-button"
     type="button"
     data-dismiss="selected"

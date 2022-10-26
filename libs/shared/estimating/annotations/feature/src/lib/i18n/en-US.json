@@ -75,7 +75,9 @@
     "includeInLength": "Include in Length",
     "linked": "Linked",
     "unlinked": "Unlinked",
-    "stylePresetLabel": "Style Preset"
+    "stylePresetLabel": "Style Preset",
+    "customDescription": "Description",
+    "enterDescription": "Enter description"
   },
   "sidebar": {
     "annotationDetails": "Annotation Details",

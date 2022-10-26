@@ -49,17 +49,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-      .pipe(
+    this.stateService.selectedEstimateId$.pipe(
         takeWhile(() => this.alive),
-        filter(([selectedEstimateId, accessToken]) => selectedEstimateId != null && accessToken != null)
+        filter((selectedEstimateId) => selectedEstimateId != null)
       )
-      .subscribe(([selectedEstimateId, accessToken]) => {
+      .subscribe((selectedEstimateId) => {
         this.filter = {
           estimateId: selectedEstimateId,
         };
         const requestOptions: RequestOptions = {
-          authorizationToken: accessToken,
           filterOptions: this.filter,
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);

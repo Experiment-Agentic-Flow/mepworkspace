@@ -1,0 +1,14 @@
+[
+  {
+    // Scenario : Draw unlinked 3 segment run with elevation - Metric
+    "annotationType": "LengthUnlinked",
+    "elevation": "-30.33",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "5 of 4",
+    "totalLength": "58.77 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]

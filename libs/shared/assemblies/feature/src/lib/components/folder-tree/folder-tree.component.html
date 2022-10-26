@@ -21,7 +21,9 @@
     <mep-manage-folder
       (closeManageFolderPopUp)="onClosePopup()"
       (folderAdded)="onFolderAdded($event)"
-      [isPopUpVisible]="isCreateFolderPopUpVisible"
+      [isPopUpVisible]="isManageFolderPopUpVisible"
+      (folderEdited)="onFolderEdited($event)"
+      [isEditFolder]="isEditFolder"
     >
     </mep-manage-folder>
   </div>
