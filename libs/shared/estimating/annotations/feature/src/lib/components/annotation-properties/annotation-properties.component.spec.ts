@@ -261,12 +261,12 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.connectedLine, expected: true },
       { groupType: GROUP_TYPE.arrow, expected: true },
       { groupType: GROUP_TYPE.dimensionLine, expected: true },
+      { groupType: GROUP_TYPE.highlighter, expected: true },
+      { groupType: GROUP_TYPE.highlighterLine, expected: true },
       { groupType: GROUP_TYPE.circle, expected: false },
       { groupType: GROUP_TYPE.pointGroup, expected: false },
       { groupType: GROUP_TYPE.calibrationLine, expected: false },
       { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
       { groupType: GROUP_TYPE.linkedView, expected: false },
       { groupType: GROUP_TYPE.searchBox, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
@@ -300,8 +300,8 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
       { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },
@@ -346,6 +346,41 @@ describe('AnnotationPropertiesComponent', () => {
       it('should be the correct url', () => {
         createComponent();
         expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
+      });
+    });
+  });
+
+  describe('getWidthLabel$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.stylesFeature.style.highlighterWidth' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.stylesFeature.style.highlighterWidth' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.stylesFeature.style.strokeWidth' },
+    ].forEach((testCase) => {
+      it(`getWidthLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.getWidthLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
   });

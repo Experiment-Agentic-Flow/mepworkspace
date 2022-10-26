@@ -58,7 +58,7 @@
           </div>
         </div>
         <div class="style-inputs-container">
-          <mep-annotation-style-inputs></mep-annotation-style-inputs>
+          <mep-annotation-style-inputs [label]="getWidthLabel$ | async"></mep-annotation-style-inputs>
         </div>
         <mep-annotation-layer></mep-annotation-layer>
         <mep-annotation-details></mep-annotation-details>
