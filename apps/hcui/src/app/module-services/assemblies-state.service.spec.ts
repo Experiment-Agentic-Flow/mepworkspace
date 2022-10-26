@@ -11,13 +11,13 @@ describe('AssembliesStateService', () => {
       get selectedCustomerId$() {
         return of('accountId');
       },
-    } as any;
+    } as CustomerFacade;
 
     const applicationSettingsFacadeStub = {
       get applicationSettings$() {
         return of({});
       },
-    } as any;
+    } as ApplicationSettingsFacade;
 
     TestBed.configureTestingModule({
       providers: [

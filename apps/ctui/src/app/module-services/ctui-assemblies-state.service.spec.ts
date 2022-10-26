@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -11,13 +12,13 @@ describe('CtuiAssembliesStateService', () => {
       get selectedCustomerId$() {
         return of('accountId');
       },
-    } as any;
+    } as CustomerFacade;
 
     const applicationSettingsFacadeStub = {
       get applicationSettings$() {
         return of({});
       },
-    } as any;
+    } as ApplicationSettingsFacade;
 
 
     TestBed.configureTestingModule({

@@ -76,16 +76,6 @@ export const itemManagerRoutes: Route[] = [
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
-      // {
-      //   path: 'assemblyLibrary',
-      //   component: FavoriteListsComponent,
-      //   canActivate: [MepAuthenticateGuard],
-      //   data: {
-      //     itemSelected: 'false',
-      //     menuType: 'Home',
-      //     menuItemIds: ['menuEstimateTakeoff'],
-      //   },
-      // },
       {
         path: ':folderId',
         pathMatch: 'full',

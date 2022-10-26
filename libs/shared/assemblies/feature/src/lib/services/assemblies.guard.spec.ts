@@ -15,9 +15,9 @@ describe('AssembliesGuard  Guard', () => {
         return of();
       },
     };
-    const stateServiceStub = <any>{
+    const stateServiceStub = {
       applicationSettings$: of({}),
-    };
+    } as StateService;
 
     TestBed.configureTestingModule({
       providers: [
@@ -43,7 +43,7 @@ describe('AssembliesGuard  Guard', () => {
     { expected: true, region: Discriminator.US, industry: DiscriminatorIndustry.Electrical },
     { expected: true, region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical },
   ].forEach((testCase) =>
-    it('should activate, when region is US and industry is Electrical', () => {
+    it(`should activate, when region is ${testCase.region} and industry is ${testCase.industry}`, () => {
       const stateService = TestBed.inject(StateService);
       stateService.applicationSettings$ = of({
         region: testCase.region,
@@ -63,7 +63,13 @@ describe('AssembliesGuard  Guard', () => {
     })
   );
 
-  it('should not activate and redirect to, when region is not CA and US or industry is not Electrical', () => {
+  [
+    { expected: false, region: Discriminator.UK, industry: DiscriminatorIndustry.Mechanical },
+    { expected: false, region: Discriminator.UK, industry: DiscriminatorIndustry.Electrical },
+    { expected: false, region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical },
+    { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical },
+  ].forEach((testCase) =>
+   it(`should not activate and redirect to, when region is not ${testCase.region} or industry is not ${testCase.industry}`, () => {
     const stateService = TestBed.inject(StateService);
     stateService.applicationSettings$ = of({
       region: Discriminator.UK,
@@ -89,5 +95,5 @@ describe('AssembliesGuard  Guard', () => {
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
     expect(subject.buildTree).toHaveBeenCalledWith('');
-  });
+  }));
 });
