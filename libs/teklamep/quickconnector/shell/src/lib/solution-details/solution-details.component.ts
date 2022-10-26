@@ -31,7 +31,7 @@ export class SolutionDetailsComponent implements OnInit {
   @ViewChild('viewerParent') viewerParent: ElementRef;
   viewer: Web3DViewer;
 
-  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) {}
+  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) { }
 
   ngOnInit(): void {
     this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
@@ -68,7 +68,7 @@ export class SolutionDetailsComponent implements OnInit {
       this.viewerParent.nativeElement.children.length > 0
     ) {
       this.viewer.getModels().forEach((trb) => {
-        this.viewer.unload(trb.modelId).catch(() => {});
+        this.viewer.unload(trb.modelId).catch(() => { });
       });
     }
   }
@@ -90,12 +90,12 @@ export class SolutionDetailsComponent implements OnInit {
       this.deserializedSolution.elements.forEach((element) => {
         this.selectedSolution.uniqueArticleData.forEach((articleData) => {
           if (element.propertySet.trimbleId == articleData.trimbleId) {
-            if(this.selectedSolution.uniqueArticleData.length == 1){
+            if (this.selectedSolution.uniqueArticleData.length == 1) {
               //Load without matrix transform
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
                 this.viewer.load(file, { fitToView: true });
               });
-            }else{
+            } else {
               var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
               if (matrixTransform != null) {
                 this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
@@ -123,7 +123,7 @@ export class SolutionDetailsComponent implements OnInit {
   private instantiateWeb3DViewer() {
     // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
     const consoleLog = console.log;
-    console.log = () => {};
+    console.log = () => { };
 
     const settings = {
       background: {
