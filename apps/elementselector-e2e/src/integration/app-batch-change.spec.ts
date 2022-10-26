@@ -20,11 +20,11 @@ test.describe('Element Selector batch change tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
-    const computedUrl = pageObject.computeUrl(accessToken);
-    await pageObject.navigateToUrl(computedUrl);
   });
 
   test('Test should check if the page is running', async ({ page }) => {
+    const computedUrl = pageObject.computeUrl(accessToken);
+    await pageObject.navigateToUrl(computedUrl);
     expect(page.url()).toContain(localhost);
   });
 
