@@ -7,6 +7,7 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -240,15 +241,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (Boolean(destinationFolder) && Boolean(assemblyItem)) {
       this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id, e.fromIndex);
     }
-  }
-
-  onFolderEdited(newFolderName) {
-    this.assembliesFacade.editFolder(this.selectedFolder.value, newFolderName);
-  }
-
-  editFolder() {
-    this.isEditFolder = true;
-    this.isManageFolderPopUpVisible = true;
   }
 
   onFolderEdited(newFolderName) {
