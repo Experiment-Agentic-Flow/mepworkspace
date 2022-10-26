@@ -16,6 +16,7 @@ export interface ISearchResultsPanelComponent {
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void;
   componentBusy: EventEmitter<boolean>;
+  rowDblClicked: EventEmitter<any>;
   enableColumnFilter: boolean;
-  showBeginYourSearchImage: boolean
+  showBeginYourSearchImage: boolean;
 }

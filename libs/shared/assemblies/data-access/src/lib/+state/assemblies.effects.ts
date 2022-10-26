@@ -65,6 +65,26 @@ export class AssembliesEffects {
     )
   );
 
+  editFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.editFolder),
+      concatMap((action) => {
+        return this.assembliesService
+          .editFolder(action.selectedFolder.id, action.newFolderName, action.selectedFolder.parentId)
+          .pipe(
+            map((editedFolder) => {
+              this.toastService.success(this.translocoService.translate('assemblies.manageFolder.editFolderSuccess'));
+              return AssembliesActions.editFolderSuccess({ editedFolder });
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('assemblies.manageFolder.editFolderFailure'));
+              return of(AssembliesActions.editFolderFailure({ error }));
+            })
+          );
+      })
+    )
+  );
+
   createFolderStructure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderStructure),
@@ -102,7 +122,7 @@ export class AssembliesEffects {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
             const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
-            return AssembliesActions.addTopazItem({ topazItem: topazItems[0] });
+            return AssembliesActions.addTopazItem({ topazItems: topazItems });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -258,7 +278,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
-    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") !== undefined
+    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
   };
 
   return topazItem;

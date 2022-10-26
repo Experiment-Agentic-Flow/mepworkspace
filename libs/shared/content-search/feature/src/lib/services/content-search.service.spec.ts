@@ -1,30 +1,28 @@
-import { TestBed } from '@angular/core/testing';
-import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { EventEmitter } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import {
   ContentSearchAdapter,
   SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
-import { of } from 'rxjs';
-import { ComponentRegistrationService } from './component-registration.service';
-import { EventEmitter } from '@angular/core';
 import {
-  SearchBarComponent,
-  ResultsComponentConfig,
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
-  ResultsGridComponent,
   PageChangeParams,
-  SearchComponentConfig,
+  ResultsComponentConfig,
+  ResultsGridComponent,
+  SearchBarComponent,
 } from '@hcworkspace/shared/content-search/ui';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
-import { EventPublisherService } from './event-publisher.service';
-import { ContentSearchOptions } from '../models/content-search-options';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
+import { ComponentRegistrationService } from './component-registration.service';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
-import { MockService } from 'ng-mocks';
+import { ContentSearchService } from './content-search.service';
+import { EventPublisherService } from './event-publisher.service';
 
 class MockContentSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
@@ -41,7 +39,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
   searchProviders = null;
   selectedSearchProviderId = '';
-  isFilterIconVisible=false;
+  isFilterIconVisible = false;
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -57,6 +55,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
   componentBusy: EventEmitter<boolean>;
+  rowDblClicked: EventEmitter<any>;
   enableColumnFilter: true;
   showBeginYourSearchImage: true;
 }
@@ -68,7 +67,7 @@ class MockProviderConfig implements ContentSearchProviderConfig {
   components = {
     searchComponent: {
       componentOverride: undefined,
-      componentConfig: undefined
+      componentConfig: undefined,
     },
     resultsComponent: {
       componentConfig: undefined,
@@ -245,7 +244,8 @@ describe('ContentSearchService', () => {
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
           ContentPanelComponentKey.searchBar,
-          MockSearchBarComponent,undefined
+          MockSearchBarComponent,
+          undefined
         );
       });
 

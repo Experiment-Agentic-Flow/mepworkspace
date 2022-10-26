@@ -1,16 +1,16 @@
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-import { UserData, ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { Store, StoreModule } from "@ngrx/store";
 import { of } from "rxjs";
+import { StateService } from "../application-services/state.service";
 import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
 import { UserAppSettingManager } from "./user-appsettings-manager";
 
 describe(UserAppSettingManager.name, () => {
 
-    const applicationSettingsFacadeStub = <any>{
-        get userAppData$() {
+    const stateServiceStub = <any>{
+        get userSettings$() {
             return of({
                 value: {
                     addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
@@ -19,7 +19,7 @@ describe(UserAppSettingManager.name, () => {
                 }
             });
         },
-        saveUserAppSettings: (value: any) => { }
+        saveUserSettings: (value: any) => { }
     };
 
     beforeEach(waitForAsync(() => {
@@ -32,7 +32,7 @@ describe(UserAppSettingManager.name, () => {
             providers: [
                 UserAppSettingManager,
                 { provide: Store },
-                { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+                { provide: StateService, useFactory: () => stateServiceStub },
             ]
         }).compileComponents();
     }));

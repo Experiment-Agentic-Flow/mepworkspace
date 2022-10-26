@@ -92,11 +92,15 @@ export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ n
 export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
 
-export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItem: TopazItem }>());
+export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItems: TopazItem[] }>());
 export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
 export const updateAssemblyItem = createAction(
   '[Assemblies] Update Assembly Item',
   props<{ id: string; quantity: number }>()
+);
+export const updateAssemblyItems = createAction(
+  '[Assemblies] Update Assembly Items',
+  props<{ assemblyItems: AssemblyItem[] }>()
 );
 
 export const searchForTopazItems = createAction('[Assemblies] Search Topaz Items', props<{ topazIds: string[] }>());
@@ -105,3 +109,13 @@ export const searchForTopazItemsFailure = createAction(
   '[Assemblies] Search Topaz Items Failure',
   props<{ error: any }>()
 );
+
+export const editFolder = createAction(
+  '[Assemblies] Edit Folder',
+  props<{ selectedFolder: AssemblyFolder; newFolderName: string }>()
+);
+export const editFolderSuccess = createAction(
+  '[Assemblies] Edit Folder Success',
+  props<{ editedFolder: AssemblyFolder }>()
+);
+export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure', props<{ error: any }>());

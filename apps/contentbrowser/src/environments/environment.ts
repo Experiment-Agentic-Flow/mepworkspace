@@ -10,6 +10,7 @@ export const environment = {
   production: false,
   trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
   topazV3ApiUrl: 'https://cloud.stage.api.trimblecloud.com/topaz/',
+  predefinedServiceUrl: 'https://dev-predefineddimensionsservice.mepdevelopment.com/api/v1/PredefinedDimensions',
   gainsightKey: '',
 };
 

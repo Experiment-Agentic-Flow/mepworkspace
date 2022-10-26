@@ -25,7 +25,8 @@
     "industries": {
       "Mechanical": "Mechanical",
       "Electrical": "Electrical",
-      "Plumbing": "Plumbing"
+      "Plumbing": "Plumbing",
+      "HVAC": "HVAC"
     },
     "search": "Search",
     "beginYourSearchTextTitle": "Enter Search Criteria",

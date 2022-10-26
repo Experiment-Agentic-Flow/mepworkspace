@@ -83,6 +83,7 @@
       "createdBy": "Créé par",
       "mechanical": "CVS",
       "electrical": "Électricité",
+      "hvac": "HVAC",
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated"
     },
@@ -99,7 +100,8 @@
   },
   "industry": {
     "mechanical": "CVS",
-    "electrical": "Électricité"
+    "electrical": "Électricité",
+    "hvac": "HVAC"
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

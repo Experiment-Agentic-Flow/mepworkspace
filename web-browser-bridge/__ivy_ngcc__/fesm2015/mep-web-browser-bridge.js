@@ -9,7 +9,7 @@ class WebBrowserBridgeModule {
 }
 WebBrowserBridgeModule.ɵfac = function WebBrowserBridgeModule_Factory(t) { return new (t || WebBrowserBridgeModule)(); };
 WebBrowserBridgeModule.ɵmod = /*@__PURE__*/ ɵngcc0.ɵɵdefineNgModule({ type: WebBrowserBridgeModule });
-WebBrowserBridgeModule.ɵinj = /*@__PURE__*/ ɵngcc0.ɵɵdefineInjector({ imports: [[CommonModule]] });
+WebBrowserBridgeModule.ɵinj = /*@__PURE__*/ ɵngcc0.ɵɵdefineInjector({ imports: [CommonModule] });
 (function () { (typeof ngDevMode === "undefined" || ngDevMode) && ɵngcc0.ɵsetClassMetadata(WebBrowserBridgeModule, [{
         type: NgModule,
         args: [{
@@ -280,6 +280,5 @@ ReceiveMessageHandler.ctorParameters = () => [
  */
 
 export { DotNetRequestMessageService, ReceiveMessageHandler, WebBrowserBridgeModule, RequestMessageService as ɵa, WindowManagerService as ɵb, JSRequestMessageService as ɵc, JsMessageService as ɵd };
-
 
 //# sourceMappingURL=mep-web-browser-bridge.js.map

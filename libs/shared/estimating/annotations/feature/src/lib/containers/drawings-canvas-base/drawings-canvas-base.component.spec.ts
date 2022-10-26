@@ -1,7 +1,7 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -57,7 +57,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -1342,6 +1342,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should call console.log when the command is measurementSummary`, () => {
+        const consoleSpy = spyOn(console, 'log');
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(consoleSpy).toHaveBeenCalledTimes(1);
+        expect(consoleSpy).toHaveBeenCalledWith("Measurement summary launched");
+      });
+
       describe('toggleAddersAndElevations command', () => {
         it(`should call toggleAdderElevationPane`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -1709,7 +1722,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             drawingLength: 1,
           };
 
-          spyOn(component,'calculateScaleMultiplierRatio');
+          spyOn(component, 'calculateScaleMultiplierRatio');
           spyOn(component, 'updateAnnotationsForScaleChange');
         });
 
@@ -2297,7 +2310,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
+        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
         const annotationGroup = {
           id: 'group_123',
           drawingId: 'draw_123',
@@ -2311,7 +2324,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
           data: {
             linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-            viewData: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+            viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
           },
         } as CanvasCallback;
 
@@ -3138,7 +3151,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('closeFilterAndViewsPanel', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and 
+    it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;

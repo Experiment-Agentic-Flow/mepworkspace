@@ -85,9 +85,6 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevAutomaticFittings$() {
-        return EMPTY;
-      },
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
@@ -156,7 +153,7 @@ describe('Orchestration effects', () => {
   }));
 
   describe('navigateToProjectEstimates$', () => {
-    it('should redirect to ./estimates/{id} when the createProjectSuccess action is dispatched', () => {
+    it('should redirect to ./{id}/estimates when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
@@ -168,7 +165,7 @@ describe('Orchestration effects', () => {
       subject.navigateToProjectEstimates$.subscribe();
       getTestScheduler().flush();
 
-      expect(router.navigate).toHaveBeenCalledWith(['./estimates/test'], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith(['./test/estimates'], { state: { waitForResolver: false } });
     });
   });
 
@@ -268,8 +265,6 @@ describe('Orchestration effects', () => {
     it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
       const subject = TestBed.inject(OrchestrationEffects);
@@ -1071,7 +1066,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess and saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess and setLastUsedWorkBreakdowns on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -1090,11 +1085,14 @@ describe('Orchestration effects', () => {
       const effect = TestBed.inject(OrchestrationEffects);
 
       expect(effect.takeoffWithSagaCreated$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+          c: WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: estimateLineItem,
+          })
         })
       );
     });
