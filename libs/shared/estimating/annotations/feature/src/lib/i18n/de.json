@@ -1,6 +1,6 @@
 {
   "alert": {
-    "canvasDisabled": "[Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
+    "canvasDisabled": "[Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
   },
   "filters": {
     "annotationFilters": "Filter",
