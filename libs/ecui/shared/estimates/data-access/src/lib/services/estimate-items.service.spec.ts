@@ -45,34 +45,6 @@ describe(EstimateItemService.name, () => {
     expect(service).toBeTruthy();
   });
 
-  it('should check getById', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const results = [];
-    const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
-    service.getById('1').subscribe(result => {
-      results.push(result);
-    })
-
-    const testRequest = httpTestingController.expectOne(`${config.takeoffURI}/records/1`);
-    testRequest.flush(estimateItems);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].length).toBe(2);
-    expect(results[0][0].groupId).toBe('1');
-    expect(results[0][0].primaryPayload).toBe('[]');
-    expect(results[0][1].groupId).toBe('2');
-    expect(results[0][1].groupOrder).toBe(1);
-    expect(results[0][1].itemId).toBe('1');
-    expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.takeoffURI}/records/1`);
-    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
-    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
-  });
-
   it('should check add', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -138,59 +110,6 @@ describe(EstimateItemService.name, () => {
         // Flush anything but undefined
         req.flush(null);
     })));
-
-  it('should check batchadd', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
-
-    const results = [];
-    const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
-    service.batchaddOldTakeoffService(estimateItems).subscribe(result => {
-      results.push(result);
-    })
-
-    const testRequest = httpTestingController.expectOne(`${config.takeoffURI}/records/batchsave`);
-    testRequest.flush(estimateItems);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    /*expect(results[0].length).toBe(2);
-    expect(results[0][0].groupId).toBe('1');
-    expect(results[0][0].auditType).toBe('Takeoff');
-    expect(results[0][1].groupId).toBe('2');
-    expect(results[0][1].groupOrder).toBe(1);
-    expect(results[0][1].itemId).toBe('1');*/
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.takeoffURI}/records/batchsave`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
-  });
-
-  it('can batchdelete', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
-
-    const results = [];
-    const request: EstimateItemBatchDeleteRequest = {
-      itemIds: ['1'],
-      estimateId: '2'
-    };
-    service.batchdelete(request).subscribe(result => {
-      results.push(result);
-    })
-
-    const url = `${config.takeoffURI}/records/batchdelete/${request.estimateId}`;
-    const testRequest = httpTestingController.expectOne(url);
-    testRequest.flush({ isDeleted: true });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    //expect(results[0].isDeleted).toBeTruthy();
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(url);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
-  });
 
   it('should check getByEstimateId', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
