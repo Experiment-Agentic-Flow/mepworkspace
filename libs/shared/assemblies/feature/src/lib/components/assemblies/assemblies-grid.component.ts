@@ -69,19 +69,20 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       }
     });
 
-    this.assembliesFacade.dragAndDropItem$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((draggedItem) => (draggedItem.status === DragAndDropStatus.done) || (draggedItem.status === DragAndDropStatus.failed))
-      ).subscribe((draggedItem) => {
-        if (draggedItem.status === DragAndDropStatus.done) {
-          this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
-        } else if (draggedItem.status === DragAndDropStatus.failed) {
-          const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
-          this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
-        }
-        this.assembliesFacade.moveAssemblyFinished();
-      });
+    // this.assembliesFacade.dragAndDropItem$
+    //   .pipe(
+    //     takeUntil(this.unsubscribe$),
+    //     filter((draggedItem) => (draggedItem.status === DragAndDropStatus.done) || (draggedItem.status === DragAndDropStatus.failed))
+    //   ).subscribe((draggedItem) => {
+    //     if (draggedItem.status === DragAndDropStatus.done) {
+    //       this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
+    //     }
+    //     //  else if (draggedItem.status === DragAndDropStatus.failed) {
+    //     //   const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
+    //     //   this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+    //     // }
+    //     this.assembliesFacade.moveAssemblyFinished();
+    //   });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -176,6 +177,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.createAssemblyButton(),
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.rowDragging = {
+      group: this.dragAndDropGroup,
+      allowDropInsideItem: false,
+      allowReordering: false,
+      showDragIcons: false,
+      onDragStart: this.onDragStart,
+      onRemove: this.onRemove
+    }
   }
 
   setToolbarItems() {
@@ -189,6 +198,15 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  onDragStart = (e) => {
+    const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
+    this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+  };
+
+  onRemove = (e) => {
+    this.mepGrid.dxGrid.instance.deleteRow(e.fromIndex);
   }
 
   ngOnDestroy(): void {
@@ -217,8 +235,4 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
     });
   }
-
-  // onDragStart(selectedRowIndex: number) {
-  //   this.gridOptions.selectedRowKeys = [selectedRowIndex];
-  // }
 }
