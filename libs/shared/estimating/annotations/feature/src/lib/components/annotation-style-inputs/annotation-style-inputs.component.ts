@@ -18,7 +18,6 @@ const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly unsubscribe$ = new Subject();
 
-  @Input() label = '';
   updateAnnotationStyleForm: FormGroup;
   selectedAnnotationIds: string[];
   groupId: string;
