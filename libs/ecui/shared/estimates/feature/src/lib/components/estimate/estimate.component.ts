@@ -1035,32 +1035,31 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
         if (change.key === this.variableKey) {
-          let oldValue = new CanvasLink();
-          let newValue: any;
+          let oldValue: string;
+          let newValue: string;
+          let oldCanvasLink: CanvasLink;
+          let newCanvasLink: CanvasLink;
+
           const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
 
           this.newChanges = JSON.parse(change.value.value).variable;
 
           if (Object.keys(estimateItem.canvasLinks).length >= 1) {
-            let oldCanvasLink: CanvasLink;
             Object.keys(estimateItem.canvasLinks).forEach((key) => {
               if (this.newChanges.variable.name == key) {
+                oldCanvasLink = new CanvasLink(); 
                 oldCanvasLink = estimateItem.canvasLinks[key];
-                if (oldCanvasLink) {
-                  oldValue.annotationId = oldCanvasLink.annotationId;
-                  oldValue.drawingId = oldCanvasLink.drawingId;
-                  oldValue.variableId = oldCanvasLink.variableId;
-                  oldValue.variableName = oldCanvasLink.variableName;
-                }
-              } else {
-                oldValue = null;
-              }
+              } 
             });
-          } else {
-            oldValue = null;
           }
 
-          let newCanvasLink = new CanvasLink();
+          if (!oldCanvasLink) {
+            oldValue = null;
+          } else {
+            oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+          }
+
+          newCanvasLink = new CanvasLink();
           newCanvasLink.annotationId = this.newChanges.annotationId;
           newCanvasLink.drawingId = this.newChanges.drawingId;
           newCanvasLink.variableId = this.newChanges.variable.id;
@@ -1073,11 +1072,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             estimateItem.id,
             EstimateItem.typeId,
             EstimateItem.nameof("canvasLinks"),
-            oldValue ? JSON.stringify({ [newCanvasLink.variableName]: oldValue }) : null,
+            oldValue,
             newValue
           );
           trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
-          trackableChangeUpdate.fromValues = oldValue ? trackableChangeUpdate.fromValues : {};
+
+          if (trackableChangeUpdate.fromValues.canvasLinks == null) {
+            trackableChangeUpdate.fromValues = {};
+          }  
 
           estimateItem.canvasLinks[newCanvasLink.variableName] = newCanvasLink;
 

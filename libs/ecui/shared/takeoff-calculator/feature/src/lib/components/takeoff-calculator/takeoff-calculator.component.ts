@@ -50,6 +50,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variable: Variable[];
   annotationLength: number;
   annotationCount: { counted: number; totalCount: number };
+  variableKey = 'variable';
 
   @Input() canLinkVariable: boolean;
   @Input("isActive") set isActive(newActiveState: boolean) {
@@ -638,8 +639,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         });
       }
 
+      this.takeoffCalculatorService.clear(this.variableKey);  
+
       let value = JSON.stringify({ variable });
-      this.takeoffCalculatorService.store('variable', { value });
+      this.takeoffCalculatorService.store(this.variableKey, { value });
 
       this.unlinkTakeoffs();
     }
