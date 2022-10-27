@@ -52,7 +52,7 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(stateService);
 
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     TestBed.configureTestingModule({
@@ -732,8 +732,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId',
-          draggedRowIndex: 1,
+          destinationFolderId: 'folderId'
         }),
       });
 
@@ -758,8 +757,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId',
-          draggedRowIndex: 1,
+          destinationFolderId: 'folderId'
         }),
       });
 

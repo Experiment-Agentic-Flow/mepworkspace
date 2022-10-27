@@ -110,11 +110,10 @@ export const searchForTopazItemsFailure = createAction(
 
 export const moveAssembly = createAction(
   '[Assemblies] Move Assembly',
-  props<{ assemblyId: string; destinationFolderId: string; draggedRowIndex: number }>()
+  props<{ assemblyId: string; destinationFolderId: string }>()
 );
 export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success');
 export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
-export const moveAssemblyFinished = createAction('[Assemblies] Move Assembly Finished');
 
 export const editFolder = createAction(
   '[Assemblies] Edit Folder',

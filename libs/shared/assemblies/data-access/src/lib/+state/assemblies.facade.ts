@@ -9,7 +9,7 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
@@ -19,7 +19,6 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  dragAndDropItem$ = this.store.select(assembliesQuery.getDragAndDropItem);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -105,11 +104,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  moveAssembly(assemblyId: string, destinationFolderId: string, draggedRowIndex: number) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId, draggedRowIndex }));
-  }
-
-  moveAssemblyFinished() {
-    this.store.dispatch(AssembliesActions.moveAssemblyFinished());
+  moveAssembly(assemblyId: string, destinationFolderId: string) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId }));
   }
 }
