@@ -43,11 +43,10 @@
     [selectedRowKeys]="selectedFolderId"
     (onCellClick)="onCellClick($event)"
   >
-    <dxo-row-dragging #drag
+    <dxo-row-dragging
       [allowDropInsideItem]="true"
       [allowReordering]="false"
       [showDragIcons]="false"
-      [onDragChange]="onDragChange"
     ></dxo-row-dragging>
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>

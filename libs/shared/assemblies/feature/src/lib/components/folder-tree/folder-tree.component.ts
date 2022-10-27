@@ -8,7 +8,7 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -81,8 +81,13 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.drag.onAdd = this.onAdd;
-    this.drag.group = this.dragAndDropGroup;
+    this.treeList.rowDragging = {
+      group: this.dragAndDropGroup,
+      onAdd: this.onAdd,
+      onDragStart: this.onDragStart,
+      onDragChange: this.onDragChange
+    }
+
     //check what object should use as type for this because on Ut is a warning;
     //ERROR: 'NG0303: Can't bind to 'allowDropInsideItem' since it isn't a known property of 'dxo-row-dragging' (used in the 'FolderTreeComponent' component template).
     //this.drag.allowDropInsideItem = true;
@@ -195,8 +200,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
               folder
                 ? this.translocoService.translate('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip')
                 : this.translocoService.translate(
-                    'assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip'
-                  )
+                  'assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip'
+                )
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -232,10 +237,18 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  onDragStart(e) {
+    e.cancel = true;
+  }
+
   onAdd(e) {
     const destinationComponent = e.toComponent;
     const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
       ?.data as AssemblyFolder;
+    if (destinationFolder.id === this.selectedFolderId) {
+      e.cancel = true;
+      return;
+    }
     const assemblyItem = e.itemData as Assembly;
 
     if (Boolean(destinationFolder) && Boolean(assemblyItem)) {

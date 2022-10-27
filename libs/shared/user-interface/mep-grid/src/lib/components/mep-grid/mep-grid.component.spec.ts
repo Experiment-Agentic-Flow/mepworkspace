@@ -132,11 +132,6 @@ describe('MEPGridComponent', () => {
     expect(fixture.componentInstance.isLoadPanelDisabled).toEqual(false);
   });
 
-  it('should not have drag option enabled initially', () => {
-    const fixture = TestBed.createComponent(MEPGridComponent);
-    expect(fixture.componentInstance.isRowDraggingEnabled).toEqual(false);
-  });
-
   describe('Templates', () => {
     describe('common templates', () => {
       it(`should load common cell templates`, () => {
