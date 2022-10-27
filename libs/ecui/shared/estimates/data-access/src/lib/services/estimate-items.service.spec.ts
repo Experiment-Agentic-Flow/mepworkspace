@@ -141,8 +141,8 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
   static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
 
-  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]) { return of() }
-  batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
+  //batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]) { return of() }
+  //batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
 }
