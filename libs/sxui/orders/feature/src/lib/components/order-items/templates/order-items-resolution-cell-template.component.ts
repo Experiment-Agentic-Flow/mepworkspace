@@ -29,10 +29,6 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     });
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
   isResolutionAccepted(cell) {
     return this.orderLines.find((orderLine) => orderLine.id === cell.data.id)?.resolution === ResolutionEnum.Accepted;
   }
@@ -47,5 +43,9 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
       cell.data.supplierQuantity > 0 &&
       (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.quantity)
     );
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
