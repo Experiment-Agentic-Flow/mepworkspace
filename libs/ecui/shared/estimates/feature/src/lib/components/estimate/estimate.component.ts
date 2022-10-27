@@ -350,6 +350,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
   selectedEstimateItem: EstimateItem;
+  variablesLink: CanvasLink;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -745,6 +746,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
+          console.log('gridSelectedItemChanged when opening calc -> estimateItem', estimateItem)
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
 
@@ -1083,6 +1085,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           estimateItem.canvasLinks[newCanvasLink.variableName] = newCanvasLink;
 
+          this.variablesLink = newCanvasLink;
+          
           this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
 
