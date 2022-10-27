@@ -76,7 +76,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         if (
           accessCraftTableEnabled  &&
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Electrical
+          companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical)
         ) {
           this.navDataItems.push({
             path: '/assemblies',

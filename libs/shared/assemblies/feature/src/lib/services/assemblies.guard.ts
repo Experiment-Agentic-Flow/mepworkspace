@@ -19,7 +19,7 @@ export class AssembliesGuard implements CanActivate {
       switchMap((companySettings) => {
         if (
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Electrical
+          companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical)
         ) {
           return of(true);
         }
