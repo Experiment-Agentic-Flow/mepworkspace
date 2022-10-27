@@ -9,7 +9,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { SolutionListComponent } from './solution-list.component';
 import { SolutionListMocks } from './solution-list.mocks';
@@ -27,6 +27,7 @@ const initialState = {
 describe('SolutionListComponent', () => {
   let component: SolutionListComponent;
   let fixture: ComponentFixture<SolutionListComponent>;
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -66,6 +67,7 @@ describe('SolutionListComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SolutionListComponent);
     component = fixture.componentInstance;
+    translocoService = TestBed.inject(TranslocoService);
     fixture.detectChanges();
   });
 
@@ -88,6 +90,21 @@ describe('SolutionListComponent', () => {
 
     component.ngOnInit();
     expect(component.solutions.length).toEqual(2);
+  });
+
+  it('ngOnInit method - Direct connection', () => {
+    spyOn((translocoService as any), 'translate').withArgs('directConnection').and.returnValue('directConnection');
+    spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
+    (component as any).solutionsStore = {
+      pipe() {
+        return of(SolutionListMocks.solutionsListDirectConnection);
+      },
+      dispatch() {},
+    };
+
+     component.ngOnInit();
+    expect(component.solutions.length).toEqual(1);
+    expect(component.solutions[0].uniqueArticleData[0].descriptionToDisplay).toEqual('directConnection');
   });
 
   it('selectItem when rowElement equals selectedRowItem', () => {
