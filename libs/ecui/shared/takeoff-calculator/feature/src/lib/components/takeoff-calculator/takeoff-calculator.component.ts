@@ -15,6 +15,7 @@ import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@
 import { TakeoffVariable } from './takeoffVariable';
 import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {
+  CanvasLink,
   FocusHelper,
   RepositoryByKey,
   TranslationLanguageChanged,
@@ -94,18 +95,23 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
-      this.variablesList.push(new TakeoffVariable(variable));
-    });
+      let takeoffVariable = new TakeoffVariable(variable);
 
-    //For now, Unlink takeoffs for unlinked variables - Need to update it based on the DB persistence later
-    this.unlinkTakeoffs();
+      Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
+        if (variable.name == key) {
+          takeoffVariable.linked = this.takeoffCalculatorEstimateItem.canvasLinks[key].annotationId != null;
+        } 
+      });
+      this.variablesList.push(takeoffVariable);
+    });
   }
 
-  @Input("variableLinkStatus") set setVariableLinkStatus(variable: any) {
-    if (variable) {
+  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLink: CanvasLink) {
+    console.log('setVariableLinkStatus ',canvasLink )
+    if (canvasLink) {
       this.variablesList.forEach((v) => {
-        if (v.id == variable.variable.id) {
-          v.linked = variable.linked;
+        if (v.id == canvasLink.variableId) {
+          v.linked = canvasLink.annotationId != null;
         }
       });
 
@@ -644,11 +650,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       let value = JSON.stringify({ variable });
       this.takeoffCalculatorService.store(this.variableKey, { value });
 
-      this.unlinkTakeoffs();
+      this.doCheckUnlinkedVariables();
     }
   }
 
-  private unlinkTakeoffs() {
+  /**
+   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
+   */
+  private doCheckUnlinkedVariables() {
     let linkedVariables = this.variablesList.filter((variable) => variable.linked);
 
     if (linkedVariables.length <= 0) {
