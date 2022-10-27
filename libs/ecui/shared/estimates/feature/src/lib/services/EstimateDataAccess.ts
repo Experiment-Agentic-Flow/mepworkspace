@@ -176,8 +176,6 @@ export class EstimateDataAccess {
       estimateItem.lastModifiedOn = new Date();
       TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
 
-      this.estimateItemService.add(dto).subscribe(
-        () => {
           if (trackableChangeUpdate&& (Object.keys(trackableChangeUpdate.fromValues).length !== 0
           || Object.keys(trackableChangeUpdate.toValues).length !== 0)) {
             this.writeToHistory([trackableChangeUpdate]);
@@ -185,9 +183,6 @@ export class EstimateDataAccess {
           this.updateEstimateModifiedDate();
 
           this.notifyEntityUpdated(typeId, ChangeType.Update);
-        },
-        error => console.log("UpdateItem error", error)
-      );
     } else if (typeId === TotalsPageItem.typeId || typeId === TotalsPageRowItem.typeId) {
       // facilitate testing
       if (!this.estimateTotalsService) 
@@ -288,15 +283,10 @@ export class EstimateDataAccess {
           });
 
           // update uses batchadd at the moment
-          this.estimateItemService.batchaddOldTakeoffService(dtos).subscribe(result => {
-            this.updateEstimateModifiedDate();
+          
+          this.updateEstimateModifiedDate();
             this.writeToHistory(tcus);
             this.doneBatch(ChangeType.Update, dtos.length, completed, typeId);
-          },
-          error => {
-            this.doneBatch(ChangeType.Update, -1, completed, typeId);
-            console.log("UpdateItem error", error);
-          });
         }
       }
 
@@ -442,9 +432,7 @@ export class EstimateDataAccess {
       if (this.estimate)
         this.estimate.estimateItems.add(estimateItem);
 
-      this.estimateItemService.add(dto).subscribe(
-        result => {
-          if (result) {
+
             const tcus: TrackableChange[] = [];
             if (dto.payload !== null || dto.payload !== '') {
               const trackableChangeAdd = this.trackableChangeAddRecord(dto.payload, addMethod, typeId);
@@ -452,14 +440,7 @@ export class EstimateDataAccess {
             }
             this.writeToHistory(tcus);
             this.updateEstimateModifiedDate();
-          }
-        },
-        error => {
-          console.log("AddItem error", error);
-        if (this.estimate)
-            this.estimate.estimateItems.removeById(estimateItem.id);
-        }
-      );
+
     } else if (typeId === TotalsPageItem.typeId) {
       if (!this.estimateTotalsService)
         return;
@@ -571,8 +552,7 @@ export class EstimateDataAccess {
             dtos.push(dto);
           });
 
-          this.estimateItemService.batchaddOldTakeoffService(dtos).subscribe(result => {
-              if (result) {
+
                 this.updateEstimateModifiedDate();
 
                 const trackableChanges: TrackableChange[] = [];
@@ -587,15 +567,6 @@ export class EstimateDataAccess {
                 });
                 this.writeToHistory(trackableChanges);
                 this.doneBatch(ChangeType.Add, dtos.length, completed, typeId);
-              }
-            },
-              error => {
-                if (this.estimate)
-                    dtos.forEach(dto => this.estimate.estimateItems.removeById(dto.itemId));
-                this.doneBatch(ChangeType.Add, -1, completed, typeId);
-                console.log("AddItem error", error);
-            }
-          );
         }
       }
 
@@ -711,9 +682,6 @@ export class EstimateDataAccess {
       if (this.estimate)
         this.estimate.estimateItems.removeById(entity.id);            
 
-      this.estimateItemService.delete({ estimateId: this.estimateId, itemId: entity.id }).subscribe(
-        result => {
-          if (result) {
 
             const trackableChanges: TrackableChange[] = [];
             if (entity !== null) {
@@ -724,14 +692,7 @@ export class EstimateDataAccess {
             this.writeToHistory(trackableChanges);
             this.updateEstimateModifiedDate();
             this.notifyEntityUpdated(typeId, ChangeType.Delete);
-          }
-        },
-        error => {
-          console.log("DeleteItem error", error);
-          if (this.estimate)
-            this.estimate.estimateItems.add(entity as EstimateItem);            
-        }
-      );
+
     } else if (typeId === TypeId.TotalsPageItem) {
       // facilitate testing
       if (!this.estimateTotalsService) 
@@ -817,9 +778,6 @@ export class EstimateDataAccess {
         const ids = estimateItems.map(estimateItem => estimateItem.id);
         const request: EstimateItemBatchDeleteRequest = { estimateId: this.estimateId, itemIds: ids };
         
-        this.estimateItemService.batchdelete(request).subscribe(
-          result => {
-            if (result) {
               const trackableChanges: TrackableChange[] = [];
               estimateItems.forEach(estimateItem => {
                 const pd = pendingDeletes.firstOrDefault(pd => pd.entity.id === estimateItem.id);
@@ -832,13 +790,6 @@ export class EstimateDataAccess {
               this.writeToHistory(trackableChanges);
               this.updateEstimateModifiedDate();
               this.doneBatch(ChangeType.Delete, ids.length, completed, typeId);
-            }
-          },
-          error => {
-            this.doneBatch(ChangeType.Delete, -1, completed, typeId);
-            console.log("DeleteItem error", error);
-          }
-        );
       }
     }
     
