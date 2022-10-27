@@ -43,11 +43,7 @@
     [selectedRowKeys]="selectedFolderId"
     (onCellClick)="onCellClick($event)"
   >
-    <dxo-row-dragging
-      [allowDropInsideItem]="true"
-      [allowReordering]="false"
-      [showDragIcons]="false"
-    ></dxo-row-dragging>
+    <dxo-row-dragging [allowDropInsideItem]="true" [allowReordering]="false" [showDragIcons]="false"></dxo-row-dragging>
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>

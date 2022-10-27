@@ -252,7 +252,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     const assemblyItem = e.itemData as Assembly;
 
     if (Boolean(destinationFolder) && Boolean(assemblyItem)) {
-      this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id, e.fromIndex);
+      this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
     }
   }
 
