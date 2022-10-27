@@ -94,7 +94,7 @@
   </div>
   <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
     <div class="form-group">
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('strokeWidth') }}</label>
+      <label class="theme-input-label theme-input-required-asterisk">{{ getWidthLabel$ | async }}</label>
       <input
         type="number"
         class="theme-input"
@@ -105,7 +105,7 @@
         onkeydown="return event.keyCode !== 190"
       />
       <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required">
-        {{ t('strokeWidthRequired') }}
+        {{ getStrokeWidthRequiredMessage$ | async }}
       </label>
       <label
         class="theme-input-error-message"
@@ -113,7 +113,7 @@
           (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
         "
       >
-        {{ t('strokeWidthValidation') }}
+        {{ getStrokeWidthValidationMessage$ | async }}
       </label>
     </div>
   </div>

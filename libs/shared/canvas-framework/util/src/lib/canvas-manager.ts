@@ -6,7 +6,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID
+  ISO_METRIC_SCALE_ID,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -17,13 +17,13 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -753,11 +753,13 @@ export class CanvasManager {
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff(false);
+          this.disableAllTakeoff();
           this.disableByGroupType('linkedView', false);
         } else {
-          this.disableAll();
+          Utilities.disableAll();
         }
+      } else if (!this.activeCanvasService.takeoffEditingEnabled) {
+        this.disableAllTakeoff();
       }
     }
   }
@@ -933,7 +935,7 @@ export class CanvasManager {
       }
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
-      this.disableAll();
+      Utilities.disableAll();
     } else {
       ActiveRun.inProgress = false;
       Utilities.enableAll();
@@ -991,7 +993,7 @@ export class CanvasManager {
     }
 
     if (ActiveMode.mode.name === MODES.pan) {
-      this.disableAll();
+      Utilities.disableAll();
     } else {
       Utilities.enableAll();
     }
@@ -1611,21 +1613,6 @@ export class CanvasManager {
     }
   }
 
-  disableAll() {
-    ActiveCanvas.readOnly = true;
-    var objects = ActiveCanvas.canvas.getObjects();
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-        });
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   disableByGroupType(groupType: any, renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
@@ -1643,7 +1630,8 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  disableAllTakeoff() {
+    this.clearSelection();
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1657,7 +1645,7 @@ export class CanvasManager {
         }
       }
     }
-    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   enableAllTakeoff() {
@@ -1839,7 +1827,7 @@ export class CanvasManager {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.calibratingScale = true;
 
-    this.disableAll();
+    Utilities.disableAll();
   }
 
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {

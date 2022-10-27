@@ -100,41 +100,35 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('canvas enabling', () => {
-    it('canvas should be enabled by default', (done) => {
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(true);
-          expect(disabled).toBe(false);
-          done();
-        });
+  describe('takeoff editing', () => {
+    it('takeoff editing should be enabled by default', (done) => {
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
     });
 
-    it('disableCanvas() should disable canvas', (done) => {
-      activeCanvasService.disableCanvas();
+    it('disableTakeoffEditing() should disable takeoff editing', (done) => {
+      activeCanvasService.disableTakeoffEditing();
 
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(false);
-          expect(disabled).toBe(true);
-          done();
-        });
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(true);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(false);
     });
 
-    it('enableCanvas() should reenable canvas', (done) => {
-      activeCanvasService.disableCanvas();
+    it('enableCanvas() should reenable takeoff editing', (done) => {
+      activeCanvasService.disableTakeoffEditing();
 
-      activeCanvasService.enableCanvas();
+      activeCanvasService.enableTakeoffEditing();
 
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(true);
-          expect(disabled).toBe(false);
-          done();
-        });
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
     });
   });
 
@@ -283,5 +277,5 @@ describe('ActiveCanvasService', () => {
 
       expect(callback).toHaveBeenCalled();
     });
-  })
+  });
 });
