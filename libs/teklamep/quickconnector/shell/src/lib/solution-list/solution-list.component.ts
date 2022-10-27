@@ -10,6 +10,8 @@ import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { TranslocoService } from '@ngneat/transloco';
+
 
 @Component({
   selector: 'hcworkspace-solution-list',
@@ -27,8 +29,9 @@ export class SolutionListComponent implements OnInit {
 
   constructor(
     private readonly solutionsStore: Store<fromQCState.SolutionsState>,
-    private readonly aptrinsicService: AptrinsicService
-  ) {}
+    private readonly aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService
+  ) { }
 
   ngOnInit() {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
@@ -37,6 +40,13 @@ export class SolutionListComponent implements OnInit {
       .subscribe((value) => (this.showLoadingScreen = value));
     this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
       this.solutions = value;
+
+      //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
+      if (this.solutions.length == 1) {
+        if (this.solutions[0].uniqueArticleData[0].descriptionToDisplay == this.translocoService.translate('directConnection')) {
+          this.solutionsStore.dispatch(fromQCShellAction.retrievingSolutionsShowLoadingScreen({ showRetrievingSolutionsLoading: false }))
+        }
+      }
     });
   }
 
