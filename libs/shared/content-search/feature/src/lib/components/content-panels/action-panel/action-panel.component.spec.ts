@@ -131,7 +131,7 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton.nativeElement.textContent.trim()).toEqual('custom-action-text');
     });
 
-    it('should emit the actionClicked event with the actionKey and action args when clicked', () => {
+    it('should emit the addItem event with action args when clicked', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
@@ -146,11 +146,11 @@ describe('ActionPanelComponent', () => {
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item')).nativeElement;
 
       let action;
-      subject.actionClicked.subscribe((actionInfo) => (action = actionInfo));
+      subject.addItem.subscribe((actionInfo) => (action = actionInfo));
 
       addSelectedButton.click();
 
-      expect(action).toEqual({ actionKey: 'addSearchItem', args: { providerKey: 'provider-key', data: {} } });
+      expect(action).toEqual({ providerKey: 'provider-key', data: {} });
     });
   });
 
@@ -184,7 +184,7 @@ describe('ActionPanelComponent', () => {
       expect(createNewItemButton).toBeFalsy();
     });
 
-    it('should emit the action was clicked', () => {
+    it('should emit the createItem event', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
@@ -196,12 +196,11 @@ describe('ActionPanelComponent', () => {
 
       const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
 
-      let action;
-      subject.actionClicked.subscribe((actionInfo) => (action = actionInfo));
+      spyOn(subject.createItem, 'emit');
 
       createNewItemButton.click();
 
-      expect(action).toEqual({ actionKey: 'createNewItem' });
+      expect(subject.createItem.emit).toHaveBeenCalled();
     });
   });
 });
