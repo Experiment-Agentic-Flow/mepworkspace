@@ -1,21 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import { Router } from '@angular/router';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  FolderStatusMode,
-  TopazItem,
-  MeasureType,
-  DragAndDropItem,
+  FolderStatusMode, MeasureType, TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+import { AssembliesActions } from '../..';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { Router } from '@angular/router';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -27,11 +24,10 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    dragAndDropItem: {} as DragAndDropItem,
   };
 
   const router: Router = {
-    navigate: () => {},
+    navigate: () => { },
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -392,24 +388,14 @@ describe('AssembliesFacade', () => {
   describe('moveAssembly', () => {
     it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssembly('assemblyId', 'destinationFolderId', 1);
+      subject.moveAssembly('assemblyId', 'destinationFolderId');
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationFolderId: 'destinationFolderId',
-          draggedRowIndex: 1,
+          destinationFolderId: 'destinationFolderId'
         })
       );
-    });
-  });
-
-  describe('moveAssemblyFinished', () => {
-    it(`should dispatch an action to move assembly finished`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssemblyFinished();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.moveAssemblyFinished());
     });
   });
 });

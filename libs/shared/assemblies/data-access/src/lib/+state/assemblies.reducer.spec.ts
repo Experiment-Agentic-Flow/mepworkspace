@@ -2,10 +2,8 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  DragAndDropItem,
-  DragAndDropStatus,
   FolderStatusMode,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
@@ -23,7 +21,6 @@ describe('Assemblies Reducer', () => {
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      dragAndDropItem: {} as DragAndDropItem,
     };
   });
 
@@ -96,7 +93,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('editFolder - should  set error null, saveFolderStatus : FolderStatusMode.None and start spinner' , () => {
+  it('editFolder - should  set error null, saveFolderStatus : FolderStatusMode.None and start spinner', () => {
     const folder: AssemblyFolder = {
       id: '123',
       path: 'Folder1',
@@ -521,7 +518,7 @@ describe('Assemblies Reducer', () => {
 
   describe('saveAssemblyFailure', () => {
     it('should stop spinner', () => {
-      const saveAssemblyAction = AssembliesActions.saveAssemblyFailure({error: { error: 'error' } });
+      const saveAssemblyAction = AssembliesActions.saveAssemblyFailure({ error: { error: 'error' } });
 
       const newState = reducer(initialState, saveAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
@@ -615,97 +612,43 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('moveAssembly', () => {
-    it('should update the drag and drop item', () => {
-      const dragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.done,
-        itemRowIndex: 2,
-      };
-
-      const expectedDragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.loading,
-        itemRowIndex: 3,
-      };
-
-      initialState.dragAndDropItem = dragAndDropItem;
+    it('should set isSpinnerVisible = true', () => {
+      initialState.isSpinnerVisible = false;
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        destinationFolderId: '2',
-        draggedRowIndex: 3,
+        destinationFolderId: '2'
       });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
-        dragAndDropItem: expectedDragAndDropItem,
+        isSpinnerVisible: true,
       });
     });
   });
 
   describe('moveAssemblySuccess', () => {
-    it('should update the drag and drop item', () => {
-      const dragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.loading,
-        itemRowIndex: 2,
-      };
-
-      const expectedDragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.done,
-        itemRowIndex: 2,
-      };
-
-      initialState.dragAndDropItem = dragAndDropItem;
+    it('should set isSpinnerVisible = false', () => {
+      initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
-        dragAndDropItem: expectedDragAndDropItem,
+        isSpinnerVisible: false,
       });
     });
   });
 
   describe('moveAssemblyFailure', () => {
-    it('should update the drag and drop item', () => {
-      const dragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.done,
-        itemRowIndex: 2,
-      };
-
-      const expectedDragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.failed,
-        itemRowIndex: 2,
-      };
-
-      initialState.dragAndDropItem = dragAndDropItem;
+    it('should set isSpinnerVisible = false', () => {
+      initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblyFailure();
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
-        dragAndDropItem: expectedDragAndDropItem,
-      });
-    });
-  });
-
-  describe('moveAssemblyFinished', () => {
-    it('should reset the drag and drop item', () => {
-      const dragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.done,
-        itemRowIndex: 2,
-      };
-
-      const expectedDragAndDropItem: DragAndDropItem = {
-        status: DragAndDropStatus.none,
-        itemRowIndex: -1,
-      };
-
-      initialState.dragAndDropItem = dragAndDropItem;
-      const action = AssembliesActions.moveAssemblyFinished();
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        dragAndDropItem: expectedDragAndDropItem,
+        isSpinnerVisible: false
       });
     });
   });

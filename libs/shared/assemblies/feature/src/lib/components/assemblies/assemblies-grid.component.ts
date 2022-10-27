@@ -4,7 +4,7 @@ import {
   AssembliesFacade,
   AssembliesService
 } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, DragAndDropStatus } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -68,21 +68,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.clearDataSource();
       }
     });
-
-    // this.assembliesFacade.dragAndDropItem$
-    //   .pipe(
-    //     takeUntil(this.unsubscribe$),
-    //     filter((draggedItem) => (draggedItem.status === DragAndDropStatus.done) || (draggedItem.status === DragAndDropStatus.failed))
-    //   ).subscribe((draggedItem) => {
-    //     if (draggedItem.status === DragAndDropStatus.done) {
-    //       this.mepGrid?.dxGrid.instance.deleteRow(draggedItem.itemRowIndex);
-    //     }
-    //     //  else if (draggedItem.status === DragAndDropStatus.failed) {
-    //     //   const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[draggedItem.itemRowIndex];
-    //     //   this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
-    //     // }
-    //     this.assembliesFacade.moveAssemblyFinished();
-    //   });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
