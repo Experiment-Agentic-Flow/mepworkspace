@@ -41,6 +41,7 @@ test.describe('Element Selector edit tests', () => {
   [
     { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping" },
     { openMode: '', elementId: availablePipeId, discipline:"Piping" },
+   //TO_DO: uncomment tests 
    // { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
     { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal" },
   ].forEach((testCase) =>

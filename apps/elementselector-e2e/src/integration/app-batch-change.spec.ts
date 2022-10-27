@@ -35,6 +35,7 @@ test.describe('Element Selector batch change tests', () => {
       shape: 'Rectangular',
       batchChangeProperties: BatchChangeConstants.duct.batchChangeProperties,
     },
+    //TO_DO: uncomment tests
     // {
     //   discipline: 'Sheet Metal',
     //   shape: 'Rectangular',
@@ -65,8 +66,10 @@ test.describe('Element Selector batch change tests', () => {
     { discipline: null, shape: null, batchChanges: BatchChangeConstants.saddle },
     { discipline: null, shape: null, batchChanges: BatchChangeConstants.bend },
     { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.teeRect },
+    //TO_DO: uncomment tests 
     //{ discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.genericTeeRect },
     { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.bendRect },
+    //TO_DO: uncomment tests 
     //{ discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.genericBendRect },
   ].forEach((args) =>
     test(`Test batch changer column selection and fittings input for a ${args.batchChanges.batchChangeProperties.productType} ${args.batchChanges.batchChangeProperties.productLine}`, async () => {
