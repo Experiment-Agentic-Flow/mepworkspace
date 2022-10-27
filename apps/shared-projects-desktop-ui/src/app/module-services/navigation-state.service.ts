@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -19,18 +17,15 @@ export class NavigationStateService implements StateService {
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private customerFacade: CustomerFacade,
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
-    this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
     this.headerText$ = of();
   }
 
   logout() {
-    this.mepAuthenticationFacade.logout();
+    // We don't have the logout functionality, but we still need "Navigation" and have to implement this method
   }
 
   getHeaderIcon() {
