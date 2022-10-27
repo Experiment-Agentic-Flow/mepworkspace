@@ -5,7 +5,7 @@
         <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
       </div>
       <div id="action-panel">
-        <mep-content-search-action-panel [options]="options.actions" (actionClicked)="onActionClicked($event)">
+        <mep-content-search-action-panel [options]="options.actions" (addItem)="onAddItem($event)" (createItem)="onCreateItem()">
         </mep-content-search-action-panel>
       </div>
     </div>

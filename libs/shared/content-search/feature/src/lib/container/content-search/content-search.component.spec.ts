@@ -283,7 +283,7 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Event Publishing', () => {
+  describe('onAddItem', () => {
     it('should publish an event reporting the search result item that was selected to be added', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
@@ -296,16 +296,33 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
 
       // Act
-      actionPanelComponent.actionClicked.emit({
-        actionKey: 'addSearchItem',
-        args: { providerKey: 'provider-key', data: { id: '1' } },
-      });
+      actionPanelComponent.addItem.emit({ providerKey: 'provider-key', data: { id: '1' }});
 
       // Assert
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
         providerKey: 'provider-key',
         data: { id: '1' },
       });
+    });
+  });
+
+  describe('onCreateItem', () => {
+    it('should publish an event reporting the search result item that was selected to be created', () => {
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const actionPanelComponent = testFixture.debugElement
+        .query(By.directive(ActionPanelComponent))
+        .injector.get(ActionPanelComponent);
+
+      // Act
+      actionPanelComponent.createItem.emit();
+
+      // Assert
+      expect(eventService.publishEvent).toHaveBeenCalledWith('createNewItem', null);
     });
   });
 

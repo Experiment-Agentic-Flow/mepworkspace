@@ -11,9 +11,12 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
 })
 export class ActionPanelComponent {
   @Input() options: ActionsOptions = new ActionsOptions();
-  @Output() actionClicked = new EventEmitter<any>();
+
+  @Output() addItem = new EventEmitter<any>();
+  @Output() createItem = new EventEmitter<any>();
+
   enableAddSearchItemButton$;
-  
+
   constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
     this.enableAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)
@@ -27,14 +30,14 @@ export class ActionPanelComponent {
         take(1)
       )
       .subscribe(([selectedResults, selectedProvider]) => {
-        this.actionClicked.emit({
-          actionKey: ContentSearchEventKeys.actions.addSearchItem,
-          args: { providerKey: selectedProvider.key, data: selectedResults[0] }
+        this.addItem.emit({
+           providerKey: selectedProvider.key,
+           data: selectedResults[0]
         });
       });
   }
 
   createNewItemClicked() {
-    this.actionClicked.emit({ actionKey: ContentSearchEventKeys.actions.createNewItem });
+    this.createItem.emit();
   }
 }

@@ -85,9 +85,13 @@ export class ContentSearchComponent implements OnInit {
     this.searchReady.emit(this.options);
   }
 
-  onActionClicked = (e: { actionKey: string; args: any }) => {
-    this.eventPublisherService.publishEvent(e.actionKey, e.args);
-  };
+  onAddItem(event: { providerKey: string, data: string }) {
+    this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItem, event)
+  }
+
+  onCreateItem() {
+    this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.createNewItem, null);
+  }
 
   onItemSelected = (e: { actionKey: string; args: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.args);
