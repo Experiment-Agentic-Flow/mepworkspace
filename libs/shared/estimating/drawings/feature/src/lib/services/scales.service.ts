@@ -7,6 +7,8 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -22,7 +24,8 @@ export class ScalesService {
     private scalesFacade: ScalesFacade,
     private estimatesFacade: EstimatesFacade,
     private stateService: StateService,
-    private isometricScaleService: IsometricScalesService
+    private isometricScaleService: IsometricScalesService,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.allNewScales$ = combineLatest([
       this.scalesFacade.scales$,
@@ -30,8 +33,9 @@ export class ScalesService {
       this.stateService.isometricScale$,
       this.stateService.isMetric$,
       this.stateService.userId$,
+      this.drawingsFacade.allCalibratedDrawingScales$,
     ]).pipe(
-      map(([scales, measurementSystem, isometricScale, isMetric, userId]) => {
+      map(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
         this.lookupScaleSorting(userId);
 
         const allNewScales =
@@ -52,6 +56,27 @@ export class ScalesService {
 
           if (this.sortOrder === 'desc') return -result;
           return result;
+        });
+
+        const sortedCalibratedScales = calibratedScales.sort((a, b) => {
+          const stringProperty1A: string = a[this.sortByPropertyName1];
+          const stringproperty1B: string = b[this.sortByPropertyName1];
+          let result = stringProperty1A.localeCompare(stringproperty1B);
+          if (result === 0 && this.sortByPropertyName2) {
+            const numberProperty1A: number = a[this.sortByPropertyName2];
+            const numberProperty1B: number = b[this.sortByPropertyName2];
+            if (numberProperty1A < numberProperty1B) result = -1;
+            else if (numberProperty1A > numberProperty1B) result = 1;
+          }
+
+          if (this.sortOrder === 'desc') return -result;
+          return result;
+        });
+
+        sortedCalibratedScales?.forEach((scale) => {
+          if (scale != null) {
+            sortedScales.push(scale);
+          }
         });
 
         if (isometricScale) {

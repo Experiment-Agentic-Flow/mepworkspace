@@ -35,9 +35,11 @@ export class ScalesService {
 
         this.lookupScaleSorting(userId);
 
-        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(
-          (scale) => scale.id === drawing?.scaleId
-        );
+        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].find((scale) => {
+          if (scale.id === drawing?.scaleId) {
+            return true;
+          }
+        });
 
         // Is the scale set via new method?
         const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
@@ -57,23 +59,43 @@ export class ScalesService {
           // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
           // extract the orphaned scale from oldScales and append it to the list
           return {
-            scales: [...newScales, orphanedOldScale, ...calibratedScales],
+            scales: [...newScales, orphanedOldScale],
             metricOrIsoScale: [...metricOrIsoScale],
+            calibratedScales: [...calibratedScales],
           };
         }
 
         // The scale set on the drawing has been deleted from the new scales list
         if (!isScaleFoundInNewScalesList && drawing?.scale) {
           return {
-            scales: [...newScales, drawing.scale, ...calibratedScales],
+            scales: [...newScales, drawing.scale],
             metricOrIsoScale: [...metricOrIsoScale],
+            calibratedScales: [...calibratedScales],
           };
         }
 
-        return { scales: [...newScales, ...calibratedScales], metricOrIsoScale: [...metricOrIsoScale] };
+        return {
+          scales: [...newScales],
+          metricOrIsoScale: [...metricOrIsoScale],
+          calibratedScales: [...calibratedScales],
+        };
       }),
-      map((scaleLists: { scales: []; metricOrIsoScale: [] }) => {
+      map((scaleLists: { scales: []; metricOrIsoScale: []; calibratedScales: [] }) => {
         const sortedScales = scaleLists.scales.sort((a, b) => {
+          const stringProperty1A: string = a[this.sortByPropertyName1];
+          const stringproperty1B: string = b[this.sortByPropertyName1];
+          let result = stringProperty1A.localeCompare(stringproperty1B);
+          if (result === 0 && this.sortByPropertyName2) {
+            const numberProperty1A: number = a[this.sortByPropertyName2];
+            const numberProperty1B: number = b[this.sortByPropertyName2];
+            if (numberProperty1A < numberProperty1B) result = -1;
+            else if (numberProperty1A > numberProperty1B) result = 1;
+          }
+          if (this.sortOrder === 'desc') return -result;
+          return result;
+        });
+
+        const sortedCalibratedScales = scaleLists.calibratedScales?.sort((a, b) => {
           const stringProperty1A: string = a[this.sortByPropertyName1];
           const stringproperty1B: string = b[this.sortByPropertyName1];
           let result = stringProperty1A.localeCompare(stringproperty1B);
@@ -86,6 +108,11 @@ export class ScalesService {
 
           if (this.sortOrder === 'desc') return -result;
           return result;
+        });
+        sortedCalibratedScales?.forEach((scale) => {
+          if (scale != null) {
+            sortedScales.push(scale);
+          }
         });
 
         return [...sortedScales, ...scaleLists.metricOrIsoScale];
