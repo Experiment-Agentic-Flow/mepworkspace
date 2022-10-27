@@ -42,10 +42,11 @@ export class SolutionListComponent implements OnInit {
       this.solutions = value;
 
       //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
-      if (this.solutions.length == 1)
+      if (this.solutions.length == 1) {
         if (this.solutions[0].uniqueArticleData[0].descriptionToDisplay == this.translocoService.translate('directConnection')) {
           this.solutionsStore.dispatch(fromQCShellAction.retrievingSolutionsShowLoadingScreen({ showRetrievingSolutionsLoading: false }))
         }
+      }
     });
   }
 
