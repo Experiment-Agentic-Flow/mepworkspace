@@ -299,7 +299,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject('');
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
-    activeCanvasService.isCanvasDisabled$ = of(false);
+    activeCanvasService.takeoffEditingDisabled$ = of(false);
     activeCanvasService.multiPageRunInprogress$ = of(false);
     activeCanvasService.currentMultiPageRunInfo$ = of();
 
@@ -514,9 +514,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
   });
 
-  it('activeDrawing$ should be activeCanvasService.isCanvasDisabled$', () => {
+  it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
     // must be defined for use in template
-    expect(component.isCanvasDisabled$).toBe(activeCanvasService.isCanvasDisabled$);
+    expect(component.takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
   });
 
   it('scales$ should be scaleService.scales$', () => {
