@@ -154,7 +154,7 @@ describe('ItemManagerComponent', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         const stateService = TestBed.inject(StateService);
-        stateService.companySettings$ = <any>of({ region: testCase.region, industry: testCase.industry});
+        stateService.companySettings$ = <any>of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]});
         stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
         component.header$ = of('');
         fixture.detectChanges();

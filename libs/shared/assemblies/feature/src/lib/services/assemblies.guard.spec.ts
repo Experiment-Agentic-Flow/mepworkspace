@@ -51,7 +51,7 @@ describe('AssembliesGuard  Guard', () => {
         tenant: '',
         regionSettings: {},
         isEditMode : false,
-        selectedIndustries: []
+        selectedIndustries: [testCase.industry]
 
       });
       const emits = [];
@@ -69,15 +69,15 @@ describe('AssembliesGuard  Guard', () => {
     { expected: false, region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical },
     { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical },
   ].forEach((testCase) =>
-   it(`should not activate and redirect to, when region is not ${testCase.region} or industry is not ${testCase.industry}`, () => {
+   it(`should not activate and redirect to and region is not ${testCase.region} or industry is not ${testCase.industry}`, () => {
     const stateService = TestBed.inject(StateService);
     stateService.applicationSettings$ = of({
-      region: Discriminator.UK,
-      industry: DiscriminatorIndustry.Electrical,
+      region: testCase.region,
+      industry: testCase.industry,
       tenant: '',
       regionSettings: {},
       isEditMode : false,
-      selectedIndustries: []
+      selectedIndustries: [testCase.industry]
     });
     const emits = [];
     const expected$ = hot('d|', { d: '' });

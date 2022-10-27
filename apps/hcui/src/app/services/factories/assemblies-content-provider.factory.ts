@@ -8,7 +8,6 @@ import { Observable, of, Subject } from 'rxjs';
 })
 export class AssembliesContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
-  readonly unsubscribe$ = new Subject();
 
   constructor(
     private discoveryElectricalProvider: DiscoveryElectricalContentProvider,
