@@ -35,7 +35,9 @@
   </div>
 
   <div *ngIf="isAcceptAllChangesEnabled$ | async" class="order-items-accept-all-changes">
-    <button class="theme-button-ghost" (click)="acceptAllChanges()">{{ t('acceptAllChanges') }}</button>
+    <button id="btnAcceptAllChanges" class="theme-button-ghost" (click)="acceptAllChanges()">
+      {{ t('acceptAllChanges') }}
+    </button>
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">

@@ -17,7 +17,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsComponent } from './order-items.component';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
@@ -138,6 +138,7 @@ describe('OrderItemsComponent', () => {
       syncOrder: () => {},
       saveOrder: () => {},
       orderSelected: () => {},
+      setOrderLinesResolution: () => {},
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -793,6 +794,143 @@ describe('OrderItemsComponent', () => {
         null,
         3000
       );
+    });
+  });
+
+  describe('Accept all changes', () => {
+    [
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
+        ] as OrderLineViewModel[],
+      },
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 },
+        ] as OrderLineViewModel[],
+      },
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 },
+        ] as OrderLineViewModel[],
+      },
+    ].forEach((testData) => {
+      it('should call setOrderLinesResolution if there is at least an order line with resolution changes pending', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+
+        spyOn(ordersFacade, 'setOrderLinesResolution');
+        ordersFacade.orderLines$ = of(testData.orderLines);
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.acceptAllChanges();
+
+        expect(ordersFacade.setOrderLinesResolution).toHaveBeenCalledTimes(1);
+        expect(ordersFacade.setOrderLinesResolution).toHaveBeenCalledOnceWith(['id-1'], ResolutionEnum.Accepted);
+      });
+    });
+
+    [
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 },
+        ] as OrderLineViewModel[],
+      },
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 },
+        ] as OrderLineViewModel[],
+      },
+      {
+        orderLines: [
+          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+        ] as OrderLineViewModel[],
+      },
+    ].forEach((testData) => {
+      it('should not call setOrderLinesResolution if there is no order line with resolution changes pending', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+
+        spyOn(ordersFacade, 'setOrderLinesResolution');
+        ordersFacade.orderLines$ = of(testData.orderLines);
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.acceptAllChanges();
+
+        expect(ordersFacade.setOrderLinesResolution).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Accept all changes button', () => {
+    [
+      { order: { isDigital: true, status: OrderStatusEnum.Draft } as OrderViewModel },
+      { order: { isDigital: true, status: OrderStatusEnum.Ordered } as OrderViewModel },
+      { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel },
+      { order: { isDigital: true, status: OrderStatusEnum.Declined } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Draft } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Ordered } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel },
+    ].forEach((testData) => {
+      it(`should not be visible when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+        ordersFacade.orderLines$ = of([
+          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+        ] as OrderLineViewModel[]);
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'));
+        expect(btnAcceptAllChanges).toBeNull();
+      });
+    });
+
+    it(`should be visible when the order is digital with changes pending status and there is no order line with resolution changes pending`, () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'));
+      expect(btnAcceptAllChanges).toBeNull();
+    });
+
+    it(`should be visible when the order is digital with changes pending status and there is at least an order line with resolution changes pending`, () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('orders.orderItems.acceptAllChanges', undefined, 'en')
+        .and.returnValue('Accept all changes');
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
+        .nativeElement as HTMLButtonElement;
+      expect(btnAcceptAllChanges).not.toBeNull();
+      expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
     });
   });
 
