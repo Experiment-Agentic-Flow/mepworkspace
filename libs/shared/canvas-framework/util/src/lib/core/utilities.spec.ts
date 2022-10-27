@@ -838,4 +838,35 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
+
+  describe('disableAll()', () => {
+    it('should disable all annotations on canvas', () => {
+      const annotations = [
+        {
+          groupType: 'groupType1',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+        {
+          groupType: 'groupType2',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      Utilities.disableAll();
+
+      annotations.forEach((annotation) => {
+        expect(annotation.set).toHaveBeenCalledWith({ selectable: false, hasControls: false, hasBorders: false });
+      });
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
 });
