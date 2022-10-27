@@ -28,6 +28,6 @@ describe('AssembliesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.assembliesDragAndDropGroup).toBeTruthy();
+    expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 });
