@@ -6,12 +6,16 @@ import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '../application-services/state.service';
-import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{
     scales$: of([]),
+  };
+
+  const drawingsFacadeStub: DrawingsFacade = <any>{
+    allCalibratedDrawingScales$: of([]),
   };
 
   const estimatesFacadeStub: EstimatesFacade = <any>{
@@ -39,6 +43,7 @@ describe('ScalesService', () => {
         { provide: StateService, usefactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
       ],
     })
   );
@@ -146,8 +151,28 @@ describe('ScalesService', () => {
       },
     ];
 
+    const testCalibratedScalesMock = <any[]>[
+      {
+        name: 'calibrated 1',
+        screenLength: 1,
+        screenUnitType: 'Inches',
+        drawingLength: 3,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Calibrated,
+      },
+      {
+        name: 'calibrated 2',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Calibrated,
+      },
+    ];
+
     beforeEach(() => {
       scalesFacadeStub.scales$ = of(testScalesSortMock);
+      drawingsFacadeStub.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
 
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
@@ -165,12 +190,14 @@ describe('ScalesService', () => {
       const emits = [];
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name A');
       expect(emits[0][1].name).toEqual('Name B');
       expect(emits[0][2].name).toEqual('Name C');
       expect(emits[0][3].name).toEqual('Name D');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 1');
+      expect(emits[0][5].name).toEqual('calibrated 2');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by ascending name when stored in user customization', () => {
@@ -192,12 +219,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name A');
       expect(emits[0][1].name).toEqual('Name B');
       expect(emits[0][2].name).toEqual('Name C');
       expect(emits[0][3].name).toEqual('Name D');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 1');
+      expect(emits[0][5].name).toEqual('calibrated 2');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by ascending screenLength when stored in user customization', () => {
@@ -219,12 +248,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name C');
       expect(emits[0][1].name).toEqual('Name D');
       expect(emits[0][2].name).toEqual('Name A');
       expect(emits[0][3].name).toEqual('Name B');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 1');
+      expect(emits[0][5].name).toEqual('calibrated 2');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by ascending drawingLength when stored in user customization', () => {
@@ -246,12 +277,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name D');
       expect(emits[0][1].name).toEqual('Name A');
       expect(emits[0][2].name).toEqual('Name C');
       expect(emits[0][3].name).toEqual('Name B');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 1');
+      expect(emits[0][5].name).toEqual('calibrated 2');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by descending name when stored in user customization', () => {
@@ -273,12 +306,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name D');
       expect(emits[0][1].name).toEqual('Name C');
       expect(emits[0][2].name).toEqual('Name B');
       expect(emits[0][3].name).toEqual('Name A');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 2');
+      expect(emits[0][5].name).toEqual('calibrated 1');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by descending screenLength when stored in user customization', () => {
@@ -300,12 +335,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name B');
       expect(emits[0][1].name).toEqual('Name A');
       expect(emits[0][2].name).toEqual('Name D');
       expect(emits[0][3].name).toEqual('Name C');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 2');
+      expect(emits[0][5].name).toEqual('calibrated 1');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
     it('should sort by descending drawingLength when stored in user customization', () => {
@@ -327,12 +364,14 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
-      expect(emits[0].length).toEqual(5);
+      expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name B');
       expect(emits[0][1].name).toEqual('Name C');
       expect(emits[0][2].name).toEqual('Name A');
       expect(emits[0][3].name).toEqual('Name D');
-      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+      expect(emits[0][4].name).toEqual('calibrated 2');
+      expect(emits[0][5].name).toEqual('calibrated 1');
+      expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
   });
 });

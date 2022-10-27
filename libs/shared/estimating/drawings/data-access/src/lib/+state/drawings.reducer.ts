@@ -11,6 +11,7 @@ export interface DrawingsState {
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
+  calibratedScales?: Scale[];
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
@@ -41,6 +42,7 @@ export const initialState: DrawingsState = {
   nextSelectedIds: [],
   loaded: false,
   scales: [],
+  calibratedScales: [],
   uoms: [],
   scalesLoaded: false,
   uomsLoaded: false,
@@ -120,6 +122,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
+        calibratedScales: [],
       };
       break;
     }
@@ -212,6 +215,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         selectedDrawingIds: [],
         loaded: false,
         selectedId: null,
+        calibratedScales: [],
       };
       break;
     }
