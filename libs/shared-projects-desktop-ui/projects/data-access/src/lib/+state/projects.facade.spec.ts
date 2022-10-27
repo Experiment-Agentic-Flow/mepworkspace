@@ -42,4 +42,15 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalled();
     });
   });
+
+  describe('setCustomersDirectConnectLicenseId', () => {
+    it('should dispatch an action to setCustomersDirectConnectLicenseId', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      subject.setCustomersDirectConnectLicenseId('mockLicenseId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId: 'mockLicenseId'}));
+    });
+  });
 });
