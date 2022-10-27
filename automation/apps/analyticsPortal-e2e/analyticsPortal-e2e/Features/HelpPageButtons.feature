@@ -65,34 +65,6 @@ Scenario: Check button operation : Licensing Portal
 
 @Ignore
 @All
-Scenario: Check button operation : Introduction Video
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-	When Click button: Introduction Video
-	Then Verify the expected video opens and plays
-  When Click button: Content Placement Video
-  Then Verify the expected video opens and plays
-
-    Examples:
-		| UserRole     | 
-		| Internal     |
-
-
-@Ignore
-@All
-Scenario: Check button operation : Content Placement Video
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Content Placement Video
-  Then Verify the expected video opens and plays
-
-    Examples:
-		| UserRole     | 
-		| Internal     |
-
-
-@Ignore
-@All
 Scenario: Check button operation : Manufacturer-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
