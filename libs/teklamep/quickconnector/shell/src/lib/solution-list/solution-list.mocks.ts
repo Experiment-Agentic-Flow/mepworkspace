@@ -86,7 +86,7 @@ export class SolutionListMocks {
         nodeSolutionJson: '[{"elements":[{"connectors":[{"$id":"1","connectionIds":["f9b535ed-e075-47eb-b8c6-95d9b7ca5198"],"id":"9b7c297a-5be8-4d58-a44c-8df8b17fed7d.0","propertySet":{"direction":{"X":1,"Y":-4.0445324972744215e-21,"Z":6.12323399573677e-17},"upDirection":{"X":-6.12323399573677e-17,"Y":-7.498551257120432e-33,"Z":1},"origin":{"X":0,"Y":0,"Z":0},"shape":"Rectangular","width":220,"innerWidth":0,"height":80,"innerHeight":0,"connectionType":4,"systemType":""}}],"id":"9b7c297a-5be8-4d58-a44c-8df8b17fed7d","propertySet":{"category":16,"trimbleId":"db8aa449-01fb-4074-b819-c4d4ad57e793","tradeDisciplines":"Sheet Metal","pipeLength":617.5838404389178,"isInputElement":true}},{"connectors":[{"$id":"2","connectionIds":["f9b535ed-e075-47eb-b8c6-95d9b7ca5198"],"id":"efd15bbe-d7fb-43b6-910b-6be9f9d6d4bb.0","propertySet":{"direction":{"X":-1,"Y":1.22464679914735e-16,"Z":6.12323399573677e-17},"upDirection":{"X":6.12323399573677e-17,"Y":0,"Z":1},"origin":{"X":182.41615956108217,"Y":0,"Z":0},"connectionType":0,"systemType":""}}],"id":"efd15bbe-d7fb-43b6-910b-6be9f9d6d4bb","propertySet":{"category":26,"trimbleId":"2b2b3243-785e-4da7-bed2-69fb76138292","tradeDisciplines":"Sheet Metal","isInputElement":true}}],"connections":[{"connectors":[{"$ref":"1"},{"$ref":"2"}],"id":"f9b535ed-e075-47eb-b8c6-95d9b7ca5198","propertySet":{}}],"id":"20154574-323a-4106-8213-591a472956de","propertySet":{}}]',
         uniqueArticleData: [
           {
-            count: 1,
+            count: 0,
             descriptionToDisplay: 'directConnection'
           }
         ]

@@ -27,7 +27,6 @@ const initialState = {
 describe('SolutionListComponent', () => {
   let component: SolutionListComponent;
   let fixture: ComponentFixture<SolutionListComponent>;
-  let translocoService: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -67,7 +66,6 @@ describe('SolutionListComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SolutionListComponent);
     component = fixture.componentInstance;
-    translocoService = TestBed.inject(TranslocoService);
     fixture.detectChanges();
   });
 
@@ -93,7 +91,6 @@ describe('SolutionListComponent', () => {
   });
 
   it('ngOnInit method - Direct connection', () => {
-    spyOn((translocoService as any), 'translate').withArgs('directConnection').and.returnValue('directConnection');
     spyOn((component as any).solutionsStore, 'dispatch').and.callFake(() => {});
     (component as any).solutionsStore = {
       pipe() {
