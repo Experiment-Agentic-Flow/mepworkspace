@@ -102,7 +102,7 @@ import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } fro
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,

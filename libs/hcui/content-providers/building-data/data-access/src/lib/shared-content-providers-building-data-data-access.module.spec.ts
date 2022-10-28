@@ -5,7 +5,7 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from './shared-con
 describe('SharedContentProvidersBuildingDataDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProvidersBuildingDataDataAccessModule.forRoot(<any>{})]
+      imports: [SharedContentProvidersBuildingDataDataAccessModule.forRoot(<any>{})],
     }).compileComponents();
   }));
 

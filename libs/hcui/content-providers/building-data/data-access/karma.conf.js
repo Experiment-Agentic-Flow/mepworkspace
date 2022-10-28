@@ -4,18 +4,12 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
-module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+module.exports = function (config) {
+  const baseConfig = getBaseKarmaConfig('hcui/content-providers/building-data/data-access');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-content-providers-building-data-data-access',
-      outputFile: 'shared-content-providers-building-data-data-access.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-content-providers-building-data-data-access/coverage'),
       check: {
         emitWarning: false,
         global: {
@@ -23,8 +17,8 @@ module.exports = function(config) {
           branches: 100,
           functions: 86,
           lines: 100,
-        }
-      }
-    }
+        },
+      },
+    },
   });
 };

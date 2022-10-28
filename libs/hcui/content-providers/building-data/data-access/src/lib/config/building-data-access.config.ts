@@ -1,4 +1,3 @@
 export abstract class BuildingDataDataAccessConfig {
-    buildingDataURI: string;
-  }
-  
+  buildingDataURI: string;
+}
