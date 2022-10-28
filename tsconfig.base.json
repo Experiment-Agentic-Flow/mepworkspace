@@ -61,6 +61,9 @@
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/luckins/data-access": [
+        "libs/hcui/content-providers/luckins/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/my-content/data-access": [
         "libs/hcui/content-providers/my-content/data-access/src/index.ts"
@@ -149,9 +152,6 @@
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/luckins/data-access": [
-        "libs/shared/content-providers/luckins/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/content-providers/topaz/data-access": [
         "libs/shared/content-providers/topaz/data-access/src/index.ts"

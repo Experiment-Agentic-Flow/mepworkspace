@@ -1,4 +1,3 @@
-
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -107,7 +106,7 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -563,11 +562,10 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
-    CtuiContentProvidersFeatureModule
+    CtuiContentProvidersFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
   constructor() {}
 }
- 
