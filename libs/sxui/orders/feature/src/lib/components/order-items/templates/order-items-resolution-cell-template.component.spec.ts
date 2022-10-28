@@ -71,7 +71,7 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
         expect: false,
       },
     ].forEach((testData) => {
-      it('should verify if an order line has the same id with the cell and resolution is accepted', () => {
+      it('should verify if an order line has the resolution accepted', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.orderLines$ = of(testData.orderLines);
 
@@ -103,7 +103,7 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
         expect: false,
       },
     ].forEach((testData) => {
-      it('should verify if an order line has the same id with the cell and resolution is declined', () => {
+      it('should verify if an order line has the resolution declined', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.orderLines$ = of(testData.orderLines);
 
