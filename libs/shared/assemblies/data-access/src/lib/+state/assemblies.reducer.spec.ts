@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
@@ -70,7 +70,7 @@ describe('Assemblies Reducer', () => {
       folders: expectedFolders,
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     });
   });
 
@@ -89,7 +89,7 @@ describe('Assemblies Reducer', () => {
       folders: expectedFolders,
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     });
   });
 
@@ -107,7 +107,12 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, editFolderAction);
-    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None, isSpinnerVisible: true });
+    expect(newState).toEqual({
+      ...initialState,
+      error: null,
+      saveFolderStatus: FolderStatusMode.None,
+      isSpinnerVisible: true,
+    });
   });
 
   it('editFolderSuccess - should  set the edited folder', () => {
@@ -162,7 +167,7 @@ describe('Assemblies Reducer', () => {
       error: null,
       saveFolderStatus: FolderStatusMode.Done,
       selectedFolder: editedFolder,
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     });
   });
 
@@ -177,7 +182,7 @@ describe('Assemblies Reducer', () => {
       ...initialState,
       error: { error: 'error' },
       saveFolderStatus: FolderStatusMode.Pending,
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     });
   });
 
@@ -263,7 +268,7 @@ describe('Assemblies Reducer', () => {
       ...initialState,
       error: { error: 'error' },
       saveFolderStatus: FolderStatusMode.Pending,
-      isSpinnerVisible: false
+      isSpinnerVisible: false,
     });
   });
 
@@ -276,7 +281,12 @@ describe('Assemblies Reducer', () => {
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None, isSpinnerVisible: true });
+    expect(newState).toEqual({
+      ...initialState,
+      error: null,
+      saveFolderStatus: FolderStatusMode.None,
+      isSpinnerVisible: true,
+    });
   });
 
   it('resetError - should  set error on null', () => {
@@ -616,7 +626,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        destinationFolderId: '2'
+        destinationFolderId: '2',
       });
       const newState = reducer(initialState, action);
 
@@ -648,7 +658,7 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
-        isSpinnerVisible: false
+        isSpinnerVisible: false,
       });
     });
   });

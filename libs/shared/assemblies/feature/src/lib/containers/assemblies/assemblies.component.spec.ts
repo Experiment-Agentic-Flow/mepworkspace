@@ -2,7 +2,6 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesComponent } from './assemblies.component';
 
-
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
@@ -10,9 +9,8 @@ describe('AssembliesComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [AssembliesComponent]
-    })
-      .compileComponents();
+      declarations: [AssembliesComponent],
+    }).compileComponents();
   });
 
   it('should create', () => {

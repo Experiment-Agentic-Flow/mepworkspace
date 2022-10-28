@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 

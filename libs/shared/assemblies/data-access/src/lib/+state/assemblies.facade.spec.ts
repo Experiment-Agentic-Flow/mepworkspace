@@ -4,7 +4,9 @@ import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
-  FolderStatusMode, MeasureType, TopazItem
+  FolderStatusMode,
+  MeasureType,
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -27,7 +29,7 @@ describe('AssembliesFacade', () => {
   };
 
   const router: Router = {
-    navigate: () => { },
+    navigate: () => {},
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -393,7 +395,7 @@ describe('AssembliesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationFolderId: 'destinationFolderId'
+          destinationFolderId: 'destinationFolderId',
         })
       );
     });

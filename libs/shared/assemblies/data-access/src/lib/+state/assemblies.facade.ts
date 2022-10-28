@@ -9,7 +9,7 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) { }
+  constructor(protected store: Store<AssembliesPartialState>) {}
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);

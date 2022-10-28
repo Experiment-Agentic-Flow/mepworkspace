@@ -210,9 +210,7 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService
-        .editFolder('123-tt894-sjjf-3756', 'new name', 'id')
-        .subscribe((res) => result.push(res));
+      assembliesService.editFolder('123-tt894-sjjf-3756', 'new name', 'id').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://asset.service/folders/rename');
       request.flush(editedFolder);
@@ -231,7 +229,6 @@ describe('AssembliesService', () => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
-
 
       const result = [];
       assembliesService.moveAssembly('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
