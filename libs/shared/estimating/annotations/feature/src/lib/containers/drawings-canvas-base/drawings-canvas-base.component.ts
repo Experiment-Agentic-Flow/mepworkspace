@@ -139,7 +139,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   filterAndViewsPanelTitleText: string;
 
-  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
+  takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
