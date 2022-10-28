@@ -166,7 +166,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   mergeClLists: DropdownItem[] = [];
   costLibraries: CostLibraryDto[] = [];
-  mergeDisabled = true;
+  loadLibraries = true;
+  selectedItem;
 
   private unsubscribe = new Subject<void>();
 
@@ -306,6 +307,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe(costLibraries => {
+      this.loadLibraries = false;
       this.costLibraries = costLibraries
         .filter(costLibrary => costLibrary.isOnline === true)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
@@ -315,6 +317,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
       this.isLeftMenuExpand = isMenuExpand;
     });
+
+    if(!this.loadLibraries) {
+      this.costLibraryFacade.loadAll();
+    }
+
   }
 
   private loadLibrary() {
@@ -1644,12 +1651,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onMergeClicked() {
     //TODO:  
-    this.mergeClLists = [...this.mergeClLists];
+    this.selectedItem = undefined;
     this.mergeModal.show();
   }
 
   onMergeCancel() {
-    this.mergeDisabled = false;
+    this.selectedItem = undefined;
     this.mergeModal.hide();
   }
 
@@ -1658,9 +1665,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.mergeModal.hide();
   }
 
-  onSelectedLibrary() {
+  onSelectedLibrary(selectedLibrary) {
     //TODO:
-    this.mergeDisabled = false;
+    this.selectedItem = selectedLibrary;
   }
 
   initMergeDropdown() {
