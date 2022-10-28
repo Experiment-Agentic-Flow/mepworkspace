@@ -931,7 +931,7 @@ describe('OrderItemsComponent', () => {
       );
     });
 
-    it('should display the error-toast message when order contains items with invalid price quantity', () => {
+    it('should display the error-toast message when order contains items with invalid quantity', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
