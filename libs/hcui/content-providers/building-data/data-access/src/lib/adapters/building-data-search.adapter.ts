@@ -8,9 +8,7 @@ import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 @Injectable({ providedIn: SharedContentProvidersBuildingDataDataAccessModule })
 export class BuildingDataSearchAdapter implements ContentSearchAdapter {
-
-  constructor(private buildingDataSearchService: BuildingDataSearchService) {
-  }
+  constructor(private buildingDataSearchService: BuildingDataSearchService) {}
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
@@ -22,12 +20,12 @@ export class BuildingDataSearchAdapter implements ContentSearchAdapter {
       recordCount: 1000,
       startRecordIndex: 0,
       productDisciplineID: 2,
-      unitsOriginID: 1
-    }
+      unitsOriginID: 1,
+    };
     return this.buildingDataSearchService.search(fittingDataFilter).pipe(
-      map(items => {
+      map((items) => {
         const mapped: SearchResults = {
-          data: items.map(item => ({ id: item.fittingEntryID, ...item}))
+          data: items.map((item) => ({ id: item.fittingEntryID, ...item })),
         };
         return mapped;
       })
