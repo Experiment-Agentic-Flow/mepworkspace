@@ -1,3 +1,4 @@
+import { CompanySettings } from './../../../../../../../data-models/estimate-models/src/lib/models/settings-models/company-settings.model';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -154,7 +155,7 @@ describe('ItemManagerComponent', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
         const stateService = TestBed.inject(StateService);
-        stateService.companySettings$ = <any>of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]});
+        stateService.companySettings$ = of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]} as CompanySettings);
         stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
         component.header$ = of('');
         fixture.detectChanges();
