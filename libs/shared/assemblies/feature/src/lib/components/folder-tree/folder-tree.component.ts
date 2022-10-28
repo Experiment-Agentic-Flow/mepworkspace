@@ -105,10 +105,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       onDragStart: this.onDragStart,
       onDragChange: this.onDragChange,
     };
-
-    //check what object should use as type for this because on Ut is a warning;
-    //ERROR: 'NG0303: Can't bind to 'allowDropInsideItem' since it isn't a known property of 'dxo-row-dragging' (used in the 'FolderTreeComponent' component template).
-    //this.drag.allowDropInsideItem = true;
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

@@ -138,7 +138,7 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  describe('Grid configuration', () => {
+  describe('Grid configuration-setupGridOptions', () => {
     it('should set grid configurations', () => {
       const assembliesService = TestBed.inject(AssembliesService);
       const assembly: Assembly = {
@@ -167,6 +167,12 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
       expect(mepGrid.gridOptions.columnAutoWidth).toEqual(false);
+      expect(mepGrid.gridOptions.rowDragging.group).toEqual('none');
+      expect(mepGrid.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.allowReordering).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.showDragIcons).toBeFalse();
+      expect(typeof mepGrid.gridOptions.rowDragging.onDragStart).toEqual('function');
+      expect(typeof mepGrid.gridOptions.rowDragging.onRemove).toEqual('function');
     });
 
     it('should configure the grid toolBar', () => {
