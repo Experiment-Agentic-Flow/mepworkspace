@@ -756,7 +756,7 @@ describe('OrderItemsComponent', () => {
       expect(btnSyncToERP.disabled).toBeFalsy();
     });
 
-    it('should display the error-toast message when order doesn`t have valid costCode', () => {
+    it('should display the error-toast message when order items don`t have a valid cost code', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
