@@ -486,7 +486,7 @@
     },
     "mergeLibrary": {
       "mergeCostLibrary": "Merge Cost Library",
-      "noCostLibrariesFound": "Cost Libraries Not Found",
+      "noCostLibrariesFound": "No other Cost Libraries found",
       "merge": "Merge"
     },
     "editAssembly": "Edit Assembly",

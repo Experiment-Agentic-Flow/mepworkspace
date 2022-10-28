@@ -1545,8 +1545,8 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('on selected Library', () => {
-    component.onSelectedLibrary();
-    expect(component.mergeDisabled).toBeFalsy();
+    component.onSelectedLibrary(undefined);
+    expect(component.selectedItem).toBeDefined();
   });
   
   
