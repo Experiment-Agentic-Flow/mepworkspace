@@ -351,29 +351,29 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string, wrongQuantityMessage: string;
 
-    let countWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
-    let countWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
-    let invalidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesCountWithWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
+    const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(countWrongPrice !== 0) {
-      countWrongPrice > 1 ? wrongPriceMessage = this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
-        : wrongPriceMessage = this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+    if(orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
 
       return false;
     }
 
-    if(countWrongQuantity !== 0) {
-      countWrongQuantity > 1 ? wrongQuantityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
-        : wrongQuantityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemWarning`);
+    if(orderLinesCountWithWrongQuantity !== 0) {
+      wrongQuantityMessage = orderLinesCountWithWrongQuantity > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
+        : this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemWarning`);
 
       this.toastService.error(wrongQuantityMessage, null, 3000);
 
       return false;
     }
 
-    if(!invalidCostCode) {
+    if(!orderLinesValidCostCode) {
       this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
       return false;
     }
