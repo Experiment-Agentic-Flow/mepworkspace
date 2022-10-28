@@ -349,7 +349,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private validateOrderItems(): boolean {
-    let wrongPriceMessage: string, wrongQunatityMessage: string;
+    let wrongPriceMessage: string, wrongQuantityMessage: string;
 
     let countWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
     let countWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
@@ -365,10 +365,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if(countWrongQuantity !== 0) {
-      countWrongQuantity > 1 ? wrongQunatityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
-        : wrongQunatityMessage = this.translocoService.translate(`${this.translationBaseSelector}.qunatityOfItemWarning`);
+      countWrongQuantity > 1 ? wrongQuantityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
+        : wrongQuantityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemWarning`);
 
-      this.toastService.error(wrongQunatityMessage, null, 3000);
+      this.toastService.error(wrongQuantityMessage, null, 3000);
 
       return false;
     }
