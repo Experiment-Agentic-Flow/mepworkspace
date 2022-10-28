@@ -52,7 +52,7 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(stateService);
 
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -732,7 +732,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId'
+          destinationFolderId: 'folderId',
         }),
       });
 
@@ -757,13 +757,11 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId'
+          destinationFolderId: 'folderId',
         }),
       });
 
-      expect(subject.moveAssembly$).toBeObservable(
-        hot('-a', { a: AssembliesActions.moveAssemblyFailure() })
-      );
+      expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
     });

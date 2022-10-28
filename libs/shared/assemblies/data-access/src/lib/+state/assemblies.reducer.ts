@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -34,7 +34,7 @@ export const initialState: AssembliesState = {
   error: null,
   saveFolderStatus: null,
   topazItems: [],
-  isSpinnerVisible: false
+  isSpinnerVisible: false,
 };
 
 const assembliesReducer = createReducer(
