@@ -95,7 +95,11 @@
     "syncCompleted": "Sync to ERP Completed",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
     "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
-    "syncedOn": "Synced on"
+    "syncedOn": "Synced on",
+    "priceOfItemWarning": "The price of item is 0. Please remove this item.",
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
+    "qunatityOfItemWarning": "The quantity of item is 0. Please remove this item.",
+    "quantityOfItemsWarning": "The quantity of items is 0. Please remove these items."
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"

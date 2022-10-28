@@ -52,7 +52,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
-  orderCanBeSync = false;
   isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
@@ -311,9 +310,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   public syncOrder() {
-    this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
-
-    if (this.orderCanBeSync) {
+    if (this.validateOrderItems()) {
       const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
       const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
       const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
@@ -348,13 +345,40 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             );
           });
         });
-    } else {
-      this.toastService.error(
-        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
-        null,
-        3000
-      );
     }
+  }
+
+  private validateOrderItems(): boolean {
+    let wrongPriceMessage: string, wrongQunatityMessage: string;
+
+    let countWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    let countWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
+    let invalidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+
+    if(countWrongPrice !== 0) {
+      countWrongPrice > 1 ? wrongPriceMessage = this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+        : wrongPriceMessage = this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+
+      this.toastService.error(wrongPriceMessage, null, 3000);
+
+      return false;
+    }
+
+    if(countWrongQuantity !== 0) {
+      countWrongQuantity > 1 ? wrongQunatityMessage = this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
+        : wrongQunatityMessage = this.translocoService.translate(`${this.translationBaseSelector}.qunatityOfItemWarning`);
+
+      this.toastService.error(wrongQunatityMessage, null, 3000);
+
+      return false;
+    }
+
+    if(!invalidCostCode) {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+      return false;
+    }
+
+    return true;
   }
 
   private setVisibilityOfSyncButton() {
