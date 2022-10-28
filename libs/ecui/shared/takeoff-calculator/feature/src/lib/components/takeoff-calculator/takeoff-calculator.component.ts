@@ -107,11 +107,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   @Input("variableLinkStatus") set setVariableLinkStatus(canvasLink: CanvasLink) {
-    console.log('setVariableLinkStatus ',canvasLink )
     if (canvasLink) {
-      this.variablesList.forEach((v) => {
-        if (v.id == canvasLink.variableId) {
-          v.linked = canvasLink.annotationId != null;
+      this.variablesList.forEach((variable) => {
+        if (variable.id == canvasLink.variableId) {
+          variable.linked = canvasLink.annotationId != null;
         }
       });
 

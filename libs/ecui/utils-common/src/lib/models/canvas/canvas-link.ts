@@ -3,6 +3,5 @@ export class CanvasLink {
     variableId: string;
     annotationId: string;
     variableName: string;
-    linked: boolean; // for UI
   }
   

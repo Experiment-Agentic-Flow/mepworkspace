@@ -346,7 +346,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  newChanges: TakeoffVariable;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
   selectedEstimateItem: EstimateItem;
@@ -746,7 +745,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
-          console.log('gridSelectedItemChanged when opening calc -> estimateItem', estimateItem)
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
 
@@ -1029,11 +1027,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
-    this.estimateItemFacade.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateItem) => {
-      this.selectedEstimateItem = estimateItem;
-    });
-
-
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
         if (change.key === this.variableKey) {
@@ -1041,17 +1034,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           let newValue: string;
           let oldCanvasLink: CanvasLink;
           let newCanvasLink: CanvasLink;
-
           const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-
-          this.newChanges = JSON.parse(change.value.value).variable;
+          const newChange: TakeoffVariable = JSON.parse(change.value.value).variable;
 
           if (Object.keys(estimateItem.canvasLinks).length >= 1) {
             Object.keys(estimateItem.canvasLinks).forEach((key) => {
-              if (this.newChanges.variable.name == key) {
-                oldCanvasLink = new CanvasLink(); 
+              if (newChange.variable.name == key) {
+                oldCanvasLink = new CanvasLink();
                 oldCanvasLink = estimateItem.canvasLinks[key];
-              } 
+              }
             });
           }
 
@@ -1062,10 +1053,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           }
 
           newCanvasLink = new CanvasLink();
-          newCanvasLink.annotationId = this.newChanges.annotationId;
-          newCanvasLink.drawingId = this.newChanges.drawingId;
-          newCanvasLink.variableId = this.newChanges.variable.id;
-          newCanvasLink.variableName = this.newChanges.variable.name;
+          newCanvasLink.annotationId = newChange.annotationId;
+          newCanvasLink.drawingId = newChange.drawingId;
+          newCanvasLink.variableId = newChange.variable.id;
+          newCanvasLink.variableName = newChange.variable.name;
 
           newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
 
@@ -1081,15 +1072,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           if (trackableChangeUpdate.fromValues.canvasLinks == null) {
             trackableChangeUpdate.fromValues = {};
-          }  
+          }
 
           estimateItem.canvasLinks[newCanvasLink.variableName] = newCanvasLink;
 
           // To update selected estimate item with updated canvaslinks
-          this.estimateItemFacade.selectEstimateItem(estimateItem);
+         this.estimateItemFacade.selectEstimateItem(estimateItem);
 
           this.variablesLink = newCanvasLink;
-          
+
           this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
 
