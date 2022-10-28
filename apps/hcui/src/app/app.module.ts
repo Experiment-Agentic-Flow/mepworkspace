@@ -1,4 +1,3 @@
-
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -103,11 +102,11 @@ import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } fro
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -563,11 +562,10 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
-    CtuiContentProvidersFeatureModule
+    CtuiContentProvidersFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
   constructor() {}
 }
- 
