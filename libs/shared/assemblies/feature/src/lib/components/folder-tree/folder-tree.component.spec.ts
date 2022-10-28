@@ -995,6 +995,9 @@ describe('FolderTreeComponent', () => {
       component.configureTree();
 
       expect(component.treeList.rowDragging.group).toEqual('testGroup');
+      expect(typeof component.treeList.rowDragging.onAdd).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragStart).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragChange).toEqual('function');
     });
   });
 
