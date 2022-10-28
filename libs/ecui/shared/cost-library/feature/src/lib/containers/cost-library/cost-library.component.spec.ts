@@ -1546,7 +1546,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('on selected Library', () => {
     component.onSelectedLibrary(undefined);
-    expect(component.selectedItem).toBeDefined();
+    expect(component.selectedItem).toBeUndefined();
   });
   
   
