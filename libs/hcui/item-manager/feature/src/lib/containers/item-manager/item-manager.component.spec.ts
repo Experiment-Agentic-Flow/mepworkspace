@@ -1,4 +1,3 @@
-import { CompanySettings } from './../../../../../../../data-models/estimate-models/src/lib/models/settings-models/company-settings.model';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -30,6 +29,7 @@ import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-n
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
