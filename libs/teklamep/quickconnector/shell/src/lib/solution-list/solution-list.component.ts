@@ -37,13 +37,20 @@ export class SolutionListComponent implements OnInit {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
     this.solutionsStore
       .pipe(select(fromQCState.getShowLoadingScreen))
-      .subscribe((value) => (this.showLoadingScreen = value));
+      .subscribe((value) => {
+        console.log('Changed Loading screen value ' + value);
+        this.showLoadingScreen = value});
     this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
       this.solutions = value;
-
+      console.log('Solutions: ');
+      console.log(this.solutions);
       //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
       if (this.solutions.length == 1) {
+        console.log('Hide wrapper - 1 connection');
         if (this.solutions[0].uniqueArticleData[0].descriptionToDisplay == this.translocoService.translate('directConnection')) {
+          console.log(this.solutions[0].uniqueArticleData[0].descriptionToDisplay);
+          console.log(this.translocoService.translate('directConnection'));
+          console.log('dispatch - hide loading wrapper');
           this.solutionsStore.dispatch(fromQCShellAction.retrievingSolutionsShowLoadingScreen({ showRetrievingSolutionsLoading: false }))
         }
       }
