@@ -795,7 +795,7 @@ describe('OrderItemsComponent', () => {
       );
     });
 
-    it('should display the error-toast message when order doesn`t contain item with valid price', () => {
+    it('should display the error-toast message when order contains an item with invalid price', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
@@ -835,7 +835,7 @@ describe('OrderItemsComponent', () => {
       );
     });
 
-    it('should display the error-toast message when order doesn`t contain item with valid quantity', () => {
+    it('should display the error-toast message when order contains an item with invalid qunatity', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
@@ -875,7 +875,7 @@ describe('OrderItemsComponent', () => {
       );
     });
 
-    it('should display the error-toast message when order doesn`t contain items with valid price', () => {
+    it('should display the error-toast message when order contains items with invalid price', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
@@ -931,7 +931,7 @@ describe('OrderItemsComponent', () => {
       );
     });
 
-    it('should display the error-toast message when order doesn`t contain items with valid quantity', () => {
+    it('should display the error-toast message when order contains items with invalid price quantity', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
