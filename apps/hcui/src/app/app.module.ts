@@ -1,3 +1,4 @@
+
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -304,6 +305,17 @@ import { AutomaticFittingsDataAccessStateService } from './module-services/autom
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
+import { AssetManagerConfig, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { assembliesConfig } from './module-configs/assemblies.config';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesStateService } from './module-services/assemblies-state.service';
+import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
+import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -439,6 +451,13 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    {
+      provide: AssetManagerConfig,
+      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+    },
+    { provide: CtuiContentProvidersStateServiceInterface, useExisting: CtuiContentProvidersStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
@@ -542,6 +561,9 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedAssembliesFeatureModule,
+    SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
+    CtuiContentProvidersFeatureModule
   ],
   bootstrap: [AppComponent],
 })
