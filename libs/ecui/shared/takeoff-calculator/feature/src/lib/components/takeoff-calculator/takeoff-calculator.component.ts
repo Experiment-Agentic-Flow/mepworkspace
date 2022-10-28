@@ -631,10 +631,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.drawingId = this.selectedAnnotationGroup.drawingId;
         this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
         this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-        variable.isReadOnly = true;
       } else {
         variable.textInputLogic.setValueDirect('');
-        variable.isReadOnly = false;
         variable.annotationId = null;
         variable.drawingId = null;
         this.quantityResult.setValueDirect(0);

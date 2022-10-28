@@ -1085,6 +1085,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           estimateItem.canvasLinks[newCanvasLink.variableName] = newCanvasLink;
 
+          // To update selected estimate item with updated canvaslinks
+          this.estimateItemFacade.selectEstimateItem(estimateItem);
+
           this.variablesLink = newCanvasLink;
           
           this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);

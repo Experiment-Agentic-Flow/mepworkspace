@@ -4,7 +4,6 @@ import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/
 export class TakeoffVariable {
   variable: Variable;
   textInputLogic: TextInputLogic;
-  isReadOnly: boolean = false;
   linked: boolean = false;
   annotationId: string;
   drawingId: string;
