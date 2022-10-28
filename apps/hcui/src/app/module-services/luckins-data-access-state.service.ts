@@ -1,4 +1,4 @@
-import { StateService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { StateService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -12,32 +12,36 @@ export class LuckinsDataAccessStateService extends StateService {
   customerIdentifier$: Observable<string>;
   favoriteIdentifier$: Observable<string>;
 
-  constructor(private estimateFacade: EstimatesFacade,
+  constructor(
+    private estimateFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private itemManagerFacade: ItemManagerFacade) {
+    private itemManagerFacade: ItemManagerFacade
+  ) {
     super();
 
-    this.customerIdentifier$ =
-    combineLatest([this.appSettingsFacade.applicationSettings$,this.estimateFacade.selectedEstimate$,this.itemManagerFacade.selectedFavorite$])
-    .pipe(
+    this.customerIdentifier$ = combineLatest([
+      this.appSettingsFacade.applicationSettings$,
+      this.estimateFacade.selectedEstimate$,
+      this.itemManagerFacade.selectedFavorite$,
+    ]).pipe(
       take(1),
-      map(([companySettings, selectedEstimate,selectedFavorite]) => {
+      map(([companySettings, selectedEstimate, selectedFavorite]) => {
         let customerIdentifier = '';
 
         // Swiss region historically had a single registered identifier and was subsequently updated to have two language specific identifiers.
         // The additional check for both language specific identifiers will determine if we will treat as single identifier or a language specifc.
-        if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).filter(key => key === 'DECH' || key === 'FRCH').length == 2) {
+        if (
+          companySettings.region === 'CH' &&
+          Object.keys(companySettings.regionSettings).filter((key) => key === 'DECH' || key === 'FRCH').length == 2
+        ) {
           const settings = companySettings.regionSettings as CHSettings;
 
           let contentLanguage;
-          if (selectedEstimate){
+          if (selectedEstimate) {
             contentLanguage = selectedEstimate.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
-          }
-          else if (selectedFavorite){
-
+          } else if (selectedFavorite) {
             contentLanguage = selectedFavorite.language === 'fr-CH' ? 'FRCH' : 'DECH';
-          }
-          else{
+          } else {
             //Default to German if both selectedEstimate and selectedFavourite are null
             contentLanguage = 'DECH';
           }
