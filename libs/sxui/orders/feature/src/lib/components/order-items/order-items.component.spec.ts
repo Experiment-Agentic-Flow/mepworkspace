@@ -841,7 +841,7 @@ describe('OrderItemsComponent', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('orders.orderItems.qunatityOfItemWarning')
+        .withArgs('orders.orderItems.quantityOfItemWarning')
         .and.returnValue('The quantity of item is 0. Please remove this item.');
 
       const orderLineViews = [
