@@ -981,7 +981,8 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "favoriteLists": "Listes préférées"
+    "favoriteLists": "Listes préférées",
+    "assemblyLibrary": "Bibliothèque des assemblages"
   },
   "eula": {
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
