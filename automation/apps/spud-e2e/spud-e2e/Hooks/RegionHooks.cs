@@ -44,10 +44,18 @@ namespace spud_e2e.Hooks
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new LoginHelper(webDriverManager).LoginToSite(
-          login.UserName,
-          login.Password);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
+          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
+
+          string url = ConfigurationHelper.EnvironmentConfiguration.BaseUrl;
+          foreach (UrlQueryParam queryParam in login.AdditionalUrlQueryParams)
+          {
+            // Pass in the license id
+            url += $"?{queryParam.Name}={queryParam.Value}";
+          }
+          // This call is required because the UI is expecting for the licenseId to be passed in the url
+          webDriverManager.WebDriver.Navigate().GoToUrl(url);
+
           _projectsPage.WaitUntilCreateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }

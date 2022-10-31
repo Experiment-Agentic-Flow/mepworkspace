@@ -89,6 +89,7 @@ describe('CanvasComponent', () => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.isCrossHairEnabled$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
+    activeCanvasService.takeoffEditingDisabled$ = EMPTY;
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -417,6 +418,120 @@ describe('CanvasComponent', () => {
       expect(canvasManager.clearSelection).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should generate snap angles', () => {
+      component.polarSettings.angleInterval = 45;
+      component.ngOnInit();
+
+      expect(component.options.snapAngles.length).toBe(9);
+      expect(component.options.snapAngles[0]).toBe(0);
+      expect(component.options.snapAngles[8]).toBe(360);
+    });
+
+    it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
+    });
+
+    it('should get showVerticalLength from stateService and set value to options object', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.options.showAdderAndElevation).toBeTruthy();
+    });
+
+    it('should get showPointText from stateService and set value to options object', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showPointText$ = of(PointTexts.showAlways);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+    });
+
+    describe('next takeoff', () => {
+      describe('if takeoff editing is enabled', () => {
+        it('should do nothing when nexttakeoff is emitted and detached window is used', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = true;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        it('should enable takeoff linked annotations if is in link to estimating step', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = false;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        it('should enable takeoff linked annotations if is in link to estimating step', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = false;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
+          it(`should enable takeoff linked annotations if NOT in link to estimating step: ${
+            nextTakeOff ? true : false
+          }`, () => {
+            activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
+            activeCanvasService.takeoffEditingDisabled$ = of(false);
+            component.detachedMode = false;
+
+            component.ngOnInit();
+            fixture.detectChanges();
+            expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+            expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+          })
+        );
+      });
+
+      describe('if nextTakeoff is not set', () => {
+        [true, false].forEach((value) => {
+          it(`should ${value ? 'disable' : 'enable'} all takeoffs if takeoff editing is ${
+            value ? 'disabled' : 'enabled'
+          }`, () => {
+            activeCanvasService.nextTakeoff$ = of(null);
+            activeCanvasService.takeoffEditingDisabled$ = of(value);
+            component.detachedMode = false;
+
+            component.ngOnInit();
+            fixture.detectChanges();
+
+            if (value) {
+              expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+              expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+            } else {
+              expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+              expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+            }
+          });
+        });
+      });
     });
   });
 
@@ -979,103 +1094,35 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should enable the foreground canvas', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: true },
-    };
+  describe('foreground canvas status', () => {
+    it('should enable the foreground canvas', () => {
+      const callback: CanvasCallback = {
+        type: CANVAS_CALLBACK_TYPE.switchCanvas,
+        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
+        data: { visibleForegroundCanvas: true },
+      };
 
-    expect(component.foregroundCanvasVisible).toBeFalsy();
+      expect(component.foregroundCanvasVisible).toBeFalsy();
 
-    component.callbackDelegate(callback);
+      component.callbackDelegate(callback);
 
-    expect(component.foregroundCanvasVisible).toEqual(true);
+      expect(component.foregroundCanvasVisible).toEqual(true);
+    });
+
+    it('should disable the foreground canvas', () => {
+      const callback: CanvasCallback = {
+        type: CANVAS_CALLBACK_TYPE.switchCanvas,
+        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
+        data: { visibleForegroundCanvas: false },
+      };
+
+      expect(component.foregroundCanvasVisible).toBeFalsy();
+
+      component.callbackDelegate(callback);
+
+      expect(component.foregroundCanvasVisible).toEqual(false);
+    });
   });
-
-  it('should disable the foreground canvas', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: false },
-    };
-
-    expect(component.foregroundCanvasVisible).toBeFalsy();
-
-    component.callbackDelegate(callback);
-
-    expect(component.foregroundCanvasVisible).toEqual(false);
-  });
-
-  it('should generate snap angles', () => {
-    component.polarSettings.angleInterval = 45;
-    component.ngOnInit();
-
-    expect(component.options.snapAngles.length).toBe(9);
-    expect(component.options.snapAngles[0]).toBe(0);
-    expect(component.options.snapAngles[8]).toBe(360);
-  });
-
-  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
-  });
-
-  it('should get showVerticalLength from stateService and set value to options object', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.options.showAdderAndElevation).toBeTruthy();
-  });
-
-  it('should get showPointText from stateService and set value to options object', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.showPointText$ = of(PointTexts.showAlways);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
-  });
-
-  it('should do nothing when nexttakeoff is emitted and detached window is used', () => {
-    const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-    activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-    component.detachedMode = true;
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-    expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
-  });
-
-  it('should enable takeoff linked annotations if is in link to estimating step', () => {
-    const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-    activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-    component.detachedMode = false;
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalledOnceWith(false);
-    expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
-  });
-
-  [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
-    it('should enable takeoff linked annotations if NOT in link to estimating step', () => {
-      activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
-      component.detachedMode = false;
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
-      expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-    })
-  );
 
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>

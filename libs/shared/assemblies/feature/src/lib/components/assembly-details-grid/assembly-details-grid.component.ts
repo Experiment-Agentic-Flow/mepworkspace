@@ -10,6 +10,7 @@ import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-de
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -132,7 +133,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('noDataText')}`);
+      const noData =`${featureScopeName}.noDataText`;
+
+      replaceNoDataSpan.append(`${this.translocoService.translate(noData)}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);

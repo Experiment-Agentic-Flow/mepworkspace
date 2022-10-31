@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -155,7 +155,7 @@ describe('LuckinsContentProvider', () => {
         stateService.featureFlagData$ = of({
           TruEst_DEV_PriceLabourUnit: true,
         } as any);
-        
+
         const subject = TestBed.inject(LuckinsContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -247,7 +247,7 @@ describe('LuckinsContentProvider', () => {
           sizesString: ['size'],
           sizes: [
             {
-              priceUnit: 'M'
+              priceUnit: 'M',
             },
           ],
           quantityIs: '0',
