@@ -16,6 +16,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Tee',
+      productClass: 'Tee',
       manufacturerName: 'Trimble Generic',
       productLine: 'Copper',
       type: 'T piece',
@@ -30,6 +31,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Saddle',
+      productClass: 'Tee',
       manufacturerName: 'Trimble Generic',
       productLine: 'Steel',
       type: 'Saddle 90° threaded',
@@ -44,6 +46,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: '45 Elbow',
+      productClass: 'Elbow',
       manufacturerName: 'Trimble Generic',
       productLine: 'Copper',
       type: 'Elbow, 45°',
@@ -56,6 +59,7 @@ export class BatchChangeConstants {
     openMode: '',
     batchChangeProperties: {
       productType: 'Rectangular Duct',
+      productClass: 'Duct',
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
     },
@@ -77,6 +81,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Tee 45 S',
+      productClass:"tee",
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
       type: 'Rectangular - T-piece 45°',
@@ -125,6 +130,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Elbow 45 SH-ST',
+      productClass: 'Elbow',
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
       type: 'Rectangular - Bend 45°',
