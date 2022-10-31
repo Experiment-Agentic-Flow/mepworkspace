@@ -54,6 +54,21 @@
             "glob": "**/*",
             "input": "assets/estimation/images/menu",
             "output": "/assets/images/menu"
+          },
+          {
+            "glob": "*",
+            "input": "./node_modules/@technology/web3d/images",
+            "output": "/images/"
+          },
+          {
+            "glob": "**/*",
+            "input": "./node_modules/@technology/web3d-plugin-trimbim/dist/workers/",
+            "output": "/dist/workers/"
+          },
+          {
+            "glob": "*.wasm",
+            "input": "node_modules/@technology/dbkitwrapper",
+            "output": "/wasm/"
           }
         ],
         "styles": [

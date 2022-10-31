@@ -40,7 +40,7 @@
           </label>
         </div>
         <div>
-          <label class="theme-input-error-message" *ngIf="errorKey">
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidFolderName">
             {{ t(errorKey) }}
           </label>
         </div>
