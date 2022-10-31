@@ -53,7 +53,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   syncDateTime: Date;
   isOrderSync = false;
   orderCanBeSync = false;
-  isSubtitleVisible: boolean;
+  isDigitalAndChangesPending: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -92,7 +92,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+      this.isDigitalAndChangesPending = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
