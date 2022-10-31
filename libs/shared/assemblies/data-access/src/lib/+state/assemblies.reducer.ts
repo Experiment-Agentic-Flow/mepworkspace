@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -20,7 +20,7 @@ export interface AssembliesState {
   saveFolderStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
-  assemblyMoved: boolean;
+  isAssemblyMoved: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -36,7 +36,7 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
-  assemblyMoved: false,
+  isAssemblyMoved: false,
 };
 
 const assembliesReducer = createReducer(
@@ -146,7 +146,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
     selectedFolder: action.folder,
-    assemblyMoved: false,
+    isAssemblyMoved: false,
   })),
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
@@ -202,16 +202,17 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.moveAssembly, (state, action) => ({
     ...state,
-    assemblyMoved: false,
+    isAssemblyMoved: false,
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveAssemblySuccess, (state, action) => ({
     ...state,
-    assemblyMoved: true,
+    isAssemblyMoved: true,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
+    isAssemblyMoved: false,
     isSpinnerVisible: false,
   }))
 );

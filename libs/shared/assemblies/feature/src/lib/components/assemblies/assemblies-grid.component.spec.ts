@@ -59,7 +59,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.selectedFolder$ = of({ id: 'testFolder', path: '' } as AssemblyFolder);
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
-    assembliesFacade.assemblyMovedSuccessfully$ = of(false);
+    assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -138,9 +138,9 @@ describe('AssembliesGridComponent', () => {
       expect(component.hasNoFolders).toEqual(false);
     });
 
-    it('should call deleteRow when assemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
+    it('should call deleteRow when isAssemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.assemblyMovedSuccessfully$ = of(true);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
       initializeComponent();
 
       component.draggedRowIndex = 1;
@@ -158,9 +158,9 @@ describe('AssembliesGridComponent', () => {
       expect(deleteRowSpy).toHaveBeenCalledWith(1);
     });
 
-    it('should not call deleteRow when assemblyMovedSuccessfully$ is false', () => {
+    it('should not call deleteRow when isAssemblyMovedSuccessfully$ is false', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.assemblyMovedSuccessfully$ = of(false);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
       initializeComponent();
 
       component.draggedRowIndex = 1;
@@ -180,7 +180,7 @@ describe('AssembliesGridComponent', () => {
 
     it('should not call deleteRow when draggedRowIndex is >= 0', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      assembliesFacade.assemblyMovedSuccessfully$ = of(true);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
       initializeComponent();
 
       component.draggedRowIndex = -1;

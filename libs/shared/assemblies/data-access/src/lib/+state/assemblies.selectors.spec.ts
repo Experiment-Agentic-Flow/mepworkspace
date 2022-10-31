@@ -136,11 +136,11 @@ describe('Assemblies Selectors', () => {
   });
 
   [true, false].forEach((value) => {
-    it(`getWasAssemblyMoved should return the 'assemblyMoved' set to ${value}`, () => {
+    it(`getIsAssemblyMoved should return the 'isAssemblyMoved' set to ${value}`, () => {
       const expectedItem = value;
-      storeState.assemblies.assemblyMoved = expectedItem;
+      storeState.assemblies.isAssemblyMoved = expectedItem;
 
-      const result = assembliesQuery.getWasAssemblyMoved(storeState);
+      const result = assembliesQuery.getIsAssemblyMoved(storeState);
 
       expect(result).toEqual(expectedItem);
     });
