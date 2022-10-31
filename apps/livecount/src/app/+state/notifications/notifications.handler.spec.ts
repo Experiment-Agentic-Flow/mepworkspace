@@ -959,7 +959,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.enableCanvas).toHaveBeenCalled();
+        expect(activeCanvasService.enableTakeoffEditing).toHaveBeenCalled();
       });
     });
 
@@ -969,7 +969,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.disableCanvas).toHaveBeenCalled();
+        expect(activeCanvasService.disableTakeoffEditing).toHaveBeenCalled();
       });
     });
 

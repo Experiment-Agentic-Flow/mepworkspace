@@ -484,6 +484,11 @@
       "importFieldLabels": "Import Field Labels",
       "fieldLabelOptions": "Field Label Options"
     },
+    "mergeLibrary": {
+      "mergeCostLibrary": "Merge Cost Library",
+      "noCostLibrariesFound": "Cost Libraries Not Found",
+      "merge": "Merge"
+    },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "Assembly Members",

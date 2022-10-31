@@ -82,5 +82,6 @@
     },
     "folderTree":{
       "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
-     }
+     },
+     "noDataText": "Il n'y a pas d'articles à afficher."
 }

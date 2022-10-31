@@ -22,4 +22,8 @@ export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(DesktopProjectsAction.setSelectedProjectEvent({selectedProjectEvent: selectedProject}));
   }
 
+  setCustomersDirectConnectLicenseId(connectLicenseId: string) {
+    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: connectLicenseId }));
+  }
+
 }

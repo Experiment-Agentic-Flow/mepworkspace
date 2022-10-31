@@ -18,6 +18,7 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchResultOptions = new SearchResultOptions();
   @Output() itemSelected = new EventEmitter<any>();
+  @Output() itemRowDblClicked = new EventEmitter<any>();
 
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
@@ -83,10 +84,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     this.searchProviderFacade.selectedSearchProvider$
-      .pipe(
-        takeUntil(this.componentSubscriptionActive),
-        withLatestFrom(this.searchFacade.pageSize$)
-      )
+      .pipe(takeUntil(this.componentSubscriptionActive), withLatestFrom(this.searchFacade.pageSize$))
       .subscribe(([provider, currentPageSize]) => {
         if (this.options.pageSize != null && this.options.pageSize > 0) {
           this.searchFacade.updatePageSize(this.options.pageSize);
@@ -125,6 +123,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     component.componentBusy
       .pipe(takeUntil(this.componentSubscriptionActive))
       .subscribe((isComponentBusy) => (this.isComponentBusy = isComponentBusy));
+
+    component.rowDblClicked.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((_) => {
+      this.itemRowDblClicked.emit();
+    });
   }
 
   componentBeforeInit() {

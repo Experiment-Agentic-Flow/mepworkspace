@@ -225,6 +225,21 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  static disableAll() {
+    ActiveCanvas.readOnly = true;
+    var objects = ActiveCanvas.canvas.getObjects();
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        objects[obj].set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   static showAnnotations() {
     const objects = ActiveCanvas.canvas.getObjects() as any[];
 

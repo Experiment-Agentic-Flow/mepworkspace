@@ -47,6 +47,7 @@ export class DetailsComponent implements OnInit {
   filterData = new FilterData();
   filterManager: FilterManager;
   filterProperties: FilterProperties;
+  noContentAvailable = 'noContentAvailable'
   disabledFilters = false;
   currentIndex = 1;
   pageSize = 30;
