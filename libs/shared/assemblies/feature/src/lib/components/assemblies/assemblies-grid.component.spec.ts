@@ -59,6 +59,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.selectedFolder$ = of({ id: 'testFolder', path: '' } as AssemblyFolder);
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
+    assembliesFacade.assemblyMovedSuccessfully$ = of(false);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -136,6 +137,66 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.hasNoFolders).toEqual(false);
     });
+
+    it('should call deleteRow when assemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.assemblyMovedSuccessfully$ = of(true);
+      initializeComponent();
+
+      component.draggedRowIndex = 1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call deleteRow when assemblyMovedSuccessfully$ is false', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.assemblyMovedSuccessfully$ = of(false);
+      initializeComponent();
+
+      component.draggedRowIndex = 1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call deleteRow when draggedRowIndex is >= 0', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.assemblyMovedSuccessfully$ = of(true);
+      initializeComponent();
+
+      component.draggedRowIndex = -1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('Grid configuration-setupGridOptions', () => {
@@ -173,7 +234,6 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.rowDragging.showDragIcons).toBeFalse();
       expect(mepGrid.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
       expect(typeof mepGrid.gridOptions.rowDragging.onDragStart).toEqual('function');
-      expect(typeof mepGrid.gridOptions.rowDragging.onRemove).toEqual('function');
     });
 
     it('should configure the grid toolBar', () => {
@@ -746,27 +806,8 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  describe('onRemove', () => {
-    it('should call deleteRow from mepGrid instance', () => {
-      initializeComponent();
-
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            deleteRow: () => {},
-          },
-        },
-      } as any;
-      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
-
-      component.onRemove({ fromIndex: 1 });
-
-      expect(deleteRowSpy).toHaveBeenCalledWith(1);
-    });
-  });
-
   describe('onDragStart', () => {
-    it('should call deleteRow from mepGrid instance', () => {
+    it('should call deleteRow from mepGrid instance and set globally dragged row index', () => {
       initializeComponent();
 
       component.mepGrid = {
@@ -781,10 +822,12 @@ describe('AssembliesGridComponent', () => {
       dataSource.items = jasmine.createSpy().and.returnValue([{ id: '123' }, { id: '12345' }]);
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
       const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      component.draggedRowIndex = 0;
 
       component.onDragStart({ fromIndex: 1 });
 
       expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
+      expect(component.draggedRowIndex).toEqual(1);
     });
   });
 });

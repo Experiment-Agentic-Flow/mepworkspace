@@ -31,6 +31,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
+  draggedRowIndex = -1;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -63,6 +64,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       } else {
         this.selectedFolderValue = null;
         this.clearDataSource();
+      }
+    });
+
+    this.assembliesFacade.assemblyMovedSuccessfully$.pipe(takeUntil(this.unsubscribe$)).subscribe((wasMoved) => {
+      if (wasMoved && this.draggedRowIndex >= 0) {
+        this.mepGrid.dxGrid.instance.deleteRow(this.draggedRowIndex);
       }
     });
   }
@@ -161,7 +168,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       allowReordering: false,
       showDragIcons: false,
       onDragStart: this.onDragStart,
-      onRemove: this.onRemove,
       container: '#assembliesGrid',
     };
   }
@@ -180,12 +186,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onDragStart = (e) => {
+    this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
     this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
-  };
-
-  onRemove = (e) => {
-    this.mepGrid.dxGrid.instance.deleteRow(e.fromIndex);
   };
 
   ngOnDestroy(): void {
