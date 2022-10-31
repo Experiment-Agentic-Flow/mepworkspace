@@ -6,7 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -26,7 +26,7 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    assemblyMoved: false,
+    isAssemblyMoved: false,
   };
 
   const router: Router = {
@@ -364,17 +364,17 @@ describe('AssembliesFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it(`assemblyMovedSuccessfully$ should return wasAssemblyMoved=${value}`, () => {
+    it(`isAssemblyMovedSuccessfully$ should return isAssemblyMoved=${value}`, () => {
       const expected = value;
       spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === assembliesQuery.getWasAssemblyMoved) {
+        if (selector === assembliesQuery.getIsAssemblyMoved) {
           return of(expected);
         }
       });
       const subject = TestBed.inject(AssembliesFacade);
 
       const emits = [];
-      subject.assemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
+      subject.isAssemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
       expect(emits[0]).toEqual(expected);
     });
   });

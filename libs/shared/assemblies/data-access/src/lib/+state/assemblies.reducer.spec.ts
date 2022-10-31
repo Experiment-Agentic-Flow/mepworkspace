@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem,
+  TopazItem
 } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
@@ -21,7 +21,7 @@ describe('Assemblies Reducer', () => {
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      assemblyMoved: false,
+      isAssemblyMoved: false,
     };
   });
 
@@ -247,7 +247,7 @@ describe('Assemblies Reducer', () => {
     const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
 
     const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem, assemblyMoved: false });
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem, isAssemblyMoved: false });
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -623,7 +623,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('moveAssembly', () => {
-    it('should set isSpinnerVisible = true', () => {
+    it('should set isSpinnerVisible to true and isAssemblyMoved to false', () => {
       initialState.isSpinnerVisible = false;
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
@@ -634,13 +634,13 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: true,
-        assemblyMoved: false,
+        isAssemblyMoved: false,
       });
     });
   });
 
   describe('moveAssemblySuccess', () => {
-    it('should set isSpinnerVisible = false', () => {
+    it('should set isSpinnerVisible to false and isAssemblyMoved to true', () => {
       initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
@@ -648,13 +648,13 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: false,
-        assemblyMoved: true,
+        isAssemblyMoved: true,
       });
     });
   });
 
   describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible = false', () => {
+    it('should set isSpinnerVisible to false and isAssemblyMoved to false', () => {
       initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblyFailure();
       const newState = reducer(initialState, action);
@@ -662,7 +662,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: false,
-        assemblyMoved: false,
+        isAssemblyMoved: false,
       });
     });
   });

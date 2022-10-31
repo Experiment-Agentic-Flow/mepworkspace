@@ -19,7 +19,7 @@ export class AssembliesFacade {
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  assemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getWasAssemblyMoved);
+  isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
