@@ -284,24 +284,28 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('onAddItem', () => {
-    it('should publish an event reporting the search result item that was selected to be added', () => {
+    it('should publish an event when item has been double clicked', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
 
-      const actionPanelComponent = testFixture.debugElement
-        .query(By.directive(ActionPanelComponent))
-        .injector.get(ActionPanelComponent);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
-      // Act
-      actionPanelComponent.addItem.emit({ providerKey: 'provider-key', data: { id: '1' }});
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        key: 'provider-key',
+        searchAdapter: { keywordSearchSupported: true },
+      });
 
-      // Assert
+      const fixture = TestBed.createComponent(ContentSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRowDblClicked({});
+
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
         providerKey: 'provider-key',
-        data: { id: '1' },
+        data: {},
       });
     });
   });
