@@ -403,7 +403,7 @@ describe('OrderItemsComponent', () => {
     }));
   });
 
-  describe('Order items Subtitle', () => {
+  describe('Order items', () => {
     [
       { order: { isDigital: true, status: OrderStatusEnum.Draft } as OrderViewModel, expect: false },
       { order: { isDigital: true, status: OrderStatusEnum.Ordered } as OrderViewModel, expect: false },
@@ -416,7 +416,7 @@ describe('OrderItemsComponent', () => {
       { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel, expect: false },
       { order: { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel, expect: false },
     ].forEach((testData) => {
-      it(`should set isSubtitleVisible to ${testData.expect} if the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
+      it(`should set isDigitalAndChangesPending to ${testData.expect} if the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
 
@@ -424,7 +424,7 @@ describe('OrderItemsComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(component.isSubtitleVisible).toEqual(testData.expect);
+        expect(component.isDigitalAndChangesPending).toEqual(testData.expect);
       });
     });
   });
@@ -894,27 +894,9 @@ describe('OrderItemsComponent', () => {
       });
     });
 
-    it(`should be visible when the order is digital with changes pending status and there is no order line with resolution changes pending`, () => {
+    it(`should be visible when the order is digital with changes pending status`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
-      ordersFacade.orderLines$ = of([
-        { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
-      ] as OrderLineViewModel[]);
-
-      const fixture = TestBed.createComponent(OrderItemsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'));
-      expect(btnAcceptAllChanges).toBeNull();
-    });
-
-    it(`should be visible when the order is digital with changes pending status and there is at least an order line with resolution changes pending`, () => {
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
-      ordersFacade.orderLines$ = of([
-        { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
-      ] as OrderLineViewModel[]);
 
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
@@ -931,6 +913,38 @@ describe('OrderItemsComponent', () => {
         .nativeElement as HTMLButtonElement;
       expect(btnAcceptAllChanges).not.toBeNull();
       expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
+    });
+
+    it(`should be disabled when there is no order line with resolution changes pending`, () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
+        .nativeElement as HTMLButtonElement;
+      expect(btnAcceptAllChanges.disabled).toBeTrue();
+    });
+
+    it(`should be enabled when there is at least an order line with resolution changes pending`, () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
+        .nativeElement as HTMLButtonElement;
+      expect(btnAcceptAllChanges.disabled).toBeFalse();
     });
   });
 
