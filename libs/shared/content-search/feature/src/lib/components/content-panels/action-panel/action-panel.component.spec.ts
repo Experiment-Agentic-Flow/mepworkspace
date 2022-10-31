@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ActionPanelComponent } from './action-panel.component';
-import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -12,9 +12,6 @@ describe('ActionPanelComponent', () => {
       const searchFacadeStub = MockService(SearchFacade, {
         selectedSearchResults$: EMPTY,
       });
-      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
-        selectedSearchProvider$: EMPTY,
-      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
@@ -22,7 +19,6 @@ describe('ActionPanelComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SearchFacade, useValue: searchFacadeStub },
-          { provide: SearchProviderFacade, useValue: searchProviderFacadeStub },
         ],
       }).compileComponents();
     })
@@ -131,26 +127,25 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton.nativeElement.textContent.trim()).toEqual('custom-action-text');
     });
 
-    it('should emit the addItem event with action args when clicked', () => {
+    it('should emit the addItem event', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
-
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key' });
-
       const fixture = TestBed.createComponent(ActionPanelComponent);
+      const subject = fixture.componentInstance;
+      fixture.componentInstance.options = {
+        addSearchItem: { text: undefined, isVisible: true, isTooltipVisible:false, tooltipEnabledText:'',  tooltipDisabledText:'' },
+        createNewItem: { isVisible: false },
+      };
 
       fixture.detectChanges();
-      const subject = fixture.componentInstance;
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item')).nativeElement;
 
-      let action;
-      subject.addItem.subscribe((actionInfo) => (action = actionInfo));
+      spyOn(subject.addItem, 'emit');
 
       addSelectedButton.click();
 
-      expect(action).toEqual({ providerKey: 'provider-key', data: {} });
+      expect(subject.addItem.emit).toHaveBeenCalled();
     });
   });
 
