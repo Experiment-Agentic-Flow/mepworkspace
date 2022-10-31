@@ -206,7 +206,7 @@ export class EstimateLineItemService {
 
   updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
     return this.httpClient.post(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/change-scale/${drawingId}`,
+      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/change-scale/${drawingId}`,
       scaleMultiplierRatio
     );
   }
