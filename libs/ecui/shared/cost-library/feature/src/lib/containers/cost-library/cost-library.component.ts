@@ -11,6 +11,7 @@ import {
   WbsTypesSelected,
   CostLibrariesFacade,
   CostLibraryDto,
+  MergeCLDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -1649,9 +1650,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     };
   }
 
-  onMergeClicked() {
-    //TODO:  
-    this.selectedItem = undefined;
+  onMerge() {    
     this.mergeModal.show();
   }
 
@@ -1661,20 +1660,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onMergeConfirm() {
-    //TODO:
+    let mergeCL = new MergeCLDto();
+    mergeCL.sourceId = this.selectedItem;
+    mergeCL.destinationId = this.costLibraryId;
+    this.selectedItem = undefined;
+    this.costLibraryService.mergeCostLibrary(mergeCL).subscribe(res => {
+      //TODO:
+      console.log("res",res);
+    }); 
+    
     this.mergeModal.hide();
   }
 
   onSelectedLibrary(selectedLibrary) {
-    //TODO:
     this.selectedItem = selectedLibrary;
   }
 
   initMergeDropdown() {
-    this.costLibraries.forEach(pr => {
-      if (pr.id !== this.costLibraryId) {
-        const item = new DropdownItem(pr.name);
-        item.key = pr.id;
+    this.costLibraries.forEach(costLibrary => {
+      if (costLibrary.id !== this.costLibraryId) {
+        const item = new DropdownItem(costLibrary.name);
+        item.key = costLibrary.id;
         this.mergeClLists.push(item);
       }
     });
