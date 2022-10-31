@@ -271,7 +271,7 @@ export class BreadcrumbService {
     let baseChild;
     if (routeConfig.loadChildren) {
       // To handle a module with empty child route
-      baseChild = routeConfig._loadedConfig.routes.find(
+      baseChild = routeConfig._loadedRoutes.find(
         (route) => route.path === ''
       );
     } else if (routeConfig.children) {
