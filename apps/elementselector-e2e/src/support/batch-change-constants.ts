@@ -81,7 +81,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Tee 45 S',
-      productClass:"tee",
+      productClass:"Tee",
       manufacturerName: 'Air Spiralo',
       productLine: 'Air Spiralo',
       type: 'Rectangular - T-piece 45°',
