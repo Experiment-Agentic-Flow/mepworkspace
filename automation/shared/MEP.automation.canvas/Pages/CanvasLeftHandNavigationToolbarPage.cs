@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -23,12 +24,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     // Methods
     public void ClickActualSizeButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar);
+      Thread.Sleep(3000); // until HON-18031 will be resoved
+      // WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar); - Daniel (on my computer is not work this method)
       ActionsHelper.Click(ActualSizeButton);
     }
     public void ClickFitToWindowButton()
     {
-      WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar);
+      WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar); 
       ActionsHelper.Click(FitToWindowButton);
     }
   }

@@ -14,6 +14,9 @@ export class ProjectsService {
   }
 
   getCurrentUserRoleForAllProjects() {
+    //TODO - why do we have both this method and getAllProjects
+    //SS - My opinion is that /procurementsprojects should return directly what we need, we should not have direct calls to TC
+    //To be handled with MEPCSF-182
     return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
   }
 
@@ -39,13 +42,5 @@ export class ProjectsService {
 
   removeUserFromProject(projectId: string, userId: string) {
     return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/project/${projectId}/users/${userId}`);
-  }
-
-  deleteProject(projectId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`);
-  }
-
-  getUsersConnectLicenses() {
-    return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
 }

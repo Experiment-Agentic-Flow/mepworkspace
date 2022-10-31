@@ -618,6 +618,20 @@ export class ToolsProvider {
     };
   }
 
+  get measurementSummary() {
+    return {
+      id: 'canvasMeasurementSummary',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.measurementSummary,
+      category: TOOL_CATEGORY.drawing,
+      name: this.translocoService.translate('canvas.measurementSummary'),
+      svgIcon: this.assetPath('measurement-summary.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
   get debugTool() {
     return {
       id: 'canvasToolDebugTool',
