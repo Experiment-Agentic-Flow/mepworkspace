@@ -13,12 +13,13 @@ import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-n
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -71,7 +72,7 @@ describe('AssemblyBuilderComponent', () => {
       initWeb3d() {
         return null;
       },
-      assemblyItemsUpdated(){},
+      assemblyItemsUpdated() {},
       saveAssembly() {
         return of();
       },
@@ -104,6 +105,7 @@ describe('AssemblyBuilderComponent', () => {
         MockComponent(MepBreadcrumbComponent),
         MockComponent(AssemblyDetailsComponent),
         MockComponent(AssemblyContentSearchComponent),
+        MockDirective(SpinnerDirective)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -130,11 +132,43 @@ describe('AssemblyBuilderComponent', () => {
 
   it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
     initComponent();
-
+    component.assemblyName = 'test';
+    const assemblyItems = [
+      {
+        base: 'Count',
+        quantity: 2,
+        id: '1',
+      } as AssemblyItem,
+    ];
+    component.assemblyItems = assemblyItems;
     component.onValidateAssembly(true);
 
     expect(component.isAssemblyValid).toBeTruthy();
   });
+
+  [
+    { expected: true, assemblyName: 'test', onValidateAssembly: true },
+    { expected: false, assemblyName: '', onValidateAssembly: true },
+    { expected: false, assemblyName: 'test', onValidateAssembly: false },
+    { expected: false, assemblyName: '', onValidateAssembly: false },
+  ].forEach((testCase) =>
+    it('should set isAssemblyValid when onValidateAssembly is triggered', () => {
+      initComponent();
+      component.assemblyName = testCase.assemblyName;
+      const assemblyItems = [
+        {
+          base: 'Count',
+          quantity: 2,
+          id: '1',
+          topazId: '23',
+        } as AssemblyItem,
+      ];
+      component.assemblyItems = assemblyItems;
+      component.onValidateAssembly(testCase.onValidateAssembly);
+
+      expect(component.isAssemblyValid).toEqual(testCase.expected);
+    })
+  );
 
   describe('add3dViewer', () => {
     it('should call appendChild', () => {
@@ -406,6 +440,6 @@ describe('AssemblyBuilderComponent', () => {
     component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
       result.push(isSpinnerVisible);
     });
-     expect(result[0]).toEqual(true);
+    expect(result[0]).toEqual(true);
   });
 });

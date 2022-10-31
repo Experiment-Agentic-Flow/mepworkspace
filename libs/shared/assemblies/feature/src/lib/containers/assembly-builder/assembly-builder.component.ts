@@ -114,7 +114,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onValidateAssembly(e) {
-    this.isAssemblyValid = e;
+    this.isAssemblyValid = e && this.isValidAssembly();
   }
 
   onChangeAssemblyName(e) {
