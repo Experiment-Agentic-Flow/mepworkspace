@@ -38,6 +38,7 @@ export class ContentService implements IContentService {
   getManufacturersAndProductLines(
     discipline: string,
     fitting: string,
+    shape:string,
     isBatchChanges: boolean
   ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
@@ -51,18 +52,33 @@ export class ContentService implements IContentService {
           : PropertyConstants.ProductClass,
       values: [fitting],
     };
+    
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape.toLowerCase()],
+    };
+
     let manufacturersList = [];
-    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
-      map((data) => (data as any)?.classifications.items),
+    return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
+      disciplineFilter,
+      fittingsFilter,
+      shapeFilter,
+    ]).pipe(
+      map((data) => {
+        if (!data ||  !(data as any).classifications  || !(data as any).classifications.items){
+          return null;
+        }
+        return (data as any)?.classifications?.items;
+      }),
       mergeMap((manufacturers) => {
-        if (!manufacturers) {
+        if (!manufacturers ||  manufacturers.length === 0) {
           return of([]);
         }
         const requests = [];
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(PropertyConstants.ProductLine, [
+            this.getComponentClassifications(PropertyConstants.ProductLine, [
               disciplineFilter,
               fittingsFilter,
               { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
@@ -120,7 +136,12 @@ export class ContentService implements IContentService {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape],
+    };
+    let bodyFilters = [shapeFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         if (fitting.toLocaleUpperCase() === 'TEE') {
@@ -216,6 +237,32 @@ export class ContentService implements IContentService {
     };
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
+  }
+
+
+  /**
+   * Get an unique set of classification property based on body filters
+   * @param classifyBy Property to get
+   * @param bodyFilters additional filters
+   */
+  getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+    const providerBodyFilter: ViewBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
+    return this.getView([...bodyFilters, providerBodyFilter]).pipe(
+      mergeMap((result) => {
+        if(!result){
+          return of([]);
+        }
+        ContentService.viewId = result.viewId;
+        return this.helpers.httpPost(
+          this.helpers.getComponentClassificationUrl(result.viewId, classifyBy),
+          bodyParameters
+        );
+      })
+    );
   }
 
   /**

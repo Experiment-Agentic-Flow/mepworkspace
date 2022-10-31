@@ -172,17 +172,18 @@ export class ElementSelectorEffects {
           .getManufacturersAndProductLines(
             storeFilters.discipline,
             storeFilters.fitting,
+            storeFilters.shape.name,
             storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
           )
           .pipe(
-            map((manufacturerQueryResult) =>
-              manufacturerQueryResult.length !== 0
+            map((manufacturerQueryResult) => {
+              return manufacturerQueryResult && manufacturerQueryResult.length !== 0
                 ? actions.loadManufacturersSuccess({
                     manufacturers: manufacturerQueryResult,
                     noContent: false,
                   })
-                : noContentAction
-            )
+                : noContentAction;
+            })
           );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
