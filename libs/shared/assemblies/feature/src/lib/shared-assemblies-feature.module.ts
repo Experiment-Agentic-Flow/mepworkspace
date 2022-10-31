@@ -27,6 +27,7 @@ import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
+import { AssembliesGuard } from './services/assemblies.guard';
 @NgModule({
   imports: [
     CommonModule,
@@ -69,6 +70,7 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
+   AssembliesGuard
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
