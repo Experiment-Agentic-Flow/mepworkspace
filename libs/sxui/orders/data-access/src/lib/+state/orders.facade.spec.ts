@@ -14,7 +14,8 @@ import {
   OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel
+  OrderViewModel,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 
 describe('OrdersFacade', () => {
@@ -264,7 +265,7 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.syncOrder({
           order: mockOrder1,
-          orderLines: mockOrderLineViews
+          orderLines: mockOrderLineViews,
         })
       );
     });
@@ -397,7 +398,7 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const order =  { id: '1' } as OrderViewModel;
+      const order = { id: '1' } as OrderViewModel;
       const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
 
       subject.sendOrder(order, emailRequest);
@@ -553,6 +554,23 @@ describe('OrdersFacade', () => {
         OrdersActions.orderLineQuantityUpdated({
           lineId: 'line-id',
           newQuantity: 2,
+        })
+      );
+    });
+  });
+
+  describe('setOrderLinesResolution', () => {
+    it('should dispatch an action to set the resolution of order lines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrderLinesResolution(['id-1', 'id-2'], ResolutionEnum.Accepted);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrderLinesResolution({
+          linesIds: ['id-1', 'id-2'],
+          resolution: ResolutionEnum.Accepted,
         })
       );
     });

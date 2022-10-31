@@ -316,7 +316,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const orderLinesIds = this.selectedOrderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
-    this.ordersFacade.orderLineResolutionStatus(orderLinesIds, ResolutionEnum.Accepted);
+      
+    if (orderLinesIds.length > 0) {
+      this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
+    }
   }
 
   public syncOrder() {

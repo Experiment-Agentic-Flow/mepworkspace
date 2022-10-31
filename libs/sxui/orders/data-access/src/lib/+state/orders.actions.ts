@@ -97,8 +97,8 @@ export const orderLineRecalculateFailure = createAction(
   props<{ lineId: string; oldQuantity: number }>()
 );
 
-export const setOrderLinesResolutionStatus = createAction(
-  '[Orders] Set Order Line Resolution Status',
+export const setOrderLinesResolution = createAction(
+  '[Orders] Set Order Lines Resolution',
   props<{ linesIds: string[]; resolution: ResolutionEnum }>()
 );
 
