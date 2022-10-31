@@ -92,4 +92,8 @@ export class OrdersFacade {
   loadOrdersByOrderIds(orderIds: string[]) {
     this.store.dispatch(OrdersActions.loadOrdersByOrderIds({ orderIds }));
   }
+
+  confirmOrder() {
+    this.store.dispatch(OrdersActions.confirmOrder());
+  }
 }

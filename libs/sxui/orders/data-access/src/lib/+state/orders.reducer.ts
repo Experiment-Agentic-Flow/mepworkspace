@@ -130,7 +130,16 @@ const ordersReducer = createReducer(
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
-  }))
+  })),
+  on(OrdersActions.confirmOrder, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.Resubmitted,
+      },
+    };
+  })
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {
