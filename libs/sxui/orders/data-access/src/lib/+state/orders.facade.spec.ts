@@ -557,4 +557,17 @@ describe('OrdersFacade', () => {
       );
     });
   });
+
+  describe('confirmOrder', () => {
+    it('should dispatch an action to confirmorder status', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+
+      subject.confirmOrder();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.confirmOrder());
+    });
+  });
 });

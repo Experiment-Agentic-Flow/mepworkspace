@@ -514,4 +514,22 @@ describe('Orders Reducer', () => {
       });
     });
   });
+
+  describe('Confirm Order', () => {
+    it('should set the status of the order to resubmited', () => {
+      const action = OrdersActions.confirmOrder();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Submitted,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Resubmitted);
+    });
+  });
 });

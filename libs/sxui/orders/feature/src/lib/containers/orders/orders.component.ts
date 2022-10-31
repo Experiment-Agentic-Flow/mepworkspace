@@ -18,7 +18,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderEmailRequestModel, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -61,6 +61,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
+
+  isChangePendingOrder = false;
+  isConfirmOrderEnabled$: Observable<boolean>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -137,6 +140,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
+    this.checkConfirmOrderEnabled();
     this.setupSendButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -190,13 +194,23 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
-  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
+  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder, isConfirmOrderEnabled) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
         tooltipText: this.translocoService.translate(
           'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
         ),
+      };
+    } else if (this.isChangePendingOrder && isConfirmOrderEnabled) {
+      return {
+        isDisabled: true,
+        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipConfirmOrder'),
+      };
+    } else if (this.isChangePendingOrder && !isConfirmOrderEnabled) {
+      return {
+        isDisabled: false,
+        tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
       };
     } else {
       return {
@@ -282,7 +296,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultCustomButtonToolbarItem,
         id: 'send-order-button',
         templateCssClass: 'theme-button-primary',
-        text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        text: this.isChangePendingOrder
+          ? this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel')
+          : this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => order.isDigital && order.status === OrderStatusEnum.Resubmitted)
+        ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
@@ -389,7 +409,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
+      if (this.isChangePendingOrder) {
+        this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
+        this.ordersFacade.confirmOrder();
+      } else {
+        this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
+      }
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -456,16 +481,21 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isOrderEmailToSupplier$,
+      this.isConfirmOrderEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isDigitalOrder, isEmailToSupplier]) =>
-        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
+      map(([isDigitalOrder, isEmailToSupplier, isConfirmOrderEnabled]) =>
+        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder, isConfirmOrderEnabled)
       )
     );
   }
 
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isChangePendingOrder = order.status === OrderStatusEnum.ChangesPending;
+    if (this.isChangePendingOrder) {
+      this.setupToolbar();
+    }
   }
 
   onSyncOrderValidationChanged(event) {
@@ -476,6 +506,26 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onSyncOrder() {
     this.orderDetailsComponent.submitSyncRequest();
+  }
+
+  checkConfirmOrderEnabled() {
+    this.isConfirmOrderEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+  }
+
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+    return (
+      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      orderLine.supplierQuantity > 0
+    );
   }
 
   ngOnDestroy(): void {
