@@ -245,15 +245,13 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     const destinationComponent = e.toComponent;
     const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
       ?.data as AssemblyFolder;
-    if (destinationFolder.id === this.selectedFolderId) {
+    const assemblyItem = e.itemData as Assembly;
+
+    if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(assemblyItem)) {
       e.cancel = true;
       return;
     }
-    const assemblyItem = e.itemData as Assembly;
-
-    if (Boolean(destinationFolder) && Boolean(assemblyItem)) {
-      this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
-    }
+    this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
   }
 
   onFolderEdited(newFolderName) {

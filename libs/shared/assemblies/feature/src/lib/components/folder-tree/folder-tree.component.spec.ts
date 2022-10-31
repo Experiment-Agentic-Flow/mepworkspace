@@ -901,10 +901,11 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onAdd', () => {
-    it('should call updateAssemblyLocation when destinationFolder and assemblyItem are not null', () => {
+    it('should call moveAssembly when destinationFolder and assemblyItem are not null and destination folder id is not current folder', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 
+      component.selectedFolderId = '123xx';
       const componentStub = {
         getNodeByKey: () => {
           return { data: { id: '1235-5346' } as AssemblyFolder };
@@ -921,7 +922,67 @@ describe('FolderTreeComponent', () => {
       expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should return and don't call updateAssemblyLocation when destinationFolder is the source folder", () => {
+    it("should return and don't call moveAssembly when destinationFolder is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when assemblyItem is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: null };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = null;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when destinationFolder is the source folder", () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
 

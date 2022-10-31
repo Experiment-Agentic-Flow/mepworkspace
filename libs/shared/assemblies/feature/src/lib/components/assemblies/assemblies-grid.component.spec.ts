@@ -171,6 +171,7 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
       expect(mepGrid.gridOptions.rowDragging.allowReordering).toBeFalse();
       expect(mepGrid.gridOptions.rowDragging.showDragIcons).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
       expect(typeof mepGrid.gridOptions.rowDragging.onDragStart).toEqual('function');
       expect(typeof mepGrid.gridOptions.rowDragging.onRemove).toEqual('function');
     });
