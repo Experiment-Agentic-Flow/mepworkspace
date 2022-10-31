@@ -162,6 +162,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       showDragIcons: false,
       onDragStart: this.onDragStart,
       onRemove: this.onRemove,
+      container: '#assembliesGrid',
     };
   }
 

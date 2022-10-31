@@ -6,7 +6,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [AssemblyDetailsGridColumnDefinition]
+      providers: [AssemblyDetailsGridColumnDefinition],
     });
   });
 
@@ -34,7 +34,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           width: 90,
-        }
+        },
       },
       {
         propertyName: 'base',
@@ -61,7 +61,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           editorOptions: { format: '#0.00', step: 0, showClearButton: true },
           width: 90,
         },
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -75,8 +75,8 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           expect(columnDefinitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
-    })
-  })
+    });
+  });
 
   describe('validateQuantity', () => {
     it(`should return true for quantity > 0`, () => {
@@ -106,6 +106,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity when measureType is Count and hasMateria3DImage', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 9,
         data: {
@@ -121,6 +125,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity and return false when measureType is Count  hasMateria3DImage is true and current value lower than the initial one', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 8,
         data: {
@@ -136,6 +144,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity and return true when measureType is not Count', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 9,
         data: {
@@ -151,6 +163,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity and return true when hasMateria3DImage is false', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 9,
         data: {
