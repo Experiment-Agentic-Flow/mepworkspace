@@ -103,7 +103,7 @@ export class BatchChangeConstants {
       productType: 'Rectangular Tee 45 R',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      type: 'T piece 45',
+      type: 'T piece 45°',
       width1: '100',
       width1Description: '100',
       height1: '200',
@@ -117,7 +117,7 @@ export class BatchChangeConstants {
       height3: '200',
       height3Description: '200',
     },
-    expectedSelectedProperties: ['T piece 45', '200', '100', '200', '100', '200', '100'],
+    expectedSelectedProperties: ['T piece 45°', '200', '100', '200', '100', '200', '100'],
     expectedFittingsInput: 'Tee',
   };
 
@@ -143,13 +143,13 @@ export class BatchChangeConstants {
       productType: 'Rectangular Elbow 15 RH-ST',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      type: '15 Sharp',
+      type: '15° sharp',
       width1: '100',
       width1Description: '100',
       height1: '200',
       height1Description: '200',
     },
-    expectedSelectedProperties: ['15 Sharp', '200', '100'],
+    expectedSelectedProperties: ['15° sharp', '200', '100'],
     expectedFittingsInput: 'Bend',
   };
 }
