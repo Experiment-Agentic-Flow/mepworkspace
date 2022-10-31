@@ -130,22 +130,6 @@ describe('AssemblyBuilderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
-    initComponent();
-    component.assemblyName = 'test';
-    const assemblyItems = [
-      {
-        base: 'Count',
-        quantity: 2,
-        id: '1',
-      } as AssemblyItem,
-    ];
-    component.assemblyItems = assemblyItems;
-    component.onValidateAssembly(true);
-
-    expect(component.isAssemblyValid).toBeTruthy();
-  });
-
   [
     { expected: true, assemblyName: 'test', onValidateAssembly: true },
     { expected: false, assemblyName: '', onValidateAssembly: true },
