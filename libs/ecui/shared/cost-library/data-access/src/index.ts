@@ -27,7 +27,6 @@ export * from './lib/+state/assemblies/assemblies.effects';
 export * from './lib/models/costcenter';
 export * from './lib/models/dto/costlibraries/library';
 export * from './lib/models/dto/costlibraries/librarydata';
-export * from './lib/models/dto/costlibraries/mergecl';
 export * from './lib/models/dto/assembly/assemblyMemberItem';
 export * from './lib/models/dto/assembly/assemblyMemberItemSpecification';
 export * from './lib/models/viewmodel/librarydata';

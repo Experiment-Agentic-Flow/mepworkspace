@@ -255,6 +255,10 @@ describe(CostLibraryComponent.name, () => {
       removeWbs(id: string, wbsIds: string[]) {
         return of({ items: libraryDto });
       },
+
+      mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      }
     };
 
     const costCenterServiceStub = <any>{
@@ -1522,7 +1526,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('should display the merge dialog popup while click on merge', () => {
     const spy = spyOn(component.mergeModal, 'show');
-    component.onMergeClicked();
+    component.onMerge();
     expect(spy).toHaveBeenCalled();
   });
 

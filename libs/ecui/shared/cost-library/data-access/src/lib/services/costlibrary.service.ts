@@ -7,7 +7,6 @@ import { ItemDto } from '../models/dto/costlibraries/item';
 import { CostLibraryConfig } from '../config/cost-library.config';
 import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';
 import { AssemblyDto } from '../models/assembly';
-import { MergeCLDto } from '../models/dto/costlibraries/mergecl';
 
 @Injectable({
   providedIn: 'root'
@@ -64,8 +63,8 @@ export class CostLibraryService extends CrudService {
     return this.patch<LibraryDataDto>(`wbs/${id}`,input);
   }
 
-  mergeCostLibrary(mergeLibrary: MergeCLDto): Observable<MergeCLDto> {
-    return this.postRequest<MergeCLDto>('items/merge', mergeLibrary);
+  mergeCostLibrary(sourceId:string, destinationId: string): Observable<ItemDto[]> {
+    return this.postRequest<ItemDto[]>(`items/merge/${destinationId}`, sourceId);
   }
 
 }
