@@ -134,4 +134,15 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toEqual(expectedItem);
   });
+
+  [true, false].forEach((value) => {
+    it(`getWasAssemblyMoved should return the 'assemblyMoved' set to ${value}`, () => {
+      const expectedItem = value;
+      storeState.assemblies.assemblyMoved = expectedItem;
+
+      const result = assembliesQuery.getWasAssemblyMoved(storeState);
+
+      expect(result).toEqual(expectedItem);
+    });
+  });
 });

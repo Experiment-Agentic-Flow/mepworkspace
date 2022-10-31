@@ -26,6 +26,7 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
+    assemblyMoved: false,
   };
 
   const router: Router = {
@@ -360,6 +361,22 @@ describe('AssembliesFacade', () => {
     const emits = [];
     subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
     expect(emits[0]).toEqual(expected);
+  });
+
+  [true, false].forEach((value) => {
+    it(`assemblyMovedSuccessfully$ should return wasAssemblyMoved=${value}`, () => {
+      const expected = value;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getWasAssemblyMoved) {
+          return of(expected);
+        }
+      });
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.assemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
+      expect(emits[0]).toEqual(expected);
+    });
   });
 
   describe('updateAssemblyItems', () => {

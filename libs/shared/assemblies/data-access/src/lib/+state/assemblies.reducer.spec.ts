@@ -21,6 +21,7 @@ describe('Assemblies Reducer', () => {
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
+      assemblyMoved: false,
     };
   });
 
@@ -246,7 +247,7 @@ describe('Assemblies Reducer', () => {
     const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
 
     const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem, assemblyMoved: false });
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -633,6 +634,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: true,
+        assemblyMoved: false,
       });
     });
   });
@@ -646,6 +648,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: false,
+        assemblyMoved: true,
       });
     });
   });
@@ -659,6 +662,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         isSpinnerVisible: false,
+        assemblyMoved: false,
       });
     });
   });

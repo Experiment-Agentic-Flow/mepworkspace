@@ -722,7 +722,7 @@ describe('AssembliesEffects', () => {
   describe('moveAssembly', () => {
     it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(of({}));
+      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(of(200));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
