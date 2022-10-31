@@ -1,6 +1,6 @@
 {
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
+  "root": "libs/xng-breadcrumb",
   "sourceRoot": "libs/xng-breadcrumb/src",
   "prefix": "xng",
   "targets": {
@@ -25,7 +25,7 @@
     "test": {
       "executor": "@nrwl/jest:jest",
       "options": {
-        "jestConfig": "libs/xng-breadcrumb/jest.config.ts",
+        "jestConfig": "libs/xng-breadcrumb/jest.config.js",
         "passWithNoTests": true
       }
     }
