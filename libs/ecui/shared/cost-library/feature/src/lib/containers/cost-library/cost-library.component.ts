@@ -11,7 +11,6 @@ import {
   WbsTypesSelected,
   CostLibrariesFacade,
   CostLibraryDto,
-  MergeCLDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -310,7 +309,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe(costLibraries => {
       this.loadLibraries = false;
       this.costLibraries = costLibraries
-        .filter(costLibrary => costLibrary.isOnline === true)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
         this.initMergeDropdown();
     });
@@ -1655,21 +1653,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onMergeCancel() {
-    this.selectedItem = undefined;
     this.mergeModal.hide();
+    this.clearSelectedCL();
   }
 
   onMergeConfirm() {
-    let mergeCL = new MergeCLDto();
-    mergeCL.sourceId = this.selectedItem;
-    mergeCL.destinationId = this.costLibraryId;
-    this.selectedItem = undefined;
-    this.costLibraryService.mergeCostLibrary(mergeCL).subscribe(res => {
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(res => {
       //TODO:
       console.log("res",res);
     }); 
     
     this.mergeModal.hide();
+    this.clearSelectedCL();
+  }
+
+  clearSelectedCL() {
+    this.selectedItem = undefined;
   }
 
   onSelectedLibrary(selectedLibrary) {
