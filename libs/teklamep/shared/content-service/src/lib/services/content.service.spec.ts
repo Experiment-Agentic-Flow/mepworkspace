@@ -97,7 +97,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting, args.isBatchChanges).toPromise();
+      const result = await service.getManufacturersAndProductLines('', args.fitting,'', args.isBatchChanges).toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
@@ -114,7 +114,7 @@ describe('ContentService', () => {
     spyOn(service, 'getProductClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', 'elbow',false).toPromise();
+      await service.getManufacturersAndProductLines('', 'elbow','',false).toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
