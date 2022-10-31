@@ -5,7 +5,7 @@ import { TopazDataAccessConfig } from './config/topaz-data-access.config';
 describe('SharedContentProvidersTopazDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProvidersTopazDataAccessModule.forRoot(<any>{})]
+      imports: [SharedContentProvidersTopazDataAccessModule.forRoot(<any>{})],
     }).compileComponents();
   }));
 
@@ -18,4 +18,3 @@ describe('SharedContentProvidersTopazDataAccessModule', () => {
     expect(config).toBeDefined();
   });
 });
-
