@@ -757,7 +757,7 @@ describe('OrderItemsComponent', () => {
       expect(btnSyncToERP.disabled).toBeFalsy();
     });
 
-    it('should display the error-toast message when order can not be sync', () => {
+    it('should display the error-toast message when order items don`t have a valid cost code', () => {
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
 
@@ -791,6 +791,198 @@ describe('OrderItemsComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith(
         'Please complete the cost code for all purchase order items',
+        null,
+        3000
+      );
+    });
+
+    it('should display the error-toast message when order contains an item with invalid price', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('orders.orderItems.priceOfItemWarning')
+        .and.returnValue('The price of item is 0. Please remove this item.');
+
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 0,
+          unitPrice: 10,
+          uom: 1,
+          costCode: 'cost-codte-1'
+        },
+      ] as OrderLineViewModel[];
+
+      component.selectedOrderLines = orderLineViews;
+
+      component.syncOrder();
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'The price of item is 0. Please remove this item.',
+        null,
+        3000
+      );
+    });
+
+    it('should display the error-toast message when order contains an item with invalid qunatity', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('orders.orderItems.quantityOfItemWarning')
+        .and.returnValue('The quantity of item is 0. Please remove this item.');
+
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 0,
+          size: 'size-1',
+          totalPrice: 10,
+          unitPrice: 10,
+          uom: 1,
+          costCode: 'cost-codte-1'
+        },
+      ] as OrderLineViewModel[];
+
+      component.selectedOrderLines = orderLineViews;
+
+      component.syncOrder();
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'The quantity of item is 0. Please remove this item.',
+        null,
+        3000
+      );
+    });
+
+    it('should display the error-toast message when order contains items with invalid price', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('orders.orderItems.priceOfItemsWarning')
+        .and.returnValue('The price of items is 0. Please remove these items.');
+
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 1,
+          size: 'size-1',
+          totalPrice: 0,
+          unitPrice: 10,
+          uom: 1,
+          costCode: 'cost-codte-1'
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-2',
+          quantity: 2,
+          size: 'size-2',
+          totalPrice: 0,
+          unitPrice: 20,
+          uom: 2,
+          costCode: 'cost-codte-2'
+        },
+      ] as OrderLineViewModel[];
+
+      component.selectedOrderLines = orderLineViews;
+
+      component.syncOrder();
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'The price of items is 0. Please remove these items.',
+        null,
+        3000
+      );
+    });
+
+    it('should display the error-toast message when order contains items with invalid quantity', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('orders.orderItems.quantityOfItemsWarning')
+        .and.returnValue('The quantity of items is 0. Please remove these items.');
+
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 0,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+          costCode: 'cost-codte-1'
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-2',
+          quantity: 0,
+          size: 'size-2',
+          totalPrice: 200,
+          unitPrice: 20,
+          uom: 2,
+          costCode: 'cost-codte-2'
+        },
+      ] as OrderLineViewModel[];
+
+      component.selectedOrderLines = orderLineViews;
+
+      component.syncOrder();
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'The quantity of items is 0. Please remove these items.',
         null,
         3000
       );

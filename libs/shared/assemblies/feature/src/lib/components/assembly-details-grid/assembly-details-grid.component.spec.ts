@@ -113,7 +113,7 @@ describe('AssemblyDetailsGridComponent', () => {
       it('should prepare no data text on content ready', fakeAsync(() => {
         const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
         const translateSpy = spyOn(translocoService, 'translate');
-        translateSpy.withArgs('noDataText').and.returnValue('noData');
+        translateSpy.withArgs('assemblies.noDataText').and.returnValue('noData');
         translateSpy.and.callThrough();
 
         const grid = document.createElement('div');
@@ -219,7 +219,7 @@ describe('AssemblyDetailsGridComponent', () => {
       it('should prepare no data text on window resize', fakeAsync(() => {
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translocoService, 'translate');
-        translateSpy.withArgs('noDataText').and.returnValue('noDataText');
+        translateSpy.withArgs('assemblies.noDataText').and.returnValue('noDataText');
         translateSpy.and.callThrough();
 
         const grid = document.createElement('div');

@@ -922,7 +922,6 @@
     "select": "Wählen...",
     "namePlaceholder": "Name eingeben",
     "industry": "Branche",
-    "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -957,10 +956,6 @@
     "manufacturer": "Hersteller",
     "startTypingToFilter": "Zum Filtern Eingabe starten",
     "loadItemListError": "Fehler beim Laden der Artikelliste",
-    "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Element konnte nicht zur Liste hinzugefügt werden",
-    "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
-    "favoriteLists": "Favoritenlisten",
     "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
@@ -979,14 +974,13 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
     },
-    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
-    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
-    "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "favoriteLists": "Favoritenlisten"
+    "favoriteLists": "Favoritenlisten",
+    "assemblyLibrary": "Baugruppenbibliothek"
   },
   "eula": {
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
@@ -1017,6 +1011,7 @@
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing":"Zeichnung umbenennen",
+    "measurementSummary":"Zusammenfassung der Messung",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"

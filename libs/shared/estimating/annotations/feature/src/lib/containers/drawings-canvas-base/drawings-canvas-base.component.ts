@@ -139,7 +139,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   filterAndViewsPanelTitleText: string;
 
-  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
+  takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
@@ -800,6 +800,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      return;
+    }
+
+    if (command.command === COMMAND.measurementSummary) {
+      console.log('Measurement summary launched');
       return;
     }
 

@@ -22,7 +22,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     licenseFacade = {
       featureFlagData$: of(),
     };
-    
+
     const sharedGraphicalTakeoffSettingsStateService = <any>{
       userSettings$: of('')
     };
@@ -442,5 +442,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         styleId: 'default',
       });
     });
+  });
+
+  describe('featureMeasurementSummary$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

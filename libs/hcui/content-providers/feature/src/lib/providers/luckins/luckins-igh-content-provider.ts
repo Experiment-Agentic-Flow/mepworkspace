@@ -4,10 +4,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
-import {
-  LuckinsIghSearchAdapter,
-  LuckinsSearchService,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
@@ -59,7 +56,7 @@ export class LuckinsIghContentProvider implements ContentProvider {
           size: luckinsFitting.sizesString[0],
           measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
           priceQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1,
-          laborQuantity: luckinsFitting.sizes[0]?.priceQuantity ||  1, // Luckins does not provide a separate laborQuantity
+          laborQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1, // Luckins does not provide a separate laborQuantity
           priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 1,
           priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
           manufacturerName: luckinsFitting.manufacturerName,

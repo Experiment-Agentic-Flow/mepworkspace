@@ -8,7 +8,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { StateService } from '../../application-services/state.service';
-import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -42,25 +42,23 @@ describe('SearchItemComponent', () => {
     @Input() selectedItemDetails;
   }
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [HttpClientTestingModule, DevExtremeModule, FeatureToggleModule],
-        declarations: [
-          SearchItemComponent,
-          SearchStubComponent,
-          SearchButtonsStubComponent,
-          DataGridStubComponent,
-          ItemDetailsStubComponent,
-        ],
-        providers: [
-          { provide: ContentDataService, useFactory: () => contentDataService },
-          { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub },
-          { provide: StateService, useFactory: () => contentDataStateServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, DevExtremeModule, FeatureToggleModule],
+      declarations: [
+        SearchItemComponent,
+        SearchStubComponent,
+        SearchButtonsStubComponent,
+        DataGridStubComponent,
+        ItemDetailsStubComponent,
+      ],
+      providers: [
+        { provide: ContentDataService, useFactory: () => contentDataService },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub },
+        { provide: StateService, useFactory: () => contentDataStateServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchItemComponent);

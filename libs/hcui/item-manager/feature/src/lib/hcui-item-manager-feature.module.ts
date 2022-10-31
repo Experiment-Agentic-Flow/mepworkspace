@@ -76,7 +76,6 @@ export const itemManagerRoutes: Route[] = [
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
-
       {
         path: ':folderId',
         pathMatch: 'full',
@@ -95,6 +94,7 @@ export const itemManagerRoutes: Route[] = [
           menuType: 'Home',
         },
       },
+
 
       {
         path: '',
@@ -142,7 +142,7 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepDialogUiModule,
   ],
   providers: [
-    DecimalPipe, 
+    DecimalPipe,
     FavouritesGridConfig,
     {
       provide: TRANSLOCO_SCOPE,

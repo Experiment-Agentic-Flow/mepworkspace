@@ -299,7 +299,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     activeCanvasService.activeTool$ = new BehaviorSubject('');
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
-    activeCanvasService.isCanvasDisabled$ = of(false);
+    activeCanvasService.takeoffEditingDisabled$ = of(false);
     activeCanvasService.multiPageRunInprogress$ = of(false);
     activeCanvasService.currentMultiPageRunInfo$ = of();
 
@@ -514,9 +514,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     expect(component.activeDrawing$).toBe(stateService.selectedDrawing$);
   });
 
-  it('activeDrawing$ should be activeCanvasService.isCanvasDisabled$', () => {
+  it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
     // must be defined for use in template
-    expect(component.isCanvasDisabled$).toBe(activeCanvasService.isCanvasDisabled$);
+    expect(component.takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
   });
 
   it('scales$ should be scaleService.scales$', () => {
@@ -1340,6 +1340,19 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should call console.log when the command is measurementSummary`, () => {
+        const consoleSpy = spyOn(console, 'log');
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(consoleSpy).toHaveBeenCalledTimes(1);
+        expect(consoleSpy).toHaveBeenCalledWith("Measurement summary launched");
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -3138,7 +3151,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('closeFilterAndViewsPanel', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and 
+    it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;
