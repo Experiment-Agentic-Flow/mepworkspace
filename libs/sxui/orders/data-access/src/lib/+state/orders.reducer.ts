@@ -87,7 +87,7 @@ const ordersReducer = createReducer(
       orderLines,
     };
   }),
-  on(OrdersActions.setOrderLinesResolutionStatus, (state, { linesIds, resolution }) => {
+  on(OrdersActions.setOrderLinesResolution, (state, { linesIds, resolution }) => {
     const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
     orderLines
       .filter((orderLine) => linesIds.includes(orderLine.id))
