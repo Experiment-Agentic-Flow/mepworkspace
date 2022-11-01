@@ -4,7 +4,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, take, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
-import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazSearchAdapter,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';

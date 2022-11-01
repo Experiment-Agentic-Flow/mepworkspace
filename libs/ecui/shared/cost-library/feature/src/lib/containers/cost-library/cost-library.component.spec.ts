@@ -20,6 +20,7 @@ import {
   AssembliesFacade,
   CostCenterService,
   CostLibraryConfig,
+  CostLibrariesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -254,6 +255,10 @@ describe(CostLibraryComponent.name, () => {
       removeWbs(id: string, wbsIds: string[]) {
         return of({ items: libraryDto });
       },
+
+      mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      }
     };
 
     const costCenterServiceStub = <any>{
@@ -317,6 +322,20 @@ describe(CostLibraryComponent.name, () => {
       clearDeletedAssembly() {},
     };
 
+    const costLibrariesFacade = <any>{
+      get allCostlibraries$() {
+        return of([{ id: 1, name: 'CL1', isOnline: true }, { id: 2, name: 'CL2', isOnline: true }]);
+      },
+      get loadError$() {
+        return of("error");
+      },
+      updateCostLibrary: () => { },
+      deleteCostLibrary: () => { },
+      loadAll() { },
+      costLibrariesWithCostCenters: () => { },
+      clearCostLibraryError: () => { }
+    };
+
     const navigationFacadeStub = {
       get isSidebarExpanded$() {
         return of(true);
@@ -375,6 +394,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
@@ -1503,4 +1523,35 @@ describe(CostLibraryComponent.name, () => {
     expect(component.findResultsIndex.length).toBe(1);
     expect(component.currentSelectionIndex).toBe(0);
   });
+
+  it('should display the merge dialog popup while click on merge', () => {
+    const spy = spyOn(component.mergeModal, 'show');
+    component.onMerge();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on merge Confirm Clicked', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeConfirm();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should close the merge dialog popup while clicking on Cancel button', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on disable the Merge button', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on selected Library', () => {
+    component.onSelectedLibrary(undefined);
+    expect(component.selectedItem).toBeUndefined();
+  });
+  
+  
 });
