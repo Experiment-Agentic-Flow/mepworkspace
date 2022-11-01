@@ -62,6 +62,7 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { BreadcrumbRoutingResolverService } from 'libs/hcui/estimates/feature/src/lib/services/breadcrumb-resolver.service';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -177,6 +178,11 @@ const appRoutes: Routes = [
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+            return activatedRouteSnapshot.data.breadcrumbData;
+        }
+      },
       menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
@@ -185,6 +191,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
+      breadcrumbData: BreadcrumbRoutingResolverService
     }
   },
   {
@@ -194,6 +201,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
+      breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -264,6 +272,7 @@ const appRoutes: Routes = [
     children: estimateTakeoffRoutes(menuType),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -281,6 +290,11 @@ const appRoutes: Routes = [
       import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        }
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -291,7 +305,10 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
-    resolve: { WbsNodesResolverService },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolverService
+     },
   },
   {
     path: 'summary',

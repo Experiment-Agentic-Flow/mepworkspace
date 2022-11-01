@@ -1,0 +1,23 @@
+@import 'trimbleThemes/hcui/theme.scss';
+a {
+  color: #0063A3;
+}
+
+.breadCrumb {
+  font-size: 12px;
+  padding: 8px 8px 0px 8px;
+  display: inline-block;
+}
+
+.firstBreadCrumb {
+  padding: 8px 8px 0px 16px;
+}
+
+.lastBreadCrumb {
+  font-weight: bold;
+}
+
+.separator {
+  font-size: 12px;
+  display: inline-block;
+}

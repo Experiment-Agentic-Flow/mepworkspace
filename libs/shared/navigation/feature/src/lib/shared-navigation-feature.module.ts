@@ -1,3 +1,4 @@
+import { BreadcrumbModule } from './../../../../xng-breadcrumb/src/lib/breadcrumb.module';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
@@ -14,6 +15,7 @@ import { LeftNavigationComponent } from './components/left-navigation/left-navig
 import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
+import { CustomBreadComponent } from './components/custom-bread/custom-bread.component';
 
 @NgModule({
   imports: [
@@ -26,6 +28,7 @@ import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-
     FlexLayoutModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
+    BreadcrumbModule
   ],
   declarations: [
     LayoutComponent,
@@ -34,6 +37,7 @@ import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-
     AppMenuComponent,
     UserSettingsMenuComponent,
     GainsightHelpCenterComponent,
+    CustomBreadComponent
   ],
   exports: [
     LayoutComponent,
