@@ -106,7 +106,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-        this.assemblyName = (this.assemblyName != undefined ? this.assemblyName : assembly?.assetName);
+        //if assemblyName is empty or null, it must be kept, when the assembly is open should be take from store
+        this.assemblyName = ((this.assemblyName !== undefined && this.assemblyName !== null) ? this.assemblyName : assembly?.assetName);
         this.isAssemblyValid = this.isValidAssembly();
       });
 
