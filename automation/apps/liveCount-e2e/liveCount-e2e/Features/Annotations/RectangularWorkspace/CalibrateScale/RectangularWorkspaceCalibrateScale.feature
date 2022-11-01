@@ -1,7 +1,7 @@
 @CalibrateRectangularWorkspaceAnnotation
 Feature: Calibrate Rectangular Workspace Annotation
 
-@ignore @CalibrateRectangularWorkspace
+@CalibrateRectangularWorkspace
 Scenario: Draw a rectangular workspace with default name and calibrated scale on default layer and style 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -15,7 +15,7 @@ Scenario: Draw a rectangular workspace with default name and calibrated scale on
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @CalibrateRectangularWorkspace
+@CalibrateRectangularWorkspace
 Scenario: Draw a rectangular workspace with default name and calibrated scale on custom layer and style 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

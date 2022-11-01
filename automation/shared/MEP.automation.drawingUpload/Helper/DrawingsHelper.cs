@@ -98,6 +98,9 @@ namespace MEP.automation.drawingUpload.Helper
     {
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.MoveToScaleDropdown();
+      IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
+      js.ExecuteScript("window.scrollTo(0,10000)");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 

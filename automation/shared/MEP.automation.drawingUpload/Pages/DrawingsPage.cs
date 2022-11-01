@@ -31,6 +31,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
+    private By aaa = By.CssSelector(".dx-scrollview .dx-scrollable-container");
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
@@ -46,6 +47,7 @@ namespace MEP.automation.drawingUpload.Pages
     private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
     private IWebElement NonActivatedScalesComboBox => WebDriver.FindElement(_byNonActivatedScalesComboBox);
+    private IWebElement AAA => WebDriver.FindElement(aaa);
 
     //IList<IWebElement> elements
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
@@ -76,6 +78,7 @@ namespace MEP.automation.drawingUpload.Pages
     public string ReturnTextAssignedDrawingScale(int index) => AssignedDrawingScale.ElementAt(index).Text;
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
     public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(NonActivatedScalesComboBox);
+    public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScaleOptions.ElementAt(1), _byScaleOptions);
   }
 }
 
