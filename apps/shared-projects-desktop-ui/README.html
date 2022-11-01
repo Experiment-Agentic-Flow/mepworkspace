@@ -1,0 +1,387 @@
+<p><span style="color: rgb(23,43,77);">A small single-purpose web application that is designed to be used by multiple desktop applications to add consistent integration to Trimble Connect projects. It is part of Trimble's MEP core shared features.</span></p>
+<p>
+    <ac:structured-macro ac:name="toc" ac:schema-version="1" ac:macro-id="450633d5-ded5-4e88-88de-3218300b4ad7" />
+</p>
+<h2>Overview</h2>
+<ac:structured-macro ac:name="details" ac:schema-version="1" ac:macro-id="072c8bc7-e2e2-49d6-a4c5-e17b1f386224">
+    <ac:parameter ac:name="id">MEPLibraryProperties</ac:parameter>
+    <ac:rich-text-body>
+        <p>
+            <ac:placeholder>Enter the basic properties below. This information appears in the Library Summary table. </ac:placeholder>
+        </p>
+        <table class="wrapped">
+            <colgroup>
+                <col />
+                <col />
+            </colgroup>
+            <tbody>
+                <tr>
+                    <td>Library Name</td>
+                    <td>Shared Projects Desktop UI</td>
+                </tr>
+                <tr>
+                    <td>Distribution Method</td>
+                    <td>Web UI application, utilized from a desktop application via the CefSharp library</td>
+                </tr>
+                <tr>
+                    <td>Current Version</td>
+                    <td>stg 0.1.6</td>
+                </tr>
+                <tr>
+                    <td>Summary</td>
+                    <td><span style="color: rgb(23,43,77);">The Shared Projects Desktop UI (SPDU) is a small web application that is designed to be used by desktop applications to easily add basic integration to Trimble Connect projects. It is part of Trimble's core shared features.</span></td>
+                </tr>
+                <tr>
+                    <td>Target Environments</td>
+                    <td>Windows Desktop (WinForms &amp; WPF only). The UI portion is web hosted. dev, stg, and prod environments are available.</td>
+                </tr>
+                <tr>
+                    <td>Service Status</td>
+                    <td>In Progress</td>
+                </tr>
+                <tr>
+                    <td>Capabilities</td>
+                    <td>Create, select, and edit Trimble Connect projects. An additional field, Internal Project ID, is available in addition to the standard Trimble Connect project data.</td>
+                </tr>
+                <tr>
+                    <td>Limitations</td>
+                    <td>Project delete is not supported. Locale is fixed to North America. The TIDv4 access token and Trimble Connect license ID must be supplied by the desktop application.&nbsp;</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="auto-cursor-target"><br /></p>
+    </ac:rich-text-body>
+</ac:structured-macro>
+<p><span style="color: rgb(23,43,77);">Desktop applications which use the SPDU will benefit by having a simple UI integration with Trimble Connect projects that will also provide a consistent user experience with other desktop applications that use the SPDU.</span></p>
+<p><span style="color: rgb(23,43,77);">Users may select projects directly from this root interface:&nbsp;</span></p>
+<p><span style="color: rgb(23,43,77);">
+        <ac:image>
+            <ri:url ri:value="https://confluence.trimble.tools/download/attachments/279839507/image2022-10-24_15-31-38.png?version=1&amp;modificationDate=1666643499255&amp;api=v2" />
+        </ac:image>
+    </span></p>
+<p class="auto-cursor-target">They can create projects using the Create Project feature:</p>
+<p class="auto-cursor-target"><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">
+        <ac:image ac:width="350">
+            <ri:attachment ri:filename="image2022-10-24_15-32-49.png" />
+        </ac:image>
+    </span></p>
+<p class="auto-cursor-target">Finally, they can edit existing projects:</p>
+<p class="auto-cursor-target"><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">
+        <ac:image ac:width="350">
+            <ri:attachment ri:filename="image2022-10-24_15-35-1.png" />
+        </ac:image>
+    </span></p>
+<h2>InnerSource&nbsp;</h2>
+<table class="wrapped">
+    <colgroup>
+        <col />
+        <col />
+    </colgroup>
+    <tbody>
+        <tr>
+            <th>Trusted Committer(s)</th>
+            <td>Sergiu Solomon, Christopher Johnson, Rich Olson, Scott Maness</td>
+        </tr>
+        <tr>
+            <th>Link To Repo (UI)</th>
+            <td><a href="https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse">https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse</a></td>
+        </tr>
+        <tr>
+            <th>Enabled</th>
+            <td>Yes</td>
+        </tr>
+    </tbody>
+</table>
+<h2>The SPDU Tech Stack and Interactions</h2>
+<p>
+    <ac:image ac:height="250">
+        <ri:attachment ri:filename="SPUD Tech Stack.png" />
+    </ac:image>
+</p>
+<p style="margin-left: 40.0px;">The SPDU web application interacts with the ExtendedProjectsService backend service, which further orchestrates calls to the Trimble Connect API and Trimble Connect PSet API as needed. All project information is stored either in Trimble Connect, or Trimble Connect PSets.</p>
+<p style="margin-left: 40.0px;">Behind the scenes, these endpoints are being called to service requests from UI interactions:</p>
+<ul>
+    <li style="list-style-type: none;">
+        <ul>
+            <li>GET /extendedprojects/procurementprojects - to obtain the list of projects</li>
+            <li>POST /extendedprojects/procurementprojects - to create a new project</li>
+            <li>PUT /extendedprojects/procurementprojects - to update an existing project</li>
+        </ul>
+    </li>
+</ul>
+<h2>Integrating the SPDU with Your Application</h2>
+<h3>Use the Sample Application As a Guide</h3>
+<p style="margin-left: 40.0px;">The Sample Application can be found in the <a class="external-link" rel="nofollow" href="https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse">Shared-Projects-Desktop-UI-SampleClientApp</a><span>&nbsp;</span><span>Bitbucket repository. It is a Windows WPF application written in C#.</span></p>
+<p style="margin-left: 40.0px;"><span>It integrates with the SPDU via the CefSharp library. You can learn more about CefSharp from the <a rel="nofollow" href="https://cefsharp.github.io/" class="external-link">https://cefsharp.github.io/</a>&nbsp;page.</span></p>
+<p style="margin-left: 40.0px;"><span>Below is an image of the sample desktop application:</span></p>
+<p style="margin-left: 80.0px;"><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">
+            <ac:image ac:width="750">
+                <ri:attachment ri:filename="image2022-10-24_15-49-38.png" />
+            </ac:image>
+        </span></span></p>
+<h3><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">Video Walkthrough of the Sample Application</span></span></h3>
+<p><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">
+            <ac:structured-macro ac:name="lref-gdrive-embedded-file" ac:schema-version="1" ac:macro-id="f661fc21-b556-4d68-94c2-263c9c2629b7">
+                <ac:parameter ac:name="width">800</ac:parameter>
+                <ac:parameter ac:name="url">https://drive.google.com/file/d/1Bjg4PV_KHDYrYEHbIncIo_8692XMNt12/view?usp=drivesdk</ac:parameter>
+                <ac:parameter ac:name="fullwidth">false</ac:parameter>
+                <ac:parameter ac:name="height">600</ac:parameter>
+            </ac:structured-macro>
+        </span></span></p>
+<h3><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">Understanding the Details of the Sample Application</span></span></h3>
+<p style="margin-left: 40.0px;"><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">The most up-to-date and detailed information about the sample application will be found in the README.md file for application in Bitbucket - <a href="https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse">https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse</a>.</span></span></p>
+<p style="margin-left: 40.0px;"><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">We'll do a quick explanation here.</span></span></p>
+<p style="margin-left: 40.0px;"><span><span class="confluence-embedded-file-wrapper confluence-embedded-manual-size">The&nbsp;<strong>Frontend url</strong> indicates where the CefSharp library will connect when it brings up a Chromium browser to render the page in a desktop window. </span></span><span>Valid values are:</span></p>
+<table class="wrapped">
+    <colgroup>
+        <col />
+        <col />
+    </colgroup>
+    <tbody>
+        <tr>
+            <th style="margin-left: 40.0px;">Environment</th>
+            <th style="margin-left: 40.0px;text-align: left;">URL</th>
+        </tr>
+        <tr>
+            <td>localhost</td>
+            <td><a href="http://localhost:4200">http://localhost:4200</a> (development only)</td>
+        </tr>
+        <tr>
+            <td>dev</td>
+            <td><a href="https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/">https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/</a></td>
+        </tr>
+        <tr>
+            <td>stg</td>
+            <td>
+                <p><a href="https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/">https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td>prod</td>
+            <td>
+                <p><a href="https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/">https://shared-projects-desktop-ui.trimbleplatform.com/</a></p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">Paste in a valid access token into the <strong>Access Token&nbsp;</strong>field.</p>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">Trimble Connect License ID handling is covered in the&nbsp;<strong>TC licenses url</strong>,&nbsp;<strong>MEP licensing url</strong>, and the&nbsp;<strong>Core Feature</strong> inputs. Licensing data is populated when the&nbsp;<strong>Get license data&nbsp;</strong>button is pressed. <strong>Trimble Connect Licenses&nbsp;</strong>and&nbsp;<strong>MEP licenses&nbsp;</strong>are populated upon success from pressing the&nbsp;<strong>Get license data</strong>. When you make a selection of one of the licenses in the&nbsp;<strong>Trimble Connect Licenses</strong> list, the associated license id will appear in the&nbsp;<strong>TC license id&nbsp;</strong>field.</p>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">Pressing the&nbsp;<strong>Generate load url</strong> button will collect information from&nbsp;<strong>Frontend url</strong>,&nbsp;<strong>Access Token </strong>(pasted earlier), and&nbsp;<strong>TC license id&nbsp;</strong>(if an id is available), and build the&nbsp;<strong>Load url</strong>.&nbsp;</p>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">The&nbsp;<strong>Load url</strong> is formatted thus:<code> {url}/login?accesstoken=&lt;token&gt;&amp;licenseId=&lt;licenseid&gt;</code></p>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">The see the SPDU in action, press the&nbsp;<strong>Start Browser</strong> button. If all is well, you should see something like this: (and please note that the window's title is set by the desktop application,&nbsp;<em>not</em> by the SPDU)</p>
+<p class="auto-cursor-target" style="margin-left: 40.0px;">
+    <ac:image>
+        <ri:url ri:value="https://confluence.trimble.tools/download/attachments/279839507/image2022-10-24_15-31-38.png?version=1&amp;modificationDate=1666643499255&amp;api=v2" />
+    </ac:image>
+</p>
+<h3 class="auto-cursor-target">Event Interaction Between the Desktop and the SPDU</h3>
+<p style="margin-left: 40.0px;">The communication between the desktop application and the SPDU is done in large part via events.</p>
+<p style="margin-left: 40.0px;">See the file SampleDialogWrapper.cs for examples on catching events from the SPDU.</p>
+<table class="wrapped">
+    <colgroup>
+        <col />
+        <col />
+        <col />
+        <col />
+    </colgroup>
+    <tbody>
+        <tr>
+            <th scope="col">Event</th>
+            <th scope="col">Data Sent to SPDU</th>
+            <th scope="col">Data Returned from SPDU</th>
+            <th scope="col">Notes</th>
+        </tr>
+        <tr>
+            <td>OnProjectSelected</td>
+            <td>None</td>
+            <td>Project ID (string)</td>
+            <td>You may choose to close the SPDU window upon receiving this event. This event is triggered by a double click on one of the projects in the project list, or when the user clicks on the Select Project button.</td>
+        </tr>
+        <tr>
+            <td>OnStartProjectCreate</td>
+            <td>Access Token (string)</td>
+            <td>None</td>
+            <td>The objective with this event is to make sure the SPDU has an active token to send to the backend service if the user decides to create a project. Since tokens expire, it is important to send a current token.</td>
+        </tr>
+        <tr>
+            <td>OnProjectCreated</td>
+            <td>None</td>
+            <td>Project ID (string)</td>
+            <td>You may opt to use the Project ID as the user's selection if you choose. You can close the window upon receiving the event.</td>
+        </tr>
+        <tr>
+            <td>OnStartProjectEdit</td>
+            <td>Access Token (string)</td>
+            <td>None</td>
+            <td>The objective with this event is to make sure the SPDU has an active token to send to the backend service if the user decides to commit editing changes to a project. Since tokens expire, it is important to send a current token.</td>
+        </tr>
+        <tr>
+            <td>OnError</td>
+            <td>None</td>
+            <td>Error message (string)</td>
+            <td>
+                <div class="content-wrapper">
+                    <p class="auto-cursor-target">Errors that occur during editing and creating projects are returned to the application. You may choose to handle these as you wish. The SPDU should show brief messages (toasts) in the Chromium browser that the user can see.&nbsp;</p>
+                    <ac:structured-macro ac:name="unmigrated-wiki-markup" ac:schema-version="1" ac:macro-id="15fe245f-2a6b-4706-af86-3a299bbbe414">
+                        <ac:plain-text-body>
+                            <![CDATA[{ Insert sample error messages }]]>
+                        </ac:plain-text-body>
+                    </ac:structured-macro>
+                    <p class="auto-cursor-target"><br /></p>
+                </div>
+            </td>
+        </tr>
+    </tbody>
+</table>
+<h3>Understanding the Sample Application's Event Log</h3>
+<p style="margin-left: 40.0px;">Events are presented in &quot;most recent first&quot; order. In this example, the order of events is OnStartProjectEdit, OnProjectSelected, OnStartProjectCreate. Therefore, OnStartProjectCreate is on top.</p>
+<p style="margin-left: 80.0px;">
+    <ac:image ac:height="400">
+        <ri:attachment ri:filename="image2022-10-25_13-47-19.png" />
+    </ac:image>
+</p>
+<h3>Project Data Fields Description</h3>
+<p style="margin-left: 40.0px;">
+    <ac:image ac:height="400">
+        <ri:attachment ri:filename="image2022-10-25_16-22-29.png" />
+    </ac:image>
+</p>
+<ul>
+    <li><strong>Name</strong>: required, string. This the name of the project.</li>
+    <li><strong>Internal Project ID:&nbsp;</strong>string, 15 chars max. Extension to the core Trimble Connect project fields.</li>
+    <li><strong>Description</strong>: string. Description of the project.</li>
+    <li><strong>Start Date</strong>: Date. The date when the project is scheduled to start.</li>
+    <li><strong>End Date</strong>: Date. The date when the project is scheduled to end.</li>
+    <li><strong>Invite Others To This Project</strong>: List of email addresses. 0 or more addresses of people invited to join the project. Press Enter after each email address entered.</li>
+</ul>
+<p><br /></p>
+<h3>Supported Environments</h3>
+<p style="margin-left: 30.0px;">Windows using CefSharp tested and documented. macOS and linux may also function with the SPDU. Note that CefSharp is Windows only. CefGlue and Cefnet are alternatives that should work cross platform.&nbsp;</p>
+<h3>Pagination Plan</h3>
+<p style="margin-left: 30.0px;">No plan at present</p>
+<h3>Rate Limiting</h3>
+<p style="margin-left: 30.0px;">None</p>
+<h3>Quality Standards</h3>
+<table class="wrapped">
+    <colgroup>
+        <col style="width: 223.0px;" />
+        <col style="width: 323.0px;" />
+    </colgroup>
+    <tbody>
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Code Coverage</td>
+            <td>Statements: 98.47% ( 129/131 )<br />Branches: 100% ( 1/1 )<br />Functions: 95.34% ( 41/43 )<br />Lines: 98.36% ( 120/122 )</td>
+        </tr>
+        <tr>
+            <td colspan="1">Dogfooding</td>
+            <td colspan="1">Desktop application developers are performing trials of using the SPDU in stg.</td>
+        </tr>
+        <tr>
+            <td>Other Metrics</td>
+            <td><br /></td>
+        </tr>
+        <tr>
+            <td>Performance monitoring in place</td>
+            <td><br /></td>
+        </tr>
+        <tr>
+            <td colspan="1">Automated Deployment</td>
+            <td colspan="1">The hosted portion is automatically deployed via Bamboo.</td>
+        </tr>
+        <tr>
+            <td colspan="1"><span style="color: rgb(0,0,0);">Implements a specific standard versioning strategy such as Semantic Versioning</span></td>
+            <td colspan="1">Sematic Versioning</td>
+        </tr>
+        <tr>
+            <td colspan="1">GDPR Compliant</td>
+            <td colspan="1">No personal information is stored.</td>
+        </tr>
+    </tbody>
+</table>
+<p><br /></p>
+<h3>Installation</h3>
+<p style="margin-left: 30.0px;">
+    <ac:placeholder>Describe the installation process for this library.&nbsp;</ac:placeholder>
+</p>
+<h3>Definitions</h3>
+<p style="margin-left: 30.0px;">
+    <ac:placeholder>List and define key terms for this library.&nbsp;</ac:placeholder>
+</p>
+<h3>Environment Variables</h3>
+<p style="margin-left: 30.0px;">
+    <ac:placeholder>List, define, and show valid values for necessary environment variables.&nbsp;</ac:placeholder>
+</p>
+<h3>Documentation</h3>
+<p style="margin-left: 30.0px;">
+    <ac:placeholder>Provide links to quick guides and cookbooks .&nbsp;</ac:placeholder>
+</p>
+<p style="margin-left: 30.0px;"><br /></p>
+<ac:structured-macro ac:name="details" ac:schema-version="1" ac:macro-id="5234135d-b6dd-4d00-8bb9-7415131b8beb">
+    <ac:parameter ac:name="id">librarySupport</ac:parameter>
+    <ac:rich-text-body>
+        <p>
+            <ac:placeholder>Enter the support details below. These will appear in the API Library summary table </ac:placeholder>
+        </p>
+        <table class="wrapped relative-table" style="width: 37.1988%;">
+            <colgroup>
+                <col style="width: 37.5254%;" />
+                <col style="width: 62.4746%;" />
+            </colgroup>
+            <tbody>
+                <tr>
+                    <td>Technical Support Contact</td>
+                    <td><br /></td>
+                </tr>
+                <tr>
+                    <td>Release Notes</td>
+                    <td>
+                        <div class="content-wrapper">
+                            <p>
+                                <ac:placeholder>Where to find release notes </ac:placeholder>
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>FAQs</td>
+                    <td>
+                        <div class="content-wrapper">
+                            <p>
+                                <ac:placeholder>Where to find FAQs </ac:placeholder>
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Bug Reports</td>
+                    <td>
+                        <div class="content-wrapper">
+                            <p><br /></p>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="1">Escalation Contact</td>
+                    <td colspan="1">
+                        <div class="content-wrapper">
+                            <p>Stan Kislyuk or Suhail Pathan</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="auto-cursor-target"><br /></p>
+    </ac:rich-text-body>
+</ac:structured-macro>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
