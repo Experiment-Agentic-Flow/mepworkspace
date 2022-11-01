@@ -28,6 +28,5 @@
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Supprimer",
-  "cancelButton": "Annuler",
-  "noDataText": "Il n'y a pas d'articles à afficher."
+  "cancelButton": "Annuler"
 }

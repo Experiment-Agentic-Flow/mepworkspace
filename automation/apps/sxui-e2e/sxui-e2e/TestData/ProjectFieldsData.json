@@ -1,13 +1,26 @@
 [
   {
-    "ProjectDescription": "This is a description for this project",
-    "ProjectStartDate": "10/31/2026",
-    "ProjectEndDate": "12/15/2026",
-    "ProjectInviteEmail": "Foo31@Aol.com",
-    "ProjectAddress": "This is the address of my project",
-    "ProjectEstimator": "Eddie the electrician",
+    "Name": "CreateProject",
+    "Description": "This is a description for this project",
+    "StartDate": "10/31/2026",
+    "EndDate": "12/15/2026",
+    "InviteEmail": "Foo31@Aol.com",
+    "Address": "This is the address of my project",
+    "Estimator": "Eddie the electrician",
     "ProjectManager": "Marty the manager",
-    "ProjectInternalId": "D112233",
-    "ProjectAccountId": "Acct123"
+    "InternalId": "D112233",
+    "AccountId": "Acct123"
+  },
+  {
+    "Name": "NewProject",
+    "Description": "New description for Edit project",
+    "StartDate": "10/31/2028",
+    "EndDate": "12/15/2028",
+    "InviteEmail": "Foo32@Aol.com",
+    "Address": "This is the address of my project2",
+    "Estimator": "Eddie the electrician2",
+    "ProjectManager": "Marty the manager2",
+    "InternalId": "D445566",
+    "AccountId": "Acct456"
   }
 ]

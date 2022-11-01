@@ -52,3 +52,33 @@
   color: #363545;
   font-size: 14px;
 }
+
+
+/* Modal */
+.modal-content{
+  font-size: 12px;
+  color: #6A6976;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0px;
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #363545;
+}
+
+.modal-heading {
+    color: #6A6976;
+    font-size: 16px;
+  }
+
+.modal-line {
+  color: #6A6976;
+  font-size: 12px;
+}
+
+.modal-footer {
+  border-top: none;
+  margin-bottom: 5px;
+}

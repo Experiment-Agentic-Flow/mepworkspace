@@ -74,11 +74,11 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
-        this.activeCanvasService.enableCanvas();
+        this.activeCanvasService.enableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
-        this.activeCanvasService.disableCanvas();
+        this.activeCanvasService.disableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.updateAccessToken: {

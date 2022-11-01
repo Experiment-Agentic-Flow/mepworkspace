@@ -102,12 +102,12 @@ import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } fro
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
@@ -304,6 +304,17 @@ import { AutomaticFittingsDataAccessStateService } from './module-services/autom
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
+import { AssetManagerConfig, SharedAssembliesDataAccessModule } from '@hcworkspace/shared/assemblies/data-access';
+import { assembliesConfig } from './module-configs/assemblies.config';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesStateService } from './module-services/assemblies-state.service';
+import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
+import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -439,6 +450,13 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    {
+      provide: AssetManagerConfig,
+      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+    },
+    { provide: CtuiContentProvidersStateServiceInterface, useExisting: CtuiContentProvidersStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
@@ -542,10 +560,12 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedAssembliesFeatureModule,
+    SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
+    CtuiContentProvidersFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
   constructor() {}
 }
- 

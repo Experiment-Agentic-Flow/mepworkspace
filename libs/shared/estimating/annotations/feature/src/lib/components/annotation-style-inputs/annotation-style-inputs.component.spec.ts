@@ -1,18 +1,19 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { hot } from 'jasmine-marbles';
+import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
-import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Directive({ selector: '[formGroup]' })
@@ -521,6 +522,111 @@ describe('AnnotationStyleInputsComponent', () => {
           expect(allowed).toEqual(expected);
           done();
         });
+      });
+    });
+  });
+
+  describe('getWidthLabel$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.stylesFeature.style.highlighterWidth' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.stylesFeature.style.highlighterWidth' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.stylesFeature.style.strokeWidth' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.stylesFeature.style.strokeWidth' },
+    ].forEach((testCase) => {
+      it(`getWidthLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.getWidthLabel$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('getStrokeWidthRequiredMessage$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.stylesFeature.style.highlighterWidthRequired' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.stylesFeature.style.highlighterWidthRequired' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.stylesFeature.style.strokeWidthRequired' },
+    ].forEach((testCase) => {
+      it(`getStrokeWidthRequiredMessage$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.getStrokeWidthRequiredMessage$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('getStrokeWidthValidationMessage$', () => {
+    [
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.connectedLine, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.arrow, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.circle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.pointGroup, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.stylesFeature.style.highlighterValidation' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.stylesFeature.style.highlighterValidation' },
+      { groupType: GROUP_TYPE.linkedView, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.searchBox, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.stickyNote, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.legend, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.searchResults, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.stylesFeature.style.strokeWidthValidation' },
+    ].forEach((testCase) => {
+      it(`getStrokeWidthValidationMessage$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.getStrokeWidthValidationMessage$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
   });

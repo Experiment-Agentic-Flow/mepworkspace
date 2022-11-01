@@ -481,6 +481,11 @@
       "importFieldLabels": "nl - Import Field Labels",
       "fieldLabelOptions": "nl - Field Label Options"
     },
+    "mergeLibrary": {
+      "mergeCostLibrary": "nl - Merge Cost Library",
+      "noCostLibrariesFound": "nl - No other Cost Libraries found",
+      "merge": "nl - Merge"
+    },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
