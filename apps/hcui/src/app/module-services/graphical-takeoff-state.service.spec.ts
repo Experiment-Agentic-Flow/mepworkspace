@@ -288,4 +288,16 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(userId);
   });
+
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureHvacIndustry$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
 });
