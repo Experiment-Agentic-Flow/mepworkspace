@@ -7,7 +7,10 @@ import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
-import { TopazSearchService, TopazFiqlQueryService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazSearchService,
+  TopazFiqlQueryService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TicksheetService } from './ticksheet.service';
 
