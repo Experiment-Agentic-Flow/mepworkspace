@@ -64,6 +64,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   isChangePendingOrder = false;
   isConfirmOrderEnabled$: Observable<boolean>;
+  confirmOrderButtonDisabledStatus$: Observable<any>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -75,7 +76,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService,
-    private orderTemplateService: OrderTemplateService,
+    private orderTemplateService: OrderTemplateService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -142,6 +143,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.checkConfirmOrderEnabled();
     this.setupSendButtonDisabledStream();
+    this.setupConfirmOrderButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
@@ -194,7 +196,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
-  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder, isConfirmOrderEnabled) {
+  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
@@ -202,20 +204,24 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
         ),
       };
-    } else if (this.isChangePendingOrder && isConfirmOrderEnabled) {
-      return {
-        isDisabled: true,
-        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipConfirmOrder'),
-      };
-    } else if (this.isChangePendingOrder && !isConfirmOrderEnabled) {
-      return {
-        isDisabled: false,
-        tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
-      };
     } else {
       return {
         isDisabled: false,
         tooltipText: this.translocoService.translate('orders.sendOrder.enabledButtonTooltip'),
+      };
+    }
+  }
+
+  calculateConfirmOrderButtonStatus(isDigitalOrder: boolean, isConfirmOrderEnabled: boolean) {
+    if (isDigitalOrder && this.isChangePendingOrder && isConfirmOrderEnabled) {
+      return {
+        isDisabled: true,
+        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipConfirmOrder'),
+      };
+    } else {
+      return {
+        isDisabled: false,
+        tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
       };
     }
   }
@@ -296,18 +302,36 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultCustomButtonToolbarItem,
         id: 'send-order-button',
         templateCssClass: 'theme-button-primary',
-        text: this.isChangePendingOrder
-          ? this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel')
-          : this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
-          map((order) => order.isDigital && order.status === OrderStatusEnum.Resubmitted)
+          map(
+            (order) =>
+              (order.isDigital && order.status === OrderStatusEnum.Resubmitted) ||
+              order.status === OrderStatusEnum.ChangesPending
+          )
         ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.orderDetailsComponent.submit();
           this.sendOrder$.next();
+        },
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'confirm-order-button',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status === OrderStatusEnum.ChangesPending))
+        ),
+        disableItem$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          this.ordersFacade.confirmOrderSuccess();
+          this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
         },
       },
     ] as MEPToolbarItem[];
@@ -409,12 +433,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      if (this.isChangePendingOrder) {
-        this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
-        this.ordersFacade.confirmOrder();
-      } else {
-        this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
-      }
+      this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -481,11 +500,22 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isOrderEmailToSupplier$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isDigitalOrder, isEmailToSupplier]) =>
+        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
+      )
+    );
+  }
+
+  private setupConfirmOrderButtonDisabledStream() {
+    this.confirmOrderButtonDisabledStatus$ = combineLatest([
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isConfirmOrderEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isDigitalOrder, isEmailToSupplier, isConfirmOrderEnabled]) =>
-        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder, isConfirmOrderEnabled)
+      map(([isDigitalOrder, isConfirmOrderEnabled]) =>
+        this.calculateConfirmOrderButtonStatus(isDigitalOrder, isConfirmOrderEnabled)
       )
     );
   }
@@ -493,9 +523,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
     this.isChangePendingOrder = order.status === OrderStatusEnum.ChangesPending;
-    if (this.isChangePendingOrder) {
-      this.setupToolbar();
-    }
   }
 
   onSyncOrderValidationChanged(event) {

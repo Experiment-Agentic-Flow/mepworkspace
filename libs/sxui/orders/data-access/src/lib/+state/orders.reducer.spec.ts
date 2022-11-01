@@ -550,9 +550,9 @@ describe('Orders Reducer', () => {
     });
   });
 
-  describe('Confirm Order', () => {
+  describe('confirm Order Success', () => {
     it('should set the status of the order to resubmited', () => {
-      const action = OrdersActions.confirmOrder();
+      const action = OrdersActions.confirmOrderSuccess();
 
       const result = reducer(
         {

@@ -576,16 +576,16 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('confirmOrder', () => {
-    it('should dispatch an action to confirmorder status', () => {
+  describe('confirmOrderSuccess', () => {
+    it('should dispatch an action to confirm Order Success', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
 
-      subject.confirmOrder();
+      subject.confirmOrderSuccess();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.confirmOrder());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.confirmOrderSuccess());
     });
   });
 });
