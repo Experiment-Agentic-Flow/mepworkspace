@@ -27,7 +27,7 @@ import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { Unit, UnitDto, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
@@ -181,6 +181,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   public missingUnitPlaceholderText = "Unit";
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
+  allUnits: UnitDto[];
+  allUnitTypes: UnitTypeDto[];
 
   constructor(
     private translation: TranslocoService,
@@ -189,9 +191,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
     private annotationsFacade: AnnotationsFacade,
-    private takeoffCalculatorService: TakeoffCalculatorService
+    private takeoffCalculatorService: TakeoffCalculatorService,
+    public unitsFacade: UnitsFacade,
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
+      if(results) {
+        this.allUnits = results.uom;
+        this.allUnitTypes = results.unitType;
+      }
+    });
 
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
@@ -666,7 +676,25 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   updateLinkedVariableValues(annotationGroupId: string) {
     this.variablesList.forEach((variable) => {
       if (variable.annotationId === annotationGroupId && variable.linked) {
-        variable.textInputLogic.setValueDirect(this.getAnnotationValue() ?? '');
+        let variableUnitTypeName: string;
+
+        const variableUnit = this.allUnits.find(
+          (unit) =>
+            unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
+            unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
+            Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
+        );
+
+        if (variableUnit) {
+          const variableUnitTypeId = variableUnit.unitTypeId;
+          variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
+        } 
+        
+        if(variable.variable.name == "Number") {
+          variableUnitTypeName = "Count";
+        }
+
+        variable.textInputLogic.setValueDirect(this.getAnnotationValue(variableUnitTypeName) ?? '');
 
         // to calculate quantity result
         this.onChangeVariableValue(variable);
@@ -674,19 +702,27 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     });
   }
 
-  getAnnotationValue(): number {
-    if (this.annotationLength) {
-      return this.annotationLength;
+  getAnnotationValue(variableUnitTypeName: string): number { 
+    if (variableUnitTypeName === "Length") {
+      if (this.annotationLength) {
+        return this.annotationLength;
+      } else if (this.selectedAnnotationGroup?.annotations[0].area) {
+        return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+      }
     }
 
-    if (this.annotationCount) {
+    if (this.annotationCount && variableUnitTypeName === "Count") {
       return this.annotationCount.counted;
     } else if (this.selectedAnnotationGroup?.annotations[0].groupType === "pointGroup"){
       return this.selectedAnnotationGroup?.annotations.length;
     }
 
-    if (this.selectedAnnotationGroup?.annotations[0].area) {
-      return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+    if(variableUnitTypeName === "Area") {
+      if (this.selectedAnnotationGroup?.annotations[0].area) {
+        return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+      } else {
+        return this.annotationLength;
+      }
     }
 
     return undefined;

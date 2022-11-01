@@ -27,7 +27,7 @@ import {
   CostLibraryConfig
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   AddEstimateTakeoffItem,
   EstimateService,
@@ -143,6 +143,10 @@ export function estCompBeforeEachAsync() {
     clearEstimateItemsState() { }
   }
 
+  const unitsFacadeStub = <any>{
+    loadAllUnitOfMeasureAndMetadata() { },
+  }
+
   const multiWindowService = MockService(MultiWindowService);
   const knownWindow = {id: '1', name: '1', heartbeat: 1, stalled: true, self: false};
   const windows = [
@@ -208,6 +212,7 @@ export function estCompBeforeEachAsync() {
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       { provide: MultiWindowService, useValue: multiWindowService },
+      { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
