@@ -66,13 +66,6 @@ namespace spud_e2e.Hooks
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/")
-      {
-        var _projectsPage = new ProjectsPage(webDriverManager);
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        _projectsPage.WaitUntilCreateButtonVisible();
-      }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
