@@ -556,6 +556,8 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
       this.assignSelectedItem(value);
+    } else {
+        this._selectedItem = undefined;
     }
   }
 
