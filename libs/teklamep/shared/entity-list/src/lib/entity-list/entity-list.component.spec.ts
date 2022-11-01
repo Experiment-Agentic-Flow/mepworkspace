@@ -153,11 +153,11 @@ describe('EntityListComponent', () => {
 
   using
     .cases(
-      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 1, []],
-      [{ entitiesResulted: null, isNextPage: false }, undefined, true, 1, true, 1, []],
-      [{ entitiesResulted: undefined, isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
-      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 1, []],
-      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 1, []],
+      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1, true, 2, []],
+      [{ entitiesResulted: null, isNextPage: false }, undefined, true, 1, true, 2, []],
+      [{ entitiesResulted: undefined, isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 2, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, false, 1, true, 2, []],
+      [{ entitiesResulted: [], isNextPage: false }, EntityListMocks.parsedProduct, true, 1, true, 2, []],
       [
         {
           entitiesResulted: [EntityListMocks.componentResults],
@@ -212,7 +212,7 @@ describe('EntityListComponent', () => {
         false,
         1,
         undefined,
-        0,
+        1,
         [],
       ]
     )

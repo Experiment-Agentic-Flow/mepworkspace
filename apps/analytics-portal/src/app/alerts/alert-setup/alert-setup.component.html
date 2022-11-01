@@ -85,7 +85,7 @@
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null ||
-              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) ||
+              (this.alertForm.value.triggerSelection === 'COUNT' && this.alertForm.value.triggerCount === null) ||
               !validDateRange || this.alertForm.value.triggerCount > 9999" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>

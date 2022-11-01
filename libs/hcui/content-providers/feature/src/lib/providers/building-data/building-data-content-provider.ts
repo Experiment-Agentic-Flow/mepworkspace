@@ -9,7 +9,7 @@ import {
   BuildingDataItemDetailsViewModel,
   BuildingDataSearchAdapter,
   BuildingDataSearchService,
-} from '@hcworkspace/shared/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import {
   Catalog,
   ContentItem,
@@ -63,7 +63,7 @@ export class BuildingDataContentProvider implements ContentProvider {
           laborHours = itemDetails.sizes[0].laborHours;
           unitPrice = itemDetails.sizes[0].unitPrice;
         }
-        
+
         const item: ContentItem = {
           itemId: itemDetails.fittingEntryID,
           catalog: Catalog.BuildingData,
@@ -88,10 +88,9 @@ export class BuildingDataContentProvider implements ContentProvider {
   }
 
   private mapSize(itemDetails: BuildingDataItemDetailsViewModel) {
-    if(itemDetails.sizes.length === 1) {
-      return itemDetails.sizes[0].nominalSize
-    }
-    else {
+    if (itemDetails.sizes.length === 1) {
+      return itemDetails.sizes[0].nominalSize;
+    } else {
       return undefined;
     }
   }

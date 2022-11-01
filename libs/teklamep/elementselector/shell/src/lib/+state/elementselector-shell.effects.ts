@@ -114,8 +114,14 @@ export class ElementSelectorEffects {
               newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
                 ? action.editComponent.product.type.toLocaleLowerCase()
                 : action.editComponent.product.class.toLocaleLowerCase();
-            } else if (action.commonProperties && action.commonProperties.productType) {
+            } else if (
+              action.commonProperties &&
+              action.commonProperties.productType &&
+              action.commonProperties.productType.toLocaleLowerCase().includes('saddle')
+            ) {
               newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productClass) {
+              newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -168,22 +174,16 @@ export class ElementSelectorEffects {
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
-        return this.contentService
-          .getManufacturersAndProductLines(
-            storeFilters.discipline,
-            storeFilters.fitting,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting).pipe(
+          map((manufacturerQueryResult) =>
+            manufacturerQueryResult.length !== 0
+              ? actions.loadManufacturersSuccess({
+                  manufacturers: manufacturerQueryResult,
+                  noContent: false,
+                })
+              : noContentAction
           )
-          .pipe(
-            map((manufacturerQueryResult) =>
-              manufacturerQueryResult.length !== 0
-                ? actions.loadManufacturersSuccess({
-                    manufacturers: manufacturerQueryResult,
-                    noContent: false,
-                  })
-                : noContentAction
-            )
-          );
+        );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
@@ -267,8 +267,7 @@ export class ElementSelectorEffects {
             storeFilters.shape.name,
             storeFilters.fitting,
             storeFilters.selectedProductLine,
-            storeFilters.fittingsMap,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+            storeFilters.fittingsMap
           )
           .pipe(
             map((selectablePropertiesResult) =>

@@ -37,8 +37,7 @@ export class ContentService implements IContentService {
    */
   getManufacturersAndProductLines(
     discipline: string,
-    fitting: string,
-    isBatchChanges: boolean
+    fitting: string
   ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -46,7 +45,7 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle' 
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
@@ -102,8 +101,7 @@ export class ContentService implements IContentService {
     fitting: string,
     discipline: string,
     shape: string,
-    productLine: string,
-    isBatchChanges: boolean
+    productLine: string
   ): Observable<any> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -111,7 +109,7 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle'
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
