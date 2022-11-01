@@ -50,6 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   isSpinnerVisible: boolean;
+  showDuctworkTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
@@ -92,8 +93,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         filter(
           (isAnnotationGroupDeleted) =>
-            isAnnotationGroupDeleted &&
-            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+            isAnnotationGroupDeleted && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
         ),
         takeWhile(() => this.alive)
       )
@@ -109,6 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
+    this.showDuctworkTakeoff$ = this.stateService.hvacIndustryEnabled$;
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
@@ -134,7 +135,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([
+      this.stateService.isDevAddTakeoffSagaEnabled$,
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+    ])
       .pipe(
         take(1),
         filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)

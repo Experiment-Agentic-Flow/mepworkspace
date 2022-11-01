@@ -17,6 +17,8 @@ export abstract class StateService {
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
+  abstract hvacIndustryEnabled$: Observable<boolean>;
+
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

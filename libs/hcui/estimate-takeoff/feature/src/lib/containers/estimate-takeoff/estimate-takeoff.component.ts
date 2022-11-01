@@ -15,6 +15,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
+  showDuctworkTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(private router: Router, private stateService: StateService) {}
@@ -24,6 +25,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   ngOnInit() {
+    this.showDuctworkTakeoff$ = this.stateService.hvacIndustryEnabled$;
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
   }
 
