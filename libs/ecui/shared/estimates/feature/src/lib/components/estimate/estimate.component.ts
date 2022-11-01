@@ -348,7 +348,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
-  selectedEstimateItem: EstimateItem;
   variablesLink: CanvasLink;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
