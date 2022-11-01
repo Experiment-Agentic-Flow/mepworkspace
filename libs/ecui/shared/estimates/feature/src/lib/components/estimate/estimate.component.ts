@@ -737,7 +737,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (entity instanceof EstimateItem) {
       let estimateItem = entity;
       typeId = estimateItem.typeId;
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
       if (this.panelToolbarHelper.activeTakeoffPanel) {
         if (
@@ -745,6 +744,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
+          this.estimateItemFacade.clearEstimateItemsState(); 
+
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
 
@@ -1074,12 +1075,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             trackableChangeUpdate.fromValues = {};
           }
 
-          estimateItem.canvasLinks[newCanvasLink.variableName] = newCanvasLink;
-
-          // To update selected estimate item with updated canvaslinks
-         this.estimateItemFacade.selectEstimateItem(estimateItem);
-
           this.variablesLink = newCanvasLink;
+          
+          const value =  {...estimateItem.canvasLinks, [newCanvasLink.variableName] : newCanvasLink};
+
+          estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
 
           this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
@@ -1519,6 +1519,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    this.estimateItemFacade.clearEstimateItemsState(); 
+    
     this.destroying = true;
     this.unsubscribe.next();
     this.unsubscribe.complete();
@@ -2728,6 +2730,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
       estimateItem = undefined;
+
+    if (estimateItem) {
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
+    }
 
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
