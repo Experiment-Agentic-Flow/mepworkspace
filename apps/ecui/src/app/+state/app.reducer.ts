@@ -13,6 +13,7 @@ import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { UNITS_FEATURE_KEY } from '@hcworkspace/ecui/shared/units/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -71,6 +72,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ORCHESTRATION_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       ESTIMATEITEMS_FEATURE_KEY,
+      UNITS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

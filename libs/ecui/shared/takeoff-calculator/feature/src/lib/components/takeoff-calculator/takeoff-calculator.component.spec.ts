@@ -18,7 +18,7 @@ import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-acce
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
@@ -28,6 +28,8 @@ describe('TakeoffCalculatorComponent', () => {
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
   let annotationsFacade: AnnotationsFacade;
   let takeoffCalculatorService: TakeoffCalculatorService;
+  let unitsFacade: UnitsFacade;
+
   beforeEach(waitForAsync(() => {
     const formulaRepositoryStub = <any>{
       getById() {
@@ -53,6 +55,10 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
 
+    unitsFacade = MockService(UnitsFacade);
+    spyOnAllFunctions(unitsFacade);
+    unitsFacade.allUnitOfMeasureAndMetadata$ = EMPTY;
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -70,6 +76,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: UnitsFacade, useFactory: () => unitsFacade },
         AssemblyFormulaRepositoryStub.provide(),
       ]
     }).overrideModule(MatIconModule, {

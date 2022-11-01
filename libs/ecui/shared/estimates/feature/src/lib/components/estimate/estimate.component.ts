@@ -115,7 +115,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
 import {
   EstimateItem,
@@ -431,7 +431,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private multiWindowService: MultiWindowService
+    private multiWindowService: MultiWindowService,
+    private unitsFacade: UnitsFacade
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -540,6 +541,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }*/
     );
 
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
+    
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
       assemblyFormulaRepository,
