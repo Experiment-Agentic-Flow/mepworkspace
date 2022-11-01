@@ -23,6 +23,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -46,6 +47,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   featureCreateJobs$: Observable<boolean> = of(false);
+  selectedProject$: Observable<ProjectResponse>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -73,6 +75,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+    this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,

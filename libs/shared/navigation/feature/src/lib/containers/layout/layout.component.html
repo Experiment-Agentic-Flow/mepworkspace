@@ -10,6 +10,11 @@
       <mep-left-navigation></mep-left-navigation>
     </div>
     <div fxFlex id="mainContent">
+      <xng-breadcrumb class="xng-breadcrumb" *ngIf="featureDevBreadcrumbs$ | async">
+        <ng-container *xngBreadcrumbItem="let breadcrumb">
+          <mep-custom-bread [breadCrumbs]="breadcrumb"></mep-custom-bread>
+        </ng-container>
+      </xng-breadcrumb>
       <router-outlet></router-outlet>
     </div>
   </div>
