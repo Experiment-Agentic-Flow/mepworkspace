@@ -301,13 +301,14 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
     });
 
-    it('should keep assemblyName if an assemblyName is not undefined', () => {
+    [null, undefined].forEach((name) => {
+    it(`should keep assemblyName if an assemblyName is not  ${JSON.stringify(name)}`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'name',
+        assetName: name,
       } as Assembly;
 
       const assemblyItems = [
@@ -322,12 +323,13 @@ describe('AssemblyBuilderComponent', () => {
 
       fixture = TestBed.createComponent(AssemblyBuilderComponent);
       component = fixture.componentInstance;
-      const assemblyName = "";
+      const assemblyName = name;
       component.assemblyName = assemblyName;
       fixture.detectChanges();
       expect(component.assemblyName).toEqual (assemblyName);
-    });
-
+    })
+  });
+  
     it('should not set assemblyName if no assembly is selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
