@@ -17,6 +17,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
     private By _byCreateWorkspaceScaleDropdown = By.Id("createWorkspaceScaleInput");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byCalibrateWorkspaceDistanceInputField = By.CssSelector("#paneInput");
+    private By _bySetCalibratedScaleButton = By.Id("pane-button-primary");
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> WorkspaceScalesCombobox => WebDriver.FindElements(_byCreateWorkspaceCombobox);
@@ -25,7 +27,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement CreateWorkspaceNameField => WebDriver.FindElement(_byCreateWorkspaceNameInputField);
     private IWebElement CreateWorkspaceSaveButton => WebDriver.FindElement(_byCreateWorkspaceSaveButton);
     private IWebElement CreateWorkspaceScaleDropdown => WebDriver.FindElement(_byCreateWorkspaceScaleDropdown);
- 
+    private IWebElement CalibrateWorkspaceDistanceInputField => WebDriver.FindElement(_byCalibrateWorkspaceDistanceInputField);
+    private IWebElement SetCalibratedScaleButton => WebDriver.FindElement(_bySetCalibratedScaleButton);
+
 
     // Methods
     public void ClickCreateWorkspaceSaveButton() => ActionsHelper.Click(CreateWorkspaceSaveButton);
@@ -34,6 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysCreateWorkspaceNameField(string name) => ActionsHelper.ClearAndSendKeys(CreateWorkspaceNameField, name);
     public void WaitForInvisibilityOfCreateWorkspaceModal() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceModalDialog);
     public void WaitForVisibilityOfCreateWorkspaceModal() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceModalDialog);
-
+    public void SendKeysCalibrateWorkspaceDistanceInputField(string distance) => ActionsHelper.ClearAndSendKeys(CalibrateWorkspaceDistanceInputField, distance);
+    public void ClickSetCalibratedScaleButton() => ActionsHelper.Click(SetCalibratedScaleButton);
   }
 }
