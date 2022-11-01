@@ -23,6 +23,11 @@
     background-color: #ffffff !important;
   }
 }
+
+:host ::ng-deep .canvas-toolbar-controls.toolbar-disabled .debug-tool-icon * {
+  pointer-events: all !important;
+}
+
 .settings-icon {
   height: 17px;
   width: 17px;

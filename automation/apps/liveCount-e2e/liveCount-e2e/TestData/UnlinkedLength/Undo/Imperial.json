@@ -1,0 +1,13 @@
+[
+  {
+    // Scenario : Draw a 3 segment unlinked length annotation Undo 1 Point - Imperial
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "3 of 3",
+    "totalLength": "9.58 ft",
+    "totalSegments": "2 of 2",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]
