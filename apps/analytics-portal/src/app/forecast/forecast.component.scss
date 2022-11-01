@@ -1,0 +1,45 @@
+@import "../../modus-colors";
+
+$MobileBreak: 576px;
+
+:host {
+  .modus-toolbar {
+    background-color: $col_trimble_blue;
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: initial;
+    padding: 0;
+
+    h4 {
+      margin: auto 0;
+      padding: 8px 16px;
+      color: white;
+    }
+
+    .tool {
+      padding: 6px;
+
+      button.desktop-only {
+        display: inline;
+      }
+
+      button.mobile-only {
+        display: none;
+      }
+
+      @media only screen and (max-width: $MobileBreak) {
+        button.desktop-only {
+          display: none;
+        }
+
+        button.mobile-only {
+          display: inline;
+        }
+      }
+    }
+  }
+}
+
+#forecast-component-container {
+    width: 100%;
+}
