@@ -11,6 +11,7 @@
       Home
     </a>
   </li>
+
   <li>
     <a
       class="nav-link"
@@ -23,6 +24,20 @@
       Reports
     </a>
   </li>
+
+  <li>
+    <a
+      class="nav-link"
+      routerLink="/forecast"
+      [routerLinkActiveOptions]="{ exact: false }"
+      routerLinkActive="active"
+      (click)="closeSidebar()"
+    >
+      <span class="left-nav-icon"><i class="custom-icon"></i></span> <!-- Change Icon -->
+      Construction Forecast
+    </a>
+  </li>
+
   <li *ngIf="showContactsFeature && isElligibleCustomerRoleContacts">
     <a
       class="nav-link"
@@ -35,6 +50,7 @@
       Contacts
     </a>
   </li>
+
   <li *ngIf="isElligibleCustomerRoleAlerts">
     <a
       class="nav-link"
@@ -45,15 +61,11 @@
     >
       <span class="left-nav-icon">
         <em class="modus-icon material-icons">notifications</em>
-        <!-- <span
-          class="badge badge-sm badge-pill badge-danger"
-          *ngIf="(this.stateService.unreadNotificationCount$ | async) > 0"
-          >{{ this.stateService.unreadNotificationCount$ | async }}</span
-        > -->
       </span>
       Alerts
     </a>
   </li>
+
   <li *ngIf="showMessagesFeature">
     <a
       class="nav-link"
@@ -73,6 +85,7 @@
       Messages
     </a>
   </li>
+
   <li>
     <a
       class="nav-link"
