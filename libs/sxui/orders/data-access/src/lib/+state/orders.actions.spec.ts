@@ -117,7 +117,7 @@ describe('Orders Actions', () => {
     expect(OrdersActions.setOrderLinesResolution.type).toEqual('[Orders] Set Order Lines Resolution');
   });
   
-  it('should return confirm order action', () => {
-    expect(OrdersActions.confirmOrder.type).toEqual('[Orders] Confirm Order');
+  it('should return Confirm Order Success action', () => {
+    expect(OrdersActions.confirmOrderSuccess.type).toEqual('[Orders] Confirm Order Success');
   });
 });

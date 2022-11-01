@@ -34,7 +34,6 @@ export class OrdersFacade {
   isSendOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.sendOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
-
   constructor(private store: Store, private actions$: Actions) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
@@ -93,7 +92,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.loadOrdersByOrderIds({ orderIds }));
   }
 
-  confirmOrder() {
-    this.store.dispatch(OrdersActions.confirmOrder());
+  confirmOrderSuccess() {
+    this.store.dispatch(OrdersActions.confirmOrderSuccess());
   }
 }

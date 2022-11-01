@@ -672,8 +672,6 @@ describe('OrdersComponent', () => {
 
     describe('Button', () => {
       it('should configure a default custom toolbar item primary button', () => {
-        component.isChangePendingOrder = false;
-        component.isConfirmOrderEnabled$ = of(false);
         const expected = {
           ...defaultCustomButtonToolbarItem,
           id: 'send-order-button',
@@ -696,16 +694,23 @@ describe('OrdersComponent', () => {
       it('should configure a default custom toolbar item primary button as confirm order when status is Change Pending', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
-          id: 'send-order-button',
+          id: 'confirm-order-button',
           text: 'Confirm Order',
           templateCssClass: 'theme-button-primary',
         };
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({
+          id: '1',
+          isDigital: true,
+          status: OrderStatusEnum.ChangesPending,
+        } as OrderViewModel);
+        initComponent();
 
         mockTranslateObject('en.orders.sendOrder.confirmOrderBtnLabel', 'Confirm Order');
 
         initComponent();
         component.isChangePendingOrder = true;
-        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
 
         expect(sendOrderButton).toBeDefined();
         expect(sendOrderButton.id).toEqual(expected.id);
@@ -748,9 +753,6 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: false } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.orderLines$ = of([
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
-          ] as OrderLineViewModel[]);
 
           initComponent();
 
@@ -759,7 +761,6 @@ describe('OrdersComponent', () => {
 
           // Act
           component.isOrderEmailToSupplier$.next(false);
-          component.isChangePendingOrder = false;
 
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
@@ -773,8 +774,6 @@ describe('OrdersComponent', () => {
         });
 
         it('should be enabled with tooltip when the email to supplier option has been checked', () => {
-          component.isChangePendingOrder = false;
-          component.isConfirmOrderEnabled$ = of(false);
           const expectedStatus = {
             isDisabled: false,
             tooltipText: 'en.orders.sendOrder.enabledButtonTooltip',
@@ -785,9 +784,6 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: false } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.orderLines$ = of([
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
-          ] as OrderLineViewModel[]);
 
           initComponent();
 
@@ -841,6 +837,24 @@ describe('OrdersComponent', () => {
             expect(emit).toBeFalsy();
           });
         });
+
+        describe('Confirm Order Button', () => {
+          it('should not be visible when order is not digital and status is not changes pending', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: false,
+              status: OrderStatusEnum.ChangesPending,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+        });
       });
 
       describe('Digital', () => {
@@ -855,19 +869,11 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: true } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.orderLines$ = of([
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
-          ] as OrderLineViewModel[]);
-
 
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
-          component.isOrderEmailToSupplier$.next(true)
-          component.isChangePendingOrder = false;
-          component.isConfirmOrderEnabled$ = of(false);
-
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
           let actualDisabled;
@@ -879,81 +885,121 @@ describe('OrdersComponent', () => {
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
 
-        it('should be disabled with tooltip when changes pending status and there is at least an order line with resolution changes pending', () => {
-          const expectedStatus = {
-            isDisabled: true,
-            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipConfirmOrder',
-          };
+        [
+          { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should be not visible send order if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
 
-          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = of({ isDigital: true } as any);
-          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.orderLines$ = of([
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
-          ] as OrderLineViewModel[]);
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          initComponent();
-
-          orderLinesSubject.next(validOrderLines);
-          component.isOrderDetailsInvalid$.next(false);
-          component.isChangePendingOrder = true;
-          component.isConfirmOrderEnabled$ = of(true);
-          const result = component.calculateSendOrderButtonStatus(false, true, true);
-
-          expect(result.isDisabled).toEqual(expectedStatus.isDisabled);
-          expect(result.tooltipText).toEqual(expectedStatus.tooltipText);
+            expect(emit).toBeTruthy();
+          });
         });
 
-        it('should be enabled with tooltip when changes pending status and there is no order line with resolution changes pending', () => {
-          const expectedStatus = {
-            isDisabled: false,
-            tooltipText: 'en.orders.sendOrder.confirmOrderBtnLabel',
-          };
+        describe('Confirm Order Button', () => {
+          it('should be disabled with tooltip when changes pending status and there is at least an order line with resolution changes pending', () => {
+            const expectedStatus = {
+              isDisabled: true,
+              tooltipText: 'en.orders.sendOrder.disabledButtonTooltipConfirmOrder',
+            };
 
-          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = of({ isDigital: true } as any);
-          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.orderLines$ = of([
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
-          ] as OrderLineViewModel[]);
+            const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+            const validOrderLines = <any>[{ quantity: 10 }];
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({ isDigital: true } as any);
+            ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+            ordersFacade.orderLines$ = of([
+              { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
+            ] as OrderLineViewModel[]);
 
+            initComponent();
 
-          initComponent();
+            orderLinesSubject.next(validOrderLines);
+            component.isOrderDetailsInvalid$.next(false);
+            component.isChangePendingOrder = true;
+            component.isConfirmOrderEnabled$ = of(true);
+            const result = component.calculateConfirmOrderButtonStatus(true, true);
 
-          orderLinesSubject.next(validOrderLines);
-          component.isOrderDetailsInvalid$.next(false);
-          component.isChangePendingOrder = true;
-          component.isConfirmOrderEnabled$ = of(false);
+            expect(result.isDisabled).toEqual(expectedStatus.isDisabled);
+            expect(result.tooltipText).toEqual(expectedStatus.tooltipText);
+          });
 
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          it('should be enabled with tooltip when changes pending status and there is no order line with resolution changes pending', () => {
+            const expectedStatus = {
+              isDisabled: false,
+              tooltipText: 'en.orders.sendOrder.confirmOrderBtnLabel',
+            };
 
-          let actualDisabled;
-          let actualTooltip;
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+            const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+            const validOrderLines = <any>[{ quantity: 10 }];
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({ isDigital: true } as any);
+            ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+            ordersFacade.orderLines$ = of([
+              { id: 'id-1', quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 },
+            ] as OrderLineViewModel[]);
 
-          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
-          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
-        });
+            initComponent();
 
-        it('should be not visible confirm order if the order has resubmitted status', () => {
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = of({
-            id: '1',
-            isDigital: true,
-            status: OrderStatusEnum.Resubmitted,
-          } as OrderViewModel);
-          initComponent();
+            orderLinesSubject.next(validOrderLines);
+            component.isOrderDetailsInvalid$.next(false);
+            component.isChangePendingOrder = true;
+            component.isConfirmOrderEnabled$ = of(false);
 
-          let emit: boolean;
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
-          resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+            const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
 
-          expect(emit).toBeTruthy();
+            let actualDisabled;
+            let actualTooltip;
+            sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+            sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+            expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+            expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+          });
+
+          it('should be not visible confirm order if the order has resubmitted status', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Resubmitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+
+          it('should dispatch confirm order success action if you click confirm order button', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.ChangesPending,
+            } as OrderViewModel);
+            const toastService = TestBed.inject(MepToastService);
+            toastService.success = jasmine.createSpy('success');
+
+            mockTranslateObject('orders.confirmOrderSuccess', 'Confrim Order Success');
+
+            spyOn(ordersFacade, 'confirmOrderSuccess');
+            initComponent();
+
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'confirm-order-button');
+            resetStatusButton.itemClicked({});
+
+            expect(ordersFacade.confirmOrderSuccess).toHaveBeenCalled();
+            expect(toastService.success).toHaveBeenCalledWith('Confrim Order Success');
+          });
         });
 
         describe('Refresh Status', () => {

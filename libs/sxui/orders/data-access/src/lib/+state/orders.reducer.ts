@@ -131,7 +131,7 @@ const ordersReducer = createReducer(
     ...state,
     ordersBreadcrumbs,
   })),
-  on(OrdersActions.confirmOrder, (state) => {
+  on(OrdersActions.confirmOrderSuccess, (state) => {
     return {
       ...state,
       order: {
