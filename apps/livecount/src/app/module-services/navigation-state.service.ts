@@ -21,7 +21,6 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for sxui or other new apps
   constructor(
@@ -33,8 +32,6 @@ export class NavigationStateService implements StateService {
     private navigationFacade: NavigationFacade,
     private estimateFacade: EstimatesFacade
   ) {
-    const featureFlagData$ = this.licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -61,9 +58,6 @@ export class NavigationStateService implements StateService {
           ? this.stringTruncate(title) + ' - ' + this.stringTruncate(subJobName)
           : this.stringTruncate(title);
       })
-    );
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.featureDevBreadcrumbs)
     );
   }
 

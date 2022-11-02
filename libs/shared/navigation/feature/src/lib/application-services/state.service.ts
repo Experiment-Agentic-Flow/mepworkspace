@@ -11,7 +11,6 @@ export interface StateService {
   myTrimbleAccountURI$?: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  featureDevBreadcrumbs$: Observable<boolean>;
 
   logout(): void;
   getHeaderIcon(): string;
