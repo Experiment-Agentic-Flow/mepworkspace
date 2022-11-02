@@ -175,7 +175,9 @@ OnStartProjectCreate. Therefore, OnStartProjectCreate is on top.
 
 ## Language, Locale, and Chromium
 
-When using the "NoBrowserFactory" approach, language / locale is set one time, during the initialization of Chromium. It can be seen in the sample app; an example of the code follows:
+When using the "NoBrowserFactory" approach, language / locale is set one time, during the initialization of Chromium. It can be seen in the sample app; an snippet of the code follows.
+
+Consult the [sample application](https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse) for more details on this topic. 
 
 ```csharp
 // --- excerpt from WrappedBrowser.cs ---
