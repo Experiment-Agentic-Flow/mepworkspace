@@ -9,6 +9,28 @@ input{
 
 #forecast-selection-container {
     margin: 10px 0px;
-    padding: 5px 30px;
+    padding: 5px 50px;
     border-right: 1px lightgray solid;
+    height: 100%;
+    max-height: 800px;
+}
+
+.submit {
+    margin: 10px 0px;
+}
+
+.forecast-prediction-window {
+    margin: 10px 0px;
+}
+
+.product-or-commodity {
+    margin: 10px 0px;
+}
+
+.forecast-date-range {
+    margin: 10px 0px;
+}
+
+::ng-deep bs-daterangepicker-container {
+    left: 200px !important;
 }

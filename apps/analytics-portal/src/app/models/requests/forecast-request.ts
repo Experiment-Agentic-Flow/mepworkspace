@@ -17,9 +17,8 @@
 */
 
 export class ForecastRequestModel {
-    userInputType: string;
-    userInputValue: string;
+    commodity: string;
     startDate: Date;
     endDate: Date;
-    predictionRange: string;
+    predictionRange: number;
 }

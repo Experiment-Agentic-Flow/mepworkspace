@@ -16,12 +16,15 @@
 * Trimble Inc.
 */
 
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import moment from "moment";
+import { EmbedReportViewModel } from "../../models/embed-report-view-model";
 import { ForecastRequestModel } from "../../models/requests/forecast-request";
 import { ErrorService } from "../../services/error.service";
+import { ReportsService } from "../../services/reports.service";
 import { StateService } from "../../services/state.service";
+import { CommodityList } from "./temp-commodity-list";
 
 @Component({
     selector: 'app-forecast-selection',
@@ -29,28 +32,32 @@ import { StateService } from "../../services/state.service";
     styleUrls: ['./forecast-selection.component.scss']
 })
 
-export class ForecastSelectionComponent implements OnInit, OnDestroy{
-    public forecastReq: ForecastRequestModel;
+export class ForecastSelectionComponent implements OnInit, OnDestroy {
+    @Output() embedReport: EventEmitter<EmbedReportViewModel> = new EventEmitter();
+
+    public forecastReq: ForecastRequestModel = new ForecastRequestModel();
     public forecastForm: FormGroup;
     public validDateRange = true;
-    public itemList: string[] =[];
+    public itemList: string[] = [];
 
     constructor(
         public stateService: StateService,
-        public errorService: ErrorService
+        public errorService: ErrorService,
+        public reportService: ReportsService
     ) {
 
     }
 
     ngOnInit(): void {
-        this.itemList = []; // Need to get..
+        this.itemList = CommodityList;
 
         this.forecastForm = new FormGroup({
-            forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
-            forecastProductOrCommodity: new FormControl(this.forecastReq.userInputValue, [Validators.required]),
-            forecastDateRangeStart: new FormControl(this.forecastReq.startDate, [Validators.required]),
-            forecastDateRangeEnd: new FormControl(this.forecastReq.endDate, [Validators.required]),
-            forecastPredictionRange: new FormControl(this.forecastReq.predictionRange, [Validators.required])
+            // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
+            forecastProductOrCommodity: new FormControl(null, [Validators.required]),
+            forecastDateRange: new FormControl(
+                [new Date(moment().subtract(10, 'years').format('YYYY-MM-DD')),new Date(moment().format('YYYY-MM-DD'))],
+                [Validators.required]),
+            forecastPredictionRange: new FormControl(null, [Validators.required])
         });
     }
 
@@ -59,7 +66,17 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy{
     }
 
     submit() {
+        // this.forecastReq.userInputType = this.forecastForm.value.forecastAggregation;
+        this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
+        this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
+        this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
+        this.forecastReq.predictionRange = Number(this.forecastForm.value.forecastPredictionRange);
 
+        this.reportService.GetCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
+            // console.log(res);
+
+            this.embedReport.emit(res);
+        });
     }
 
     validateDateRange(event: Date[]){
