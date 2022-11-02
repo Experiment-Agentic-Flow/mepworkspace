@@ -209,7 +209,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(ductworkTab).toBeFalsy();
     });
 
-    it('should show the ductwork toolbar item if isAddTakeoffDisabled is true', () => {
+    it('should show the ductwork toolbar item if showDuctworkTakeoff  is true', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showDuctworkTakeoff = true;
       fixture.detectChanges();
