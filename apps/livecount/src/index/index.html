@@ -16,7 +16,7 @@
     font-src 'self' fonts.gstatic.com;
     object-src 'self';
     connect-src 'self' wss: localhost:* *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.stage.connect.trimble.com;
-    worker-src blob: data:;
+    worker-src 'self' blob:;
     frame-src 'self'
     ">
     <!-- End Content Security Policy -->
