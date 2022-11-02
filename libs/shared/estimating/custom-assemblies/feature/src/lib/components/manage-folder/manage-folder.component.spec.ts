@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
+import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
 
@@ -32,7 +34,7 @@ describe('ManageFolderComponent', () => {
         },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
-      declarations: [ManageFolderComponent],
+      declarations: [ManageFolderComponent, MockDirective(SpinnerDirective)],
     }).compileComponents();
   });
 
