@@ -283,8 +283,35 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Event Publishing', () => {
-    it('should publish an event reporting the search result item that was selected to be added', () => {
+  describe('onAddItem', () => {
+    it('should publish an event when item has been double clicked', () => {
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.publishEvent = jasmine.createSpy('publishEvent');
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        key: 'provider-key',
+        searchAdapter: { keywordSearchSupported: true },
+      });
+
+      const fixture = TestBed.createComponent(ContentSearchComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRowDblClicked({});
+
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+        providerKey: 'provider-key',
+        data: {},
+      });
+    });
+  });
+
+  describe('onCreateItem', () => {
+    it('should publish an event reporting the search result item that was selected to be created', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -296,16 +323,10 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
 
       // Act
-      actionPanelComponent.actionClicked.emit({
-        actionKey: 'addSearchItem',
-        args: { providerKey: 'provider-key', data: { id: '1' } },
-      });
+      actionPanelComponent.createItem.emit();
 
       // Assert
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
-        providerKey: 'provider-key',
-        data: { id: '1' },
-      });
+      expect(eventService.publishEvent).toHaveBeenCalledWith('createNewItem', null);
     });
   });
 

@@ -1,0 +1,174 @@
+import { map, takeUntil } from 'rxjs/operators';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+
+import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { featureScopeName } from '../../transloco.scope';
+
+@Component({
+  selector: 'mep-assembly-details-grid',
+  templateUrl: './assembly-details-grid.component.html',
+  styleUrls: ['./assembly-details-grid.component.scss'],
+  providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+})
+export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
+  @Output() validateAssembly = new EventEmitter<boolean>();
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  gridOptions: MEPGridOptions;
+  selectedAssemblyId: string;
+  unsubscribe$ = new Subject();
+  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
+  private assemblyItemViews: AssemblyItemView[] = [];
+
+  constructor(
+    private gridConfig: AssemblyDetailsGridConfig,
+    private translocoService: TranslocoService,
+    private assembliesFacade: AssembliesFacade
+  ) {}
+
+  ngOnInit(): void {
+    this.setupGridOptions();
+
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([assemblyItems, topazItems]) => {
+        if (topazItems.length === 0) {
+          return;
+        }
+        const items = assemblyItems.map((item) => ({
+          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+          ...item,
+        }));
+
+        this.assemblyItemViews = items.map((item) => {
+          return {
+            id: item.id,
+            topazId: item.topazId,
+            itemDescription: item.itemDescription,
+            size: item.size,
+            base: item.base,
+            quantity: { value: item.quantity, oldValue: item.quantity },
+            price: item.price,
+            labor: item.labor,
+            priceLaborUnit: item.priceLaborUnit,
+            measureType: item.measureType,
+            hasMateria3DImage: item.hasMateria3DImage,
+          };
+        });
+        this.gridOptions.dataSource = this.assemblyItemViews;
+
+        if (!this.selectedRow.value) {
+          //emit an undefined to force reevaluate the tooltip for disabled delete button
+          this.selectedRow.next(undefined);
+        }
+      });
+
+    window.onresize = () => {
+      this.addNoDataText({
+        component: this.mepGrid.dxGrid.instance,
+      });
+    };
+  }
+
+  setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.onRowValidating = this.onRowValidating;
+    this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      mode: 'virtual',
+      rowRenderingMode: 'virtual',
+    });
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
+        tooltipText$: this.selectedRow
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row
+                ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonTooltip')
+                : this.toolTipDeleteButtonDisabled()
+            )
+          ),
+        itemClicked: () => {
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.id);
+        },
+      },
+    ];
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+  }
+
+  private toolTipDeleteButtonDisabled(): string {
+    return this.assemblyItemViews.length > 0
+      ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
+      : '';
+  }
+
+  private deleteSelectedAssemblyItem(id: string) {
+    this.assembliesFacade.deleteAssemblyItem(id);
+  }
+
+  private addNoDataText(event: any) {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+
+    if (noDataSpan.length > 0) {
+      const replaceNoDataSpan = document.createElement('span');
+      replaceNoDataSpan.id = 'noDataSpan';
+      const noData = `${featureScopeName}.noDataText`;
+
+      replaceNoDataSpan.append(`${this.translocoService.translate(noData)}`);
+
+      setTimeout(() => {
+        noDataSpan.html(replaceNoDataSpan);
+      }, 100);
+    }
+  }
+
+  onRowValidating = (e) => {
+    this.validateAssembly.emit(e.isValid);
+  };
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  onSelectionChanged(e) {
+    console.log('onSelectionChanged');
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  onRowUpdated = (event) => {
+    event.data.quantity.oldValue = event.data.quantity.value;
+    const updateAssemblyItem = event.data as AssemblyItemView;
+    this.assembliesFacade.updateAssemblyItemIn3D(
+      updateAssemblyItem.id,
+      updateAssemblyItem.measureType,
+      updateAssemblyItem.quantity.value
+    );
+  };
+
+  onKeyDown(e) {
+    if (e.event.key === 'Escape') {
+      this.validateAssembly.emit(true);
+    }
+  }
+}

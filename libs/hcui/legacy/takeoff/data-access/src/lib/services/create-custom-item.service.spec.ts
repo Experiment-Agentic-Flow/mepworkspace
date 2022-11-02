@@ -4,7 +4,10 @@ import { StateService } from '../application-services/state.service';
 import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { of } from 'rxjs';
 import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { TopazItemViewModel, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazItemViewModel,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   ItemLibrarySearchResultsViewModel,
