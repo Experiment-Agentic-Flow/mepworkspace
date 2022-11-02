@@ -1,4 +1,3 @@
-import { select } from '@ngrx/store';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -60,6 +59,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.selectedFolder$ = of({ id: 'testFolder', path: '' } as AssemblyFolder);
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
+    assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -137,9 +137,69 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.hasNoFolders).toEqual(false);
     });
+
+    it('should call deleteRow when isAssemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
+      initializeComponent();
+
+      component.draggedRowIndex = 1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call deleteRow when isAssemblyMovedSuccessfully$ is false', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
+      initializeComponent();
+
+      component.draggedRowIndex = 1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call deleteRow when draggedRowIndex is >= 0', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.isAssemblyMovedSuccessfully$ = of(true);
+      initializeComponent();
+
+      component.draggedRowIndex = -1;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            deleteRow: () => {},
+          },
+        },
+      } as any;
+      const deleteRowSpy = spyOn(component.mepGrid.dxGrid.instance, 'deleteRow');
+
+      component.ngOnInit();
+
+      expect(deleteRowSpy).not.toHaveBeenCalled();
+    });
   });
 
-  describe('Grid configuration', () => {
+  describe('Grid configuration-setupGridOptions', () => {
     it('should set grid configurations', () => {
       const assembliesService = TestBed.inject(AssembliesService);
       const assembly: Assembly = {
@@ -168,6 +228,12 @@ describe('AssembliesGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
       expect(mepGrid.gridOptions.columnAutoWidth).toEqual(false);
+      expect(mepGrid.gridOptions.rowDragging.group).toEqual('none');
+      expect(mepGrid.gridOptions.rowDragging.allowDropInsideItem).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.allowReordering).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.showDragIcons).toBeFalse();
+      expect(mepGrid.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
+      expect(typeof mepGrid.gridOptions.rowDragging.onDragStart).toEqual('function');
     });
 
     it('should configure the grid toolBar', () => {
@@ -737,6 +803,31 @@ describe('AssembliesGridComponent', () => {
       component.clearDataSource();
 
       expect(component.gridOptions).toBeNull();
+    });
+  });
+
+  describe('onDragStart', () => {
+    it('should call deleteRow from mepGrid instance and set globally dragged row index', () => {
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getDataSource: () => {},
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const dataSource = { items: () => {} };
+      dataSource.items = jasmine.createSpy().and.returnValue([{ id: '123' }, { id: '12345' }]);
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      component.draggedRowIndex = 0;
+
+      component.onDragStart({ fromIndex: 1 });
+
+      expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
+      expect(component.draggedRowIndex).toEqual(1);
     });
   });
 });
