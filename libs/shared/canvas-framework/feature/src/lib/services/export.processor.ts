@@ -42,6 +42,7 @@ export class ExportProcessor {
     const canvas = new fabric.Canvas(null, {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
+      backgroundColor: 'white',
     });
 
     const imagePath = drawing.imagePath || drawing.pngPath;
@@ -121,39 +122,23 @@ export class ExportProcessor {
     });
   }
 
-  public async exportCanvasToSvgPdf(canvas: fabric.Canvas) {
-    const orientation = canvas.width > canvas.height ? 'l' : 'p';
-    const { width: pxWidth, height: pxHeight } = canvas;
-
-    const doc = new libs.jsPDF(orientation, 'px', [pxWidth, pxHeight]);
-
-    const svgContainer = document.createElement('div');
-    svgContainer.innerHTML = canvas.toSVG();
-
-    const element = svgContainer.querySelector('svg');
-
-    await libs.svg2pdf(element, doc);
-
-    return doc;
-  }
-
-  public exportCanvasToPngPdf(canvas: fabric.Canvas): jsPDF {
+  public exportCanvasToPdf(canvas: fabric.Canvas): jsPDF {
     const INCH_TO_MM = 25.4;
     const DPI = 96;
 
     const orientation = canvas.width > canvas.height ? 'l' : 'p';
-    const mmWidth = (canvas.width * INCH_TO_MM) / DPI;
-    const mmHeight = (canvas.height * INCH_TO_MM) / DPI;
-    const canvasImage = this.canvasToDataURL(canvas, 'PNG');
+    const mmWidth = +((canvas.width * INCH_TO_MM) / DPI).toFixed(2);
+    const mmHeight = +((canvas.height * INCH_TO_MM) / DPI).toFixed(2);
+    const dataUrl = this.canvasToDataURL(canvas);
 
     const exportedDoc = new libs.jsPDF(orientation, 'mm', [mmWidth, mmHeight]);
-    exportedDoc.addImage(canvasImage, 'PNG', 0, 0, mmWidth, mmHeight);
+    exportedDoc.addImage(dataUrl, 'JPEG', 0, 0, mmWidth, mmHeight);
     return exportedDoc;
   }
 
-  private canvasToDataURL(canvas: fabric.Canvas, format: 'JPEG' | 'PNG') {
+  private canvasToDataURL(canvas: fabric.Canvas) {
     return canvas.toDataURL({
-      format,
+      format: 'JPEG',
       quality: 1,
       multiplier: 1,
       left: 0,
