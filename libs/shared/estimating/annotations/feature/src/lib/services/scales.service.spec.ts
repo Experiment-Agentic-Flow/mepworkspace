@@ -334,7 +334,7 @@ describe('ScalesService', () => {
         expect(emits[0].length).toEqual(5);
         expect(emits[0][0].name).toEqual('Name B');
         expect(emits[0][1].name).toEqual('Name C');
-        expect(emits[0][2].name).toEqual('Name A'); 
+        expect(emits[0][2].name).toEqual('Name A');
         expect(emits[0][3].name).toEqual('Name D');
         expect(emits[0][4]).toEqual(undefined); // Isometric scale
       });
@@ -342,6 +342,80 @@ describe('ScalesService', () => {
   });
 
   describe('selectedScale$', () => {
+    const testScalesSortMock = <any[]>[
+      {
+        name: 'Name C',
+        id: 'scale-3',
+        screenLength: 1,
+        screenUnitType: 'Inches',
+        drawingLength: 3,
+        drawingUnitType: 'Inches',
+      },
+      {
+        name: 'Name B',
+        id: 'scale-2',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Inches',
+      },
+      {
+        name: 'Name A',
+        id: 'scale-1',
+        screenLength: 3,
+        screenUnitType: 'Inches',
+        drawingLength: 2,
+        drawingUnitType: 'Inches',
+      },
+      {
+        name: 'Name D',
+        id: 'scale-4',
+        screenLength: 2,
+        screenUnitType: 'Inches',
+        drawingLength: 1,
+        drawingUnitType: 'Inches',
+      },
+    ];
+
+    const testCalibratedScalesSortMock = <any[]>[
+      {
+        name: 'Calibrated Name B',
+        id: 'calibrated-scale-2',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Inches',
+      },
+      {
+        name: 'Calibrated Name A',
+        id: 'calibrated-scale-1',
+        screenLength: 3,
+        screenUnitType: 'Inches',
+        drawingLength: 2,
+        drawingUnitType: 'Inches',
+      },
+    ];
+
+    const testOldScalesSortMock = <any[]>[
+      {
+        name: 'Old Name A',
+        id: 'old-scale-1',
+        drawingId: 'old-drawing-1',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Inches',
+        scaleType: 0,
+      },
+    ];
+
+    beforeEach(() => {
+      stateServiceStub.allNewScales$ = of(testScalesSortMock);
+      stateServiceStub.allScales$ = of(testOldScalesSortMock);
+      stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesSortMock);
+      stateServiceStub.selectedDrawing$ = of(<any>{});
+    });
+
     it('should return scale on the drawing', () => {
       const mockActiveDrawingScale = <any>{ id: 'old-scale' };
       stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
@@ -352,6 +426,17 @@ describe('ScalesService', () => {
       subject.selectedScale$.subscribe((e) => emits.push(e));
 
       expect(emits[0]).toEqual(<any>{ id: 'new-scale', name: 'scale-1' });
+    });
+
+    it('should return an old scale if selected scale not found in the new scales or calibrated scales', () => {
+      const mockActiveDrawingScale = <any>{ id: 'old-scale' };
+      stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
+      stateServiceStub.selectedDrawing$ = of(<any>{ scale: <any>{ id: 'new-scale', name: 'scale-1', drawingId: 'old-drawing' } });
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.selectedScale$.subscribe((e) => emits.push(e));      
+      expect(emits[0]).toEqual(<any>{ id: 'new-scale', name: 'scale-1', drawingId: 'old-drawing' });
     });
   });
 });

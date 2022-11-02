@@ -35,11 +35,6 @@ const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: D
         });
   });
 
-  sortedList.forEach(drawing => {
-    if (drawing.scale != null && state.calibratedScales.findIndex((scale) => scale.id === drawing.scaleId) === -1) {
-      state.calibratedScales.push(drawing.scale);
-    }
-  });  
   return sortedList;
 });
 
@@ -92,8 +87,8 @@ const getActiveDrawingScale = createSelector(getSelectedDrawings, getAllScales, 
 });
 
 const getAllCalibratedDrawingScales = createSelector(
-  getDrawingsState,
-  (state: DrawingsState) => state.calibratedScales
+  getDrawingsState, 
+  (state: DrawingsState) => [...state.calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)]
 );
 
 const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {

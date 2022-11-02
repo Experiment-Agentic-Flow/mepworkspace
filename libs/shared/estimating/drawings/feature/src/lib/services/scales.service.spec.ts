@@ -14,10 +14,6 @@ describe('ScalesService', () => {
     scales$: of([]),
   };
 
-  const drawingsFacadeStub: DrawingsFacade = <any>{
-    allCalibratedDrawingScales$: of([]),
-  };
-
   const estimatesFacadeStub: EstimatesFacade = <any>{
     selectedEstimateMeasurementSystem$: of([]),
   };
@@ -33,7 +29,11 @@ describe('ScalesService', () => {
     getIsoMetricScale() {},
   };
 
-  beforeEach(() =>
+  beforeEach(() => {
+    let drawingsFacadeStub: DrawingsFacade = <any>{
+      allCalibratedDrawingScales$: of([]),
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -45,8 +45,8 @@ describe('ScalesService', () => {
         { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
       ],
-    })
-  );
+    });
+  });
 
   it('should be created', () => {
     const service: ScalesService = TestBed.inject(ScalesService);
@@ -90,6 +90,7 @@ describe('ScalesService', () => {
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
+
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(2);
@@ -112,6 +113,7 @@ describe('ScalesService', () => {
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(2);
+      console.dir(emits);
     });
   });
 
@@ -172,10 +174,12 @@ describe('ScalesService', () => {
 
     beforeEach(() => {
       scalesFacadeStub.scales$ = of(testScalesSortMock);
-      drawingsFacadeStub.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
 
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.isometricScale$ = of(true);

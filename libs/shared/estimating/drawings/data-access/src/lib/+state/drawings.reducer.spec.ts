@@ -71,10 +71,12 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  function createDrawings(id: string, name = '') {
+  function createDrawings(id: string, name = '', scale = undefined) {
     return {
       id: id,
       name: name,
+      scale: scale,
+      scaleId: scale?.id,
     } as Drawing;
   }
 
@@ -284,6 +286,28 @@ describe('Drawings Reducer', () => {
         expect(result.drawingsList.length).toBe(1);
         expect(result.selectedId).toBe('drawing-1');
         expect(result.loaded).toBe(true);
+      });
+
+      it('should add any calibrated scales to the calibrated scales array', () => {
+        const scale = {
+          id: 'scale-id',
+          scaleType: 3,
+          name: 'scale-name',
+          screenLength: 5,
+          drawingLength: 6,
+        } as Scale;
+
+        const drawings = [
+          createDrawings('drawing-1'),
+          createDrawings('drawing-2'),
+          createDrawings('drawing-3', 'drawing-3', scale),
+        ];
+
+        const action = new DrawingsLoaded(drawings);
+        const result: DrawingsState = drawingsReducer(initialState, action);
+
+        expect(result.calibratedScales.length).toEqual(1);
+        expect(result.calibratedScales[0].id).toEqual('scale-id');
       });
     });
 

@@ -16,11 +16,13 @@ describe('Drawings Selectors', () => {
       scaleId: scaleId,
     } as any);
 
-  const createScales = (id: string, length: number = 0): Scale =>
+  const createScales = (id: string, length: number = 0, scaleType = 0, drawingId = null): Scale =>
     ({
       id: id,
       drawingLength: length,
       drawingUoM: { isMetric: true },
+      scaleType: scaleType,
+      drawingId: drawingId,
     } as any);
 
   const createUoMs = (id: string): UnitOfMeasure =>
@@ -56,7 +58,7 @@ describe('Drawings Selectors', () => {
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
         calibratedScales: [createScales('calibrated')],
-        scales: [createScales('veni', 5), createScales('vidi', 50), createScales('vici', 500)],
+        scales: [createScales('veni', 5), createScales('vidi', 50), createScales('vici', 500, 0, 'DRAWING-DDD')],
         selectedUoMId: 'r2d2',
         uoms: [createUoMs('r2d2'), createUoMs('c3p0')],
         selectedDrawingIds: [],
@@ -301,9 +303,14 @@ describe('Drawings Selectors', () => {
   });
 
   describe('getAllCalibratedDrawingScales()', () => {
-    it('should return one calibrated drawing scale', () => {
+    it('should return two calibrated drawing scales', () => {
       const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
-      expect(result.length).toBe(1);
+
+      console.dir(result);
+
+      expect(result.length).toBe(2);
+      expect(result[0].id).toBe('calibrated');
+      expect(result[1].id).toBe('vici');
     });
   });
 

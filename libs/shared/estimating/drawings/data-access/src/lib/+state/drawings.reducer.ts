@@ -1,3 +1,4 @@
+import { costLibrariesQuery } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
@@ -158,6 +159,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       );
       const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
       const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
+     
+      let calibratedScales = [];
+      action.payload.forEach((drawing) => {
+        if (drawing.scale != null && calibratedScales.findIndex((s) => s.id === drawing.scaleId) === -1) {
+          calibratedScales.push(drawing.scale);
+        }
+      });
 
       const drawingIds = action.payload.map((x) => x.id);
       const selectedId =
@@ -178,6 +186,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
         selectedId,
         loaded: true,
+        calibratedScales: calibratedScales,
       };
       break;
     }
