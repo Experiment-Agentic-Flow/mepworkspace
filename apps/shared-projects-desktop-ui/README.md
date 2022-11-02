@@ -1,12 +1,34 @@
 # Shared Projects Desktop UI
 
+- [Overview](#overview)
+- [InnerSource](#innersource)
+- [The SPDU Tech Stack and Interactions](#the-spdu-tech-stack-and-interactions)
+- [Integrating the SPDU with Your Application](#integrating-the-spdu-with-your-application)
+  - [Use the Sample Application As a Guide](#use-the-sample-application-as-a-guide)
+  - [Video Walkthrough of the Sample Application](#video-walkthrough-of-the-sample-application)
+  - [Understanding the Details of the Sample Application](#understanding-the-details-of-the-sample-application)
+  - [Event Interaction Between the Desktop and the SPDU](#event-interaction-between-the-desktop-and-the-spdu)
+  - [Understanding the Sample Application's Event Log](#understanding-the-sample-applications-event-log)
+  - [Project Data Fields Description](#project-data-fields-description)
+  - [Language, Locale, and Chromium](#language-locale-and-chromium)
+
+- [Project Details](#project-details)
+  - [Supported Environments](#supported-environments)
+  - [Pagination Plan](#pagination-plan)
+  - [Rate Limiting](#rate-limiting)
+  - [Quality Standards](#quality-standards)
+  - [Installation](#installation)
+  - [Definitions](#definitions)
+  - [Environment Variables](#environment-variables)
+  - [Documentation](#documentation)
+  - [Library Support](#library-support)
+
 A small single-purpose web application that is designed to be used by
 multiple desktop applications to add consistent integration to Trimble
 Connect projects. It is part of Trimble\'s MEP core shared
 features.
 
-Overview
---------
+# Overview
 
 | Library Name | Shared Projects Desktop UI |
 | :--- | :--- |
@@ -38,19 +60,18 @@ Finally, they can edit existing projects:
 
 ![](images/spdu-edit-project-window.png)
 
-## InnerSource 
+# InnerSource 
 
-| | |
+| Item | Description |
 | :---- | :---- |
 | Trusted Committer(s) | Sergiu Solomon, Christopher Johnson, Rich Olson, Scott Maness |
 | Link To Repo (UI) | <https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse> |
 | Enabled | Yes |
 | | |
 
-The SPDU Tech Stack and Interactions
-------------------------------------
+# The SPDU Tech Stack and Interactions
 
-![](images/SPUD%20Tech%20Stack.png)
+![SPDU Tech Stack Diagram](images/SPUD%20Tech%20Stack.png)
 
 The SPDU web application interacts with the ExtendedProjectsService
 backend service, which further orchestrates calls to the Trimble Connect
@@ -66,10 +87,9 @@ from UI interactions:
   -   PUT /extendedprojects/procurementprojects - to update an
         existing project
 
-Integrating the SPDU with Your Application
-------------------------------------------
+# Integrating the SPDU with Your Application
 
-### Use the Sample Application As a Guide
+## Use the Sample Application As a Guide
 
 The Sample Application can be found in the
 [Shared-Projects-Desktop-UI-SampleClientApp](https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse) Bitbucket
@@ -82,12 +102,12 @@ Below is an image of the sample desktop application:
 
 ![](images/spdu-sample-app-main-window.png)
 
-### Video Walkthrough of the Sample Application
+## Video Walkthrough of the Sample Application
 
 [![SPDU Developer Training Video](images/SPUD-Developer-Training-Video-Frame.png)](https://drive.google.com/file/d/1Bjg4PV\_KHDYrYEHbIncIo\_8692XMNt12/view?usp=drivesdk "SPDU Developer Training Video")
 
 
-### Understanding the Details of the Sample Application
+## Understanding the Details of the Sample Application
 
 The most up-to-date and detailed information about the sample
 application will be found in the README.md file for application in
@@ -95,11 +115,9 @@ Bitbucket -
 <https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse>.]{.confluence-embedded-file-wrapper
 .confluence-embedded-manual-size}
 
-We'll do a quick explanation here.
+We'll cover a quick explanation here.
 
-The **Frontend url** indicates where the CefSharp library will connect
-when it brings up a Chromium browser to render the page in a desktop
-window.
+The **Frontend url** indicates where the CefSharp library will connect when it brings up a Chromium browser to render the page in a desktop window.
 
 Valid values are:
 
@@ -131,9 +149,7 @@ The see the SPDU in action, press the **Start Browser** button. If all
 is well, you should see something like this: (and please note that the
 window\'s title is set by the desktop application, *not* by the SPDU)
 
-[](#event-interaction-between-the-desktop-and-the-spdu)
-
-### Event Interaction Between the Desktop and the SPDU
+## Event Interaction Between the Desktop and the SPDU
 
 The communication between the desktop application and the SPDU is done
 in large part via events.
@@ -151,13 +167,44 @@ the SPDU.
 | OnError | None | Error message (string) | Errors that occur during   editing and creating projects are returned to the            application. You may choose to handle these as you wish. The SPDU should show brief messages (toasts) in the Chromium browser that   the user can see. |
 | | | | 
            
-### Understanding the Sample Application's Event Log
+## Understanding the Sample Application's Event Log
 
 Events are presented in "most recent first" order. In this example,
 the order of events is OnStartProjectEdit, OnProjectSelected,
 OnStartProjectCreate. Therefore, OnStartProjectCreate is on top.
 
-### Project Data Fields Description
+## Language, Locale, and Chromium
+
+When using the "NoBrowserFactory" approach, language / locale is set one time, during the initialization of Chromium. It can be seen in the sample app; an example of the code follows:
+
+```csharp
+// --- excerpt from WrappedBrowser.cs ---
+// For setting the language
+if (!CefSharp.Cef.IsInitialized) 
+{
+  // CEF can only be initialized once per process. This is a limitation of the underlying CEF/ Chromium framework. You can change many(not all)
+  // settings at runtime through RequestContextetPreference.See https://github.com/cefsharp/CefSharpiki/General-Usage#request-context-browser-isolation
+  // Use Cef.IsInitialized to guard against this exception. If you are seeing this unexpectedly then you are likely calling Cef.Initialize after you've
+  // created an instance of the ChromiumWebBrowser. it must be before the first instance is created.
+  if (!string.IsNullOrEmpty(locale) || !string.IsNullOrEmptacceptLanguageList))
+  {                    
+    CefSettings settings = new CefSettings();
+    if (!string.IsNullOrEmpty(locale))
+    {
+        settings.Locale = locale;
+    }
+    if (!string.IsNullOrEmpty(acceptLanguageList))
+    {
+        settings.AcceptLanguageList = acceptLanguageList;
+    }
+    {
+        CefSharp.Cef.Initialize(settings);
+    }
+  }
+}
+```
+
+## Project Data Fields Description
 
 -   **Name**: required, string. This the name of the project.
 -   **Internal Project ID**: string, 15 chars max. Extension to the core
@@ -170,20 +217,22 @@ OnStartProjectCreate. Therefore, OnStartProjectCreate is on top.
     more addresses of people invited to join the project. Press Enter
     after each email address entered.
 
-### Supported Environments
+# Project Details
+
+## Supported Environments
 
 - Windows using CefSharp tested and documented. Note that CefSharp is Windows only. 
 - macOS and linux not natively supported.
 
-### Pagination Plan
+## Pagination Plan
 
 - No plan at present
 
-### Rate Limiting
+## Rate Limiting
 
 - None
 
-### Quality Standards
+## Quality Standards
 
 | Metric | Value |
 | :---- | :---- |
@@ -196,24 +245,24 @@ OnStartProjectCreate. Therefore, OnStartProjectCreate is on top.
 | GDPR Compliant | No personal information is stored. |
 | | |
 
-### Installation
+## Installation
 
 - The SPDU user interface is web hosted; no installtion required.
 
-### Definitions
+## Definitions
+- N/A
 
-
-### Environment Variables
+## Environment Variables
 
 - None
 
-### Documentation
+## Documentation
 
  - Sample desktop application README.md
 
  - Integration Walkthrough Video
 
-### Library Support
+## Library Support
 
 | | |
 | :---- | :----- |
