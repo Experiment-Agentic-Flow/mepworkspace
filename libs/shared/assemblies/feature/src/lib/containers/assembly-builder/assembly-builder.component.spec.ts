@@ -302,13 +302,13 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     [null, undefined].forEach((name) => {
-    it(`should keep assemblyName if an assemblyName is not  ${JSON.stringify(name)}`, () => {
+    it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: name,
+        assetName: 'assetName',
       } as Assembly;
 
       const assemblyItems = [
@@ -326,10 +326,37 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyName = name;
       component.assemblyName = assemblyName;
       fixture.detectChanges();
-      expect(component.assemblyName).toEqual (assemblyName);
+      expect(component.assemblyName).toEqual (expectedSelectedAssembly.assetName);
     })
   });
-  
+
+  it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const expectedSelectedAssembly = {
+      assemblyDescription: 'name',
+      id: '123456',
+      path: 'assemblies/Sewerage_0/Pipe_0',
+      assetName: 'assetName',
+    } as Assembly;
+
+    const assemblyItems = [
+      {
+        base: 'Count',
+        quantity: 2,
+        id: '1',
+      } as AssemblyItem,
+    ];
+    assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+    fixture = TestBed.createComponent(AssemblyBuilderComponent);
+    component = fixture.componentInstance;
+    const assemblyName = "assemblyNameTest";
+    component.assemblyName = assemblyName;
+    fixture.detectChanges();
+    expect(component.assemblyName).toEqual (assemblyName);
+  });
+
     it('should not set assemblyName if no assembly is selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
