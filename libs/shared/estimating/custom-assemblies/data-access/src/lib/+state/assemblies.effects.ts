@@ -12,9 +12,8 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
-
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
 export class AssembliesEffects {
