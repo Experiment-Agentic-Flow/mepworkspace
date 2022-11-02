@@ -483,7 +483,7 @@
     },
     "mergeLibrary": {
       "mergeCostLibrary": "nl - Merge Cost Library",
-      "noCostLibrariesFound": "nl - Cost Libraries Not Found",
+      "noCostLibrariesFound": "nl - No other Cost Libraries found",
       "merge": "nl - Merge"
     },
     "editAssembly": "nl - Edit Assembly",
