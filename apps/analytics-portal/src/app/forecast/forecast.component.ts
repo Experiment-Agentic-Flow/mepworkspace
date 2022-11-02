@@ -32,4 +32,8 @@ export class ForecastComponent implements OnInit, OnDestroy{
         throw new Error("Method not implemented.");
     }
 
+    public refreshReport(event) {
+        // Refresh report from <app-forecast-report>
+        console.log(event);
+    }
 }

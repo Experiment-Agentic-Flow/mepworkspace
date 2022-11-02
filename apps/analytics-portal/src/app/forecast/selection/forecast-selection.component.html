@@ -8,8 +8,8 @@
     <div class="forecast-selector">
         <div class="form-container">
             <form [formGroup]="forecastForm" class="forecast-form" (ngSubmit)="submit()" ngNativeValidate>
-                <div class="aggregation">
-                    <!-- May not be needed -->
+                <!-- <div class="aggregation">
+                    <!- May not be needed ->
                     <label for="forecastAggregation">Aggregation Level</label>
 
                     <div>
@@ -17,7 +17,7 @@
                             formControlName="forecastAggregation">
                         <label for="forecast-commodity-aggregation" class="radio-label">Commodity</label>
                     </div>
-                </div>
+                </div> -->
 
                 <div class="product-or-commodity">
                     <label for="forecastProductOrCommodity">Product or Commodity to Model</label>
@@ -51,32 +51,28 @@
                     <label for="forecastPredictionRange">Forecast Prediction Range</label>
 
                     <div>
-                        <input id="30-day-prediction-range" type="radio"  value="ThirtyDays" name="forecastPredictionRange"
+                        <input id="30-day-prediction-range" type="radio"  value="30" name="forecastPredictionRange"
                             formControlName="forecastPredictionRange">
                         <label for="30-day-prediction-range" class="radio-label">30 Days</label>
                     </div>
 
                     <div>
-                        <input id="60-day-prediction-range" type="radio" value="SixtyDays" name="forecastPredictionRange"
+                        <input id="60-day-prediction-range" type="radio" value="60" name="forecastPredictionRange"
                             formControlName="forecastPredictionRange">
                         <label for="60-day-prediction-range" class="radio-label">60 Days</label>
                     </div>
 
                     <div>
-                      <input id="90-day-prediction-range" type="radio" value="NinetyDays" name="forecastPredictionRange"
+                      <input id="90-day-prediction-range" type="radio" value="90" name="forecastPredictionRange"
                           formControlName="forecastPredictionRange">
                       <label for="90-day-prediction-range" class="radio-label">90 Days</label>
                     </div>
                 </div>
 
                 <div class="submit">
-                    
+                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid" type="submit">Submit</button>
                 </div>
             </form>
         </div>
-    </div>
-
-    <div class="forecast-report">
-
     </div>
 </div>
