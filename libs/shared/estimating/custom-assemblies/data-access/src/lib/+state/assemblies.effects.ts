@@ -1,18 +1,19 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
-import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '../application-services/state.service';
+
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
 export class AssembliesEffects {
@@ -108,6 +109,26 @@ export class AssembliesEffects {
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.loadAssemblyItemsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  moveAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveAssembly),
+      concatMap((action) =>
+        this.assembliesService.moveAssembly(action.assemblyId, action.destinationFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+            );
+            return AssembliesActions.moveAssemblySuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+            return of(AssembliesActions.moveAssemblyFailure());
           })
         )
       )
