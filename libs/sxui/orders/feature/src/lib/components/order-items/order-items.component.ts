@@ -349,10 +349,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private validateOrderItems(): boolean {
-    let wrongPriceMessage: string, wrongQuantityMessage: string;
+    let wrongPriceMessage: string;
 
     const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
-    const orderLinesCountWithWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
     const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
     if(orderLinesCountWithWrongPrice !== 0) {
@@ -360,15 +359,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
-
-      return false;
-    }
-
-    if(orderLinesCountWithWrongQuantity !== 0) {
-      wrongQuantityMessage = orderLinesCountWithWrongQuantity > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
-        : this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemWarning`);
-
-      this.toastService.error(wrongQuantityMessage, null, 3000);
 
       return false;
     }
