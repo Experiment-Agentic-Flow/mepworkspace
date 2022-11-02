@@ -35,11 +35,7 @@ export class ScalesService {
 
         this.lookupScaleSorting(userId);
 
-        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].find((scale) => {
-          if (scale.id === drawing?.scaleId) {
-            return true;
-          }
-        });
+        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].find((scale) => scale.id === drawing?.scaleId) != null;  
 
         // Is the scale set via new method?
         const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
