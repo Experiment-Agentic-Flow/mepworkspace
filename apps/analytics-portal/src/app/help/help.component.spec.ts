@@ -114,11 +114,11 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.internal);
     fixture.detectChanges();
 
-    const manfGuideCard = fixture.debugElement.query(By.css('#home-card-manufguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#home-card-score'));
-    const manfReleaseCard = fixture.debugElement.query(By.css('#home-card-manufrelease'));
-    const distGuideCard = fixture.debugElement.query(By.css('#home-card-distributorguide'));
-    const contCardTitle = fixture.debugElement.query(By.css('#home-card-contractorguide'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
+    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
+    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
+    const contCardTitle = fixture.debugElement.query(By.css('#help-card-contractorguide'));
 
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
@@ -131,9 +131,9 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.manufacturer);
     fixture.detectChanges();
 
-    const manfGuideCard = fixture.debugElement.query(By.css('#home-card-manufguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#home-card-score'));
-    const manfReleaseCard = fixture.debugElement.query(By.css('#home-card-manufrelease'));
+    const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
+    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
+    const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
 
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
@@ -144,9 +144,9 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.distributor);
     fixture.detectChanges();
 
-    const distGuideCard = fixture.debugElement.query(By.css('#home-card-distributorguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#home-card-score'));
-    const distReleaseCard = fixture.debugElement.query(By.css('#home-card-distributorrelease'));
+    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
+    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
+    const distReleaseCard = fixture.debugElement.query(By.css('#help-card-distributorrelease'));
 
     expect(distGuideCard).toBeTruthy();
     expect(scoreCard).toBeFalsy();
@@ -157,10 +157,10 @@ describe('HelpComponent', () => {
     component.calculateCardVisibility(CustomerRole.contractor);
     fixture.detectChanges();
 
-    const contGuideCard = fixture.debugElement.query(By.css('#home-card-contractorguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#home-card-score'));
-    const contReleaseCard = fixture.debugElement.query(By.css('#home-card-contractorrelease'));
-    const contCardTitle = fixture.debugElement.query(By.css('#home-title-contractorguide'));
+    const contGuideCard = fixture.debugElement.query(By.css('#help-card-contractorguide'));
+    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
+    const contReleaseCard = fixture.debugElement.query(By.css('#help-card-contractorrelease'));
+    const contCardTitle = fixture.debugElement.query(By.css('#help-title-contractorguide'));
 
     expect(contGuideCard).toBeTruthy();
     expect(scoreCard).toBeFalsy();
