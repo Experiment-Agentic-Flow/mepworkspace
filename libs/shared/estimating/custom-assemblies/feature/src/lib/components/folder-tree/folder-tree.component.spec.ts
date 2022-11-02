@@ -1,11 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
@@ -45,6 +47,7 @@ describe('FolderTreeComponent', () => {
         },
         { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -876,6 +879,141 @@ describe('FolderTreeComponent', () => {
       expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
+
+  describe('onDragStart', () => {
+    it('should cancel event', () => {
+      initializeComponent();
+
+      let eventObject = { cancel: false };
+      component.onDragStart(eventObject);
+
+      expect(eventObject.cancel).toBeTruthy();
+    });
+  });
+
+  describe('onDragChange', () => {
+    it('should cancel event when dropInsideItem is false', () => {
+      initializeComponent();
+
+      let eventObject = { dropInsideItem: false, cancel: false };
+      component.onDragChange(eventObject);
+
+      expect(eventObject.cancel).toBeTruthy();
+    });
+  });
+
+  describe('onAdd', () => {
+    it('should call moveAssembly when destinationFolder and assemblyItem are not null and destination folder id is not current folder', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const componentStub = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 };
+      component.onAdd(eventObject);
+
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', '1235-5346');
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return and don't call moveAssembly when destinationFolder is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when assemblyItem is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: null };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = null;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when destinationFolder is the source folder", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+  });
+
   describe('editFolder', () => {
     it('should set isEditFolder to true', () => {
       const selectedFolderDataMock = {
@@ -912,16 +1050,32 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  it('onFolderEdited should call editFolder with selected folder and new folder name', () => {
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-    initializeComponent();
-    const folderDataMock = {
-      folderName: 'name',
-    } as AssemblyFolder;
-    component.selectedFolder.next(folderDataMock);
+  describe('configureTree', () => {
+    it('should set rowDragging properties', () => {
+      initializeComponent();
 
-    component.onFolderEdited('new');
+      component.dragAndDropGroup = 'testGroup';
+      component.configureTree();
 
-    expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder.value, 'new');
+      expect(component.treeList.rowDragging.group).toEqual('testGroup');
+      expect(typeof component.treeList.rowDragging.onAdd).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragStart).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragChange).toEqual('function');
+    });
+  });
+
+  describe('onFolderEdited', () => {
+    it('should call editFolder with selected folder and new folder name', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const folderDataMock = {
+        folderName: 'name',
+      } as AssemblyFolder;
+      component.selectedFolder.next(folderDataMock);
+
+      component.onFolderEdited('new');
+
+      expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder.value, 'new');
+    });
   });
 });

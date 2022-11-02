@@ -1643,8 +1643,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return {
       width: '400px',
       left: 'calc(50% - 200px)',
-      height: '242px',
-      top: `calc(50% - ${242 / 2}px)`,
+      height: '232px',
+      top: `calc(50% - ${232 / 2}px)`,
     };
   }
 
