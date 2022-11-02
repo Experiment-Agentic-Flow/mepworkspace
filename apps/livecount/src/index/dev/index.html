@@ -12,11 +12,11 @@
     default-src 'self';
     script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
     style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
-    img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.mepdevelopment.com *.mepdevelopment.net;
+    img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.mepdevelopment.com;
     font-src 'self' fonts.gstatic.com;
     object-src 'self';
-    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.ipify.org *.lr-ingest.io *.nr-data.net *.signalr.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.mepdevelopment.net *.stage.connect.trimble.com;
-    worker-src 'self' blob: data:;
+    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.stage.connect.trimble.com;
+    worker-src blob: data:;
     frame-src 'self'
     ">
     <!-- End Content Security Policy -->
