@@ -1,5 +1,6 @@
 # Shared Projects Desktop UI
 
+- [Shared Projects Desktop UI](#shared-projects-desktop-ui)
 - [Overview](#overview)
 - [InnerSource](#innersource)
 - [The SPDU Tech Stack and Interactions](#the-spdu-tech-stack-and-interactions)
@@ -9,9 +10,8 @@
   - [Understanding the Details of the Sample Application](#understanding-the-details-of-the-sample-application)
   - [Event Interaction Between the Desktop and the SPDU](#event-interaction-between-the-desktop-and-the-spdu)
   - [Understanding the Sample Application's Event Log](#understanding-the-sample-applications-event-log)
-  - [Project Data Fields Description](#project-data-fields-description)
   - [Language, Locale, and Chromium](#language-locale-and-chromium)
-
+  - [Project Data Fields Description](#project-data-fields-description)
 - [Project Details](#project-details)
   - [Supported Environments](#supported-environments)
   - [Pagination Plan](#pagination-plan)
@@ -22,6 +22,7 @@
   - [Environment Variables](#environment-variables)
   - [Documentation](#documentation)
   - [Library Support](#library-support)
+
 
 A small single-purpose web application that is designed to be used by
 multiple desktop applications to add consistent integration to Trimble
