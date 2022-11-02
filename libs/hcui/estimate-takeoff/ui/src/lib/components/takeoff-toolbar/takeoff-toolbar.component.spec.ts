@@ -200,7 +200,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(estimateTakeoffCustomItem.classList).toContain('disabled');
     });
 
-    it('should hide the ductwork toolbar item if isAddTakeoffDisabled is false', () => {
+    it('should hide the ductwork toolbar item if showDuctworkTakeoff is false', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showDuctworkTakeoff = false;
       fixture.detectChanges();
