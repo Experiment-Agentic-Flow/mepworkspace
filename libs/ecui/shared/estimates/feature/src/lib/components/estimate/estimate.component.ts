@@ -64,7 +64,8 @@ import {
   TrackableChange,
   ChangeType,
   FieldUtils,
-  TwineException
+  TwineException,
+  CanvasLink
 } from '@hcworkspace/ecui/utils-common';
 import { BsSimpleModalComponent, FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
@@ -114,7 +115,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
 import {
   EstimateItem,
@@ -345,9 +346,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  variableLinkStatusChanged: TakeoffVariable;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  variablesLink: CanvasLink;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -430,7 +431,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private multiWindowService: MultiWindowService
+    private multiWindowService: MultiWindowService,
+    private unitsFacade: UnitsFacade
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -539,6 +541,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }*/
     );
 
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
+    
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
       assemblyFormulaRepository,
@@ -735,7 +739,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (entity instanceof EstimateItem) {
       let estimateItem = entity;
       typeId = estimateItem.typeId;
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
       if (this.panelToolbarHelper.activeTakeoffPanel) {
         if (
@@ -743,6 +746,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
+          this.estimateItemFacade.clearEstimateItemsState(); 
+
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
 
@@ -1028,7 +1033,57 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorService.changes$.subscribe((change) => {
       if (change.value) {
         if (change.key === this.variableKey) {
-          this.variableLinkStatusChanged = JSON.parse(change.value.value);
+          let oldValue: string;
+          let newValue: string;
+          let oldCanvasLink: CanvasLink;
+          let newCanvasLink: CanvasLink;
+          const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
+          const newChange: TakeoffVariable = JSON.parse(change.value.value).variable;
+
+          if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+            Object.keys(estimateItem.canvasLinks).forEach((key) => {
+              if (newChange.variable.name == key) {
+                oldCanvasLink = new CanvasLink();
+                oldCanvasLink = estimateItem.canvasLinks[key];
+              }
+            });
+          }
+
+          if (!oldCanvasLink) {
+            oldValue = null;
+          } else {
+            oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+          }
+
+          newCanvasLink = new CanvasLink();
+          newCanvasLink.annotationId = newChange.annotationId;
+          newCanvasLink.drawingId = newChange.drawingId;
+          newCanvasLink.variableId = newChange.variable.id;
+          newCanvasLink.variableName = newChange.variable.name;
+
+          newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
+
+          let trackableChangeUpdate = new TrackableChangeUpdate(
+            estimateItem.id,
+            estimateItem.id,
+            EstimateItem.typeId,
+            EstimateItem.nameof("canvasLinks"),
+            oldValue,
+            newValue
+          );
+          trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+
+          if (trackableChangeUpdate.fromValues.canvasLinks == null) {
+            trackableChangeUpdate.fromValues = {};
+          }
+
+          this.variablesLink = newCanvasLink;
+          
+          const value =  {...estimateItem.canvasLinks, [newCanvasLink.variableName] : newCanvasLink};
+
+          estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+
+          this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
 
         if (change.key === this.takeoffQuantityResultKey) {
@@ -1466,6 +1521,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    this.estimateItemFacade.clearEstimateItemsState(); 
+    
     this.destroying = true;
     this.unsubscribe.next();
     this.unsubscribe.complete();
@@ -2675,6 +2732,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
       estimateItem = undefined;
+
+    if (estimateItem) {
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
+    }
 
     this.takeoffCalculatorEstimateItem = estimateItem;
   }

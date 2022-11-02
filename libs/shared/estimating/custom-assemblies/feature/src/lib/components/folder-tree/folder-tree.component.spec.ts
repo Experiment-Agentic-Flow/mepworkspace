@@ -1,0 +1,1081 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+
+import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
+import { FolderTreeComponent } from './folder-tree.component';
+
+describe('FolderTreeComponent', () => {
+  let component: FolderTreeComponent;
+  let fixture: ComponentFixture<FolderTreeComponent>;
+  let assembliesFacade: AssembliesFacade;
+
+  beforeEach(() => {
+    const config: AssembliesConfig = <any>{};
+
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
+
+    TestBed.configureTestingModule({
+      declarations: [
+        FolderTreeComponent,
+        MockComponent(MepToolbarComponent),
+        MockComponent(ManageFolderComponent),
+        MockDirective(SpinnerDirective),
+      ],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      providers: [
+        { provide: AssembliesConfig, useFactory: () => config },
+        {
+          provide: AssembliesFacade,
+          useValue: assembliesFacade,
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  });
+
+  function initializeComponent() {
+    fixture = TestBed.createComponent(FolderTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  describe('onSelectionChanged', () => {
+    it('should call assembliesFacade selectedFolderChanged if is only one row selected', () => {
+      initializeComponent();
+
+      const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
+
+      component.onSelectionChanged(<any>{
+        selectedRowsData: [assembliesFolders],
+        selectedRowKeys: [],
+        component: { navigateToRow(key) {} },
+      });
+      fixture.detectChanges();
+
+      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call assembliesFacade selectedFolderChanged if is more than one row selected', () => {
+      initializeComponent();
+
+      const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
+
+      component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
+
+      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('onCellClick', () => {
+    [
+      { selected: true, ctrlOn: true, stopPropagationCalledTimes: 1 },
+      { selected: true, ctrlOn: false, stopPropagationCalledTimes: 0 },
+      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 },
+    ].forEach((testData) => {
+      it(`when clicked row selected=${testData.selected} and CTRLKyePressed=${testData.ctrlOn}, stopImmediatePropagation calls=${testData.stopPropagationCalledTimes}`, () => {
+        initializeComponent();
+
+        const eventStub = {
+          row: { isSelected: testData.selected },
+          event: {
+            ctrlKey: testData.ctrlOn,
+            stopImmediatePropagation() {},
+          },
+        } as any;
+        const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+
+        component.onCellClick(eventStub);
+
+        expect(stopImmediatePropagationSpy).toHaveBeenCalledTimes(testData.stopPropagationCalledTimes);
+      });
+    });
+  });
+
+  describe('isRowSelected', () => {
+    [null, undefined].forEach((value) =>
+      it('should return false when tree component is ${value}', () => {
+        initializeComponent();
+
+        const result = component.isRowSelected('', value);
+
+        expect(result).toBeFalsy();
+      })
+    );
+
+    it('should return false when tree component has no selected row key', () => {
+      initializeComponent();
+
+      const treeMock = {
+        isRowSelected() {
+          return false;
+        },
+      };
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').and.returnValue(false);
+      const result = component.isRowSelected('123', treeMock);
+
+      expect(result).toBeFalsy();
+      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return false when tree component has no selected row key', () => {
+      initializeComponent();
+
+      const treeMock = {
+        isRowSelected(rowId: string) {
+          return false;
+        },
+      };
+      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').withArgs('123456789').and.returnValue(true);
+      const result = component.isRowSelected('123456789', treeMock);
+
+      expect(result).toBeTruthy();
+      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onRowCollapsed', () => {
+    it('should select the parent node when the row is collapsed and selected node is not undefined', fakeAsync(() => {
+      initializeComponent();
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '123456' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+      const element = {
+        key: 'id123',
+      };
+      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
+
+      component.onRowCollapsed(element);
+
+      flush();
+      expect(component.treeList.instance.selectRows).toHaveBeenCalled();
+      expect(component.treeList.instance.deselectRows).toHaveBeenCalled();
+      expect(spyOnOIsParentForNode).toHaveBeenCalled();
+    }));
+
+    it('should not select the parent node when the row is collapsed and selected node is the same  with collapsed node ', fakeAsync(() => {
+      initializeComponent();
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '11' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+      const element = {
+        key: '11',
+      };
+      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
+
+      component.onRowCollapsed(element);
+
+      flush();
+      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
+      expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
+      expect(spyOnOIsParentForNode).not.toHaveBeenCalled();
+    }));
+
+    it('should not select the parent node when the row is collapsed and collapsed node is not parent ', fakeAsync(() => {
+      initializeComponent();
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '11' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+      const element = {
+        key: '12331',
+      };
+      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(false);
+
+      component.onRowCollapsed(element);
+
+      flush();
+      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
+      expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
+      expect(spyOnOIsParentForNode).toHaveBeenCalled();
+    }));
+
+    it('should not select the parent node when the row is collapsed and selected node is undefined', fakeAsync(() => {
+      initializeComponent();
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [undefined];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+      const element = {
+        key: 'id123',
+      };
+
+      component.onRowCollapsed(element);
+
+      flush();
+      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
+    }));
+
+    it('isParentForNode should return true when collapsedId is the same with parentId  ', () => {
+      initializeComponent();
+
+      const result = component.isParentForNode('123456789', '123456789');
+      expect(result).toBeTruthy();
+    });
+
+    it('isParentForNode should return true when collapsedId is parent ', () => {
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getNodeByKey() {
+            return { data: { id: '123456789', parentId: '2' } };
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+
+      const result = component.isParentForNode('123456789', '12345678922');
+      expect(result).toBeTruthy();
+    });
+
+    it('isParentForNode should return false when collapsedId is not parent ', () => {
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getNodeByKey() {
+            return { data: { id: 'a111', parentId: null } };
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+
+      const result = component.isParentForNode('123', '45');
+      expect(result).toBeFalsy();
+    });
+
+    it('should call assembliesFacade unloadFolders', fakeAsync(() => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '123456' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+      const element = {
+        key: 'id123',
+      };
+      spyOn(component, 'isParentForNode').and.returnValue(true);
+
+      component.onRowCollapsed(element);
+
+      flush();
+
+      expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
+    }));
+  });
+
+  describe('onClosePopup', () => {
+    it('should set isManageFolderPopUpVisible to false', () => {
+      initializeComponent();
+      component.isManageFolderPopUpVisible = true;
+
+      component.onClosePopup();
+
+      expect(component.isManageFolderPopUpVisible).toBeFalsy();
+    });
+
+    it('should set isEditFolder to false', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      component.isEditFolder = true;
+
+      component.onClosePopup();
+
+      expect(component.isEditFolder).toBeFalsy();
+    });
+  });
+
+  it('onRowExpanding should trigger a loadFolders action', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    initializeComponent();
+    const testFolderStructure = { id: '567', key: '123' };
+
+    component.onRowExpanding(testFolderStructure);
+
+    expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('123');
+  });
+
+  describe('onFolderAdded', () => {
+    it('should set addToState to true if a folder is selected and open', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const newFolderDataMock = {
+        topLevelFolder: false,
+        folderName: 'New',
+      };
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+
+      component.selectedFolder.next(selectedFolderDataMock);
+      component.treeList = <any>{
+        instance: <any>{
+          isRowExpanded() {
+            return true;
+          },
+        },
+      };
+
+      component.onFolderAdded(newFolderDataMock);
+
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
+    });
+
+    it('should set addToState to false if a folder is selected and closed', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const newFolderDataMock = {
+        topLevelFolder: false,
+        folderName: 'New',
+      };
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+
+      component.selectedFolder.next(selectedFolderDataMock);
+      component.treeList = <any>{
+        instance: <any>{
+          isRowExpanded() {
+            return false;
+          },
+        },
+      };
+
+      component.onFolderAdded(newFolderDataMock);
+
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', false);
+    });
+
+    it('should let addToState to undefined if a folder is not selected', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const newFolderDataMock = {
+        topLevelFolder: true,
+        folderName: 'New',
+      };
+
+      component.selectedFolder.next(undefined);
+
+      component.onFolderAdded(newFolderDataMock);
+
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
+    });
+
+    it('should call createFolder with folder name and empty when creating folder at root level', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const newFolderDataMock = {
+        topLevelFolder: true,
+        folderName: 'New',
+      };
+
+      component.selectedFolder.next(null);
+
+      component.onFolderAdded(newFolderDataMock);
+
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
+    });
+
+    it('should call createFolder with folder name and selected folder id when creating subfolder', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const newFolderDataMock = {
+        topLevelFolder: false,
+        folderName: 'New',
+      };
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+
+      component.selectedFolder.next(selectedFolderDataMock);
+      component.treeList = <any>{
+        instance: <any>{
+          isRowExpanded() {
+            return true;
+          },
+        },
+      };
+
+      component.onFolderAdded(newFolderDataMock);
+
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
+    });
+  });
+
+  describe('setToolbarItems', () => {
+    it('should configure the toolbar', () => {
+      initializeComponent();
+
+      component.setToolbarItems();
+
+      expect(component.toolbarItems[0]).toEqual(
+        jasmine.objectContaining({
+          template: 'deleteAction',
+          location: 'after',
+        })
+      );
+      expect(component.toolbarItems[1]).toEqual(
+        jasmine.objectContaining({
+          template: 'addAction',
+          location: 'after',
+        })
+      );
+      expect(component.toolbarItems[2]).toEqual(
+        jasmine.objectContaining({
+          template: 'editAction',
+          location: 'after',
+        })
+      );
+      expect(component.toolbarItems[3]).toEqual(
+        jasmine.objectContaining({
+          htmlTemplateRef: component.searchPanel,
+          location: 'before',
+        })
+      );
+    });
+
+    it('should call translate for add tooltip text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.addAssembliesFolder');
+    });
+    [0, 2].forEach((value) => {
+      it('should set disabledItem$ to true when folder selected', () => {
+        const mockFolder = {
+          id: '123',
+          path: 'path',
+          parentId: '789',
+          folderName: 'Folder',
+          hasItems: true,
+        };
+        initializeComponent();
+        component.selectedFolder.next(mockFolder);
+
+        let result;
+        component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeFalsy();
+      });
+
+      it('should set disabledItem$ to false when folder not selected', () => {
+        initializeComponent();
+        component.selectedFolder.next(null);
+
+        let result;
+        component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
+
+        expect(result).toBeTruthy();
+      });
+    });
+
+    it('should call translate for delete enabled tooltip text', () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(mockFolder);
+
+      component.toolbarItems[0].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonTooltip');
+    });
+
+    it('should call translate for delete disabled tooltip text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(null);
+
+      component.toolbarItems[0].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip');
+    });
+
+    it('should call translate for edit enabled tooltip text', () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(mockFolder);
+
+      component.toolbarItems[2].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
+    });
+
+    it('should call translate for edit disabled tooltip text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+      component.selectedFolder.next(null);
+
+      component.toolbarItems[2].tooltipText$.subscribe();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
+    });
+
+    it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
+      initializeComponent();
+
+      component.isManageFolderPopUpVisible = false;
+
+      component.setToolbarItems();
+      component.toolbarItems[1].itemClicked();
+
+      expect(component.isManageFolderPopUpVisible).toBeTruthy();
+    });
+
+    it('should call deleteSelectedFolder when item clicked', () => {
+      initializeComponent();
+      const spyAssemblyDelete = spyOn(component, 'deleteSelectedFolder');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked();
+
+      expect(spyAssemblyDelete).toHaveBeenCalled();
+    });
+
+    it('should call editFolder when item clicked', () => {
+      initializeComponent();
+      const spyEditFolder = spyOn(component, 'editFolder');
+
+      component.setToolbarItems();
+      component.toolbarItems[2].itemClicked();
+
+      expect(spyEditFolder).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should call translate for no data text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      initializeComponent();
+
+      component.ngOnInit();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
+    });
+
+    it('should call loadFolders', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('');
+    });
+
+    it('should load folders', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const mockFolders = [
+        { id: '123', folderName: 'Folder1', path: '/folder' },
+        { id: '1234', folderName: 'Folder2', path: '/folder/drag' },
+        { id: '12', folderName: 'Folder13', path: 'root/folder' },
+      ] as AssemblyFolder[];
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
+
+      initializeComponent();
+
+      expect(component.assembliesFoldersDataSource).not.toBeNull();
+    });
+
+    it('should set folderIdsToExpand and selectedFolderId when restoreFolderTreeSelection was set on true', () => {
+      initializeComponent();
+
+      const folders = [
+        { id: '1', parentId: 'null' },
+        { id: '2', parentId: '1' },
+        { id: '3', parentId: '2' },
+        { id: '4', parentId: 'null' },
+        { id: '5', parentId: '4' },
+      ] as AssemblyFolder[];
+
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({
+        id: '3',
+        parentId: '2',
+      } as AssemblyFolder);
+
+      expect(component.folderIdsToExpand).toEqual(['1', '2']);
+      expect(component.selectedFolderId).toEqual('3');
+    });
+  });
+
+  it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
+    const mockFolder = {
+      id: '123',
+      path: 'path',
+      parentId: '789',
+      folderName: 'Folder',
+      hasItems: true,
+    };
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+    initializeComponent();
+    component.treeList = <any>{
+      instance: <any>{
+        deselectAll() {
+          return true;
+        },
+      },
+    };
+
+    component.deleteSelectedFolderAction(mockFolder);
+
+    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
+  });
+
+  describe('deleteSelectedFolder', () => {
+    it('should call deleteConfirmation', async () => {
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
+        afterClosed$: of(false),
+      });
+      initializeComponent();
+      component.deleteSelectedFolder(<any>'123456');
+
+      await fixture.whenStable();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+
+    it('should call deleteSelectedFolderAction pasing the folder id if confirmation is true', async () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      initializeComponent();
+      const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
+
+      component.deleteSelectedFolder(mockFolder);
+      await fixture.whenStable();
+
+      expect(deleteSpy).toHaveBeenCalledWith(mockFolder);
+    });
+
+    it('should not call deleteSelectedFolderAction if confirmation is false ', async () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      initializeComponent();
+      const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
+
+      component.deleteSelectedFolder(mockFolder);
+      await fixture.whenStable();
+
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
+    const mockFolder = {
+      id: '123',
+      path: 'path',
+      parentId: '789',
+      folderName: 'Folder',
+      hasItems: true,
+    };
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+    initializeComponent();
+    component.treeList = <any>{
+      instance: <any>{
+        deselectAll() {
+          return true;
+        },
+      },
+    };
+
+    component.deleteSelectedFolderAction(mockFolder);
+
+    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
+  });
+
+  describe('onContentReady', () => {
+    it('should remove loading spinner when content is ready', () => {
+      initializeComponent();
+      component.isSpinnerVisible = true;
+
+      component.treeList = <any>{
+        instance: <any>{
+          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          getSelectedRowsData() {
+            return [{ id: '11' }];
+          },
+          getDataSource: () =>
+            <any>{
+              store: () =>
+                <any>{
+                  load: () =>
+                    new Promise<any[]>((resolve, reject) => {
+                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
+                    }),
+                },
+            },
+        },
+      };
+
+      component.onContentReady();
+
+      expect(component.isSpinnerVisible).toBeFalsy();
+    });
+  });
+
+  describe('onDragStart', () => {
+    it('should cancel event', () => {
+      initializeComponent();
+
+      let eventObject = { cancel: false };
+      component.onDragStart(eventObject);
+
+      expect(eventObject.cancel).toBeTruthy();
+    });
+  });
+
+  describe('onDragChange', () => {
+    it('should cancel event when dropInsideItem is false', () => {
+      initializeComponent();
+
+      let eventObject = { dropInsideItem: false, cancel: false };
+      component.onDragChange(eventObject);
+
+      expect(eventObject.cancel).toBeTruthy();
+    });
+  });
+
+  describe('onAdd', () => {
+    it('should call moveAssembly when destinationFolder and assemblyItem are not null and destination folder id is not current folder', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const componentStub = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 };
+      component.onAdd(eventObject);
+
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', '1235-5346');
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return and don't call moveAssembly when destinationFolder is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when assemblyItem is null", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      component.selectedFolderId = '123xx';
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: null };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = null;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+
+    it("should return and don't call moveAssembly when destinationFolder is the source folder", () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+
+      const destinationComponent = {
+        getNodeByKey: () => {
+          return { data: { id: '1235-5346' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      const getNodeByKeySpy = spyOn(destinationComponent, 'getNodeByKey').and.callThrough();
+
+      const assemblyItem = { id: '12323' } as Assembly;
+      const eventObject = {
+        toComponent: destinationComponent,
+        itemData: assemblyItem,
+        fromIndex: 3,
+        toIndex: 1,
+        cancel: false,
+      };
+      component.selectedFolderId = '1235-5346';
+
+      component.onAdd(eventObject);
+
+      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('editFolder', () => {
+    it('should set isEditFolder to true', () => {
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      initializeComponent();
+      component.isEditFolder = false;
+      component.selectedFolder.next(selectedFolderDataMock);
+
+      component.editFolder();
+
+      expect(component.isEditFolder).toBeTruthy();
+    });
+
+    it('should set isManageFolderPopUpVisible to true', () => {
+      const selectedFolderDataMock = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      initializeComponent();
+      component.isManageFolderPopUpVisible = false;
+      component.selectedFolder.next(selectedFolderDataMock);
+
+      component.editFolder();
+
+      expect(component.isManageFolderPopUpVisible).toBeTruthy();
+    });
+  });
+
+  describe('configureTree', () => {
+    it('should set rowDragging properties', () => {
+      initializeComponent();
+
+      component.dragAndDropGroup = 'testGroup';
+      component.configureTree();
+
+      expect(component.treeList.rowDragging.group).toEqual('testGroup');
+      expect(typeof component.treeList.rowDragging.onAdd).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragStart).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragChange).toEqual('function');
+    });
+  });
+
+  describe('onFolderEdited', () => {
+    it('should call editFolder with selected folder and new folder name', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      initializeComponent();
+      const folderDataMock = {
+        folderName: 'name',
+      } as AssemblyFolder;
+      component.selectedFolder.next(folderDataMock);
+
+      component.onFolderEdited('new');
+
+      expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder.value, 'new');
+    });
+  });
+});

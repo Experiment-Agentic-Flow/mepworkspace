@@ -116,7 +116,7 @@ libs/takeoff/	                                                    @@EstimationGr
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
 libs/shared/data-sharing/                                         @@Analytics
-libs/shared/assemblies/	                                            @@Beethoven
+libs/shared/estimating/custom-assemblies/	                        @@Beethoven
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar
