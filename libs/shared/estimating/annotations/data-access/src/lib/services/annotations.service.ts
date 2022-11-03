@@ -169,8 +169,8 @@ export class AnnotationsService {
     };
 
     return this.httpClient.post(
-      `${this.annotationsConfig.measurementReportURI}/xlsxexport`,
-      body
+      `${this.annotationsConfig.measurementReportURI}/xlsxexport`
+      , body ,{ responseType: 'blob'}
     );
   }
 
