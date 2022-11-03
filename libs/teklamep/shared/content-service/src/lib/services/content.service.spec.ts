@@ -88,6 +88,10 @@ describe('ContentService', () => {
         property: PropertyConstants.TradeDisciplines,
         values: [''],
       };
+      const shapeFilter: ViewBodyFilter = {
+        property: PropertyConstants.Shape,
+        values: [''],
+      };
       const manufacturers = ['manufacturer1', 'manufacturer2'];
       const manufacturersClassifications = {
         classifications: {
@@ -95,23 +99,24 @@ describe('ContentService', () => {
         },
       };
 
-      spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
+      spyOn(service, 'getComponentClassifications').and.returnValue(of(manufacturersClassifications));
 
       const result = await service.getManufacturersAndProductLines('', args.fitting,'', args.isBatchChanges).toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
       expect(result[1].productLineList).toBeDefined();
-      expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
-      expect(service.getProductClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
+      expect(service.getComponentClassifications).toHaveBeenCalledTimes(3);
+      expect(service.getComponentClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
         disciplineFilter,
         args.fittingFilter,
+        shapeFilter
       ]);
     });
   });
 
   it('getManufacturersAndProductLines - emptyResult', async () => {
-    spyOn(service, 'getProductClassifications').and.returnValue(of(null));
+    spyOn(service, 'getComponentClassifications').and.returnValue(of(null));
 
     try {
       await service.getManufacturersAndProductLines('', 'elbow','',false).toPromise();
@@ -124,6 +129,7 @@ describe('ContentService', () => {
     .cases(
       [
         'Piping',
+        "Round",
         {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
@@ -133,6 +139,7 @@ describe('ContentService', () => {
       ],
       [
         'Piping',
+        "Round",
         {
           property: PropertyConstants.ProductClass,
           values: ['pipe'],
@@ -142,6 +149,7 @@ describe('ContentService', () => {
       ],
       [
         'Sheet Metal',
+        "Rectangular",
         {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
@@ -151,6 +159,7 @@ describe('ContentService', () => {
       ],
       [
         'Sheet Metal',
+        "Rectangular",
         {
           property: PropertyConstants.ProductType,
           values: ['saddle'],
@@ -160,6 +169,7 @@ describe('ContentService', () => {
       ], 
       [
         'Sheet Metal',
+        "Rectangular",
         {
           property: PropertyConstants.ProductType,
           values: ['Rectangular duct'],
@@ -168,22 +178,26 @@ describe('ContentService', () => {
         true
       ]
     )
-    .it('getCollectionList', (discipline, fittingFilter, fitting, isBatchChanges) => {
+    .it('getCollectionList', (discipline,shape, fittingFilter, fitting, isBatchChanges) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
         values: [discipline],
       };
+      const shapeFilter: ViewBodyFilter = {
+        property: PropertyConstants.Shape,
+        values: [shape],
+      };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
-      const expectedBodyFilters = [disciplineFilter, fittingFilter, productLineFilter];
+      const expectedBodyFilters = [ shapeFilter, fittingFilter, productLineFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, 'shape', productLine, isBatchChanges);
+      service.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
@@ -196,6 +210,7 @@ describe('ContentService', () => {
       id: 'someId',
       product: {
         name: 'Cap',
+        tradeDisciplines:'Piping'
       },
       contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
     };
@@ -216,6 +231,7 @@ describe('ContentService', () => {
       product: {
         name: 'TeeName',
         type: 'Tee',
+        tradeDisciplines:"Piping",
       },
     };
     const saddle = {
@@ -223,6 +239,7 @@ describe('ContentService', () => {
       product: {
         name: 'SaddleName',
         type: 'Saddle',
+        tradeDisciplines:"Piping",
       },
     };
 
@@ -404,6 +421,59 @@ describe('ContentService', () => {
 
     expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([providerBodyFilter]);
     expect((service as any).helpers.getProductClassificationUrl).toHaveBeenCalledWith(classifyBy);
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
+  });
+  
+  it('getComponentClassifications', async () => {
+    const classifyBy = 'testClassification';
+    const resultData = 'someData';
+    const viewId="viewIdTest"
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn(service as any, 'getView').and.returnValue(of({ viewId:viewId }));
+    spyOn((service as any).helpers, 'createViewBodyParameters').and.callFake(() => {});
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of(resultData));
+    spyOn((service as any).helpers, 'getComponentClassificationUrl').and.callFake(() => {});
+
+    const result = await service.getComponentClassifications(classifyBy, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([
+      ...viewBodyFilters,
+      providerBodyFilter,
+    ]);
+    expect((service as any).helpers.getComponentClassificationUrl).toHaveBeenCalledWith(viewId, classifyBy);
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
+  });
+
+  it('getComponentClassificationsWithDefaultBodyFilters', async () => {
+    const classifyBy = 'testClassification';
+    const resultData = 'someData';
+    const viewId="viewIdTest"
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+
+    spyOn(service as any, 'getView').and.returnValue(of({ viewId:viewId }));
+    spyOn((service as any).helpers, 'createViewBodyParameters').and.callFake(() => {});
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of(resultData));
+    spyOn((service as any).helpers, 'getComponentClassificationUrl').and.callFake(() => {});
+
+    const result = await service.getComponentClassifications(classifyBy).toPromise();
+
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([providerBodyFilter]);
+    expect((service as any).helpers.getComponentClassificationUrl).toHaveBeenCalledWith(viewId, classifyBy);
     expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
   });

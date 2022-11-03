@@ -30,7 +30,7 @@ test.describe('Element Selector edit tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId, 'true');
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, availableFittingId, 'true', null, "Round");
     await pageObject.navigateToUrl(computedUrl);
   });
 
@@ -39,16 +39,16 @@ test.describe('Element Selector edit tests', () => {
   });
 
   [
-    { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping" },
-    { openMode: '', elementId: availablePipeId, discipline:"Piping" },
+    { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping",shape:"Round" },
+    { openMode: '', elementId: availablePipeId, discipline:"Piping",shape:"Round"  },
    //TO_DO: uncomment tests 
    // { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
-    { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal" },
+    { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal",shape:"Rectangular"  },
   ].forEach((testCase) =>
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({
       page,
     }) => {
-      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId, 'true', testCase.discipline);
+      const computedUrl = pageObject.computeUrl(accessToken, null, testCase.openMode, testCase.elementId, 'true', testCase.discipline, testCase.shape);
       await page.goto(computedUrl);
 
       const noOfProperties = await pageObject.getNoOfProperties();
@@ -118,7 +118,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if a warning is shown for an unavailable id', async ({ page }) => {
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, unavailableId, 'true');
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, unavailableId, 'true',null, "Round");
     await page.goto(computedUrl);
 
     const warning = await pageObject.getWarning();
@@ -127,7 +127,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if an error is shown for a wrong id', async ({ page }) => {
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, wrongId, 'true');
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, wrongId, 'true', null, "Round");
     await page.goto(computedUrl);
 
     const error = await pageObject.getError();

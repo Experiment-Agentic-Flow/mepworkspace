@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
-import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
+import { concatMap, filter, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
 import { Dimension } from '../dimension';
 import { EType } from '../enums/eType';
@@ -38,7 +38,7 @@ export class ContentService implements IContentService {
   getManufacturersAndProductLines(
     discipline: string,
     fitting: string,
-    shape:string,
+    shape: string,
     isBatchChanges: boolean
   ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
@@ -52,7 +52,7 @@ export class ContentService implements IContentService {
           : PropertyConstants.ProductClass,
       values: [fitting],
     };
-    
+
     const shapeFilter: ViewBodyFilter = {
       property: PropertyConstants.Shape,
       values: [shape.toLowerCase()],
@@ -65,13 +65,13 @@ export class ContentService implements IContentService {
       shapeFilter,
     ]).pipe(
       map((data) => {
-        if (!data ||  !(data as any).classifications  || !(data as any).classifications.items){
+        if (!data || !(data as any).classifications || !(data as any).classifications.items) {
           return null;
         }
         return (data as any)?.classifications?.items;
       }),
       mergeMap((manufacturers) => {
-        if (!manufacturers ||  manufacturers.length === 0) {
+        if (!manufacturers || manufacturers.length === 0) {
           return of([]);
         }
         const requests = [];
@@ -121,10 +121,12 @@ export class ContentService implements IContentService {
     productLine: string,
     isBatchChanges: boolean
   ): Observable<any> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
+
+    // the discipline is verify local till the number of filters for a request will increase 
+    // const disciplineFilter: ViewBodyFilter = {
+    //   property: PropertyConstants.TradeDisciplines,
+    //   values: [discipline],
+    // };
     const fittingsFilter: ViewBodyFilter = {
       property:
         fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
@@ -144,10 +146,17 @@ export class ContentService implements IContentService {
     let bodyFilters = [shapeFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
+        // the discipline is verify local till the number of filters for a request will increase
         if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
+          return data.filter(
+            (item) =>
+              !item.product.type.toLocaleLowerCase().includes('saddle') &&
+              item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+          );
         }
-        return data;
+        return data.filter(
+          (item) => item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+        );
       })
     );
   }
@@ -239,7 +248,6 @@ export class ContentService implements IContentService {
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
   }
 
-
   /**
    * Get an unique set of classification property based on body filters
    * @param classifyBy Property to get
@@ -253,7 +261,7 @@ export class ContentService implements IContentService {
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
     return this.getView([...bodyFilters, providerBodyFilter]).pipe(
       mergeMap((result) => {
-        if(!result){
+        if (!result) {
           return of([]);
         }
         ContentService.viewId = result.viewId;
@@ -353,7 +361,6 @@ export class ContentService implements IContentService {
    * @returns
    */
   getDimensionsForUnspecifiedPLs(category: string): Observable<Dimension> {
-
     return this.helpers.httpGet<Dimension>(this.helpers.getPredefinedServiceUrl(category));
   }
   /**
