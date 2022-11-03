@@ -295,10 +295,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             (i) => i.selectedCostLibraryId === this.costLibraryId
           );
           this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies && !itemsOrAssemblies.itemsSelected) {
-            this.itemSelected = false;
-          } else {
-            this.itemSelected = true;
+          if (itemsOrAssemblies) {
+            this.itemSelected = itemsOrAssemblies.itemsSelected;
           }
         } else {
           this.itemSelected = true;
