@@ -1661,9 +1661,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     const reloadData = true;
     this.busy = true;
     this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(      
-      (data) => {
+      (data: LibraryDataDto) => {
         this.busy = false;
         if (data) {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
           this.showSnackbar(
            this.translate('modalPopup.mergeConfirmationMessage'),
             SnackbarEntryActionType.None,
