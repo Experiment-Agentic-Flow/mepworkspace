@@ -2923,6 +2923,9 @@ export class EstimateItem extends EstimateItemBase {
         if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
           members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
 
+        if ( ! (estimate && estimate.enableRateTables))
+          members = members.filter(f => ! EstimateItem.isCostItemFieldName(f.fieldName, CostItem.nameof("code")));
+
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
         if (environment_production) {
