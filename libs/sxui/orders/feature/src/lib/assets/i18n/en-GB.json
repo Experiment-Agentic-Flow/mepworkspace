@@ -17,6 +17,7 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
+  "cancelOrder": "Cancel Order",
   "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
