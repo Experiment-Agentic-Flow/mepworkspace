@@ -185,27 +185,51 @@ describe('SearchBarComponent', () => {
 
   describe('filter icon', () => {
     it('should show the icon when the filter icon visibile property is set to true', () => {
-      fixture.componentInstance.isFilterIconVisible = true;
+      component.isFilterIconVisible = true;
 
       // Act
       fixture.detectChanges();
 
       // Assert
       const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
-      fixture.detectChanges();
       expect(filterButton).not.toBeNull();
     });
 
     it('should not show the icon when the filter icon visibile property is set to false', () => {
-      fixture.componentInstance.isFilterIconVisible = false;
+      component.isFilterIconVisible = false;
 
       // Act
       fixture.detectChanges();
 
       // Assert
       const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
-      fixture.detectChanges();
       expect(filterButton).toBeNull();
+    });
+
+    it('should highlisht the icon when results filter panel is open', () => {
+      component.isFilterIconVisible = true;
+      component.isFilterPanelOpen = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
+      expect(filterButton.classList).toContain('filter-panel-open');
+    });
+
+    it('should emit an event to open results filter panel when filter icon is clicked', () => {
+      component.isFilterIconVisible = true;
+      fixture.detectChanges();
+
+      //Act
+      spyOn(component.openResultsFilterPanel, 'emit');
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
+      filterButton.click();
+
+
+      // Assert
+      expect(component.openResultsFilterPanel.emit).toHaveBeenCalled();
     });
   });
 });

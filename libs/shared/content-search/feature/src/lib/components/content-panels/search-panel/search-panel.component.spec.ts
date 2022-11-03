@@ -1,8 +1,12 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { of, EMPTY, BehaviorSubject } from 'rxjs';
-import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { of, EMPTY } from 'rxjs';
+import {
+  SearchProviderFacade,
+  SearchFacade,
+  ResultsFilterFacade,
+} from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { EventEmitter } from '@angular/core';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -19,43 +23,48 @@ describe('SearchPanelComponent', () => {
       searchText: '',
       searchProviders: null,
       searchProviderChanged: new EventEmitter<string>(),
+      openResultsFilterPanel: new EventEmitter<void>(),
     } as ISearchPanelComponent;
   };
-  beforeEach(
-    waitForAsync(() => {
-      const componentCreatorServiceStub = MockService(ComponentCreatorService, {
-        loadComponent() {
-          return EMPTY;
-        },
-      });
+  beforeEach(waitForAsync(() => {
+    const componentCreatorServiceStub = MockService(ComponentCreatorService, {
+      loadComponent() {
+        return EMPTY;
+      },
+    });
 
-      const searchProviderFacadeStub = MockService(SearchProviderFacade, {
-        selectedSearchProvider$: EMPTY,
-        searchProviders$: EMPTY,
-        selectSearchProvider() {},
-      });
+    const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+      selectedSearchProvider$: EMPTY,
+      searchProviders$: EMPTY,
+      selectSearchProvider() {},
+    });
 
-      const searchFacadeStub = MockService(SearchFacade, {
-        updateSearchTerm() {},
-        cancelSearch() {},
-        searchTerm$: EMPTY,
-        searchResults$: EMPTY
-      });
+    const searchFacadeStub = MockService(SearchFacade, {
+      updateSearchTerm() {},
+      cancelSearch() {},
+      searchTerm$: EMPTY,
+      searchResults$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        declarations: [SearchPanelComponent, ContentHostDirective],
-        providers: [
-          { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
-          { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-          { provide: SearchFacade, useFactory: () => searchFacadeStub },
-        ],
-      }).compileComponents();
+    const resultsFilterFacadeStub = MockService(ResultsFilterFacade, {
+      isPanelOpen$: EMPTY,
+      openResultsFilterPanel: () => {},
+    });
 
-      fixture = TestBed.createComponent(SearchPanelComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    TestBed.configureTestingModule({
+      declarations: [SearchPanelComponent, ContentHostDirective],
+      providers: [
+        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
+        { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        { provide: ResultsFilterFacade, useFactory: () => resultsFilterFacadeStub },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SearchPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -108,10 +117,13 @@ describe('SearchPanelComponent', () => {
 
     it('should show filter icon when there are search results and result filtering is supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:true} });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: true },
+      });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.searchResults$ = of([{id: '1'}]);
+      searchFacade.searchResults$ = of([{ id: '1' }]);
 
       const mockComponent = getMockSearchComponent();
 
@@ -123,7 +135,10 @@ describe('SearchPanelComponent', () => {
 
     it('should hide filter icon when there are no search results and result filtering is supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:true} });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: true },
+      });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchResults$ = of([]);
@@ -138,10 +153,13 @@ describe('SearchPanelComponent', () => {
 
     it('should hide filter icon when there are search results and result filtering is not supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:false} });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: false },
+      });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.searchResults$ = of([{id: '1'}]);
+      searchFacade.searchResults$ = of([{ id: '1' }]);
 
       const mockComponent = getMockSearchComponent();
 
@@ -153,7 +171,10 @@ describe('SearchPanelComponent', () => {
 
     it('should hide filter icon when there are no search results and result filtering is not supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1',searchAdapter: {resultsFilteringSupported:false} });
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: false },
+      });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchResults$ = of([]);
@@ -164,6 +185,24 @@ describe('SearchPanelComponent', () => {
       component.ngOnInit();
 
       expect(mockComponent.isFilterIconVisible).toBeFalsy();
+    });
+
+    it('should hightlight filter icon when results filter panel is open', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: false },
+      });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(true);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isFilterPanelOpen).toBeTruthy();
     });
   });
 
@@ -189,9 +228,9 @@ describe('SearchPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       searchProviderFacade.searchProviders$ = of(<any>[{ id: '1' }, { id: '2' }]);
-      spyOn(searchProviderFacade, 'selectSearchProvider')
+      spyOn(searchProviderFacade, 'selectSearchProvider');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      
+
       const mockComponent = getMockSearchComponent();
 
       componentCreatorService.loadComponent = () => of(mockComponent);
@@ -217,6 +256,23 @@ describe('SearchPanelComponent', () => {
       mockComponent.clearSearch.emit();
 
       expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith('');
+    });
+
+    it('should open results filter panel when filter icon is clicked', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
+      spyOn(resultsFilterFacade, 'openResultsFilterPanel');
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      mockComponent.openResultsFilterPanel.emit();
+
+      expect(resultsFilterFacade.openResultsFilterPanel).toHaveBeenCalled();
     });
   });
 
