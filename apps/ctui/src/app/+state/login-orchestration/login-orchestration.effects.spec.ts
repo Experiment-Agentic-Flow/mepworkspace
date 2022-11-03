@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
-    GetSession,
-    MepAuthenticateFacade,
-    SessionAcquired,
-    TokenParserService
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -14,7 +14,7 @@ import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';

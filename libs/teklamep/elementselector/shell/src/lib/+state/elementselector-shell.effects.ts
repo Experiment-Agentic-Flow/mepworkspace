@@ -114,8 +114,14 @@ export class ElementSelectorEffects {
               newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
                 ? action.editComponent.product.type.toLocaleLowerCase()
                 : action.editComponent.product.class.toLocaleLowerCase();
-            } else if (action.commonProperties && action.commonProperties.productType) {
+            } else if (
+              action.commonProperties &&
+              action.commonProperties.productType &&
+              action.commonProperties.productType.toLocaleLowerCase().includes('saddle')
+            ) {
               newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productClass) {
+              newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -172,8 +178,7 @@ export class ElementSelectorEffects {
           .getManufacturersAndProductLines(
             storeFilters.discipline,
             storeFilters.fitting,
-            storeFilters.shape.name,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+            storeFilters.shape.name
           )
           .pipe(
             map((manufacturerQueryResult) => {
@@ -268,8 +273,7 @@ export class ElementSelectorEffects {
             storeFilters.shape.name,
             storeFilters.fitting,
             storeFilters.selectedProductLine,
-            storeFilters.fittingsMap,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+            storeFilters.fittingsMap
           )
           .pipe(
             map((selectablePropertiesResult) =>

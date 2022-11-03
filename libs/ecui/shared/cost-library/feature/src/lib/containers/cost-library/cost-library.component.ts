@@ -166,7 +166,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   mergeClLists: DropdownItem[] = [];
   costLibraries: CostLibraryDto[] = [];
-  mergeDisabled = true;
+  loadLibraries = true;
+  selectedItem;
 
   private unsubscribe = new Subject<void>();
 
@@ -306,8 +307,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe(costLibraries => {
+      this.loadLibraries = false;
       this.costLibraries = costLibraries
-        .filter(costLibrary => costLibrary.isOnline === true)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
         this.initMergeDropdown();
     });
@@ -315,6 +316,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
       this.isLeftMenuExpand = isMenuExpand;
     });
+
+    if(!this.loadLibraries) {
+      this.costLibraryFacade.loadAll();
+    }
+
   }
 
   private loadLibrary() {
@@ -1637,37 +1643,43 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return {
       width: '400px',
       left: 'calc(50% - 200px)',
-      height: '242px',
-      top: `calc(50% - ${242 / 2}px)`,
+      height: '232px',
+      top: `calc(50% - ${232 / 2}px)`,
     };
   }
 
-  onMergeClicked() {
-    //TODO:  
-    this.mergeClLists = [...this.mergeClLists];
+  onMerge() {    
     this.mergeModal.show();
   }
 
   onMergeCancel() {
-    this.mergeDisabled = false;
     this.mergeModal.hide();
+    this.clearSelectedCL();
   }
 
   onMergeConfirm() {
-    //TODO:
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(res => {
+      //TODO:
+      console.log("res",res);
+    }); 
+    
     this.mergeModal.hide();
+    this.clearSelectedCL();
   }
 
-  onSelectedLibrary() {
-    //TODO:
-    this.mergeDisabled = false;
+  clearSelectedCL() {
+    this.selectedItem = undefined;
+  }
+
+  onSelectedLibrary(selectedLibrary) {
+    this.selectedItem = selectedLibrary;
   }
 
   initMergeDropdown() {
-    this.costLibraries.forEach(pr => {
-      if (pr.id !== this.costLibraryId) {
-        const item = new DropdownItem(pr.name);
-        item.key = pr.id;
+    this.costLibraries.forEach(costLibrary => {
+      if (costLibrary.id !== this.costLibraryId) {
+        const item = new DropdownItem(costLibrary.name);
+        item.key = costLibrary.id;
         this.mergeClLists.push(item);
       }
     });

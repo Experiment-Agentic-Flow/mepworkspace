@@ -63,24 +63,21 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductClass,
         values: ['elbow'],
       },
-      fitting: 'elbow',
-      isBatchChanges:false
+      fitting: 'elbow'
     },
     {
       fittingFilter: {
         property: PropertyConstants.ProductType,
         values: ['saddle'],
       },
-      fitting: 'saddle',
-      isBatchChanges:false
+      fitting: 'saddle'
     },
     {
       fittingFilter: {
-        property: PropertyConstants.ProductType,
-        values: ['Rectangular duct'],
+        property: PropertyConstants.ProductClass,
+        values: ['duct'],
       },
-      fitting: 'Rectangular duct',
-      isBatchChanges:true
+      fitting: 'duct'
     }
   ].forEach((args) => {
     it('getManufacturersAndProductLines', async () => {
@@ -101,7 +98,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getComponentClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting,'', args.isBatchChanges).toPromise();
+      const result = await service.getManufacturersAndProductLines('', args.fitting,'').toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
@@ -119,7 +116,7 @@ describe('ContentService', () => {
     spyOn(service, 'getComponentClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', 'elbow','',false).toPromise();
+      await service.getManufacturersAndProductLines('', 'elbow','').toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
@@ -134,8 +131,7 @@ describe('ContentService', () => {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
         },
-        'elbow',
-        false
+        'elbow'
       ],
       [
         'Piping',
@@ -144,8 +140,7 @@ describe('ContentService', () => {
           property: PropertyConstants.ProductClass,
           values: ['pipe'],
         },
-        'pipe',
-        false
+        'pipe'
       ],
       [
         'Sheet Metal',
@@ -154,8 +149,7 @@ describe('ContentService', () => {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
         },
-        'elbow',
-        false
+        'elbow'
       ],
       [
         'Sheet Metal',
@@ -164,21 +158,19 @@ describe('ContentService', () => {
           property: PropertyConstants.ProductType,
           values: ['saddle'],
         },
-        'saddle',
-        false
+        'saddle'
       ], 
       [
         'Sheet Metal',
         "Rectangular",
         {
-          property: PropertyConstants.ProductType,
-          values: ['Rectangular duct'],
+          property: PropertyConstants.ProductClass,
+          values: ['duct'],
         },
-        'Rectangular duct',
-        true
+        'duct'
       ]
     )
-    .it('getCollectionList', (discipline,shape, fittingFilter, fitting, isBatchChanges) => {
+    .it('getCollectionList', (discipline, fittingFilter, fitting, shape) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -197,7 +189,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges);
+      service.getCollectionList(fitting, discipline, 'shape', productLine);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
@@ -217,7 +209,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine, false).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -245,7 +237,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine, false ).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);

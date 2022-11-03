@@ -109,8 +109,7 @@ describe('UtilsService', () => {
         shape,
         input.category,
         'test',
-        pipeFittingsCategories, 
-        false
+        pipeFittingsCategories
       );
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
@@ -118,15 +117,15 @@ describe('UtilsService', () => {
     });
 
   [
-    { productLine: null, fitting: 'fitting',isBatchChanges:false },
-    { productLine: 'productLine', fitting: '', isBatchChanges:false },
-    { productLine: 'productLine', fitting: '', isBatchChanges:true },
+    { productLine: null, fitting: 'fitting' },
+    { productLine: 'productLine', fitting: '' },
+    { productLine: 'productLine', fitting: ''},
   ].forEach((args) => {
     it('getSelectableProperties null productLine or fitting', async () => {
       spyOn((utilService as any).contentService, 'getCollectionList');
 
       const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, args.isBatchChanges)
+        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories)
         .toPromise();
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
@@ -149,7 +148,7 @@ describe('UtilsService', () => {
     );
 
     const result = await utilService
-      .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories, false)
+      .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories)
       .toPromise();
 
     expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(args.getCollectionListCalls);
