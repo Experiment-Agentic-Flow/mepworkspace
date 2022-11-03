@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
@@ -65,6 +65,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { MultiWindowService } from 'ngx-multi-window';
+import { HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -227,6 +228,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
+    private annotationsService: AnnotationsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
@@ -805,8 +807,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.measurementSummary) {
       console.log('Measurement summary launched');
+      //import rxjs/Rx;
+
+      var details = "some name";
+      this.DownLoadExcel(details);
+
+      // this.annotationsService.getData(details).subscribe(response => {
+      // this.downloadFile(response);
+      // })
+
+      // downloadFile(data: Response) {
+      //   const blob = new Blob([data], { type: 'application/octet-stream' });
+      //   const url= window.URL.createObjectURL(blob);
+      //   window.open(url);
+      // }
       return;
     }
+
+
 
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
@@ -1683,4 +1701,69 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
   }
+
+  DownLoadExcel(details){
+    this.annotationsService.getData(details).subscribe(
+      (data: Blob) => this.downloadFile(data), //console.log(data),
+      (error) => console.error('Error downloading the file.'),
+      () => console.log('Completed file download.')
+    );
+  }
+
+  downloadFile(data: Blob) {
+      const contentType = 'application/vnd.openxmlformats-ficedocument.spreadsheetml.sheet';
+      const blob = new Blob([data], { type: contentType });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url);
+  }
+
+  downloadExcel(response, fileName) {
+
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
+  }
+
+  // createReportBackend() {
+
+  //   const httpOption: Object = {
+  //     observe: 'response',
+  //     headers: new HttpHeaders({
+  //       'Content-Type': 'application/json'
+  //     }),
+  //     responseType: 'arraybuffer'
+  //   };
+
+  //   this.httpClient.post('https://localhost:44305/MeasurementReport/xlsxexport', this.data, httpOption)
+  //     .pipe(map((res: HttpResponse) => {
+  //       return {
+  //         filename: 'Drinks.xlsx',
+  //         data: new Blob(
+  //           [res['body']],
+  //           { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}
+  //         ),
+  //       };
+  //     }))
+  //     .subscribe(res => {
+  //       if (window.navigator.msSaveOrOpenBlob) {
+  //         window.navigator.msSaveBlob(res.data, res.filename);
+  //       } else {
+  //         const link = window.URL.createObjectURL(res.data);
+  //         const a = document.createElement('a');
+  //         document.body.appendChild(a);
+  //         a.setAttribute('style', 'display: none');
+  //         a.href = link;
+  //         a.download = res.filename;
+  //         a.click();
+  //         window.URL.revokeObjectURL(link);
+  //         a.remove();
+  //       }
+  //     }, error => {
+  //       throw error;
+  //     }, () => {
+  //       console.log('Completed file download.');
+  //     });
+  // }
 }
