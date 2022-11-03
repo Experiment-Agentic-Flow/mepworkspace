@@ -39,6 +39,7 @@ const sharedSettingsReducer = createReducer(
   on(SharedSettingsActions.UpdateUserSettingsSuccess, (state: SettingsState, action) => ({
     ...state,
     settings: action.payload,
+    isUserSettingsLoaded: true,
   })),
 );
 
