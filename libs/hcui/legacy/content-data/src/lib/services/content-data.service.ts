@@ -13,7 +13,7 @@ import {
   LuckinsDataFilter,
   LuckinsItemPriceViewModel,
 } from '@hcworkspace/hcui/content-providers/luckins/data-access';
-import { TopazSearchService, TopazDataFilter } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { TopazSearchService, TopazDataFilter } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from './ticksheet.service';
