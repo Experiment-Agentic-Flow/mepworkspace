@@ -807,20 +807,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.measurementSummary) {
       console.log('Measurement summary launched');
-      //import rxjs/Rx;
 
       var details = "some name";
       this.DownLoadExcel(details);
 
-      // this.annotationsService.getData(details).subscribe(response => {
-      // this.downloadFile(response);
-      // })
-
-      // downloadFile(data: Response) {
-      //   const blob = new Blob([data], { type: 'application/octet-stream' });
-      //   const url= window.URL.createObjectURL(blob);
-      //   window.open(url);
-      // }
       return;
     }
 
@@ -1704,7 +1694,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   DownLoadExcel(details){
     this.annotationsService.getData(details).subscribe(
-      (data: Blob) => this.downloadFile(data), //console.log(data),
+      (data: Blob) =>
+      this.downloadExcelLink(data, 'test'),
+      // this.downloadFile(data),
+      // console.log(data),
       (error) => console.error('Error downloading the file.'),
       () => console.log('Completed file download.')
     );
@@ -1715,5 +1708,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const blob = new Blob([data], { type: contentType });
       const url = window.URL.createObjectURL(blob);
       window.open(url);
+  }
+
+  downloadExcelLink(response, fileName) {
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
   }
 }
