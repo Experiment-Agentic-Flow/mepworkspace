@@ -17,6 +17,7 @@ import {
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -331,6 +332,14 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   setUpCostTypes(costTypes: CostTypeDto[]) {
     if (costTypes && costTypes.length > 0) {
+      // fix old cost types for crews and pieces
+      costTypes.forEach(ct => {
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
+            ct.displayNameCode = "Crew";
+        else if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
+            ct.displayNameCode = "Piece";
+      });
+
       if (this.allCostTypes != undefined && this.allCostTypes.length > 0) {
         const deletedCostTypes: EditingCostTypeRow[] = [];
         this.allCostTypes

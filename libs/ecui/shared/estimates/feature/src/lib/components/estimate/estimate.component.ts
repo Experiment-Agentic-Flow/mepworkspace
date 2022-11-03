@@ -1220,6 +1220,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffServiceResults: any,
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
+    this.customAutoCompleteEditor.setCostTypes(costTypes);
+    // TODO: TEMP code!!
+	this.customAutoCompleteEditor.setCrews([{id: "1", code: "CARP", name: "Carpenter"}, {id: "1", code: "ELEC", name: "Electrician"}]);
+
     this.keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
     this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
     
