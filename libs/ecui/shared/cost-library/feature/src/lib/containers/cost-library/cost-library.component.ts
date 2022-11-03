@@ -512,11 +512,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     message: string,
     actionType: SnackbarEntryActionType,
     messageType : SnackbarEntryMessageType,
-    itemsImport?: boolean
+    reloadItems?: boolean
   ) {
     this._snackbarService.show('Cost Library', messageType, message, actionType);
-    if(itemsImport) {
-      this.itemsImportOk();
+    if(reloadItems) {
+      this.reloadItems();
     }
   }
 
@@ -1495,7 +1495,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
   }
 
-  itemsImportOk() {
+  reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
     setTimeout(() => {
@@ -1658,10 +1658,46 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onMergeConfirm() {
-    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(res => {
-      //TODO:
-      console.log("res",res);
-    }); 
+    const reloadData = true;
+    this.busy = true;
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(      
+      (data) => {
+        this.busy = false;
+        if (data) {
+          this.showSnackbar(
+           this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      },
+      (err) => {
+        this.busy = false;
+        if (err.status === 504) {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else  {
+          this.showSnackbar(
+           this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      }
+    );
     
     this.mergeModal.hide();
     this.clearSelectedCL();
@@ -1676,6 +1712,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   initMergeDropdown() {
+    this.mergeClLists = [];
     this.costLibraries.forEach(costLibrary => {
       if (costLibrary.id !== this.costLibraryId) {
         const item = new DropdownItem(costLibrary.name);
