@@ -892,6 +892,44 @@ describe('OrdersComponent', () => {
             expect(ordersFacade.refreshStatus).toHaveBeenCalled();
           });
         });
+
+        describe('Cancel Order', () => {
+          [
+            { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+            { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          ].forEach((testData) => {
+            it(`should be visible if the order has ${testData.order.status} status`, () => {
+              const ordersFacade = TestBed.inject(OrdersFacade);
+              ordersFacade.order$ = of(testData.order);
+              initComponent();
+
+              let emit: boolean;
+              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
+              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+              
+              expect(emit).toBeFalsy();
+            });
+          });
+
+          [
+            { orderStatus: OrderStatusEnum.Declined },
+            { orderStatus: OrderStatusEnum.Draft },
+            { orderStatus: OrderStatusEnum.Ordered },
+            { orderStatus: OrderStatusEnum.Submitted },
+          ].forEach(({ orderStatus }) => {
+            it('should not be visible if the order has not changes pending status or resubmitted status', () => {
+              const ordersFacade = TestBed.inject(OrdersFacade);
+              ordersFacade.order$ = of({ id: '1', isDigital: true, status: orderStatus } as OrderViewModel);
+              initComponent();
+
+              let emit: boolean;
+              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
+              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+              expect(emit).toBeTruthy();
+            });
+          });
+        });
       });
 
       describe('Click', () => {
