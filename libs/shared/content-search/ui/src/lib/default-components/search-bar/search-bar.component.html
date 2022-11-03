@@ -68,20 +68,25 @@
 
   <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
 
-  <div *ngIf="isFilterIconVisible">
-    <button id="filterSearch" type="button" class="btn btn-light">
-      <i class="ticons ticons-filter"></i>
-    </button>
-    <dx-tooltip
-      target="#filterSearch"
-      position="bottom"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-      (onShowing)="onShowing($event)"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <p>{{ t('filterIconTooltip') }}</p>
-      </div>
-    </dx-tooltip>
-  </div>
+  <button
+    *ngIf="isFilterIconVisible"
+    id="filterSearch"
+    type="button"
+    class="btn btn-light"
+    [class.filter-panel-open]="isFilterPanelOpen"
+    (click)="onFilterIconClick()"
+  >
+    <i class="ticons ticons-filter"></i>
+  </button>
+  <dx-tooltip
+    target="#filterSearch"
+    position="bottom"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <p>{{ t('filterIconTooltip') }}</p>
+    </div>
+  </dx-tooltip>
 </div>

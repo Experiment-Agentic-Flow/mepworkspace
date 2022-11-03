@@ -21,7 +21,7 @@
   <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth + 'px'">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
-      <button
+      <button #closePanelButton
         id="closePanel"
         type="button"
         class="btn close-icon-holder"
@@ -30,7 +30,13 @@
       >
         <i class="ticons ticons-content_close"></i>
       </button>
+      <dx-tooltip id="closeBtnTooltip" *ngIf="showCloseBtnTooltip" [target]="closePanelButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{closeBtnTooltipTitle }}</p>
+        </div>
+      </dx-tooltip>
     </div>
+    
   </div>
   <div
     class="panel-content"
