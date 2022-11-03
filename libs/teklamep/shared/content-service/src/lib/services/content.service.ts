@@ -64,9 +64,6 @@ export class ContentService implements IContentService {
       shapeFilter,
     ]).pipe(
       map((data) => {
-        if (!data || !(data as any).classifications || !(data as any).classifications.items) {
-          return null;
-        }
         return (data as any)?.classifications?.items;
       }),
       mergeMap((manufacturers) => {
@@ -257,7 +254,7 @@ export class ContentService implements IContentService {
       values: ['stabi'],
     };
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
-    return this.getView([...bodyFilters, providerBodyFilter]).pipe(
+    return this.getView(bodyFilters).pipe(
       mergeMap((result) => {
         if (!result) {
           return of([]);
