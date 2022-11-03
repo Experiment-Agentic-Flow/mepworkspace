@@ -63,8 +63,8 @@ export class CostLibraryService extends CrudService {
     return this.patch<LibraryDataDto>(`wbs/${id}`,input);
   }
 
-  mergeCostLibrary(sourceId:string, destinationId: string): Observable<ItemDto[]> {
-    return this.postRequest<ItemDto[]>(`merge/${destinationId}`, sourceId);
+  mergeCostLibrary(sourceId:string, destinationId: string): Observable<LibraryDataDto> {
+    return this.postRequest<LibraryDataDto>(`merge/${destinationId}`, sourceId);
   }
 
 }
