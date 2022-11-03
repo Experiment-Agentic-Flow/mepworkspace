@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
 import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -39,6 +40,9 @@ describe('EstimatesStateService', () => {
 
     const projectsFacadeStub: ProjectsFacade = <any>{
       selectedProjectId$: of("123456"),
+      get selectedProject$() {
+        return EMPTY
+      },
       selectProject(){}
     }
 
@@ -197,5 +201,21 @@ describe('EstimatesStateService', () => {
     stateService.resetUsedWorkBreakdowns();
 
     expect(wbsFacade.resetUsedWorkBreakdowns).toHaveBeenCalled();
+  });
+
+  it('should set selected project', () => {
+    const projectResponse: ProjectResponse = <any>{
+      id: 'id',
+      name: 'project name',
+    };
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(projectResponse));
+
+    const stateService = TestBed.inject(EstimatesStateService);
+
+    let result: ProjectResponse;
+    stateService.selectedProject$.subscribe((selectedProject) => (result = selectedProject));
+
+    expect(result).toEqual(projectResponse);
   });
 });

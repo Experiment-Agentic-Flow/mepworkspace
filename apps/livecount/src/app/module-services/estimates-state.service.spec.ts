@@ -41,6 +41,9 @@ describe('EstimatesStateService', () => {
 
     const projectsFacadeStub: ProjectsFacade = <any>{
       selectedProjectId$: of('123456'),
+      get selectedProject$() {
+        return EMPTY;
+      },
     };
 
     TestBed.configureTestingModule({
