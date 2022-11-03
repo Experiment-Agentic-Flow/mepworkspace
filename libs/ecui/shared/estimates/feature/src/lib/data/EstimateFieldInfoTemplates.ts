@@ -57,6 +57,8 @@ enum DefaultWidth {
     // a bit wider than we really need, but "Subcontractor" is a long word and this width prevents clipping of TWINE view labels
     prodUnit = 110,  
     
+    crewOrPiece = 100,
+    
     unit = 80,
     wbsCode = 150,
     wbsName = 250,
@@ -119,6 +121,13 @@ export class EstimateFieldInfoTemplates {
         { fieldInfo: { fieldDisplayName: "Gross Total", fieldName: EstimateItem.nameof("grossTotal"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.total, width: DefaultWidth.currency, align: "right", readOnly: true, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: "", templateTestProperty: "" },
 
         // regular cost fields
+
+        // labor
+        { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCode}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("code"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.crewOrPiece, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Labor },
+
+        // equip
+        { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCode}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("code"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.crewOrPiece, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.AutoComplete, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Equipment },
+
 
         // material
         { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameConversion}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("conversion"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: (ct: CostType) => ct.costCategory === CostCategory.Material },
