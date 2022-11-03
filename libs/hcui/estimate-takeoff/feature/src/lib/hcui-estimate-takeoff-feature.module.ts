@@ -71,6 +71,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
@@ -85,6 +86,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
@@ -99,11 +101,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            }
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
@@ -121,6 +119,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
@@ -135,6 +134,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],

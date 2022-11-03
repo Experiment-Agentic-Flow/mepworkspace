@@ -180,8 +180,9 @@ const appRoutes: Routes = [
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
-            return activatedRouteSnapshot.data.breadcrumbData;
-        }
+          //check if breadcrumb can be removed
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
       },
       menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
@@ -191,8 +192,8 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService
-    }
+      breadcrumbData: BreadcrumbRoutingResolverService,
+    },
   },
   {
     path: 'projects',
@@ -212,6 +213,7 @@ const appRoutes: Routes = [
     children: [...itemManagerRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: { skip: true },
       myContentGuard: { redirectTo: 'estimates' },
       menuType: menuType.home,
       menuItemIds: ['menuMycontent'],
@@ -223,6 +225,7 @@ const appRoutes: Routes = [
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
+      breadcrumb: { skip: true },
       featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
@@ -233,6 +236,7 @@ const appRoutes: Routes = [
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
     data: {
+      breadcrumb: { skip: true },
       menuItemIds: ['menuEstimateTakeoff'],
     },
   },
@@ -242,6 +246,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard, TakeoffGuard],
     resolve: { TakeoffResolverService },
     data: {
+      breadcrumb: { skip: true },
       estimateV1Guard: {
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
@@ -258,6 +263,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
     resolve: { TakeoffResolverService },
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV1Guard: {
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
@@ -290,11 +296,7 @@ const appRoutes: Routes = [
       import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      breadcrumb: {
-        label: (breadcrumb, activatedRouteSnapshot) => {
-          return activatedRouteSnapshot.data.breadcrumbData;
-        }
-      },
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -307,14 +309,15 @@ const appRoutes: Routes = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService
-     },
+      breadcrumbData: BreadcrumbRoutingResolverService,
+    },
   },
   {
     path: 'summary',
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
@@ -326,6 +329,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuDrawings'],
@@ -336,6 +340,7 @@ const appRoutes: Routes = [
     component: TakeoffOptionsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },
@@ -350,6 +355,7 @@ const appRoutes: Routes = [
       systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
     },
     data: {
+      breadcrumb: { skip: true },
       context: 'TENANT',
       featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
@@ -368,6 +374,7 @@ const appRoutes: Routes = [
       subs: SubResolverService,
     },
     data: {
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuCloseout'],
@@ -377,7 +384,11 @@ const appRoutes: Routes = [
     path: 'estimate-closeout',
     children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: menuType.estimates },
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: 'estimates' },
+      menuType: menuType.estimates,
+    },
   },
   {
     path: 'licenseExpired',
@@ -399,13 +410,17 @@ const appRoutes: Routes = [
     path: 'uicommon',
     children: [...uiCommonRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' } },
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: 'estimates' },
+    },
   },
   {
     path: 'contacts',
     children: [...contactsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
       shouldChangeExpanded: true,
@@ -416,6 +431,7 @@ const appRoutes: Routes = [
     children: [...sharedSitesFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuSites'],
       shouldChangeExpanded: true,
@@ -428,6 +444,7 @@ const appRoutes: Routes = [
         (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
       ),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -444,6 +461,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
+      breadcrumb: { skip: true },
       menuType: menuType.projects,
       menuItemIds: ['menuAttachments'],
     },
