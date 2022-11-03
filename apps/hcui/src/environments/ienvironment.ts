@@ -69,6 +69,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
+  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
@@ -198,6 +199,7 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   luckinsURI = null;
   luckinsURIv2 = null;
+  measurementReportURI = null;
   mcaaWebLemURI = null;
   nodesolverURI = null;
   organizerURI = null;
