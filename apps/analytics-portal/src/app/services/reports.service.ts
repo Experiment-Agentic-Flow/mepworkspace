@@ -139,7 +139,7 @@ export class ReportsService {
     return result;
   }
 
-  public GetCommodityForecast(forecastReq: ForecastRequestModel): any {
+  public getCommodityForecast(forecastReq: ForecastRequestModel): any {
     const url = environment.reportServiceUrl + "Forecast/Commodities";
 
     return this.http

@@ -44,9 +44,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         public stateService: StateService,
         public errorService: ErrorService,
         public reportService: ReportsService
-    ) {
-
-    }
+    ) { }
 
     ngOnInit(): void {
         this.itemList = CommodityList;
@@ -55,7 +53,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
             // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
             forecastProductOrCommodity: new FormControl(null, [Validators.required]),
             forecastDateRange: new FormControl(
-                [new Date(moment().subtract(10, 'years').format('YYYY-MM-DD')),new Date(moment().format('YYYY-MM-DD'))],
+                [new Date(moment().subtract(10, 'years').format('YYYY-MM-DD')), new Date(moment().format('YYYY-MM-DD'))],
                 [Validators.required]),
             forecastPredictionRange: new FormControl(null, [Validators.required])
         });
@@ -65,22 +63,20 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         this.forecastForm = null;
     }
 
-    submit() {
+    submit(): void {
         // this.forecastReq.userInputType = this.forecastForm.value.forecastAggregation;
         this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
         this.forecastReq.predictionRange = Number(this.forecastForm.value.forecastPredictionRange);
 
-        this.reportService.GetCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
-            // console.log(res);
-
+        this.reportService.getCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
             this.embedReport.emit(res);
         });
     }
 
-    validateDateRange(event: Date[]){
-        if(moment(event[2]).diff(event[1], 'days') > 7 && event[2] <= new Date()) {
+    validateDateRange(event: Date[]): void {
+        if(moment(event[1]).diff(event[0], 'days') < 7 || event[1] > new Date()) {
             this.validDateRange = false;
         }
         else {

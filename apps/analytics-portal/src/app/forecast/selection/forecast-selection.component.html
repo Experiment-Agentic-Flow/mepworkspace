@@ -52,25 +52,25 @@
 
                     <div>
                         <input id="30-day-prediction-range" type="radio"  value="30" name="forecastPredictionRange"
-                            formControlName="forecastPredictionRange">
+                            formControlName="forecastPredictionRange" class="radio-button">
                         <label for="30-day-prediction-range" class="radio-label">30 Days</label>
                     </div>
 
                     <div>
                         <input id="60-day-prediction-range" type="radio" value="60" name="forecastPredictionRange"
-                            formControlName="forecastPredictionRange">
+                            formControlName="forecastPredictionRange" class="radio-button">
                         <label for="60-day-prediction-range" class="radio-label">60 Days</label>
                     </div>
 
                     <div>
                       <input id="90-day-prediction-range" type="radio" value="90" name="forecastPredictionRange"
-                          formControlName="forecastPredictionRange">
+                          formControlName="forecastPredictionRange" class="radio-button">
                       <label for="90-day-prediction-range" class="radio-label">90 Days</label>
                     </div>
                 </div>
 
                 <div class="submit">
-                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid" type="submit">Submit</button>
+                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid || !validDateRange" type="submit">Submit</button>
                 </div>
             </form>
         </div>
