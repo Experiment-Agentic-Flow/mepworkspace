@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
-import { concatMap, filter, map, mergeMap, switchMap } from 'rxjs/operators';
+import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
 import { Dimension } from '../dimension';
 import { EType } from '../enums/eType';
@@ -117,11 +117,6 @@ export class ContentService implements IContentService {
     productLine: string
   ): Observable<any> {
 
-    // the discipline is verify local till the number of filters for a request will increase 
-    // const disciplineFilter: ViewBodyFilter = {
-    //   property: PropertyConstants.TradeDisciplines,
-    //   values: [discipline],
-    // };
     const fittingsFilter: ViewBodyFilter = {
       property:
         fitting.toLocaleLowerCase() === 'saddle'
@@ -254,7 +249,7 @@ export class ContentService implements IContentService {
       values: ['stabi'],
     };
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
-    return this.getView(bodyFilters).pipe(
+    return this.getView([...bodyFilters, providerBodyFilter]).pipe(
       mergeMap((result) => {
         if (!result) {
           return of([]);
