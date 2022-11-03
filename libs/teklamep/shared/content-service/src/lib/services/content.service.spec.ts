@@ -170,7 +170,7 @@ describe('ContentService', () => {
         'duct'
       ]
     )
-    .it('getCollectionList', (discipline, fittingFilter, fitting, shape) => {
+    .it('getCollectionList', (discipline, shape, fittingFilter, fitting) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -189,7 +189,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, 'shape', productLine);
+      service.getCollectionList(fitting, discipline, shape, productLine);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
