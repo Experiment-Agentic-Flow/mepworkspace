@@ -9,4 +9,5 @@ export abstract class AnnotationsConfig {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
+  measurementReportURI;
 }
