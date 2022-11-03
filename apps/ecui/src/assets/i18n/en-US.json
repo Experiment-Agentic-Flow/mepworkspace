@@ -1307,7 +1307,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Fleet",
+      "equipmentCode": "Piece",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",

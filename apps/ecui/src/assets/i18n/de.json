@@ -1291,7 +1291,7 @@
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
-      "equipmentCode": "nl - Fleet",
+      "equipmentCode": "nl - Piece",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",
