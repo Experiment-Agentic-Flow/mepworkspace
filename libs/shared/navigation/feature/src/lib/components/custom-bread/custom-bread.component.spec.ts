@@ -1,129 +1,57 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { MockComponent, MockProvider, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { AppMenuComponent } from '../app-menu/app-menu.component';
-import { LeftNavigationComponent } from './left-navigation.component';
+import { CustomBreadComponent } from './custom-bread.component';
 
-describe('LeftNavigationComponent', () => {
+describe('CustomBreadComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LeftNavigationComponent, MockComponent(AppMenuComponent)],
-      providers: [
-        {
-          provide: NavigationConfig,
-          useFactory: () => MockService(NavigationConfig, { isDevelopment: true }),
-        },
-        {
-          provide: NAVIGATION_STATE_SERVICE,
-          useFactory: () =>
-            MockProvider(NAVIGATION_STATE_SERVICE, {
-              menuOptions$: of({
-                menuTop: [],
-                menuBottom: [],
-              }),
-            }),
-        },
-        {
-          provide: NavigationFacade,
-          useFactory: () =>
-            MockService(NavigationFacade, { menuType$: of("Estimates"), isMenuTypeLoaded$: EMPTY }),
-        },
-        {
-          provide: Router,
-          useValue: { url: 'test/estimates' },
-        },
-      ],
+      imports: [TranslocoTestingModule],
+      declarations: [CustomBreadComponent, MockComponent(AppMenuComponent)],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const fixture = TestBed.createComponent(CustomBreadComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
-  it('should not call setMenuOptions is menu type is not loaded', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.isMenuTypeLoaded$ = of(false);
-    navigationFacade.menuType$ = of("Estimates");
+  it('should translate projects if there are any breadcrumbs', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate')
+      .withArgs('leftNavigation.projects')
+      .and.returnValue('ProjectsEnGb');
 
-    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const fixture = TestBed.createComponent(CustomBreadComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => { });
+    component.breadCrumbs = [
+      {
+        name: 'ProjectsEnUs',
+        path: '/projects',
+      },
+    ];
     fixture.detectChanges();
 
-    expect(setMenuOptionsSpy).not.toHaveBeenCalled();
+    expect(component.breadCrumbs[0].name).toEqual('ProjectsEnGb');
+    expect(translateSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should call setMenuOptions if menu type is loaded', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.isMenuTypeLoaded$ = of(true);
-    navigationFacade.menuType$ = of("Estimates");
+  it('should not translate projects if there are no breadcrumbs', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translocoService, 'translate')
+      .withArgs('leftNavigation.projects')
+      .and.returnValue('ProjectsEnGb');
 
-    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const fixture = TestBed.createComponent(CustomBreadComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => { });
+    component.breadCrumbs = [];
     fixture.detectChanges();
 
-    expect(setMenuOptionsSpy).toHaveBeenCalled();
-  });
-
-  it('should display an error message when the menutype is not defined and enviroment is dev', () => {
-    const config: NavigationConfig = TestBed.inject(NavigationConfig);
-    config.isDevelopment = true;
-
-    const fixture = TestBed.createComponent(LeftNavigationComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.setMenuOptions(undefined);
-
-    const emits = [];
-    component.menuOptions$.subscribe((menuOptions) => {
-      emits.push(menuOptions);
-    });
-
-    expect(emits[0].menuTop).toEqual(undefined);
-    expect(emits[0].menuBottom).toEqual(undefined);
-    expect(emits[0].noMenuMessage).toEqual(
-      'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.'
-    );
-  });
-
-  it('should display estimates menu when the menuType is Estimates', () => {
-    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    const menuTopItems: Menu[] = [];
-    const menuEstimates: Menu = {
-      text: 'leftNavigation.estimates',
-      link: '/estimates',
-      icon: 'icon-estimates.svg',
-      items: [],
-      id: 'menuEstimates',
-    };
-    menuTopItems.push(menuEstimates);
-    const menuOptions: MenuOptions = {
-      menuTop: menuTopItems,
-      menuBottom: [],
-    };
-    stateService.menuOptions$ = of(menuOptions);
-
-    const fixture = TestBed.createComponent(LeftNavigationComponent);
-    const component = fixture.componentInstance;
-    component.setMenuOptions("Estimates");
-
-    const emits = [];
-    component.menuOptions$.subscribe((menuOptions) => {
-      emits.push(menuOptions);
-    });
-
-    expect(emits[0].menuTop.length).toEqual(1);
-    expect(emits[0].menuBottom.length).toEqual(0);
-    expect(emits[0].noMenuMessage).toEqual(undefined);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
   });
 });
