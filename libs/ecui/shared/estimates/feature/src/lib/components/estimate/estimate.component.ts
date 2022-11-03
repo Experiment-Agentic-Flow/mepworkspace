@@ -181,6 +181,7 @@ import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom
 import { StateService } from '../../application-services/state.service';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
+import { LabEqCrewDto, MockLabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -235,6 +236,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   featureEnableTakeoff2D: boolean = false;
   featureEnableWbsQuantities: boolean = false;
   featureEnableKeyQuantityTypes: boolean = false;
+  featureEnableRateTables: boolean = false;
   
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -443,6 +445,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
             this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
             this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+            this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
             this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
@@ -1164,13 +1167,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
-       // this.estimateIsLoading = false;
+       
+        // TODO: pass this in from a service call in the forkjoin
+        const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+       
+        // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, crews, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1213,6 +1220,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
+    crews: LabEqCrewDto[], 
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1221,8 +1229,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
     this.customAutoCompleteEditor.setCostTypes(costTypes);
-    // TODO: TEMP code!!
-	this.customAutoCompleteEditor.setCrews([{id: "1", code: "CARP", name: "Carpenter"}, {id: "1", code: "ELEC", name: "Electrician"}]);
+    
+	  this.customAutoCompleteEditor.setCrews(crews);
 
     this.keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
     this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
@@ -1246,6 +1254,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
     this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+    this.estimate.enableRateTables = this.featureEnableRateTables;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;

@@ -1240,6 +1240,8 @@
       "total": "Grand Total",
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
+      "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
