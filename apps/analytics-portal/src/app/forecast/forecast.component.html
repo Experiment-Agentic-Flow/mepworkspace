@@ -3,7 +3,7 @@
         <h4>Forecast</h4>
     </div>
 
-    <div class="content">
+    <div class="content" *ngIf="isElligibleForecastCustomer">
         <div id="forecast-selection-content">
             <app-forecast-selection (embedReport)="refreshReport($event)"></app-forecast-selection>
         </div>

@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
 <ul>
   <li>
     <a
@@ -25,7 +27,7 @@
     </a>
   </li>
 
-  <li>
+  <li *ngIf="isElligibleForecastCustomer">
     <a
       class="nav-link"
       routerLink="/forecast"
@@ -33,7 +35,7 @@
       routerLinkActive="active"
       (click)="closeSidebar()"
     >
-      <span class="left-nav-icon"><i class="custom-icon"></i></span> <!-- Change Icon -->
+      <span class="left-nav-icon"><i class="material-symbols-outlined">show_chart</i></span>
       Construction Forecast
     </a>
   </li>

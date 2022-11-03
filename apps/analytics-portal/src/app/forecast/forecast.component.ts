@@ -16,7 +16,11 @@
 * Trimble Inc.
 */
 
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
+import { CustomerRole } from "../models/customer-role";
+import { CustomerService } from "../services/customer.service";
+import { StateService } from "../services/state.service";
+import { ToastService } from "../services/toast.service";
 
 @Component({
     selector: 'app-forecast',
@@ -24,12 +28,21 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
     styleUrls: ['./forecast.component.scss']
 })
 
-export class ForecastComponent implements OnInit, OnDestroy{
+export class ForecastComponent implements OnInit {
+    public isElligibleForecastCustomer = false;
+
+    constructor(
+        public customerService: CustomerService,
+        public stateService: StateService,
+        public toastService: ToastService
+    ) { }
+
     ngOnInit(): void {
-        throw new Error("Method not implemented.");
-    }
-    ngOnDestroy(): void {
-        throw new Error("Method not implemented.");
+        const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
+        
+        if (customerRole === CustomerRole.internal) {
+            this.isElligibleForecastCustomer = true;
+        }
     }
 
     public refreshReport(event) {
