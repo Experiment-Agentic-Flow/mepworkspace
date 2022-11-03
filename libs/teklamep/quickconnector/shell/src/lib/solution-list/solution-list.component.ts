@@ -30,27 +30,19 @@ export class SolutionListComponent implements OnInit {
   constructor(
     private readonly solutionsStore: Store<fromQCState.SolutionsState>,
     private readonly aptrinsicService: AptrinsicService,
-    private translocoService: TranslocoService
   ) { }
 
   ngOnInit() {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
     this.solutionsStore
       .pipe(select(fromQCState.getShowLoadingScreen))
-      .subscribe((value) => {
-        console.log('Changed Loading screen value ' + value);
-        this.showLoadingScreen = value});
+      .subscribe((value) => (this.showLoadingScreen = value));
     this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
       this.solutions = value;
-      console.log('Solutions: ');
-      console.log(this.solutions);
+      
       //Hide the loading wrapper if there are no descriptions to load (DirectConnection)
       if (this.solutions.length == 1) {
-        console.log('Hide wrapper - 1 connection');
-        if (this.solutions[0].uniqueArticleData[0].descriptionToDisplay == this.translocoService.translate('directConnection')) {
-          console.log(this.solutions[0].uniqueArticleData[0].descriptionToDisplay);
-          console.log(this.translocoService.translate('directConnection'));
-          console.log('dispatch - hide loading wrapper');
+        if (this.solutions[0].uniqueArticleData[0].count == 0) {
           this.solutionsStore.dispatch(fromQCShellAction.retrievingSolutionsShowLoadingScreen({ showRetrievingSolutionsLoading: false }))
         }
       }

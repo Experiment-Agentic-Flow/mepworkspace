@@ -166,7 +166,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   mergeClLists: DropdownItem[] = [];
   costLibraries: CostLibraryDto[] = [];
-  mergeDisabled = true;
+  loadLibraries = true;
+  selectedItem;
 
   private unsubscribe = new Subject<void>();
 
@@ -306,8 +307,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe(costLibraries => {
+      this.loadLibraries = false;
       this.costLibraries = costLibraries
-        .filter(costLibrary => costLibrary.isOnline === true)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
         this.initMergeDropdown();
     });
@@ -315,6 +316,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
       this.isLeftMenuExpand = isMenuExpand;
     });
+
+    if(!this.loadLibraries) {
+      this.costLibraryFacade.loadAll();
+    }
+
   }
 
   private loadLibrary() {
@@ -506,11 +512,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     message: string,
     actionType: SnackbarEntryActionType,
     messageType : SnackbarEntryMessageType,
-    itemsImport?: boolean
+    reloadItems?: boolean
   ) {
     this._snackbarService.show('Cost Library', messageType, message, actionType);
-    if(itemsImport) {
-      this.itemsImportOk();
+    if(reloadItems) {
+      this.reloadItems();
     }
   }
 
@@ -1489,7 +1495,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
   }
 
-  itemsImportOk() {
+  reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
     setTimeout(() => {
@@ -1637,37 +1643,82 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return {
       width: '400px',
       left: 'calc(50% - 200px)',
-      height: '242px',
-      top: `calc(50% - ${242 / 2}px)`,
+      height: '232px',
+      top: `calc(50% - ${232 / 2}px)`,
     };
   }
 
-  onMergeClicked() {
-    //TODO:  
-    this.mergeClLists = [...this.mergeClLists];
+  onMerge() {    
     this.mergeModal.show();
   }
 
   onMergeCancel() {
-    this.mergeDisabled = false;
     this.mergeModal.hide();
+    this.clearSelectedCL();
   }
 
   onMergeConfirm() {
-    //TODO:
+    const reloadData = true;
+    this.busy = true;
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(      
+      (data: LibraryDataDto) => {
+        this.busy = false;
+        if (data) {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+          this.showSnackbar(
+           this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      },
+      (err) => {
+        this.busy = false;
+        if (err.status === 504) {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else  {
+          this.showSnackbar(
+           this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      }
+    );
+    
     this.mergeModal.hide();
+    this.clearSelectedCL();
   }
 
-  onSelectedLibrary() {
-    //TODO:
-    this.mergeDisabled = false;
+  clearSelectedCL() {
+    this.selectedItem = undefined;
+  }
+
+  onSelectedLibrary(selectedLibrary) {
+    this.selectedItem = selectedLibrary;
   }
 
   initMergeDropdown() {
-    this.costLibraries.forEach(pr => {
-      if (pr.id !== this.costLibraryId) {
-        const item = new DropdownItem(pr.name);
-        item.key = pr.id;
+    this.mergeClLists = [];
+    this.costLibraries.forEach(costLibrary => {
+      if (costLibrary.id !== this.costLibraryId) {
+        const item = new DropdownItem(costLibrary.name);
+        item.key = costLibrary.id;
         this.mergeClLists.push(item);
       }
     });

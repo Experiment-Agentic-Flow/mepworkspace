@@ -486,7 +486,7 @@
     },
     "mergeLibrary": {
       "mergeCostLibrary": "Merge Cost Library",
-      "noCostLibrariesFound": "Cost Libraries Not Found",
+      "noCostLibrariesFound": "No other Cost Libraries found",
       "merge": "Merge"
     },
     "editAssembly": "Edit Assembly",
@@ -579,7 +579,9 @@
       "deleteConfirmationTitle": "Confirm Delete Assembly",
       "deleteConfirmationDescription": "Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
       "importConfirmationMessage": "Items Imported Successfully.",
-      "importErrorMessage": "Invalid file or no item data found. No items imported."
+      "importErrorMessage": "Invalid file or no item data found. No items imported.",
+      "mergeConfirmationMessage": "Items Merged Successfully.",
+      "mergeErrorMessage": "No item data found. No items merged."
     },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "Confirm Delete Member",

@@ -118,38 +118,23 @@
                       </div>
                     </div>
                   </div>
-                </div>                
-                <primary-button
-                  id="add-item"
-                  class="section-action"
-                  height="2.5em"
-                  style="margin-left: 10px;"
-                  text="{{ tl('create') }}"
-                  title="{{ tl('create') }}"
-                  [disabled]="!library"
-                  charIcon="+"
-                  [rightIcon]="false"
-                  borderRadius="2px"
-                  (onButton)="addItem()"
-                >
-                </primary-button>
-                <primary-button
-                  id="import"
-                  class="section-action"
-                  height="2.5em"
-                  style="margin-left: 10px;"
-                  text="{{ tl('importButton') }}"
-                  title="{{ tl('importButton') }}"
-                  [disabled]="!library"
-                  borderRadius="2px"
-                  isColorChanged="true"
-                  (onButton)="showCostLibraryItemsImportModal()"
-                  [disabled]="!itemSelected"
-                >
-                </primary-button>
-                <tertiary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" height="2.5em"
-                    style="margin-left: 10px;" (onButton)="onMergeClicked()">
+                </div> 
+                
+                <tertiary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
+                  title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" height="2.5em" style="margin-left: 10px;"
+                  (onButton)="onMerge()" [disabled]="!itemSelected">
                 </tertiary-button>
+                
+                <primary-button id="import" class="section-action" height="2.5em" style="margin-left: 10px;"
+                  text="{{ tl('importButton') }}" title="{{ tl('importButton') }}" [disabled]="!library" borderRadius="2px"
+                  isColorChanged="true" (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
+                </primary-button>
+                
+                <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
+                  title="{{ tl('create') }}" [disabled]="!library" charIcon="+" [rightIcon]="false" borderRadius="2px"
+                  (onButton)="addItem()">
+                </primary-button>
+              
               </div>
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
             </div>
@@ -347,16 +332,16 @@
         <bs-combo-box [id]="'combo1'" #combo1
             [placeholder]="tl('libraries.costLibraries.title')" height="37px" width="100%" menuWidth="100%"
             fontSize="14px" icon="arrow_drop_down" iconSize="24px"
-            [items]="mergeClLists" [showNoDataFound]="true" [noDataFoundMessage]="tl('costLibrary.mergeLibrary.noCostLibrariesFound')" (onItem)="onSelectedLibrary($event)">
+            [items]="mergeClLists" [selectedValue]="selectedItem" [showNoDataFound]="true" [noDataFoundMessage]="tl('costLibrary.mergeLibrary.noCostLibrariesFound')" (onItem)="onSelectedLibrary($event)">
         </bs-combo-box>
     </div>
 
-    <div id="buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 10px;">
-        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onMergeCancel()" isButtonMedium="true" width="77px"
+    <div id="buttons" class="modal-footer flex-row d-flex">
+        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onMergeCancel()" [isButtonMedium]="true" width="77px"
             height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel'"></primary-button>
     
-        <primary-button text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [disabled]="mergeDisabled"  (onButton)="onMergeConfirm()" isButtonMedium="true"
-            width="77px" height="32px" borderRadius="2px" [id]="'ok'"></primary-button>
+        <primary-button text="{{tl('costLibrary.mergeLibrary.merge')}}" title="{{tl('costLibrary.mergeLibrary.merge')}}" [disabled]="!selectedItem"  (onButton)="onMergeConfirm()" [isButtonMedium]="true"
+            width="77px" height="32px" style="margin-left: 10px;" borderRadius="2px" [id]="'ok'"></primary-button>
     </div>
 </div>
 </twineworkspace-bs-component-modal>

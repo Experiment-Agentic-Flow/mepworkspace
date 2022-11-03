@@ -1,0 +1,121 @@
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
+@Component({
+  selector: 'mep-manage-folder',
+  templateUrl: './manage-folder.component.html',
+  styleUrls: ['./manage-folder.component.scss'],
+})
+export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
+  private readonly unsubscribe$ = new Subject<void>();
+
+  @Input() isPopUpVisible: boolean;
+  @Input() isEditFolder: boolean;
+  @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
+  @Output() folderAdded: EventEmitter<any> = new EventEmitter();
+  @Output() folderEdited: EventEmitter<any> = new EventEmitter();
+
+  manageFolderForm: FormGroup;
+  isOnSubmit = false;
+  parentFolder: AssemblyFolder;
+  errorKey: string = null;
+  isSpinnerVisible$: Observable<boolean>;
+
+  constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) {}
+
+  ngOnInit(): void {
+    this.assembliesFacade.selectedFolder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((folder) => (this.parentFolder = folder));
+
+    this.manageFolderForm = this.formBuilder.group({
+      folderName: ['', [this.whitespaceValidator]],
+      addTopLevelFolder: [''],
+    });
+
+    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      if (status == FolderStatusMode.Done) {
+        this.closePopUp();
+      }
+    });
+
+    this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
+      if (serverError != null) {
+        const folderNameError = serverError.error?.errors['FolderName'];
+        this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+      }
+    });
+
+    this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+  }
+
+  ngOnChanges(): void {
+    if (this.isEditFolder) {
+      this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
+    }
+  }
+
+  public get showWarningForInvalidFolderName() {
+    return this.manageFolderForm.get('folderName').invalid && this.isOnSubmit;
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+    return isWhitespace ? { whitespace: true } : null;
+  }
+
+  onSubmit(): void {
+    this.isOnSubmit = true;
+    if (this.manageFolderForm.invalid) {
+      return;
+    }
+    if (this.isEditFolder) {
+      this.editFolder();
+    } else {
+      this.addNewFolder();
+    }
+  }
+
+  addNewFolder() {
+    let newFolderData = {
+      topLevelFolder: this.manageFolderForm.get('addTopLevelFolder').value || !this.parentFolder,
+      folderName: this.manageFolderForm.get('folderName').value,
+    };
+    this.folderAdded.emit(newFolderData);
+  }
+
+  editFolder() {
+    let newfolderName = this.manageFolderForm.get('folderName').value;
+    this.folderEdited.emit(newfolderName);
+  }
+
+  closePopUp() {
+    this.closeManageFolderPopUp.emit(false);
+    this.manageFolderForm.reset();
+    this.isOnSubmit = false;
+    this.manageFolderForm.get('addTopLevelFolder').setValue(false);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  onPopupHiding() {
+    this.closePopUp();
+    this.assembliesFacade.resetError();
+    this.errorKey = null;
+  }
+
+  onFolderNameKeyPress() {
+    this.onResetError();
+  }
+
+  onResetError() {
+    this.assembliesFacade.resetError();
+    this.errorKey = null;
+  }
+}
