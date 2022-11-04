@@ -9,7 +9,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
   timeout: 30 * 6000,
   expect: {
-    timeout: 5000,
+    timeout: 10 * 5000,
   },
   use: {
     headless: true,
@@ -20,7 +20,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   webServer: {
     command: 'npm start elementselector',
     port: 4200,
-    timeout: 120 * 1000,
+    timeout:  30 * 6000,
   },
   projects: [
     {

@@ -60,10 +60,19 @@
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
+      "@hcworkspace/hcui/content-providers/building-data/data-access": [
+        "libs/hcui/content-providers/building-data/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/luckins/data-access": [
+        "libs/hcui/content-providers/luckins/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/my-content/data-access": [
         "libs/hcui/content-providers/my-content/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-providers/topaz-component/data-access": [
+        "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/data-access": ["libs/hcui/estimate-takeoff/data-access/src/index.ts"],
@@ -140,22 +149,10 @@
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
-      "@hcworkspace/shared/assemblies/data-access": ["libs/shared/assemblies/data-access/src/index.ts"],
-      "@hcworkspace/shared/assemblies/feature": ["libs/shared/assemblies/feature/src/index.ts"],
-      "@hcworkspace/shared/assemblies/model": ["libs/shared/assemblies/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
-      "@hcworkspace/shared/content-providers/building-data/data-access": [
-        "libs/shared/content-providers/building-data/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/luckins/data-access": [
-        "libs/shared/content-providers/luckins/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/topaz/data-access": [
-        "libs/shared/content-providers/topaz/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/content-search/data-access": ["libs/shared/content-search/data-access/src/index.ts"],
       "@hcworkspace/shared/content-search/feature": ["libs/shared/content-search/feature/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
@@ -221,6 +218,15 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
+        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
+        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/model": [
+        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
