@@ -26,7 +26,11 @@
                         id="forecast-product-or-commodity"
                         formControlName="forecastProductOrCommodity"
                         [items]="itemList"
-                        [multiple]="false">
+                        [multiple]="false"
+                    >
+                        <ng-template ng-option-tmp let-item="item">
+                            <div title="{{item}}">{{item}}</div>
+                        </ng-template>
                     </ng-select>
                 </div>
 
