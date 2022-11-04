@@ -33,18 +33,3 @@ input {
 ::ng-deep bs-daterangepicker-container {
     left: 200px !important;
 }
-
-::ng-deep .ng-select .ng-select-container{
-    display: block;
-    min-height: calc(2em + 0.375rem + 2px);
-    padding: 0.1875rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 400;
-    line-height: 2;
-    color: #6a6e79;
-    background-clip: padding-box;
-    border: 1px solid #e0e1e9;
-    border-radius: 0.125rem;
-    border-bottom: 1px solid #6a6e79;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
