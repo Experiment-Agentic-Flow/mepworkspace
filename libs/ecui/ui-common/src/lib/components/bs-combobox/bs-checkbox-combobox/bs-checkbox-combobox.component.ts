@@ -118,6 +118,14 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     onClick() {
         this.isError = false;
     }
+    onInputKeyDown(event: KeyboardEvent) {
+        if(event.key === KeyboardEventKey.Escape) {
+            const dropdown = document.getElementById(this.id + "List");
+            if (dropdown && !dropdown.classList.contains('show')) {
+                event.stopPropagation();
+            }
+        }
+    }
 
     // Still needed?
     onFocusOut() {
