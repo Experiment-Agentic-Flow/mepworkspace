@@ -1,12 +1,15 @@
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using spud_e2e.TestData;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -17,27 +20,25 @@ namespace spud_e2e.Steps.ProjectsSteps
   public sealed class ProjectsFeatureSteps
   {
     private EditProjectPopUpPage _editProjectPopUpPage;
-    private ProjectFields _projectFields;
+    private ProjectFields _projectFieldsClass;
+    private ProjectFieldsJsonData projectFieldsJsonData;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
-    private WebDriverManager _webDriverManager;
-
-    public string date_time = DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    ProjectFieldsData projectFieldsData = JsonConvert.DeserializeObject<List<ProjectFieldsData>>(File.ReadAllText(@"TestData/Projects/ProjectFieldsData.json"))[0];    
+    private ScenarioContext _scenarioContext;
+    private WebDriverManager _webDriverManager;    
+    private string originalProjectName;
+    private string updatedProjectName;    
 
     public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectFields projectFields, ProjectHelper projectHelper,
-                                ProjectsPage projectsPage, WebDriverManager webDriverManager)
-    {
+                                ProjectsPage projectsPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
+    {      
       _editProjectPopUpPage = editProjectPopUpPage;      
-      _projectFields = projectFields;
+      _projectFieldsClass = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
+      _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
-      _projectFields.Description = projectFieldsData.Description;
-      _projectFields.StartDate = projectFieldsData.StartDate;
-      _projectFields.EndDate = projectFieldsData.EndDate;
-      _projectFields.InviteEmail = projectFieldsData.InviteEmail;
-      _projectFields.InternalId = projectFieldsData.InternalProjectId;
+      InitializeProjectClass(0);
     }
 
     [Given(@"the user for (.*) has logged in")]
@@ -49,9 +50,8 @@ namespace spud_e2e.Steps.ProjectsSteps
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
-      _projectHelper.CreateProject(projectFieldsData.ProjectName + date_time, projectFieldsData.URLContains, _projectFields);
-      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectsPage.DoubleClickFirstProjectNameDisplayed();
+      ProjectSetup(_projectFieldsClass);
+      _projectsPage.DoubleClickOnProjectName(originalProjectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
     }
@@ -59,16 +59,29 @@ namespace spud_e2e.Steps.ProjectsSteps
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
     {
-      var attribute = "value";
-      Assert.Equal(projectFieldsData.ProjectName + date_time, _editProjectPopUpPage.ReturnName(attribute));
-      Assert.Equal(projectFieldsData.InternalProjectId, _editProjectPopUpPage.ReturnInternalProjectId(attribute));
-      Assert.Equal(projectFieldsData.Description, _editProjectPopUpPage.ReturnDescription(attribute));
-      Assert.Equal(projectFieldsData.StartDate, _editProjectPopUpPage.ReturnStartDate(attribute));
-      Assert.Equal(projectFieldsData.EndDate, _editProjectPopUpPage.ReturnEndDate(attribute));
-      Assert.Equal(projectFieldsData.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
-
+      AssertHelper();
       _editProjectPopUpPage.ClickCancelButton();
-      DeleteAllProjects();      
+      DeleteAllProjects();
+    }
+
+    [When(@"the user edits a project")]
+    public void WhenTheUserEditsAProject()
+    {
+      ProjectSetup(_projectFieldsClass);
+      InitializeProjectClass(1);
+      _projectHelper.EditProject(originalProjectName, updatedProjectName, _projectFieldsClass);
+      _projectsPage.DoubleClickOnProjectName(updatedProjectName);
+      _projectsPage.ClickEditIcon();
+      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+      _editProjectPopUpPage.WaitUntilInternalProjectIdIsVisible();
+    }
+
+    [Then(@"the project is updated")]
+    public void ThenTheProjectIsUpdated()
+    {
+      AssertHelper();
+      _editProjectPopUpPage.ClickCancelButton();
+      DeleteAllProjects();
     }
 
     public async void DeleteAllProjects()
@@ -113,8 +126,52 @@ namespace spud_e2e.Steps.ProjectsSteps
           throw ex;
         }
       }
+      string _licenseId = GetLicenseIdFromJson();
+      Assert.Equal(projectFieldsJsonData.NoProjects, _projectsPage.ReturnNoItemsMessage());
+      Assert.Equal(_licenseId, js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).connectLicenseId").ToString());
+    }
 
-      Assert.Equal(projectFieldsData.NoProjects, _projectsPage.ReturnNoItemsMessage());
+    private void AssertHelper()
+    {
+      Assert.Equal(projectFieldsJsonData.ProjectName, _editProjectPopUpPage.ReturnName(projectFieldsJsonData.Attribute));
+      Assert.Equal(projectFieldsJsonData.InternalProjectId, _editProjectPopUpPage.ReturnInternalProjectId(projectFieldsJsonData.Attribute));
+      Assert.Equal(projectFieldsJsonData.Description, _editProjectPopUpPage.ReturnDescription(projectFieldsJsonData.Attribute));
+      Assert.Equal(projectFieldsJsonData.StartDate, _editProjectPopUpPage.ReturnStartDate(projectFieldsJsonData.Attribute));
+      Assert.Equal(projectFieldsJsonData.EndDate, _editProjectPopUpPage.ReturnEndDate(projectFieldsJsonData.Attribute));
+      Assert.Equal(projectFieldsJsonData.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
+      Assert.Equal(projectFieldsJsonData.NumberOfInviteEmails, _editProjectPopUpPage.ReturnCountOfEmailAddress());            
+    }
+
+    private void InitializeProjectClass(int index)
+    {
+       projectFieldsJsonData = JsonConvert.DeserializeObject<List<ProjectFieldsJsonData>>(File.ReadAllText(@"TestData/Projects/ProjectFieldsData.json"))[index];
+      _projectFieldsClass.Description = projectFieldsJsonData.Description;
+      _projectFieldsClass.StartDate = projectFieldsJsonData.StartDate;
+      _projectFieldsClass.EndDate = projectFieldsJsonData.EndDate;
+      _projectFieldsClass.InviteEmail = projectFieldsJsonData.InviteEmail;
+      _projectFieldsClass.InternalId = projectFieldsJsonData.InternalProjectId;
+      if (index == 0)
+      {
+        originalProjectName = projectFieldsJsonData.ProjectName;
+      }
+      else if (index == 1)
+      {
+        updatedProjectName = projectFieldsJsonData.ProjectName;
+      }
+    }
+
+    private void ProjectSetup(ProjectFields projectFields)
+    {
+      _projectHelper.CreateProject(originalProjectName, projectFieldsJsonData.URLContains, projectFields);
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();     
+    }
+
+    private string GetLicenseIdFromJson()
+    {
+      var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
+      string licenseId = ConfigurationHelper.EnvironmentConfiguration.Logins.FirstOrDefault().AdditionalUrlQueryParams.FirstOrDefault().Value;
+      return licenseId;
     }
   }
 }
