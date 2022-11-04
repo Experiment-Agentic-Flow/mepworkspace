@@ -110,9 +110,9 @@ describe('FiltersService', () => {
     it('getAvailableShapes', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
       spyOn((service as any).contentService, 'getComponentClassifications').and.returnValue(
-        of({ classifications: { items:  args.expectedShapes } })
+        of({ classifications: { items: args.expectedShapes } })
       );
-      
+
       const result = await service.getAvailableShapes(args.discipline).toPromise();
       const expectedResult = args.expectedShapes.map((value) => {
         return {
@@ -126,15 +126,15 @@ describe('FiltersService', () => {
 
   it('getAvailableDisciplines', async () => {
     const testDiscipline = 'TestDiscipline';
-    spyOn((service as any).contentService, 'getComponentClassifications').and.returnValue(
+    spyOn((service as any).contentService, 'getProductClassifications').and.returnValue(
       of({ classifications: { items: [testDiscipline] } })
     );
     const expectedResult = [{ id: testDiscipline, name: testDiscipline }];
 
     const result = await service.getAvailableDisciplines().toPromise();
 
-    expect((service as any).contentService.getComponentClassifications).toHaveBeenCalledWith(
-      PropertyConstants.TradeDisciplines,  [ { property: 'provider', values: [ 'stabi' ] } ]
+    expect((service as any).contentService.getProductClassifications).toHaveBeenCalledWith(
+      PropertyConstants.TradeDisciplines
     );
     expect(result).toEqual(expectedResult);
   });

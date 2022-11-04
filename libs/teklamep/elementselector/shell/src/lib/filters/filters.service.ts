@@ -58,13 +58,7 @@ export class FiltersService {
     );
   }
   getAvailableDisciplines(): Observable<FilterItem[]> {
-
-    //this should be refactored 
-    const stabiViewFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    return this.contentService.getComponentClassifications(PropertyConstants.TradeDisciplines, [stabiViewFilter]).pipe(
+    return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
       map((result) =>
         result?.classifications.items.map((value: any) => ({
           id: value,
