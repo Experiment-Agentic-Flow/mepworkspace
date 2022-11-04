@@ -12,6 +12,10 @@ const config: PlaywrightTestConfig<TestOptions> = {
     timeout: 5000,
   },
   use: {
+    viewport: {
+      width: 1067,
+      height: 453,
+    },
     headless: true,
     baseURL: 'http://localhost:4200/',
     browserName: 'chromium',
