@@ -9,7 +9,8 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderViewModel } from '@hcworkspace/sxui/orders/model';
+  OrderViewModel, 
+  ResolutionEnum} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -70,6 +71,10 @@ export class OrdersFacade {
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {
     this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, newQuantity }));
+  }
+
+  setOrderLinesResolution(linesIds: string[], resolution: ResolutionEnum) {
+    this.store.dispatch(OrdersActions.setOrderLinesResolution({ linesIds, resolution }));
   }
 
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {

@@ -295,10 +295,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             (i) => i.selectedCostLibraryId === this.costLibraryId
           );
           this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies && !itemsOrAssemblies.itemsSelected) {
-            this.itemSelected = false;
-          } else {
-            this.itemSelected = true;
+          if (itemsOrAssemblies) {
+            this.itemSelected = itemsOrAssemblies.itemsSelected;
           }
         } else {
           this.itemSelected = true;
@@ -512,11 +510,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     message: string,
     actionType: SnackbarEntryActionType,
     messageType : SnackbarEntryMessageType,
-    itemsImport?: boolean
+    reloadItems?: boolean
   ) {
     this._snackbarService.show('Cost Library', messageType, message, actionType);
-    if(itemsImport) {
-      this.itemsImportOk();
+    if(reloadItems) {
+      this.reloadItems();
     }
   }
 
@@ -1496,6 +1494,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   itemsImportOk() {
+    this.reloadItems();
+  }
+
+  reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
     setTimeout(() => {
@@ -1658,10 +1660,48 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onMergeConfirm() {
-    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(res => {
-      //TODO:
-      console.log("res",res);
-    }); 
+    const reloadData = true;
+    this.busy = true;
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(      
+      (data: LibraryDataDto) => {
+        this.busy = false;
+        if (data) {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+          this.showSnackbar(
+           this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      },
+      (err) => {
+        this.busy = false;
+        if (err.status === 504) {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else  {
+          this.showSnackbar(
+           this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      }
+    );
     
     this.mergeModal.hide();
     this.clearSelectedCL();
@@ -1676,6 +1716,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   initMergeDropdown() {
+    this.mergeClLists = [];
     this.costLibraries.forEach(costLibrary => {
       if (costLibrary.id !== this.costLibraryId) {
         const item = new DropdownItem(costLibrary.name);
