@@ -32,6 +32,7 @@ describe('ScalesService', () => {
   beforeEach(() => {
     let drawingsFacadeStub: DrawingsFacade = <any>{
       allCalibratedDrawingScales$: of([]),
+      isCalibratedScalesChanged$: of(false),
     };
 
     TestBed.configureTestingModule({

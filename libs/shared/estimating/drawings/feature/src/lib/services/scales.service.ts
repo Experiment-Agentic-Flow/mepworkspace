@@ -4,7 +4,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { map } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -27,6 +27,12 @@ export class ScalesService {
     private isometricScaleService: IsometricScalesService,
     private drawingsFacade: DrawingsFacade
   ) {
+    this.drawingsFacade.isCalibratedScalesChanged$.pipe().subscribe(() => {
+      this.sortScales();
+    });
+  }
+
+  sortScales() {
     this.allNewScales$ = combineLatest([
       this.scalesFacade.scales$,
       this.estimatesFacade.selectedEstimateMeasurementSystem$,
