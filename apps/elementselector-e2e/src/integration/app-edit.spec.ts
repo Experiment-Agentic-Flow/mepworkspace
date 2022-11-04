@@ -41,8 +41,7 @@ test.describe('Element Selector edit tests', () => {
   [
     { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping",shape:"Round" },
     { openMode: '', elementId: availablePipeId, discipline:"Piping",shape:"Round"  },
-   //TO_DO: uncomment tests 
-   // { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
+    { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal",shape:"Rectangular" },
     { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal",shape:"Rectangular"  },
   ].forEach((testCase) =>
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({

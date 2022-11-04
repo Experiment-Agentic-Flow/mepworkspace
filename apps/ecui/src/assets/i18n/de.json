@@ -576,7 +576,9 @@
       "deleteConfirmationTitle": "nl - Confirm Delete Assembly",
       "deleteConfirmationDescription": "nl - Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
       "importConfirmationMessage": "nl - Items Imported Successfully.",
-      "importErrorMessage": "nl - Invalid file or no item data found. No items imported."
+      "importErrorMessage": "nl - Invalid file or no item data found. No items imported.",
+      "mergeConfirmationMessage": "nl - Items Merged Successfully.",
+      "mergeErrorMessage": "nl - No item data found. No items merged."
    },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "nl - Confirm Delete Member",
