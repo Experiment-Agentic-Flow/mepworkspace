@@ -1493,6 +1493,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
   }
 
+  itemsImportOk() {
+    this.reloadItems();
+  }
+
   reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
