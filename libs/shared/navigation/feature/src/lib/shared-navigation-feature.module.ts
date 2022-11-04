@@ -14,7 +14,6 @@ import { LeftNavigationComponent } from './components/left-navigation/left-navig
 import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
-import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 
 @NgModule({
   imports: [
@@ -27,7 +26,6 @@ import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user
     FlexLayoutModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceXngBreadcrumbModule,
   ],
   declarations: [
     LayoutComponent,
