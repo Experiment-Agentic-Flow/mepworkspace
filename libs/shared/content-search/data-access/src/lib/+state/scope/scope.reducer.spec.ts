@@ -1,6 +1,7 @@
 import { contentSearchReducers, ContentSearchState } from '../content-search.reducer';
 import { initialFilterState } from '../filters/search-filter.reducer';
 import { initialSearchProviderState } from '../providers/search-provider.reducer';
+import { initialResultsFilterState } from '../results-filter/results-filter.reducer';
 import { searchTermUpdated } from '../search/search.actions';
 import { initialSearchState } from '../search/search.reducer';
 import { createActionWithScope } from './scope.actions';
@@ -12,6 +13,7 @@ describe('Scope Reducer', () => {
       filters: initialFilterState,
       providers: initialSearchProviderState,
       search: initialSearchState,
+      resultsFilter: initialResultsFilterState
     };
   };
 
