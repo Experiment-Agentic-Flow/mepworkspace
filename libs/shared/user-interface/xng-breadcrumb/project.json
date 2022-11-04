@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/xng-breadcrumb/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/xng-breadcrumb/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/xng-breadcrumb/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/xng-breadcrumb/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

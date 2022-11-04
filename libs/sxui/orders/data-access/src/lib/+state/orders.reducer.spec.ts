@@ -4,6 +4,7 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
@@ -512,6 +513,40 @@ describe('Orders Reducer', () => {
         expect(line.supplierQuantity).toEqual(10);
         expect(line.supplierPrice).toEqual(100);
       });
+    });
+  });
+
+  describe('Set Order Lines Resolution', () => {
+    it('should set the resolution to order lines given by linesIds', () => {
+      const orderLines = [
+        {
+          id: 'id-1',
+          quantity: 10,
+          totalPrice: 100,
+        },
+        {
+          id: 'id-2',
+          quantity: 10,
+          totalPrice: 100,
+        },
+        {
+          id: 'id-3',
+          quantity: 10,
+          totalPrice: 100,
+        },
+      ] as OrderLineViewModel[];
+
+      const action = OrdersActions.setOrderLinesResolution({
+        linesIds: ['id-1', 'id-2'],
+        resolution: ResolutionEnum.Accepted,
+      });
+
+      const originalState = { ...initialState, orderLines: orderLines };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines[0].resolution).toEqual(ResolutionEnum.Accepted);
+      expect(result.orderLines[1].resolution).toEqual(ResolutionEnum.Accepted);
+      expect(result.orderLines[2].resolution).toBeUndefined();
     });
   });
 });
