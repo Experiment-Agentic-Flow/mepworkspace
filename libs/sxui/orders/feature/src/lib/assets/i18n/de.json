@@ -53,6 +53,7 @@
     "title": "Artikel in Bestellung",
     "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
@@ -97,9 +98,7 @@
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
-    "quantityOfItemWarning": "The quantity of item is 0. Please remove this item.",
-    "quantityOfItemsWarning": "The quantity of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"

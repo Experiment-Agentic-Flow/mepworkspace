@@ -1,0 +1,89 @@
+import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyFolderResponse,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { map } from 'rxjs/operators';
+import { AssembliesConfig } from '../config/assemblies.config';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AssembliesService {
+  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
+
+  createFolderStructure() {
+    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folders/create-structure`, {});
+  }
+
+  getFoldersByParentId(parentId: string) {
+    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`).pipe(
+      map((items) => {
+        const newItems = items.map((assemblyFolder) =>
+          this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId)
+        );
+        return newItems;
+      })
+    );
+  }
+
+  mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
+    return {
+      id: assemblyFolder.id,
+      parentId: parentId ? parentId : null,
+      path: assemblyFolder.path,
+      folderName: assemblyFolder.name,
+      hasItems: true,
+    } as AssemblyFolder;
+  }
+
+  getAssembliesGridDataSource(folderId: string) {
+    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/files/folder/${folderId}`);
+  }
+
+  deleteAssembly(fileId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
+  }
+
+  deleteAssembliesFolder(folderId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folders?folderId=${folderId}`);
+  }
+
+  addNewFolder(folderName: string, parentFolderId: string) {
+    return this.httpClient
+      .post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, {
+        folderName,
+        parentFolderId,
+      })
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+          return newItem;
+        })
+      );
+  }
+
+  editFolder(id: string, folderName: string, parentFolderId: string) {
+    return this.httpClient
+      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/rename`, {
+        id,
+        folderName,
+        parentFolderId,
+      })
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
+          return newItem;
+        })
+      );
+  }
+
+  moveAssembly(assemblyId: string, destinationFolderId: string) {
+    return this.httpClient.put<number>(`${this.assembliesConfig.assetURI}/files`, {
+      fileId: assemblyId,
+      parentFolderId: destinationFolderId,
+    });
+  }
+}

@@ -27,7 +27,7 @@ import {
   CostLibraryConfig
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   AddEstimateTakeoffItem,
   EstimateService,
@@ -44,7 +44,7 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
-import { ChangeMethod, DataType, ChangeType, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, DataType, ChangeType, RepositoryById, CanvasLink } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsService,
@@ -93,7 +93,7 @@ import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
 
@@ -139,7 +139,12 @@ export function estCompBeforeEachAsync() {
   };
 
   const estimateItemFacadeStub = <any>{
-    selectEstimateItem() { }
+    selectEstimateItem() { },
+    clearEstimateItemsState() { }
+  }
+
+  const unitsFacadeStub = <any>{
+    loadAllUnitOfMeasureAndMetadata() { },
   }
 
   const multiWindowService = MockService(MultiWindowService);
@@ -207,6 +212,7 @@ export function estCompBeforeEachAsync() {
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       { provide: MultiWindowService, useValue: multiWindowService },
+      { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -302,6 +308,7 @@ describe('EstimateComponent', () => {
     const estimate = new Estimate('', '');
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.estimate.units = repositoryByKeyForUnits;
+    estimateItem.canvasLinks = {};
     const viewState = TestBed.inject(ViewState);
     spyOn(viewState, 'getActiveViewRec').and.returnValue(estimateItem as any);
 
@@ -1313,14 +1320,24 @@ describe('EstimateComponent', () => {
     });
 
     it('changes should be detected whenever variable is changed', () => {
+      const variable = new Variable();
+      variable.id = 'v-123';
+      variable.name = 'v-name-1';
+      variable.initialValue = 1;
+
+      const canvasLink = new TakeoffVariable(variable);
+      canvasLink.annotationId = 'a-123';
+      canvasLink.drawingId = 'd-123';
+
+      const value = JSON.stringify({variable:  canvasLink });
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
-      var change = { key: component.variableKey, value: { value: '{"linked":true}' } };
+      var change = { key: component.variableKey, value: { value: value } };
       takeoffCalculatorService.changes$ = of(change);
 
       component.ngOnInit();
       fixture.detectChanges();
-      expect(component.variableLinkStatusChanged.linked).toBe(true);
+      expect(component.variablesLink).toBeDefined();
     });
 
     it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
