@@ -208,7 +208,7 @@ describe('SearchBarComponent', () => {
 
     it('should highlisht the icon when results filter panel is open', () => {
       component.isFilterIconVisible = true;
-      component.isFilterPanelOpen = true;
+      component.isResultFilteringActive = true;
 
       // Act
       fixture.detectChanges();
@@ -223,13 +223,13 @@ describe('SearchBarComponent', () => {
       fixture.detectChanges();
 
       //Act
-      spyOn(component.openResultsFilterPanel, 'emit');
+      spyOn(component.resultsFilterClicked, 'emit');
       const filterButton = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
       filterButton.click();
 
 
       // Assert
-      expect(component.openResultsFilterPanel.emit).toHaveBeenCalled();
+      expect(component.resultsFilterClicked.emit).toHaveBeenCalled();
     });
   });
 });

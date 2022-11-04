@@ -225,18 +225,6 @@ describe('ContentSearchComponent', () => {
       expect(resultsFilterPanelComponent).not.toBeNull();
     });
 
-    it('should not display the return results filter panel when results filter search is not supported by the current provider', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: false } });
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultsFilterPanelComponent));
-      expect(resultsFilterPanelComponent).toBeNull();
-    });
-
     it('should not display the return results filter panel when results filter panel is not open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });

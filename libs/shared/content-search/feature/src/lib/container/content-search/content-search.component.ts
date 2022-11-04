@@ -63,10 +63,6 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showResultsFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
-      map((provider) => provider.searchAdapter.resultsFilteringSupported)
-    );
-
     this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
       withLatestFrom(this.showFilterPanel$),
       map(

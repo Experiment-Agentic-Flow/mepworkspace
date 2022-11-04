@@ -10,12 +10,12 @@ import { SearchComponentConfig } from '../../interfaces/search-component-config'
 export class SearchBarComponent implements ISearchPanelComponent {
   @Input() config: SearchComponentConfig;
   @Input() isFilterIconVisible = false;
-  @Input() isFilterPanelOpen = false;
+  @Input() isResultFilteringActive = false;
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
-  openResultsFilterPanel = new EventEmitter<void>();
+  resultsFilterClicked = new EventEmitter<void>();
 
   searchProviders = new Array<{ id: string; name: string }>();
   selectedSearchProviderId = '';
@@ -44,6 +44,6 @@ export class SearchBarComponent implements ISearchPanelComponent {
   }
 
   onFilterIconClick() {
-    this.openResultsFilterPanel.emit();
+    this.resultsFilterClicked.emit();
   }
 }

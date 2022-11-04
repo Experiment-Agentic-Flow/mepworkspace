@@ -91,7 +91,7 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should pass tooltip title', () => {
-      expect(sliderPanelComponent.closeBtnTooltipTitle).toEqual('en.close');
+      expect(sliderPanelComponent.closeBtnTooltipText).toEqual('en.close');
     });
 
     it("should close slider panel when slider panel's close icon clicked", () => {

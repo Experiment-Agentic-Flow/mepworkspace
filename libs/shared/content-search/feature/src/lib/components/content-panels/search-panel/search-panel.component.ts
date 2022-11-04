@@ -70,7 +70,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
 
     this.resultsFilterFacade.isPanelOpen$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isPanelOpen) => (component.isFilterPanelOpen = isPanelOpen));
+      .subscribe((isPanelOpen) => (component.isResultFilteringActive = isPanelOpen));
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
@@ -86,7 +86,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
     });
 
-    component.openResultsFilterPanel.subscribe(() => {
+    component.resultsFilterClicked.subscribe(() => {
       this.resultsFilterFacade.openResultsFilterPanel();
     });
   }

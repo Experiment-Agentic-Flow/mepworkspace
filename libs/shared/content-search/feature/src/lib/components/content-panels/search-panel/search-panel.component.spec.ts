@@ -23,7 +23,7 @@ describe('SearchPanelComponent', () => {
       searchText: '',
       searchProviders: null,
       searchProviderChanged: new EventEmitter<string>(),
-      openResultsFilterPanel: new EventEmitter<void>(),
+      resultsFilterClicked: new EventEmitter<void>(),
     } as ISearchPanelComponent;
   };
   beforeEach(waitForAsync(() => {
@@ -202,7 +202,7 @@ describe('SearchPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      expect(mockComponent.isFilterPanelOpen).toBeTruthy();
+      expect(mockComponent.isResultFilteringActive).toBeTruthy();
     });
   });
 
@@ -270,7 +270,7 @@ describe('SearchPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      mockComponent.openResultsFilterPanel.emit();
+      mockComponent.resultsFilterClicked.emit();
 
       expect(resultsFilterFacade.openResultsFilterPanel).toHaveBeenCalled();
     });
