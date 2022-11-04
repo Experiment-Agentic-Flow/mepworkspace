@@ -1552,6 +1552,11 @@ describe(CostLibraryComponent.name, () => {
     component.onSelectedLibrary(undefined);
     expect(component.selectedItem).toBeUndefined();
   });
-  
+
+  it('on items Import Ok clicked ', () => {
+    const spy = spyOn(component, 'reloadItems');
+    component.itemsImportOk();
+    expect(spy).toHaveBeenCalled();
+  });  
   
 });
