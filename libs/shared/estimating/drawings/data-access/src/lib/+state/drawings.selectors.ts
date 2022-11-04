@@ -91,6 +91,8 @@ const getAllCalibratedDrawingScales = createSelector(
   (state: DrawingsState) => [...state.calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)]
 );
 
+const getCalibratedScaleChanged = createSelector(getDrawingsState, (state) => state.isCalibratedScalesChanged);
+
 const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {
   const result = scales.find((it) => it['id'] === id);
   return result ? Object.assign({}, result) : undefined;
@@ -145,6 +147,7 @@ export const drawingsQuery = {
   getSelectedScaleId,
   getSelectedDrawingScale,
   getCalibratedDrawingScale,
+  getCalibratedScaleChanged,
   getSuggestedScale,
   getAllUoMs,
   getIsDigitalDrawing,

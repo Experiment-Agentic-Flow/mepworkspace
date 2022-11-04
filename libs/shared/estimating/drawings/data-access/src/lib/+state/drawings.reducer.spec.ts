@@ -813,19 +813,20 @@ describe('Drawings Reducer', () => {
     it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
       const expected1 = 'ghi';
       const expected2 = 'def';
-      const currentScales = [{ drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' }];
+      const calibratedScales = [{ drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' }];
       const newScale = <any>{ id: expected1, drawingId: expected1 };
       const state = {
-        scales: currentScales,
+        calibratedScales: calibratedScales,
         selectedId: expected2,
         selectedDrawingScaleId: 'jkl',
+        isCalibratedScalesChanged: false,
       };
       const action = new CalibratedScaleSaved(newScale);
       const result: DrawingsState = drawingsReducer(<any>state, action);
 
-      expect(result.scales.length).toEqual(3);
+      expect(result.calibratedScales.length).toEqual(4);
       expect(result.selectedDrawingScaleId).toEqual(expected1);
-      expect(result.scales.some((scale) => scale.drawingId === expected2)).toEqual(false);
+      expect(result.isCalibratedScalesChanged).toBeTrue();
     });
 
     it('SaveLegend - should set legend on drawing', () => {
