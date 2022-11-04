@@ -53,6 +53,7 @@
     "title": "Artikel in Bestellung",
     "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
