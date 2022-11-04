@@ -59,15 +59,8 @@ export class ExportService {
         return from(
           (async () => {
             const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
-            try {
-              const doc = await this.exportProcessor.exportCanvasToSvgPdf(canvas);
-              this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
-            } catch (error) {
-              console.error('Conversion from SVG to PDF failed.', error);
-              console.info('Trying again with PNG instead.');
-              const doc = this.exportProcessor.exportCanvasToPngPdf(canvas);
-              this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
-            }
+            const doc = this.exportProcessor.exportCanvasToPdf(canvas);
+            this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
           })()
         );
       })
