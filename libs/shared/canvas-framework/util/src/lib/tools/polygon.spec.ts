@@ -171,12 +171,40 @@ describe('PolygonTool', () => {
       polygonTool.onMouseUp(event);
 
       const objectsToRemove = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
       polygonTool.endRun();
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
+
+      expect(ObjectFactory.buildPolygon).toHaveBeenCalledWith(
+        {
+          detailScaleMultiplier: undefined,
+          groupId: 'testGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          strokeDashArray: [0, 0],
+          workspaceId: undefined,
+        },
+        points as [{ x: number; y: number }]
+      );
+
+      const polygon = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      expect(polygon).toEqual(
+        jasmine.objectContaining({
+          type: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          points: points,
+
+          detailScaleMultiplier: undefined,
+          groupId: 'testGuid',
+          strokeDashArray: [0, 0],
+          workspaceId: undefined,
+        })
+      );
 
       expect(Calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalled();
       expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalled();
 
-      expect(canvas.remove).toHaveBeenCalled();
+      expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(Utilities.resetActiveTool).toHaveBeenCalled();
     });
   });
@@ -220,6 +248,11 @@ describe('PolygonTool', () => {
 
       expect(vertex.type).toEqual('polyVertex');
       expect(line.type).toEqual('line');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(2);
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(vertex);
     });
 
     it('should create the polyVertex and line controls on polar mode', () => {

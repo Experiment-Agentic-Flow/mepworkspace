@@ -26,13 +26,13 @@ export class ObjectFactory {
       ordinal: 0,
       left: 0,
       top: 0,
-      fill: ActiveTool.properties.fill,
-      baseFill: ActiveTool.properties.fill,
-      stroke: ActiveTool.properties.stroke,
+      fill: ActiveTool.properties.baseFill,
+      baseFill: ActiveTool.properties.baseFill,
+      stroke: ActiveTool.properties.baseStroke,
       highlighterStroke: ActiveTool.properties.highlighterStroke,
-      baseStroke: ActiveTool.properties.stroke,
-      vertexStroke: ActiveTool.properties.vertexStroke,
-      baseVertexStroke: ActiveTool.properties.vertexStroke,
+      baseStroke: ActiveTool.properties.baseStroke,
+      vertexStroke: ActiveTool.properties.baseVertexStroke,
+      baseVertexStroke: ActiveTool.properties.baseVertexStroke,
       strokeWidth: ActiveTool.properties.strokeWidth,
       highlighterWidth: ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
@@ -83,7 +83,6 @@ export class ObjectFactory {
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
-    properties.baseVertexStroke = properties.vertexStroke;
 
     const circle = new fabric.Circle(properties);
     Utilities.setObjectSelectionBehavior(circle);
@@ -100,7 +99,6 @@ export class ObjectFactory {
     properties.top = top;
     properties.radius = radius / 2;
     properties.stroke = properties.vertexStroke;
-    properties.baseVertexStroke = properties.vertexStroke;
     properties.circleStyle = 'circle';
 
     var circle = new fabric.Circle(properties);
@@ -120,7 +118,6 @@ export class ObjectFactory {
     properties.height = 25;
     properties.stroke = properties.vertexStroke;
     properties.strokeDashArray = null;
-    properties.baseVertexStroke = properties.vertexStroke;
 
     var amorphousVertex = new fabric.AmorphousVertex(properties);
     Utilities.setObjectSelectionBehavior(amorphousVertex);
@@ -148,7 +145,6 @@ export class ObjectFactory {
     properties.width = width;
     properties.height = height;
     properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
 
     var rectangle = new fabric.Rect(properties);
     return rectangle;
@@ -160,7 +156,6 @@ export class ObjectFactory {
     properties.top = top;
     properties.left = left;
     properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
     properties.label = this.getWorkspaceIndexedLabel(
       properties.label,
       AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
@@ -188,8 +183,7 @@ export class ObjectFactory {
     properties.width = width;
     properties.height = height;
     properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
-
+    
     var triangle = new fabric.Triangle(properties);
     return triangle;
   }
@@ -344,7 +338,6 @@ export class ObjectFactory {
     properties.top = undefined;
 
     properties.stroke = properties.vertexStroke;
-    properties.baseStroke = properties.vertexStroke;
 
     return properties;
   }
