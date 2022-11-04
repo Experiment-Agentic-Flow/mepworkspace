@@ -185,6 +185,15 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     }
   }
 
+  onKeyDown(event: KeyboardEvent) {
+    if(event.key === KeyboardEventKey.Escape) {
+        const dropdown = document.getElementById(this.id + "List");
+        if (dropdown && !dropdown.classList.contains('show')) {
+            event.stopPropagation();
+        }
+    }
+  }
+
   inputKeyUp(event: KeyboardEvent) {
     let cancel = false;
     const input = event.target as HTMLInputElement;
