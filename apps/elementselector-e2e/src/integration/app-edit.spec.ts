@@ -41,7 +41,8 @@ test.describe('Element Selector edit tests', () => {
   [
     { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping" },
     { openMode: '', elementId: availablePipeId, discipline:"Piping" },
-    { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
+   //TO_DO: uncomment tests 
+   // { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal" },
     { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal" },
   ].forEach((testCase) =>
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({

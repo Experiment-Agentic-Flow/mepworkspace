@@ -29,7 +29,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/shared/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -1092,7 +1092,7 @@ describe('Orchestration effects', () => {
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
           c: WbsActions.setLastUsedWorkBreakdowns({
             estimateLineItem: estimateLineItem,
-          })
+          }),
         })
       );
     });

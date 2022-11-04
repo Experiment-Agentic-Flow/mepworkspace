@@ -52,7 +52,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
-  orderCanBeSync = false;
   isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
@@ -311,9 +310,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   public syncOrder() {
-    this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
-
-    if (this.orderCanBeSync) {
+    if (this.validateOrderItems()) {
       const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
       const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
       const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
@@ -348,13 +345,30 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             );
           });
         });
-    } else {
-      this.toastService.error(
-        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
-        null,
-        3000
-      );
     }
+  }
+
+  private validateOrderItems(): boolean {
+    let wrongPriceMessage: string;
+
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+
+    if(orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+
+      this.toastService.error(wrongPriceMessage, null, 3000);
+
+      return false;
+    }
+
+    if(!orderLinesValidCostCode) {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+      return false;
+    }
+
+    return true;
   }
 
   private setVisibilityOfSyncButton() {

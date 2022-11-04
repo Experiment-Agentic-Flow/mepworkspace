@@ -71,6 +71,8 @@ export interface IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
+  TruEst_TopazDiscoveryUK: boolean;
+  TruEst_TopazDiscoveryDrilldowns: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -154,6 +156,8 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_DEV_Breadcrumbs: boolean;
+  TruEst_TopazDiscoveryUK: boolean;
+  TruEst_TopazDiscoveryDrilldowns: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -236,5 +240,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AccessCraftTable: false,
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
-  TruEst_DEV_Breadcrumbs: false
+  TruEst_DEV_Breadcrumbs: false,
+  TruEst_TopazDiscoveryUK: false,
+  TruEst_TopazDiscoveryDrilldowns: false,
 };
