@@ -134,7 +134,7 @@ describe('FiltersService', () => {
     const result = await service.getAvailableDisciplines().toPromise();
 
     expect((service as any).contentService.getComponentClassifications).toHaveBeenCalledWith(
-      PropertyConstants.TradeDisciplines
+      PropertyConstants.TradeDisciplines,  [ { property: 'provider', values: [ 'stabi' ] } ]
     );
     expect(result).toEqual(expectedResult);
   });
