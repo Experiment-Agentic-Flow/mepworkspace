@@ -192,6 +192,14 @@
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
       </div>
+
+      <div class="flex-row d-flex justify-content-center">
+        <primary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoff2DButton')}}"
+          title="{{tl('takeoff2DButton')}}" [rightIcon]="false" height="2.5em" [isButtonMedium]="true"
+          (onButton)="onTakeoff2DClicked()">
+        </primary-button>
+      </div>
+
     </ng-template>
     <!-- In future, it may be required-->
     <!-- <div *ngIf="!variablesList" #noAssembliesSelected class="card h-100 mw-100">
