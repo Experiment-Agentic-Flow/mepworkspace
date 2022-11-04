@@ -9,4 +9,4 @@ import { BreadcrumbComponent } from './breadcrumb.component';
   imports: [CommonModule, RouterModule],
   exports: [BreadcrumbComponent, BreadcrumbItemDirective],
 })
-export class BreadcrumbModule {}
+export class SharedUserInterfaceXngBreadcrumbModule {}
