@@ -40,6 +40,8 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchProviders = null;
   selectedSearchProviderId = '';
   isFilterIconVisible = false;
+  isResultFilteringActive = false;
+  resultsFilterClicked = new EventEmitter<void>();
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
