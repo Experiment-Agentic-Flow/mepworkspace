@@ -145,18 +145,6 @@ describe('Utilities', () => {
     });
   });
 
-  describe('convertHexToRGBA', () => {
-    [
-      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
-      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
-      ['#ffffff', 1, 'rgba(255,255,255,1)'],
-    ].forEach(([hex, opacity, rgba]) => {
-      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
-        const result = Utilities.convertHexToRGBA(hex as string, opacity as number);
-        expect(result).toBe(rgba as string);
-      });
-    });
-  });
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
