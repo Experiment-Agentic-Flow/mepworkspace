@@ -22,7 +22,7 @@
       <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
         <mep-content-search-filter-panel></mep-content-search-filter-panel>
       </div>
-      <div id="results-filter-panel" *ngIf="(showResultsFilterPanel$ | async) && (isResultsFilterPanelOpen$ | async)">
+      <div id="results-filter-panel" *ngIf="isResultsFilterPanelOpen$ | async">
         <mep-content-search-results-filter-panel></mep-content-search-results-filter-panel>
       </div>
       <div id="search-results-panel">

@@ -5,10 +5,10 @@ export interface ISearchPanelComponent {
   searchText: string;
   selectedSearchProviderId: string | null;
   isFilterIconVisible: boolean;
-  isFilterPanelOpen: boolean;
+  isResultFilteringActive: boolean;
 
   clearSearch: EventEmitter<void>;
   searchProviderChanged: EventEmitter<string> | null;
   searchTermChange: EventEmitter<string>;
-  openResultsFilterPanel: EventEmitter<void>;
+  resultsFilterClicked: EventEmitter<void>;
 }

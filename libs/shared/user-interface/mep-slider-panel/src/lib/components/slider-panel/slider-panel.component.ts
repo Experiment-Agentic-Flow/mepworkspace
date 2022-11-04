@@ -63,7 +63,7 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @Input('showCloseBtn') public showCloseBtn = true;
   @Input('closePanelTitle') public closePanelTitle: string = null;
   @Input('showCloseBtnTooltip') public showCloseBtnTooltip = false;
-  @Input('closeBtnTooltipTitle') public closeBtnTooltipTitle = null;
+  @Input('closeBtnTooltipText') public closeBtnTooltipText = null;
 
   @Input() public showMepBusy = false;
   @Input() public mepBusySize = 'small';
