@@ -24,7 +24,10 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-
+  private  readonly providerBodyFilter: ViewBodyFilter = {
+    property: 'provider',
+    values: ['stabi'],
+  };
   constructor(private helpers: ServiceHelper) {}
 
 
@@ -192,17 +195,13 @@ export class ContentService implements IContentService {
    * @param viewBodyFilters
    */
   getAllSearchComponents(searchValue: string, viewBodyFilters: ViewBodyFilter[]): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
     const componentGroupFilter: ViewBodyFilter = {
       property: PropertyConstants.ComponentGroup,
       values: ['Accessories', 'Electrical Equipment', 'Hangers', 'Mechanical Equipment', 'Valves'],
     };
     const bodyParameters = this.helpers.createSearchBodyParameters(searchValue, [
       ...viewBodyFilters,
-      providerBodyFilter,
+      this.providerBodyFilter,
       componentGroupFilter,
     ]);
     return this.helpers.httpPost(this.helpers.getComponentsSearchUrl(), bodyParameters).pipe(
@@ -230,11 +229,7 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
   }
 
@@ -244,12 +239,8 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
-    return this.getView([...bodyFilters, providerBodyFilter]).pipe(
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
+    return this.getView(bodyFilters).pipe(
       mergeMap((result) => {
         if (!result) {
           return of([]);
@@ -305,11 +296,7 @@ export class ContentService implements IContentService {
     if (!viewBodyFilters || !viewBodyFilters.length) {
       return;
     }
-    const stabiViewFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    viewBodyFilters.push(stabiViewFilter);
+    viewBodyFilters.push(this.providerBodyFilter);
     const viewBodyParameters = this.helpers.createViewBodyParameters(viewBodyFilters);
     const viewName = `view${this.helpers.composeViewName(viewBodyFilters)}`;
     return this.helpers.httpPost<any>(this.helpers.getViewCreationUrl(viewName), viewBodyParameters);
