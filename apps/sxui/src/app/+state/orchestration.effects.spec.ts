@@ -3,7 +3,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 
 describe('OrchestrationEffects', () => {

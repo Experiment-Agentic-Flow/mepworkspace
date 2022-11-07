@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
-import { SharedProjectsModelModule } from '@hcworkspace/shared/projects/model';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedProjectsDesktopUiProjectsEffects } from './+state/projects.effects';
@@ -23,7 +23,7 @@ import { initialState, reducer } from './+state/projects.reducer';
 export class SharedProjectsDesktopUiProjectsDataAccessModule {
   static forRoot(): ModuleWithProviders<SharedProjectsDesktopUiProjectsDataAccessModule> {
     return {
-      ngModule: SharedProjectsDesktopUiProjectsDataAccessModule
+      ngModule: SharedProjectsDesktopUiProjectsDataAccessModule,
     };
   }
 }
