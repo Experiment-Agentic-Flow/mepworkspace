@@ -151,6 +151,36 @@ describe('DetailsComponent', () => {
     expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
   });
 
+  [
+    { isChecked: true, expectedIsChecked: false },
+    { isChecked: false, expectedIsChecked: true },
+  ].forEach((args) => {
+    it('toggleFilters', () => {
+      const spyOnToggleFilters = spyOn(component, 'toggleFilters').and.callThrough();
+      component.isChecked = args.isChecked;
+      component.toggleFilters();
+
+      expect(spyOnToggleFilters).toHaveBeenCalledTimes(1);
+      expect(component.isChecked).toEqual(args.expectedIsChecked);
+    });
+  });
+
+  [
+    { width: 980, height: 500, isChecked: true, expected: true },
+    { width: 980, height: 600, isChecked: true, expected: true },
+    { width: 1000, height: 600, isChecked: false, expected: false },
+  ].forEach((args) => {
+    it('hideFilters', () => {
+      const spyOnHideFilters = spyOn(component, 'hideFilters').and.callThrough();
+      spyOnProperty(window, 'innerWidth').and.returnValue(args.width);
+      spyOnProperty(window, 'innerHeight').and.returnValue(args.height);
+      const result = component.hideFilters();
+      
+      expect(spyOnHideFilters).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(args.expected);
+    });
+  });
+
   it('initializeFilters', () => {
     const valveMapper = new ValveMapper(null);
     spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});
