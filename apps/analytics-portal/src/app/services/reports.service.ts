@@ -29,6 +29,7 @@ import { Embed } from 'embed';
 import * as pbi from 'powerbi-client';
 import { ErrorService } from './error.service';
 import * as models from 'powerbi-models';
+import { ForecastRequestModel } from '../models/requests/forecast-request';
 
 @Injectable({
   providedIn: 'root'
@@ -136,6 +137,14 @@ export class ReportsService {
     }
 
     return result;
+  }
+
+  public getCommodityForecast(forecastReq: ForecastRequestModel): any {
+    const url = environment.reportServiceUrl + "Forecast/Commodities";
+
+    return this.http
+      .post<EmbedReportViewModel>(url, forecastReq)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
   public embedPowerBiReport(nativeElement: HTMLElement, config: models.IEmbedConfigurationBase): any {

@@ -1,7 +1,8 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DxTooltipModule } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
@@ -14,13 +15,12 @@ describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
   let fixture: ComponentFixture<SliderPanelComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxTooltipModule],
+      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SliderPanelComponent);
@@ -256,5 +256,51 @@ describe('SliderPanelComponent', () => {
       
     expect(additionalButton.style.left).toBe('unset');
     expect(additionalButton.style.right).toBe('300px');
+  });
+
+  describe('Close Button Tooltip', () => {
+    it('should show tooltip when showCloseBtnTooltip is true', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.showCloseBtnTooltip = true;
+      testFixture.detectChanges();
+
+      component.ngOnChanges({ isOpen: { currentValue: true } });
+      testFixture.detectChanges();
+
+      const toolTip = testFixture.debugElement.query(By.css('#closeBtnTooltip')).nativeElement as HTMLElement;
+
+      expect(toolTip).toBeDefined();
+    });
+
+    it('should not show tooltip when showCloseBtnTooltip is false', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.showCloseBtnTooltip = false;
+      testFixture.detectChanges();
+
+      component.ngOnChanges({ isOpen: { currentValue: true } });
+      testFixture.detectChanges();
+
+      const toolTip = testFixture.debugElement.query(By.css('#closeBtnTooltip'));
+
+      expect(toolTip).toBeNull();
+    });
+
+    it('should check tooltip attributes', () => {
+      const testFixture = TestBed.createComponent(SliderPanelComponent);
+      const component = testFixture.componentInstance;
+      component.showCloseBtnTooltip = true;
+      testFixture.detectChanges();
+
+      component.ngOnChanges({ isOpen: { currentValue: true } });
+      testFixture.detectChanges();
+
+      const panel = testFixture.debugElement.query(By.css('#closeBtnTooltip')).nativeElement as HTMLElement;
+
+      expect(panel.attributes.getNamedItem('showEvent').value).toContain('dxhoverstart');
+      expect(panel.attributes.getNamedItem('hideEvent').value).toContain('dxhoverend');
+      expect(panel.attributes.getNamedItem('position').value).toContain('bottom');
+    });
   });
 });
