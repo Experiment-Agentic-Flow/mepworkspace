@@ -2,11 +2,11 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-custom-bread',
-  templateUrl: './custom-bread.component.html',
-  styleUrls: ['./custom-bread.component.scss'],
+  selector: 'mep-xng-breadcrumb-template',
+  templateUrl: './xng-breadcrumb-template.component.html',
+  styleUrls: ['./xng-breadcrumb-template.component.scss'],
 })
-export class CustomBreadComponent implements OnInit, OnDestroy {
+export class XngBreadcrumbTemplateComponent implements OnInit, OnDestroy {
   constructor(private translocoService: TranslocoService) {}
 
   @Input() breadCrumbs: any;
