@@ -501,6 +501,10 @@ describe(WbsRowComponent.name, () => {
     expect(comp.droplists[1]).toEqual(null);
     expect(comp.isTypeSelected).toBeTruthy();
 
+    const spy = spyOn(comp,'initDropDown');
+    comp.onkeydown({ key: KeyboardEventKey.Enter, target:document.getElementById(`wbs2`) as EventTarget } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+
     const wt0 = new WbsTypeVM();
     wt0.id = '1';
     wt0.code = 'csi';

@@ -6,7 +6,7 @@
         class="dropdown-toggle bs-combo" [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="liveBorderBottom" [style.background-color]="backgroundColor" [style.color]="color"
         [style.width]="width" [style.height]="height" [disabled]="disabled" data-toggle="dropdown"
-        (focus)="focused=true" (click)="onClick()">
+        (focus)="focused=true" (click)="onClick()" (keydown)="onInputKeyDown($event)">
         <div class="centerVertical">
             <!-- Text -->
             <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
