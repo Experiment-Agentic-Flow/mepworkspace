@@ -6,13 +6,14 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';
 import { SolutionService } from './solution-service.service';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { UserConfig } from '../user-config/user-config';
 
 const storeMock = {
   pipe() {
@@ -64,7 +65,18 @@ describe('SolutionService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('getSolutions saddle', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputMultipleNodesSaddle);
+    spyOn(httpClient, 'post').and.returnValue(
+      of(SolutionServiceMocks.solutionsResult)
+    );
+    service.getSolutions().subscribe(solutions => {
+      expect(solutions.length).toBe(8);
+    });
+  });
+
   it('getSolutions', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputSingleNode);
     spyOn(httpClient, 'post').and.returnValue(
       of(SolutionServiceMocks.solutionsResult)
     );
@@ -73,7 +85,22 @@ describe('SolutionService', () => {
     });
   });
 
+  it('getSolutions - undefined input', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(undefined);
+    spyOn(httpClient, 'post').and.throwError('400');
+    expect(() => service.getSolutions()).toThrowError();
+  });
+
+  it('getSolutions - undefined input ', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(undefined);
+    spyOn(httpClient, 'post').and.returnValue(of([]));
+    service.getSolutions().subscribe(solutions => {
+      expect(solutions.length).toBe(0);
+    });
+  });
+
   it('getSolutions - no result', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputSingleNode);
     spyOn(httpClient, 'post').and.returnValue(
       of(SolutionServiceMocks.noSolutionsResult)
     );
@@ -88,7 +115,7 @@ describe('SolutionService', () => {
 
   it('mapSolutions', () => {
     expect(
-      service.mapSolutions(SolutionServiceMocks.solutionsResult).length
+      service.mapSolutions(SolutionServiceMocks.solutionsResults).length
     ).toEqual(4);
   });
 
@@ -96,7 +123,7 @@ describe('SolutionService', () => {
     spyOn((service as any).handlerService, 'showError');
 
     const mappedSolutions = service.mapSolutions(
-      SolutionServiceMocks.noSolutionsResult
+      SolutionServiceMocks.noSolutionResults
     );
 
     expect(mappedSolutions.length).toEqual(0);
