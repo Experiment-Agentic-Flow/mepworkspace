@@ -1,13 +1,13 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
 @Component({
@@ -158,6 +158,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           GROUP_TYPE.searchResults,
           GROUP_TYPE.connectedLine,
           GROUP_TYPE.arrow,
+          GROUP_TYPE.highlighter,
+          GROUP_TYPE.highlighterLine,
         ].includes(annotationGroupType) ||
         (GROUP_TYPE.dimensionLine === annotationGroupType && selectedAnnotations[0]?.type === TYPE.line)
       );
@@ -178,7 +180,48 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         GROUP_TYPE.searchResults,
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
+        GROUP_TYPE.highlighter,
+        GROUP_TYPE.highlighterLine,
       ].includes(groupType);
+    })
+  );
+
+  getWidthLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
+    takeUntil(this.unsubscribe$),
+    map((groupType: string) => {
+      let label = this.transLoco.translate('stylesFeature.style.strokeWidth');
+
+      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+        label = this.transLoco.translate('stylesFeature.style.highlighterWidth');
+      }
+
+      return label;
+    })
+  );
+
+  getStrokeWidthRequiredMessage$ = this.annotationsFacade.annotationGroupType$.pipe(
+    takeUntil(this.unsubscribe$),
+    map((groupType: string) => {
+      let label = this.transLoco.translate('stylesFeature.style.strokeWidthRequired');
+
+      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+        label = this.transLoco.translate('stylesFeature.style.highlighterWidthRequired');
+      }
+
+      return label;
+    })
+  );
+
+  getStrokeWidthValidationMessage$ = this.annotationsFacade.annotationGroupType$.pipe(
+    takeUntil(this.unsubscribe$),
+    map((groupType: string) => {
+      let label = this.transLoco.translate('stylesFeature.style.strokeWidthValidation');
+
+      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+        label = this.transLoco.translate('stylesFeature.style.highlighterValidation');
+      }
+
+      return label;
     })
   );
 

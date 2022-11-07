@@ -95,6 +95,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.errorCode).toBe("");
     component.onKeyUp({key: KeyboardEventKey.Tab} as KeyboardEvent);
     expect(document.getElementById(`${component.id}Input`).click).toBeTruthy();
+    expect(component.tabPressed).toBeFalsy();
     component.textInput.value = "abc";
     component.id = "ac";
     component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
@@ -451,6 +452,11 @@ describe(AutoCompleteComponent.name, () => {
       component.dropdownFocused = false;
       component.onFocusOut();
       expect(component.textInput.errorCode).toEqual('')
+  });
+
+  it('textInputClick',()=>{
+    component.textInputClick();
+    expect(component.tabPressed).toBeFalsy();
   });
 
   afterAll(() => {

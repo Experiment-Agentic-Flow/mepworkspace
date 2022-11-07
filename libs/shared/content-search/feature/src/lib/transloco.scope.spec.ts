@@ -9,110 +9,140 @@ describe('Content search transloco scope', () => {
   describe('Each Language Translation strings', () => {
     it('Should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
-      expect(result).toEqual(jasmine.objectContaining({
-        "actionPanel": {
-          "addSearchItem": "Add Item",
-          "createNewItem": "Create new item"
-        },
-        "defaultComponents": {
-          "searchBar": {
-            "searchTextPlaceHolder": "Type here to search",
-            "search": "Search",
-            "clear": "Clear",
-            "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results"
-
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          actionPanel: {
+            addSearchItem: 'Add Item',
+            createNewItem: 'Create new item',
           },
-          "searchResults": {
-            "noResultsText": "No results found",
-            "beginYourSearch": {
-              "title": "Begin Your Search",
-              "message": "Use a keyword to begin searching"
-            }
+          defaultComponents: {
+            searchBar: {
+              searchTextPlaceHolder: 'Type here to search',
+              search: 'Search',
+              clear: 'Clear',
+              searchTermRequired: 'Search term is required',
+              filterIconTooltip: 'Filter Results',
+            },
+            searchResults: {
+              noResultsText: 'No results found',
+              beginYourSearch: {
+                title: 'Begin Your Search',
+                message: 'Use a keyword to begin searching',
+              },
+            },
+            resultsFilterPanel: {
+              applyFilters: 'Apply Filters',
+              apply: 'Apply',
+              cancel: 'Cancel',
+              close: 'Close',
+            },
           },
-
-        }
-      }));
-    })
+        })
+      );
+    });
 
     it('Should check translation strings for UK', async () => {
       const result = await scopeLoader['en-GB']();
-      expect(result).toEqual(jasmine.objectContaining({
-        "actionPanel": {
-          "addSearchItem": "Add Item",
-          "createNewItem": "Create new item"
-        },
-        "defaultComponents": {
-          "searchBar": {
-            "searchTextPlaceHolder": "Type here to search",
-            "search": "Search",
-            "clear": "Clear",
-            "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results"
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          actionPanel: {
+            addSearchItem: 'Add Item',
+            createNewItem: 'Create new item',
           },
-          "searchResults": {
-            "noResultsText": "No results found",
-            "beginYourSearch": {
-              "title": "Begin Your Search",
-              "message": "Use category drilldowns or a keyword to begin searching"
-            }
-          }
-        }
-      }));
-    })
+          defaultComponents: {
+            searchBar: {
+              searchTextPlaceHolder: 'Type here to search',
+              search: 'Search',
+              clear: 'Clear',
+              searchTermRequired: 'Search term is required',
+              filterIconTooltip: 'Filter Results',
+            },
+            searchResults: {
+              noResultsText: 'No results found',
+              beginYourSearch: {
+                title: 'Begin Your Search',
+                message: 'Use category drilldowns or a keyword to begin searching',
+              },
+            },
+            resultsFilterPanel: {
+              applyFilters: 'Apply Filters',
+              apply: 'Apply',
+              cancel: 'Cancel',
+              close: 'Close',
+            },
+          },
+        })
+      );
+    });
 
     it('Should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
-      expect(result).toEqual(jasmine.objectContaining({
-        "actionPanel": {
-          "addSearchItem": "Artikel hinzufügen",
-          "createNewItem": "Neuen Artikel anlegen"
-        },
-        "defaultComponents": {
-          "searchBar": {
-            "searchTextPlaceHolder": "Suchbegriff hier eingeben",
-            "search": "Suchen",
-            "clear": "Löschen",
-            "searchTermRequired": "Suchbegriff erforderlich",
-            "filterIconTooltip": "Ergebnisse filtern"
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          actionPanel: {
+            addSearchItem: 'Artikel hinzufügen',
+            createNewItem: 'Neuen Artikel anlegen',
           },
-          "searchResults": {
-            "noResultsText": "Keine Ergebnisse gefunden",
-            "beginYourSearch": {
-              "title": "Starten Sie Ihre Suche",
-              "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
-            }
-          }
-        }
-      }));
-    })
+          defaultComponents: {
+            searchBar: {
+              searchTextPlaceHolder: 'Suchbegriff hier eingeben',
+              search: 'Suchen',
+              clear: 'Löschen',
+              searchTermRequired: 'Suchbegriff erforderlich',
+              filterIconTooltip: 'Ergebnisse filtern',
+            },
+            searchResults: {
+              noResultsText: 'Keine Ergebnisse gefunden',
+              beginYourSearch: {
+                title: 'Starten Sie Ihre Suche',
+                message: 'Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben',
+              },
+            },
+            resultsFilterPanel: {
+              applyFilters: 'Filter anwenden',
+              apply: 'Übernehmen',
+              cancel: 'Abbrechen',
+              close: 'Schliessen',
+            },
+          },
+        })
+      );
+    });
 
     it('Should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
-      expect(result).toEqual(jasmine.objectContaining({
-        "actionPanel": {
-          "addSearchItem": "Ajouter l'article",
-          "createNewItem": "Créer un nouvel article"
-        },
-        "defaultComponents": {
-          "searchBar": {
-            "searchTextPlaceHolder": "Tapez ici pour rechercher",
-            "search": "Rechercher",
-            "clear": "Supprimer",
-            "searchTermRequired": "Le terme recherché est requis",
-            "filterIconTooltip": "Filtrer les résultats"
+      expect(result).toEqual(
+        jasmine.objectContaining({
+          actionPanel: {
+            addSearchItem: "Ajouter l'article",
+            createNewItem: 'Créer un nouvel article',
           },
-          "searchResults": {
-            "noResultsText": "Aucun résultat trouvé",
-            "beginYourSearch": {
-              "title": "Lancer votre recherche",
-              "message": "Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche"
-            }
-          }
-        }
-      }));
-    })
-  })
+          defaultComponents: {
+            searchBar: {
+              searchTextPlaceHolder: 'Tapez ici pour rechercher',
+              search: 'Rechercher',
+              clear: 'Supprimer',
+              searchTermRequired: 'Le terme recherché est requis',
+              filterIconTooltip: 'Filtrer les résultats',
+            },
+            searchResults: {
+              noResultsText: 'Aucun résultat trouvé',
+              beginYourSearch: {
+                title: 'Lancer votre recherche',
+                message: 'Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche',
+              },
+            },
+            resultsFilterPanel: {
+              applyFilters: 'Appliquer les filtres',
+              apply: 'Appliquer',
+              cancel: 'Annuler',
+              close: 'Fermer',
+            },
+          },
+        })
+      );
+    });
+  });
 
   describe('Translation Override', () => {
     it('Should override value when US translation called', async () => {
@@ -120,10 +150,10 @@ describe('Content search transloco scope', () => {
         'en-US': {
           defaultComponents: {
             searchResults: {
-              noResultsText: 'No results found spec'
-            }
-          }
-        }
+              noResultsText: 'No results found spec',
+            },
+          },
+        },
       });
 
       const result = await scopeLoader['en-US']();
@@ -135,14 +165,14 @@ describe('Content search transloco scope', () => {
         'en-US': {
           defaultComponents: {
             searchResults: {
-              noResultsText: 'No results found spec'
-            }
-          }
-        }
+              noResultsText: 'No results found spec',
+            },
+          },
+        },
       });
 
       const result = await scopeLoader['en-GB']();
       expect(result.defaultComponents.searchResults.noResultsText).not.toEqual('No results found spec');
     });
-  })
+  });
 });

@@ -6,6 +6,11 @@ export const setSelectedProjectEvent = createAction(
   props<{ selectedProjectEvent: SelectedProject }>()
 );
 
+export const setCustomersDirectConnectLicenseId = createAction(
+    '[Projects] Set Customers Direct Connect License Id',
+    props<{ connectLicenseId: string }>()
+);
+
 const desktopProjectsActions = union({
     setSelectedProjectEvent
 });

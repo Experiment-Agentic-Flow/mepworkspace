@@ -1,6 +1,6 @@
 {
   "alert": {
-    "canvasDisabled": "[Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
+    "canvasDisabled": "[Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
   },
   "filters": {
     "annotationFilters": "Filtres",
@@ -84,6 +84,7 @@
     "fill-label": "Remplissage",
     "outline-label": "Contour",
     "line-label": "Ligne",
+    "highlighter-label": "Surligneur",
     "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés."
   },
   "canvas": {
