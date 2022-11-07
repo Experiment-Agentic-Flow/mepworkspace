@@ -3,10 +3,13 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Pages;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Infrastructure;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -16,14 +19,36 @@ namespace sxui_e2e.Hooks
   [Binding]
   public class Hooks
   {
-    public Hooks()
+    private WebDriverManager _webDriverManager;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private ScenarioContext _scenarioContext;    
+    public Hooks(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper)
     {
+      _scenarioContext = scenarioContext;
+      _specFlowOutputHelper = specFlowOutputHelper;
     }
-    
+
     public enum User
     {
       ProjectOwner,
-      ProjectOwner2      
+      ProjectOwner2
+    }
+
+    [AfterStep()]
+    public void MakeScrenshotAfterStep(WebDriverManager webDriverManager)
+    {      
+      if (_scenarioContext.StepContext.Status.ToString() != "OK")
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);        
+        var location = Path.ChangeExtension(scenarioTitle, "png");        
+        Screenshot ss = ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(location);
+        _specFlowOutputHelper.AddAttachment(location);
+        _specFlowOutputHelper.WriteLine("The Step status = " + _scenarioContext.StepContext.Status);
+      }
+      _specFlowOutputHelper.WriteLine("The Step status = " + _scenarioContext.StepContext.Status);
+      _specFlowOutputHelper.WriteLine("The Title = " + _scenarioContext.ScenarioInfo.Title);
     }
 
     [BeforeScenario()]
@@ -31,7 +56,6 @@ namespace sxui_e2e.Hooks
       ITestOutputHelper outputHelper)
     {
       var scenarioUser = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-
 
       if (!Enum.GetValues(typeof(User)).Cast<User>().Any(ri => ri.ToString() == scenarioUser))
       {
@@ -72,6 +96,24 @@ namespace sxui_e2e.Hooks
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
+
+    [AfterScenario]
+    public void OnError(WebDriverManager webDriverManager)
+    {
+      _webDriverManager = webDriverManager;
+
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var location = Path.ChangeExtension(scenarioTitle, "png");        
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(location);
+        _specFlowOutputHelper.AddAttachment(location);
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }      
+    }      
 
     [AfterTestRun]
     public static void AfterTestRun(WebDriverManager webDriverManager)
