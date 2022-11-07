@@ -51,7 +51,7 @@ SPDU.
 Users may select projects directly from this root
 interface: 
 
-![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spud-projects-grid.png)
+![](../../images/spud-projects-grid.png)
 
 They can create projects using the Create Project feature:
 
