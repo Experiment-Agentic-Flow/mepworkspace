@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
+import { map } from 'rxjs/operators';
+
 import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
 import { licenseQuery } from './license.selectors';
@@ -12,6 +14,7 @@ export class LicenseFacade {
   license$ = this.store.select(licenseQuery.getLicense);
   featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
+  featureDevPriceLabourUnit$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
