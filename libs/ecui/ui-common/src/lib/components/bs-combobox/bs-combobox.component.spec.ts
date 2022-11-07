@@ -382,7 +382,7 @@ describe(BsComboBoxComponent.name, () => {
   it('should close dropdown while pressing esc',()=>{
     const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
     const spy = spyOn(event, 'stopPropagation');
-    component.onKeyDown(event);
+    component.onInputKeyDown(event);
     expect(spy).toHaveBeenCalled();
   });
 
