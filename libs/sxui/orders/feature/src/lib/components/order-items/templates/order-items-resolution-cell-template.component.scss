@@ -11,15 +11,23 @@
   display: flex;
 }
 
+.declined {
+  background-color: $col_red_pale !important;
+}
+
+.accepted {
+  background-color: $col_green_pale !important;
+}
+
 .t-input-icon {
   position: unset;
-  &:hover {
-    background-color: transparent !important;
-  }
   &.ticons-clear {
     color: $col_red !important;
   }
   &.ticons-check {
     color: $col_green !important;
+  }
+  &.gray-icon {
+    color: $col_gray_3 !important;
   }
 }
