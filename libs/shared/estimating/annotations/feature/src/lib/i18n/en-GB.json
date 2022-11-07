@@ -155,6 +155,7 @@
     "next": "Next",
     "old": "OLD",
     "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
+    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
       "okButton": "OK",
