@@ -228,7 +228,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let addToState;
+    let addToState: boolean;
     if (this.selectedFolder.value) {
       addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
     }
