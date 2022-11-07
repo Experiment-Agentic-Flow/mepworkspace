@@ -55,6 +55,17 @@ describe('ServiceHelper', () => {
     expect(result).toEqual(expectedResult);
   });
 
+  it('getComponentClassificationUrl', async () => {
+    const classifyBy = 'classification';
+    const viewId = 'viewIdTest';
+    const expectedResult = `${
+      (helper as any).viewServiceBaseUrl
+    }ComponentViews/${viewId}/ComponentClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
+    const result = helper.getComponentClassificationUrl(viewId, classifyBy);
+
+    expect(result).toEqual(expectedResult);
+  });
+
   it('getComponentsSearchUrl', async () => {
     const expectedResult = `${
       (helper as any).contentDiscoveryServiceBaseUrl
