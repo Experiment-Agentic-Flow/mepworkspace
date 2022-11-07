@@ -133,6 +133,7 @@ describe('OrderItemsComponent', () => {
       order$: EMPTY,
       isSyncOrderSuccess$: EMPTY,
       isSyncOrderFailure$: EMPTY,
+      activeOrderLines$: EMPTY,
       deleteOrderLine: () => {},
       orderLineQuantityUpdated: () => {},
       syncOrder: () => {},
@@ -1270,7 +1271,7 @@ describe('OrderItemsComponent', () => {
   describe('Order Totals', () => {
     beforeEach(() => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of([
+      ordersFacade.activeOrderLines$ = of([
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -1319,6 +1320,21 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderQuantity.innerText).toEqual('30.00');
+    });
+
+    it('should return zero if activeOrderLines have no items', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.activeOrderLines$ = of([]);
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component['calculateOrderTotal']('quantity');
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
+        .nativeElement as HTMLLabelElement;
+
+      expect(totalOrderQuantity.innerText).toEqual('0.00');
     });
   });
 
