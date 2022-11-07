@@ -9,6 +9,7 @@ export * from './lib/interfaces/grid-column';
 export * from './lib/interfaces/results-component-config';
 export * from './lib/interfaces/search-panel-component';
 export * from './lib/interfaces/filter-panel-component';
+export * from './lib/interfaces/results-filter-panel-component';
 export * from './lib/interfaces/breadcrumb-panel-component';
 export * from './lib/interfaces/results-panel-component';
 export * from './lib/interfaces/search-component-config';

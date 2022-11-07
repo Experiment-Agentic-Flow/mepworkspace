@@ -1,7 +1,8 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import * as models from 'powerbi-models';
-import { of } from 'rxjs';
+import { environment } from '../../../src/environments/environment';
+import { ForecastRequestModel } from '../models/requests/forecast-request';
 
 import { ReportsService } from './reports.service';
 
@@ -36,6 +37,7 @@ describe('ReportsService', () => {
     permissions: models.Permissions.Read,
     viewMode: models.ViewMode.View
   };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule]
@@ -52,7 +54,7 @@ describe('ReportsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return an Observable<EmbedReport>', () => {
+  it('should return an Observable<EmbedReport> getEmbedReport()', () => {
     service.getEmbedReport(customerId, reportId).subscribe(embedReport => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
@@ -65,7 +67,7 @@ describe('ReportsService', () => {
     req.flush(expectedEmbedReport);
   });
 
-  it('should return an Observable<EmbedReport>', () => {
+  it('should return an Observable<EmbedReport> getChildEmbedReport()', () => {
     service.getChildEmbedReport(customerId, '123', reportId).subscribe(embedReport => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
@@ -78,7 +80,7 @@ describe('ReportsService', () => {
     req.flush(expectedEmbedReport);
   });
 
-  it('should return an Observable<EmbedReport>', () => {
+  it('should return an Observable<EmbedReport> getInternalEmbedReport()', () => {
     service.getInternalEmbedReport(customerId, reportId, 'Manufacturer').subscribe(embedReport => {
       expect(embedReport).toEqual(expectedEmbedReport);
     });
@@ -88,6 +90,19 @@ describe('ReportsService', () => {
     );
 
     expect(req.request.method).toBe('GET');
+    req.flush(expectedEmbedReport);
+  });
+
+  it('should return an Observable<EmbedReport> for GetCommodityForecast()', () => {
+    service.getCommodityForecast(new ForecastRequestModel()).subscribe(embedReport => {
+      expect(embedReport).toEqual(expectedEmbedReport);
+    });
+
+    const req = httpMock.expectOne(
+      environment.reportServiceUrl + "Forecast/Commodities"
+    );
+
+    expect(req.request.method).toBe('POST');
     req.flush(expectedEmbedReport);
   });
 
