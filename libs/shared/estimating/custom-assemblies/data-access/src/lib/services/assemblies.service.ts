@@ -5,6 +5,7 @@ import {
   AssemblyFolder,
   AssemblyFolderResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AssembliesConfig } from '../config/assemblies.config';
 
@@ -14,11 +15,21 @@ import { AssembliesConfig } from '../config/assemblies.config';
 export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
-  createFolderStructure() {
-    return this.httpClient.post(`${this.assembliesConfig.assetURI}/folders/create-structure`, {});
+  createFolderStructure(): Observable<AssemblyFolder[]> {
+    const subFolders = ['electrical', 'mechanical', 'hvac'];
+    return this.httpClient
+      .post<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/create-structure`, { subFolders })
+      .pipe(
+        map((items) => {
+          const newItems = items.map((assemblyFolder) =>
+            this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
+          );
+          return newItems;
+        })
+      );
   }
 
-  getFoldersByParentId(parentId: string) {
+  getFoldersByParentId(parentId: string): Observable<AssemblyFolder[]> {
     return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`).pipe(
       map((items) => {
         const newItems = items.map((assemblyFolder) =>
