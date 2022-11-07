@@ -17,6 +17,7 @@
   "billingAddress": "Adresse de facturation",
   "internalNotes": "Notes internes",
   "save": "Enregistrer",
+  "cancelOrder": "Annuler la commande",
   "sendOrder": {
     "buttonLabel": "Envoyer la commande",
     "enabledButtonTooltip": "Envoyer la commande",
