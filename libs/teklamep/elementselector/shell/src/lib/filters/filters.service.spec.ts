@@ -109,6 +109,10 @@ describe('FiltersService', () => {
   ].forEach((args) => {
     it('getAvailableShapes', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
+      spyOn((service as any).contentService, 'getComponentClassifications').and.returnValue(
+        of({ classifications: { items: args.expectedShapes } })
+      );
+
       const result = await service.getAvailableShapes(args.discipline).toPromise();
       const expectedResult = args.expectedShapes.map((value) => {
         return {

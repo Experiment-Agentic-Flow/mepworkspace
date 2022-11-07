@@ -19,7 +19,8 @@ describe(UserAppSettingManager.name, () => {
                 }
             });
         },
-        saveUserSettings: (value: any) => { }
+        saveUserSettings: () => { },
+        updateUserSettings: () => { },
     };
 
     beforeEach(waitForAsync(() => {
@@ -44,6 +45,9 @@ describe(UserAppSettingManager.name, () => {
 
     it('should get Setting', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        const stateservice: StateService = TestBed.inject(StateService);
+        spyOn(stateservice, 'updateUserSettings');
+
         expect(service.getSettings()).toBeDefined();
         service.getSettingByKeys('new');
         service.setSettingByKeys('', 'key 1');
@@ -63,6 +67,7 @@ describe(UserAppSettingManager.name, () => {
         service.userAppData = undefined;
         service.getSettingByKeys('new');
         service.setSettingByKeys('', 'key 1');
+        expect(stateservice.updateUserSettings).toHaveBeenCalled();
     });
 
 });
