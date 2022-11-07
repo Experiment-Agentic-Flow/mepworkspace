@@ -9,7 +9,7 @@ import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';

@@ -64,7 +64,7 @@ export class CostLibraryService extends CrudService {
   }
 
   mergeCostLibrary(sourceId:string, destinationId: string): Observable<LibraryDataDto> {
-    return this.postRequest<LibraryDataDto>(`merge/${destinationId}`, sourceId);
+    return this.postRequest<LibraryDataDto>(`merge/${destinationId}`, JSON.stringify(sourceId));
   }
 
 }
