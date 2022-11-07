@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { ContentService, FilterItem, Property, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, FilterItem, Property, PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   RoundShape,
@@ -43,25 +43,20 @@ export class FiltersService {
     return of({ categoriesMap, defaultFitting });
   }
 
-  // TODO: get dinamic from topaz 
-  getAvailableShapes(discipline: string): Observable<FilterItem[]> {
-    let shapesList = [];
-    if (discipline === Discipline.Piping) {
-      shapesList = [RoundShape];
-    } else {
-      shapesList =
-        UserConfig.OpenMode === OpenMode.ForFlowpaths ? [RoundShape, RectangularShape] : [...shapesFittings.keys()];
-    }
-    return of(
-      shapesList.map((value) => {
-        return {
+  getAvailableShapes(discipline: string) {
+    const disciplineFilter: ViewBodyFilter = {
+      property: PropertyConstants.TradeDisciplines,
+      values: [discipline],
+    };
+    return this.contentService.getComponentClassifications(PropertyConstants.Shape,[disciplineFilter]).pipe(
+      map((result) =>
+        result?.classifications.items.map((value: any) => ({
           id: value,
           name: value,
-        };
-      })
+        }))
+      )
     );
   }
-
   getAvailableDisciplines(): Observable<FilterItem[]> {
     return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
       map((result) =>
