@@ -81,6 +81,7 @@ const appRoutes: Routes = [
     path: 'logout',
     component: LogoutComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -96,6 +97,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -111,6 +113,7 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -125,6 +128,7 @@ const appRoutes: Routes = [
     component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -139,6 +143,7 @@ const appRoutes: Routes = [
     component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -153,14 +158,23 @@ const appRoutes: Routes = [
     component: McaaAuthenticationComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
+      breadcrumb: { skip: true },
       menuType: menuType.home,
     },
   },
-  { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
+  {
+    path: 'mcaareload',
+    component: McaaAuthenticationComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      breadcrumb: { skip: true },
+    },
+  },
   {
     path: 'apiError',
     component: ApierrorComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -174,6 +188,7 @@ const appRoutes: Routes = [
     path: 'drawing-viewer',
     loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -183,14 +198,20 @@ const appRoutes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'login/:code',
+    component: MepLoginAuthenticateGuard,
+    canActivate: [MepLoginAuthenticateGuard],
+    data: {
+      breadcrumb: { skip: true },
+    },
+  },
   {
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
-          //check if breadcrumb can be removed
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
@@ -255,6 +276,7 @@ const appRoutes: Routes = [
     component: AssembliesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     data: {
+      breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
@@ -266,6 +288,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssemblyBuilderComponent,
     data: {
+      breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
@@ -277,6 +300,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssemblyBuilderComponent,
     data: {
+      breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
@@ -438,6 +462,7 @@ const appRoutes: Routes = [
     path: 'licenseExpired',
     component: LicenseExpiredComponent,
     data: {
+      breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,

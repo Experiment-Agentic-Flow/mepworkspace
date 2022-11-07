@@ -25,14 +25,6 @@ export class BreadcrumbRoutingResolverService implements Resolve<any> {
           path: `${selectedProject.id}/estimates`,
         };
         this.breadcrumbsData.push(projectBreadCrumb, projectNameBreadCrumb);
-
-        if (!route.routeConfig.path.includes('estimates')) {
-          const estimatesBreadCrumb = {
-            name: `${selectedEstimate.name}`,
-            path: `${selectedProject.id}/estimates`,
-          };
-          this.breadcrumbsData.push(estimatesBreadCrumb);
-        }
       });
 
     return this.breadcrumbsData;

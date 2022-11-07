@@ -32,7 +32,7 @@ describe('BreadcrumbRoutingResolverService', () => {
     subject = TestBed.inject(BreadcrumbRoutingResolverService);
   });
 
-  it('should load the list of breadcrumbs if the path does not includes estimates', () => {
+  it('should load the list of breadcrumbs', () => {
     const estimate: Estimate = <any>{
       name: 'My estimate',
     };
@@ -58,43 +58,6 @@ describe('BreadcrumbRoutingResolverService', () => {
       },
       {
         name: project.name,
-        path: `${project.id}/estimates`,
-      },
-    ];
-
-    expect(subject.resolve(route)).toEqual(expectedBreadcrumbsData);
-  });
-
-  it('should load the list of breadcrumbs if the path includes estimates', () => {
-    const estimate: Estimate = <any>{
-      name: 'My estimate',
-    };
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(estimate);
-
-    const project: ProjectResponse = <any>{
-      id: 'projectId',
-    };
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of(project);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: {
-        path: 'favorites',
-      },
-    };
-
-    const expectedBreadcrumbsData: BreadcrumbData[] = [
-      {
-        name: 'Projects',
-        path: '/projects',
-      },
-      {
-        name: project.name,
-        path: `${project.id}/estimates`,
-      },
-      {
-        name: `${estimate.name}`,
         path: `${project.id}/estimates`,
       },
     ];
