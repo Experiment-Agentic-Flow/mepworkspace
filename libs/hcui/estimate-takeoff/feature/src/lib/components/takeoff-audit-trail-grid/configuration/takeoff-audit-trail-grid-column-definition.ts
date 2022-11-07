@@ -65,10 +65,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.attachments.visible = isAttachmentsEnabled;
     });
 
-    this.stateService.assembliesContentProviders$.subscribe((isCraftTableAssembliesEnabled) => {
-      //this.source.visible = isCraftTableAssembliesEnabled;
-    });
-
     this.stateService.allDrawings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allDrawings: Drawing[]) => (this.drawings = allDrawings));
