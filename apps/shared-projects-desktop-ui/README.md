@@ -55,11 +55,11 @@ interface: 
 
 They can create projects using the Create Project feature:
 
-![](images/spdu-create-project-window.png)
+![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-create-project-window.png)
 
 Finally, they can edit existing projects:
 
-![](images/spdu-edit-project-window.png)
+![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-edit-project-window.png)
 
 # InnerSource 
 
@@ -72,7 +72,7 @@ Finally, they can edit existing projects:
 
 # The SPDU Tech Stack and Interactions
 
-![SPDU Tech Stack Diagram](images/SPUD%20Tech%20Stack.png)
+![SPDU Tech Stack Diagram](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/SPUD%20Tech%20Stack.png)
 
 The SPDU web application interacts with the ExtendedProjectsService
 backend service, which further orchestrates calls to the Trimble Connect
@@ -101,11 +101,11 @@ about CefSharp from the <https://cefsharp.github.io/> page.
 
 Below is an image of the sample desktop application:
 
-![](images/spdu-sample-app-main-window.png)
+![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-sample-app-main-window.png)
 
 ## Video Walkthrough of the Sample Application
 
-[![SPDU Developer Training Video](images/SPUD-Developer-Training-Video-Frame.png)](https://drive.google.com/file/d/1Bjg4PV\_KHDYrYEHbIncIo\_8692XMNt12/view?usp=drivesdk "SPDU Developer Training Video")
+[![SPDU Developer Training Video](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/SPUD-Developer-Training-Video-Frame.png)](https://drive.google.com/file/d/1Bjg4PV\_KHDYrYEHbIncIo\_8692XMNt12/view?usp=drivesdk "SPDU Developer Training Video")
 
 
 ## Understanding the Details of the Sample Application
