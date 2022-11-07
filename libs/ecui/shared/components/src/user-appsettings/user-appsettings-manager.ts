@@ -66,7 +66,7 @@ export class UserAppSettingManager {
 
   // this assumes this.userAppData exists!
   private setSettingByKeys2(value: any, key1: string, key2?: string, key3?: string, key4?: string): void {
-    FieldPath.setValueFromPropertyPath(this.userAppData.value, FieldPath.makeObjectPath(key1, key2, key3, key4), value);
-    this.stateService.saveUserSettings({ value: this.userAppData.value, id: this.userAppData.id });
+    const propertyPath = FieldPath.makeObjectPath(key1, key2, key3, key4);
+    this.stateService.updateUserSettings(propertyPath, value);
   }
 }

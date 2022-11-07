@@ -3,5 +3,6 @@ export enum OrderStatusEnum {
   Submitted = 'Submitted',
   Ordered = 'Ordered',
   Declined = 'Declined',
-  ChangesPending = 'ChangesPending'
+  ChangesPending = 'ChangesPending',
+  Resubmitted = 'Resubmitted'
 }
