@@ -302,7 +302,6 @@
       "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
       "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
-      "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
@@ -321,6 +320,7 @@
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
+      "@hcworkspace/shared/utilities/session-storage": ["libs/shared/utilities/session-storage/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],

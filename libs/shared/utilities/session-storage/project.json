@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/utilities/session-storage/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/session-storage/**/*.ts",
+          "libs/shared/utilities/session-storage/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/session-storage/src/test.ts",
+        "tsConfig": "libs/shared/utilities/session-storage/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/session-storage/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-storage-util"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

@@ -4,27 +4,20 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+module.exports = function (config) {
+  const baseConfig = getBaseKarmaConfig('shared/utilities/session-storage');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-storage-util',
-      outputFile: 'shared-storage-util.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-storage-util/coverage'),
       check: {
         global: {
           statements: 100,
           branches: 100,
           functions: 100,
           lines: 100,
-        }
-      }
-    }
+        },
+      },
+    },
   });
 };
-
