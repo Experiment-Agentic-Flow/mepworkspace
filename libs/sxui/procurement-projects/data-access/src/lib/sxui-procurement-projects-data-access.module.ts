@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
-import { SharedProjectsModelModule } from '@hcworkspace/shared/projects/model';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SxuiProjectsEffects } from './+state/projects.effects';

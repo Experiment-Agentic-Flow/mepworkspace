@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -58,5 +58,4 @@ describe('Service: ProjectsSharedStateService', () => {
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
-
 });

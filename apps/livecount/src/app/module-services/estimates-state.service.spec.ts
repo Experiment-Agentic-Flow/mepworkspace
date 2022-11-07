@@ -12,7 +12,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
 import { hot } from 'jasmine-marbles';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {

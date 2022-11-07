@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/utilities/session-storage/tsconfig.spec.json",
         "karmaConfig": "libs/shared/utilities/session-storage/karma.conf.js"
       },
-      "outputs": ["testreports/shared-storage-util"]
+      "outputs": ["testreports/shared-utilities-session-storage"]
     }
   },
   "generators": {
