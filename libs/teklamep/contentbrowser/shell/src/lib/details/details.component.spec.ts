@@ -165,11 +165,12 @@ describe('DetailsComponent', () => {
   });
 
   [
-    { width: 980, height: 500, isChecked: true, expected: true },
-    { width: 980, height: 600, isChecked: true, expected: true },
-    { width: 1000, height: 600, isChecked: false, expected: false },
+    { width: 980, height: 500, isChecked: false, expected: true },
+    { width: 980, height: 600, isChecked: false, expected: true },
+    { width: 1000, height: 600, isChecked: true, expected: false },
   ].forEach((args) => {
     it('hideFilters', () => {
+      component.isChecked = args.isChecked;
       spyOnProperty(window, 'innerWidth').and.returnValue(args.width);
       spyOnProperty(window, 'innerHeight').and.returnValue(args.height);
 
