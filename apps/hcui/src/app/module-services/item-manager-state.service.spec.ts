@@ -96,4 +96,14 @@ describe('ItemManagerStateService', () => {
 
     expect(service.alive).toEqual(false);
   });
+
+  describe('accessCraftTableEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_AccessCraftTable: value } });
+        const subject = TestBed.inject(ItemManagerStateService);
+        expect(subject.accessCraftTableEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });
