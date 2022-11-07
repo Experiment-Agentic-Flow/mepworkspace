@@ -4,6 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -12,11 +13,14 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 @Injectable()
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
+  
+  CraftTableAssemblyTakeoff: boolean;
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -24,6 +28,13 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
+    //To be removed with TruEst_CraftTableAssemblyTakeoff FF
+    this.licenseFacade.featureCraftTableAssembly$.subscribe(FF=> {
+      console.log(FF)
+      if (FF === true) {
+        this.CraftTableAssemblyTakeoff = true;
+      }
+    })
   }
 
   private getGridColumns() {
@@ -73,6 +84,11 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
+    //To be removed with TruEst_CraftTableAssemblyTakeoff FF
+    //Removes last item in array ("Assembly Library")
+    if (!this.CraftTableAssemblyTakeoff) {
+      sourceFilterValues.pop();
+    }
     return sourceFilterValues;
   }
 }

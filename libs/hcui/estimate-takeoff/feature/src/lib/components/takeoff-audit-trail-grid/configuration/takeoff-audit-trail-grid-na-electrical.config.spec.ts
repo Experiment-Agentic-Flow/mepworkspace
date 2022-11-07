@@ -128,4 +128,35 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
 
     expect(result).toEqual(expectedSourceFilterValues);
   });
+
+  // it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is enabled', () => {
+  //   const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+  //   const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+  //   config.CraftTableAssemblyTakeoff = false;
+
+  //   spyOn(translocoService, 'translate');
+  //   const expectedSourceFilterValues: CatalogTranslated[] = [
+  //     {
+  //       key: Catalog.Assemblies,
+  //       translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+  //     },
+  //     { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+  //     {
+  //       key: Catalog.ItemLibrary,
+  //       translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+  //     },
+  //     {
+  //       key: Catalog.TopazNaElectrical,
+  //       translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+  //     },
+  //     {
+  //       key: Catalog.CustomAssembly,
+  //       translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+  //     },
+  //   ];
+
+  //   const result = config.getSourceFilterValues();
+
+  //   expect(result).toEqual(expectedSourceFilterValues);
+  // });
 });
