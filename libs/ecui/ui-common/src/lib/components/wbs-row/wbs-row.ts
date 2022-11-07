@@ -159,7 +159,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     if (key.indexOf('tab') >= 0) return;
 
     if (!this.droplists[level]) {
-      if (key.indexOf('tab') < 0 && key.indexOf('shift') < 0) {
+      if (key.indexOf('tab') < 0 && key.indexOf('shift') < 0 && e.key !== KeyboardEventKey.Escape) {
         this.initDropDown(null, wbsTypeId);
         return;
       }

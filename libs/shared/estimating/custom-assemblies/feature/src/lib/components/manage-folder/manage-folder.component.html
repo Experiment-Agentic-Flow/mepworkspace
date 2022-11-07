@@ -74,7 +74,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateFolder" form="manageFolderForm" type="submit">
+      <button class="theme-button-primary" id="btnCreateFolder" form="manageFolderForm" type="submit"   [disabled]="isDisabledSaveButton">
         {{ isEditFolder ? t('assemblies.manageFolder.save') : t('assemblies.manageFolder.create') }}
       </button>
     </dxi-toolbar-item>
