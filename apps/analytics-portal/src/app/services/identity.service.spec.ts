@@ -14,7 +14,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
 import { LogoutReasons } from '../home/models/logout-reasons';
-import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
+import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 
 import { IdentityService } from './identity.service';
