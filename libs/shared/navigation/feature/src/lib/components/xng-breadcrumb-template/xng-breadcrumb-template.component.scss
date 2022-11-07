@@ -3,17 +3,18 @@ a {
   color: #0063A3;
 }
 
-.breadCrumb {
+.breadcrumb {
   font-size: 12px;
   padding: 8px 8px 0px 8px;
   display: inline-block;
+  margin: 0;
 }
 
-.firstBreadCrumb {
+.first-breadcrumb {
   padding: 8px 8px 0px 16px;
 }
 
-.lastBreadCrumb {
+.last-breadcrumb {
   font-weight: bold;
 }
 

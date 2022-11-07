@@ -1,18 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { hot } from 'jasmine-marbles';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { BreadcrumbData, BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
+import { BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { BreadcrumbData } from '../models/breadcrumb-data';
 
 describe('BreadcrumbRoutingResolverService', () => {
   let subject: BreadcrumbRoutingResolverService;
