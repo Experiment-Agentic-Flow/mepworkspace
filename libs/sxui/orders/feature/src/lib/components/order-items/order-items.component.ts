@@ -414,7 +414,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     return this.ordersFacade.orderLines$.pipe(
       filter((orderLines) => orderLines?.length > 0),
       switchMap((orderLines) =>
-        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
+        of(orderLines.map((orderLine) => !orderLine.isDeleted && orderLine[field] as number).reduce((value1, value2) => value1 + value2))
       )
     );
   }
