@@ -549,4 +549,22 @@ describe('Orders Reducer', () => {
       expect(result.orderLines[2].resolution).toBeUndefined();
     });
   });
+
+  describe('confirm Order Success', () => {
+    it('should set the status of the order to resubmited', () => {
+      const action = OrdersActions.confirmOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Submitted,
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Resubmitted);
+    });
+  });
 });
