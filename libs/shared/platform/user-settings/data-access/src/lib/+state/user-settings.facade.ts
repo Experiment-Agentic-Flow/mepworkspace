@@ -7,7 +7,7 @@ import { userSettingsQuery } from './user-settings.selectors';
 
 @Injectable()
 export class SharedUserSettingsFacade {
-  constructor(private store: Store<SettingsPartialState>) {}
+  constructor(private store: Store<SettingsPartialState>) { }
 
   userSettings$ = this.store.select(userSettingsQuery.getUserSettings);
   IsUserSettingsLoaded$ = this.store.select(userSettingsQuery.getIsUserSettingsLoaded);
@@ -18,5 +18,9 @@ export class SharedUserSettingsFacade {
 
   saveUserSettings(data: UserSettingsData) {
     this.store.dispatch(sharedSettingsActions.SaveUserSettings({ payload: data }));
+  }
+
+  updateUserSettings(propertyPath: string, payload: any) {
+    this.store.dispatch(sharedSettingsActions.UpdateUserSettings({ propertyPath, payload }));
   }
 }
