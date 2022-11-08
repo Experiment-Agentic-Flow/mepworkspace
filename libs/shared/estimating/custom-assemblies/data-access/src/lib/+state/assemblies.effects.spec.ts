@@ -849,4 +849,52 @@ describe('AssembliesEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
   });
+
+  describe('moveAssembly', () => {
+    it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(of(200));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveAssembly({
+          assemblyId: 'id',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveAssembly$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.moveAssemblySuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedSuccess');
+    });
+
+    it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveAssembly({
+          assemblyId: 'id',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+    });
+  });
 });

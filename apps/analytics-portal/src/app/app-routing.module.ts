@@ -23,6 +23,7 @@ import { DataSharingWrapperComponent } from 'apps/analytics-portal/src/app/data-
 import { LoginComponent } from './auth/components/login/login.component';
 import { AuthenticationGuard } from './auth/guards/authentication-guard';
 import { ContactsComponent } from './contacts/contacts.component';
+import { ForecastComponent } from './forecast/forecast.component';
 import { HelpComponent } from './help/help.component';
 import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
 import { TermsComponent } from './home/components/terms/terms.component';
@@ -45,6 +46,9 @@ const routes: Routes = [
   { path: 'reports', component: ReportsComponent,
     canActivate: [AuthenticationGuard],
     children:[{path: ':tab', component: ReportsComponent}]
+  },
+  { path: 'forecast', component: ForecastComponent,
+    canActivate: [AuthenticationGuard]
   },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },

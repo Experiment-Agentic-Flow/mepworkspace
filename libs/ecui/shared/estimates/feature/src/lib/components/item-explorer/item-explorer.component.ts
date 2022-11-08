@@ -103,6 +103,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}) as unknown as WbsTypeVM[],
         keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
+        crews: [],
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
       this.itemRow = new ItemRow(estimateItem, this.collections, []);
@@ -178,6 +179,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       costCenters: [],
       systemCostTypes: [],
       keyQuantityTypes: [], 
+      crews: [],
       formulas: []
     };
     this.itemColumnInfos = [...this.allItemColumnInfos];    

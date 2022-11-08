@@ -12,6 +12,7 @@ export class PropertyConstants {
   static ProductType = 'productType';
   static ContinentCode = 'continentCode';
   static TradeDisciplines = 'tradeDisciplines';
+  static Shape = 'shape';
 
   //----------Component filters------------------
   //component

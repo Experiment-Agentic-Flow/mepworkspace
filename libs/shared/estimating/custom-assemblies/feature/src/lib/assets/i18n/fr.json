@@ -19,6 +19,8 @@
     "failureSaveAssembly": "L'assemblage n'a pas été enregistré",
     "createAssemblyButton": "Créer un assemblage",
     "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
+    "assemblyMovedSuccess": "L'assemblage a bien été déplacé",
+    "assemblyMovedFailure": "L'assemblage n'a pas été déplacé",
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer"

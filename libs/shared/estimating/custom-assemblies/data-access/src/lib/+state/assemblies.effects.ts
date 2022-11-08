@@ -115,6 +115,26 @@ export class AssembliesEffects {
     )
   );
 
+  moveAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveAssembly),
+      concatMap((action) =>
+        this.assembliesService.moveAssembly(action.assemblyId, action.destinationFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+            );
+            return AssembliesActions.moveAssemblySuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+            return of(AssembliesActions.moveAssemblyFailure());
+          })
+        )
+      )
+    )
+  );
+
   searchForTopazItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.searchForTopazItems),

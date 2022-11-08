@@ -35,6 +35,17 @@ export class UserSettingsService {
       .pipe(catchError((error) => this.handleError('save User App & Customer Data', error)));
   }
 
+  updateUserAppAndCustomerData(propertyPath: string, data: any): Observable<UserSettingsData> {
+    const headers = this.getHeaders();
+    return this.httpClient
+      .post<UserSettingsData>(
+        this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata/update',
+        { propertyKey: propertyPath, propertyValue: data },
+        { headers }
+      )
+      .pipe(catchError((error) => this.handleError('update User App & Customer Data', error)));
+  }
+
   private getHeaders() {
     return new HttpHeaders().set('X-Application', this.userSettingsConfig.applicationId);
   }
