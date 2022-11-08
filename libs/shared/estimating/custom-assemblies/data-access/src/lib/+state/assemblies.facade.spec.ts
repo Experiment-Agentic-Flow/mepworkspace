@@ -1,20 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem,
   MeasureType,
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { Router } from '@angular/router';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -136,6 +137,8 @@ describe('AssembliesFacade', () => {
       price: 250,
       labor: 12,
       priceLaborUnit: 10,
+      priceUnit: 1,
+      laborUnit: 10,
       id: '11',
       measureType: 'Count',
       hasMateria3DImage: false,
@@ -287,6 +290,8 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 1,
         priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 10,
         measureType: 'Count',
         hasMateria3DImage: false,
       };
