@@ -464,7 +464,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(true);
     
     //If message is null then the user pressed cancel, so no error required
-    if (event.message) {
+    if (event?.message) {
       this.isBottomPanelOpen = false;
       event.success ? this.toastService.success(event.message, null, 5000) : this.toastService.error(event.message, null, 5000);
     }
