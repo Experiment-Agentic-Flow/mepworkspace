@@ -95,6 +95,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.errorCode).toBe("");
     component.onKeyUp({key: KeyboardEventKey.Tab} as KeyboardEvent);
     expect(document.getElementById(`${component.id}Input`).click).toBeTruthy();
+    expect(component.tabPressed).toBeFalsy();
     component.textInput.value = "abc";
     component.id = "ac";
     component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
@@ -325,11 +326,10 @@ describe(AutoCompleteComponent.name, () => {
     component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape } as KeyboardEvent;
     const spy1 = spyOn(component.textInput,'revertToOriginal');
-    let editSpy = spyOn(component.editingComplete,'emit');
     component.onKeyUpItem(event);
     expect(spy1).toHaveBeenCalled();
-    expect(editSpy).toHaveBeenCalled();
     component.onKeyDownItem(event, item);
+    expect(spy1).toHaveBeenCalled();
    
     component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
@@ -413,9 +413,11 @@ describe(AutoCompleteComponent.name, () => {
 
     event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
     spy = spyOn(event,'preventDefault');
+    const stopPropagationSpy = spyOn(event,'stopPropagation');
     component.onKeyUpItem(event);
 
     expect(spy).toHaveBeenCalled();
+    expect(stopPropagationSpy).toHaveBeenCalled();
 
   });
 
@@ -451,6 +453,11 @@ describe(AutoCompleteComponent.name, () => {
       component.dropdownFocused = false;
       component.onFocusOut();
       expect(component.textInput.errorCode).toEqual('')
+  });
+
+  it('textInputClick',()=>{
+    component.textInputClick();
+    expect(component.tabPressed).toBeFalsy();
   });
 
   afterAll(() => {

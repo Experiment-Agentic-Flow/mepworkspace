@@ -5,6 +5,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
+  assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   production: true,
   type: 'stg',
   showToasts: true,
@@ -158,7 +159,7 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
 

@@ -13,6 +13,7 @@ const getAllCustomer = createSelector(getCustomerState, getLoaded, (state: Custo
 });
 
 const getSelectedId = createSelector(getCustomerState, (state: CustomerState) => state.selectedId);
+
 const getSelectedCustomer = createSelector(getAllCustomer, getSelectedId, (customer, id) => {
   const result = customer.find((it) => it['accountId'] === id);
   return result ? Object.assign({}, result) : undefined;
@@ -45,4 +46,5 @@ export const customerQuery = {
   getCustomer,
   getSku,
   getShowCustomerSelection,
+  getSelectedId
 };

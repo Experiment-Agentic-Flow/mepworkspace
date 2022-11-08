@@ -229,6 +229,15 @@ export class BaseDropdown {
     }
   }
 
+  onInputKeyDown(event: KeyboardEvent) {
+    if(event.key === KeyboardEventKey.Escape) {
+        const dropdown = document.getElementById(this.id + "List");
+        if (dropdown && !dropdown.classList.contains('show')) {
+            event.stopPropagation();
+        }
+    }
+  }
+
   onKeyPress(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Space) {
       event.preventDefault();

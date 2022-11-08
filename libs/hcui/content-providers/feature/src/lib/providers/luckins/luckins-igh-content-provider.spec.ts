@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  LuckinsIghSearchAdapter,
-  LuckinsSearchService,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';

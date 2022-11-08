@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';

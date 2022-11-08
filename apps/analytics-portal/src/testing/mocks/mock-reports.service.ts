@@ -50,6 +50,10 @@ export class MockReportsService {
     return of(MockFactory.getMockEmbedReportViewModel());
   }
 
+  public getCommodityForecast(): Observable<EmbedReportViewModel> {
+    return of(MockFactory.getMockEmbedReportViewModel());
+  }
+
   public getAllReports(): Observable<ReportViewModel[]> {
     return of([]);
   }
