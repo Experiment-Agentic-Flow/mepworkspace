@@ -503,7 +503,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyUpItem(event: KeyboardEvent) {
-        if (event && event.key !== KeyboardEventKey.Escape) {
+        if (event) {
             if (event.stopPropagation) {
                 event.stopPropagation();
             }
@@ -535,7 +535,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             if(this.escapeKeyReverts) {
                 this.textInput.revertToOriginal();
             }
-            this.hideDropdown();
         }
 
         if (event.key === KeyboardEventKey.Tab) {

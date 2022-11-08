@@ -65,7 +65,6 @@
                     </div>
                 </div>
 
-
                 <div class="form-group">
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
@@ -233,16 +232,16 @@
                 <div class="form-group">
                     <label for="email-sharing">Who should receive notifications?</label>
                     <ng-select
-                    id="email-sharing-select"
-                    formControlName="alertsEmailSharing"
-                    [items]="emails"
-                    [multiple]="true"
-                    addTagText="Add "
-                    [addTag]="newEmail"
-                    (add)="onAdd($event)"
-                    (remove)="onRemove($event)"
-                    (change)="validateEmailList()">
-                  </ng-select>
+                        id="email-sharing-select"
+                        formControlName="alertsEmailSharing"
+                        [items]="emails"
+                        [multiple]="true"
+                        addTagText="Add "
+                        [addTag]="newEmail"
+                        (add)="onAdd($event)"
+                        (remove)="onRemove($event)"
+                        (change)="validateEmailList()">
+                    </ng-select>
                   <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email addresses are invalid.</label>
                 </div>
               </div>

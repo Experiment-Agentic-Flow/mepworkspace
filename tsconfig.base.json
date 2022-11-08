@@ -149,9 +149,6 @@
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
-      "@hcworkspace/shared/assemblies/data-access": ["libs/shared/assemblies/data-access/src/index.ts"],
-      "@hcworkspace/shared/assemblies/feature": ["libs/shared/assemblies/feature/src/index.ts"],
-      "@hcworkspace/shared/assemblies/model": ["libs/shared/assemblies/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
@@ -221,6 +218,15 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
+        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
+        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/model": [
+        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -313,6 +319,7 @@
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],

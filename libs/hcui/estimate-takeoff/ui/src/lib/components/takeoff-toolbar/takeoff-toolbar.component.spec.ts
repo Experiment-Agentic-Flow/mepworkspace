@@ -9,21 +9,19 @@ import { By } from '@angular/platform-browser';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 describe('TakeoffToolbarComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [TakeoffToolbarComponent],
-        imports: [
-          TranslocoTestingModule,
-          DxToolbarModule,
-          AngularSvgIconModule,
-          RouterTestingModule,
-          HttpClientTestingModule,
-        ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [TakeoffToolbarComponent],
+      imports: [
+        TranslocoTestingModule,
+        DxToolbarModule,
+        AngularSvgIconModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffToolbarComponent);
@@ -38,8 +36,9 @@ describe('TakeoffToolbarComponent', () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         fixture.detectChanges();
 
-        const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'))
-          .nativeElement;
+        const estimateTakeoffAuditTrail = fixture.debugElement.query(
+          By.css('#estimateTakeoffAuditTrail')
+        ).nativeElement;
 
         expect(estimateTakeoffAuditTrail).toBeDefined();
       });
@@ -57,8 +56,9 @@ describe('TakeoffToolbarComponent', () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         fixture.detectChanges();
 
-        const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'))
-          .nativeElement;
+        const estimateTakeoffCustomItem = fixture.debugElement.query(
+          By.css('#estimateTakeoffCustomItem')
+        ).nativeElement;
 
         expect(estimateTakeoffCustomItem).toBeDefined();
       });
@@ -200,6 +200,24 @@ describe('TakeoffToolbarComponent', () => {
       expect(estimateTakeoffCustomItem.classList).toContain('disabled');
     });
 
+    it('should hide the ductwork toolbar item if showDuctworkTakeoff is false', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showDuctworkTakeoff = false;
+      fixture.detectChanges();
+
+      const ductworkTab = fixture.debugElement.query(By.css('#ductworkTakeoff'));
+      expect(ductworkTab).toBeFalsy();
+    });
+
+    it('should show the ductwork toolbar item if showDuctworkTakeoff  is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showDuctworkTakeoff = true;
+      fixture.detectChanges();
+
+      const ductworkTab = fixture.debugElement.query(By.css('#ductworkTakeoff'));
+      expect(ductworkTab).toBeTruthy();
+    });
+
     it('should disable assemblies toolbar item if isAddTakeoffDisabled is true', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showAssembliesTakeoff = true;
@@ -210,8 +228,6 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
     });
-
-
   });
 
   describe('onTakeoffToolbarItemClick', () => {
@@ -275,7 +291,7 @@ describe('TakeoffToolbarComponent', () => {
     it('should emit assembliesTakeoffClicked when assemblies tab click', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showAssembliesTakeoff = true;
-      
+
       fixture.detectChanges();
       spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
       spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');

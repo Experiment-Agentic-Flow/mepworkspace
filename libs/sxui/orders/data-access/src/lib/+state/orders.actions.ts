@@ -3,7 +3,8 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderViewModel
+  OrderViewModel,
+  ResolutionEnum
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -96,7 +97,14 @@ export const orderLineRecalculateFailure = createAction(
   props<{ lineId: string; oldQuantity: number }>()
 );
 
+export const setOrderLinesResolution = createAction(
+  '[Orders] Set Order Lines Resolution',
+  props<{ linesIds: string[]; resolution: ResolutionEnum }>()
+);
+
 export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',
   props<{ ordersBreadcrumbs: Breadcrumb[] }>()
 );
+
+export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
