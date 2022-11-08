@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
+
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { distinctUntilChanged, map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -12,13 +13,15 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 @Injectable({
   providedIn: 'root',
 })
-export class ScalesService {
-  scales$: Observable<Scale[]>;
-  allNewScales$: Observable<any[]>;
+export class ScalesService implements OnDestroy {
+  private unsubscribe$ = new Subject();
 
   private sortByPropertyName1 = 'name';
   private sortByPropertyName2: string = undefined;
   private sortOrder: 'asc' | 'desc' = 'asc';
+
+  scales$: Observable<Scale[]>;
+  allNewScales$ = new BehaviorSubject<Scale[]>([]);
 
   constructor(
     private scalesFacade: ScalesFacade,
@@ -27,21 +30,23 @@ export class ScalesService {
     private isometricScaleService: IsometricScalesService,
     private drawingsFacade: DrawingsFacade
   ) {
-    this.drawingsFacade.isCalibratedScalesChanged$.pipe().subscribe(() => {
+    this.scales$ = this.allNewScales$;
+    this.drawingsFacade.allCalibratedDrawingScales$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.sortScales();
     });
   }
 
   sortScales() {
-    this.allNewScales$ = combineLatest([
+    combineLatest([
       this.scalesFacade.scales$,
       this.estimatesFacade.selectedEstimateMeasurementSystem$,
       this.stateService.isometricScale$,
       this.stateService.isMetric$,
       this.stateService.userId$,
       this.drawingsFacade.allCalibratedDrawingScales$,
-    ]).pipe(
-      map(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
+    ])
+      .pipe(take(1))
+      .subscribe(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
         this.lookupScaleSorting(userId);
 
         const allNewScales =
@@ -92,10 +97,9 @@ export class ScalesService {
             sortedScales.push(this.isometricScaleService.getIsoScale());
           }
         }
-        return sortedScales;
-      })
-    );
-    this.scales$ = this.allNewScales$;
+
+        this.allNewScales$.next(sortedScales);
+      });
   }
 
   lookupScaleSorting(userId: string) {
@@ -116,5 +120,9 @@ export class ScalesService {
         this.sortOrder = gridState.columns[2].sortOrder;
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

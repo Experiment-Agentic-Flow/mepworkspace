@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
+
 import { StateService } from '../application-services/state.service';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { distinctUntilChanged, map } from 'rxjs/operators';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Injectable({
@@ -35,7 +36,9 @@ export class ScalesService {
 
         this.lookupScaleSorting(userId);
 
-        const isScaleFoundInNewScalesList =  [...newScales, ...calibratedScales].some(scale => scale.id === drawing?.scaleId);
+        const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(
+          (scale) => scale.id === drawing?.scaleId
+        );
 
         // Is the scale set via new method?
         const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
