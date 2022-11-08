@@ -3,6 +3,7 @@ using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using liveCount_e2e.TestData.RectangularWorkspace.BasicDraw;
+using liveCount_e2e.TestData.RectangularWorkspace.CalibrateScale;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -20,21 +21,22 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
   class RectangularWorkspaceCalibrateScaleFeatureSteps
   {
     //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    CanvasCoordinates xy450CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[15];
+    CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[13];
+    CanvasCoordinates xy550CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[14];
+    CanvasCoordinates xy700CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[16];
+    CanvasCoordinates xy900CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[17];
+    CanvasCoordinates xy1200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[18];
 
     //Annotation Properties Data - Imperial
     AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
     ImperialWorkspace imperialRectangularWorkspaceDefaults = JsonConvert.DeserializeObject<List<ImperialWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Imperial.json"))[0];
-    ImperialWorkspace imperialRectangularWorkspaceCustom = JsonConvert.DeserializeObject<List<ImperialWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Imperial.json"))[1];
+    ImperialWorkspaceCalibrated imperialCalibratedRectangularWorkspace = JsonConvert.DeserializeObject<List<ImperialWorkspaceCalibrated>>(File.ReadAllText(@"TestData/RectangularWorkspace/CalibrateScale/Imperial.json"))[0];
     Imperial imperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[2];
 
     //Annotation Properties Data - Metric
-    MetricWorkspace metricRectangularWorkspaceDefaults = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"))[0];
-    MetricWorkspace metricRectangularWorkspaceCustom = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"))[1];
-    Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[2];
+    MetricWorkspaceCalibrated metricCalibratedRectangularWorkspace = JsonConvert.DeserializeObject<List<MetricWorkspaceCalibrated>>(File.ReadAllText(@"TestData/RectangularWorkspace/CalibrateScale/Metric.json"))[0];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
@@ -79,23 +81,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
       DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale();
     }
 
-
-    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale()
+    [When(@"the estimator selects the rectangular workspace")]
+    public void WhenTheEstimatorSelectsTheRectangularWorkspace()
     {
-      int[] xyCoords1 = {
-        500, xy300CanvasCoordinates.yCoord,
-        1200, 550,
-      };
-      int[] xyCoords2 = {
-        689, 417,
-        928, 417
-      };
-
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
-      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
+      int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [Then(@"the estimator validates the rectangular workspace with default name and calibrated drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -110,11 +100,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(imperialCalibratedRectangularWorkspace.calibratedWorkspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricRectangularWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(metricCalibratedRectangularWorkspace.calibratedWorkspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         default:
@@ -123,6 +113,64 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
       }
     }
 
+    [When(@"the estimator draws a rectangular workspace with default name and calibrated scale on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndCalibratedScaleOnCustomLayerWithCustomStyle()
+    {
+      DrawBasicRectangularWorkspaceOnCustomLayerStyleWithCalibratedScale();
+    }
 
+    [Then(@"the estimator validates the rectangular workspace with default name and calibrated drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheRectangularWorkspaceWithDefaultNameAndCalibratedDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(imperialRectangularWorkspaceDefaults.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(imperialRectangularWorkspaceDefaults.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+
+          Assert.Equal(imperialCalibratedRectangularWorkspace.calibratedWorkspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricCalibratedRectangularWorkspace.calibratedWorkspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale()
+    {
+      int[] xyCoords1 = {xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord, xy1200CanvasCoordinates.xCoord, xy550CanvasCoordinates.yCoord,};
+      int[] xyCoords2 = {xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord};
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
+      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
+    }
+
+    private void DrawBasicRectangularWorkspaceOnCustomLayerStyleWithCalibratedScale()
+    {
+      int[] xyCoords1 = { xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord, xy1200CanvasCoordinates.xCoord, xy550CanvasCoordinates.yCoord, };
+      int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _settingsStyleHelper.CreateNewStyleWithParameters();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
+      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
+    }
   }
 }

@@ -68,8 +68,32 @@
     // xy500 Coordinates
     "xCoord": 500,
     "yCoord": 500
+  },
+  {
+    // xy550 Coordinates
+    "xCoord": 550,
+    "yCoord": 550
+  },
+  {
+    // xy450 Coordinates
+    "xCoord": 450,
+    "yCoord": 450
+  },
+  {
+    // xy700 Coordinates
+    "xCoord": 700,
+    "yCoord": 700
+  },
+  {
+    // xy900 Coordinates
+    "xCoord": 900,
+    "yCoord": 900
+  },
+  {
+    // xy1200 Coordinates
+    "xCoord": 1200,
+    "yCoord": 1200
   }
-
 ]
 
 
