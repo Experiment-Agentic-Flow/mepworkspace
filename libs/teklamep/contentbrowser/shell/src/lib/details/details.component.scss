@@ -4,6 +4,7 @@
   height: 100%;
   width: 100%;
   display: grid;
+  position: relative;
   box-sizing: border-box;
   background: $col_gray_half;
   grid-template-columns: 250px 1fr 250px;
@@ -15,33 +16,63 @@
   border: 1px solid $col_gray_3;
   overflow: auto;
 
-  .filters-area {
-    padding: 8px;
-    grid-area: filters;
-    overflow: auto;
-
-    ::ng-deep .filters-container {
-      padding: 0px 8px 8px 8px;
-      ::ng-deep .dx-field {
-        padding: 8px;
-        margin: 0px;
-        border: 1px solid $col_gray_1;
-        box-sizing: border-box;
+  .filters-elements {
+    .filters-button {
+      display: none;
+      left: calc(100% - 518px);
+      position: absolute;
+      top: 5px;
+      margin-top: 7px;
+      z-index: 50;
+      border: 0;
+      font-size: 12px;
+      line-height: 16px;
+      text-align: center;
+      color: white;
+      background-color: $col_trimble_blue_mid;
+      width: 80px;
+      height: 24px;
+      &:hover {
+        background-color: $col_trimble_blue_light;
       }
-      :last-child {
-        order: 0 !important;
+      &:active {
+        background-color: $col_trimble_blue;
+        border-color: inherit;
+      }
+      &:focus {
+        outline: 0;
+      }
+    }
+
+    .filters-area {
+      padding: 8px;
+      grid-area: filters;
+      overflow: auto;
+
+      ::ng-deep .filters-container {
+        padding: 5px 8px 8px 8px;
+        ::ng-deep .dx-field {
+          padding: 8px;
+          margin: 0px;
+          border: 1px solid $col_gray_1;
+          box-sizing: border-box;
+        }
+        :last-child {
+          order: 0 !important;
+        }
       }
     }
   }
 
   .products-area {
-    padding: 8px;
+    padding: 9px;
     grid-area: products;
     ::ng-deep .list-container {
       background-color: $col_gray_half;
       height: 100%;
       .filter-label {
-        margin-bottom: 16px;
+       padding: 5px;
+       margin-bottom: 17px;
       }
       .loading-screen-container {
         margin-top: 32px;
@@ -52,10 +83,14 @@
   .details-area {
     grid-area: details;
     ::ng-deep .details-container {
-      padding: 16px 8px 8px 8px;
+     padding: 11px 8px 9px 8px;
       .dx-tabpanel {
         .dx-tabs-wrapper {
           background-color: $col_gray_half;
+        }
+        .dx-tab {
+          border-radius: 5px;
+          margin-bottom: 6px;
         }
       }
     }
@@ -77,13 +112,31 @@
   scrollbar-width: thin;
 }
 
-@media screen and (max-width: 878px) {
-  .details-area {
-    display: none;
+@media screen and (max-width: 999px), screen and (max-height: 502px) {
+  .filters-elements {
+    grid-area: products !important;
+
+    .filters-button {
+      display: block !important;
+    }
+
+    .filters-area {
+      overflow-y: auto;
+      left: calc(100% - 518px);
+      position: absolute;
+      z-index: 50;
+      top: 36px;
+      padding: 15px;
+      width: 264px;
+      height: calc(100% - 50px);
+      max-height: 500px;
+      background-color: white;
+      box-shadow: 3px 3px 3px $col_gray_1;
+    }
   }
 
   .details-container {
-    grid-template-columns: auto;
-    grid-template-areas: 'filters products';
+    grid-template-columns: auto 420px;
+    grid-template-areas: 'products details';
   }
 }
