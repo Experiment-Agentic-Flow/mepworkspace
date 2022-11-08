@@ -57,6 +57,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public enableWbsQuantities = true;
     public enableKeyQuantityTypes = true;
+    public enableRateTables = true;
 
     public testAssembly123: boolean;
     public testAssemblyShowEnd: boolean;
