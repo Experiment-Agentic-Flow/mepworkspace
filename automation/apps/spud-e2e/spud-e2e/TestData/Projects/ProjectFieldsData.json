@@ -4,6 +4,7 @@
     "EndDate": "10/01/2036",
     "InternalProjectId": "SPUD_Internal_Project_Id",
     "InviteEmail": "SPUD@SPUD.com",
+    "NoProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
     "ProjectName": "SPUD_Project_",
     "StartDate": "10/01/2035",
     "URLContains": "shared"

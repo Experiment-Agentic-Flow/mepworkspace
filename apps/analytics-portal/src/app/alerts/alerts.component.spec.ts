@@ -7,7 +7,6 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { AlertsComponent } from './alerts.component';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { BehaviorSubject, of, Subscription } from 'rxjs';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
@@ -21,6 +20,7 @@ import { MockErrorService } from '../../testing/mocks/mock-error.service';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
+import { ResponseModel } from '../models/responses/response-model';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;

@@ -21,7 +21,7 @@ test.describe('Element Selector basic tests', () => {
 
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
-    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode);
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, null,null,null,"Round");
     await pageObject.navigateToUrl(computedUrl);
   });
 
@@ -30,7 +30,7 @@ test.describe('Element Selector basic tests', () => {
   });
 
   test('Test if the number of filters is different for flowpath open mode', async ({ page }) => {
-    const computedUrl = pageObject.computeUrl(accessToken);
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, null,null,null,"Round");
     await page.goto(computedUrl);
 
     const filters = await pageObject.getFilters();
@@ -57,7 +57,7 @@ test.describe('Element Selector basic tests', () => {
     const shapeFilter = await pageObject.getFilter(pageObject.shapeId);
     const disciplineInput = await pageObject.getFilterInput(pageObject.disciplineId);
     const shapeInput = await pageObject.getFilterInput(pageObject.shapeId);
-    const computedUrl = pageObject.computeUrl(accessToken, null, null, null, null, 'test');
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, null, null, 'test', 'Round');
     await page.goto(computedUrl);
 
     await expect(shapeFilter).toHaveClass(ClassNames.disabledClass);
