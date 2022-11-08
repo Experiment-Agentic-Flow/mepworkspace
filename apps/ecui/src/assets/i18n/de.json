@@ -814,7 +814,8 @@
         "okButton": "nl - Ok",
         "Takeoff2D": "nl - 2D Takeoff",
         "pressToLink": "nl - Press to link",
-        "linked": "nl - Linked"
+        "linked": "nl - Linked",
+        "emptyStateInnerText":"nl - Select anywhere within an estimate item row to associate dimension variables."
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
