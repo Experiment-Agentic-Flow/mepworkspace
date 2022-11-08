@@ -1,7 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAddItemComponentReadyEventArgs, TakeoffCommittedEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -45,6 +48,7 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoFittingsToggled$: EMPTY,
       selectedLineItem$: EMPTY,
       userId$: of(undefined),
+      hvacIndustryEnabled$: EMPTY,
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},

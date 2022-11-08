@@ -14,3 +14,50 @@ export class LabEqCrewDto {
     isDeleted: boolean;
     lastModified: Date;
 }
+
+export class MockLabEqCrewDto {
+  static getMockCrews(): LabEqCrewDto[] {
+    //TODO: replace these mock crews with real data when ready
+    const crews: LabEqCrewDto[] = [];
+
+    let crew = new LabEqCrewDto();
+    crew.crewMembers = [];
+    crew.code = "carp";
+    crew.name = "Carpentry";
+    let member = new CrewMember();
+    member.quantity = 3;
+    member.tradeId = "carp"
+    crew.crewMembers.push(member);
+    member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "lab"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.crewMembers = [];
+    crew.code = "lab";
+    crew.name = "Labor";
+    member = new CrewMember();
+    member.quantity = 3;
+    member.tradeId = "lab"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.crewMembers = [];
+    crew.code = "conc";
+    crew.name = "Concrete";
+    member = new CrewMember();
+    member.quantity = 2;
+    member.tradeId = "conc"
+    crew.crewMembers.push(member);
+    member = new CrewMember();
+    member.quantity = 2;
+    member.tradeId = "lab"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    return crews;
+  }
+}

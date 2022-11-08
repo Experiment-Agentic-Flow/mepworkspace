@@ -7,6 +7,7 @@
       *ngIf="showFavoritesTakeoff"
       id="favoritesTakeoffBtn"
     ></dxi-item>
+    <dxi-item *ngIf="showDuctworkTakeoff" [template]="'ductworkTemplate'" location="before"></dxi-item>
     <dxi-item
       [template]="'assembliesTakeoffTemplate'"
       location="before"
@@ -27,6 +28,19 @@
       >
         <i class="ticons ticons-star_border toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('favoritesTakeoff') }}</span>
+      </a>
+    </div>
+
+    <div *dxTemplate="let data of 'ductworkTemplate'">
+      <a
+        id="ductworkTakeoff"
+        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
+        [class.disabled]="isAddTakeoffDisabled"
+        [class.active]="activeToolbarItem == toolbarOptions.ductwork"
+        (click)="onTakeoffToolbarItemClick(toolbarOptions.Ductwork)"
+      >
+        <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/ductwork.svg"></svg-icon>
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('ductwork') }}</span>
       </a>
     </div>
 
