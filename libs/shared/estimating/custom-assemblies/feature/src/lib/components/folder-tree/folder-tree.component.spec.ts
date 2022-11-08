@@ -753,6 +753,7 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
 
       expect(component.assembliesFoldersDataSource).toBeDefined();
+      expect(component.assembliesFoldersDataSource).not.toBeNull();
       expect((component.assembliesFoldersDataSource as DataSource).store().key()).toEqual('id');
       const items = [];
       (component.assembliesFoldersDataSource as DataSource)
