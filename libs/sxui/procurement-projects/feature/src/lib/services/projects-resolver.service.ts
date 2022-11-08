@@ -12,11 +12,15 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SxuiProjectsFacade, private stateService: StateService) { }
+  constructor(
+    private actions$: Actions,
+    private projectsFacade: SxuiProjectsFacade,
+    private stateService: StateService
+  ) {}
 
   resolve() {
-    this.stateService.license$.pipe(filter((license) => !!license)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.sku);
+    this.stateService.license$.subscribe((license) => {
+      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();
       this.stateService.loadMyDistributors();
     });
