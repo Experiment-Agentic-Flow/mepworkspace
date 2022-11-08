@@ -16,6 +16,10 @@ export class UserAppSettingManager {
   userAppData: UserAppDataViewModel;
 
   constructor(private stateService: StateService) {
+    this.initialize();
+  }
+
+  public initialize(){
     //this subscribe the changes and keep local userAppData with latest changes
     this.stateService.userSettings$.pipe().subscribe((data) => {
       this.userAppData = new UserAppDataViewModel();
