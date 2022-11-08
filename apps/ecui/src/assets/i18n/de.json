@@ -481,6 +481,11 @@
       "importFieldLabels": "nl - Import Field Labels",
       "fieldLabelOptions": "nl - Field Label Options"
     },
+    "mergeLibrary": {
+      "mergeCostLibrary": "nl - Merge Cost Library",
+      "noCostLibrariesFound": "nl - No other Cost Libraries found",
+      "merge": "nl - Merge"
+    },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
@@ -571,7 +576,9 @@
       "deleteConfirmationTitle": "nl - Confirm Delete Assembly",
       "deleteConfirmationDescription": "nl - Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
       "importConfirmationMessage": "nl - Items Imported Successfully.",
-      "importErrorMessage": "nl - Invalid file or no item data found. No items imported."
+      "importErrorMessage": "nl - Invalid file or no item data found. No items imported.",
+      "mergeConfirmationMessage": "nl - Items Merged Successfully.",
+      "mergeErrorMessage": "nl - No item data found. No items merged."
    },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "nl - Confirm Delete Member",
@@ -807,7 +814,8 @@
         "okButton": "nl - Ok",
         "Takeoff2D": "nl - 2D Takeoff",
         "pressToLink": "nl - Press to link",
-        "linked": "nl - Linked"
+        "linked": "nl - Linked",
+        "emptyStateInnerText":"nl - Select anywhere within an estimate item row to associate dimension variables."
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",

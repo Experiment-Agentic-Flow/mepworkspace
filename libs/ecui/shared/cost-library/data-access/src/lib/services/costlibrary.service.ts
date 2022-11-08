@@ -62,4 +62,9 @@ export class CostLibraryService extends CrudService {
   removeWbs (id:string, input : string[]): Observable<LibraryDataDto>{
     return this.patch<LibraryDataDto>(`wbs/${id}`,input);
   }
+
+  mergeCostLibrary(sourceId:string, destinationId: string): Observable<LibraryDataDto> {
+    return this.postRequest<LibraryDataDto>(`merge/${destinationId}`, JSON.stringify(sourceId));
+  }
+
 }

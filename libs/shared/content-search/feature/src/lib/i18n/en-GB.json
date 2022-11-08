@@ -17,6 +17,12 @@
                 "title": "Begin Your Search",
                 "message": "Use category drilldowns or a keyword to begin searching"
             }
+        },
+        "resultsFilterPanel": {
+            "applyFilters": "Apply Filters",
+            "apply": "Apply",
+            "cancel": "Cancel",
+            "close": "Close"
         }
     }
 }

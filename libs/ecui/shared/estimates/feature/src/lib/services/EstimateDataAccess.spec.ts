@@ -14,9 +14,9 @@ describe(EstimateDataAccess.name, () => {
         update: (value: MEPEstimateDto) => of(value)
     };    
     const eiSvc = <any>{
-        batchdelete(request: any) { return of(request) },
+       // batchdelete(request: any) { return of(request) },
         delete: (id: any) => of(true),
-        batchaddOldTakeoffService(request: any) { return of(request) },
+       // batchaddOldTakeoffService(request: any) { return of(request) },
         add: (dto: any) => of(dto),
         addEstimateItems: (value: string[]) => of([])
     };
@@ -141,7 +141,7 @@ describe(EstimateDataAccess.name, () => {
         subject.batchDeleteEnd();
 
         // eiSvc error
-        spyOn(eiSvc, 'batchdelete').and.returnValue(throwError('error') as any);
+       // spyOn(eiSvc, 'batchdelete').and.returnValue(throwError('error') as any);
         subject.batchDeleteBegin();
         subject.deleteItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowDelete);
         subject.batchDeleteEnd();
@@ -197,7 +197,7 @@ describe(EstimateDataAccess.name, () => {
         spyOn(eiSvc, 'add').and.returnValue(throwError('error') as any);
         subject.addItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowAdd);
 
-        spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(throwError('error') as any);
+        //spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(throwError('error') as any);
         subject.batchAddBegin();
         subject.addItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), ChangeMethod.RowAdd);
         subject.batchAddEnd();
@@ -243,7 +243,7 @@ describe(EstimateDataAccess.name, () => {
         spyOn(eiSvc, 'add').and.returnValue(throwError('error') as any);
         subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
 
-        spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(throwError('error') as any);
+       // spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(throwError('error') as any);
         subject.batchUpdateBegin();
         subject.updateItem(TypeId.EstimateItem, new EstimateItem(estimate, 'item'), 'description', trackableChangeUpdate, ChangeMethod.RowUpdate);
         subject.batchUpdateEnd();

@@ -24,7 +24,10 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-
+  private  readonly providerBodyFilter: ViewBodyFilter = {
+    property: 'provider',
+    values: ['stabi'],
+  };
   constructor(private helpers: ServiceHelper) {}
 
 
@@ -38,7 +41,7 @@ export class ContentService implements IContentService {
   getManufacturersAndProductLines(
     discipline: string,
     fitting: string,
-    isBatchChanges: boolean
+    shape: string
   ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
@@ -46,23 +49,35 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle' 
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
     };
+
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape.toLowerCase()],
+    };
+
     let manufacturersList = [];
-    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
-      map((data) => (data as any)?.classifications.items),
+    return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
+      disciplineFilter,
+      fittingsFilter,
+      shapeFilter,
+    ]).pipe(
+      map((data) => {
+        return (data as any)?.classifications?.items;
+      }),
       mergeMap((manufacturers) => {
-        if (!manufacturers) {
+        if (!manufacturers || manufacturers.length === 0) {
           return of([]);
         }
         const requests = [];
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(PropertyConstants.ProductLine, [
+            this.getComponentClassifications(PropertyConstants.ProductLine, [
               disciplineFilter,
               fittingsFilter,
               { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
@@ -102,16 +117,12 @@ export class ContentService implements IContentService {
     fitting: string,
     discipline: string,
     shape: string,
-    productLine: string,
-    isBatchChanges: boolean
+    productLine: string
   ): Observable<any> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
+
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle'
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
@@ -120,13 +131,25 @@ export class ContentService implements IContentService {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape],
+    };
+    let bodyFilters = [shapeFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
+        // the discipline is verify local till the number of filters for a request will increase
         if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
+          return data.filter(
+            (item) =>
+              !item.product.type.toLocaleLowerCase().includes('saddle') &&
+              item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+          );
         }
-        return data;
+        return data.filter(
+          (item) => item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+        );
       })
     );
   }
@@ -172,17 +195,13 @@ export class ContentService implements IContentService {
    * @param viewBodyFilters
    */
   getAllSearchComponents(searchValue: string, viewBodyFilters: ViewBodyFilter[]): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
     const componentGroupFilter: ViewBodyFilter = {
       property: PropertyConstants.ComponentGroup,
       values: ['Accessories', 'Electrical Equipment', 'Hangers', 'Mechanical Equipment', 'Valves'],
     };
     const bodyParameters = this.helpers.createSearchBodyParameters(searchValue, [
       ...viewBodyFilters,
-      providerBodyFilter,
+      this.providerBodyFilter,
       componentGroupFilter,
     ]);
     return this.helpers.httpPost(this.helpers.getComponentsSearchUrl(), bodyParameters).pipe(
@@ -210,12 +229,29 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
+  }
+
+  /**
+   * Get an unique set of classification property based on body filters
+   * @param classifyBy Property to get
+   * @param bodyFilters additional filters
+   */
+  getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
+    return this.getView(bodyFilters).pipe(
+      mergeMap((result) => {
+        if (!result) {
+          return of([]);
+        }
+        ContentService.viewId = result.viewId;
+        return this.helpers.httpPost(
+          this.helpers.getComponentClassificationUrl(result.viewId, classifyBy),
+          bodyParameters
+        );
+      })
+    );
   }
 
   /**
@@ -260,11 +296,7 @@ export class ContentService implements IContentService {
     if (!viewBodyFilters || !viewBodyFilters.length) {
       return;
     }
-    const stabiViewFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    viewBodyFilters.push(stabiViewFilter);
+    viewBodyFilters.push(this.providerBodyFilter);
     const viewBodyParameters = this.helpers.createViewBodyParameters(viewBodyFilters);
     const viewName = `view${this.helpers.composeViewName(viewBodyFilters)}`;
     return this.helpers.httpPost<any>(this.helpers.getViewCreationUrl(viewName), viewBodyParameters);
@@ -306,7 +338,6 @@ export class ContentService implements IContentService {
    * @returns
    */
   getDimensionsForUnspecifiedPLs(category: string): Observable<Dimension> {
-
     return this.helpers.httpGet<Dimension>(this.helpers.getPredefinedServiceUrl(category));
   }
   /**
