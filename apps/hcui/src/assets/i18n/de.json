@@ -535,7 +535,8 @@
     "favoritesTakeoff": "Favoriten",
     "assembliesTakeoff": "Baugruppe",
     "library": "Bibliothek",
-    "customItemText": "Benutzerdefinierte Artikel"
+    "customItemText": "Benutzerdefinierte Artikel",
+    "ductwork": "Rohrleitungen"
   },
   "sharedAnnotationsDataAccess": {
     "split": {

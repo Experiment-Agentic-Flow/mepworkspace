@@ -20,7 +20,6 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared-projects-desktop-ui/projects/feature').then((m) => m.SharedProjectsDesktopUiProjectsFeatureModule),
     canActivate: [ConnectLicenseIdGuard, MepAuthenticateGuard],
-    resolve: { ProjectsResolverService },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
