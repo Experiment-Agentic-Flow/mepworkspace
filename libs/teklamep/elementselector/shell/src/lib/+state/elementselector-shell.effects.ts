@@ -174,16 +174,22 @@ export class ElementSelectorEffects {
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
-        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting).pipe(
-          map((manufacturerQueryResult) =>
-            manufacturerQueryResult.length !== 0
-              ? actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: false,
-                })
-              : noContentAction
+        return this.contentService
+          .getManufacturersAndProductLines(
+            storeFilters.discipline,
+            storeFilters.fitting,
+            storeFilters.shape.name
           )
-        );
+          .pipe(
+            map((manufacturerQueryResult) => {
+              return manufacturerQueryResult && manufacturerQueryResult.length !== 0
+                ? actions.loadManufacturersSuccess({
+                    manufacturers: manufacturerQueryResult,
+                    noContent: false,
+                  })
+                : noContentAction;
+            })
+          );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )

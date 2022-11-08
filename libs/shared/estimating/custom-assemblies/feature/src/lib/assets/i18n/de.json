@@ -19,6 +19,8 @@
     "failureSaveAssembly": "Baugruppe wurde nicht gespeichert",
     "createAssemblyButton": "Baugruppe erstellen",
     "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
+    "assemblyMovedSuccess": "Baugruppe wurde erfolgreich verschoben",
+    "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
     "closeButton": "Schliessen"

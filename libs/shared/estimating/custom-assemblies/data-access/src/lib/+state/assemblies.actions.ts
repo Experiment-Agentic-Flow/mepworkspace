@@ -81,9 +81,7 @@ export const getAssemblySuccess = createAction('[Assemblies] GetAssemblySuccess'
 export const getAssemblyFailure = createAction('[Assemblies] GetAssemblyFailure', props<{ error: any }>());
 
 export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
-
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
-
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
 
 export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
@@ -115,6 +113,13 @@ export const searchForTopazItemsFailure = createAction(
   '[Assemblies] Search Topaz Items Failure',
   props<{ error: any }>()
 );
+
+export const moveAssembly = createAction(
+  '[Assemblies] Move Assembly',
+  props<{ assemblyId: string; destinationFolderId: string }>()
+);
+export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success');
+export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const editFolder = createAction(
   '[Assemblies] Edit Folder',

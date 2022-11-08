@@ -657,6 +657,33 @@ export class PropertiesTableComponentMocks {
     },
   ];
 
+  static readonly valuesForEditPropertiesManyEntries = [
+    {
+      disabled: false,
+      displayValue: PropertiesTableComponentMocks.valuePPSUCoupling,
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: PropertiesTableComponentMocks.valuePPSUCoupling,
+    },
+    {
+      disabled: false,
+      displayValue: PropertiesTableComponentMocks.typeCross,
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: PropertiesTableComponentMocks.typeCross,
+    },
+    {
+      disabled: false,
+      displayValue: PropertiesTableComponentMocks.valueBrassCoupling,
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: PropertiesTableComponentMocks.valueBrassCoupling,
+    },
+  ];
+
   static readonly valuesForEditPropertiesWithoutSelectedValue = [
     {
       disabled: false,
@@ -691,7 +718,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Gets event for preselection
-   * 
+   *
    * @param items test items
    * @param datasource test datasource
    * @returns event
@@ -699,17 +726,17 @@ export class PropertiesTableComponentMocks {
   static getEventForPreselection(items, datasource) {
     return {
       component: {
-        option: (prop:string) => (prop === 'items') ? items : datasource,
+        option: (prop: string) => (prop === 'items' ? items : datasource),
         scrollTo: (index: number) => {},
         selectItem: (index: number) => {},
-        scrollToItem : (index: number) => {},
+        scrollToItem: (index: number) => {},
       },
     };
   }
 
   /**
    * Generates type
-   * 
+   *
    * @param value string
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -737,7 +764,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
-   * 
+   *
    * @param value number
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -764,7 +791,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
-   * 
+   *
    * @param value string
    * @param [disabled] = false
    * @param [softSelected] = false
@@ -793,7 +820,7 @@ export class PropertiesTableComponentMocks {
 
   /**
    * Generates diameter with sorting value
-   * 
+   *
    * @param value number
    * @param [disabled] = false
    * @param [softSelected] = false

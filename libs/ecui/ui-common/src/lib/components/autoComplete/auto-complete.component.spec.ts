@@ -326,11 +326,10 @@ describe(AutoCompleteComponent.name, () => {
     component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape } as KeyboardEvent;
     const spy1 = spyOn(component.textInput,'revertToOriginal');
-    let editSpy = spyOn(component.editingComplete,'emit');
     component.onKeyUpItem(event);
     expect(spy1).toHaveBeenCalled();
-    expect(editSpy).toHaveBeenCalled();
     component.onKeyDownItem(event, item);
+    expect(spy1).toHaveBeenCalled();
    
     component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
@@ -414,9 +413,11 @@ describe(AutoCompleteComponent.name, () => {
 
     event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
     spy = spyOn(event,'preventDefault');
+    const stopPropagationSpy = spyOn(event,'stopPropagation');
     component.onKeyUpItem(event);
 
     expect(spy).toHaveBeenCalled();
+    expect(stopPropagationSpy).toHaveBeenCalled();
 
   });
 

@@ -43,6 +43,7 @@ export abstract class StateService {
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
+  abstract hvacIndustryEnabled$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

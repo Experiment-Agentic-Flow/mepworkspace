@@ -14,14 +14,8 @@ describe('ExportProcessor', () => {
   let canvasManager: CanvasManager;
   let connection: Connection;
   let legendProcessor: LegendProcessor;
-
+  let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
-
-  const mockPdf = {
-    output: jasmine.createSpy('jsPDF.output'),
-    save: jasmine.createSpy('jsPDF.save'),
-    addImage: jasmine.createSpy('jsPDF.addImage'),
-  } as any as jsPDF;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -52,6 +46,12 @@ describe('ExportProcessor', () => {
     });
 
     exportProcessor = TestBed.inject(ExportProcessor);
+
+    mockPdf = {
+      output: jasmine.createSpy('jsPDF.output'),
+      save: jasmine.createSpy('jsPDF.save'),
+      addImage: jasmine.createSpy('jsPDF.addImage'),
+    } as any as jsPDF;
   });
 
   describe('createCanvasForExport', () => {
@@ -125,6 +125,7 @@ describe('ExportProcessor', () => {
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
+      expect(canvas.backgroundColor).toEqual('white');
       expect(backgroundImage.left).toEqual(40);
       expect(backgroundImage.top).toEqual(80);
 
@@ -396,49 +397,38 @@ describe('ExportProcessor', () => {
     });
   });
 
-  describe('exportCanvasToSvgPdf', () => {
-    it('should return the exported canvas as svg in a document', async () => {
+  describe('exportCanvasToPdf', () => {
+    it('should return the exported canvas as JPEG in a document', async () => {
+      const dataUrl = 'data:image/jpeg;base64,iVBORw0KGgoAA...';
+
       (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
         Object.assign(mockPdf, orientation, px, format);
         return mockPdf;
       });
 
       const canvas = {
-        getHeight: jasmine.createSpy('canvas.getHeight'),
-        getWidth: jasmine.createSpy('canvas.getWidth'),
-        toSVG: jasmine.createSpy('canvas.toSVG'),
-      } as any as fabric.Canvas;
-
-      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
-        Object.assign(canvas, options);
-        return canvas;
-      });
-
-      const result = await exportProcessor.exportCanvasToSvgPdf(canvas);
-
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('exportCanvasToPngPdf', () => {
-    it('should return the exported canvas as svg in a document', async () => {
-      (libs.jsPDF as any as jasmine.Spy).and.callFake(function (orientation, px, format) {
-        Object.assign(mockPdf, orientation, px, format);
-        return mockPdf;
-      });
-      const canvas = {
-        getHeight: jasmine.createSpy('canvas.getHeight'),
-        getWidth: jasmine.createSpy('canvas.getWidth'),
-        toDataURL: jasmine.createSpy('canvas.toDataURL'),
+        getHeight: jasmine.createSpy('canvas.getHeight').and.returnValue(100),
+        getWidth: jasmine.createSpy('canvas.getWidth').and.returnValue(200),
+        toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl),
+        width: 500,
+        height: 400,
       } as any as fabric.Canvas;
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
 
-      const result = await exportProcessor.exportCanvasToPngPdf(canvas);
+      const result = await exportProcessor.exportCanvasToPdf(canvas);
 
-      expect(result).toBeTruthy();
+      expect(result).toBe(mockPdf);
+      expect(mockPdf.addImage as any).toHaveBeenCalledWith(
+        dataUrl,
+        'JPEG',
+        0,
+        0,
+        132.29,
+        105.83
+      );
     });
   });
 });

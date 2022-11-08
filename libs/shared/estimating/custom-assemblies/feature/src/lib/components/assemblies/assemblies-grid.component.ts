@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -12,10 +12,9 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -24,16 +23,18 @@ import { take } from 'rxjs/operators';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  hasNoFolders: boolean;
 
+  hasNoFolders: boolean;
   hasAssemblies = false;
   isSpinnerVisible = false;
-
   gridOptions: MEPGridOptions;
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
+  draggedRowIndex = -1;
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() dragAndDropGroup = 'none';
 
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -63,6 +64,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       } else {
         this.selectedFolderValue = null;
         this.clearDataSource();
+      }
+    });
+
+    this.assembliesFacade.isAssemblyMovedSuccessfully$.pipe(takeUntil(this.unsubscribe$)).subscribe((wasMoved) => {
+      if (wasMoved && this.draggedRowIndex >= 0) {
+        this.mepGrid.dxGrid.instance.deleteRow(this.draggedRowIndex);
       }
     });
   }
@@ -155,6 +162,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.createAssemblyButton(),
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.rowDragging = {
+      group: this.dragAndDropGroup,
+      allowDropInsideItem: false,
+      allowReordering: false,
+      showDragIcons: false,
+      onDragStart: this.onDragStart,
+      container: '#assembliesGrid',
+    };
   }
 
   setToolbarItems() {
@@ -169,6 +184,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
+
+  onDragStart = (e) => {
+    this.draggedRowIndex = e.fromIndex;
+    const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
+    this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

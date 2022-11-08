@@ -1,0 +1,82 @@
+<div id="forecast-selection-container">
+    <div class="forecast-header">
+        <h4>
+            Forecast Model Settings
+        </h4>
+    </div>
+
+    <div class="forecast-selector">
+        <div class="form-container">
+            <form [formGroup]="forecastForm" class="forecast-form" (ngSubmit)="submit()" ngNativeValidate>
+                <!-- <div class="aggregation">
+                    <!- May not be needed ->
+                    <label for="forecastAggregation">Aggregation Level</label>
+
+                    <div>
+                        <input id="forecast-commodity-aggregation" type="radio"  value="ThirtyDays" name="forecastAggregation"
+                            formControlName="forecastAggregation">
+                        <label for="forecast-commodity-aggregation" class="radio-label">Commodity</label>
+                    </div>
+                </div> -->
+
+                <div class="product-or-commodity">
+                    <label for="forecastProductOrCommodity">Product or Commodity to Model</label>
+
+                    <ng-select
+                        id="forecast-product-or-commodity"
+                        formControlName="forecastProductOrCommodity"
+                        [items]="itemList"
+                        [multiple]="false"
+                    >
+                        <ng-template ng-option-tmp let-item="item">
+                            <div title="{{item}}">{{item}}</div>
+                        </ng-template>
+                    </ng-select>
+                </div>
+
+                <div class="forecast-date-range">
+                    <label for="forecastDateRange">Date Range to Build Model On</label>
+
+                    <input type="text"
+                        placeholder="Daterangepicker"
+                        class="form-control"
+                        id="forecast-date-range"
+                        name="forecastDateRange"
+                        formControlName="forecastDateRange"
+                        bsDaterangepicker
+                        [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
+                        (bsValueChange)="validateDateRange($event)" >
+                        <label *ngIf="!validDateRange" style="color: red;" for="forecastDateRange">
+                            Please choose dates prior to today, and dates that have atleast 7 days between them.
+                        </label>
+                </div>
+
+                <div class="forecast-prediction-window">
+                    <label for="forecastPredictionRange">Forecast Prediction Range</label>
+
+                    <div>
+                        <input id="30-day-prediction-range" type="radio"  value="30" name="forecastPredictionRange"
+                            formControlName="forecastPredictionRange" class="radio-button">
+                        <label for="30-day-prediction-range" class="radio-label">30 Days</label>
+                    </div>
+
+                    <div>
+                        <input id="60-day-prediction-range" type="radio" value="60" name="forecastPredictionRange"
+                            formControlName="forecastPredictionRange" class="radio-button">
+                        <label for="60-day-prediction-range" class="radio-label">60 Days</label>
+                    </div>
+
+                    <div>
+                      <input id="90-day-prediction-range" type="radio" value="90" name="forecastPredictionRange"
+                          formControlName="forecastPredictionRange" class="radio-button">
+                      <label for="90-day-prediction-range" class="radio-label">90 Days</label>
+                    </div>
+                </div>
+
+                <div class="submit">
+                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid || !validDateRange" type="submit">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

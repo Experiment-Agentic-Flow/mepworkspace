@@ -3,6 +3,7 @@
 #search-bar-view {
   display: flex;
   flex: 1 1 100%;
+  align-items: center;
 }
 
 .search-container {
@@ -36,16 +37,24 @@
   font-size: 16px;
 }
 
-#btnSearch{
-  height: auto;
+#btnSearch {
+  height: 32px;
   border-bottom-right-radius: 10px;
   border-top-right-radius: 10px;
   padding: 0px 10px;
 }
 
 #filterSearch {
-  height: 32px;
-  
+  height: 24px;
+  width: 24px;
+  padding: 0px;
+  border-radius: 4px;
+  margin-left: 5px;
+
+  i {
+    line-height: 1.5;
+  }
+
   &:hover {
     background-color: transparent;
     border-color: transparent;
@@ -54,4 +63,17 @@
   &:focus {
     box-shadow: none;
   }
+
+  &.filter-panel-open {
+    background-color: #EEF3F6;
+
+    i {
+      color: #0063A3;
+    }
+  }
+}
+
+.filter-icon {
+  background: $col_gray_1;
+  padding: 6px 3px 0px 3px;
 }

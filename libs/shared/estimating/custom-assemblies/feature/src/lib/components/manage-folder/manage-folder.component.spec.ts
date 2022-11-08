@@ -1,10 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
+import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageFolderComponent } from './manage-folder.component';
 
@@ -32,7 +34,7 @@ describe('ManageFolderComponent', () => {
         },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       ],
-      declarations: [ManageFolderComponent],
+      declarations: [ManageFolderComponent, MockDirective(SpinnerDirective)],
     }).compileComponents();
   });
 
@@ -333,6 +335,34 @@ describe('ManageFolderComponent', () => {
       fixture.detectChanges();
 
       expect(component.manageFolderForm.get('folderName').value).toBe('new');
+      expect(component.isDisabledSaveButton).toBeTruthy();
     });
   });
+
+  it('save button should be enabled when the value is not the same with current value', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isEditFolder = true;
+    component.parentFolder = {
+      id: '123',
+      parentId: null,
+      path: 'pp',
+      folderName: 'folderNameTest',
+      hasItems: false,
+    };
+
+    fixture.detectChanges();
+    component.ngOnChanges();
+    let folderNameControl = component.manageFolderForm.get('folderName');
+    expect(component.isDisabledSaveButton).toBeTrue();
+
+    folderNameControl.setValue('folderNameTest1');
+    fixture.detectChanges();
+    tick(500);
+    expect(component.isDisabledSaveButton).toBeFalse();
+
+  }));
+
+
 });

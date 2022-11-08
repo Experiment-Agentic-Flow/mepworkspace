@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
@@ -10,6 +11,7 @@ export abstract class StateService {
   abstract currentAnnotationQuantities$;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
+  abstract selectedEstimate$: Observable<Estimate>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
@@ -17,6 +19,8 @@ export abstract class StateService {
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
+  abstract hvacIndustryEnabled$: Observable<boolean>;
+
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
@@ -50,6 +50,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   isSpinnerVisible: boolean;
+  showDuctworkTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
@@ -92,8 +93,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         filter(
           (isAnnotationGroupDeleted) =>
-            isAnnotationGroupDeleted &&
-            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+            isAnnotationGroupDeleted && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
         ),
         takeWhile(() => this.alive)
       )
@@ -108,6 +108,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.showDuctworkTakeoff$ = combineLatest([
+      this.stateService.hvacIndustryEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([hvacIndustryEnabled, selectedEstimate]) => {
+        return hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/;
+      })
+    );
 
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
 
@@ -134,7 +143,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([
+      this.stateService.isDevAddTakeoffSagaEnabled$,
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+    ])
       .pipe(
         take(1),
         filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)

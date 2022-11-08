@@ -221,4 +221,23 @@ describe('AssembliesService', () => {
       expect(result[0].path).toEqual(editedFolder.path);
     });
   });
+
+  describe('moveAssembly', () => {
+    it('should call put method on files', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.moveAssembly('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/files');
+      request.flush('');
+
+      expect(request.request.method).toEqual('PUT');
+      expect(result.length).toEqual(1);
+    });
+  });
 });
