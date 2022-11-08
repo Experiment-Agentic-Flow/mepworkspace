@@ -1,14 +1,13 @@
 using MEP.automation.authentication.Helper;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Pages;
 using System;
 using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
-using MEP.automation.project.Pages;
 
 namespace spud_e2e.Hooks
 {
@@ -44,10 +43,18 @@ namespace spud_e2e.Hooks
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new LoginHelper(webDriverManager).LoginToSite(
-          login.UserName,
-          login.Password);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
+          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
+
+          string url = ConfigurationHelper.EnvironmentConfiguration.BaseUrl;
+          foreach (UrlQueryParam queryParam in login.AdditionalUrlQueryParams)
+          {
+            // Pass in the license id
+            url += $"?{queryParam.Name}={queryParam.Value}";
+          }
+          // This call is required because the UI is expecting for the licenseId to be passed in the url
+          webDriverManager.WebDriver.Navigate().GoToUrl(url);
+
           _projectsPage.WaitUntilCreateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
@@ -59,13 +66,6 @@ namespace spud_e2e.Hooks
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/")
-      {
-        var _projectsPage = new ProjectsPage(webDriverManager);
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        _projectsPage.WaitUntilCreateButtonVisible();
-      }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 

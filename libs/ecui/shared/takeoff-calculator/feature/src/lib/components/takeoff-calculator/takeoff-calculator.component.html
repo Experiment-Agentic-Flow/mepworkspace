@@ -30,7 +30,7 @@
             rightTextSize="12px"
             [isCssMedium]="true"
             [restoreFocusOnError]="false"
-            [isReadOnly]="item.isReadOnly"
+            [isReadOnly]="item.linked"
             (focus)="onFocus(item)"
             (editingComplete)="onChangeVariableValue(item)"
           >
@@ -163,17 +163,7 @@
               </tertiary-button>
             </div>
             <div *ngIf="enableTakeoff2D" class="col-auto">
-              <primary-button
-                id="takeoff-calculator-takeoff2D-button"
-                text="{{tl('takeoff2DButton')}}"
-                title="{{tl('takeoff2DButton')}}"              
-                [rightIcon]="false"
-                height="2.5em"
-                isButtonMedium="true"
-                [disabled]="disabledAddSubtract"
-                (onButton)="onTakeoff2DClicked()"
-              >
-              </primary-button>
+              <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
             </div>
           </div>
         </div>
@@ -188,10 +178,24 @@
           [isHorizontal]="false"
           maxTextWidth="320px"
           [title]="'No Estimate Item Selected'"
-          [innerText]="'Select anywhere within an estimate item row to show its formula.'"
+          [innerText]="tl('takeoffCalculator.emptyStateInnerText')"
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
       </div>
+
+      <div class="flex-row d-flex justify-content-center">
+        <div *ngIf="enableTakeoff2D" class="col-auto">
+          <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
+        </div>   
+      </div>
+
+    </ng-template>
+
+    <ng-template #takeoff2DButton>
+      <primary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoff2DButton')}}"
+        title="{{tl('takeoff2DButton')}}" [rightIcon]="false" height="2.5em" isButtonMedium="true"
+        (onButton)="onTakeoff2DClicked()">
+      </primary-button>
     </ng-template>
     <!-- In future, it may be required-->
     <!-- <div *ngIf="!variablesList" #noAssembliesSelected class="card h-100 mw-100">

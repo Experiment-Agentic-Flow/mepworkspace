@@ -40,4 +40,14 @@ describe('SharedUserSettingsDataAccessFacade', () => {
       sharedSettingsActions.SaveUserSettings({ payload: { canvasSettings: null } })
     );
   });
+
+  it('updateUserSettings should dispatch the action UpdateUserSettings', () => {
+    const subject = TestBed.inject(SharedUserSettingsFacade);
+
+    subject.updateUserSettings('mock-property', null);
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      sharedSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: null })
+    );
+  });
 });

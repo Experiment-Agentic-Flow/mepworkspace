@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -52,8 +52,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
-  orderCanBeSync = false;
-  isSubtitleVisible: boolean;
+  isDigitalAndChangesPending: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -63,6 +62,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
+  isAcceptAllChangesEnabled$: Observable<boolean>;
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -82,6 +82,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
+      this.setVisibilityOfAcceptAllChangesButton();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
@@ -90,7 +91,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+      this.isDigitalAndChangesPending = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -310,10 +311,18 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.synOrderButtonClicked.emit(event);
   };
 
-  public syncOrder() {
-    this.orderCanBeSync = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+  acceptAllChanges() {
+    const orderLinesIds = this.selectedOrderLines
+      .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
+      .map((orderLine) => orderLine.id);
+      
+    if (orderLinesIds.length > 0) {
+      this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
+    }
+  }
 
-    if (this.orderCanBeSync) {
+  public syncOrder() {
+    if (this.validateOrderItems()) {
       const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
       const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
       const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
@@ -348,13 +357,30 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             );
           });
         });
-    } else {
-      this.toastService.error(
-        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
-        null,
-        3000
-      );
     }
+  }
+
+  private validateOrderItems(): boolean {
+    let wrongPriceMessage: string;
+
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
+
+    if(orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+
+      this.toastService.error(wrongPriceMessage, null, 3000);
+
+      return false;
+    }
+
+    if(!orderLinesValidCostCode) {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+      return false;
+    }
+
+    return true;
   }
 
   private setVisibilityOfSyncButton() {
@@ -362,6 +388,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
+
+  private setVisibilityOfAcceptAllChangesButton() {
+    this.isAcceptAllChangesEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+  }
+
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+    return (
+      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      orderLine.supplierQuantity > 0
+    );
   }
 
   private calculateOrderTotal(field: string): Observable<number> {

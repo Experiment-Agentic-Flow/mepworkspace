@@ -5,7 +5,11 @@
         <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>
       </div>
       <div id="action-panel">
-        <mep-content-search-action-panel [options]="options.actions" (actionClicked)="onActionClicked($event)">
+        <mep-content-search-action-panel
+          [options]="options.actions"
+          (addItem)="onAddItem()"
+          (createItem)="onCreateItem()"
+        >
         </mep-content-search-action-panel>
       </div>
     </div>
@@ -17,6 +21,9 @@
     <div id="main-container">
       <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
         <mep-content-search-filter-panel></mep-content-search-filter-panel>
+      </div>
+      <div id="results-filter-panel" *ngIf="isResultsFilterPanelOpen$ | async">
+        <mep-content-search-results-filter-panel></mep-content-search-results-filter-panel>
       </div>
       <div id="search-results-panel">
         <mep-content-search-results-panel
