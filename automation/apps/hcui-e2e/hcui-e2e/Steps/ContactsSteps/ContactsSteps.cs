@@ -6,6 +6,7 @@ using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.ContactsSteps
 {
@@ -35,9 +36,9 @@ namespace hcui_e2e.Steps.ContactsSteps
     public void ThenTheContactIsCreated()
     {
       Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[0];
-      _contactsPage.NameDisplayedValue().ShouldBe(contacts.VisibleName);
-      _contactsPage.EmailDisplayedValue().ShouldBe(contacts.VisibleEmail);
-      _contactsPage.CompanyDisplayedValue().ShouldBe(contacts.VisibleCompany);
+      Assert.Equal(contacts.VisibleName, _contactsPage.NameDisplayedValue());
+      Assert.Equal(contacts.VisibleEmail, _contactsPage.EmailDisplayedValue());
+      Assert.Equal(contacts.VisibleCompany, _contactsPage.CompanyDisplayedValue());
       _contactHelper.DeleteAllContacts();
     }
 
@@ -52,7 +53,7 @@ namespace hcui_e2e.Steps.ContactsSteps
     [Then(@"the create contact is cancelled")]
     public void ThenAllTheContactsAreDeleted()
     {
-      _contactsPage.NoItemsMessageValue().ShouldBe("There are no contacts to display. Create a contact by pressing the \"Create Contact\" button.");
+      Assert.Equal("There are no contacts to display. Create a contact by pressing the \"Create Contact\" button.", _contactsPage.NoItemsMessageValue());
     }
 
     [When(@"the estimator edits a contact")]
@@ -66,9 +67,9 @@ namespace hcui_e2e.Steps.ContactsSteps
     public void ThenTheContactAreEdited()
     {
       Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[1];
-      _contactsPage.NameDisplayedValue().ShouldBe(updatedContacts.VisibleName);
-      _contactsPage.EmailDisplayedValue().ShouldBe(updatedContacts.VisibleEmail);
-      _contactsPage.CompanyDisplayedValue().ShouldBe(updatedContacts.VisibleCompany);
+      Assert.Equal(updatedContacts.VisibleName, _contactsPage.NameDisplayedValue());
+      Assert.Equal(updatedContacts.VisibleEmail, _contactsPage.EmailDisplayedValue());
+      Assert.Equal(updatedContacts.VisibleCompany, _contactsPage.CompanyDisplayedValue());
       _contactHelper.DeleteAllContacts();
     }
 

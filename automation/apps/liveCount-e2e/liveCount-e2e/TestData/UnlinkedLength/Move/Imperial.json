@@ -1,0 +1,35 @@
+[
+  {
+    // Scenario : Moved Start Point 3 Segment Run - Imperial
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "18.06 ft",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    // Scenario : Moved Interior Point 3 Segment Run - Imperial
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "19.67 ft",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    // Scenario : Moved End Point 3 Segment Run - Imperial
+    "annotationType": "LengthUnlinked",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "16.41 ft",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  }
+]

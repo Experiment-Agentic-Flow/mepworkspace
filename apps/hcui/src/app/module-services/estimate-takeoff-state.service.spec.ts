@@ -8,7 +8,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -100,9 +100,9 @@ describe('EstimateTakeoffStateService', () => {
     getTreeIdColors() {},
   };
 
-  const takeoffOrchestratorFacadeStub = <any> {
-    saveTakeoff() {}
-  }
+  const takeoffOrchestratorFacadeStub = <any>{
+    saveTakeoff() {},
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -142,8 +142,8 @@ describe('EstimateTakeoffStateService', () => {
         },
         {
           provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub
-        }
+          useFactory: () => takeoffOrchestratorFacadeStub,
+        },
       ],
     })
   );
@@ -243,7 +243,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = <any>[{id: "1234" }];
+    const expected = <any>[{ id: '1234' }];
     spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -275,7 +275,7 @@ describe('EstimateTakeoffStateService', () => {
     const result = [];
     service.currencySymbol$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual("$");
+    expect(result[0]).toEqual('$');
   });
 
   it('loadNodes() should call WbsFacade loadNodes', () => {
@@ -336,6 +336,18 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureHvacIndustry$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
@@ -526,17 +538,14 @@ describe('EstimateTakeoffStateService', () => {
   it('should call saveTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'saveTakeoff');
-    const lineItems: EstimateLineItem[] = [
-      <any>{ itemDescription: 'Bend 1' },
-      <any>{ itemDescription: 'Bend 2' },
-    ];
+    const lineItems: EstimateLineItem[] = [<any>{ itemDescription: 'Bend 1' }, <any>{ itemDescription: 'Bend 2' }];
     const annotationGroup = <AnnotationGroup>{
       id: '1',
       annotations: [<Annotation>{ id: '111', type: 'circle' }],
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.saveTakeoff(lineItems, annotationGroup)
+    service.saveTakeoff(lineItems, annotationGroup);
 
     expect(takeoffOrchestratorFacade.saveTakeoff).toHaveBeenCalledWith(lineItems, annotationGroup);
   });

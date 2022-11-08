@@ -8,12 +8,12 @@ import {
   estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
-    SubResolverService
+  SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
-    WbsNodesResolverService
+  WbsNodesResolverService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
   EstimatesComponent,
@@ -21,36 +21,40 @@ import {
   EstimatesProjectGuard,
   EstimatesResolverService,
   EstimateV1Guard,
-    UserResolverService
+  UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import {
   CustomerResolverService,
   LicenseExpiredComponent,
-    MepCustomerComponent
+  MepCustomerComponent,
 } from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
   picklistRoutes,
   PicklistSetupEstimateResolver,
-    SystemSetupEstimateResolver
+  SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
   TakeoffGuard,
   TakeoffResolverService,
   takeoffRoutes,
-    ticksheetRoutes
+  ticksheetRoutes,
 } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
   MepAuthenticateGuard,
-    MepLoginAuthenticateGuard
+  MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  drawingRoutes,
+  DrawingsResolver,
+  TakeoffOptionsComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
@@ -62,6 +66,12 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import {
+  AssembliesComponent,
+  AssembliesGuard,
+  AssemblyBuilderComponent,
+  AssemblyItemsResolverService,
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -185,7 +195,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-    }
+    },
   },
   {
     path: 'projects',
@@ -227,6 +237,40 @@ const appRoutes: Routes = [
     data: {
       menuItemIds: ['menuEstimateTakeoff'],
     },
+  },
+  {
+    path: 'assemblies',
+    component: AssembliesComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies'],
+      assembliesGuard: { redirectTo: '' },
+    },
+  },
+  {
+    path: 'assembly-builder',
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies'],
+      assembliesGuard: { redirectTo: '' },
+    },
+  },
+  {
+    path: 'assembly-builder/:assemblyId',
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies'],
+      assembliesGuard: { redirectTo: '' },
+    },
+    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'takeoff',

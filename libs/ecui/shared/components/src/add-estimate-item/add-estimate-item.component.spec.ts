@@ -133,7 +133,8 @@ describe('AddEstimateItemComponent', () => {
           }
         });
       },
-      saveUserSettings: () => { }
+      saveUserSettings: () => { },
+      updateUserSettings: () => { }
     };
 
     const costTypeServiceStub = <any>{

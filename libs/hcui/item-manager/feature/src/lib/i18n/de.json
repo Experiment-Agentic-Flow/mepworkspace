@@ -7,6 +7,7 @@
     "addToListButton": "Zur Liste hinzufügen",
     "createList": "Liste erstellen",
     "editList": "Liste bearbeiten",
+    "favoriteLists": "Favoritenlisten",
     "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
     "seed": {
       "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
@@ -16,7 +17,13 @@
     "languages": {
       "languageGermanSwitzerland": "Deutsch (Schweiz)",
       "languageFrenchSwitzerland": "Französisch (Schweiz)"
-    }
+    },
+    "addFavoriteListError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "loadFavoriteError": "loadFavoriteError",
+    "saveFavoriteListItemError": "Element konnte nicht zur Liste hinzugefügt werden",
+    "saveFavoriteListItemSuccess": "Erfolgreich zur Liste hinzugefügt",
+    "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
+    "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "itemList": {
     "description": "Artikelbeschreibung",

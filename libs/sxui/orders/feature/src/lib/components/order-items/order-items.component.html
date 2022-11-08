@@ -2,7 +2,7 @@
   <div fxLayout="row" class="title" fxLayoutAlign="space-between">
     <div class="order-items-header">
       <h3 id="order-items-title">{{ t('title') }}</h3>
-      <h4 *ngIf="isSubtitleVisible" id="order-items-subtitle">{{ t('subtitle') }}</h4>
+      <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
     </div>
     <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
@@ -32,6 +32,17 @@
 
       <p class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
     </div>
+  </div>
+
+  <div *ngIf="isDigitalAndChangesPending" class="order-items-accept-all-changes">
+    <button
+      [disabled]="!(isAcceptAllChangesEnabled$ | async)"
+      id="btnAcceptAllChanges"
+      class="theme-button-ghost"
+      (click)="acceptAllChanges()"
+    >
+      {{ t('acceptAllChanges') }}
+    </button>
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">

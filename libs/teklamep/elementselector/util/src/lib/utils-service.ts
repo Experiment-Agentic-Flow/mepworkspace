@@ -39,10 +39,9 @@ export class UtilsService {
     shape: string,
     fitting: string,
     productLine: string,
-    fittingsMap: Map<string, Property[]>,
-    isBatchChanges: boolean
+    fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
+   let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
     const properties = fittingsMap.get(mapKey);
     let components = [];
 
@@ -59,7 +58,7 @@ export class UtilsService {
         return of({ selectableItems: {}, components });
       }
       return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges),
+        this.contentService.getCollectionList(fitting, discipline, shape, productLine),
         this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
       ]).pipe(
         map(([componentsData, dimensions]) => {
@@ -75,7 +74,7 @@ export class UtilsService {
       );
     }
 
-    return this.contentService.getCollectionList(fitting, discipline, shape, productLine, isBatchChanges).pipe(
+    return this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
       map((data) => {
         components = data;
 
