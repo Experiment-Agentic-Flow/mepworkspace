@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '@hcworkspace/shared/assemblies/feature';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { Observable } from 'rxjs';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
@@ -11,13 +11,12 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 export class AssembliesStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
-  applicationSettings$ : Observable<ApplicationSettings>;
+  applicationSettings$: Observable<ApplicationSettings>;
 
   constructor(
     private contentProviderFactory: AssembliesContentProviderFactory,
     private customerFacade: CustomerFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
 
@@ -26,4 +25,3 @@ export class AssembliesStateService extends StateService {
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   }
 }
-

@@ -108,6 +108,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
+      crews: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
@@ -302,6 +303,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
+      crews: [],
       formulas: [],
       units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
     };
@@ -342,6 +344,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
       keyQuantityTypes: [],
+      crews: [],      
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };

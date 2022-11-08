@@ -12,3 +12,4 @@ export * from './lib/+state/search/search.actions';
 export * from './lib/+state/search/search.effects';
 export * from './lib/+state/scope/scope.service';
 export * from './lib/+state/scope/scoped.store';
+export * from './lib/+state/results-filter/results-filter.facade';

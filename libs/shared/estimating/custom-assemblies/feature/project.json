@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/custom-assemblies/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/custom-assemblies/feature/**/*.ts",
+          "libs/shared/estimating/custom-assemblies/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/custom-assemblies/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/custom-assemblies/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/custom-assemblies/feature/karma.conf.js",
+        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes/hcui"]
+        }
+      },
+      "outputs": ["testreports/shared-estimating-custom-assemblies-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
