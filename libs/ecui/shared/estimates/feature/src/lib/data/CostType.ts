@@ -18,6 +18,7 @@ export class CostTypeBase extends EstimatingEntity {
     public quantityAdjustmentMethod: number;
     public costAdjustmentMethod: number;
 
+    public displayNameCode: string;    
     public displayNameConversion: string;
     public displayNameConversionAdjusted: string;
     public displayNameConversionUnit: string;
@@ -134,6 +135,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         defaultObject[CostType.nameof("displayNameConversionAdjusted")] = "";
         defaultObject[CostType.nameof("displayNameConversionUnit")] = "";
 
+        defaultObject[CostType.nameof("displayNameCode")] = "";
         defaultObject[CostType.nameof("displayNameQuantity")] = "";
         defaultObject[CostType.nameof("displayNameQuantityAdjustment")] = "";
         defaultObject[CostType.nameof("displayNameQuantityAdjustmentMethod")] = "";
