@@ -332,12 +332,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   setUpCostTypes(costTypes: CostTypeDto[]) {
     if (costTypes && costTypes.length > 0) {
-      // fix old cost types for crews and pieces
+      // fix old cost types for crews and equipment
       costTypes.forEach(ct => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
             ct.displayNameCode = "Crew";
         else if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
-            ct.displayNameCode = "Piece";
+            ct.displayNameCode = "Equipment";
       });
 
       if (this.allCostTypes != undefined && this.allCostTypes.length > 0) {
