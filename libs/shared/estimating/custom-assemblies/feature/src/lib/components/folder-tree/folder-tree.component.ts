@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -59,9 +59,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       if (!this.rootValue) {
-        this.rootValue = folders.find(
-          (item) => item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase() && !Boolean(item.parentId)
-        )?.id || '';
+        this.rootValue =
+          folders.find(
+            (item) =>
+              item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase() &&
+              !Boolean(item.parentId)
+          )?.id || '';
         this.assembliesFacade.loadFolders(this.rootValue);
       }
 
