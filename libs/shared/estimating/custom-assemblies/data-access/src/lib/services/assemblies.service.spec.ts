@@ -1,5 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
   AssemblyFolder,
@@ -111,11 +112,29 @@ describe('AssembliesService', () => {
   });
 
   describe('create folder structure', () => {
-    it('should create the folders', (done) => {
+    it('should create the subFolders', (done) => {
       const expected: AssemblyFolder[] = [
-        { id: '1', parentId: null, folderName: 'electrical', path:'customerId/assemblies', hasItems: true },
-        { id: '2', parentId: null, folderName: 'mechanical', path:'customerId/assemblies', hasItems: true },
-        { id: '3', parentId: null, folderName: 'hvac' , path:'customerId/assemblies', hasItems: true },
+        {
+          id: '1',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Electrical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Mechanical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          parentId: null,
+          folderName: DiscriminatorIndustry.HVAC,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
       ];
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assetURI = 'http://asset.service';
@@ -128,12 +147,14 @@ describe('AssembliesService', () => {
         expect(result.length).toEqual(3);
         done();
       });
-      
+
       const request = httpTestingController.expectOne('http://asset.service/folders/create-structure');
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual({ subFolders: ['electrical', 'mechanical', 'hvac'] });
-      request.flush(expected);      
+      expect(request.request.body).toEqual({
+        subFolders: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+      });
+      request.flush(expected);
     });
   });
 

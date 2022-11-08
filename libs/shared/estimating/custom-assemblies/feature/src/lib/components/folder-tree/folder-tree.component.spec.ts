@@ -767,11 +767,11 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       const folders = [
-        { id: '1', parentId: 'null' },
-        { id: '2', parentId: '1' },
-        { id: '3', parentId: '2' },
-        { id: '4', parentId: 'null' },
-        { id: '5', parentId: '4' },
+        { id: '1', parentId: 'null', folderName: 'test1' },
+        { id: '2', parentId: '1', folderName: 'test2' },
+        { id: '3', parentId: '2', folderName: 'test3' },
+        { id: '4', parentId: 'null', folderName: 'test4' },
+        { id: '5', parentId: '4', folderName: 'test5' },
       ] as AssemblyFolder[];
 
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
@@ -785,28 +785,30 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
-    const mockFolder = {
-      id: '123',
-      path: 'path',
-      parentId: '789',
-      folderName: 'Folder',
-      hasItems: true,
-    };
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
+  describe('deleteSelectedFolderAction', () => {
+    it('should call deleteFolder from assemblies facade', () => {
+      const mockFolder = {
+        id: '123',
+        path: 'path',
+        parentId: '789',
+        folderName: 'Folder',
+        hasItems: true,
+      };
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
 
-    initializeComponent();
-    component.treeList = <any>{
-      instance: <any>{
-        deselectAll() {
-          return true;
+      initializeComponent();
+      component.treeList = <any>{
+        instance: <any>{
+          deselectAll() {
+            return true;
+          },
         },
-      },
-    };
+      };
 
-    component.deleteSelectedFolderAction(mockFolder);
+      component.deleteSelectedFolderAction(mockFolder);
 
-    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
+      expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
+    });
   });
 
   describe('deleteSelectedFolder', () => {
@@ -860,30 +862,6 @@ describe('FolderTreeComponent', () => {
 
       expect(deleteSpy).not.toHaveBeenCalled();
     });
-  });
-
-  it('deleteSelectedFolderAction should call deleteFolder from assemblies facade', () => {
-    const mockFolder = {
-      id: '123',
-      path: 'path',
-      parentId: '789',
-      folderName: 'Folder',
-      hasItems: true,
-    };
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-
-    initializeComponent();
-    component.treeList = <any>{
-      instance: <any>{
-        deselectAll() {
-          return true;
-        },
-      },
-    };
-
-    component.deleteSelectedFolderAction(mockFolder);
-
-    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
   });
 
   describe('onContentReady', () => {
