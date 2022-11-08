@@ -1,15 +1,12 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ProjectsResolverService } from './projects-resolver.service';
-import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import {
-  StateService as ProjectSharedFeatureStateServiceInterface,
-  StateService,
-} from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '../application-services/state.service';
+import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
