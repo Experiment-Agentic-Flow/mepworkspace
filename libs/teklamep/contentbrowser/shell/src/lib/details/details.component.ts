@@ -55,6 +55,9 @@ export class DetailsComponent implements OnInit {
   product: any = undefined;
   editProduct: any;
   firstTimeEdit = false;
+  isChecked = false;
+  width: any;
+  height: any;
 
   currentError: any;
 
@@ -80,6 +83,20 @@ export class DetailsComponent implements OnInit {
       });
       UserConfig.resetEditTrimbleId();
     }
+  }
+
+  toggleFilters() {
+    this.isChecked = !this.isChecked;
+  }
+
+  hideFilters() {
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+
+    if ((this.width <= 999 || this.height <= 502) && !this.isChecked) {
+      return true;
+    }
+    return false;
   }
 
   initializeFilters() {

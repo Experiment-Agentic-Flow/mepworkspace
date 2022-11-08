@@ -34,18 +34,14 @@
         line-height: 16px;
         width: 72px;
         font-size: 12px;
-        border-top: 1px solid $col_gray_dev_extreme_border;
-        border-left: 1px solid $col_gray_dev_extreme_border;
-        border-right: 1px solid $col_gray_dev_extreme_border;
+        border: 1px solid $col_gray_dev_extreme_border;
         margin-left: 4px;
         padding: 3px 0px;
 
         &.dx-tab-selected {
           background-color: $col_white;
           color: $col_white;
-          border-top: 1px solid $col_gray_dev_extreme_border !important;
-          border-left: 1px solid $col_gray_dev_extreme_border !important;
-          border-right: 1px solid $col_gray_dev_extreme_border !important;
+          border: 1px solid $col_gray_dev_extreme_border;
           box-shadow: none !important;
           .dx-tab-content {
             color: $col_trimble_blue_mid;
@@ -191,10 +187,27 @@
               .grayColor {
                 color: $col_gray_3;
               }
+
+              .col-6 {
+                flex: 0 0 55%;
+                max-width: 55%;
+              }
             }
           }
         }
       }
+    }
+  }
+
+  @media screen and (max-height: 502px), screen and (max-width: 968px) {
+    .prod-container {
+      align-items: center;
+      flex-direction: row-reverse !important;
+    }
+
+    .border-b-1 {
+      border-bottom: none !important;
+      border-left: 1px solid $col_gray_1;
     }
   }
 
