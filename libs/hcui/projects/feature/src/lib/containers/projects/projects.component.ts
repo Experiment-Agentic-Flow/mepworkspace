@@ -2,8 +2,8 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import {
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 
 @Component({
   selector: 'mep-estimation-projects',
