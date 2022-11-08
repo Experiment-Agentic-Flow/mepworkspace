@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
   AssemblyFolder,
@@ -16,7 +17,7 @@ export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
   createFolderStructure(): Observable<AssemblyFolder[]> {
-    const subFolders = ['electrical', 'mechanical', 'hvac'];
+    const subFolders = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
     return this.httpClient
       .post<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/create-structure`, { subFolders })
       .pipe(
