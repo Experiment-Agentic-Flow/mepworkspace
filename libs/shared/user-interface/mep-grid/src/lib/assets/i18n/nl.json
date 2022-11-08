@@ -1,0 +1,24 @@
+{
+  "toolbar": {
+    "showHideColumns": "Show or hide columns"
+  },
+  "grouping": {
+    "groupings": "Groupings",
+    "addGrouping": "Add grouping",
+    "clearAll": "Clear All"
+  },
+  "filterRow": {
+    "reset": "Reset",
+    "contains": "Contains",
+    "notContains": "Does not contain",
+    "startsWith": "Starts with",
+    "endsWith": "Ends with",
+    "equals": "Equals",
+    "notEquals": "Does not equal",
+    "lessThan": "Less than",
+    "greaterThan": "Greater than",
+    "lessThanOrEqual": "Less than or equal to",
+    "greaterThanOrEqual": "Greater than or equal to",
+    "between": "Between"
+  }
+}
