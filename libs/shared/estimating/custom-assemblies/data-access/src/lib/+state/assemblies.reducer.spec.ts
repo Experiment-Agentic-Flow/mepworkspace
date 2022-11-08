@@ -22,6 +22,7 @@ describe('Assemblies Reducer', () => {
       saveFolderStatus: FolderStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
+      isAssemblyMoved: false,
     };
   });
 
@@ -247,7 +248,7 @@ describe('Assemblies Reducer', () => {
     const selectFolderItemsAction = AssembliesActions.selectFolder({ folder: expectedItem });
 
     const newState = reducer(initialState, selectFolderItemsAction);
-    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
+    expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem, isAssemblyMoved: false });
   });
 
   it('selectAssembly - should set selectAssembly', () => {
@@ -632,6 +633,51 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('moveAssembly', () => {
+    it('should set isSpinnerVisible to true and isAssemblyMoved to false', () => {
+      initialState.isSpinnerVisible = false;
+      const action = AssembliesActions.moveAssembly({
+        assemblyId: '1',
+        destinationFolderId: '2',
+      });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        isSpinnerVisible: true,
+        isAssemblyMoved: false,
+      });
+    });
+  });
+
+  describe('moveAssemblySuccess', () => {
+    it('should set isSpinnerVisible to false and isAssemblyMoved to true', () => {
+      initialState.isSpinnerVisible = true;
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        isSpinnerVisible: false,
+        isAssemblyMoved: true,
+      });
+    });
+  });
+
+  describe('moveAssemblyFailure', () => {
+    it('should set isSpinnerVisible to false and isAssemblyMoved to false', () => {
+      initialState.isSpinnerVisible = true;
+      const action = AssembliesActions.moveAssemblyFailure();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        isSpinnerVisible: false,
+        isAssemblyMoved: false,
       });
     });
   });
