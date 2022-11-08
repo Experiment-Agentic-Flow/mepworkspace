@@ -5,7 +5,7 @@
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/shared/utilities/session-storage/tsconfig.*?.json"]
+        "project": ["libs/shared/utilities/web-storage/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nrwl/nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {

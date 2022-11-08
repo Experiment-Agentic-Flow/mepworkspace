@@ -11,4 +11,4 @@ export * from './lib/models/user-details-response';
 export * from './lib/models/user-response';
 export * from './lib/models/project-address';
 
-export * from './lib/shared-projects-model.module';
+export * from './lib/shared-platform-projects-model.module';

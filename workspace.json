@@ -209,7 +209,7 @@
     "shared-user-interface-mep-toolbar": "libs/shared/user-interface/mep-toolbar",
     "shared-user-interface-xng-breadcrumb": "libs/shared/user-interface/xng-breadcrumb",
     "shared-utilities-routing": "libs/shared/utilities/routing",
-    "shared-utilities-session-storage": "libs/shared/utilities/session-storage",
+    "shared-utilities-web-storage": "libs/shared/utilities/web-storage",
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
     "sxui-orders-data-access": "libs/sxui/orders/data-access",

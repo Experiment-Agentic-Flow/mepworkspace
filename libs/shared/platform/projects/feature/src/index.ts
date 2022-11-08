@@ -1,4 +1,4 @@
-export * from './lib/shared-projects-feature.module';
+export * from './lib/shared-platform-projects-feature.module';
 export * from './lib/components/projects-grid/projects.component';
 export * from './lib/components/select-project/select-project.component';
 export * from './lib/components/manage-project/manage-project.component';
