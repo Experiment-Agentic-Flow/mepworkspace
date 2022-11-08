@@ -72,7 +72,7 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_TopazDiscoveryUK: boolean;
   TruEst_TopazDiscoveryDrilldowns: boolean;
-  TruEst_HCUI_ClearLocalStorage:  boolean;
+  TruEst_HCUI_ClearLocalStorage: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {

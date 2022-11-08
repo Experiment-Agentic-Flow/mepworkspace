@@ -4,7 +4,7 @@ import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { filter, mapTo, take } from 'rxjs/operators';
+import { mapTo, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 
