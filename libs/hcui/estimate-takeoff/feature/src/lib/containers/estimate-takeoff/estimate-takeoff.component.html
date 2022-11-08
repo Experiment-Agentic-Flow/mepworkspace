@@ -9,6 +9,7 @@
       [(activeToolbarItem)]="activeToolbarItem"
       [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
+      [showDuctworkTakeoff]="showDuctworkTakeoff$ | async"
       [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
     ></mep-takeoff-toolbar>
   </div>
