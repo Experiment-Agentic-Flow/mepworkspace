@@ -13,7 +13,7 @@ export class ProjectsResolverService implements Resolve<boolean> {
   constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
 
   resolve() {
-    this.stateService.license$.subscribe((license) => {
+    this.stateService.license$.pipe(take(1)).subscribe((license) => {
       this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();
     });
