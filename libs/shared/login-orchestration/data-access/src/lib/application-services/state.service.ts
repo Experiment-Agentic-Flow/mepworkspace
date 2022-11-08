@@ -5,5 +5,5 @@ export abstract class StateService {
   abstract customer$: Observable<Customer>;
   abstract applicationSettings$: Observable<any>;
   abstract license$: Observable<any>;
-  clearLocaStorage$?: Observable<boolean>;
+  clearLocalStorage$?: Observable<boolean>;
 }

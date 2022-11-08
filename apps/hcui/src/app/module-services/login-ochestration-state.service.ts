@@ -11,14 +11,20 @@ import { map } from 'rxjs/operators';
 export class LoginOrchestrationStateService extends StateService {
   customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
-  license$:  Observable<any>;
-  clearLocaStorage$: Observable<boolean>;
+  license$: Observable<any>;
+  clearLocalStorage$: Observable<boolean>;
 
-  constructor(private customerFacade: CustomerFacade, private appSettingsFacade: ApplicationSettingsFacade, private licenseFacade: LicenseFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
     super();
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
-    this.clearLocaStorage$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HCUI_ClearLocalStorage));
+    this.clearLocalStorage$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_HCUI_ClearLocalStorage)
+    );
   }
 }
