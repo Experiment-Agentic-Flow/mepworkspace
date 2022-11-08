@@ -535,7 +535,8 @@
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
-    "customItemText": "Articles personnalisés"
+    "customItemText": "Articles personnalisés",
+    "ductwork": "Conduits"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -924,7 +925,6 @@
     "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
     "industry": "Secteur industriel",
-    "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
@@ -959,10 +959,6 @@
     "manufacturer": "Fabricant",
     "startTypingToFilter": "Commencer à taper pour filtrer",
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
-    "loadFavoriteError": "loadFavoriteError",
-    "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
-    "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
-    "favoriteLists": "Listes préférées",
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
@@ -981,14 +977,13 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     },
-    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments.",
-    "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée.",
-    "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter un article» pour ajouter votre premier article à cette liste."
+    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "favoriteLists": "Listes préférées"
+    "favoriteLists": "Listes préférées",
+    "assemblyLibrary": "Bibliothèque des assemblages"
   },
   "eula": {
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",

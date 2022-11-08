@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from './canvas-style-mapper';
 
@@ -34,10 +34,10 @@ describe('CanvasStyleMapper', () => {
     const canvasStyleProps = canvasStyleMapper.mapToCanvasProperties(style);
 
     expect(canvasStyleProps).toEqual({
-      fill: 'red',
-      stroke: 'blue',
+      baseFill: 'red',
+      baseStroke: 'blue',
       strokeWidth: 1,
-      vertexStroke: 'green',
+      baseVertexStroke: 'green',
       highlighterColor: 'yellow',
       highlighterWidth: 2,
       linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },

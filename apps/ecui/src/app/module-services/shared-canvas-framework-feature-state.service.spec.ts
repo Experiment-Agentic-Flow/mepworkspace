@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -24,7 +23,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     };
 
     const sharedGraphicalTakeoffSettingsStateService = <any>{
-      userSettings$: of('')
+      userSettings$: of(''),
     };
 
     const stylesFacadeStub = {};
@@ -39,7 +38,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
@@ -275,10 +277,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -307,10 +309,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -346,10 +348,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -378,10 +380,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -434,10 +436,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       expect(canvasStyleMapper.mapToCanvasProperties).not.toHaveBeenCalled();
       expect(emits[0]).toEqual({
-        stroke: '#084a91',
+        baseStroke: '#084a91',
         strokeWidth: 3,
-        vertexStroke: '#084a91',
-        fill: '#084a91',
+        baseVertexStroke: '#084a91',
+        baseFill: '#084a91',
         linePattern: { name: 'Solid', strokeDashArray: null },
         styleId: 'default',
       });

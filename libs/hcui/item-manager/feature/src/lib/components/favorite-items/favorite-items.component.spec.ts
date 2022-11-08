@@ -621,7 +621,7 @@ describe('FavoriteItemsComponent', () => {
 
       const expectedCrumbs = [
         {
-          name: 'itemManager.favoriteLists',
+          name: 'itemManagerFeature.favorites.favoriteLists',
           path: '/mycontent/favorites'
         },
         {

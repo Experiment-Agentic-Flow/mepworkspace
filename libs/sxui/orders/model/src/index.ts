@@ -19,3 +19,4 @@ export * from './lib/models/sync-order/project.model';
 export * from './lib/models/sync-order/purchase-order-item.model';
 export * from './lib/models/sync-order/sync-order.model'
 export * from './lib/models/sync-order/work-break-down.model';
+export * from './lib/models/resolution-enum';
