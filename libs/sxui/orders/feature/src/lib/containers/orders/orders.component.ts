@@ -263,7 +263,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultCustomHtmlToolbarItem,
         id: 'back-to-previous-page',
         location: 'before',
-        htmlTemplateRef: this.backToPreviousPage
+        htmlTemplateRef: this.backToPreviousPage,
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -291,6 +291,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         itemClicked: () => {
           this.confirmDeleteOrder();
         },
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        templateCssClass: 'theme-button-outline',
+        id: 'cancel-order-button',
+        text: this.translocoService.translateObject('orders.cancelOrder'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              !(order.status === OrderStatusEnum.Resubmitted || order.status === OrderStatusEnum.ChangesPending)
+          )
+        ),
       },
       {
         ...defaultSecondaryButtonToolbarItem,

@@ -22,7 +22,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },
