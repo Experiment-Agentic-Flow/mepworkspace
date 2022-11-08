@@ -1,9 +1,12 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { Formula } from "../../../../../../../twine-persist/src/lib/costlibraries/models/dto/formula/formula";
-import { FormulaSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
+import { FormulaSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection, UnitSearchProvider } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
 import { AutoCompleteCustomEditor, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, FieldPath } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "../../data/EstimateItem";
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostItem } from "../../data/CostItem";
+import { CostType } from "../../data/CostType";
 
 
 
@@ -19,6 +22,16 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private keyQuantityTypes: {id: string, name: string}[] = [];
   private keyQuantityTypeLogic = new TextInputLogic();
   private keyQuantityTypeSearchProvider = new NameSearchProvider();
+
+  private crews: {id: string, code: string, name: string}[] = [];
+  private crewsLogic = new TextInputLogic();
+  private crewsSearchProvider = new UnitSearchProvider(); //TODO: create a CodeAndNameSearchProvider
+
+  private pieces: {id: string, code: string, name: string}[] = [];
+  private piecesLogic = new TextInputLogic();
+  private piecesSearchProvider = new UnitSearchProvider();//TODO: create a CodeAndNameSearchProvider
+
+  private costTypesByFieldName: {[key: string]: {code: string, name: string, costCategory: string}} = {};
 
   private textLogics: {[key: string]: TextInputLogic} = {};
   private searchProviders: {[key: string]: SearchProvider} = {};
@@ -48,6 +61,47 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     this.showingDropdowns[this.fieldNameKeyQuantityType] = false;    
   }
 
+  setCostTypes(costTypes: {code: string, name: string, costCategory: string}[]) {
+    this.costTypesByFieldName = {};
+    costTypes.forEach(ct => {
+      let fieldName = EstimateItem.composeCostItemFieldName(ct, CostItem.nameof("code"))
+      if (ct.costCategory === CostCategory.Labor) {
+        this.costTypesByFieldName[fieldName] = ct;        
+        this.textLogics[fieldName] = this.crewsLogic;
+        this.searchProviders[fieldName] = this.crewsSearchProvider;
+        this.placeholders[fieldName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.crewCode") : "Choose...";
+        this.disableds[fieldName] = false;
+        this.showingDropdowns[fieldName] = false;        
+      } else if (ct.costCategory === CostCategory.Equipment) {
+        this.costTypesByFieldName[fieldName] = ct;        
+        this.textLogics[fieldName] = this.piecesLogic;
+        this.searchProviders[fieldName] = this.piecesSearchProvider;
+        this.placeholders[fieldName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.pieceCode") : "Choose...";
+        this.disableds[fieldName] = false;
+        this.showingDropdowns[fieldName] = false;        
+      }
+    });
+
+  }
+
+
+  setPieces(pieces: {id: string, code: string, name: string}[]) {
+    this.pieces = pieces;
+    Object.keys(this.costTypesByFieldName).forEach(fieldName => {
+      const costType = this.costTypesByFieldName[fieldName];
+      if (costType.costCategory == CostCategory.Equipment)
+        this.piecesSearchProvider.setItems(pieces);
+    });
+  }
+
+  setCrews(crews: {id: string, code: string, name: string}[]) {
+    this.crews = crews;
+    Object.keys(this.costTypesByFieldName).forEach(fieldName => {
+      const costType = this.costTypesByFieldName[fieldName];
+      if (costType.costCategory == CostCategory.Labor)
+        this.crewsSearchProvider.setItems(crews);
+    });
+  }
 
   setFormulas(formulas: Formula[]) {
     this.formulas = formulas;
@@ -86,7 +140,12 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     }
 
     if (fieldName == this.fieldNameKeyQuantityType ) {
-      return FieldPath.getValueFromPropertyPath(item, this.fieldNameKeyQuantityType);
+      return FieldPath.getValueFromPropertyPath(item, fieldName);
+    }
+    
+    const costType = this.costTypesByFieldName[fieldName];
+    if (costType) {
+      return FieldPath.getValueFromPropertyPath(item, fieldName);
     }
     
     return undefined;
@@ -104,6 +163,13 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       this.keyQuantityTypeLogic.setInitialValue(keyQuantityTypeName);
     }
     
+    const costType = this.costTypesByFieldName[fieldName];
+    if (costType) {
+      const textLogic = this.textLogics[fieldName];      
+      const crewOrPieceCode = FieldPath.getValueFromPropertyPath(item, fieldName);
+      textLogic.setInitialValue(crewOrPieceCode);
+    }
+
     return;
   }
 
@@ -112,6 +178,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       this.onAutoCompleteSelectedFormulas(selected, item);
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteSelectedKeyQuantityType(selected, item);
+    } else if (this.costTypesByFieldName[fieldName]) {
+      this.onAutoCompleteSelectedCrewOrPiece(selected, item, fieldName);
     }
   }
 
@@ -120,6 +188,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       this.onAutoCompleteEnteredFormulas(item);
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteEnteredKeyQuantityType(item);
+    } else if (this.costTypesByFieldName[fieldName]) {
+      this.onAutoCompleteEnteredCrewOrPiece(item, fieldName);
     }
   }
 
@@ -180,4 +250,40 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
     this.viewState.applyUserChange(item, this.fieldNameKeyQuantityType, newKeyQuantityType, ChangeMethod.SelectFromList);
   }
+
+
+  onAutoCompleteEnteredCrewOrPiece(item: {id: string}, fieldName): void {
+    const textLogic = this.textLogics[fieldName];
+    if (textLogic?.hasValue) {
+      const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment ;
+      const crewsOrPieces = isEquipment ? this.pieces : this.crews;
+      const crewOrPieceCode = textLogic.value;
+      if (crewOrPieceCode) {
+        let match = crewsOrPieces.firstOrDefault(kqt => kqt.code === crewOrPieceCode);
+        if (match) {
+          this.viewState.applyUserChange(item, fieldName, crewOrPieceCode, ChangeMethod.CellEdit);
+        } else {
+          textLogic.errorCode = "noMatchesFound";
+        }
+      }
+    } else {
+      this.viewState.applyUserChange(item, fieldName, "", ChangeMethod.CellEdit);
+    }
+  };
+
+ 
+  onAutoCompleteSelectedCrewOrPiece(selected: SuggestionSelection, item: {id: string}, fieldName): void {
+    const searchProvider = this.searchProviders[fieldName];
+    const value = searchProvider.getSelectedValue(selected);
+    const crewOrPieceCode = value;
+    const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment ;
+    const crewsOrPieces = isEquipment ? this.pieces : this.crews;
+    let match = crewsOrPieces.firstOrDefault(p => p.code === crewOrPieceCode);
+    let newCode = "";
+    if (match)
+      newCode = match.code;
+
+    this.viewState.applyUserChange(item, fieldName, newCode, ChangeMethod.SelectFromList);
+  }
+
 }

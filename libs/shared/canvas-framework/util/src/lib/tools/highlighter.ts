@@ -1,12 +1,15 @@
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import ActiveMode from '../+state/active-mode';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+  StyleConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
 import { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 /** Highlighter Tool
@@ -22,7 +25,7 @@ import { AnnotationTool } from './tool.annotation';
 export default class HighlighterTool extends AnnotationTool {
   private objectsToSave: any[] = [];
 
-  constructor(private dataSerializer: DataSerializer) {
+  constructor(private annotationObjectStyler: AnnotationObjectStyler, private dataSerializer: DataSerializer) {
     super();
   }
 
@@ -47,8 +50,11 @@ export default class HighlighterTool extends AnnotationTool {
     if (this.canvas.isDrawingMode === false) {
       this.canvas.isDrawingMode = true;
 
-      const toolStroke = ActiveTool.properties.highlighterStroke || ActiveTool.properties.stroke;
-      const color = Utilities.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.highlighterOpacity);
+      const toolStroke = ActiveTool.properties.highlighterStroke || ActiveTool.properties.baseStroke;
+      const color = this.annotationObjectStyler.convertHexToRGBA(
+        toolStroke,
+        StyleConstants.STYLE_OPTIONS.highlighterOpacity
+      );
 
       this.canvas.freeDrawingBrush.color = color;
 
