@@ -51,15 +51,15 @@ SPDU.
 Users may select projects directly from this root
 interface: 
 
-![](../../images/spud-projects-grid.png)
+![](../../apps/shared-projects-desktop-ui/images/spud-projects-grid.png)
 
 They can create projects using the Create Project feature:
 
-![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-create-project-window.png)
+![](../../apps/shared-projects-desktop-ui/images/spdu-create-project-window.png)
 
 Finally, they can edit existing projects:
 
-![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-edit-project-window.png)
+![](../../apps/shared-projects-desktop-ui/images/spdu-edit-project-window.png)
 
 # InnerSource 
 
@@ -72,7 +72,7 @@ Finally, they can edit existing projects:
 
 # The SPDU Tech Stack and Interactions
 
-![SPDU Tech Stack Diagram](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/SPUD%20Tech%20Stack.png)
+![SPDU Tech Stack Diagram](../../apps/shared-projects-desktop-ui/images/SPUD%20Tech%20Stack.png)
 
 The SPDU web application interacts with the ExtendedProjectsService
 backend service, which further orchestrates calls to the Trimble Connect
@@ -101,11 +101,11 @@ about CefSharp from the <https://cefsharp.github.io/> page.
 
 Below is an image of the sample desktop application:
 
-![](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/spdu-sample-app-main-window.png)
+![](../../apps/shared-projects-desktop-ui/images/spdu-sample-app-main-window.png)
 
 ## Video Walkthrough of the Sample Application
 
-[![SPDU Developer Training Video](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse/apps/shared-projects-desktop-ui/images/SPUD-Developer-Training-Video-Frame.png)](https://drive.google.com/file/d/1Bjg4PV\_KHDYrYEHbIncIo\_8692XMNt12/view?usp=drivesdk "SPDU Developer Training Video")
+[![SPDU Developer Training Video](../../apps/shared-projects-desktop-ui/images/SPUD-Developer-Training-Video-Frame.png)](https://drive.google.com/file/d/1Bjg4PV\_KHDYrYEHbIncIo\_8692XMNt12/view?usp=drivesdk "SPDU Developer Training Video")
 
 
 ## Understanding the Details of the Sample Application
@@ -113,8 +113,7 @@ Below is an image of the sample desktop application:
 The most up-to-date and detailed information about the sample
 application will be found in the README.md file for application in
 Bitbucket -
-<https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse>.]{.confluence-embedded-file-wrapper
-.confluence-embedded-manual-size}
+<https://bitbucket.trimble.tools/projects/CSFP/repos/shared-projects-desktop-ui-sampleclientapp/browse>.
 
 We'll cover a quick explanation here.
 
