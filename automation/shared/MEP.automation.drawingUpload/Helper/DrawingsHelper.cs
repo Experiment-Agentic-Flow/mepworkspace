@@ -1,10 +1,10 @@
 using MEP.automation.core;
 using MEP.automation.drawingUpload.Pages;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using OpenQA.Selenium;
 
 namespace MEP.automation.drawingUpload.Helper
 {
@@ -99,8 +99,6 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.MoveToScaleDropdown();
-      IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
-      js.ExecuteScript("window.scrollTo(0,10000)");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 

@@ -36,6 +36,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     MetricWorkspace metricRectangularWorkspaceCustom = JsonConvert.DeserializeObject<List<MetricWorkspace>>(File.ReadAllText(@"TestData/RectangularWorkspace/BasicDraw/Metric.json"))[1];
     Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[2];
 
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -48,6 +49,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
 
     public RectangularWorkspaceCalibrateScaleFeatureSteps
       (
+      CanvasAnnotationHelper canvasAnnotationHelper,
         CanvasLayerHelper canvasLayerHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -59,6 +61,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
         WaitHelper waitHelper
       )
     {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -73,27 +76,26 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     [When(@"the estimator draws a rectangular workspace with default name and calibrated scale on default layer with default style")]
     public void WhenTheEstimatorDrawsARectangularWorkspaceWithDefaultNameAndCalibratedScaleOnDefaultLayerWithDefaultStyle()
     {
-      DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale(null, "Calibrated");
+      DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale();
     }
 
 
-    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale(string name = null, string scale = null)
+    private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithCalibratedScale()
     {
       int[] xyCoords1 = {
-
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+        500, xy300CanvasCoordinates.yCoord,
+        1200, 550,
       };
       int[] xyCoords2 = {
-
-        xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord,
+        689, 417,
+        928, 417
       };
+
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
-      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50", name, scale);
+      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
     }
 
     [Then(@"the estimator validates the rectangular workspace with default name and calibrated drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
