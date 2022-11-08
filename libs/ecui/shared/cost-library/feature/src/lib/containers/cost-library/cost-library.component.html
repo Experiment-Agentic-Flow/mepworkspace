@@ -120,15 +120,15 @@
                   </div>
                 </div> 
                 
-                <tertiary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
-                  title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" height="2.5em" style="margin-left: 10px;"
-                  (onButton)="onMerge()" [disabled]="!itemSelected">
-                </tertiary-button>
+                <secondary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
+                  title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" [darkGreyBgColor]="true"
+                  height="2.5em" style="margin-left: 10px;" [disabled]="!itemSelected" (onButton)="onMerge()">
+                </secondary-button>
                 
-                <primary-button id="import" class="section-action" height="2.5em" style="margin-left: 10px;"
-                  text="{{ tl('importButton') }}" title="{{ tl('importButton') }}" [disabled]="!library" borderRadius="2px"
-                  isColorChanged="true" (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
-                </primary-button>
+                <tertiary-button id="import" text="{{tl('importButton')}}"
+                  title="{{tl('importButton')}}" [rightIcon]="false" height="2.5em" style="margin-left: 10px;"
+                  (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
+                </tertiary-button>
                 
                 <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
                   title="{{ tl('create') }}" [disabled]="!library" charIcon="+" [rightIcon]="false" borderRadius="2px"
@@ -331,7 +331,7 @@
         <input-label [label]="tl('libraries.costLibraries.title')" inputId="label1" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
         <bs-combo-box [id]="'combo1'" #combo1
             [placeholder]="tl('libraries.costLibraries.title')" height="37px" width="100%" menuWidth="100%"
-            fontSize="14px" icon="arrow_drop_down" iconSize="24px"
+            fontSize="14px" icon="arrow_drop_down" iconSize="24px" [menuHeight]="'92px'"
             [items]="mergeClLists" [selectedValue]="selectedItem" [showNoDataFound]="true" [noDataFoundMessage]="tl('costLibrary.mergeLibrary.noCostLibrariesFound')" (onItem)="onSelectedLibrary($event)">
         </bs-combo-box>
     </div>

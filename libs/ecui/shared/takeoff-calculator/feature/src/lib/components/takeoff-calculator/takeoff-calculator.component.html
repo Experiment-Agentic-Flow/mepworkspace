@@ -163,17 +163,7 @@
               </tertiary-button>
             </div>
             <div *ngIf="enableTakeoff2D" class="col-auto">
-              <primary-button
-                id="takeoff-calculator-takeoff2D-button"
-                text="{{tl('takeoff2DButton')}}"
-                title="{{tl('takeoff2DButton')}}"              
-                [rightIcon]="false"
-                height="2.5em"
-                isButtonMedium="true"
-                [disabled]="disabledAddSubtract"
-                (onButton)="onTakeoff2DClicked()"
-              >
-              </primary-button>
+              <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
             </div>
           </div>
         </div>
@@ -194,12 +184,18 @@
       </div>
 
       <div class="flex-row d-flex justify-content-center">
-        <primary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoff2DButton')}}"
-          title="{{tl('takeoff2DButton')}}" [rightIcon]="false" height="2.5em" [isButtonMedium]="true"
-          (onButton)="onTakeoff2DClicked()">
-        </primary-button>
+        <div *ngIf="enableTakeoff2D" class="col-auto">
+          <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
+        </div>   
       </div>
 
+    </ng-template>
+
+    <ng-template #takeoff2DButton>
+      <primary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoff2DButton')}}"
+        title="{{tl('takeoff2DButton')}}" [rightIcon]="false" height="2.5em" isButtonMedium="true"
+        (onButton)="onTakeoff2DClicked()">
+      </primary-button>
     </ng-template>
     <!-- In future, it may be required-->
     <!-- <div *ngIf="!variablesList" #noAssembliesSelected class="card h-100 mw-100">
