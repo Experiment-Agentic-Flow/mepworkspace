@@ -1,4 +1,9 @@
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+  StyleConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,18 +15,22 @@ import Constants, { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import HighlighterTool from './highlighter';
 
 describe('HighlighterTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
   let highlighterTool: HighlighterTool;
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+    (annotationObjectStyler.convertHexToRGBA as jasmine.Spy).and.callFake((hex, opacity) => `rgba(${hex},${opacity})`);
+
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    highlighterTool = new HighlighterTool(dataSerializer);
+    highlighterTool = new HighlighterTool(annotationObjectStyler, dataSerializer);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -164,8 +173,6 @@ describe('HighlighterTool', () => {
         ActiveCanvas.foregroundCanvas.isDrawingMode = false;
         ActiveCanvas.foregroundCanvas.freeDrawingBrush = {} as fabric.BaseBrush;
         initialActiveToolProperties = { ...ActiveTool.properties };
-
-        spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex: string, opacity: number) => `rgba(${hex},${opacity})`);
       });
 
       afterEach(() => {
@@ -183,9 +190,9 @@ describe('HighlighterTool', () => {
         );
       });
 
-      it('should set the color as ActiveTool.properties.stroke on canvas.freeDrawingBrush', () => {
+      it('should set the color as ActiveTool.properties.baseStroke on canvas.freeDrawingBrush', () => {
         ActiveTool.properties.highlighterStroke = null;
-        ActiveTool.properties.stroke = 'abc';
+        ActiveTool.properties.baseStroke = 'abc';
 
         highlighterTool.onMouseMove();
 

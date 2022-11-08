@@ -13,13 +13,19 @@ describe('AssembliesComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(AssembliesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    expect(component).toBeTruthy();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should have assembliesDragAndDropGroup set', () => {
+    fixture = TestBed.createComponent(AssembliesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 });

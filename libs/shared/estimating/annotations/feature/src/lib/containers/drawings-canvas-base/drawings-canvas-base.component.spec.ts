@@ -1,8 +1,32 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  CanvasComponent,
+  HoverPanelComponent,
+  StateService as CanvasStateService,
+  ToolsProvider,
+  ToolsService,
+} from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/canvas-framework/model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+  SaveWorkspaceCallbackData,
+  TOOLS,
+} from '@hcworkspace/shared/canvas-framework/util';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -31,39 +55,14 @@ import {
   SecondarySearchArea,
   SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import {
-  CanvasComponent,
-  HoverPanelComponent,
-  ToolsProvider,
-  ToolsService,
-  StateService as CanvasStateService,
-} from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -71,31 +70,31 @@ import { Guid } from 'guid-typescript';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
+import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
+import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
-import { LinkedViewService } from '../../services/linked-view.service';
-import { ScalesService } from '../../services/scales.service';
-import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { LinkedViewService } from '../../services/linked-view.service';
+import { ScalesService } from '../../services/scales.service';
+import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -161,8 +160,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
-    spyOn(annotationSerializer, 'ungroup').and.returnValue([]);
-    spyOn(annotationSerializer, 'groupObjects');
+    spyOnAllFunctions(annotationSerializer);
+    (annotationSerializer.ungroup as jasmine.Spy).and.returnValue([]);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -208,7 +207,28 @@ describe('DrawingsCanvasBaseComponent', () => {
           isDigitalDrawing: true,
         },
       ]),
-      allScales$: of([]),
+      allScales$: of([
+        {
+          id: 'scale1',
+          name: "1' = 10 feet",
+          screenLength: 1.0,
+          scaleType: 'Engineering',
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false,
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
+          order: 200,
+        },
+      ]),
       allLayers$: of([]),
       allNewScales$: of([]),
       allCalibratedScales$: of([]),
@@ -811,6 +831,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('isMetric is false if the scales$ does not have a 0th element', () => {
+      spyOnAllFunctions(console);
       component.isMetric = false;
       stateService.allScales$ = of([]);
 
@@ -1352,7 +1373,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(dummyCanvasCommand);
 
         expect(consoleSpy).toHaveBeenCalledTimes(1);
-        expect(consoleSpy).toHaveBeenCalledWith("Measurement summary launched");
+        expect(consoleSpy).toHaveBeenCalledWith('Measurement summary launched');
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -2317,7 +2338,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         } as AnnotationGroup;
 
         spyOn(linkedViewService, 'linkAdded');
-        spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').and.returnValue(annotationGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
         component.annotationGroups = [];
         component.activeDrawing = <any>{ id: 'draw_123' };
         const event = {
@@ -2806,6 +2827,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('if scales are not available, uom should use default value', () => {
+      spyOnAllFunctions(console);
       stateService.allScales$ = of([]);
 
       component.ngOnInit();
@@ -3848,7 +3870,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined } };
+        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },

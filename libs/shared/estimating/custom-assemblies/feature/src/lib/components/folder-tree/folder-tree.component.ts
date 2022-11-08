@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
+import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -23,10 +24,12 @@ export const ROOT_FOLDER = 'root';
   templateUrl: './folder-tree.component.html',
   styleUrls: ['./folder-tree.component.scss'],
 })
-export class FolderTreeComponent implements OnInit, OnDestroy {
-  @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
-  @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
+export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('treeList', { static: false }) treeList: DxTreeListComponent;
+  @ViewChild(DxPopupComponent, { static: false }) manageFolderPopUp: DxPopupComponent;
   @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
+  @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
+  @Input() dragAndDropGroup = 'none';
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
@@ -44,7 +47,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
-  ) {}
+  ) {
+    this.onAdd = this.onAdd.bind(this);
+  }
 
   ngOnInit() {
     this.isSpinnerVisible = true;
@@ -75,6 +80,10 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngAfterViewInit() {
+    this.configureTree();
+  }
+
   private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
     const result: string[] = [];
     let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
@@ -87,6 +96,15 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   onContentReady() {
     this.isSpinnerVisible = false;
+  }
+
+  configureTree() {
+    this.treeList.rowDragging = {
+      group: this.dragAndDropGroup,
+      onAdd: this.onAdd,
+      onDragStart: this.onDragStart,
+      onDragChange: this.onDragChange,
+    };
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -211,6 +229,29 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     newFolderData.topLevelFolder
       ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
+  }
+
+  onDragChange(e) {
+    if (!e.dropInsideItem) {
+      e.cancel = true;
+    }
+  }
+
+  onDragStart(e) {
+    e.cancel = true;
+  }
+
+  onAdd(e) {
+    const destinationComponent = e.toComponent;
+    const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
+      ?.data as AssemblyFolder;
+    const assemblyItem = e.itemData as Assembly;
+
+    if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(assemblyItem)) {
+      e.cancel = true;
+      return;
+    }
+    this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
   }
 
   onFolderEdited(newFolderName) {

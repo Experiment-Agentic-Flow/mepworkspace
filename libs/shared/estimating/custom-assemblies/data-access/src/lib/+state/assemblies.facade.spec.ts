@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { Router } from '@angular/router';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
-  TopazItem,
   MeasureType,
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+import { AssembliesActions } from '../..';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { Router } from '@angular/router';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -26,7 +26,9 @@ describe('AssembliesFacade', () => {
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
+    isAssemblyMoved: false,
   };
+
   const router: Router = {
     navigate: () => {},
   } as any;
@@ -361,6 +363,22 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
+  [true, false].forEach((value) => {
+    it(`isAssemblyMovedSuccessfully$ should return isAssemblyMoved=${value}`, () => {
+      const expected = value;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getIsAssemblyMoved) {
+          return of(expected);
+        }
+      });
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.isAssemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
+      expect(emits[0]).toEqual(expected);
+    });
+  });
+
   describe('updateAssemblyItems', () => {
     it(`should dispatch an action to update items `, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -382,6 +400,20 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems })
+      );
+    });
+  });
+
+  describe('moveAssembly', () => {
+    it(`should dispatch an action to move Assembly`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.moveAssembly('assemblyId', 'destinationFolderId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.moveAssembly({
+          assemblyId: 'assemblyId',
+          destinationFolderId: 'destinationFolderId',
+        })
       );
     });
   });

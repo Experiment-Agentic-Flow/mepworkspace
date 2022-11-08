@@ -54,8 +54,8 @@ export class AssembliesService {
   addNewFolder(folderName: string, parentFolderId: string) {
     return this.httpClient
       .post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, {
-        folderName: folderName,
-        parentFolderId: parentFolderId,
+        folderName,
+        parentFolderId,
       })
       .pipe(
         map((item) => {
@@ -78,5 +78,12 @@ export class AssembliesService {
           return newItem;
         })
       );
+  }
+
+  moveAssembly(assemblyId: string, destinationFolderId: string) {
+    return this.httpClient.put<number>(`${this.assembliesConfig.assetURI}/files`, {
+      fileId: assemblyId,
+      parentFolderId: destinationFolderId,
+    });
   }
 }
