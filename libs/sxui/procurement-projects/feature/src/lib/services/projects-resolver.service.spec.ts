@@ -7,9 +7,8 @@ import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { StateService as ProjecFeatureStateServiceInterface, StateService } from '../application-services/state.service';
+import { StateService as ProjecFeatureStateServiceInterface } from '../application-services/state.service';
 import { ProjectsResolverService } from './projects-resolver.service';
-
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -26,7 +25,7 @@ describe('ProjectsResolverService', () => {
   };
 
   const stateServiceStub = {
-    license$: of({ accountId: 'ACC_123456', sku: 'TEST-SKU' }),
+    license$: of({ accountId: 'ACC_123456', productSku: 'TEST-SKU' }),
     loadMyDistributors() {},
   };
 
@@ -63,22 +62,6 @@ describe('ProjectsResolverService', () => {
 
     expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456', 'TEST-SKU');
     expect(loadCustomerSpy).toHaveBeenCalled();
-  });
-
-  it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
-    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.license$ = of(null);
-
-    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
-    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
-
-    const emits = [];
-    const service = TestBed.inject(ProjectsResolverService);
-    service.resolve().subscribe((projects) => emits.push(projects));
-
-    expect(setCustomersSpy).not.toHaveBeenCalled();
-    expect(loadCustomerSpy).not.toHaveBeenCalled();
   });
 
   it('should provide true on action loadUserProjectsSuccess', () => {
