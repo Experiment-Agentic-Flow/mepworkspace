@@ -42,4 +42,4 @@ import { SelectProjectComponent } from './components/select-project/select-proje
     },
   ],
 })
-export class SharedProjectsFeatureModule {}
+export class SharedPlatformProjectsFeatureModule {}

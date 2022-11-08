@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -30,7 +30,7 @@ export const projectRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
-    SharedProjectsFeatureModule,
+    SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
     TranslocoLocaleModule.init(),

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
-import { SharedProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SxuiProjectsEffects } from './+state/projects.effects';
@@ -13,13 +13,13 @@ import { BomConfig } from './config/bomConfig';
 @NgModule({
   imports: [
     CommonModule,
-    SharedProjectsModelModule,
-    SharedProjectsDataAccessModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsDataAccessModule,
     StoreModule.forFeature(fromProjects.PROJECTS_FEATURE_KEY, reducer, { initialState }),
     EffectsModule.forFeature([SxuiProjectsEffects]),
   ],
   providers: [SxuiProjectsFacade],
-  exports: [SharedProjectsModelModule, SharedProjectsDataAccessModule],
+  exports: [SharedPlatformProjectsModelModule, SharedPlatformProjectsDataAccessModule],
 })
 export class SxuiProcurementProjectsDataAccessModule {
   static forRoot(config: BomConfig): ModuleWithProviders<SxuiProcurementProjectsDataAccessModule> {

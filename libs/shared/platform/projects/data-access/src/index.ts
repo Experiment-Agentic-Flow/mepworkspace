@@ -1,4 +1,4 @@
-export * from './lib/shared-projects-data-access.module';
+export * from './lib/shared-platform-projects-data-access.module';
 import * as ProjectsActions from './lib/+state/projects.actions';
 export { ProjectsActions };
 export * from './lib/config/projectsConfig';
