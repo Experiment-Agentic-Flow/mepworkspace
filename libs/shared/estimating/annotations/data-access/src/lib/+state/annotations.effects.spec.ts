@@ -45,6 +45,7 @@ describe('AnnotationEffects', () => {
   let annotationsService: AnnotationsService;
   let stateService: StateService;
   let toolsService: ToolsService;
+  let logsFacade: LogsFacade;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -61,9 +62,6 @@ describe('AnnotationEffects', () => {
     currentAnnotation$: of(<AnnotationGroup>{}),
     selectedAnnotationGroup$: of(),
   };
-
-  const logsFacade: LogsFacade = MockService(LogsFacade);
-  spyOnAllFunctions(logsFacade);
 
   const mockCancelRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
@@ -135,6 +133,9 @@ describe('AnnotationEffects', () => {
 
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
+
+    logsFacade = MockService(LogsFacade);
+    spyOnAllFunctions(logsFacade);
 
     stateService = MockService(StateService);
     stateService.userId$ = of('');
