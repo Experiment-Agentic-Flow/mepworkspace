@@ -4,7 +4,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
-} from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
@@ -34,7 +34,7 @@ describe('ProjectsComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, projectsFacadeStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 

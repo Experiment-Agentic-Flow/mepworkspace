@@ -1,4 +1,4 @@
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';

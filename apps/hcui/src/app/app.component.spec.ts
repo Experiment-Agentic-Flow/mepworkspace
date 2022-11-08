@@ -17,17 +17,14 @@ import {
   ApplicationSettingsConfig,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
-import {
-  MepAuthenticateFacade,
-  SessionToken,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
