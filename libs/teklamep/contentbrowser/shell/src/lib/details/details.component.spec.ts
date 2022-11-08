@@ -151,6 +151,35 @@ describe('DetailsComponent', () => {
     expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
   });
 
+  [
+    { isChecked: true, expectedIsChecked: false },
+    { isChecked: false, expectedIsChecked: true },
+  ].forEach((args) => {
+    it('toggleFilters', () => {
+      component.isChecked = args.isChecked;
+
+      component.toggleFilters();
+
+      expect(component.isChecked).toEqual(args.expectedIsChecked);
+    });
+  });
+
+  [
+    { width: 980, height: 500, isChecked: false, expected: true },
+    { width: 980, height: 600, isChecked: false, expected: true },
+    { width: 1000, height: 600, isChecked: true, expected: false },
+  ].forEach((args) => {
+    it('hideFilters', () => {
+      component.isChecked = args.isChecked;
+      spyOnProperty(window, 'innerWidth').and.returnValue(args.width);
+      spyOnProperty(window, 'innerHeight').and.returnValue(args.height);
+
+      const result = component.hideFilters();
+
+      expect(result).toEqual(args.expected);
+    });
+  });
+
   it('initializeFilters', () => {
     const valveMapper = new ValveMapper(null);
     spyOn(valveMapper, 'createCategoryFilters').and.callFake(() => {});

@@ -14,7 +14,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   use: {
     viewport: {
       width: 1067,
-      height: 453,
+      height: 629,
     },
     headless: true,
     baseURL: 'http://localhost:4200/',
