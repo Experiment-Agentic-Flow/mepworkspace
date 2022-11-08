@@ -52,6 +52,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
     }
-
   }
 }
