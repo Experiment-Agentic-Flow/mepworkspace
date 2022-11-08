@@ -87,7 +87,7 @@ export class CostType {
     if (this.costCategory === CostCategory.Labor && ! this.displayNameCode)
       this.displayNameCode = "Crew";
     else if (this.costCategory === CostCategory.Equipment && ! this.displayNameCode)
-      this.displayNameCode = "Piece";
+      this.displayNameCode = "Equipment";
 
     this.lastModified = dto.lastModified;
     this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
@@ -335,12 +335,12 @@ export class CostType {
       let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
       let orderMax = 0;
       
-      // fix old cost types for crews and pieces
+      // fix old cost types for crews and equipment
       costTypes.forEach(ct => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
             ct.displayNameCode = "Crew";
         else if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
-            ct.displayNameCode = "Piece";
+            ct.displayNameCode = "Equipment";
       });
 
 
