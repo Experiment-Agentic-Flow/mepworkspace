@@ -1,15 +1,15 @@
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
-import { cold, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
-import { AnnotationsEffects } from './annotations.effects';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import * as AnnotationsActions from './annotations.actions';
-import { AnnotationsService } from '../services/annotations.service';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCommand,
+  COMMAND,
+  linePatternMap,
+  ToolStyle,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -20,17 +20,24 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsFacade } from './annotations.facade';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { StateService } from '../application-services/state.service';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { DrawingCompareService } from '../services/drawing-compare.service';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MockService } from 'ng-mocks';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
+import { NxModule } from '@nrwl/angular';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable, of, throwError } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { AnnotationsService } from '../services/annotations.service';
+import { DrawingCompareService } from '../services/drawing-compare.service';
+import * as AnnotationsActions from './annotations.actions';
+import { AnnotationsEffects } from './annotations.effects';
+import { AnnotationsFacade } from './annotations.facade';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -38,6 +45,7 @@ describe('AnnotationEffects', () => {
   let annotationsService: AnnotationsService;
   let stateService: StateService;
   let toolsService: ToolsService;
+  let logsFacade: LogsFacade;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -55,10 +63,6 @@ describe('AnnotationEffects', () => {
     selectedAnnotationGroup$: of(),
   };
 
-  const logsFacade: LogsFacade = <any>{
-    saveLog() {},
-  };
-
   const mockCancelRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
@@ -69,18 +73,20 @@ describe('AnnotationEffects', () => {
     cssIcon: 'icon',
     enabled: true,
   };
-  const mockStyle = {
-    lineColor: '',
-    fillColor: '',
-    strokeWidth: '',
-    pointStyle: '',
-    pointColor: '',
-    pointSize: '',
+  const mockStyle: ToolStyle = {
+    baseFill: '',
+    baseStroke: '',
+    baseVertexStroke: '',
+    strokeWidth: 3,
     highlighterColor: '',
-    highlighterWidth: '',
+    highlighterWidth: 7,
     pointText: '',
-    id: '',
+    layerId: '',
+    label: '',
+    styleId: '',
+    linePattern: linePatternMap[LinePatternType.Solid],
   };
+
   const mockStartRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
@@ -127,6 +133,9 @@ describe('AnnotationEffects', () => {
 
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
+
+    logsFacade = MockService(LogsFacade);
+    spyOnAllFunctions(logsFacade);
 
     stateService = MockService(StateService);
     stateService.userId$ = of('');
