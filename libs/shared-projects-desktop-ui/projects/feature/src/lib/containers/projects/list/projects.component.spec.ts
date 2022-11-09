@@ -4,7 +4,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-proje
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
-} from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
@@ -137,9 +137,7 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    [
-      [true], [false]
-    ].forEach((scenario) => {
+    [[true], [false]].forEach((scenario) => {
       it('should call setTooltips with the value from projectsGrid.toolbarItemDisabled$', () => {
         const projectsGridStub = <any>{
           toolbarItemDisabled$: of(scenario[0]),
@@ -252,8 +250,8 @@ describe('ProjectsComponent', () => {
     it('should set the tooltipText for editItem and selectItem', () => {
       component.projectsGrid = projectsGridStub;
 
-      component.editTooltipText$.next("edit");
-      component.selectTooltipText$.next("select");
+      component.editTooltipText$.next('edit');
+      component.selectTooltipText$.next('select');
 
       component.setProjectToolbarItems();
       component.setToolbarOrder();
@@ -261,8 +259,8 @@ describe('ProjectsComponent', () => {
       const editAction = component.toolbarItems.find((x) => x.template === 'editAction');
       const selectAction = component.toolbarItems.find((x) => x.template === 'selectAction');
 
-      expect(editAction.tooltipText$.value).toEqual("edit");
-      expect(selectAction.tooltipText$.value).toEqual("select");
+      expect(editAction.tooltipText$.value).toEqual('edit');
+      expect(selectAction.tooltipText$.value).toEqual('select');
     });
   });
 
@@ -321,7 +319,6 @@ describe('ProjectsComponent', () => {
       expect(component.token).toEqual('test');
       expect(onEditSpy).toHaveBeenCalledWith('OnStartProjectEdit');
     });
-
   });
 
   describe('createProject', () => {
@@ -350,7 +347,6 @@ describe('ProjectsComponent', () => {
       expect(component.token).toEqual('test');
       expect(onCreateSpy).toHaveBeenCalledWith('OnStartProjectCreate');
     });
-
   });
 
   describe('selectProject', () => {
