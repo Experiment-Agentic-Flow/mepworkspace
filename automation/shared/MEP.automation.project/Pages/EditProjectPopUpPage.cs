@@ -19,7 +19,6 @@ namespace MEP.automation.project.Pages
     private By _byDelay = By.CssSelector("[class=\"delay\"]");
     private By _byDescription = By.Id("projectDescription");
     private By _byEstimator = By.Id("estimator");
-    private By _byCancelButton = By.Id("btnCancelProject");
     private By _byInternalProjectId = By.Id("internalProjectId");
     private By _byInviteEmail = By.Id("emailDisplayValue");
     private By _byName = By.Id("projectName");
@@ -33,7 +32,6 @@ namespace MEP.automation.project.Pages
     private IWebElement _address => WebDriver.FindElement(_byAddress);
     private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
     private IWebElement _inviteEmailClear => WebDriver.FindElement(By.CssSelector("[class=\"ticons ticons-clear\"]"));
-    //private IWebElement _inviteEmailClear => WebDriver.FindElement(By.CssSelector("[title=\"Clear all\"]"));
     private IWebElement _description => WebDriver.FindElement(_byDescription);
     private IWebElement _endDate => WebDriver.FindElement(By.Id("endDate")).FindElement(_byTextInput);
     private IWebElement _estimator => WebDriver.FindElement(_byEstimator);
@@ -43,13 +41,13 @@ namespace MEP.automation.project.Pages
     private IWebElement _projectManager => WebDriver.FindElement(_byProjectManager);
     private IWebElement _saveButton => WebDriver.FindElement(_bySaveButton);
     private IWebElement _startDate => WebDriver.FindElement(By.Id("startDate")).FindElement(_byTextInput);
-    
+
     // *********************************         IReadOnlyCollection<IWebElement         *****************************************************
     private IReadOnlyCollection<IWebElement> _inviteEmail => WebDriver.FindElements(_byInviteEmail);
 
     // *********************************                   Methods                       *****************************************************
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
-        
+
     public void ClickInviteEmailClear() => ActionsHelper.Click(_inviteEmailClear);
 
     public void ClickName() => ActionsHelper.Click(_name);
@@ -102,6 +100,8 @@ namespace MEP.automation.project.Pages
 
     public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_startDate, _byTextInput, attributeValue);
 
+    public bool WaitForDelay() => ActionsHelper.IsElementVisible(_byDelay, Times.TWO_HUNDRED_MS);
+
     public void WaitUntilInternalProjectIdIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInternalProjectId);
 
     public void WaitUntilInviteEmailIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInviteEmail);
@@ -112,20 +112,8 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
     
-    public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
+    public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);    
 
-    public string ReturnDescription() => ActionsHelper.ReturnAttributeValue(_description, _byDescription, "value");
-
-    public string ReturnEndDate() => ActionsHelper.ReturnAttributeValue(_endDate, _byTextInput, "value");
-
-    public string ReturnInternalProjectId() => ActionsHelper.ReturnAttributeValue(_internalProjectId, _byInternalProjectId, "value");
-
-    public string ReturnName() => ActionsHelper.ReturnAttributeValue(_name, _byName, "value");
-
-    public string ReturnStartDate() => ActionsHelper.ReturnAttributeValue(_startDate, _byTextInput, "value");
-
-    public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);
-
-    public void WaitForDelay() => ActionsHelper.IsElementVisible(_byDelay, Times.ONE_HUNDRED_MS);
+    public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);    
   }
 }

@@ -169,9 +169,8 @@ namespace spud_e2e.Steps.ProjectsSteps
     private string GetLicenseIdFromJson()
     {
       var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
-      string licenseId = ConfigurationHelper.EnvironmentConfiguration.Logins.FirstOrDefault().AdditionalUrlQueryParams.FirstOrDefault().Value;
-      return licenseId;
+      return ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry)
+        .AdditionalUrlQueryParams.FirstOrDefault().Value;
     }
   }
 }
