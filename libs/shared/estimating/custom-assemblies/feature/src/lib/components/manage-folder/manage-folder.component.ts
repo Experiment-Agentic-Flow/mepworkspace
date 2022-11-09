@@ -85,7 +85,6 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    this.isOnSubmit = true;
     if (this.isEditFolder) {
       this.editFolder();
     } else {
