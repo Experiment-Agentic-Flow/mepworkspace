@@ -10,7 +10,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -29,7 +29,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private activeCanvasService: ActiveCanvasService
   ) {}
 
   ngOnInit(): void {
@@ -41,7 +42,14 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
       if (selectedEstimateItem) {
         this.selectedEstimateItem = selectedEstimateItem;
+      }
+    });
+
+    this.activeCanvasService.areAnyAnnotationsLoaded$.pipe().subscribe(loaded => {
+      let objectSelected: boolean;
+      if(loaded && this.selectedEstimateItem && !objectSelected) {
         this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.id], true);
+        objectSelected = true;
       }
     });
 
