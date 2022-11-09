@@ -24,6 +24,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   parentFolder: AssemblyFolder;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
+  isFormSubmitted = false;
 
   constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) {}
 
@@ -47,6 +48,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
       if (serverError != null) {
         const folderNameError = serverError.error?.errors['FolderName'];
         this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+        this.isFormSubmitted = false;
       }
     });
 
@@ -73,11 +75,18 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     if (this.manageFolderForm.invalid) {
       return;
     }
+
+    if (this.isFormSubmitted) {
+      return;
+    }
+
+    this.isOnSubmit = true;
     if (this.isEditFolder) {
       this.editFolder();
     } else {
       this.addNewFolder();
     }
+    this.isFormSubmitted = true;
   }
 
   addNewFolder() {
@@ -97,6 +106,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     this.closeManageFolderPopUp.emit(false);
     this.manageFolderForm.reset();
     this.isOnSubmit = false;
+    this.isFormSubmitted = false;
     this.manageFolderForm.get('addTopLevelFolder').setValue(false);
   }
 

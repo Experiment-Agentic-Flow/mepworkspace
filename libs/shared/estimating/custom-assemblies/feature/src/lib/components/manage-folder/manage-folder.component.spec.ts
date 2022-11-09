@@ -113,11 +113,11 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should set isOnSubmit to true', () => {
+    it('should set isOnSubmit to true when the form is valid', () => {
       initializeComponent();
 
       component.manageFolderForm.get('folderName').setValue('foldername');
-      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(true);
+      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(false);
 
       component.isOnSubmit = false;
       component.onSubmit();
@@ -174,6 +174,21 @@ describe('ManageFolderComponent', () => {
       component.onSubmit();
 
       expect(spy).toHaveBeenCalled();
+    });
+
+    it('should exit the method if isFormSubmitted is true', () => {
+      initializeComponent();
+
+      component.isOnSubmit = false;
+      component.isFormSubmitted = true;
+      component.isEditFolder = false;
+
+      const spy = spyOn(component, 'addNewFolder');
+      spyOnProperty(component.manageFolderForm, 'invalid').and.returnValue(false);
+
+      component.onSubmit();
+      expect(component.isFormSubmitted).toBe(true);
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
