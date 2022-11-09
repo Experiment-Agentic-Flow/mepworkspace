@@ -48,7 +48,7 @@ export class MyDistributorsMenuService {
 
       case 'US':
       case 'CA':
-        return companySettings.industry === DiscriminatorIndustry.Electrical
+        return companySettings.selectedIndustries?.includes(DiscriminatorIndustry.Electrical)
           ? ContentViewType.NAElectrical
           : ContentViewType.NAMechanical;
 

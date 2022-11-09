@@ -239,7 +239,7 @@ describe('MyDistributorsMenuService', () => {
       customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
       const companySettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = <any>{ region: testCase.region, industry: testCase.industry };
+      const toReturnData: ApplicationSettings = <any>{ region: testCase.region, industry: testCase.industry, selectedIndustries: [testCase.industry] };
       spyOn(companySettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject(MyDistributorsMenuService);
