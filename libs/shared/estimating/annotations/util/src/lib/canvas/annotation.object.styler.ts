@@ -1,8 +1,8 @@
-import { StyleConstants } from '../config/style-constants';
-import { AnnotationsConstants } from '../config/annotation-constants';
-import { AnnotationObjectInfo } from './annotation.object.info';
 import { Injectable } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectInfo } from './annotation.object.info';
 
 @Injectable({
   providedIn: 'root',
@@ -65,6 +65,20 @@ export class AnnotationObjectStyler {
       obj.set('shadow', null);
     }
 
+    if (
+      [
+        CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        CANVAS_OBJECT_GROUP_TYPE.areaAnnotation,
+      ].includes(obj.groupType) ||
+      [CANVAS_OBJECT_TYPE.amorphousVertex, CANVAS_OBJECT_TYPE.circle].includes(obj.type)||
+      (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.arrowLine && obj.type === 'triangle')
+    ) {
+      objectStyles.stroke = objectStyles.vertexStroke;
+    }
+
     if (objectStyles.isTakeoff) {
       if (!objectStyles.counted) {
         objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
@@ -73,26 +87,26 @@ export class AnnotationObjectStyler {
         objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
         objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
       }
-    } else if (obj.groupType.toLowerCase().includes(AnnotationsConstants.GROUP_TYPE.highlighter)) {
+    } else if (obj.groupType.toLowerCase().includes(CANVAS_OBJECT_GROUP_TYPE.highlighter)) {
       objectStyles.strokeDashArray = null;
-      if (obj.type === 'circle') {
+      if (obj.type === CANVAS_OBJECT_TYPE.circle) {
         objectStyles.fill = objectStyles.stroke;
       } else {
         objectStyles.fill = null;
       }
     } else if (
-      (obj.type === 'circle' && obj.groupType !== 'arrow') ||
+      (obj.type === CANVAS_OBJECT_TYPE.circle && obj.groupType !== CANVAS_OBJECT_GROUP_TYPE.arrowLine) ||
       obj.type === 'rectangleWorkspace' ||
       obj.type === 'polygonWorkspace' ||
       obj.type === 'rect' ||
       obj.type === 'polygon' ||
-      obj.groupType === AnnotationsConstants.GROUP_TYPE.searchBox
+      obj.groupType === CANVAS_OBJECT_GROUP_TYPE.searchBox
     ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }
 
     obj.set({
-      stroke: obj.type === 'amorphousVertex' ? objectStyles.vertexStroke : objectStyles.stroke,
+      stroke: objectStyles.stroke,
       fill: objectStyles.fill,
       strokeDashArray: objectStyles.strokeDashArray,
     });
@@ -106,9 +120,8 @@ export class AnnotationObjectStyler {
     objectStyles.stroke = obj.baseStroke || obj.stroke || this.DEFAULT_COLOR;
     objectStyles.vertexStroke = obj.baseVertexStroke || objectStyles.stroke;
     objectStyles.strokeDashArray = obj.baseStrokeDashArray || obj.strokeDashArray || null;
-    if (obj.type === 'circle') {
-      objectStyles.stroke = objectStyles.vertexStroke;
-      if (obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || obj.radius < 15) {
+    if (obj.type === CANVAS_OBJECT_TYPE.circle) {
+      if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine || obj.radius < 15) {
         objectStyles.strokeDashArray = null;
       }
     }

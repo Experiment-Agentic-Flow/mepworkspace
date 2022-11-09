@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createProjectFromEstimateCreationSuccess = createAction(
@@ -12,4 +12,3 @@ export const createProjectFromEstimateCreation = createAction(
   '[Projects] Create Project From Estimate Creation',
   (projectName: string) => ({ projectName })
 );
-

@@ -83,6 +83,12 @@ export class CostType {
     if ( ! this.costCategory)
         this.costCategory = CostType.iconNameToCostCategory(this.iconName);
 
+    // fix broken costTypes
+    if (this.costCategory === CostCategory.Labor && ! this.displayNameCode)
+      this.displayNameCode = "Crew";
+    else if (this.costCategory === CostCategory.Equipment && ! this.displayNameCode)
+      this.displayNameCode = "Piece";
+
     this.lastModified = dto.lastModified;
     this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
     this.costAdjustmentMethod = dto.costAdjustmentMethod;
@@ -322,12 +328,22 @@ export class CostType {
     // Deleted Cost Types will get their 'order' updated so that they follow after all the nondeleted costTypes.  That way if 
     // you are searching through the cost types for some sort of matching element, you will find a non-deleted element 
     // before you find a similar deleted element.
+    // Also fixup old Labor and Equip cost types to inclide the "code" field
     // NOTE: this does the work inside the array you passed in!
-    static cleanupCostTypes(costTypes: { code: string; order: number; lastModified: Date, isDeleted?: boolean}[]): void {
+    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, lastModified: Date, isDeleted?: boolean}[]): void {
       let costTypesNonDeleted = costTypes.filter(costType => !costType.isDeleted);
       let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
       let orderMax = 0;
       
+      // fix old cost types for crews and pieces
+      costTypes.forEach(ct => {
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
+            ct.displayNameCode = "Crew";
+        else if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
+            ct.displayNameCode = "Piece";
+      });
+
+
       costTypesNonDeleted.forEach(ct => {if (ct.order > orderMax) orderMax = ct.order;});
 
       costTypes.clear();
