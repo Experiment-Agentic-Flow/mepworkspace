@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsStateService } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })

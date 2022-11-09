@@ -1,6 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyFolderResponse,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -61,7 +66,7 @@ describe('AssembliesService', () => {
       const assembliesFolders: AssemblyFolderResponse[] = [
         { id: '123', path: 'Folder1', name: 'Folder1' },
         { id: '1234', path: 'Folder1/Folder2', name: 'Folder2' },
-      ] as any;
+      ];
 
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assetURI = 'http://asset.service';
@@ -107,12 +112,49 @@ describe('AssembliesService', () => {
   });
 
   describe('create folder structure', () => {
-    it('should create the foler structure', () => {
+    it('should create the subFolders', (done) => {
+      const expected: AssemblyFolder[] = [
+        {
+          id: '1',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Electrical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Mechanical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          parentId: null,
+          folderName: DiscriminatorIndustry.HVAC,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+      ];
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://asset.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
-      const result = [];
-      assembliesService.createFolderStructure().subscribe((res) => result.push(res));
-      expect(result.length > 0);
+      assembliesService.createFolderStructure().subscribe((result) => {
+        expect(result).toBeTruthy();
+        expect(result.length).toEqual(3);
+        done();
+      });
+
+      const request = httpTestingController.expectOne('http://asset.service/folders/create-structure');
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({
+        subFolders: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+      });
+      request.flush(expected);
     });
   });
 
