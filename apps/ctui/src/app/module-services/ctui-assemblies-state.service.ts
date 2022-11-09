@@ -5,6 +5,7 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
@@ -25,6 +26,6 @@ export class CtuiAssembliesStateService extends StateService {
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.isSplitPriceLaborEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
+    this.isSplitPriceLaborEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
   }
 }
