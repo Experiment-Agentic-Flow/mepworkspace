@@ -21,6 +21,7 @@ export enum EstimateItemsActionTypes {
   UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error',
 
   SelectEstimateItem = '[EstimateItems] Select Estimate Item',
+  EmptyEstimateItemSelected = '[EstimateItems] Empty Estimate Item',
 }
 
 export class SelectEstimateItems implements Action {
@@ -101,6 +102,11 @@ export class SelectEstimateItem implements Action {
   constructor(public payload: EstimateItem) { }
 }
 
+export class EmptyEstimateItemSelected implements Action {
+  readonly type = EstimateItemsActionTypes.EmptyEstimateItemSelected;
+  constructor(public payload: boolean) { }
+}
+
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -115,7 +121,8 @@ DeleteEstimateItemError |
 UpdateEstimateItem |
 EstimateItemUpdated |
 EstimateItemUpdateError | 
-SelectEstimateItem;
+SelectEstimateItem |
+EmptyEstimateItemSelected;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -131,5 +138,6 @@ export const fromEstimateItemsActions = {
   UpdateEstimateItem,
   EstimateItemUpdated,
   EstimateItemUpdateError,
-  SelectEstimateItem
+  SelectEstimateItem,
+  EmptyEstimateItemSelected
 };

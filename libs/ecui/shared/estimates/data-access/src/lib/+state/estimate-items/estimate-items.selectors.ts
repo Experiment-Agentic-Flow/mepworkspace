@@ -18,8 +18,14 @@ const getSelectedEstimateItem = createSelector(
   (state: EstimateItemsState) => state.selectedEstimateItem
 );
 
+const isEmptyEstimateItemSelected = createSelector(
+  getEstimateItemsState,
+  (state: EstimateItemsState) => state.isEmptyEstimateItemSelected
+);
+
 export const estimateItemsQuery = {
   getError,
   getSelectedEstimateItems,
-  getSelectedEstimateItem
+  getSelectedEstimateItem,
+  isEmptyEstimateItemSelected
 };

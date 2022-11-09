@@ -1,7 +1,9 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
@@ -10,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -18,6 +21,8 @@ const { GROUP_TYPE } = AnnotationsConstants;
   styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
 export class EcuiAnnotationPropertiesComponent implements OnInit {
+  @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
+
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
@@ -30,13 +35,20 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   private readonly unsubscribe$ = new Subject();
   isOpen = false;
 
+  estimate: Estimate;
   canApplyFillColor$: Observable<boolean>;
   canApplyOutlineColor$: Observable<boolean>;
   canApplyLineColor$: Observable<boolean>;
   getLineLabel$: Observable<string>;
   showOnlyTakeoffCalc = false;
+  showItemPicker = false;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  itemLogic: TextInputLogic = new TextInputLogic();
+  showAddItemScreen: boolean;
+  parentTabId: string;
+  addEstimateTakeoffItem: AddEstimateTakeoffItem;
+
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
 
   constructor(
@@ -132,6 +144,17 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
           this.ecuiAnnotationPropertiesTab.isOpen = true;
         }
         this.showOnlyTakeoffCalc = true;
+        this.parentTabId = value.senderId;
+      }
+      if(value.event === "emptyItemSelected"){
+        if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+          this.isOpen = true;
+          this.ecuiAnnotationPropertiesTab.isOpen = true;
+        }
+        this.selectedEstimateItem = undefined;
+        this.showItemPicker = true;
+        this.estimate = value.data;
+        this.parentTabId = value.senderId;
       }
     });
   }
@@ -161,5 +184,47 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
     this.ecuiAnnotationPropertiesTab.isOpen = false;
     this.isOpen = false;
     this.showOnlyTakeoffCalc = false;
+  }
+
+  showAddItemPopup() {
+    if (this.estimateAddItemPopup) {
+      this.showAddItemScreen = true;
+
+      this.estimateAddItemPopup.show();
+      if (!this.itemLogic.focused) {
+          this.itemLogic.focused = true;
+      }
+      
+    }
+  }
+
+  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+    if (this.estimateAddItemPopup) {
+      // Hide it first or it'll cover busy spinner
+      this.estimateAddItemPopup.hide();
+    }
+
+    if (type === "ok") {
+      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
+      this.addEstimateTakeoffItem = addEstimateTakeoffItems[0];
+      // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
+      this.itemLogic.value = this.addEstimateTakeoffItem.code;//takeoffCode ?? "";
+      this.itemLogic.focused = false;
+      this.selectedEstimateItem = this.addEstimateTakeoffItem.toEstimateItem(this.estimate);
+    }
+    else {
+      this.itemLogic.focused = false;
+    }
+  }
+
+  get toolTipItem() {
+    return this.itemLogic.hasValue ? this.itemLogic.value : "";
+  }
+
+  addEstimateItem(){
+    let addEstimateTakeoffItems = [this.addEstimateTakeoffItem];
+    let attributeWbsTypeIds: string[] = [];
+    let event = {addEstimateTakeoffItems, attributeWbsTypeIds};
+    this.multiWindowService.sendMessage(this.parentTabId , 'AddNewEstimateItem', {'event': [event], 'type': "ok"});
   }
 }

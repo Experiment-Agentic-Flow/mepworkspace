@@ -180,7 +180,7 @@ import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-a
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
 import { StateService } from '../../application-services/state.service';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqCrewDto, MockLabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // = Old TWINE's PageComponent
@@ -1106,6 +1106,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
+
+    this.multiWindowService.onMessage().subscribe((value: Message) => {
+      if(value.event === "AddNewEstimateItem") {
+        console.log("AddNewEstimateItem", value)
+        this.hideEstimateAddItemPopup(value.data.event, value.data.type);
+      }
+    });
   }
 
   private selectedEstimateLoading = false;
@@ -2743,11 +2750,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
-      estimateItem = undefined;
+    // if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
+    //   estimateItem = undefined;
 
-    if (estimateItem) {
+    if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
+      console.log("on item select- false");
+      this.estimateItemFacade.isEmptyEstimateItemSelected(false);
+    }
+    else{
+      console.log("on item select - true");
+      this.estimateItemFacade.isEmptyEstimateItemSelected(true);
+      let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
+      knownWindowsList.forEach( tab =>{
+        this.multiWindowService.sendMessage(tab.id , 'emptyItemSelected', this.estimate);
+      });
     }
 
     this.takeoffCalculatorEstimateItem = estimateItem;

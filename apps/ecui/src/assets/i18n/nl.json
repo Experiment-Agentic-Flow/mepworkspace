@@ -1821,6 +1821,10 @@
     "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
-    "line-label": "nl - Line"
+    "line-label": "nl - Line",
+    "itemDetails": "nl - Item Details",
+    "item": "nl - Item",
+    "itemPlaceholder": "nl - Choose",
+    "itemPickerMessage": "nl - No Estimate Item chosen !"
   }
 }

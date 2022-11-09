@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
-import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstimateItemDeleteRequest, UpdateEstimateItem, SelectEstimateItem } from './estimate-items.actions';
+import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstimateItemDeleteRequest, UpdateEstimateItem, SelectEstimateItem, EmptyEstimateItemSelected } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -14,7 +14,7 @@ export class EstimateItemsFacade {
   selectedEstimateItems$ = this.store.pipe(select(estimateItemsQuery.getSelectedEstimateItems));
   error$ = this.store.pipe(select(estimateItemsQuery.getError));
   selectedEstimateItem$ = this.store.pipe(select(estimateItemsQuery.getSelectedEstimateItem));
-
+  emptyEstimateItemSelected$ = this.store.pipe(select(estimateItemsQuery.isEmptyEstimateItemSelected));
   constructor(private store: Store<EstimateItemsPartialState>) { }
 
   addEstimateItem(estimateItem: MEPAuditViewEstimateItemDto) {
@@ -44,5 +44,9 @@ export class EstimateItemsFacade {
 
   selectEstimateItem(estimateItem: EstimateItem) {
     this.store.dispatch(new SelectEstimateItem(estimateItem));
+  }
+
+  isEmptyEstimateItemSelected(isEmpty: boolean) {
+    this.store.dispatch(new EmptyEstimateItemSelected(isEmpty));
   }
 }
