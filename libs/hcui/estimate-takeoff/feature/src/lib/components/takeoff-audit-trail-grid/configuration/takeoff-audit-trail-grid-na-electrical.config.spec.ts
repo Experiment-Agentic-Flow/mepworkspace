@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -21,6 +22,10 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
+    };
+
+    const licenseFacadeStub = <any>{
+      featureCraftTableAssembly$: of(true),
     };
 
     const columnDefinitionsStub = {
@@ -54,6 +59,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
@@ -129,34 +135,35 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     expect(result).toEqual(expectedSourceFilterValues);
   });
 
-  // it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is enabled', () => {
-  //   const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-  //   const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
-  //   config.CraftTableAssemblyTakeoff = false;
+  //To be removed with TruEst_CraftTableAssemblyTakeoff FF
+  it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is enabled', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+    config.CraftTableAssemblyTakeoff = false;
 
-  //   spyOn(translocoService, 'translate');
-  //   const expectedSourceFilterValues: CatalogTranslated[] = [
-  //     {
-  //       key: Catalog.Assemblies,
-  //       translation: translocoService.translate(`source.${Catalog.Assemblies}`),
-  //     },
-  //     { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
-  //     {
-  //       key: Catalog.ItemLibrary,
-  //       translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
-  //     },
-  //     {
-  //       key: Catalog.TopazNaElectrical,
-  //       translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
-  //     },
-  //     {
-  //       key: Catalog.CustomAssembly,
-  //       translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
-  //     },
-  //   ];
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.Assemblies,
+        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.TopazNaElectrical,
+        translation: translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+    ];
 
-  //   const result = config.getSourceFilterValues();
+    const result = config.getSourceFilterValues();
 
-  //   expect(result).toEqual(expectedSourceFilterValues);
-  // });
+    expect(result).toEqual(expectedSourceFilterValues);
+  });
 });

@@ -14,7 +14,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 export class TakeoffAuditTrailGridNaElectricalConfig {
   options: MEPGridOptions;
   
-  CraftTableAssemblyTakeoff: boolean;
+  CraftTableAssemblyTakeoff: boolean = false;
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
@@ -28,13 +28,13 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
+
     //To be removed with TruEst_CraftTableAssemblyTakeoff FF
     this.licenseFacade.featureCraftTableAssembly$.subscribe(FF=> {
-      console.log(FF)
       if (FF === true) {
         this.CraftTableAssemblyTakeoff = true;
       }
-    })
+    });
   }
 
   private getGridColumns() {
@@ -61,7 +61,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
   }
 
   getSourceFilterValues() {
-    const sourceFilterValues: CatalogTranslated[] = [
+    let sourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Assemblies,
         translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
@@ -84,11 +84,19 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
         translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
-    //To be removed with TruEst_CraftTableAssemblyTakeoff FF
-    //Removes last item in array ("Assembly Library")
+
+    //Logic to be removed with TruEst_CraftTableAssemblyTakeoff FF
+    //Removes "Assembly Library" when FF is disabled
     if (!this.CraftTableAssemblyTakeoff) {
-      sourceFilterValues.pop();
+      var sourceFilterValuesFF: CatalogTranslated[];
+      sourceFilterValuesFF = sourceFilterValues.filter((element) => {
+        if (element.key !== Catalog.AssemblyLibrary) {
+          return element;
+        }
+      });
+      sourceFilterValues = sourceFilterValuesFF;
     }
+
     return sourceFilterValues;
   }
 }
