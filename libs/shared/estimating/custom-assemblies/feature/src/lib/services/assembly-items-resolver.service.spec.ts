@@ -67,6 +67,19 @@ describe('AssemblyItemsResolverService', () =>{
     expect(loadAssemblyItemsSpy).toHaveBeenCalled();
   });
 
+  it('should not call loadAssemblyItems on the projects facade when selectedAssembly$ is null', () => {
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+    assembliesFacade.selectedAssembly$ = of(null);
+    const loadAssemblyItemsSpy = spyOn(assembliesFacade, 'loadAssemblyItems');
+
+    const emits = [];
+    const service = TestBed.inject(AssemblyItemsResolverService);
+    service.resolve().subscribe((projects) => emits.push(projects));
+
+    expect(loadAssemblyItemsSpy).not.toHaveBeenCalled();
+  });
+
   it('should emit true when assembly items are loaded succesfuly', () => {
     const service = TestBed.inject(AssemblyItemsResolverService);
     const assembliesFacade = TestBed.inject(AssembliesFacade);
