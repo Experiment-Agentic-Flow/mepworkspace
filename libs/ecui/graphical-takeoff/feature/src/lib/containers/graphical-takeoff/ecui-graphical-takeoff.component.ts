@@ -38,6 +38,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
         if (selectedEstimateItem) {
+          console.log("selectedEstimateItem", selectedEstimateItem);
           this.selectedEstimateItem = selectedEstimateItem;
         }
       });

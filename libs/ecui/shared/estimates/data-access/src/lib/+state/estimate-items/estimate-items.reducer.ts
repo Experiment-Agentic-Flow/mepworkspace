@@ -18,6 +18,7 @@ export interface EstimateItemsState {
   error?: EstimateError; // last none error (if any)
   deletedEstimateItemId?: string;
   selectedEstimateItem: EstimateItem
+  isEmptyEstimateItemSelected: boolean;
 }
 
 export interface EstimateItemsPartialState {
@@ -26,7 +27,8 @@ export interface EstimateItemsPartialState {
 
 export const initialEstimateItemsState: EstimateItemsState = {
   item: undefined,
-  selectedEstimateItem: undefined
+  selectedEstimateItem: undefined,
+  isEmptyEstimateItemSelected: false
 };
 
 export function estimateItemsReducer(state: EstimateItemsState = initialEstimateItemsState, action: EstimateItemsAction): EstimateItemsState {
@@ -93,6 +95,15 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
       state = {
         ...state,
         selectedEstimateItem: selectedEstimateItem
+      };
+      break;
+    }
+
+    case EstimateItemsActionTypes.EmptyEstimateItemSelected:{
+      console.log("reducer", action);
+      state = {
+        ...state,
+        isEmptyEstimateItemSelected: action.payload
       };
       break;
     }

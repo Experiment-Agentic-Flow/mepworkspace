@@ -48,20 +48,66 @@
                 </div>
               </div>
               <div>
-                <div id="item-calculator-header">
-                    <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+                <div *ngIf="showItemPicker">
+                  <div id="item-calculator-header">
+                      <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
+                  </div>
+                  <div class="row">
+                    <div class="col-10" style="margin-bottom: 6px">
+                      <text-input
+                        [id]="'item'"
+                        [textInput]="itemLogic"
+                        [includeMagicLabel]="true"
+                        label="{{ tl('item') }}"
+                        placeHolder="{{ tl('itemPlaceholder') }}"
+                        [maxLength]="256"
+                        [title]="toolTipItem"
+                        [isBubbleErrorToolTip]="true"
+                        [isCssMedium]="true"
+                        (focus)="showAddItemPopup()"
+                        [alwaysShowLabel]="true"
+                        [disabled]="isAssemblyNameHasError"
+                      >
+                      </text-input>
+                      <div class="mt-2">
+                        <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <twineworkspace-takeoff-calculator  
-                [canLinkVariable]="true"
-                [unitByCodeRepository]="unitByCodeRepository"
-                [estimateItem]="selectedEstimateItem"
-                (onAdd)="onAdd($event)"
-                (onSubtract)="onSubtract($event)"
-                ></twineworkspace-takeoff-calculator>
+                <div *ngIf="selectedEstimateItem">
+                  <div id="item-calculator-header">
+                      <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+                  </div>
+                  <twineworkspace-takeoff-calculator  
+                  [canLinkVariable]="true"
+                  [unitByCodeRepository]="unitByCodeRepository"
+                  [estimateItem]="selectedEstimateItem"
+                  [itemPickerVisible] = "showItemPicker"
+                  (onAdd)="onAdd($event)"
+                  (onSubtract)="onSubtract($event)"
+                  (onVariableLink)="addEstimateItem()"
+                  ></twineworkspace-takeoff-calculator>
+                </div>
               </div>
             </ng-template>
-
             <ng-template #panelFooter>
             </ng-template>
     </mep-slider-panel>
 </div>
+<twineworkspace-bs-component-modal
+    [id]="'add-item-estimate-modal'"
+    [backgroundColor]="'#F3F3F7'"
+    [class]="['h-100', 'p-4']"
+    [style]="{ width: '1000px', left: 'calc(50% - 500px)' }"
+    #estimateAddItemPopup
+  >
+    <twineworkspace-add-estimate-item
+      *ngIf="showAddItemScreen"
+      [id]="'add-item-estimate'"
+      [hideTakeoffSection]="true"
+      (okClicked)="hideAddItemPopup($event, 'ok')"
+      (cancelClicked)="hideAddItemPopup($event, 'cancel')"
+      #estimateAddItem
+    ></twineworkspace-add-estimate-item>
+  </twineworkspace-bs-component-modal>

@@ -73,6 +73,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @Input() projectId: string;
   @Input() singleSelectFromItemsOnly = false;
   @Input() libraryId: string;
+  @Input() hideTakeoffSection = false;
   @Output() cancelClicked = new EventEmitter<[AddEstimateTakeoffItem[], string[]]>();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeoffItem[], string[]]>();
   @Output() selectedTakeoffItemEvent = new EventEmitter<AddEstimateTakeoffItem>();
@@ -278,6 +279,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const allWbsTypes$ = this.wbsTypeService.getWbsTypes();
     const allWbsDtos$ = this.wbsService.getWbses();
     const allCostTypes$ = this.costTypeService.getAllCostTypes();
+    console.log("ngoninit")
 
     this.costLibraryFacade.costLibrariesWithCostCenters();
 
@@ -290,6 +292,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     ])
       .pipe(take(1))
       .subscribe(([costLibraries, /*wbsTypes, */allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userDataModelValue]) => {
+        console.log("ngoninit - inside");
         this.initializeFromDtos(costLibraries, allWbsTypeDtos, allWbsDtos, allCostTypeDtos, userDataModelValue)
       });
 
@@ -307,6 +310,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     BrowserListWbsItem.wbsItemClicked$.pipe(takeUntil(this.unsubscribe)).subscribe((browserListWbsItem) => { this.wbsItemClicked(browserListWbsItem);});
 
     this.subjectCount.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
+      console.log("itemsOrAssemblyLoaded", this.itemsOrAssemblyLoaded);
       this.itemsOrAssemblyLoaded = value > 0;
     });
 
@@ -385,6 +389,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   initializeFromDtos(costLibraries: CostLibrary[], allWbsTypeDtos: WbsTypeDto[], allWbsDtos: WbsDto[], allCostTypeDtos: CostTypeDto[], userDataModelValue: UserDataModelValue) {
+    console.log("initializeFromDtos");
+   
     this.costLibraries = this.singleSelectFromItemsOnly
       ? costLibraries
           .filter((oc) => oc.id === this.libraryId)
@@ -406,6 +412,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.loadAppDataSettings(userDataModelValue);
       this.applyUserAppData();
     }
+    console.log("selectedCostLibraryChanged - before")
     this.selectedCostLibraryChanged();
 
     this.refreshAttributesList();
@@ -616,6 +623,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedCostLibraryChanged() {
     const costLibrary = this.costLibraries.find((cl) => cl.id === this.selectedCostLibraryId);
     let wbsHierarchy: WbsHierarchy;
+    console.log("selectedCostLibraryChanged", costLibrary);
 
     if (costLibrary) {
       if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
@@ -641,6 +649,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           return;
 
         this.loading = true;
+        console.log("loading", this.loading);
         this.costLibraryService
           .getCostLibraryItems(this.selectedCostLibraryId)
           .pipe(takeUntil(this.unsubscribe))
@@ -651,6 +660,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     loadCostLibraryItemsFromServiceFailed (error) {
+      console.log("loadCostLibraryItemsFromServiceFailed", this.loading);
+
       this.loading = false;
       // handle errors - show snackbar
       if (error) {
@@ -1129,7 +1140,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //-----------for Multiselect------------
   onRowSelection(item, event) {
     this.clearTakeoffSelection();
-    if (this.singleSelectFromItemsOnly) {
+    if (this.singleSelectFromItemsOnly || this.hideTakeoffSection) {
       this.selectedBrowserListItems = [];
       this.takeoffList = [];
       this.selectedBrowserListItems = [item];

@@ -156,6 +156,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
+  @Input() itemPickerVisible = false;
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onAdd = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
@@ -163,6 +164,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
+  @Output() onVariableLink = new EventEmitter();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -640,6 +642,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.drawingId = this.selectedAnnotationGroup.drawingId;
         this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
         this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+        if(this.itemPickerVisible){
+          this.onVariableLink.emit();
+        }
       } else {
         variable.textInputLogic.setValueDirect('');
         variable.annotationId = null;
