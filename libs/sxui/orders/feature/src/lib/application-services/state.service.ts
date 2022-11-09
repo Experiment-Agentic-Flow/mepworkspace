@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 

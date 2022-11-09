@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -21,7 +21,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
-
+  let canvasManager: CanvasManager;
+  
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
   function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -47,6 +48,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
     multiWindowService = MockService(MultiWindowService);
     const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0, data: new EstimateItem('1', '')}
     spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
@@ -84,6 +89,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     }).compileComponents();
   });

@@ -135,7 +135,7 @@ describe(EstimateService.name, () => {
   it('should check add', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     const est = new CreateMEPEstimateDto('user', 'test');
@@ -152,13 +152,13 @@ describe(EstimateService.name, () => {
     expect(results[0].estimatorName).toBe('user');
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
   it('should check delete', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     service.delete('1').subscribe(result => {
@@ -173,13 +173,13 @@ describe(EstimateService.name, () => {
     expect(results[0].isDeleted).toBeTruthy();
     expect(testRequest.request.method).toEqual('DELETE');
     expect(testRequest.request.url).toEqual(`${config.estimateURI}/1`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
   it('should check updated', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
@@ -198,7 +198,7 @@ describe(EstimateService.name, () => {
     expect(results[0].customPayload).toBe('customPayload');
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 });
 

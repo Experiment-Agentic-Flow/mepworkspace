@@ -2,8 +2,8 @@ import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
