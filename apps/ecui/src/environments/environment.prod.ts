@@ -87,7 +87,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CH: 'de' },
+  regionLocales: { US: 'en-US', CH: 'nl' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {

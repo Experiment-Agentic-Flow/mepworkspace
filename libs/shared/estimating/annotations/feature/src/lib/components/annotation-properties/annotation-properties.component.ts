@@ -92,6 +92,11 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     takeUntil(this.unsubscribe$),
     map((groupType) => {
       return [
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.rectangle,
         GROUP_TYPE.circle,
         GROUP_TYPE.pointGroup,
         GROUP_TYPE.searchResults,
@@ -105,11 +110,6 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     takeUntil(this.unsubscribe$),
     map((groupType: string) => {
       return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
         GROUP_TYPE.dimensionLine,
@@ -124,17 +124,6 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     map((groupType: string) => {
       let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
-      if (
-        [
-          GROUP_TYPE.rectangleWorkspace,
-          GROUP_TYPE.polygonWorkspace,
-          GROUP_TYPE.areaAnnotation,
-          GROUP_TYPE.connectedPolygon,
-          GROUP_TYPE.rectangle,
-        ].includes(groupType)
-      ) {
-        label = this.translocoService.translate('sharedAnnotations.sidebar.outline-label');
-      }
       if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
         label = this.translocoService.translate('sharedAnnotations.sidebar.highlighter-label');
       }

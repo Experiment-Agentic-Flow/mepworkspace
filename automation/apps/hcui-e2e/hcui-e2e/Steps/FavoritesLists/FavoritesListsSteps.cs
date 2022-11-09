@@ -7,6 +7,7 @@ using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.FavoritesListsSteps
 {
@@ -39,7 +40,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is created")]
     public void ThenTheFavoritesListIsCreated()
     {
-      _favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName).ShouldBeTrue();
+      Assert.True(_favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName));
     }
 
     [When(@"the estimator deletes a favorites list")]
@@ -90,7 +91,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the favorites list is edited")]
     public void ThenTheFavoritesListIsEdited()
     {
-      _favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited).ShouldBe(true);
+      Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited));
     }
 
     [When(@"the estimator adds items to a Favorites List")]
@@ -108,12 +109,12 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
-      _favoritesListsPage.CatalogNumberDisplayed(0).ShouldBe(searchItem.CatalogNumber);
-      _favoritesListsPage.DescriptionDisplayed(0).ShouldBe(searchItem.SearchKey);
-      _favoritesListsPage.SizeDisplayed(0).ShouldBe(searchItem.Size);
-      _favoritesListsPage.ItemTypeDisplayed(0).ShouldBe(searchItem.ItemType);
-      _favoritesListsPage.ManufacturerDisplayed(0).ShouldBe(searchItem.Manufacturer);
-      _favoritesListsPage.SourceDisplayed(0).ShouldBe(searchItem.ItemSource);
+      Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
+      Assert.Equal(searchItem.SearchKey, _favoritesListsPage.DescriptionDisplayed(0));
+      Assert.Equal(searchItem.Size, _favoritesListsPage.SizeDisplayed(0));
+      Assert.Equal(searchItem.ItemType, _favoritesListsPage.ItemTypeDisplayed(0));
+      Assert.Equal(searchItem.Manufacturer, _favoritesListsPage.ManufacturerDisplayed(0));
+      Assert.Equal(searchItem.ItemSource, _favoritesListsPage.SourceDisplayed(0));
     }
 
     [Given(@"the estimator adds items to a Favorites List")]

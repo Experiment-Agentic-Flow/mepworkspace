@@ -1,5 +1,4 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
@@ -116,7 +115,7 @@ export default class HighlighterLineTool extends AnnotationTool {
   }
 
   private buildLine({ x, y }) {
-    const color = ActiveTool.properties.highlighterStroke || ActiveTool.properties.stroke;
+    const color = ActiveTool.properties.highlighterStroke || ActiveTool.properties.baseStroke;
 
     this.options.ordinal++;
     this.options.stroke = color;
@@ -136,7 +135,7 @@ export default class HighlighterLineTool extends AnnotationTool {
 
     const circle = ObjectFactory.buildCircle(this.options, x, y) as any;
 
-    // almost invisble, but with just enough opacity to be selectable
+    // almost invisible, but with just enough opacity to be selectable
     circle.counted = false;
     circle.opacity = 0.01;
 

@@ -147,12 +147,12 @@ describe('HighlighterLineTool', () => {
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it(`should make use of ActiveTool.properties' strokeWidth and stroke if highlighter equivalents are not defined`, () => {
+      it(`should make use of ActiveTool.properties' strokeWidth and baseStroke if highlighter equivalents are not defined`, () => {
         Object.assign(ActiveTool.properties, {
           highlighterWidth: undefined,
           highlighterStroke: undefined,
           strokeWidth: 77,
-          stroke: 'lavenderblush',
+          baseStroke: 'lavenderblush',
         });
 
         subject.onMouseUp({ e });
@@ -354,13 +354,13 @@ describe('HighlighterLineTool', () => {
   });
 
   describe('isActive', () => {
-    it('should return true if active tool is higlighter line', () => {
+    it('should return true if active tool is highlighter line', () => {
       ActiveTool.tool.name = 'highlighterLine';
       const result = subject.isActive();
       expect(result).toBe(true);
     });
 
-    it('should return false if active tool is NOT higlighter line', () => {
+    it('should return false if active tool is NOT highlighter line', () => {
       ActiveTool.tool.name = 'not_highlighterLine';
       const result = subject.isActive();
       expect(result).toBe(false);

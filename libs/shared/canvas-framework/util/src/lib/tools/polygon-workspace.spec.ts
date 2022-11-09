@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -136,6 +136,11 @@ describe('PolygonWorkspaceTool', () => {
 
       expect(vertex.type).toEqual('polyVertex');
       expect(line.type).toEqual('line');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(2);
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(vertex);
     });
 
     it('should create the polyVertex and line controls on polar mode', () => {
@@ -312,7 +317,6 @@ describe('PolygonWorkspaceTool', () => {
       polygonWorkspaceTool.endRun();
 
       expect(ObjectFactory.buildPolygonWorkspace).not.toHaveBeenCalled();
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
     });
 
     it('should build polygon workspace', () => {
@@ -333,9 +337,6 @@ describe('PolygonWorkspaceTool', () => {
 
       expect(ObjectFactory.buildPolygonWorkspace).toHaveBeenCalledWith(
         {
-          baseFill: '#084a91',
-          baseStroke: '#084a91',
-          baseVertexStroke: '#084a91',
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
           fontSize: 20,
@@ -343,7 +344,6 @@ describe('PolygonWorkspaceTool', () => {
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           label: 'Polygon Workspace',
-          stroke: '#084a91',
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
@@ -357,16 +357,12 @@ describe('PolygonWorkspaceTool', () => {
           groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           points: points,
 
-          baseFill: '#084a91',
-          baseStroke: '#084a91',
-          baseVertexStroke: '#084a91',
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',
           fontSize: 20,
           fontWeight: 'normal',
           groupId: 'newTestGuid',
           label: 'Polygon Workspace',
-          stroke: '#084a91',
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         })
