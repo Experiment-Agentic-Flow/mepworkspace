@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { fabric } from 'fabric';
-import { Circle } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { StyleConstants } from '../config/style-constants';
@@ -165,11 +165,55 @@ describe('AnnotationObjectStyler', () => {
       );
     });
 
-    it(`should set stroke to vertexStroke value when type = 'amorphousVertex'`, () => {
-      const obj = {
-        type: 'amorphousVertex',
-        groupType: 'circle',
+    [
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace, type: 'type', expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon, type: 'type', expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle, type: 'type', expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, type: 'type', expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation, type: 'type', expected: true },
+      { groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine, type: 'triangle', expected: true },
+      { groupType: 'other', expected: false },
+    ].forEach((testCase) => {
+      it(`should set stroke as vertexStroke when groupType = ${testCase.groupType}`, () => {
+        const obj = {
+          baseVertexStroke: 'baseVertexStroke',
+          groupType: testCase.groupType,
+          set: jasmine.createSpy('set'),
+          stroke: 'stroke',
+          type: testCase.type,
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            stroke: testCase.expected ? obj.baseVertexStroke : obj.stroke,
+          })
+        );
+      });
+    });
+
+    it(`should set stroke to vertexStroke value when type = '${CANVAS_OBJECT_TYPE.amorphousVertex}' or '${CANVAS_OBJECT_TYPE.circle}'`, () => {
+      let obj = {
+        type: CANVAS_OBJECT_TYPE.amorphousVertex,
+        groupType: 'group-Type',
         stroke: '#FF5733',
+        baseVertexStroke: '#CEFF33',
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#CEFF33',
+        })
+      );
+
+      obj = {
+        type: CANVAS_OBJECT_TYPE.circle,
+        stroke: '#FF5733',
+        groupType: 'group-Type',
         baseVertexStroke: '#CEFF33',
         set: jasmine.createSpy('set'),
       };
