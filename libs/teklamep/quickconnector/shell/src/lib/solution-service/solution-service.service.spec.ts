@@ -85,6 +85,16 @@ describe('SolutionService', () => {
     });
   });
 
+  it('getSolutions - backwards compatibility', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputSingleNodeNoArray);
+    spyOn(httpClient, 'post').and.returnValue(
+      of(SolutionServiceMocks.solutionsResult)
+    );
+    service.getSolutions().subscribe(solutions => {
+      expect(solutions.length).toBe(4);
+    });
+  });
+
   it('getSolutions - undefined input', () => {
     spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(undefined);
     spyOn(httpClient, 'post').and.throwError('400');
