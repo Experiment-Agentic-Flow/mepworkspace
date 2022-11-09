@@ -416,6 +416,8 @@ export class CanvasManager {
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingUrl.next(null);
 
+    this.activeCanvasService.setAnyAnnotationsLoaded(false);
+
     this.cancelRun(false);
 
     ActiveCanvas.backgroundCanvas?.dispose();
@@ -761,6 +763,8 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
   }
 
