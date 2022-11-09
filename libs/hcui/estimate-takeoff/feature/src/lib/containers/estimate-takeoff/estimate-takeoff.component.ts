@@ -1,8 +1,10 @@
 import { DoCheck } from '@angular/core';
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -15,6 +17,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
 
   URL_ROOT = '/estimate-takeoff';
   activeToolbarItem = ToolbarOptions.AuditTrail;
+  showDuctworkTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
 
   constructor(private router: Router, private stateService: StateService) {}
@@ -24,6 +27,15 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   ngOnInit() {
+    this.showDuctworkTakeoff$ = combineLatest([
+      this.stateService.hvacIndustryEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([hvacIndustryEnabled, selectedEstimate]) => {
+        return hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/;
+      })
+    );
+
     this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
   }
 

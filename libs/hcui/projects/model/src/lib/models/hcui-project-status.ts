@@ -1,9 +1,9 @@
-import { ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 
 export enum DeleteEstimateForProjectStatus {
   DeleteAllEstimatesForProjectPending,
   DeleteAllEstimatesForProjectSuccess,
-  DeleteAllEstimatesForProjectFailed
+  DeleteAllEstimatesForProjectFailed,
 }
 
 export type HcuiProjectStatus = ProjectStatus | DeleteEstimateForProjectStatus;

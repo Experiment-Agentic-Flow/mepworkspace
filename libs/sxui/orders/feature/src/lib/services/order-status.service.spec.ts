@@ -24,6 +24,9 @@ describe('OrderStatusService', () => {
         case 'orders.orderStatuses.changesPending':
           translation = 'ChangesPending';
           break;
+        case 'orders.orderStatuses.resubmitted':
+          translation = 'Resubmitted';
+          break;
       }
 
       return translation;
@@ -62,6 +65,7 @@ describe('OrderStatusService', () => {
       { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
       { key: OrderStatusEnum.Declined, translation: 'Declined' },
       { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+      { key: OrderStatusEnum.Resubmitted, translation: 'Resubmitted' },
     ]);
   });
 });
