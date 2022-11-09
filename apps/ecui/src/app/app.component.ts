@@ -31,6 +31,7 @@ import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
+  showRightNavMenu = true;
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
@@ -110,6 +111,11 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
+      if(event.url === this.graphicalTakeoffURL) {
+        this.showRightNavMenu = false;        
+      } else {
+        this.showRightNavMenu = true;
+      }
       this.showEstimateHeader(undefined);
     });
     window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
