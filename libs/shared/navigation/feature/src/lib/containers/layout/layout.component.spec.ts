@@ -263,4 +263,13 @@ describe('LayoutComponent', () => {
       expect(spinner.mepSpinner).toBeFalsy();
     });
   });
+
+  it('should show a breadcrumbs when featureDevBreadcrumbs is true', () => {
+    subject.featureDevBreadcrumbs = true;
+    fixture.detectChanges();
+
+    const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb')).nativeElement;
+
+    expect(breadcrumbs).not.toBeNull();
+  });
 });
