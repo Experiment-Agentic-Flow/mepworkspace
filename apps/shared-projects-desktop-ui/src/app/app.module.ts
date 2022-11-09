@@ -5,24 +5,29 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  HttpInterceptService, MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule
+  HttpInterceptService,
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  ProjectsService as DesktopProjectsService, SharedProjectsDesktopUiProjectsDataAccessModule
+  ProjectsService as DesktopProjectsService,
+  SharedProjectsDesktopUiProjectsDataAccessModule,
 } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import {
-  ManageProcurementProjectService, SharedProjectsDesktopUiProjectsFeatureModule, StateService as ProjectFeatureStateServiceInterface
+  ManageProcurementProjectService,
+  SharedProjectsDesktopUiProjectsFeatureModule,
+  StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
-  StateService as ProjectSharedFeatureStateServiceInterface
-} from '@hcworkspace/shared/projects/feature';
+  StateService as ProjectSharedFeatureStateServiceInterface,
+} from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -111,7 +116,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedProjectsDesktopUiProjectsDataAccessModule,
-    SharedProjectsDesktopUiProjectsFeatureModule
+    SharedProjectsDesktopUiProjectsFeatureModule,
   ],
 
   bootstrap: [AppComponent],

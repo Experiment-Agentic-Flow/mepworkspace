@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
@@ -10,7 +10,7 @@ import { mapTo, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) { }
+  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) {}
 
   resolve() {
     // resolve() is called twice, causing the projects to be loaded twice (which doubles the most expensive API call)

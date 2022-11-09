@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -31,7 +32,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drag', { static: true }) drag: DxoAppointmentDraggingComponent;
   @Input() dragAndDropGroup = 'none';
 
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isManageFolderPopUpVisible = false;
@@ -42,6 +43,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   folderIdsToExpand: string[] = [];
   selectedFolderId: string;
   isEditFolder = false;
+  rootValue = '';
 
   constructor(
     private translocoService: TranslocoService,
@@ -54,12 +56,22 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
-    this.assembliesFacade.loadFolders('');
+
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      if (!this.rootValue) {
+        this.rootValue =
+          folders.find(
+            (item) =>
+              item.folderName.toLowerCase() === DiscriminatorIndustry.Electrical.toLowerCase() &&
+              !Boolean(item.parentId)
+          )?.id || '';
+        this.assembliesFacade.loadFolders(this.rootValue);
+      }
+
       this.assembliesFoldersDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: folders,
+          data: folders.filter((item) => Boolean(item.parentId)),
         }),
       });
     });
@@ -222,12 +234,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let addToState;
+    let addToState: boolean;
     if (this.selectedFolder.value) {
       addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
     }
     newFolderData.topLevelFolder
-      ? this.assembliesFacade.createFolder(newFolderData.folderName, '')
+      ? this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue)
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
