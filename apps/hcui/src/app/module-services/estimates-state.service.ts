@@ -23,7 +23,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { combineLatest, Observable, of } from 'rxjs';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {

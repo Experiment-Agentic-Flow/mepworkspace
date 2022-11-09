@@ -11,7 +11,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { locale } from 'devextreme/localization';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
@@ -112,7 +112,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.logRocketService.initLogRocket();
     this.licenseFacade.featureDevBreadcrumbs$
-      .pipe(take(1))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
