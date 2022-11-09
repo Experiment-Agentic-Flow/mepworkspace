@@ -7,7 +7,8 @@ import {
   CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo
+  MultiPageRunInfo,
+  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -19,13 +20,14 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -78,7 +80,6 @@ import DimensionLineTool from './tools/dimension-line';
 import HighlighterTool from './tools/highlighter';
 import HighlighterLineTool from './tools/highlighter-line';
 import LinkedViewTool from './tools/linked-view';
-import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
@@ -96,6 +97,7 @@ describe('CanvasManager', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
@@ -131,6 +133,9 @@ describe('CanvasManager', () => {
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
+
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
 
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
@@ -222,8 +227,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackInvoker, 'invokeNotify');
 
-    spyOn(PaintBrushTool, 'bindToolBrush');
-
     spyOn(Utilities, 'enableAll');
     spyOn(Utilities, 'disableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
@@ -272,6 +275,7 @@ describe('CanvasManager', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
@@ -335,6 +339,7 @@ describe('CanvasManager', () => {
         annotationDeleteProcessor,
         annotationMergeProcessor,
         annotationObjectInfo,
+        annotationObjectStyler,
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
@@ -745,9 +750,9 @@ describe('CanvasManager', () => {
     });
 
     it('should change tool properties if given a style', () => {
-      const style = { prop: 'value' };
+      const style: CanvasTool = { name: 'value' };
       canvasManager.changeTool({ tool: { style } } as CanvasCommand);
-      expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style);
+      expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style as Partial<ToolStyle>);
     });
 
     it('should NOT change tool properties if NOT given a style', () => {
@@ -760,7 +765,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(true);
     });
 
-    it('should call invokeToggleForegroundCanvasCallback afer cancelRun', () => {
+    it('should call invokeToggleForegroundCanvasCallback after cancelRun', () => {
       ActiveRun.inProgress = true;
       activeToolSpy.and.returnValue({ name: 'pointGroup' });
       canvasManager.changeTool({ tool: { name: 'connectedLine' }, command: COMMAND.drawAnnotation } as CanvasCommand);
@@ -977,7 +982,7 @@ describe('CanvasManager', () => {
 
   describe('changeToolProperties', () => {
     it('it should change active tool properties', () => {
-      const properties = { prop: 'value' };
+      const properties: Partial<ToolStyle> = { baseFill: 'value' };
       canvasManager.changeToolProperties(properties);
       expect(ActiveTool.changeProperties).toHaveBeenCalledWith(properties);
     });
@@ -2834,10 +2839,10 @@ describe('CanvasManager', () => {
         spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
 
         spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-          fill: 'red',
-          stroke: 'blue',
+          baseFill: 'red',
+          baseStroke: 'blue',
           strokeWidth: 1,
-          vertexStroke: 'green',
+          baseVertexStroke: 'green',
           highlighterColor: 'yellow',
           highlighterWidth: 2,
           linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -2861,10 +2866,10 @@ describe('CanvasManager', () => {
 
         resultsToDraw.matches.forEach((result) => {
           const options = {
-            fill: 'red',
-            stroke: 'blue',
+            baseFill: 'red',
+            baseStroke: 'blue',
             strokeWidth: 1,
-            vertexStroke: 'green',
+            baseVertexStroke: 'green',
             highlighterColor: 'yellow',
             highlighterWidth: 2,
             linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -2902,10 +2907,10 @@ describe('CanvasManager', () => {
 
         resultsToDraw.matches.forEach(() => {
           const options = {
-            fill: 'red',
-            stroke: 'blue',
+            baseFill: 'red',
+            baseStroke: 'blue',
             strokeWidth: 1,
-            vertexStroke: 'green',
+            baseVertexStroke: 'green',
             highlighterColor: 'yellow',
             highlighterWidth: 2,
             linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -4602,7 +4607,7 @@ describe('CanvasManager', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'clearSelection');
     });
-    
+
     it(`should disable all takeoff annotations`, () => {
       const objects = [
         {
