@@ -49,7 +49,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   displayBreadcrumb = true;
   order: OrderViewModel;
-  orderStatusIsOrdered: boolean;
+  isOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -276,7 +276,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
-        itemClicked: () => this.saveOrder$.next(),
+        itemClicked: () => {
+          this.orderDetailsComponent.submit();
+          this.saveOrder$.next();
+        }
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -465,7 +468,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private checkOrderStatus(order: OrderViewModel) {
-    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isOrdered = order.status === OrderStatusEnum.Ordered;
   }
 
   onSyncOrderValidationChanged(event) {
@@ -474,7 +477,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
   }
 
-  onSyncOrder() {
+  onSynOrderButtonClicked() {
     this.orderDetailsComponent.submitSyncRequest();
   }
 

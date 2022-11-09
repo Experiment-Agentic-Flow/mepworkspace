@@ -131,6 +131,7 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
   "search": "Suche",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",
