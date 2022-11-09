@@ -553,8 +553,8 @@ export class ToolsService implements OnDestroy {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
       tool.tool.style = {
-        fill: obj.fill,
-        stroke: obj.stroke,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
         strokeWidth: obj.strokeWidth,
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,

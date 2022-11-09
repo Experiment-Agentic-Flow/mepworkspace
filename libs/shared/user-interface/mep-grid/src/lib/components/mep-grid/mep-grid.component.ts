@@ -162,7 +162,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private applyColumnGroupings() {
     this.dxGrid.instance.beginUpdate();
-    this.gridOptions.columns.forEach((column) => {
+    this.gridOptions.columns
+    .filter((column) => column.allowGrouping)
+    .forEach((column) => {
       const groupIndex = this.groupByColumns.indexOf(column.name);
       this.dxGrid.instance.columnOption(column.name, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
     });
@@ -357,8 +359,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   onGroupingChanged() {
-    this.applyColumnGroupings();
     this.onGroupingSelectionsChanged();
+    this.applyColumnGroupings();
   }
 
   private onGroupingSelectionsChanged() {

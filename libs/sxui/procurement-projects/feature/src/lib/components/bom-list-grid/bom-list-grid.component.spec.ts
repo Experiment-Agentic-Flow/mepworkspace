@@ -8,7 +8,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -29,7 +29,6 @@ describe('BomListGridComponent', () => {
       boms$: EMPTY,
       loadBoms() {},
     };
-
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -54,10 +53,7 @@ describe('BomListGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
-      const boms = <any>[
-        { name: 'Bom 1'},
-        { name: 'Bom 2'},
-      ];
+      const boms = <any>[{ name: 'Bom 1' }, { name: 'Bom 2' }];
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       sxuiProjectsFacade.boms$ = of(boms);
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });

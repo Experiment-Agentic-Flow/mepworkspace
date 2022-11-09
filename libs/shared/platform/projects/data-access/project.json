@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/platform/projects/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/projects/data-access/**/*.ts",
+          "libs/shared/platform/projects/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/projects/data-access/src/test.ts",
+        "tsConfig": "libs/shared/platform/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/projects/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-projects-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

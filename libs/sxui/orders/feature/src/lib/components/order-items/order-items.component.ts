@@ -411,11 +411,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private calculateOrderTotal(field: string): Observable<number> {
-    return this.ordersFacade.orderLines$.pipe(
-      filter((orderLines) => orderLines?.length > 0),
-      switchMap((orderLines) =>
-        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
-      )
+    return this.ordersFacade.activeOrderLines$.pipe(
+      switchMap((orderLines) => {
+        if (orderLines?.length === 0) return of(0);
+        return of(
+          orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+        );
+      })
     );
   }
 

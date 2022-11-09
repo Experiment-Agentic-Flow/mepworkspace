@@ -1,8 +1,8 @@
 export interface CanvasStyle {
-  fill: string;
-  stroke: string;
+  baseFill: string;
+  baseStroke: string;
   strokeWidth: number;
-  vertexStroke: string;
+  baseVertexStroke: string;
   highlighterColor?: string;
   highlighterWidth?: number;
   linePattern: {

@@ -1,10 +1,7 @@
 import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-    ContentProvider,
-    DiscriminatorIndustry,
-} from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -61,6 +58,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
+  hvacIndustryEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -142,6 +140,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
+
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
