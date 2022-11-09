@@ -1322,7 +1322,7 @@ describe('OrdersComponent', () => {
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Ordered);
 
-      expect(component.orderStatusIsOrdered).toBeTruthy();
+      expect(component.isOrdered).toBeTruthy();
     });
 
     it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
@@ -1332,7 +1332,7 @@ describe('OrdersComponent', () => {
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
-      expect(component.orderStatusIsOrdered).toBeFalsy();
+      expect(component.isOrdered).toBeFalsy();
     });
   });
 
