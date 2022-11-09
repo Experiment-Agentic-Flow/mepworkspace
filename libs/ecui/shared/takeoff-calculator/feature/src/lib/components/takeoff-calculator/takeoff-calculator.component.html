@@ -135,7 +135,7 @@
               <span height="2.5em">{{statusText}}</span>
             </div> -->
             
-            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-auto" style="width: 100px">
+            <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)" class="col-auto" style="width: 100px">
               <secondary-button
                 id="takeoff-calculator-add-button"
                 text="{{tl('addButton')}}"
@@ -149,7 +149,7 @@
               >
               </secondary-button>
             </div>
-            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col mr-4">
+            <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)" class="col mr-4">
               <tertiary-button
                 id="takeoff-calculator-subtract-button"
                 text="{{tl('subtractButton')}}"

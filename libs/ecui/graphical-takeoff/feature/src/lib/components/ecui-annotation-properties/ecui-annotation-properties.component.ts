@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
@@ -20,7 +20,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   templateUrl: './ecui-annotation-properties.component.html',
   styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
-export class EcuiAnnotationPropertiesComponent implements OnInit {
+export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit {
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
 
   @Input() panelHeight: string = null;
@@ -50,6 +50,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
+  showAnnotationDetails = false;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -69,7 +70,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
         if(this.ecuiAnnotationPropertiesTab){
           this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
         }
-        this.showOnlyTakeoffCalc = false;
+         
+        this.showAnnotationDetails = !!annotationGroup;
       });
     
 
@@ -159,6 +161,13 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+      this.isOpen = true;
+      this.ecuiAnnotationPropertiesTab.isOpen = true;
+    }
+  } 
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -183,7 +192,6 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
     this.annotationsFacade.clearSelectedAnnotationIds();
     this.ecuiAnnotationPropertiesTab.isOpen = false;
     this.isOpen = false;
-    this.showOnlyTakeoffCalc = false;
   }
 
   showAddItemPopup() {
