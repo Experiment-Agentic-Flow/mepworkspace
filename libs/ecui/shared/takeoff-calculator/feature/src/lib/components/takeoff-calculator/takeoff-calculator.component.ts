@@ -54,6 +54,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variableKey = 'variable';
 
   @Input() canLinkVariable: boolean;
+  @Input() showAddSubButtons: boolean = true;
+
   @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
@@ -638,8 +640,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       if (variable.linked) {
         variable.annotationId = this.selectedAnnotationGroup.id;
         variable.drawingId = this.selectedAnnotationGroup.drawingId;
-        this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-        this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+        this.annotationsFacade.linkAnnotationGroup(this.selectedAnnotationGroup.id, this.takeoffCalculatorEstimateItem.id);
       } else {
         variable.textInputLogic.setValueDirect('');
         variable.annotationId = null;

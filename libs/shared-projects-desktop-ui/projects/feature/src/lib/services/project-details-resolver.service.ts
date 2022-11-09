@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
