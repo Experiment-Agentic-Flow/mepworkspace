@@ -56,7 +56,8 @@ namespace MEP.automation.project.Helper
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
-      _projectsPage.DoubleClickOnProjectName(projectName);
+      _editProjectPopUpPage.WaitForDelay();
+      _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
       _editProjectPopUpPage.WaitUntilTextToBePresentInElementValue(projectName);
@@ -65,6 +66,7 @@ namespace MEP.automation.project.Helper
       {
         _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+        _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.ClickInviteEmailClear();
         _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.EditInviteEmail(projectFields.InviteEmail);
