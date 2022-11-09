@@ -69,7 +69,7 @@ export class AssembliesEffects {
   editFolder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.editFolder),
-      concatMap((action) => {
+      exhaustMap((action) => {
         return this.assembliesService
           .editFolder(action.selectedFolder.id, action.newFolderName, action.selectedFolder.parentId)
           .pipe(
