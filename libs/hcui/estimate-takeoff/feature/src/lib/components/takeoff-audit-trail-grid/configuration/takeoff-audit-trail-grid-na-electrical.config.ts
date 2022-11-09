@@ -30,10 +30,8 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     });
 
     //To be removed with TruEst_CraftTableAssemblyTakeoff FF
-    this.licenseFacade.featureCraftTableAssembly$.subscribe(FF=> {
-      if (FF === true) {
-        this.CraftTableAssemblyTakeoff = true;
-      }
+    this.licenseFacade.featureCraftTableAssembly$.subscribe((FF) => {
+        this.CraftTableAssemblyTakeoff = FF;
     });
   }
 
