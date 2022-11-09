@@ -57,7 +57,6 @@ describe('Drawings Selectors', () => {
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
-        calibratedScales: [createScales('calibrated')],
         scales: [createScales('veni', 5), createScales('vidi', 50), createScales('vici', 500, 0, 'DRAWING-DDD')],
         selectedUoMId: 'r2d2',
         uoms: [createUoMs('r2d2'), createUoMs('c3p0')],
@@ -303,14 +302,11 @@ describe('Drawings Selectors', () => {
   });
 
   describe('getAllCalibratedDrawingScales()', () => {
-    it('should return two calibrated drawing scales', () => {
+    it('should return calibrated drawing scales', () => {
       const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
 
-      console.dir(result);
-
-      expect(result.length).toBe(2);
-      expect(result[0].id).toBe('calibrated');
-      expect(result[1].id).toBe('vici');
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('vici');
     });
   });
 

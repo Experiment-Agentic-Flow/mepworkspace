@@ -60,8 +60,6 @@ export class DrawingsFacade {
 
   allCalibratedDrawingScales$ = this.store.select(drawingsQuery.getAllCalibratedDrawingScales);
 
-  isCalibratedScalesChanged$ = this.store.select(drawingsQuery.getCalibratedScaleChanged);
-
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);

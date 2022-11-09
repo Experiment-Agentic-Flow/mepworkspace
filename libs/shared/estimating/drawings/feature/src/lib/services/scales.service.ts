@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -21,7 +21,7 @@ export class ScalesService implements OnDestroy {
   private sortOrder: 'asc' | 'desc' = 'asc';
 
   scales$: Observable<Scale[]>;
-  allNewScales$ = new BehaviorSubject<Scale[]>([]);
+  allNewScales$: Observable<Scale[]>;
 
   constructor(
     private scalesFacade: ScalesFacade,
@@ -30,23 +30,20 @@ export class ScalesService implements OnDestroy {
     private isometricScaleService: IsometricScalesService,
     private drawingsFacade: DrawingsFacade
   ) {
-    this.scales$ = this.allNewScales$;
-    this.drawingsFacade.allCalibratedDrawingScales$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.sortScales();
-    });
+    this.sortScales();
   }
 
   sortScales() {
-    combineLatest([
+    this.allNewScales$ = combineLatest([
       this.scalesFacade.scales$,
       this.estimatesFacade.selectedEstimateMeasurementSystem$,
       this.stateService.isometricScale$,
       this.stateService.isMetric$,
       this.stateService.userId$,
       this.drawingsFacade.allCalibratedDrawingScales$,
-    ])
-      .pipe(take(1))
-      .subscribe(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
         this.lookupScaleSorting(userId);
 
         const allNewScales =
@@ -98,8 +95,11 @@ export class ScalesService implements OnDestroy {
           }
         }
 
-        this.allNewScales$.next(sortedScales);
-      });
+        return sortedScales;
+      })
+    );
+
+    this.scales$ = this.allNewScales$;
   }
 
   lookupScaleSorting(userId: string) {

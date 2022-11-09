@@ -287,28 +287,6 @@ describe('Drawings Reducer', () => {
         expect(result.selectedId).toBe('drawing-1');
         expect(result.loaded).toBe(true);
       });
-
-      it('should add any calibrated scales to the calibrated scales array', () => {
-        const scale = {
-          id: 'scale-id',
-          scaleType: 3,
-          name: 'scale-name',
-          screenLength: 5,
-          drawingLength: 6,
-        } as Scale;
-
-        const drawings = [
-          createDrawings('drawing-1'),
-          createDrawings('drawing-2'),
-          createDrawings('drawing-3', 'drawing-3', scale),
-        ];
-
-        const action = new DrawingsLoaded(drawings);
-        const result: DrawingsState = drawingsReducer(initialState, action);
-
-        expect(result.calibratedScales.length).toEqual(1);
-        expect(result.calibratedScales[0].id).toEqual('scale-id');
-      });
     });
 
     it('RefreshDrawingsSuccess - should replace the list of known drawings and filter previous selected ids and next selected ids to include only ids from the drawing list', () => {
@@ -813,20 +791,19 @@ describe('Drawings Reducer', () => {
     it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
       const expected1 = 'ghi';
       const expected2 = 'def';
-      const calibratedScales = [{ drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' }];
+      const currentScales = [{ drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' }];
       const newScale = <any>{ id: expected1, drawingId: expected1 };
       const state = {
-        calibratedScales: calibratedScales,
+        scales: currentScales,
         selectedId: expected2,
         selectedDrawingScaleId: 'jkl',
-        isCalibratedScalesChanged: false,
       };
       const action = new CalibratedScaleSaved(newScale);
       const result: DrawingsState = drawingsReducer(<any>state, action);
 
-      expect(result.calibratedScales.length).toEqual(4);
+      expect(result.scales.length).toEqual(3);
       expect(result.selectedDrawingScaleId).toEqual(expected1);
-      expect(result.isCalibratedScalesChanged).toBeTrue();
+      expect(result.scales.some((scale) => scale.drawingId === expected2)).toEqual(false);
     });
 
     it('SaveLegend - should set legend on drawing', () => {
