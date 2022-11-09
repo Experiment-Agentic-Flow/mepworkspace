@@ -1,7 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAddItemComponentReadyEventArgs, TakeoffCommittedEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -45,6 +48,7 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoFittingsToggled$: EMPTY,
       selectedLineItem$: EMPTY,
       userId$: of(undefined),
+      hvacIndustryEnabled$: EMPTY,
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -1207,24 +1211,39 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       component.isBottomPanelOpen = true;
 
-      component.onDeactivateDrawingCompareMode('woohoo!');
+      component.onDeactivateDrawingCompareMode({success: true,message:'woohoo!'});
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
       expect(component.isBottomPanelOpen).toBe(false);
     });
 
-    it('should not show a success message or hide the bottom panel if drawing compare is not complete (canceled)', () => {
+    it('should show an error toast message and hide the bottom panel if drawing compare fails', () => {
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-
+      spyOn(toastService, 'error');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode({success: false,message:'failed!'});
+
+      expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should not show a success message or hide the bottom panel if drawing compare is (cancelled)', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'onToggleSpinner');
       component.isBottomPanelOpen = true;
 
       component.onDeactivateDrawingCompareMode(null);
 
       expect(toastService.success).not.toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
   });
 

@@ -41,6 +41,12 @@ export const initialState: AssembliesState = {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AssembliesActions.createFolderStructureSuccess, (state, action) => {
+    return {
+      ...state,
+      folders: action.folders,
+    };
+  }),
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data

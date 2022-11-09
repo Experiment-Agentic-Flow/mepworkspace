@@ -148,13 +148,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // if the rendered items lenght doesn't match the datasource length
-    // it means that not all the elements in the list are rendred yet
-    if (renderedItems.length !== dataSource.length) {
-      event.component.scrollTo(dataSource.length);
-      return;
-    }
-
     const selectableProps: util.SelectableProperties = {};
     selectableProps[property.propertyName] = new Array<util.SelectableItem>();
     selectableProps[property.propertyName].addSelectableItem(
@@ -170,20 +163,30 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     }
 
     const elementToPreselect = selectableProps[property.propertyName][0];
-    this.selectDeselectElement(elementToPreselect, property.propertyName, propertyIndex);
 
-    const propertyListIndex = renderedItems.findIndex((item) => item.value === elementToPreselect.value);
+    const propertyListIndex = dataSource.findIndex((item) => item.value === elementToPreselect.value);
 
-    // if the item is not rendered yet return
+    // if the item does not exist in the data source
     if (propertyListIndex === -1) {
       return;
     }
 
-    // select element
-    event.component.selectItem(propertyListIndex);
+    // if the element to preselect exists but the items are not rendered yet, scroll to the last element to trigger another rendering
+    if (propertyListIndex > renderedItems.length - 1) {
+      event.component.scrollToItem(renderedItems.length - 1);
+      return;
+    }
 
+    // select element in the UI
+    event.component.selectItem(propertyListIndex);
+    
     // scroll to element if the list is longer
     event.component.scrollToItem(propertyListIndex);
+
+    // trigger selection flow and show in the textbox if not already happened
+    if (!this.selectedProperties.includes(property.propertyName)) {
+      this.selectDeselectElement(elementToPreselect, property.propertyName, propertyIndex);
+    }
   }
 
   /**

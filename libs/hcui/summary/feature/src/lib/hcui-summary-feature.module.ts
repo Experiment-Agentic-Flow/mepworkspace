@@ -51,7 +51,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 export const summaryRoutes: Route[] = [
@@ -99,7 +99,7 @@ export const summaryRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
-    SharedProjectsFeatureModule,
+    SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogUiModule,
   ],
   declarations: [
