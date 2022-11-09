@@ -1,15 +1,17 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { StateService as ProjecFeatureStateServiceInterface, StateService } from '../application-services/state.service';
+import {
+  StateService as ProjecFeatureStateServiceInterface,
+  StateService,
+} from '../application-services/state.service';
 import { ProjectsResolverService } from './projects-resolver.service';
-
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -39,7 +41,10 @@ describe('ProjectsResolverService', () => {
           useFactory: () => MockService(ProjecFeatureStateServiceInterface, stateServiceStub),
         },
         { provide: Store, useFactory: () => storeStub },
-        { provide: SharedProjectsDesktopUiProjectsFacade, useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub) },
+        {
+          provide: SharedProjectsDesktopUiProjectsFacade,
+          useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub),
+        },
         provideMockActions(() => actions$),
       ],
     });

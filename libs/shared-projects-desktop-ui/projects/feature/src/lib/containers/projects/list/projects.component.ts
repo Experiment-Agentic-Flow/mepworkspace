@@ -1,9 +1,10 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
-import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import {
   defaultCreateToolbarItem,
-  defaultSelectToolbarItem, MEPToolbarItem
+  defaultSelectToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -36,7 +37,7 @@ export class ProjectsComponent implements OnInit {
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
     private translocoService: TranslocoService,
     private messageHandler: DotNetRequestMessageService
-    ) {}
+  ) {}
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
@@ -58,11 +59,10 @@ export class ProjectsComponent implements OnInit {
   }
 
   setTooltips(isDisabled: boolean) {
-    if(isDisabled) {
+    if (isDisabled) {
       this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectDisabledTooltip'));
       this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
-    }
-    else {
+    } else {
       this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectTooltip'));
       this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
     }

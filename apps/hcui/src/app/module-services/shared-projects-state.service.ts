@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { StateService } from '@hcworkspace/shared/projects/feature';
+import { StateService } from '@hcworkspace/shared/platform/projects/feature';
 
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
