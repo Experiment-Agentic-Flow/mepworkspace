@@ -60,7 +60,7 @@ describe('CtuiAssembliesStateService', () => {
 
   describe('isSplitPriceLaborEnabled$', () => {
     [true, false].forEach((value) =>
-      fit('should provide value (${value}) based on TruEst_DEV_PriceLabourUnit feature flag', () => {
+      it('should provide value (${value}) based on TruEst_DEV_PriceLabourUnit feature flag', () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_PriceLabourUnit: value } });
         const subject = TestBed.inject(CtuiAssembliesStateService);
