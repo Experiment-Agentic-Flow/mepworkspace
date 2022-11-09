@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
@@ -33,12 +33,12 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.bomsCardModel = {
       title: 'procurementProjects.boms',
       image: 'bom',
-      totalsText: ''
+      totalsText: '',
     };
     this.ordersCardModel = {
       title: 'procurementProjects.orders',
       image: 'orders',
-      totalsText: ''
+      totalsText: '',
     };
     this.projectsFacade.selectedProject$
       .pipe(

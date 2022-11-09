@@ -4,9 +4,9 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ManageEstimateComponent } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/projects/feature';
-import { ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultLinkToolbarItem,
@@ -24,73 +24,71 @@ describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const router: Router = <any>{
-        navigateByUrl() {},
-      };
+  beforeEach(waitForAsync(() => {
+    const router: Router = <any>{
+      navigateByUrl() {},
+    };
 
-      const translocoServiceStub: TranslocoService = <any>{
-        translateObject() {
-          return {};
-        },
-        translate(item) {
-          return item;
-        },
-        getActiveLang() {
-          return '';
-        },
-        config: {
-          availableLangs: ['en-GB', 'en-US'],
-          defaultLang: 'en-US',
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
 
-      const activatedRouteStub: ActivatedRoute = <any>{
-        snapshot: {
-          data: {
-            get user() {
-              return 'testUser';
-            },
+    const activatedRouteStub: ActivatedRoute = <any>{
+      snapshot: {
+        data: {
+          get user() {
+            return 'testUser';
           },
         },
-      };
-      const stateServiceStub = <any>{
-        estimatesForProjectStatus$: of(ProjectStatus.Undefined),
-        clearSelectedEstimate() {},
-        hasEstimatesWithoutAProject$: of(true),
-      };
+      },
+    };
+    const stateServiceStub = <any>{
+      estimatesForProjectStatus$: of(ProjectStatus.Undefined),
+      clearSelectedEstimate() {},
+      hasEstimatesWithoutAProject$: of(true),
+    };
 
-      const projectsFacadeStub = <any>{
-        projectStatus$: of(ProjectStatus.Undefined),
-        selectedProjectId$: of(),
-        deleteProject() {},
-        selectProject() {},
-        clearSelectedProjectUsers() {},
-      };
+    const projectsFacadeStub = <any>{
+      projectStatus$: of(ProjectStatus.Undefined),
+      selectedProjectId$: of(),
+      deleteProject() {},
+      selectProject() {},
+      clearSelectedProjectUsers() {},
+    };
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, RouterTestingModule],
-        declarations: [
-          ProjectsHcuiComponent,
-          MockComponent(ProjectsComponent),
-          MockDirective(SpinnerDirective),
-          MockComponent(ManageEstimateComponent),
-          MockComponent(ManageProjectComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: Router, useFactory: () => router },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule],
+      declarations: [
+        ProjectsHcuiComponent,
+        MockComponent(ProjectsComponent),
+        MockDirective(SpinnerDirective),
+        MockComponent(ManageEstimateComponent),
+        MockComponent(ManageProjectComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsHcuiComponent);

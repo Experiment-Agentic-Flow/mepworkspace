@@ -579,7 +579,9 @@
       "deleteConfirmationTitle": "Confirm Delete Assembly",
       "deleteConfirmationDescription": "Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
       "importConfirmationMessage": "Items Imported Successfully.",
-      "importErrorMessage": "Invalid file or no item data found. No items imported."
+      "importErrorMessage": "Invalid file or no item data found. No items imported.",
+      "mergeConfirmationMessage": "Items Merged Successfully.",
+      "mergeErrorMessage": "No item data found. No items merged."
     },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "Confirm Delete Member",
@@ -815,7 +817,8 @@
         "okButton": "Ok",
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
-        "linked": "Linked"
+        "linked": "Linked",
+        "emptyStateInnerText":"Select anywhere within an estimate item row to associate dimension variables."
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1238,6 +1241,8 @@
       "total": "Grand Total",
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
+      "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1305,7 +1310,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Fleet",
+      "equipmentCode": "Piece",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
