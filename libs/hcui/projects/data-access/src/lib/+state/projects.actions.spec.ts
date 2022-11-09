@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import * as fromProjects from './projects.actions';
 
 describe('Projects Actions', () => {

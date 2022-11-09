@@ -107,9 +107,9 @@ libs/shared/sites/	                                              @@Bizet
 libs/shared/terms-of-service/	                                    @@Quantum
 libs/shared/ui/	                                                  @@EstimationGroup
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
-libs/shared/util/	                                                @@EstimationGroup
+libs/shared/utilities/                                            @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
-libs/shared/projects/	                                            @@Beethoven @@Phoenix
+libs/shared/platform/projects/                                    @@Beethoven @@Phoenix
 libs/shared/estimating/annotation-layers/	                                              @@Panthers @@Phoenix @@Galaxy
 libs/shared-projects-desktop-ui/                                  @@Atom
 libs/takeoff/	                                                    @@EstimationGroup

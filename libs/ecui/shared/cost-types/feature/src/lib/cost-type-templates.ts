@@ -90,7 +90,7 @@ export class CostTypeTemplates {
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.HasRate,
-      displayNameCode: 'Fleet',
+      displayNameCode: 'Piece',
       displayNameConversion: 'Productivity',
       displayNameConversionAdjusted: 'Productivity - Factored',
       displayNameConversionUnit: 'Productivity Unit',
@@ -319,7 +319,7 @@ export class CostTypeTemplates {
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
       conversionFlags: CostTypeFlags.HasRate,
-      displayNameCode: 'Fleet',
+      displayNameCode: 'Piece',
       displayNameConversion: 'Productivity',
       displayNameConversionUnit: 'Productivity Unit',
       displayNameConversionAdjusted: 'Productivity - Adjusted',
@@ -443,7 +443,7 @@ export class CostTypeTemplates {
   // }
 
   static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
-    const dontCopy: string[] = ['code', 'name', 'order', 'id', 'lastModified'];
+    const dontCopy: string[] = ["name", "order", "id", "lastModified"];
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];
       let copy = true;
