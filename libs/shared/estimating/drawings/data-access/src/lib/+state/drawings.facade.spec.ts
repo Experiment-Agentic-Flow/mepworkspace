@@ -633,18 +633,4 @@ describe('DrawingsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
-
-  describe('isCalibratedScalesChanged', () => {
-    it('should provide the completion status after adding a new calibrated scale', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getCalibratedScaleChanged, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isCalibratedScalesChanged$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
 });

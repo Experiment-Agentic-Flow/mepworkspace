@@ -11,8 +11,6 @@ export interface DrawingsState {
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
-  calibratedScales?: Scale[];
-  isCalibratedScalesChanged: boolean;
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
@@ -43,8 +41,6 @@ export const initialState: DrawingsState = {
   nextSelectedIds: [],
   loaded: false,
   scales: [],
-  calibratedScales: [],
-  isCalibratedScalesChanged: false,
   uoms: [],
   scalesLoaded: false,
   uomsLoaded: false,
@@ -124,7 +120,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
-        calibratedScales: [],
       };
       break;
     }
@@ -160,17 +155,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       );
       const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
       const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
-
-      let calibratedScales = [];
-      action.payload.forEach((drawing) => {
-        if (
-          drawing.scale?.scaleType === ScaleType.Calibrated &&
-          !calibratedScales.some((cs) => cs.id === drawing.scaleId)
-        ) {
-          calibratedScales.push(drawing.scale);
-        }
-      });
-
       const drawingIds = action.payload.map((x) => x.id);
       const selectedId =
         noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
@@ -190,8 +174,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
         selectedId,
         loaded: true,
-        calibratedScales: calibratedScales,
-        isCalibratedScalesChanged: false,
       };
       break;
     }
@@ -229,7 +211,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         selectedDrawingIds: [],
         loaded: false,
         selectedId: null,
-        calibratedScales: [],
       };
       break;
     }
@@ -465,12 +446,12 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.CalibratedScaleSaved: {
-      const newCalibratedScalesList = [...state.calibratedScales, action.calibratedScale];
+      const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
+      const newScalesList = [...oldScales, action.calibratedScale];
       state = {
         ...state,
+        scales: newScalesList,
         selectedDrawingScaleId: action.calibratedScale.id,
-        calibratedScales: newCalibratedScalesList,
-        isCalibratedScalesChanged: true,
       };
       break;
     }
