@@ -32,7 +32,10 @@ export const createFolderFailure = createAction('[Assemblies] Create Folder Fail
 
 export const createFolderStructure = createAction('[Assemblies] Create Folder Structure');
 
-export const createFolderStructureSuccess = createAction('[Assemblies] Create Folder Structure Success');
+export const createFolderStructureSuccess = createAction(
+  '[Assemblies] Create Folder Structure Success',
+  props<{ folders: AssemblyFolder[] }>()
+);
 
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
 

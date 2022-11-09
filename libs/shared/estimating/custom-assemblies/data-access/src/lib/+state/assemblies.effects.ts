@@ -92,7 +92,7 @@ export class AssembliesEffects {
       switchMap((_) => {
         return this.assembliesService
           .createFolderStructure()
-          .pipe(map(() => AssembliesActions.createFolderStructureSuccess()));
+          .pipe(map((folders) => AssembliesActions.createFolderStructureSuccess({ folders })));
       })
     )
   );
