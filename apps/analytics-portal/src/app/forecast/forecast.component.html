@@ -1,0 +1,16 @@
+<div id="forecast-component-container">
+    <div class="modus-toolbar">
+        <h4>Forecast</h4>
+    </div>
+
+    <div class="content" *ngIf="isElligibleForecastCustomer">
+        <div id="forecast-selection-content">
+            <app-forecast-selection (embedReport)="refreshReport($event)"></app-forecast-selection>
+        </div>
+
+        <div id="forecast-report-content">
+            <!-- TO BE REPORT -->
+            TO DO
+        </div>
+    </div>
+</div>

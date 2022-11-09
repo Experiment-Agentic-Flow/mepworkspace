@@ -534,7 +534,8 @@
     "favoritesTakeoff": "Favourites",
     "assembliesTakeoff": "Assemblies",
     "library": "Library",
-    "customItemText": "Custom Items"
+    "customItemText": "Custom Items",
+    "ductwork": "Ductwork"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
