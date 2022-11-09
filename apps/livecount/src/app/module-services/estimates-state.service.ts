@@ -12,7 +12,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { environment } from '../../environments/environment';
 import { map, pluck } from 'rxjs/operators';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
