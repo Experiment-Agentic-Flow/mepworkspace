@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BreadcrumbData } from '../models/breadcrumb-data';
 
 describe('BreadcrumbRoutingResolverService', () => {

@@ -17,7 +17,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
 import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
