@@ -19,7 +19,7 @@
                 <h2 class="title" id="headerTitle">{{ 'canvasSidePanel.annotationProperties' | transloco }}</h2>
             </ng-template>
             <ng-template #panelContent>
-              <div *ngIf="!showOnlyTakeoffCalc">
+              <div *ngIf="showAnnotationDetails">
                 <mep-annotation-style></mep-annotation-style>
                 <div class="row colors-container">
                   <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
@@ -79,10 +79,11 @@
                   <div id="item-calculator-header">
                       <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                   </div>
-                  <twineworkspace-takeoff-calculator  
-                  [canLinkVariable]="true"
-                  [unitByCodeRepository]="unitByCodeRepository"
-                  [estimateItem]="selectedEstimateItem"
+                <twineworkspace-takeoff-calculator  
+                [canLinkVariable]="showAnnotationDetails"
+                [showAddSubButtons]="showAnnotationDetails"
+                [unitByCodeRepository]="unitByCodeRepository"
+                [estimateItem]="selectedEstimateItem"
                   [itemPickerVisible] = "showItemPicker"
                   (onAdd)="onAdd($event)"
                   (onSubtract)="onSubtract($event)"
