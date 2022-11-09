@@ -666,4 +666,20 @@ describe('Assemblies Reducer', () => {
       });
     });
   });
+
+  describe('createFolderStructureSuccess', () => {
+    it('should add the created folders in state', () => {
+      const expectedFolders = [
+        { id: '123', path: 'Folder1' },
+        { id: '1234', path: 'Folder2' },
+      ] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.createFolderStructureSuccess({
+        folders: expectedFolders,
+      });
+  
+      const newState = reducer(initialState, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+  
+    });
+  });
 });

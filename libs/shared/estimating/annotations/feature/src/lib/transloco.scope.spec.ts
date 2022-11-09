@@ -109,6 +109,7 @@ describe('Shared annotations feature transloco scope', () => {
       'next',
       'old',
       'completeMsg',
+      'failedMsg',
       'scaleChangeNotificationMsg',
       'errorNotification',
     ];
