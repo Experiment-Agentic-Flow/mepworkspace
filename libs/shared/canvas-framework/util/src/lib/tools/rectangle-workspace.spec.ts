@@ -1,21 +1,32 @@
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+  StyleConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { MockService } from 'ng-mocks';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
-import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MockService } from 'ng-mocks';
-import ActiveMode from '../+state/active-mode';
-import { MODES } from '../config/constants';
 
 describe('RectangleWorkspaceTool', () => {
   let subject: RectangleWorkspaceTool;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let canvas: fabric.Canvas;
   let utilities: Utilities;
+
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+    (annotationObjectStyler.convertHexToRGBA as jasmine.Spy).and.callFake((hex, o) => `(${hex},${o})`);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -37,7 +48,6 @@ describe('RectangleWorkspaceTool', () => {
     );
 
     spyOn(ObjectUtils, 'generateGuid');
-    spyOn(Utilities, 'convertHexToRGBA').and.callFake((hex, o) => `(${hex},${o})`);
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
@@ -45,24 +55,25 @@ describe('RectangleWorkspaceTool', () => {
     ActiveMode.isPanning = false;
     ActiveMode.mode.name = MODES.select;
 
-    subject = new RectangleWorkspaceTool(utilities);
+    subject = new RectangleWorkspaceTool(annotationObjectStyler, utilities);
     const proto = Object.getPrototypeOf(subject);
     spyOn(proto, 'endWorkspaceRun');
     subject.initialize(canvas);
   });
 
   afterEach(() => {
-    ActiveTool.properties.fill = '#084a91';
+    ActiveTool.properties.baseFill = '#084a91';
   });
 
   describe('onMouseDown', () => {
     it('should add a rectangle workspace object', () => {
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newTestId');
-      ActiveTool.properties.fill = '#abc';
+      ActiveTool.properties.baseFill = '#abc';
       StyleConstants.STYLE_OPTIONS.fillOpacity = 0.1;
 
       subject.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
+      expect(annotationObjectStyler.convertHexToRGBA).toHaveBeenCalledOnceWith('#abc', 0.1);
       expect(canvas.add).toHaveBeenCalledWith(
         jasmine.objectContaining({
           type: 'rectangleWorkspace',

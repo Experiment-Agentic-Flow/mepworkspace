@@ -86,6 +86,7 @@ import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { StateService } from '../../application-services/state.service';
+import { LabEqCrewDto, MockLabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -358,6 +359,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           formulas,
           assemblies,
         }) => {
+          const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
           const systemWbsTypes = allWbsTypes
             .filter((wt) => wt.wbsTypeClient === WbsTypeClients.system)
             .map((wbsTypeDto) => WbsTypeVM.fromDto(wbsTypeDto));
@@ -371,7 +373,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
-          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, formulas, uom);
+          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, crews, formulas, uom);
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();//.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.assemblies = assemblies;

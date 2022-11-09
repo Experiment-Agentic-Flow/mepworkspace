@@ -1,7 +1,8 @@
+using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using Shouldly;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -130,7 +131,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void ThenProjectIsDeletedAndProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
       NoOfProjectsAfterDeletion = _projectsPage.ReturnNumberOfProjects();
-      NoOfProjectsAfterDeletion.ShouldBe(NoOfProjectsBeforeDeletion-1);
+      Assert.Equal(NoOfProjectsAfterDeletion, NoOfProjectsBeforeDeletion - 1);
     }
 
     [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]

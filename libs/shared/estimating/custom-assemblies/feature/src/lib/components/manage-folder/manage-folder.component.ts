@@ -3,7 +3,7 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-folder',
@@ -25,6 +25,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isFormSubmitted = false;
+  isDisabledSaveButton = false;
 
   constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) {}
 
@@ -53,11 +54,21 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+
+    this.folderNameValue.valueChanges
+    .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(500))
+    .subscribe((folderName: string) => {
+        if (this.isEditFolder) {
+              this.isDisabledSaveButton = folderName === this.parentFolder.folderName;
+        }
+    });
   }
 
   ngOnChanges(): void {
+    this.isDisabledSaveButton = false;
     if (this.isEditFolder) {
       this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
+       this.isDisabledSaveButton = true;
     }
   }
 
@@ -122,10 +133,16 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
 
   onFolderNameKeyPress() {
     this.onResetError();
+
   }
 
   onResetError() {
     this.assembliesFacade.resetError();
     this.errorKey = null;
+  }
+
+
+  get folderNameValue() {
+    return this.manageFolderForm.get('folderName');
   }
 }

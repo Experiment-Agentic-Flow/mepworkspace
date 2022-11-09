@@ -214,6 +214,13 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     component.setBorderBottom();
     expect(component.cssBorderBottom).toEqual('1px solid #EAEAEF');
   });
+
+  it('should close dropdown while pressing esc',()=>{
+    const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    const spy = spyOn(event, 'stopPropagation');
+    component.onInputKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  });
   
   afterAll(() => {
     TestBed.resetTestingModule();

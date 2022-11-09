@@ -17,6 +17,7 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
+  "cancelOrder": "Cancel Order",
   "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
@@ -26,7 +27,10 @@
     "sendOrderFailure": "Failed to send the order",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}"
+    "emailFromName": "From {{name}}",
+    "confirmOrderBtnLabel": "Confirm Order",
+    "confirmOrderSuccess": "Order successfully confirmed",
+    "disabledButtonTooltipConfirmOrder": "All changes from supplier require a resolution before confirming the order"
   },
   "return": "Back",
   "ordering": "Ordering",
@@ -47,7 +51,8 @@
     "ordered": "Ordered",
     "declined": "Declined",
     "changesPending": "Changes Pending",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "resubmitted": "Resubmitted"
   },
   "orderItems": {
     "title": "Items in Order",
