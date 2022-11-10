@@ -276,6 +276,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     this.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
+    const allCostlibraries$ = this.costLibraryService.getCostLibraries();
     const allWbsTypes$ = this.wbsTypeService.getWbsTypes();
     const allWbsDtos$ = this.wbsService.getWbses();
     const allCostTypes$ = this.costTypeService.getAllCostTypes();
@@ -284,7 +285,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.costLibrariesWithCostCenters();
 
     combineLatest([
-      this.costLibraryFacade.allCostlibraries$,
+      allCostlibraries$,
       allWbsTypes$,
       allWbsDtos$,
       allCostTypes$,
@@ -1321,6 +1322,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           delete Object.assign(item, { ['workBreakDownIds']: item['wbses'] })['wbses'];
         }
       });
+      console.log("on ok", this.takeoffList);
 
       // To be updated in estimate's info
       this.okClicked.emit([this.takeoffList, this.attributeWbsTypeIds]);

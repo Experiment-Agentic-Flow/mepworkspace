@@ -27,7 +27,8 @@ import {
   EstimateTotalsService,
   EstimatesFacade,
   EstimateItemHistoryService,
-  EstimateItemsFacade
+  EstimateItemsFacade,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
@@ -182,6 +183,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqCrewDto, MockLabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import * as cloneDeep from 'lodash/cloneDeep';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -1034,6 +1036,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
+      console.log("on change", change);
       if (change.value) {
         if (change.key === this.variableKey) {
           let oldValue: string;
@@ -1043,50 +1046,52 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
           const newChange: TakeoffVariable = JSON.parse(change.value.value).variable;
 
-          if (Object.keys(estimateItem.canvasLinks).length >= 1) {
-            Object.keys(estimateItem.canvasLinks).forEach((key) => {
-              if (newChange.variable.name == key) {
-                oldCanvasLink = new CanvasLink();
-                oldCanvasLink = estimateItem.canvasLinks[key];
-              }
-            });
+          if(estimateItem){
+            if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+              Object.keys(estimateItem.canvasLinks).forEach((key) => {
+                if (newChange.variable.name == key) {
+                  oldCanvasLink = new CanvasLink();
+                  oldCanvasLink = estimateItem.canvasLinks[key];
+                }
+              });
+            }
+  
+            if (!oldCanvasLink) {
+              oldValue = null;
+            } else {
+              oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+            }
+  
+            newCanvasLink = new CanvasLink();
+            newCanvasLink.annotationId = newChange.annotationId;
+            newCanvasLink.drawingId = newChange.drawingId;
+            newCanvasLink.variableId = newChange.variable.id;
+            newCanvasLink.variableName = newChange.variable.name;
+  
+            newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
+  
+            let trackableChangeUpdate = new TrackableChangeUpdate(
+              estimateItem.id,
+              estimateItem.id,
+              EstimateItem.typeId,
+              EstimateItem.nameof("canvasLinks"),
+              oldValue,
+              newValue
+            );
+            trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+  
+            if (trackableChangeUpdate.fromValues.canvasLinks == null) {
+              trackableChangeUpdate.fromValues = {};
+            }
+  
+            this.variablesLink = newCanvasLink;
+            
+            const value =  {...estimateItem.canvasLinks, [newCanvasLink.variableName] : newCanvasLink};
+  
+            estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+  
+            this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
           }
-
-          if (!oldCanvasLink) {
-            oldValue = null;
-          } else {
-            oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
-          }
-
-          newCanvasLink = new CanvasLink();
-          newCanvasLink.annotationId = newChange.annotationId;
-          newCanvasLink.drawingId = newChange.drawingId;
-          newCanvasLink.variableId = newChange.variable.id;
-          newCanvasLink.variableName = newChange.variable.name;
-
-          newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
-
-          let trackableChangeUpdate = new TrackableChangeUpdate(
-            estimateItem.id,
-            estimateItem.id,
-            EstimateItem.typeId,
-            EstimateItem.nameof("canvasLinks"),
-            oldValue,
-            newValue
-          );
-          trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
-
-          if (trackableChangeUpdate.fromValues.canvasLinks == null) {
-            trackableChangeUpdate.fromValues = {};
-          }
-
-          this.variablesLink = newCanvasLink;
-          
-          const value =  {...estimateItem.canvasLinks, [newCanvasLink.variableName] : newCanvasLink};
-
-          estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
-
-          this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
         }
 
         if (change.key === this.takeoffQuantityResultKey) {
@@ -1109,8 +1114,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
       if(value.event === "AddNewEstimateItem") {
-        console.log("AddNewEstimateItem", value)
-        this.hideEstimateAddItemPopup(value.data.event, value.data.type);
+        debugger;
+        this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item)=>{
+          console.log("item==========>>>", item, value.data.id);
+          let browserItem = BrowserListItem.createFromItemDto(item[0], null);
+          const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
+            browserItem,
+            value.data.costLibraryId,
+            (id: string, itemGotDeleted: boolean) => this.estimateAddItem.lookupItemByIdAndClone(id, itemGotDeleted)
+          );
+          addEstimateTakeoffItem.code = browserItem.code;
+          addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
+          this.hideEstimateAddItemPopup([[addEstimateTakeoffItem],[]],'ok');
+        });
+
+        // let estimateItem = new EstimateItem(this.estimate.id, value.data.id);
+        // estimateItem = cloneDeep(value.data);
+        // let estimateItemList = [estimateItem];
+        // console.log("AddNewEstimateItem", estimateItemList, estimateItem, value.data);
+        // this.estimateIsLoading = true;
+
+        // this.transition.updateEstimate();
       }
     });
   }
