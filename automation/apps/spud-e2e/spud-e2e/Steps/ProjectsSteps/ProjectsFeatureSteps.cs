@@ -21,13 +21,13 @@ namespace spud_e2e.Steps.ProjectsSteps
   {
     private EditProjectPopUpPage _editProjectPopUpPage;
     private ProjectFields _projectFieldsClass;
-    private ProjectFieldsJsonData projectFieldsJsonData;
+    private ProjectFieldsJsonData _projectFieldsJsonData;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private WebDriverManager _webDriverManager;    
-    private string originalProjectName;
-    private string updatedProjectName;    
+    private string _originalProjectName;
+    private string _updatedProjectName;    
 
     public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectFields projectFields, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, WebDriverManager webDriverManager)
@@ -51,7 +51,7 @@ namespace spud_e2e.Steps.ProjectsSteps
     public void WhenTheUserCreatesAProject()
     {
       ProjectSetup(_projectFieldsClass);
-      _projectsPage.DoubleClickOnProjectName(originalProjectName);
+      _projectsPage.DoubleClickOnProjectName(_originalProjectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
     }
@@ -69,8 +69,8 @@ namespace spud_e2e.Steps.ProjectsSteps
     {
       ProjectSetup(_projectFieldsClass);
       InitializeProjectClass(1);
-      _projectHelper.EditProject(originalProjectName, updatedProjectName, _projectFieldsClass);
-      _projectsPage.DoubleClickOnProjectName(updatedProjectName);
+      _projectHelper.EditProject(_originalProjectName, _updatedProjectName, _projectFieldsClass);
+      _projectsPage.DoubleClickOnProjectName(_updatedProjectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
       _editProjectPopUpPage.WaitUntilInternalProjectIdIsVisible();
@@ -126,43 +126,43 @@ namespace spud_e2e.Steps.ProjectsSteps
           throw ex;
         }
       }
-      string _licenseId = GetLicenseIdFromJson();
-      Assert.Equal(projectFieldsJsonData.NoProjects, _projectsPage.ReturnNoItemsMessage());
-      Assert.Equal(_licenseId, js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).connectLicenseId").ToString());
+      string licenseId = GetLicenseIdFromJson();
+      Assert.Equal(_projectFieldsJsonData.NoProjects, _projectsPage.ReturnNoItemsMessage());
+      Assert.Equal(licenseId, js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).connectLicenseId").ToString());
     }
 
     private void AssertHelper()
     {
-      Assert.Equal(projectFieldsJsonData.ProjectName, _editProjectPopUpPage.ReturnName(projectFieldsJsonData.Attribute));
-      Assert.Equal(projectFieldsJsonData.InternalProjectId, _editProjectPopUpPage.ReturnInternalProjectId(projectFieldsJsonData.Attribute));
-      Assert.Equal(projectFieldsJsonData.Description, _editProjectPopUpPage.ReturnDescription(projectFieldsJsonData.Attribute));
-      Assert.Equal(projectFieldsJsonData.StartDate, _editProjectPopUpPage.ReturnStartDate(projectFieldsJsonData.Attribute));
-      Assert.Equal(projectFieldsJsonData.EndDate, _editProjectPopUpPage.ReturnEndDate(projectFieldsJsonData.Attribute));
-      Assert.Equal(projectFieldsJsonData.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
-      Assert.Equal(projectFieldsJsonData.NumberOfInviteEmails, _editProjectPopUpPage.ReturnCountOfEmailAddress());            
+      Assert.Equal(_projectFieldsJsonData.ProjectName, _editProjectPopUpPage.ReturnName(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.InternalProjectId, _editProjectPopUpPage.ReturnInternalProjectId(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.Description, _editProjectPopUpPage.ReturnDescription(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.StartDate, _editProjectPopUpPage.ReturnStartDate(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.EndDate, _editProjectPopUpPage.ReturnEndDate(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
+      Assert.Equal(_projectFieldsJsonData.NumberOfInviteEmails, _editProjectPopUpPage.ReturnCountOfEmailAddress());            
     }
 
     private void InitializeProjectClass(int index)
     {
-       projectFieldsJsonData = JsonConvert.DeserializeObject<List<ProjectFieldsJsonData>>(File.ReadAllText(@"TestData/Projects/ProjectFieldsData.json"))[index];
-      _projectFieldsClass.Description = projectFieldsJsonData.Description;
-      _projectFieldsClass.StartDate = projectFieldsJsonData.StartDate;
-      _projectFieldsClass.EndDate = projectFieldsJsonData.EndDate;
-      _projectFieldsClass.InviteEmail = projectFieldsJsonData.InviteEmail;
-      _projectFieldsClass.InternalId = projectFieldsJsonData.InternalProjectId;
+       _projectFieldsJsonData = JsonConvert.DeserializeObject<List<ProjectFieldsJsonData>>(File.ReadAllText(@"TestData/Projects/ProjectFieldsData.json"))[index];
+      _projectFieldsClass.Description = _projectFieldsJsonData.Description;
+      _projectFieldsClass.StartDate = _projectFieldsJsonData.StartDate;
+      _projectFieldsClass.EndDate = _projectFieldsJsonData.EndDate;
+      _projectFieldsClass.InviteEmail = _projectFieldsJsonData.InviteEmail;
+      _projectFieldsClass.InternalId = _projectFieldsJsonData.InternalProjectId;
       if (index == 0)
       {
-        originalProjectName = projectFieldsJsonData.ProjectName;
+        _originalProjectName = _projectFieldsJsonData.ProjectName;
       }
       else if (index == 1)
       {
-        updatedProjectName = projectFieldsJsonData.ProjectName;
+        _updatedProjectName = _projectFieldsJsonData.ProjectName;
       }
     }
 
     private void ProjectSetup(ProjectFields projectFields)
     {
-      _projectHelper.CreateProject(originalProjectName, projectFieldsJsonData.URLContains, projectFields);
+      _projectHelper.CreateProject(_originalProjectName, _projectFieldsJsonData.URLContains, projectFields);
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();     
     }
 
