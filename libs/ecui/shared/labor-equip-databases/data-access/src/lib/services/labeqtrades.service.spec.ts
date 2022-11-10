@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqTradesService } from './labeqtrades.service';
+import { LabEqTradesService, LabEqTradesServiceStub, MockLabEqTradeDto } from './labeqtrades.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
-import { of } from 'rxjs';
 
 const config: LaborEquipTradesConfig = <any>{ labeqTradesURI: 'https://dev-labeqTradesTest' };
 describe(LabEqTradesService.name, () => {
@@ -137,13 +135,20 @@ describe(LabEqTradesService.name, () => {
     expect(testRequest.request.method).toEqual('DELETE');
     expect(testRequest.request.url).toEqual(`${config.laborEquipTradesURI}/labeqtrade/${LabEqTrade.id}/hard`);
   });
+
+  it('should MockLabEqTradeDto', () => {
+    const mocks = MockLabEqTradeDto.getMockTrades();
+    expect(mocks.length).toBeGreaterThan(0);
+  });
+
+  it('should LabEqDbServiceStub', () => {
+    const stub = new LabEqTradesServiceStub();
+
+    expect(stub.getAllLabEqTrades()).toBeTruthy();
+    expect(stub.duplicateLabEqTrade("1")).toBeTruthy();
+    expect(stub.getExisitingLabEqTradeData("1")).toBeTruthy();
+    expect(stub.hardDeleteLabEqTrade("1")).toBeTruthy();
+  });
+
 });
 
-export class LabEqTradesServiceStub extends CrudServiceStub {
-  static provide() { return { provide: LabEqTradesService, useFactory: () => new LabEqTradesServiceStub() } }
-
-  getAllLabEqTrades() { return of([]); }
-  duplicateLabEqTrade(id: string) { return of(undefined); }
-  getExisitingLabEqTradeData(labEqTradeText: string, id?: string) { return of(undefined); } 
-  hardDeleteLabEqTrade(id: string) { return of(undefined) } 
-}
