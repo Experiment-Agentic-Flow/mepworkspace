@@ -1,9 +1,10 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
+
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -46,6 +47,8 @@ export class AssemblyContentSearchComponent implements OnInit {
         price: item.data.unitPrice ?? 0,
         labor: item.data.laborHours ?? 0,
         priceLaborUnit: item.data.priceLaborUnit || 1,
+        priceUnit: item.data.priceQuantity? item.data.priceQuantity: (item.data.laborQuantity? item.data.laborQuantity:1),
+        laborUnit: item.data.laborQuantity ?item.data.laborQuantity: (item.data.priceQuantity? item.data.priceQuantity: 1),
         measureType: item.data.measureType,
         hasMateria3DImage: item.data.modelSources?.find((cont) => cont === 'materia') !== undefined,
       };
