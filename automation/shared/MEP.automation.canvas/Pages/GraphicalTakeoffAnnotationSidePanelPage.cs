@@ -12,19 +12,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     // By Elements
-    private By _byAreaQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(1) > span");
+    private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationType = By.ClassName("annotation-type");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
-    private By _byFillLabel = By.XPath("//span[contains(.,'Fill')]");
-    private By _byFillColor = By.ClassName("colorPicker");
+    private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byLayerDropdown = By.Id("layer-selector");
     private By _byLineStyle = By.CssSelector("[formcontrolname='linePattern'] .dx-texteditor-input");
-    private By _byOutlineLabel = By.XPath("//span[contains(.,'Outline')]");
-    private By _byOutlineColor = By.ClassName("colorPicker");
-    private By _byPerimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
+    private By _byOutlineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Outline')]//input");
+    private By _byPerimeterQuantity = By.CssSelector("#annotation-content div:nth-of-type(2) > .annotation-detail-value");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
@@ -40,14 +38,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
     private IWebElement AnnotationType => WebDriver.FindElement(_byAnnotationType);
     private IWebElement AnnotationStateBadge => WebDriver.FindElement(_byAnnotationStateBadge);
-    private IWebElement FillLabelText => WebDriver.FindElement(_byFillLabel);
-    private IWebElement FillColorValue => FillLabelText.FindElement(By.ClassName("colorPicker"));
+    private IWebElement FillColorValue => WebDriver.FindElement(_byFillColor);
     private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
     private IWebElement StyleDropdown => WebDriver.FindElement(_byStyleDropdown);
     private IWebElement LayerDropdown => WebDriver.FindElement(_byLayerDropdown);
     private IWebElement LineStyle => WebDriver.FindElement(_byLineStyle);
-    private IWebElement OutlineLabelText => WebDriver.FindElement(_byOutlineLabel);
-    private IWebElement OutlineColorValue => OutlineLabelText.FindElement(By.ClassName("colorPicker"));
+    private IWebElement OutlineColorValue => WebDriver.FindElement(_byOutlineColor);
     private IWebElement PerimeterQuantity => WebDriver.FindElement(_byPerimeterQuantity);
     private IWebElement TotalCount => WebDriver.FindElement(_byTotalCount);
     private IWebElement TotalLength => WebDriver.FindElement(_byTotalLength);
