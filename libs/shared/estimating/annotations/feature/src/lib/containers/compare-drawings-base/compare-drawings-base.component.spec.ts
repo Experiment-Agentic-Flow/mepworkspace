@@ -320,16 +320,24 @@ describe('CompareDrawingsBaseComponent', () => {
       component.deactivateDrawingCompareMode(true);
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(
-        'en.sharedAnnotations.drawingCompare.completeMsg'
+        {
+          success: true,
+          message: 'en.sharedAnnotations.drawingCompare.completeMsg'
+        }
       );
     });
 
-    it('should emit deactivate drawing compare event without success message if drawing compare is not complete', () => {
+    it('should emit deactivate drawing compare event with failure message if drawing compare fails', () => {
       spyOn(component.deactivateDrawingCompare, 'emit');
 
       component.deactivateDrawingCompareMode(false);
 
-      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(null);
+      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(
+        {
+          success: false,
+          message: 'en.sharedAnnotations.drawingCompare.failedMsg'
+        }
+      );
     });
   });
 
@@ -389,7 +397,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.onCancelDrawingCompareMode();
 
-      expect(deactivateSpy).toHaveBeenCalledWith(false);
+      expect(deactivateSpy).toHaveBeenCalledWith(null);
     });
   });
 
@@ -649,6 +657,7 @@ describe('CompareDrawingsBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
       component.drawingCompareConfig = <any>{
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
@@ -670,6 +679,8 @@ describe('CompareDrawingsBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+
       component.drawingCompareConfig = <any>{
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
@@ -685,6 +696,8 @@ describe('CompareDrawingsBaseComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+
       component.drawingCompareConfig = <any>{
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
@@ -723,6 +736,8 @@ describe('CompareDrawingsBaseComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+        annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
+
 
         component.drawingCompareConfig = <any>{
           originalDrawing: { id: originalDrawingId, name: originalDrawingNewName },
@@ -742,7 +757,9 @@ describe('CompareDrawingsBaseComponent', () => {
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(true);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(true);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
       component.drawingCompareConfig = <any>{
         originalDrawing: { id: 'foo123', name: null },
@@ -758,6 +775,27 @@ describe('CompareDrawingsBaseComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith('foo123');
     });
 
+    it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isDrawingsLoaded$ = of(true);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
+      annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(true);
+
+      component.drawingCompareConfig = <any>{
+        originalDrawing: { id: 'foo123', name: null },
+        revisedDrawing: { id: null, name: 'Revised' },
+      };
+      component.currentMatrix = null;
+      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const selectSpy = spyOn(stateService, 'selectDrawing');
+
+      component.onCopyAllAnnotations();
+
+      expect(deactivateSpy).toHaveBeenCalledWith(false);
+      expect(selectSpy).toHaveBeenCalledWith('foo123');
+    });
+
     [
       { isCloneAndUnlinkAnnotationsComplete: false, isDrawingsLoaded: true },
       { isCloneAndUnlinkAnnotationsComplete: true, isDrawingsLoaded: false },
@@ -767,6 +805,7 @@ describe('CompareDrawingsBaseComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isDrawingsLoaded$ = of(isDrawingsLoaded);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
+        annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
         component.drawingCompareConfig = <any>{
           originalDrawing: { id: null, name: null },
