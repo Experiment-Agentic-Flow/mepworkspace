@@ -48,47 +48,28 @@
                 </div>
               </div>
               <div>
-                <div *ngIf="showItemPicker">
-                  <div id="item-calculator-header">
-                      <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
-                  </div>
-                  <div class="row">
-                    <div class="col-10" style="margin-bottom: 6px; padding-left: 15px">
-                      <text-input
-                        [id]="'item'"
-                        [textInput]="itemLogic"
-                        [includeMagicLabel]="true"
-                        label="{{ tl('item') }}"
-                        placeHolder="{{ tl('itemPlaceholder') }}"
-                        [maxLength]="256"
-                        [title]="toolTipItem"
-                        [isBubbleErrorToolTip]="true"
-                        [isCssMedium]="true"
-                        (focus)="showAddItemPopup()"
-                        [alwaysShowLabel]="true"
-                        [disabled]="isAssemblyNameHasError"
-                      >
-                      </text-input>
-                      <div class="mt-2">
-                        <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
-                      </div>
+                <div id="item-calculator-header" *ngIf="showItemPicker">
+                  <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
+                </div>
+                <div id="item-calculator-header" *ngIf="!showItemPicker">
+                  <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+                </div>
+                <div *ngIf="showItemPicker" class="row">
+                  <div class="col-10" style="margin-bottom: 6px; padding-left: 15px">
+                    <text-input [id]="'item'" [textInput]="itemLogic" [includeMagicLabel]="true" label="{{ tl('item') }}"
+                      placeHolder="{{ tl('itemPlaceholder') }}" [maxLength]="256" [title]="toolTipItem" [isBubbleErrorToolTip]="true"
+                      [isCssMedium]="true" (focus)="showAddItemPopup()" [alwaysShowLabel]="true" [disabled]="isAssemblyNameHasError">
+                    </text-input>
+                    <div *ngIf="!selectedEstimateItem" class="mt-2">
+                      <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
                     </div>
                   </div>
                 </div>
                 <div *ngIf="selectedEstimateItem">
-                  <div id="item-calculator-header">
-                      <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
-                  </div>
-                <twineworkspace-takeoff-calculator  
-                [canLinkVariable]="showAnnotationDetails"
-                [showAddSubButtons]="showAnnotationDetails"
-                [unitByCodeRepository]="unitByCodeRepository"
-                [estimateItem]="selectedEstimateItem"
-                  [itemPickerVisible] = "showItemPicker"
-                  (onAdd)="onAdd($event)"
-                  (onSubtract)="onSubtract($event)"
-                  (onVariableLink)="addEstimateItem()"
-                  ></twineworkspace-takeoff-calculator>
+                  <twineworkspace-takeoff-calculator [canLinkVariable]="showAnnotationDetails"
+                    [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
+                    [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" (onAdd)="onAdd($event)"
+                    (onSubtract)="onSubtract($event)" (onVariableLink)="addEstimateItem()"></twineworkspace-takeoff-calculator>
                 </div>
               </div>
             </ng-template>

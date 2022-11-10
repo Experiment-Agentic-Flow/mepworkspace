@@ -47,6 +47,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   itemLogic: TextInputLogic = new TextInputLogic();
   showAddItemScreen: boolean;
   parentTabId: string;
+  estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
@@ -219,6 +220,19 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       this.itemLogic.value = this.addEstimateTakeoffItem.code;//takeoffCode ?? "";
       this.itemLogic.focused = false;
       this.selectedEstimateItem = this.addEstimateTakeoffItem.toEstimateItem(this.estimate);
+      console.log("hideAddItemPopup", this.parentTabId, this.addEstimateTakeoffItem);
+      const takeoffItems = event[0] as AddEstimateTakeoffItem[];
+      if (takeoffItems.length) {
+        // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
+        takeoffItems.map((item) => {
+          // item.code is string, empty or not, but not null/undefined
+          const tokens = item.code.split(':');
+          if (tokens.length > 1) {
+            item.code = tokens[1].trim();
+          }
+        });
+        this.estimateItemsList = takeoffItems.map((i) => i.toEstimateItem(this.estimate));
+      }
     }
     else {
       this.itemLogic.focused = false;
@@ -230,9 +244,10 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   }
 
   addEstimateItem(){
-    let addEstimateTakeoffItems = [this.addEstimateTakeoffItem];
-    let attributeWbsTypeIds: string[] = [];
-    let event = {addEstimateTakeoffItems, attributeWbsTypeIds};
-    this.multiWindowService.sendMessage(this.parentTabId , 'AddNewEstimateItem', {'event': [event], 'type': "ok"});
+    // let addEstimateTakeoffItems = [this.addEstimateTakeoffItem];
+    // let attributeWbsTypeIds: string[] = [];
+    //let event = {addEstimateTakeoffItems, attributeWbsTypeIds};
+    console.log("add estimate message", this.parentTabId, this.estimateItemsList);
+    this.multiWindowService.sendMessage(this.parentTabId , 'AddNewEstimateItem', this.estimateItemsList[0]);
   }
 }
