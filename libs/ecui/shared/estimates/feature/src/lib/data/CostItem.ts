@@ -46,6 +46,10 @@ export class CostItemBase extends EstimatingEntity {
     costCategory: string;
 
     code: string;
+    labeqDatabase: string;
+    labeqRateTable: string;
+    labeqRateTableColumn: string;
+
     conversion: number;
     //conversionFlags: number;
     conversionAdjusted: number;
