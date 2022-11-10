@@ -52,7 +52,7 @@
             text="+ {{ tl('estimates.estimate.addItemsButton') }}"
             title="{{ tl('estimates.estimate.addItemsButton') }}"
             [rightIcon]="false"
-            isButtonMedium="true"
+            [isButtonMedium]="true"
             height="2.5em"
             (onButton)="showEstimateAddItemPopup()"
             [title]="toolbarHelper.tooltips['addEstimateItems']"
@@ -63,7 +63,7 @@
             text="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
             title="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
             [rightIcon]="false"
-            isButtonMedium="true"
+            [isButtonMedium]="true"
             height="2.5em"
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
             [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
@@ -117,8 +117,8 @@
               [restoreFocusOnError]="false"
               [simulateNextInputControlOnEnter]="false"
               [escapeKeyReverts]="false"
-              [backgroundColor]="'white'"
-              [divWidth]="'300px'"
+              backgroundColor="white"
+              divWidth="300px"
               leftIcon="search"
             ></text-input>
           </div>
