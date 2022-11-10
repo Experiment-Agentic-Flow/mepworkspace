@@ -10,7 +10,7 @@ import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
 import { WbsLink } from './WbsLink'
 import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { FieldInfo, TwineException } from '@hcworkspace/ecui/utils-common';
+import { FieldInfo, RepositoryByCode, TwineException } from '@hcworkspace/ecui/utils-common';
 import { RepositoryById, RepositoryByKey } from  "@hcworkspace/ecui/utils-common";
 
 import { TypeId } from './TypeId';
@@ -78,6 +78,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
+    public labEqCrews: RepositoryByCode<{code: string, name: string}>;
+    public labEqPieces: RepositoryByCode<{code: string, name: string}>;
+    public labEqRateTables: RepositoryById<{id: string, name: string}>;
+    public labEqRateTableColumns: RepositoryById<{id: string, name: string}>;
+    public labEqDatabases: RepositoryById<{id: string, name: string}>;
     
     public formulaRepository: RepositoryById<Formula>;
     //private _nextNewRecordId: string;
@@ -183,6 +188,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);
         this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
+        
+        this.labEqCrews = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
+        this.labEqPieces = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
+        this.labEqRateTables = new RepositoryById<{id: string, name: string}>(undefined, undefined);
+        this.labEqRateTableColumns = new RepositoryById<{id: string, name: string}>(undefined, undefined);
+        this.labEqDatabases = new RepositoryById<{id: string, name: string}>(undefined, undefined);
 
         this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);
 
@@ -194,8 +205,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._mapRepositories.set(TypeId.CostCenter, this.costCenters);
 
         this._mapRepositories.set(TypeId.TotalsPageItem, this.totalsPageItems);
-
-
 
         //this._nextNewRecordId = 0;
         //this._estimateItemFieldInfos = null;

@@ -168,9 +168,12 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private bannerService: BannerService,
     private stateService: StateService
   ) {
-    this.stateService.userSettings$.subscribe(userAppDataDto => {
-      this.userAppData.loadFromDto(userAppDataDto);
-    });
+
+    if (this.stateService) {
+      this.stateService.userSettings$.subscribe(userAppDataDto => {
+        this.userAppData.loadFromDto(userAppDataDto);
+      });
+    }
 
     this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -1772,10 +1775,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.printName = name;
     this.printFunctors = functors;
 
-    this.printOption.showGridlines = false;
-    this.printModal.show();
+    if (this.printOption && this.printModal) {
+        this.printOption.showGridlines = false;
+        this.printModal.show();
+    }
+
     const elem = document.getElementById('print-okButton');
-    if (elem) elem.focus();
+    if (elem) 
+      elem.focus();
   }
 
   onPrintClose(showGridlines: boolean) {
@@ -1801,7 +1808,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.clipboardModal.hide();
     if (!value) {
       this.userAppData.value.settings[SpreadsheetComponent.keyContAskClipboardFF] = true;
-      this.stateService.saveUserSettings(this.userAppData.toDto());
+      if (this.stateService)
+        this.stateService.saveUserSettings(this.userAppData.toDto());
     }
   }
 }

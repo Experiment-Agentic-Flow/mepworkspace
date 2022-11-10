@@ -43,7 +43,7 @@
             [defaultViewId]="viewInfoLoader.getDefaultViewId()"
             (onItem)="changeView($event)"
             (onSubItem)="onViewMenu($event)"
-            (promptSave)="onPromptSave($event)"
+            (promptSave)="onPromptSaveView($event)"
             >
             </view-manager>
         </div>
@@ -189,7 +189,7 @@
     </div>
 
         <!-- calculateHeight sets grid height -->
-    <div #estimateGrid id="estimateGrid" class="row">
+    <div #gridDiv id="gridDiv" class="row">
         <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
@@ -430,8 +430,8 @@
   #confirmModal
   [id]="'bs-confirm'"
   [showInput]="false"
-  (okClicked)="confirmSaveOk()"
-  (cancelClicked)="confirmSaveCancel()"
+  (okClicked)="confirmSaveViewOk()"
+  (cancelClicked)="confirmSaveViewCancel()"
   [isBubbleErrorToolTip]="true"
 ></bs-confirm-modal>
 

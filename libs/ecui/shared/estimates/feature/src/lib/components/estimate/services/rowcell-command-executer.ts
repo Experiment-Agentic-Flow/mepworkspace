@@ -7,6 +7,8 @@ import { EstimatingEntity } from "../../../data/TwineRec";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { TranslocoService } from "@ngneat/transloco";
 
+// TODO: fix this so it is no estimate-specific
+
 export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandExecuter {
     constructor(commandPrefix: string, commandNames: Object, public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
         public snackbarService: SnackbarService, public translation: TranslocoService) {
@@ -146,13 +148,6 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     }
 
     public queryRefresh(state: CommandState, arg?: any): boolean {
-        return true;
-    }
-
-    // tslint:disable-next-line: member-ordering
-    canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
-        if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
-            return false;
         return true;
     }
 

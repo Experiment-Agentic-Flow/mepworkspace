@@ -11,14 +11,14 @@ const config: LaborEquipTradesConfig = <any>{ labeqTradesURI: 'https://dev-labeq
 describe(LabEqTradesService.name, () => {
   const labeqtrade = (
     id: string, 
-    labeqdbId: string,
+    databaseId: string,
     code: string = '',
     name: string = '',
     isDeleted: boolean = false,
     lastModified: Date = new Date()
     ): LabEqTradeDto => ({
     id,
-    labeqdbId,
+    databaseId: databaseId,
     code,
     name,
     isDeleted,

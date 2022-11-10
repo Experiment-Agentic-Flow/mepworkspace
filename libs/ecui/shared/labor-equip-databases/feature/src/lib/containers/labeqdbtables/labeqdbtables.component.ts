@@ -35,7 +35,7 @@ export class LabEqDbTablesComponent implements OnInit {
   
   unsubscribe? = new Subject<void>();
   featureRateTablesAndCrews = false;
-  labeqdbId: string; //the labor "database" all these tables live in
+  databaseId: string; //the labor "database" all these tables live in
   tablesLoaded = false;
   tableIdForCreateOrEditDialog: string;
   dialogMode: "create" | "edit" = "create";
@@ -116,9 +116,9 @@ export class LabEqDbTablesComponent implements OnInit {
       });
 
     // this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-    //   this.labeqdbId = params['labeqdbId'];
-    //   if (this.labeqdbId) {
-    //     this.init(this.labeqdbId);
+    //   this.databaseId = params['databaseId'];
+    //   if (this.databaseId) {
+    //     this.init(this.databaseId);
     //   }
     // });
 
@@ -127,9 +127,9 @@ export class LabEqDbTablesComponent implements OnInit {
 
   }
 
-//  init(labeqdbId: string) {
+//  init(databaseId: string) {
     //TODO
-    // this.labeqTradesFacade.loadAllLabEqTrades(labeqdbId);
+    // this.labeqTradesFacade.loadAllLabEqTrades(databaseId);
 
     // this.labeqTradesFacade.allLabEqTrades$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(
     //   (data) => {
@@ -428,6 +428,9 @@ export class LabEqDbTablesComponent implements OnInit {
 
       case TableId.ratetables:
         error = this.addLabEqRateTable(name, validateOnly);
+        if ( ! error) {
+          this.router.navigate(['/labor/ratetable', this.tables[1].selectedId]);          
+        }
         break;
 
       case TableId.crews:
@@ -712,7 +715,7 @@ export class LabEqDbTablesComponent implements OnInit {
         }
       }, 1);
     } else if (tableId == TableId.ratetables) {
-      this.router.navigate(['labor/ratetable', this.tables[1].selectedId]);
+      this.router.navigate(['/labor/ratetable', this.tables[1].selectedId]);
     }
   }
 
