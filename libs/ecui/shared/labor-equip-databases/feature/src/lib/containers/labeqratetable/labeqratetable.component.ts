@@ -79,7 +79,7 @@ import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqra
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradesFacade, LabEqType, MemberBaseRate, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
-import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradeListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 
 
 export enum PtbItemNames {
@@ -1216,7 +1216,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   onTradeChecked(change: TradePieceListCheckBoxChange) {
-    if (change.id === TradeListSidePanelComponent.allCheckBoxId) {
+    if (change.id === TradePieceListSidePanelComponent.allCheckBoxId) {
       if ( change.isChecked)
         this.labEqRateTable.members.firstOrDefault(member => member.hidden = false);
     } else {

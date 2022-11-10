@@ -1677,8 +1677,8 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
 
-     loadFindState(findState: FindState) {
-       const viewState = this;
+    loadFindState(findState: FindState) {
+      const viewState = this;
       findState.getRowCount = () => { 
           return viewState.getRowCount(); 
       };
@@ -1687,44 +1687,42 @@ export class ViewState {//extends SpreadsheetViewState {
           return viewState.columns.length; 
       };
 
-       findState.getFindStartAt = () => {
-           const range = viewState.getSelection().range;
+      findState.getFindStartAt = () => {
+          const range = viewState.getSelection().range;
           let sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
            if (range) {
                sel.rowIndex = range.row1;
                sel.columnIndex = range.column1;
           } else {
               sel = undefined;
-           }
+          }
       
            return sel;
       };
 
-       findState.textWasFound = (rowIndex: number, columnIndex: number) => {
-           viewState.setSelectionToCell(rowIndex, columnIndex);
+      findState.textWasFound = (rowIndex: number, columnIndex: number) => {
+          viewState.setSelectionToCell(rowIndex, columnIndex);
       };
+    
+      findState.isRowVisible = (rowIndex: number) => {
+          const viewRow = viewState.getRowAtIndex(rowIndex);
+          return viewRow != undefined && viewRow.isVisible;
+      }
   
-  
-       findState.isRowVisible = (rowIndex: number) => {
-           const viewRow = viewState.getRowAtIndex(rowIndex);
-           return viewRow != undefined && viewRow.isVisible;
-       }
-  
-       findState.isColumnVisible = (columnIndex: number) => {
-           const ci = viewState.columns[columnIndex];
-           return ci && ! ci.hidden;
-       }
+      findState.isColumnVisible = (columnIndex: number) => {
+          const ci = viewState.columns[columnIndex];
+          return ci && ! ci.hidden;
+      }
 
-       findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-           let text = "";
-           const ci = viewState.columns[columnIndex];
+      findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
+          let text = "";
+          const ci = viewState.columns[columnIndex];
            const viewRow = viewState.getRowAtIndex(rowIndex);
       
            if (ci && viewRow)
               text = viewState.getFormattedGridText(viewRow, ci);
       
            return text;
-       }    
-     }
-    
+      }    
+   }
 }

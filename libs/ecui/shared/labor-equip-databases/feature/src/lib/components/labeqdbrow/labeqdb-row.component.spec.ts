@@ -26,7 +26,7 @@ describe('LabEqDbRowComponent', () => {
   let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
-    const LabEqDbFacadeStub = <any>{
+    const labEqDbFacadeStub = <any>{
       get allLabEqDbs$() {
         return of([]);
       },
@@ -73,7 +73,7 @@ describe('LabEqDbRowComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]

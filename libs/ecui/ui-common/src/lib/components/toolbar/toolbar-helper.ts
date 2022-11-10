@@ -264,6 +264,7 @@ export class FindToolbarHelper {
   }
 }
 */
+/*
 export class FindToolbarHelper extends ToolbarHelper {
   protected readonly _findItem: ToolbarItem;
   public findTextInputPlaceHolder: string;
@@ -292,3 +293,4 @@ export class FindToolbarHelper extends ToolbarHelper {
     this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
   }
 }
+*/

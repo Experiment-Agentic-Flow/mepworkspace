@@ -40,7 +40,7 @@ import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule
 import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
 import { MockMatIconComponent } from "../../components/labeqdbrow/labeqdb-row.component.spec";
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { TradePieceListCheckBoxChange, TradeListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from "@grapecity/wijmo.angular2.grid";
 import { FormatDatePipe } from "libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe";
@@ -173,7 +173,7 @@ describe(LabEqRateTableComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [
         LabEqRateTableComponent, 
-        TradeListSidePanelComponent, 
+        TradePieceListSidePanelComponent, 
         CustomCheckBoxComponent,
         TextInputComponent, 
         FormatDatePipe,        
@@ -452,7 +452,7 @@ describe(LabEqRateTableComponent.name, () => {
     check.id = "-1";
     component.onTradeChecked(check);
 
-    check.id = TradeListSidePanelComponent.allCheckBoxId;
+    check.id = TradePieceListSidePanelComponent.allCheckBoxId;
     component.onTradeChecked(check);
   });  
 });
