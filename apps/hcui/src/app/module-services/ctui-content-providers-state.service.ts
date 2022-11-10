@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ctui/content-providers/feature';
-import { Observable, of } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiContentProvidersStateService extends StateService {
 
   isSplitPriceLaborEnabled$: Observable<boolean>;
 
-  constructor() {
+  constructor(private licenseFacade: LicenseFacade) {
     super();
-    this.isSplitPriceLaborEnabled$ = of(false);
+    this.isSplitPriceLaborEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
   }
 }
