@@ -54,6 +54,12 @@
     <Compile Update="TestData\DefaultDrawingScales\DefaultDrawingScales.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\Dimension\BasicDraw\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\Dimension\BasicDraw\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -222,6 +228,12 @@
     <None Update="TestData\DefaultDrawingScales\DefaultDrawingScales.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Dimension\BasicDraw\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Dimension\BasicDraw\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -366,6 +378,11 @@
     <None Update="TestData\ValuesSliderAutoCount.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Annotations\Dimension\CopyPaste\" />
+    <Folder Include="Features\Annotations\Dimension\Modify\" />
   </ItemGroup>
 
 </Project>
