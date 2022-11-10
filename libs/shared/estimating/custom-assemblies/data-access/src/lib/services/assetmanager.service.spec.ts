@@ -1,10 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { AssetManagerConfig } from '../config/assetmanager-config.service';
-import { AssembliesConfig } from '../config/assemblies.config';
-import { AssetManagerService } from './assetmanager.service';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+
+import { AssembliesConfig } from '../config/assemblies.config';
+import { AssetManagerConfig } from '../config/assetmanager-config.service';
+import { AssetManagerService } from './assetmanager.service';
 
 describe('AssetManagerService', () => {
   beforeEach(() => {
@@ -90,6 +91,8 @@ describe('AssetManagerService', () => {
         price: 3,
         labor: 2,
         priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 10,
         measureType: 'Count',
         hasMateria3DImage: false,
       };
@@ -118,6 +121,8 @@ describe('AssetManagerService', () => {
         price: 3,
         labor: 2,
         priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 10,
         measureType: 'Length',
         hasMateria3DImage: true,
       };

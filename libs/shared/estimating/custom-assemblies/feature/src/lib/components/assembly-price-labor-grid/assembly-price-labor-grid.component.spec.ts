@@ -1,15 +1,20 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+
+import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 
 describe('AssemblyPriceLaborGridComponent', () => {
+  let component: AssemblyPriceLaborGridComponent;
+  let fixture: ComponentFixture<AssemblyPriceLaborGridComponent>;
+
   const mockGridOptions = {
     columns: [{ dataField: 'price' }, { dataField: 'labor' }],
     toolbarOptions: {} as any,
@@ -29,6 +34,11 @@ describe('AssemblyPriceLaborGridComponent', () => {
       return of();
     },
   };
+  const stateServiceStub = {
+    get isSplitPriceLaborEnabled$() {
+      return of();
+    },
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -43,25 +53,30 @@ describe('AssemblyPriceLaborGridComponent', () => {
             }),
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-
+        {
+          provide: StateService,
+          useValue: stateServiceStub,
+        },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-    const component = fixture.componentInstance;
+  function initComponent() {
+    fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    initComponent();
 
     expect(component).toBeTruthy();
   });
 
   it('should setup grid options', () => {
-    const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.wordWrapEnabled).toEqual(true);
@@ -74,7 +89,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
   it(`should call 'calculatePriceAndLabor' when selectedAssemblyId is not null`, () => {
     const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
     const component = fixture.componentInstance;
-
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(
       of([
@@ -95,6 +109,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 5,
           labor: 2,
           priceLaborUnit: 3,
+          priceUnit: 5,
+          laborUnit: 2,
           measureType: 'Count',
           hasMateria3DImage: true,
         },
@@ -105,11 +121,15 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 5,
           labor: 2,
           priceLaborUnit: 3,
+          priceUnit: 5,
+          laborUnit: 2,
           measureType: 'Count',
           hasMateria3DImage: true,
         },
       ])
     );
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isSplitPriceLaborEnabled$').and.returnValue(of(false));
 
     const calculatePriceAndLaborSpy = spyOn(component, 'calculatePriceAndLabor');
     const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
@@ -124,7 +144,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
   });
 
   describe('calculatePriceAndLabor', () => {
-    it('should calculate total price and labor per assembly unit', () => {
+    it('should calculate total price and labor per assembly unit when isSplitPriceLaborEnabled is false', () => {
       const assemblyItems = [
         {
           base: 'Count',
@@ -147,6 +167,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceLaborUnit: 10,
+          priceUnit: 3,
+          laborUnit: 4,
           id: '11TopazId',
         },
         {
@@ -155,26 +177,112 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceLaborUnit: 100,
+          priceUnit: 3,
+          laborUnit: 4,
           id: '21TopazId',
         },
       ] as TopazItem[];
-
-      const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
+      const isSplitPriceLaborEnabled = false;
+      initComponent();
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
 
       expect(result[0].price).toEqual(455);
       expect(result[0].labor).toEqual(55.5);
+    });
+
+    it('should calculate total price and labor per assembly unit when isSplitPriceLaborEnabled is true', () => {
+      const assemblyItems = [
+        {
+          base: 'Count',
+          quantity: 5,
+          id: '11',
+          topazId: '11TopazId',
+        },
+        {
+          base: 'Count',
+          quantity: 22,
+          id: '21',
+          topazId: '21TopazId',
+        },
+      ] as AssemblyItem[];
+
+      const topazItems = [
+        {
+          itemDescription: 'Item description 1',
+          size: '1/2',
+          price: 250,
+          labor: 12,
+          priceLaborUnit: 10,
+          priceUnit: 2,
+          laborUnit: 4,
+          id: '11TopazId',
+        },
+        {
+          itemDescription: 'Item description 2',
+          size: '3/4',
+          price: 1500,
+          labor: 225,
+          priceLaborUnit: 100,
+          priceUnit: 3,
+          laborUnit: 5,
+          id: '21TopazId',
+        },
+      ] as TopazItem[];
+      const isSplitPriceLaborEnabled = true;
+      initComponent();
+
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+
+      expect(result[0].price).toEqual(11625);
+      expect(result[0].labor).toEqual(1005);
+    });
+
+    it('should map assembly items to topazItems before calculate total price and labor per assembly unit', () => {
+      const assemblyItems = [
+        {
+          base: 'Count',
+          quantity: 5,
+          id: '11',
+          topazId: '11TopazId',
+        },
+      ] as AssemblyItem[];
+
+      const topazItems = [
+        {
+          itemDescription: 'Item description 1',
+          size: '1/2',
+          price: 250,
+          labor: 12,
+          priceLaborUnit: 10,
+          priceUnit: 3,
+          laborUnit: 4,
+          id: '11TopazId',
+        },
+        {
+          itemDescription: 'Item description 2',
+          size: '3/4',
+          price: 1500,
+          labor: 225,
+          priceLaborUnit: 100,
+          priceUnit: 3,
+          laborUnit: 4,
+          id: '21TopazId',
+        },
+      ] as TopazItem[];
+      const isSplitPriceLaborEnabled = false;
+      initComponent();
+
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+
+      expect(result[0].price).toEqual(125);
+      expect(result[0].labor).toEqual(6);
+      expect(result.length).toEqual(1);
     });
   });
 
   describe('onSelectionChanged ', () => {
     it('should call deselectAll when selection is changed', () => {
-      const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const event = {
         component: {
