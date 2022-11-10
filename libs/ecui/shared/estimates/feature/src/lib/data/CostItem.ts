@@ -1880,6 +1880,8 @@ export class CostItem extends CostItemBase {
             empty = false;
         } else if (costItem.flags) {
             empty = false;
+        } else if (costItem.code) {
+            empty = false;
         }
 
         return empty;

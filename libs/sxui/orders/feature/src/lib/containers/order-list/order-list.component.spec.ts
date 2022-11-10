@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -19,8 +19,8 @@ describe('OrderListComponent', () => {
   let fixture: ComponentFixture<OrderListComponent>;
 
   const stateServiceStub = {
-    selectedProject$: of({})
-  }
+    selectedProject$: of({}),
+  };
 
   const ordersFacadeStub = MockService(OrdersFacade, {
     order$: EMPTY,
@@ -32,15 +32,12 @@ describe('OrderListComponent', () => {
     orderSelected: () => {},
     deleteOrder: () => {},
     isDeleteOrderSuccess$: EMPTY,
-    isDeleteOrderFailure$: EMPTY
+    isDeleteOrderFailure$: EMPTY,
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
@@ -50,8 +47,8 @@ describe('OrderListComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 
@@ -83,20 +80,20 @@ describe('OrderListComponent', () => {
   });
 
   it('should set this.breadCrumbs$ without projects link, when project is not selected', async () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedProject$ = of(undefined);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedProject$ = of(undefined);
 
-      fixture = TestBed.createComponent(OrderListComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.ngOnInit();
+    fixture = TestBed.createComponent(OrderListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
 
-      const breadCrumbComponent = fixture.debugElement
-        .query(By.directive(MepBreadcrumbComponent))
-        .injector.get(MepBreadcrumbComponent);
+    const breadCrumbComponent = fixture.debugElement
+      .query(By.directive(MepBreadcrumbComponent))
+      .injector.get(MepBreadcrumbComponent);
 
-      expect(breadCrumbComponent.breadcrumbList.length).toEqual(3);
-      expect(breadCrumbComponent.breadcrumbList[1].name).toEqual(undefined);
+    expect(breadCrumbComponent.breadcrumbList.length).toEqual(3);
+    expect(breadCrumbComponent.breadcrumbList[1].name).toEqual(undefined);
   });
 
   describe('GetOrders', () => {
@@ -124,7 +121,7 @@ describe('OrderListComponent', () => {
           totalOrderQuantity: 10,
           erpJobCode: 'erpJobCode-test',
           glCode: 'glCode-test',
-          vendorCode: 'vendorCode-test'
+          vendorCode: 'vendorCode-test',
         },
         {
           accountNo: 'account-no-2',
@@ -148,8 +145,8 @@ describe('OrderListComponent', () => {
           totalOrderQuantity: 10,
           erpJobCode: 'erpJobCode-test',
           glCode: 'glCode-test',
-          vendorCode: 'vendorCode-test'
-        }
+          vendorCode: 'vendorCode-test',
+        },
       ];
 
       const stateService = TestBed.inject(StateService);
@@ -162,7 +159,7 @@ describe('OrderListComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.orders$.subscribe(orders => {
+      component.orders$.subscribe((orders) => {
         expect(orders).toEqual(orderViews);
       });
     });

@@ -48,7 +48,7 @@ describe(EstimateItemService.name, () => {
   it('should check add', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
@@ -69,13 +69,13 @@ describe(EstimateItemService.name, () => {
     expect(results[0][1].itemId).toBe('1');
     expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(`${config.takeoffURI}/records`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
   it('can delete', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     const request: EstimateItemDeleteRequest = {
@@ -95,7 +95,7 @@ describe(EstimateItemService.name, () => {
     expect(results[0].isDeleted).toBeTruthy();
     expect(testRequest.request.method).toEqual('DELETE');
     expect(testRequest.request.url).toEqual(url);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('de');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
   it('should update', waitForAsync(inject([EstimateItemService, HttpTestingController],

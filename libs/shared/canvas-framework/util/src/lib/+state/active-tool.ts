@@ -1,6 +1,5 @@
-import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool, ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
 import Constants from '../config/constants';
-
 
 export default class ActiveTool {
   private static canvasTool: CanvasTool = {
@@ -22,19 +21,16 @@ export default class ActiveTool {
 
   static properties = {
     id: null,
-    stroke: '#084a91',
     highlighterStroke: '#ffff00',
     baseStroke: '#084a91',
     strokeStyle: '#000',
     strokeWidth: 3,
     highlighterWidth: 20,
-    vertexStroke: '#084a91',
     baseVertexStroke: '#084a91',
     radius: 3,
     smallRadius: 3,
     tinyRadius: 2,
     opacity: 1,
-    fill: '#084a91',
     baseFill: '#084a91',
     label: '',
     apprentice: false,
@@ -52,19 +48,19 @@ export default class ActiveTool {
     pointText: null,
   };
 
-  static changeProperties(properties) {
+  static changeProperties(properties: Partial<ToolStyle>) {
     const props = Object.assign({}, properties);
-    if (props.hasOwnProperty('fill')) {
-      ActiveTool.properties.baseFill = ActiveTool.properties.fill = props.fill;
+    if (props.hasOwnProperty('baseFill')) {
+      ActiveTool.properties.baseFill = props.baseFill;
     }
-    if (props.hasOwnProperty('stroke')) {
-      ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = props.stroke;
+    if (props.hasOwnProperty('baseStroke')) {
+      ActiveTool.properties.baseStroke = props.baseStroke;
     }
     if (props.hasOwnProperty('strokeWidth')) {
       ActiveTool.properties.strokeWidth = props.strokeWidth;
     }
-    if (props.hasOwnProperty('vertexStroke')) {
-      ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = props.vertexStroke;
+    if (props.hasOwnProperty('baseVertexStroke')) {
+      ActiveTool.properties.baseVertexStroke = props.baseVertexStroke;
     }
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;

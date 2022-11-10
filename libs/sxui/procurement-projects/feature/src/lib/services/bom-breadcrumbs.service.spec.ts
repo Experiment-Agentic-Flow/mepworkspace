@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';

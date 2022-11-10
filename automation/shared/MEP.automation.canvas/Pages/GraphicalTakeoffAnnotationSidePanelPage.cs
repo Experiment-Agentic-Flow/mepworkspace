@@ -25,10 +25,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byOutlineLabel = By.XPath("//span[contains(.,'Outline')]");
     private By _byOutlineColor = By.ClassName("colorPicker");
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
-    private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
-    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
-    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
-    private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
+    private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
+    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byTransparency = By.CssSelector(".label-font");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
