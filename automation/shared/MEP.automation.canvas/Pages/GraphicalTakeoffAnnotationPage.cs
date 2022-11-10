@@ -78,7 +78,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       switch (annotationTool)
       {
-        case "AutoCount":
+        case "Polar":
           ActionsHelper.Click(PolarModeButton);
           break;
         default:

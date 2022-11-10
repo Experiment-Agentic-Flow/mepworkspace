@@ -17,7 +17,7 @@ namespace MEP.automation.settings.Pages
     // By Elements
     private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
-    private By _byPolarAngleRadioButton = By.ClassName("angle-interval ng-valid ng-pristine ng-touched");
+    private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
     private By _byUserSettingsStyleTab = By.XPath("//span[.='User Settings']");
     
     // IWebElement _byAddersRadioButton

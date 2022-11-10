@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using System.Threading;
 
 namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 {
@@ -30,9 +31,11 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     //Annotation Properties Data - Imperial 
     AnnotationProperties basicDimensionPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/Dimension/BasicDraw/Imperial.json"))[0];
+    AnnotationProperties polarDimensionPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/Dimension/BasicDraw/Imperial.json"))[1];
 
     //Annotation Properties Data - Metric 
     AnnotationProperties basicDimensionPropertiesMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/Dimension/BasicDraw/Metric.json"))[0];
+    AnnotationProperties polarDimensionPropertiesMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/Dimension/BasicDraw/Metric.json"))[1];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
@@ -155,8 +158,8 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       }
     }
 
-    [Given(@"the estimator sets polarAngle and activates it on canvas")]
-    public void GivenTheEstimatorSetsPolarAngleAndActivatesItOnCanvas()
+    [When(@"the estimator activates polar mode then draws a dimension annotation on default layer with default style")]
+    public void WhenTheEstimatorActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
@@ -165,6 +168,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      Thread.Sleep(5000);
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       _leftHandNavigationPanelPage.ClickTakeoffLink();
@@ -172,14 +176,38 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
-
     }
 
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
     {
-      int[] xyCoords = {210, 210 };
+      int[] xyCoords = {245, 85 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
+
+    [Then(@"the estimator validates the dimension annotation drawn wit hpolar mode on default layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWitHpolarModeOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(basicDimensionPropertiesImperial.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+
+          Assert.Equal(polarDimensionPropertiesImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(polarDimensionPropertiesMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
   }
 }

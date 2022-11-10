@@ -2,6 +2,10 @@
   {
     // Default Test Values
     "annotationType": "Dimension",
-    "totalLength": "50m"
+    "totalLength": "15.21 m"
+  },
+  {
+    // Polar Total Length
+    "totalLength": "21.52 m"
   }
 ]
