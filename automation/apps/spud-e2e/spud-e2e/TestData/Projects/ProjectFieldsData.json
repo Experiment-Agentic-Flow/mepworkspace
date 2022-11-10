@@ -1,12 +1,26 @@
 [
   {
-    "Description": "This is a SPUD description for this project",
+    "Attribute": "value",
+    "Description": "SPUD description",
     "EndDate": "10/01/2036",
-    "InternalProjectId": "SPUD_Internal_Project_Id",
+    "InternalProjectId": "SPUDIPD",
     "InviteEmail": "SPUD@SPUD.com",
     "NoProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
-    "ProjectName": "SPUD_Project_",
+    "NumberOfInviteEmails": 1,
+    "ProjectName": "SPUD_Project",
     "StartDate": "10/01/2035",
+    "URLContains": "shared"
+  },
+  {
+    "Attribute": "value",
+    "Description": "Updated SPUD description",
+    "EndDate": "11/11/2036",
+    "InternalProjectId": "UP_SPUDIPD",
+    "InviteEmail": "UP_SPUD@SPUD.com",
+    "NoProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
+    "NumberOfInviteEmails": 1,
+    "ProjectName": "UP_SPUD_Project",
+    "StartDate": "11/11/2035",
     "URLContains": "shared"
   }
 ]
