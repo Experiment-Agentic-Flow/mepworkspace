@@ -1,10 +1,10 @@
+import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
@@ -392,6 +392,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
           groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
+          groupType: this.objectsToSave[this.objectsToSave.length - 1].groupType,
           drawingCounts,
           linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
           layerId: this.objectsToSave[this.objectsToSave.length - 1].layerId,
@@ -667,7 +668,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   private setContinuedRunValues(runInfo: MultiPageRunInfo) {
     const continuedRunOptions = {
-      groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      groupType: runInfo.groupType,
       layer: runInfo.layerId,
       layerId: runInfo.layerId,
       styleId: runInfo.styleId,
