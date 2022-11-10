@@ -56,15 +56,19 @@ namespace MEP.automation.project.Helper
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
-      _projectsPage.ClickOnProjectName(projectName);      
+      _editProjectPopUpPage.WaitForDelay();
+      _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
       _editProjectPopUpPage.WaitUntilTextToBePresentInElementValue(projectName);
 
       if (_projectFields.InviteEmail != null)
       {
+        _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+        _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.ClickInviteEmailClear();
+        _editProjectPopUpPage.WaitForDelay();
         _editProjectPopUpPage.EditInviteEmail(projectFields.InviteEmail);
       }     
       WaitAndEditName(newProjectName);
@@ -78,6 +82,7 @@ namespace MEP.automation.project.Helper
       if (_projectFields.AccountId != null) _editProjectPopUpPage.EditAccountId(projectFields.AccountId);
      
       _editProjectPopUpPage.ClickSaveButton();
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _editProjectPopUpPage.WaitUntilPopUpInvisible();
 
     }
