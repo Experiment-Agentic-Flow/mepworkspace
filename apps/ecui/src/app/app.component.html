@@ -41,61 +41,40 @@
           </toolbar-dropdown>
         </div>
       </div>
-      <div class="col disableSelection">
+      <div *ngIf="showRightNavMenu" class="col disableSelection">
         <div class="float-right">
           <div class="dropdown">
-            <button
-              class="dropdown-toggle user-icon-button"
-              type="button"
-              aria-haspopup="true"
-              aria-expanded="false"
-            >
-            <i class="ticons ticons-help_outline" style="display: inherit;" title="{{ tl('help') }}"></i>
+            <button class="dropdown-toggle user-icon-button" type="button" aria-haspopup="true" aria-expanded="false">
+              <i class="ticons ticons-help_outline" style="display: inherit;" title="{{ tl('help') }}"></i>
             </button>
-            <button
-              class="dropdown-toggle user-icon-button"
-              type="button"
-              id="userDropDownButton"
-              data-toggle="dropdown"
-              aria-haspopup="true"
-              aria-expanded="false"
-            >
+          </div>
+        </div>
+      </div>
+          <div class="dropdown">
+            <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown"
+              aria-haspopup="true" aria-expanded="false">
               <i class="ticons ticons-account_circle" style="display: inherit;" title="{{ tl('signOutButton') }}"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
-              <!--<i class="ticons ticons-account_circle float-right" title="Sign out"></i>
-                <a class="dropdown-item" href="#">Action</a>
-                <a class="dropdown-item" href="#">Another action</a>
-                <a class="dropdown-item" href="#">Something else here</a>-->
-              <!--<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>-->
               <div style="font-size: 16px; font-weight: 600; width: 100%; text-align: center;">{{ userName }}</div>
               <div style="padding-top: 16px; font-size: 12px; width: 100%;">
                 <ui-version-banner></ui-version-banner>
               </div>
-              <div style="margin-top: 46px; position: absolute; left: 70px;">
-                <primary-button
-                  id="sign-out"
-                  width="160px"
-                  height="40px"
-                  text="{{ tl('signOutButton') }}"
-                  title="{{ tl('signOutButton') }}"
-                  [rightIcon]="false"
-                  (onButton)="signOut()"
-                ></primary-button>
+              <div *ngIf="showRightNavMenu" style="margin-top: 46px; position: absolute; left: 70px;">
+                <primary-button id="sign-out" width="160px" height="40px" text="{{ tl('signOutButton') }}"
+                  title="{{ tl('signOutButton') }}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
               </div>
               <div class="row" style="margin-top: 15px;">
                 <div class="col text-center lang-picker" (click)="setLanguage('en-US')">
                   English
                 </div>
                 <div class="col-auto"></div>
-                <div class="col text-center lang-picker" (click)="setLanguage('de')">
+                <div class="col text-center lang-picker" (click)="setLanguage('nl')">
                   Dutch
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
     </div>
     <div class="row flex-grow-1 flex-nowrap overflow-hidden">
       <div

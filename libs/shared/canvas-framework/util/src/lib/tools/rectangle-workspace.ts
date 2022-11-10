@@ -1,5 +1,9 @@
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import ActiveMode from '../+state/active-mode';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+  StyleConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
@@ -18,7 +22,7 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   private rectangle;
   private runStarted = false;
 
-  constructor(protected utilities: Utilities) {
+  constructor(private annotationObjectStyler: AnnotationObjectStyler, protected utilities: Utilities) {
     super(utilities);
   }
 
@@ -27,8 +31,8 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
       this.mouseState = 'down';
 
       this.options.groupId = ObjectUtils.generateGuid();
-      this.options.fill = Utilities.convertHexToRGBA(
-        ActiveTool.properties.fill,
+      this.options.fill = this.annotationObjectStyler.convertHexToRGBA(
+        ActiveTool.properties.baseFill,
         StyleConstants.STYLE_OPTIONS.fillOpacity
       );
 

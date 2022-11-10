@@ -85,13 +85,24 @@ describe('AssembliesEffects', () => {
     const serviceStub = TestBed.inject(AssembliesService);
     const subject = TestBed.inject(AssembliesEffects);
 
-    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    const foldersResponse = [
+      {
+        id: '123',
+        path: 'Folder',
+      },
+      {
+        id: '1234',
+        path: 'Folder1',
+      },
+    ] as AssemblyFolder[];
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of(foldersResponse));
     actions$ = hot('-a', {
       a: AssembliesActions.createFolderStructure(),
     });
 
     expect(subject.createFolderStructure$).toBeObservable(
-      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) })
     );
   });
 
@@ -241,20 +252,6 @@ describe('AssembliesEffects', () => {
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
     });
-  });
-
-  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
-    const serviceStub = TestBed.inject(AssembliesService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
-    actions$ = hot('-a', {
-      a: AssembliesActions.createFolderStructure(),
-    });
-
-    expect(subject.createFolderStructure$).toBeObservable(
-      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
-    );
   });
 
   describe('editFolder$', () => {
