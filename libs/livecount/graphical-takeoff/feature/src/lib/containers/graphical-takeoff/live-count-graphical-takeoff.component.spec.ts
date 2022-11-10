@@ -159,12 +159,24 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      component.onDeactivateDrawingCompareMode('woohoo!');
+      component.onDeactivateDrawingCompareMode({success: true,message:'woohoo!'});
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
     });
 
-    it('should not show a success message if drawing compare is not complete (canceled)', () => {
+    it('should show an error message if drawing compare fails', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode({success: false,message:'failed!'});
+
+      expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
+    });
+
+    it('should not show a success message if drawing compare is (canceled)', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
 
