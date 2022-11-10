@@ -40,7 +40,7 @@ import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule
 import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
 import { MockMatIconComponent } from "../../components/labeqdbrow/labeqdb-row.component.spec";
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { TradeListCheckBoxChange, TradeListSidePanelComponent } from "../tradepiecelist-sidepanel/trades-sidepanel.componentepanel.component";
+import { TradePieceListCheckBoxChange, TradeListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from "@grapecity/wijmo.angular2.grid";
 import { FormatDatePipe } from "libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe";
@@ -271,7 +271,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
-    expect(items.length).toBe(2);
+    expect(items.length).toBe(3);
     expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
@@ -419,10 +419,10 @@ describe(LabEqRateTableComponent.name, () => {
     component.selectPanelTooblarItem(PtbItemNames.Info);
     expect(component.selectedPanelToolbarName).toBe(PtbItemNames.Info);
     expect(component.activeSidePanelIsInfo).toBe(true);
-    expect(component.activeSidePanelIsTradeList).toBe(false);
+    expect(component.activeSidePanelIsTradePieceList).toBe(false);
     component.onPanelTooblarItem(PtbItemNames.TradePieceList);
     component.selectPanelTooblarItem(PtbItemNames.TradePieceList);
-    expect(component.activeSidePanelIsTradeList).toBe(true);
+    expect(component.activeSidePanelIsTradePieceList).toBe(true);
     component.showInfoPanel();
     expect(component.activeSidePanelIsInfo).toBe(true);
     component.updatePanelToolbarTexts();
@@ -445,7 +445,7 @@ describe(LabEqRateTableComponent.name, () => {
   });
 
   it("should onTradeChecked", () => {
-    const check = new TradeListCheckBoxChange("2", true);
+    const check = new TradePieceListCheckBoxChange("2", true);
     
     component.onTradeChecked(check);
     

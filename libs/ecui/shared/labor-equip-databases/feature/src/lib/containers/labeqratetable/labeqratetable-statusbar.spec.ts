@@ -12,8 +12,8 @@ describe(LabEqRateTableStatusBar.name, () => {
 
   it('should create', () => {
     expect(labeqstatusbar).toBeTruthy();
-    expect(labeqstatusbar.statusbarEntries.length).toBe(3);
-    expect(labeqstatusbar.statusbarEntriesWithoutItem.length).toBe(2);
+    expect(labeqstatusbar.statusbarEntries.length).toBe(2);
+    expect(labeqstatusbar.statusbarEntriesWithoutItem.length).toBe(1);
 
     labeqstatusbar.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto());
     labeqstatusbar.labEqRateTable.name = "test";

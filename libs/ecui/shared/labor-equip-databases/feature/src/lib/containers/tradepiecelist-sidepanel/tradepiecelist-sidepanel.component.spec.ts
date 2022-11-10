@@ -37,7 +37,7 @@ describe(TradeListSidePanelComponent.name, () => {
     fixture = TestBed.createComponent(TradeListSidePanelComponent);
 
     component = fixture.componentInstance;
-    component.trades = tradeCheckboxes;
+    component.tradePieceList = tradeCheckboxes;
     component.allChecked = false;
     component.allCheckBoxLabel = "All";
 
@@ -73,7 +73,7 @@ describe(TradeListSidePanelComponent.name, () => {
 
     expect(carpCheckBox.isChecked).toBe(true);
     
-    let label = component.tradeCheckBoxLabel(carpCheckBox);
+    let label = component.checkBoxLabel(carpCheckBox);
     expect(label).toBe("CARP - Carpenter");
 
   });

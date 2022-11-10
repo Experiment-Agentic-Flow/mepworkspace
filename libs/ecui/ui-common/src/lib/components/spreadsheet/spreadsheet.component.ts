@@ -98,7 +98,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
   gridWrapper: FlexGridUpdatableWrapper;
