@@ -111,7 +111,7 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if(event.url === this.graphicalTakeoffURL) {
+      if((event.url === this.graphicalTakeoffURL) || (event.url === this.settingsURL) || (event.url === this.drawingsURL)) {
         this.showRightNavMenu = false;        
       } else {
         this.showRightNavMenu = true;
