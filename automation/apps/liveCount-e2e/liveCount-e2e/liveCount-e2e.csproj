@@ -393,7 +393,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Annotations\Dimension\CopyPaste\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
   </ItemGroup>
 
