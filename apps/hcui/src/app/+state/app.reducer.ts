@@ -22,7 +22,7 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcu
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';

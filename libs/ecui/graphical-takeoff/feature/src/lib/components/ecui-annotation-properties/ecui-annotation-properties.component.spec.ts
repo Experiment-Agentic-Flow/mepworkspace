@@ -268,11 +268,11 @@ describe('EcuiAnnotationPropertiesComponent', () => {
 
     component.ngOnInit();
     expect(component.isOpen).toBeTruthy();
-    expect(component.showOnlyTakeoffCalc).toBeTruthy();
+    expect(component.showAnnotationDetails).toBeFalsy();
     
     component.onPanelClosed();
     expect(component.isOpen).toBeFalsy();
-    expect(component.showOnlyTakeoffCalc).toBeFalsy();
+    expect(component.showAnnotationDetails).toBeFalsy();
 
   })
 });

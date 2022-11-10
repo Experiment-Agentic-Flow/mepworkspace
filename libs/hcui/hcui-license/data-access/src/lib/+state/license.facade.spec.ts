@@ -603,4 +603,21 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  [true, false].forEach((testcase) => {
+    it('featureDevBreadcrumbs$ should return whether the current user has the TruEst_DEV_Breadcrumbs feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_Breadcrumbs: testcase });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevBreadcrumbs$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([testcase]);
+    });
+  });
 });
