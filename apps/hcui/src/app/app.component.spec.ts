@@ -30,9 +30,7 @@ import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { menuType } from './menu/menu-type';
-
-@Component({ selector: 'mep-layout', template: '' })
-class LayoutStubComponent {}
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -70,6 +68,10 @@ describe('AppComponent', () => {
       isLogRocketEnabled$: of(false),
     };
 
+    const licenseFacadeStub = <LicenseFacade>{
+      featureDevBreadcrumbs$: of(false),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -96,6 +98,10 @@ describe('AppComponent', () => {
         },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        {
+          provide: LicenseFacade,
+          useFactory: () => MockService(LicenseFacade, licenseFacadeStub),
+        },
         { provide: LoggerConfigService, useValue: {} },
         {
           provide: LogRocketService,
@@ -267,6 +273,19 @@ describe('AppComponent', () => {
       const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
+    });
+
+    [true, false].forEach((testcase) => {
+      it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+        const fixture = TestBed.createComponent(AppComponent);
+        const subject = fixture.componentInstance;
+
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+        fixture.detectChanges();
+
+        expect(subject.featureDevBreadcrumbs).toEqual(testcase);
+      });
     });
   });
 });
