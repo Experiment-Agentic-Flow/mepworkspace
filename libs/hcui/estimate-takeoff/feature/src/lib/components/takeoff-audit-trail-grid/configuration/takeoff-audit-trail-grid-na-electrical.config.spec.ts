@@ -136,7 +136,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   });
 
   //To be removed with TruEst_CraftTableAssemblyTakeoff FF
-  it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is enabled', () => {
+  it('should remove Assembly Library from source filter values when TruEst_CraftTableAssemblyTakeoff is not enabled', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     config.CraftTableAssemblyTakeoff = false;
