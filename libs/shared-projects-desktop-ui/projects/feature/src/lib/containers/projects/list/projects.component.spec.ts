@@ -130,6 +130,24 @@ describe('ProjectsComponent', () => {
       });
     });
 
+    [
+      [null, true],
+      [undefined, true],
+      ["", true],
+      ["test", false]
+    ].forEach((scenario) => {
+      it('isNoProjectSelected$ should be set with the boolean inverse of selectedProjectId', () => {
+        const projectsFacadeStub = <any>{
+          selectedProjectId$: of(scenario[0]),
+          allUserProjects$: <any>of([])
+        };
+        component.projectsFacade = projectsFacadeStub;
+        fixture.detectChanges();
+
+        expect(component.isNoProjectSelected$.value).toBe(scenario[1]);
+      });
+    });
+
     it('should call setProjectToolbarItems', () => {
       const setSpy = spyOn(component, 'setProjectToolbarItems');
       fixture.detectChanges();
@@ -137,17 +155,15 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    [[true], [false]].forEach((scenario) => {
-      it('should call setTooltips with the value from projectsGrid.toolbarItemDisabled$', () => {
-        const projectsGridStub = <any>{
-          toolbarItemDisabled$: of(scenario[0]),
-        };
-        component.projectsGrid = projectsGridStub;
-        const setSpy = spyOn(component, 'setTooltips');
-        fixture.detectChanges();
+    it('should call setTooltips', () => {
+      const projectsGridStub = <any>{
+        toolbarItemDisabled$: of(true),
+      };
+      component.projectsGrid = projectsGridStub;
+      const setSpy = spyOn(component, 'setTooltips');
+      fixture.detectChanges();
 
-        expect(setSpy).toHaveBeenCalledWith(scenario[0]);
-      });
+      expect(setSpy).toHaveBeenCalled();
     });
 
     it('should overwrite projectsGrid.setToolbarOrder', () => {
@@ -245,6 +261,30 @@ describe('ProjectsComponent', () => {
       item.itemClicked(null);
 
       expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should enable selectProject when a project is selected', () => {
+      fixture.detectChanges();
+      component.isNoProjectSelected$.next(false);
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const item = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+      expect(item.disableItem$.value).toBe(false);
+    });
+
+    it('should disable selectProject when no project is selected', () => {
+      fixture.detectChanges();
+      component.isNoProjectSelected$.next(true);
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const item = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+      expect(item.disableItem$.value).toBe(true);
     });
 
     it('should set the tooltipText for editItem and selectItem', () => {
@@ -364,7 +404,7 @@ describe('ProjectsComponent', () => {
   });
 
   describe('setTooltips', () => {
-    it('should translate the strings as expected if isDisabled is true', () => {
+    it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are true', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
@@ -373,7 +413,10 @@ describe('ProjectsComponent', () => {
         return `call ${counter++}` as any;
       });
 
-      component.setTooltips(true);
+      component.toolbarItemDisabled$.next(true);
+      component.isNoProjectSelected$.next(true);
+
+      component.setTooltips();
 
       expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
       expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
@@ -382,7 +425,7 @@ describe('ProjectsComponent', () => {
       expect(component.selectTooltipText$.value).toEqual('call 1');
     });
 
-    it('should translate the strings as expected if isDisabled is false', () => {
+    it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are false', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
@@ -391,10 +434,55 @@ describe('ProjectsComponent', () => {
         return `call ${counter++}` as any;
       });
 
-      component.setTooltips(false);
+      component.toolbarItemDisabled$.next(false);
+      component.isNoProjectSelected$.next(false);
+
+      component.setTooltips();
 
       expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
       expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if toolbarItemDisabled is true and isNoProjectSelected is false', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(true);
+      component.isNoProjectSelected$.next(false);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if toolbarItemDisabled is false and isNoProjectSelected is true', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(false);
+      component.isNoProjectSelected$.next(true);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
