@@ -96,7 +96,7 @@ describe(LabEqRateTableComponent.name, () => {
       get restoredLabEqRateTableId$() {
         return of(undefined);
       },
-      editLabEqRateTable: () => {},
+      updateLabEqRateTable: () => {},
       loadAllLabEqRateTables: () => {},
       clearDeletedLabEqRateTable: () => {},
       clearRestoredLabEqRateTable: () => {},

@@ -1,18 +1,18 @@
 import { Injectable, Inject } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, MockLabEqDbDto } from '../models/dto/labeqdbdto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqDbServiceStub (in spec)
 @Injectable({
   providedIn: 'root'
 })
 export class LabEqDbService extends CrudService {
-  LabEqDbs: Array<LabEqDbDto> = [];
 
   constructor(http: HttpClient, @Inject(LaborEquipDatabasesConfig) public env: LaborEquipDatabasesConfig) {
     super(env.laborEquipDatabasesURI, 'labeqdb', http);

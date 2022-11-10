@@ -21,6 +21,8 @@ export class MockLabEqCrewDto {
     const crews: LabEqCrewDto[] = [];
 
     let crew = new LabEqCrewDto();
+    crew.id = "c1";
+    crew.labeqdbId = "db";
     crew.crewMembers = [];
     crew.code = "carp";
     crew.name = "Carpentry";
@@ -35,6 +37,8 @@ export class MockLabEqCrewDto {
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c2";
+    crew.labeqdbId = "db1";
     crew.crewMembers = [];
     crew.code = "lab";
     crew.name = "Labor";
@@ -45,6 +49,8 @@ export class MockLabEqCrewDto {
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c3";
+    crew.labeqdbId = "db1";
     crew.crewMembers = [];
     crew.code = "conc";
     crew.name = "Concrete";
