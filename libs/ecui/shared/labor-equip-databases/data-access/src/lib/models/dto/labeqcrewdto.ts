@@ -7,7 +7,7 @@ export class CrewMember {
 export class LabEqCrewDto {
     static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     code: string;
     name: string;
     crewMembers: CrewMember[];

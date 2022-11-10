@@ -34,14 +34,14 @@ describe('LabEqTradesFacade', () => {
   beforeEach(() => {
     createLabEqTrade = (
       id: string,
-      labeqdbId: string,
+      databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
     ): LabEqTradeDto => ({
       id,
-      labeqdbId,
+      databaseId,
       code,
       name,
       isDeleted,

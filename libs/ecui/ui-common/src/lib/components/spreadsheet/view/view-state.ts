@@ -47,6 +47,7 @@ export class ViewState {//extends SpreadsheetViewState {
     // so we catch nested batch calls
     private _batchForRefresh = { count: 0, reason: ViewTableRowsChangedReason.view, selectedId: "", selectedFieldName: "" };
 
+    public noWaitForGrid = false;
     public itemsHaveLevels: boolean;
     public doSyncViewChange = false;
     public readOnlyViewInfo: boolean;
@@ -468,12 +469,12 @@ export class ViewState {//extends SpreadsheetViewState {
             
             if (this._grid)
                 this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);    
-            // else {
-            //     // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
-            //     this.waitforGrid(250, () => {
-            //         this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
-            //     });
-            // }
+            else if ( ! this.noWaitForGrid) {
+                 // _grid may not be ready yet and, if yes, delay calling refreshGrid
+                 this.waitforGrid(250, () => {
+                    this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
+               });
+            }
         } /* TODO: Uncomment when false
         else {
             this.invalidateGrid();
@@ -483,13 +484,15 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
     waitforGrid(intervalMilli: number, action: () => void) {
+        let count = 2000 / intervalMilli;
         let intervalId = setInterval(() => {
-            if (this._grid) {
+            if (this._grid || count <= 0) {
                 clearInterval(intervalId);
                 action();
             } else {
                 console.log("waiting for grid to exists");
             }
+            --count;
         }, intervalMilli);
     }
 

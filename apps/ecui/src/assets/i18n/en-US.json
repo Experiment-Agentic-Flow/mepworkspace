@@ -972,7 +972,7 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "Expand Toolbar",
+        "expand": "Expand Toolbar",
         "collapse": "Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "Estimate Info",
@@ -1839,6 +1839,37 @@
     "title": "Labor Database Tables"
   },
   "labeqratetable": {
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "Rate Table Info",
+        "panelTitle": "Rate Table  Info"
+      }, 
+      "tradeList": {
+        "itemCaption": "Trades",
+        "panelTitle": "Trades"
+      }, 
+      "pieceList": {
+        "itemCaption": "Equipment",
+        "panelTitle": "Equipment"
+      }, 
+      "baseRate": {
+          "itemCaption": "Base Rate",
+          "panelTitle": "Base Rate"
+        }
+      },
+    "fieldNames": {
+      "tradeCode": "Trade Code",
+      "tradeName": "Trade Name",
+      "pieceCode": "Equipment Code",
+      "pieceName": "Equipment Name",
+      "totalHourly": "Total Hourly",
+      "totalWeekly": "Total Weekly",
+      "totalMonthly": "Total Monthly"
+    },
+    "rateTableNameLabel": "Rate Table Name",
+    "baseRateNameLabel":  "Base Rate Name",
+    "allTrades": "All Trades",
+    "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
   "canvasSidePanel": {

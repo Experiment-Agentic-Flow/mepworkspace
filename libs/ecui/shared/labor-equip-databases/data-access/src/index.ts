@@ -18,5 +18,6 @@ export * from './lib/+state/labeqtrades.reducer';
 export * from './lib/models/dto/labeqcrewdto';
 
 export * from './lib/models/dto/labeqratetabledto';
+export * from './lib/models/dto/labeqratetablememberdto';
 
 export * from './lib/models/dto/labeqblendedratetabledto';

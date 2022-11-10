@@ -1,0 +1,80 @@
+import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { HttpClientTestingModule } from "@angular/common/http/testing";
+import { FormsModule } from "@angular/forms";
+import { MatIconModule } from "@angular/material/icon";
+import { RouterTestingModule } from "@angular/router/testing";
+
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TradeListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
+import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
+
+import { MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+
+describe(TradeListSidePanelComponent.name, () => {
+  let component: TradeListSidePanelComponent;
+  let fixture: ComponentFixture<TradeListSidePanelComponent>;
+  const tradeDtos = MockLabEqTradeDto.getMockTrades();
+  const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        MatIconModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+        UiCommonModule,
+        TranslocoTestingModule
+      ],
+      declarations: [TradeListSidePanelComponent, CustomCheckBoxComponent, TextInputComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TradeListSidePanelComponent);
+
+    component = fixture.componentInstance;
+    component.trades = tradeCheckboxes;
+    component.allChecked = false;
+    component.allCheckBoxLabel = "All";
+
+    fixture.detectChanges();
+  });
+
+  it("should create", () => {
+    expect(component).toBeTruthy();
+  });
+
+  it("changeAll", () => {
+    const carp = tradeDtos.firstOrDefault(t => t.code == "CARP");
+    const carpCheckBox = tradeCheckboxes.firstOrDefault(t => t.id == carp.id);
+
+    const spy = spyOn(component.checkBoxChanged, "emit");
+
+    component.checkBoxClicked(component.allCheckBoxId);
+
+    expect(spy).toHaveBeenCalled();
+
+    expect(component.allChecked).toBe(true);
+    expect(carpCheckBox.isChecked).toBe(true);
+    expect(component.isDisabled(carp.id)).toBe(true);
+    expect(component.isDisabled(component.allCheckBoxId)).toBe(false);
+  });
+
+  it("change CARP", () => {
+    const carp = tradeDtos.firstOrDefault(t => t.code == "CARP");
+    const carpCheckBox = tradeCheckboxes.firstOrDefault(t => t.id == carp.id);
+
+    carpCheckBox.isChecked = false;
+    component.checkBoxClicked(carp.id);
+
+    expect(carpCheckBox.isChecked).toBe(true);
+    
+    let label = component.tradeCheckBoxLabel(carpCheckBox);
+    expect(label).toBe("CARP - Carpenter");
+
+  });
+});
