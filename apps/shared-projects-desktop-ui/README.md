@@ -249,7 +249,7 @@ if (!CefSharp.Cef.IsInitialized)
 
 ## Installation
 
-- The SPDU user interface is web hosted; no installtion required.
+- The SPDU user interface is web hosted; no installation required.
 
 ## Definitions
 - N/A
