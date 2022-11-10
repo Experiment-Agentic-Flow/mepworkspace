@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/platform/projects/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/projects/model/**/*.ts",
+          "libs/shared/platform/projects/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/projects/model/src/test.ts",
+        "tsConfig": "libs/shared/platform/projects/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/projects/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-projects-model"]
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

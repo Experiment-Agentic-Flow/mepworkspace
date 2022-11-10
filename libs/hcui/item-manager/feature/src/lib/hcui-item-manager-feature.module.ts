@@ -63,6 +63,7 @@ export const itemManagerRoutes: Route[] = [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -71,6 +72,7 @@ export const itemManagerRoutes: Route[] = [
         component: FavoriteListsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           itemSelected: 'false',
           menuType: 'Home',
           menuItemIds: ['menuEstimateTakeoff'],
@@ -82,6 +84,7 @@ export const itemManagerRoutes: Route[] = [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -91,15 +94,17 @@ export const itemManagerRoutes: Route[] = [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
-
-
       {
         path: '',
         component: ItemLibraryComponent,
-        data: { itemSelected: 'false' },
+        data: {
+          breadcrumb: { skip: true },
+          itemSelected: 'false',
+        },
       },
     ],
   },
