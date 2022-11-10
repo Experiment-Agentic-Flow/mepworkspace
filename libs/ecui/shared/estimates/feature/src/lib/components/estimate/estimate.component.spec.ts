@@ -872,14 +872,14 @@ describe('EstimateComponent', () => {
     expect(sel.range.row1).toBe(0); //should stay on the 1st row: "Item 1"
     expect(sel.range.column1).toBe(descColIndex);
 
-    component.findState.findMatchCase = true;
+    component.findState.matchCase = true;
     component.executeCommand(FindCommandNames.FindNext);
     sel = component.viewState.getSelection();
     expect(sel.range.row1).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
     expect(sel.range.column1).toBe(descColIndex);
 
-    component.findState.findMatchCase = false;
-    component.findState.findMatchWholeWord = true;
+    component.findState.matchCase = false;
+    component.findState.matchWholeWord = true;
     component.viewState.setSelectionToCell(2, 0); //start past Item 2
     component.findState.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
     component.executeCommand(FindCommandNames.FindNext);
@@ -894,10 +894,10 @@ describe('EstimateComponent', () => {
     expect(sel.range.column1).toBe(descColIndex);
 
     component.findState.findIsExpanded = false;
-    component.executeCommand(FindCommandNames.Find);
+    component.executeCommand(FindCommandNames.ToggleFind);
     expect(component.findState.findIsExpanded).toBe(true);
 
-    component.executeCommand(FindCommandNames.Find);
+    component.executeCommand(FindCommandNames.ToggleFind);
     expect(component.findState.findIsExpanded).toBe(false);
   });
 

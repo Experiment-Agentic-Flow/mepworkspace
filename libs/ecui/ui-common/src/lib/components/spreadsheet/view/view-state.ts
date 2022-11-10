@@ -1679,22 +1679,30 @@ export class ViewState {//extends SpreadsheetViewState {
 
      loadFindState(findState: FindState) {
        const viewState = this;
-       findState.getRowCount = () => { return viewState.getRowCount(); };
-       findState.getColumnCount = () => { return viewState.columns.length; };
+      findState.getRowCount = () => { 
+          return viewState.getRowCount(); 
+      };
+      
+      findState.getColumnCount = () => { 
+          return viewState.columns.length; 
+      };
+
        findState.getFindStartAt = () => {
            const range = viewState.getSelection().range;
-           const sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
+          let sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
            if (range) {
                sel.rowIndex = range.row1;
                sel.columnIndex = range.column1;
+          } else {
+              sel = undefined;
            }
       
            return sel;
-         }
+      };
 
-       findState.textWasFoundAt = (rowIndex: number, columnIndex: number) => {
+       findState.textWasFound = (rowIndex: number, columnIndex: number) => {
            viewState.setSelectionToCell(rowIndex, columnIndex);
-       }
+      };
   
   
        findState.isRowVisible = (rowIndex: number) => {

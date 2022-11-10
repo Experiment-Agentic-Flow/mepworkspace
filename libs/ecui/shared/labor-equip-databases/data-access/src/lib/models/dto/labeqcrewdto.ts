@@ -22,7 +22,7 @@ export class MockLabEqCrewDto {
 
     let crew = new LabEqCrewDto();
     crew.id = "c1";
-    crew.labeqdbId = "db";
+    crew.databaseId = "db0";
     crew.crewMembers = [];
     crew.code = "carp";
     crew.name = "Carpentry";
@@ -38,7 +38,7 @@ export class MockLabEqCrewDto {
 
     crew = new LabEqCrewDto();
     crew.id = "c2";
-    crew.labeqdbId = "db1";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
     crew.code = "lab";
     crew.name = "Labor";
@@ -50,7 +50,7 @@ export class MockLabEqCrewDto {
 
     crew = new LabEqCrewDto();
     crew.id = "c3";
-    crew.labeqdbId = "db1";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
     crew.code = "conc";
     crew.name = "Concrete";

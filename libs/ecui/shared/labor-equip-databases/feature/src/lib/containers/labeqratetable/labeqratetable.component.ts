@@ -256,7 +256,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
 
-    this.findState = new FindState();
+    this.findState = new FindState(this.translation);
     this.viewState.loadFindState(this.findState);
     this.userAppSettingManager.getSettings().subscribe(userDataModelValue => this.loadUserSettings(userDataModelValue));
 
@@ -273,12 +273,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // TODO: Remove when change backend is stable forever
     this.changeHelper.resetChanges();
 
-    this.findCmdExecuter = new FindCommandExecuter(
-      this.findState,
-      //this.viewState,
-      this.snackbarService,
-      this.translation
-    );
+    this.findCmdExecuter = new FindCommandExecuter(this.findState);
 
     this.commandRouter.addCommandExecuter(this.findCmdExecuter);
 
@@ -1398,7 +1393,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
         case "F":
           event.preventDefault();
-          this.executeCommand(FindCommandNames.Find);
+          this.executeCommand(FindCommandNames.ToggleFind);
           break;
       }
     } else {

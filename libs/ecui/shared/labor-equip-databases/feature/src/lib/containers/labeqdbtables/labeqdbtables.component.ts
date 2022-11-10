@@ -429,7 +429,7 @@ export class LabEqDbTablesComponent implements OnInit {
       case TableId.ratetables:
         error = this.addLabEqRateTable(name, validateOnly);
         if ( ! error) {
-          this.router.navigate(['/labor/ratetable', this.tables[1].selectedId]);          
+          this.router.navigate(['/labor/ratetable', this.tables[1].selectedId ?? "abc123"]);          
         }
         break;
 

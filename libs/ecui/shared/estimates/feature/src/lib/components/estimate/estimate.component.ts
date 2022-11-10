@@ -474,7 +474,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState();
+    this.findState = new FindState(this.translation, this.snackbarService);
     this.viewState.loadFindState(this.findState);
 
     this.stateService.userSettings$.subscribe(userAppDataDto => {
@@ -564,12 +564,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.viewInfoLoader.projectViewService = projectViewService;
 
-    this.findCmdExecuter = new FindCommandExecuter(
-      this.findState,
-      //this.viewState,
-      this.snackbarService,
-      this.translation
-    );
+    this.findCmdExecuter = new FindCommandExecuter(this.findState);
 
     this.commandRouter.addCommandExecuter(this.findCmdExecuter);
 
@@ -3220,7 +3215,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         case 'F':
           event.preventDefault();
-          this.executeCommand(FindCommandNames.Find);
+          this.executeCommand(FindCommandNames.ToggleFind);
           break;
       }
     } else {

@@ -1,11 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in spec)
 @Injectable({
