@@ -66,6 +66,12 @@ namespace MEP.automation.project.Pages
 
     public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
 
+    public void DoubleClickOnProjectName(string projectName)
+    {
+      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
+      ActionsHelper.DoubleClick(element, _byDataTestFieldName);
+    }
+
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);    
     
     public bool IsProjectDisplayedInGrid(string title)
