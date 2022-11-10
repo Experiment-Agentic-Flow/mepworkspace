@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
 
 describe('ProcurementProjectsService', () => {

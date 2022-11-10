@@ -1,0 +1,27 @@
+{
+  "layerSection": {
+    "layer": "Layer",
+    "manageLayer": "Manage Layers",
+    "selectLayer": "Select layer",
+    "noItemsFound": "No items found"
+  },
+  "manageLayer": {
+    "name": "Name",
+    "defaultStyle": "Default Style",
+    "createLayer": "Create Layer",
+    "defaultLayer": "Default",
+    "deleteLayer": "Delete",
+    "editLayer": "Edit Layer"
+  },
+  "createLayer": {
+    "name": "Name",
+    "enterName": "Enter Name",
+    "nameRequired": "Name is required",
+    "duplicateName": "Please enter a unique layer name",
+    "defaultStyle": "Default Style",
+    "selectStyle": "Select Style",
+    "create": "Create",
+    "cancel": "Cancel",
+    "save": "Save"
+  }
+}
