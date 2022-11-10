@@ -14,6 +14,7 @@ using System.Net.Http;
 using TechTalk.SpecFlow;
 using Xunit;
 
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace spud_e2e.Steps.ProjectsSteps
 {
   [Binding]
@@ -84,6 +85,29 @@ namespace spud_e2e.Steps.ProjectsSteps
       DeleteAllProjects();
     }
 
+    [When(@"the user selects a project with single click")]
+    public void WhenTheUserSelectsAProjectWithSingleClick()
+    {
+      ProjectSetup(_projectFieldsClass);
+      _projectsPage.ClickOnProjectName(_originalProjectName);
+      _projectsPage.ClickOnSelectProjectButton();
+    }
+
+    [Then(@"the project information is stored in state")]
+    public void ThenTheProjectInformationIsStoredInState()
+    {
+      AssertHelperForStateData();
+      DeleteAllProjects();
+    }
+
+    [When(@"the user selects a project with double click")]
+    public void WhenTheUserSelectsAProjectWithDoubleClick()
+    {
+      ProjectSetup(_projectFieldsClass);
+      _projectsPage.DoubleClickOnProjectName(_originalProjectName);
+    }
+
+
     public async void DeleteAllProjects()
     {
       // used to execute java script on web page
@@ -142,6 +166,28 @@ namespace spud_e2e.Steps.ProjectsSteps
       Assert.Equal(_projectFieldsJsonData.NumberOfInviteEmails, _editProjectPopUpPage.ReturnCountOfEmailAddress());            
     }
 
+    private void AssertHelperForStateData()
+    {
+      // make a json with the different event names
+      // assert on all events - seperate method for this and maybe feature file tests
+
+      IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
+      var eventName = js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).selectedProjectEvent.event").ToString();
+      var eventProjectId = js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).selectedProjectEvent.projectId").ToString();
+      var index = (_projectsPage.ReturnNumberOfProjects() - 1);      
+      var createdProjectId = js.ExecuteScript($"return JSON.parse(window.localStorage.getItem('projects')).projects[{index}].id").ToString();
+      Assert.Equal("OnProjectSelected", eventName);
+      Assert.NotNull(eventProjectId);
+      Assert.Equal(createdProjectId, eventProjectId);
+    }
+
+    private string GetLicenseIdFromJson()
+    {
+      var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      return ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry)
+        .AdditionalUrlQueryParams.FirstOrDefault().Value;
+    }
+
     private void InitializeProjectClass(int index)
     {
        _projectFieldsJsonData = JsonConvert.DeserializeObject<List<ProjectFieldsJsonData>>(File.ReadAllText(@"TestData/Projects/ProjectFieldsData.json"))[index];
@@ -164,13 +210,6 @@ namespace spud_e2e.Steps.ProjectsSteps
     {
       _projectHelper.CreateProject(_originalProjectName, _projectFieldsJsonData.URLContains, projectFields);
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();     
-    }
-
-    private string GetLicenseIdFromJson()
-    {
-      var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      return ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry)
-        .AdditionalUrlQueryParams.FirstOrDefault().Value;
-    }
+    }    
   }
 }

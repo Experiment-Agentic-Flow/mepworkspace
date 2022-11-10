@@ -25,14 +25,15 @@ namespace MEP.automation.project.Pages
 
 
     // *********************************                   IWebElements                  *****************************************************
-    public IWebElement CreateProjectButton => WebDriver.FindElement(_byCreateButton);
-    public IWebElement DeleteIcon => WebDriver.FindElement(By.Id("deleteButton"));
-    public IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));    
-    public IWebElement NoItemsMessage => WebDriver.FindElement(_byNoItemsMessage);    
-    public IWebElement ProjectName => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
-    public IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
-    public IWebElement Spinner => WebDriver.FindElement(_byBigBlueSpinner);
-    public IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
+    private IWebElement CreateProjectButton => WebDriver.FindElement(_byCreateButton);
+    private IWebElement DeleteIcon => WebDriver.FindElement(By.Id("deleteButton"));
+    private IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));
+    private IWebElement NoItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
+    private IWebElement ProjectName => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
+    private IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
+    private IWebElement SelectProjectButton => WebDriver.FindElement(By.Id("selectToolbarButton"));
+    private IWebElement Spinner => WebDriver.FindElement(_byBigBlueSpinner);
+    private IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
 
 
     // *********************************                   IReadOnlyCollection           *****************************************************
@@ -62,7 +63,9 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(element);
     }
 
-    public void ClickProjectsLink() => NavigationHelper.ClickOnNavigationLink(ProjectsLink);   
+    public void ClickProjectsLink() => NavigationHelper.ClickOnNavigationLink(ProjectsLink);
+
+    public void ClickOnSelectProjectButton() => ActionsHelper.Click(SelectProjectButton);
 
     public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
 
