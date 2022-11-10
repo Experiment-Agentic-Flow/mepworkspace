@@ -16,11 +16,11 @@ namespace spud_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
-    private FeatureContext _featureContext;
-    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private FeatureContext _featureContext;    
     private ITestOutputHelper _outputHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
     private static WebDriverManager _webDriverManager;
 
     public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
