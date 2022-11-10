@@ -5,14 +5,14 @@ import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from "@angular/router/testing";
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
-import { TradeListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
+import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
-describe(TradeListSidePanelComponent.name, () => {
-  let component: TradeListSidePanelComponent;
-  let fixture: ComponentFixture<TradeListSidePanelComponent>;
+describe(TradePieceListSidePanelComponent.name, () => {
+  let component: TradePieceListSidePanelComponent;
+  let fixture: ComponentFixture<TradePieceListSidePanelComponent>;
   const tradeDtos = MockLabEqTradeDto.getMockTrades();
   const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
 
@@ -26,7 +26,7 @@ describe(TradeListSidePanelComponent.name, () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [TradeListSidePanelComponent, CustomCheckBoxComponent, TextInputComponent],
+      declarations: [TradePieceListSidePanelComponent, CustomCheckBoxComponent, TextInputComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
@@ -34,7 +34,7 @@ describe(TradeListSidePanelComponent.name, () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TradeListSidePanelComponent);
+    fixture = TestBed.createComponent(TradePieceListSidePanelComponent);
 
     component = fixture.componentInstance;
     component.tradePieceList = tradeCheckboxes;

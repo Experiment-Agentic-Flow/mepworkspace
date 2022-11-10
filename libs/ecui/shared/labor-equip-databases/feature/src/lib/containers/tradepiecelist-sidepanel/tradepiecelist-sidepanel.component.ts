@@ -33,9 +33,9 @@ export class TradePieceListCheckBoxChange {
     templateUrl: "./tradepiecelist-sidepanel.component.html",
     styleUrls: ["./tradepiecelist-sidepanel.component.css"]
 })
-export class TradeListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
+export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
     static allCheckBoxId = ""; // static for access outside this component
-    allCheckBoxId = TradeListSidePanelComponent.allCheckBoxId; // non-static property for access insode this component's HTML
+    allCheckBoxId = TradePieceListSidePanelComponent.allCheckBoxId; // non-static property for access insode this component's HTML
 
     @Input() tradePieceList: TradePieceListCheckBox[] =  [];
     @Input() labEqType: LabEqType;
@@ -74,7 +74,7 @@ export class TradeListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, Af
     }
 
     checkBoxClicked(id: string) {
-      if (id == TradeListSidePanelComponent.allCheckBoxId) {
+      if (id == TradePieceListSidePanelComponent.allCheckBoxId) {
         if ( ! this.allChecked)
           this.tradePieceList.forEach(t => t.isChecked = true);
 

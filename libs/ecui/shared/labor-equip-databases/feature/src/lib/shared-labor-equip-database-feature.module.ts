@@ -5,18 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwineSpreadsheetModule, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { IconButtonComponent, PrimaryButtonComponent, SpinnerComponent, TextInputComponent, TwineSpreadsheetModule, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqTradesFacade, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbTableComponent } from './containers/labeqdb/labeqdb.component';
 import { LabEqDbRowComponent } from './components/labeqdbrow/labeqdb-row.component';
 import { LabEqDbTablesComponent } from './containers/labeqdbtables/labeqdbtables.component';
 import { LabEqTableRowComponent } from './components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from './containers/labeqratetable/labeqratetable.component';
-import { TradeListSidePanelComponent } from './containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
-
+import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 
 @NgModule({
   imports: [
@@ -34,11 +33,17 @@ import { TradeListSidePanelComponent } from './containers/tradepiecelist-sidepan
     TranslocoLocaleModule.init()
   ],
   declarations: [
-    TradeListSidePanelComponent,
+    TradePieceListSidePanelComponent,
     LabEqDbTableComponent, 
     LabEqDbRowComponent, 
     LabEqDbTablesComponent, 
     LabEqTableRowComponent, 
-    LabEqRateTableComponent]
+    LabEqRateTableComponent,
+    //LabEqDbsFacade, 
+    //LabEqTradesFacade, 
+    TextInputComponent, 
+    IconButtonComponent, 
+    SpinnerComponent, 
+    PrimaryButtonComponent]
 })
 export class SharedLabEqDbFeatureModule {}

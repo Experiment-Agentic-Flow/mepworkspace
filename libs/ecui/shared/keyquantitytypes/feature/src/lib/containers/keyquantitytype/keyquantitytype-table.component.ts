@@ -87,7 +87,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       findState.textWasFound = (rowIndex: number, columnIndex: number) => { 
           this.selectedKeyQuantityType = this.allKeyQuantityTypes[rowIndex]; 
       };
-
   }
 
   ngOnInit() {

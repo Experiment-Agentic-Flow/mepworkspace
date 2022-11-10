@@ -1760,7 +1760,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return true;
   }
 
-  hideEstimateAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+  closeEstimateAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
@@ -1768,7 +1768,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //this.estimateAddItem.clear();
     }
 
-    if (type === 'ok' && event[0]) {
+    if (confirmClicked && event[0]) {
       const takeoffItems = event[0] as AddEstimateTakeoffItem[];
       if (takeoffItems.length) {
         this.estimateIsLoading = true;
@@ -3410,7 +3410,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return executed;
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 

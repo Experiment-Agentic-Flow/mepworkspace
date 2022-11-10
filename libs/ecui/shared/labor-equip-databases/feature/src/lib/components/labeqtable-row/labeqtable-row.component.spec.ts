@@ -24,7 +24,54 @@ describe('LabEqTableRowComponent', () => {
   let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
-    const LabEqDbFacadeStub = <any>{
+
+    const labEqTradesFacadeStub = <any>{
+      get allLabEqTrades$() {
+        return of([]);
+      },
+      get loaded$() {
+        return of(true);
+      },
+      get restoredLabEqTrades$() {
+        return of(undefined);
+      },
+      get deletedLabEqTrades$() {
+        return of(undefined);
+      },
+      get duplicatedLabEqTradesId$() {
+        return of(undefined);
+      },
+      get updateError$() {
+        return of(undefined);
+      },
+      get createdId$() {
+        return of(undefined);
+      },
+      get getCreated$() {
+        return of(undefined);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get getDuplicatedLabEqTrades$() {
+        return of(undefined);
+      },
+      get restoredLabEqTradeId$() {
+        return of(undefined);
+      },
+      updateLabEqTrade: () => {},
+      loadAllLabEqTrades: () => {},
+      clearDeletedLabEqTrade: () => {},
+      clearRestoredLabEqTrade: () => {},
+      clearLabEqTrade: () => {},
+      deleteLabEqTrade: () => {},
+      duplicateLabEqTrade: () => {},
+      restoreLabEqTrade: () => {},
+      clearDuplicatedLabEqTrade: () => {},
+      clearCreatedLabEqTrades: () => {}
+    };
+
+    const labEqDbFacadeStub = <any>{
       get allLabEqDbs$() {
         return of([]);
       },
@@ -71,7 +118,8 @@ describe('LabEqTableRowComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
+        { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrade' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
