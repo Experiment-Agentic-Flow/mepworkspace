@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -50,12 +50,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
 
     let points = [startPoint.x, startPoint.y, pointer.x, pointer.y];
 
-    this.options.baseStroke = ActiveTool.properties.stroke;
-    this.options.baseFill = ActiveTool.properties.fill;
-    this.options.baseVertexStroke = ActiveTool.properties.vertexStroke;
     this.options.strokeDashArray = [0, 0];
-    this.options.stroke = this.options.baseVertexStroke;
-    this.options.baseStroke = this.options.baseVertexStroke;
 
     this.line = ObjectFactory.buildLine(this.options, points);
     const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5) as any;
@@ -77,6 +72,9 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
 
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
+
+    this.utilities.setObjectSpecialStyle(this.line);
+    this.utilities.setObjectSpecialStyle(vertex);
   }
 
   onMouseMove(event) {
