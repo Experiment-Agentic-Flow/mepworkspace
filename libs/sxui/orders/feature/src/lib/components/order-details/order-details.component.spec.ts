@@ -38,6 +38,7 @@ describe('OrderDetailsComponent', () => {
           { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
           { key: OrderStatusEnum.Declined, translation: 'Declined' },
           { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+          { key: OrderStatusEnum.Resubmitted, translation: 'Resubmitted' },
         ];
       },
     });
@@ -838,6 +839,10 @@ describe('OrderDetailsComponent', () => {
         key: OrderStatusEnum.ChangesPending,
         translation: 'ChangesPending',
       });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Resubmitted,
+        translation: 'Resubmitted',
+      });
     });
 
     it('Email order supplier checkbox details should not be available', async () => {
@@ -886,6 +891,56 @@ describe('OrderDetailsComponent', () => {
       it('should disable gl code input', () => {
         const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`))
           .nativeElement as HTMLInputElement;
+        expect(glCode.disabled).toBeTruthy();
+      });
+
+      it('should disable vendor code input', () => {
+        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(vendorCode.disabled).toBeTruthy();
+      });
+
+      it('should disable required date input', () => {
+        const requiredDate = fixture.debugElement.query(By.css(`#requiredDate`)).injector.get(DxDateBoxComponent);
+        expect(requiredDate.disabled).toBeTruthy();
+      });
+
+      it('should disable shipping address input', () => {
+        const shippingAddress = fixture.debugElement.query(By.css(`input[name='shippingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(shippingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable billing address input', () => {
+        const billingAddress = fixture.debugElement.query(By.css(`input[name='billingAddress']`))
+          .nativeElement as HTMLInputElement;
+        expect(billingAddress.disabled).toBeTruthy();
+      });
+
+      it('should disable interanal notes input', () => {
+        const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
+          .nativeElement as HTMLTextAreaElement;
+        expect(internalNotes.disabled).toBeTruthy();
+      });
+    });
+
+    describe('Order Editability - Resubmitted Status >', () => {
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel);
+
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.detectChanges();
+      });
+
+      it('should disable erp job code input', () => {
+        const erpJobCode = fixture.debugElement.query(By.css(`input[name='erpJobCode']`))
+          .nativeElement as HTMLInputElement;
+        expect(erpJobCode.disabled).toBeTruthy();
+      });
+
+      it('should disable gl code input', () => {
+        const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`)).nativeElement as HTMLInputElement;
         expect(glCode.disabled).toBeTruthy();
       });
 
@@ -1052,6 +1107,7 @@ describe('OrderDetailsComponent', () => {
         { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
         { key: OrderStatusEnum.Declined, translation: 'Declined' },
         { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+        { key: OrderStatusEnum.Resubmitted, translation: 'Resubmitted' },
       ];
     });
 
@@ -1083,6 +1139,12 @@ describe('OrderDetailsComponent', () => {
       const result = component.getStatusTranslation(OrderStatusEnum.ChangesPending);
 
       expect(result).toEqual(OrderStatusEnum.ChangesPending);
+    });
+
+    it('should return translated text when order status is Resubmitted', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Resubmitted);
+
+      expect(result).toEqual(OrderStatusEnum.Resubmitted);
     });
   });
 });
