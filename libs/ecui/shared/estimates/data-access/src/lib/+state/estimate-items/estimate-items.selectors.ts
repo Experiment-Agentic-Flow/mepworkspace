@@ -18,14 +18,8 @@ const getSelectedEstimateItem = createSelector(
   (state: EstimateItemsState) => state.selectedEstimateItem
 );
 
-const getEmptyEstimateItemSelectedFlag = createSelector(
-  getEstimateItemsState,
-  (state: EstimateItemsState) => state.isEmptyEstimateItemSelected
-);
-
 export const estimateItemsQuery = {
   getError,
   getSelectedEstimateItems,
-  getSelectedEstimateItem,
-  getEmptyEstimateItemSelectedFlag
+  getSelectedEstimateItem
 };

@@ -9,11 +9,9 @@ import { Observable } from 'rxjs';
 export class EcuiGraphicalTakeoffStateService extends StateService {
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   selectedEstimateItem$: Observable<EstimateItem>;
-  selectedEstimate$: Observable<MEPEstimateDto>;
   
   constructor(private annotationsFacade: AnnotationsFacade, private estimateItemFacade: EstimateItemsFacade, private estimatesFacade: EstimatesFacade) {
     super();
     this.selectedEstimateItem$ = this.estimateItemFacade.selectedEstimateItem$;
-    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
   }
 }
