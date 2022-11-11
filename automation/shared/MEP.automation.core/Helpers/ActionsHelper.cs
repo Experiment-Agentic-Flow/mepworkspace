@@ -76,7 +76,7 @@ namespace MEP.automation.core.Helpers
 
     public void ClickSpecificRecord(IReadOnlyCollection<IWebElement> elementNames, string recordName, double maxWaitMs = Times.MINUTE)
     {
-      _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
+     _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
       elementNames.First(x => x.Text == recordName).Click();
     }
 
@@ -171,7 +171,7 @@ namespace MEP.automation.core.Helpers
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName);
+      actions.MoveToElement(elementName).Perform();
     }
 
     public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
@@ -264,6 +264,18 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }   
+    }
+
+    public void PressDownArrowKey()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.SendKeys(Keys.ArrowDown).Perform();
+    }
+
+    public void PressPageDownKey()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.SendKeys(Keys.PageDown).Perform();
+    }
   }
 }

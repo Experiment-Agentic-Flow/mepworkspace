@@ -1,9 +1,10 @@
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { initialState, StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {
-  let storeState;
-  const defaultStyle = {
+  let storeState: StylesPartialState;
+  const defaultStyle: Style = {
     id: 'default',
     name: 'Default',
     pointStyle: null,
@@ -19,7 +20,7 @@ describe('Styles Selectors', () => {
     transparency: 0,
     opacity: 1,
   };
-  const mockStyles = [
+  const mockStyles: Style[] = [
     defaultStyle,
     {
       id: '1',
@@ -37,22 +38,12 @@ describe('Styles Selectors', () => {
       fillColor: '123',
     },
   ];
-  beforeEach(() => {
-    storeState = {
-      styles: mockStyles,
-      stylesLoaded: false,
-      error: false,
-      popupVisible: false,
-      createSuccess: false,
-      isStyleSaving: false,
-      selectedStyle: null,
-    };
-  });
 
   describe('Styles Selectors', () => {
     it('isStylesLoading() should return true when loading completed', () => {
       storeState = {
         styles: {
+          ...initialState,
           stylesLoaded: true,
         },
       };
@@ -63,6 +54,7 @@ describe('Styles Selectors', () => {
     it('getStyles() should return styles', () => {
       storeState = {
         styles: {
+          ...initialState,
           styles: [
             {
               id: '0',
@@ -159,6 +151,7 @@ describe('Styles Selectors', () => {
     it('isStyleSaving() should return true when saving', () => {
       storeState = {
         styles: {
+          ...initialState,
           isStyleSaving: true,
         },
       };
@@ -169,6 +162,7 @@ describe('Styles Selectors', () => {
     it('isPopupVisible() should return the true when set', () => {
       storeState = {
         styles: {
+          ...initialState,
           popupVisible: true,
         },
       };
@@ -179,7 +173,8 @@ describe('Styles Selectors', () => {
     it('getActiveStyleId() should return the selected style id', () => {
       storeState = {
         styles: {
-          styles: [...storeState.styles],
+          ...initialState,
+          styles: mockStyles,
           activeStyleId: '1',
         },
       };
@@ -190,7 +185,8 @@ describe('Styles Selectors', () => {
     it('getActiveStyle() should return the default style object', () => {
       storeState = {
         styles: {
-          styles: [...storeState.styles],
+          ...initialState,
+          styles: mockStyles,
           activeStyleId: '2',
         },
       };
@@ -201,7 +197,8 @@ describe('Styles Selectors', () => {
     it('getActiveStyle should return the selected style object', () => {
       storeState = {
         styles: {
-          styles: [...storeState.styles],
+          ...initialState,
+          styles: mockStyles,
           activeStyleId: '1',
         },
       };
@@ -212,7 +209,7 @@ describe('Styles Selectors', () => {
     it('getActiveStyle should return null when no styles are present', () => {
       storeState = {
         styles: {
-          styles: [],
+          ...initialState,
           activeStyleId: 'default',
         },
       };
@@ -224,6 +221,7 @@ describe('Styles Selectors', () => {
   it('getSelectedStyleId() should return selected style id', () => {
     storeState = {
       styles: {
+        ...initialState,
         selectedStyleId: '123',
       },
     };
@@ -234,6 +232,7 @@ describe('Styles Selectors', () => {
   it('menuItemDisabled() should return the true when selectedStyleId is null', () => {
     storeState = {
       styles: {
+        ...initialState,
         selectedStyleId: null,
       },
     };
@@ -244,7 +243,7 @@ describe('Styles Selectors', () => {
   it('getLayerIdForNewStyle() should return the layer id for the newly created style', () => {
     storeState = {
       styles: {
-        styles: [...storeState.styles],
+        ...initialState,
         layerIdForNewStyle: 'layer-id',
       },
     };
@@ -255,7 +254,7 @@ describe('Styles Selectors', () => {
   it('getLayerNameForNewStyle() should return the layer id for the newly created style', () => {
     storeState = {
       styles: {
-        styles: [...storeState.styles],
+        ...initialState,
         layerNameForNewStyle: 'layer-name',
       },
     };
