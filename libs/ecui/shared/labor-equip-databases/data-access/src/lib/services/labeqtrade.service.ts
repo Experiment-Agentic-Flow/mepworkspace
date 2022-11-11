@@ -6,14 +6,13 @@ import { HttpClient } from '@angular/common/http';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService";
 
-// DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in spec)
+// DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in this file, after this class)
 @Injectable({
   providedIn: 'root'
 })
-export class LabEqTradesService extends CrudService {
+export class LabEqTradeService extends CrudService {
   LabEqTradess: Array<LabEqTradeDto> = [];
 
   constructor(http: HttpClient, @Inject(LaborEquipTradesConfig) public env: LaborEquipTradesConfig) {
@@ -47,8 +46,8 @@ export class LabEqTradesService extends CrudService {
   }
 }
 
-export class LabEqTradesServiceStub extends CrudServiceStub {
-  static provide() { return { provide: LabEqTradesService, useFactory: () => new LabEqTradesServiceStub() } }
+export class LabEqTradeServiceStub extends CrudServiceStub {
+  static provide() { return { provide: LabEqTradeService, useFactory: () => new LabEqTradeServiceStub() } }
 
   getAllLabEqTrades() { return of([]); }
   duplicateLabEqTrade(id: string) { return of(undefined); }
