@@ -5,6 +5,7 @@ import {
   FolderStatusMode,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -69,6 +70,8 @@ describe('Assemblies Selectors', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        priceUnit: 1,
+        laborUnit: 10,
         id: '11',
         measureType: 'Count',
         hasMateria3DImage: false,
@@ -79,6 +82,8 @@ describe('Assemblies Selectors', () => {
         price: 1500,
         labor: 225,
         priceLaborUnit: 100,
+        priceUnit: 1,
+        laborUnit: 10,
         id: '12',
         measureType: 'Count',
         hasMateria3DImage: true,

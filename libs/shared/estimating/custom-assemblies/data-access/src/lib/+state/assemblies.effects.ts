@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
-
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable()
 export class AssembliesEffects {
@@ -69,7 +69,7 @@ export class AssembliesEffects {
   editFolder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.editFolder),
-      concatMap((action) => {
+      exhaustMap((action) => {
         return this.assembliesService
           .editFolder(action.selectedFolder.id, action.newFolderName, action.selectedFolder.parentId)
           .pipe(
@@ -298,6 +298,8 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
+    priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
+    laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,
     hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
   };

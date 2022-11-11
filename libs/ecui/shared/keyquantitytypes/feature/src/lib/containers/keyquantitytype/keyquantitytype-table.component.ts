@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from "@angular/core";
+import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
 import { DataType, FieldPath, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import {
@@ -24,7 +24,7 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"]
 })
-export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
+export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   private translationLanguageChanged: TranslationLanguageChanged;
   private focusHelper = new FocusHelper();
@@ -34,8 +34,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   public findState: FindState;
 
   keyQuantityTypesLoaded: boolean = false;
-  keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("name"), "keyQuantityType", 60, DataType.String)];
-
+  keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: EditingKeyQuantityTypeRow;
 
   allKeyQuantityTypes: EditingKeyQuantityTypeRow[] = [];
@@ -47,23 +46,47 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
 
   constructor(
       public keyQuantityTypeService: KeyQuantityTypeService,
-      private readonly _snackbarService: SnackbarService,
+      private readonly snackbarService: SnackbarService,
       private translation: TranslocoService
   ) {
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
       this.languageChanged();
       this.validateInputField = new TableValidateInputField();
-      this.validateInputField.testChangedValue = (kqy: EditingKeyQuantityTypeRow, fieldName: string, newValue: any) => { return this.validateName(kqy, newValue)};
+      this.validateInputField.testChangedValue = (kqy: EditingKeyQuantityTypeRow, fieldName: string, newValue: any) => { return this.validateFieldChange(kqy, fieldName, newValue);};
 
       // if we need custom behavior
       this.tableGetRowInfo = new TableGetRowInfo();
-      this.findState = new FindState();
-      //this.findState.executeCommand = (cmdName) => { this.executeFindCommand(cmdName);}
-      this.findState.getRowCount = () => { return this.allKeyQuantityTypes.length;}
-      this.findState.getColumnCount = () => { return 1;}
-      this.findState.getFindStartAt = () => { return { rowIndex: this.selectedKeyQuantityType ? this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType) : 0, columnIndex: 0 };}
-      this.findState.getCellTextAt = (rowIndex: number, columnIndex: number) => { return this.allKeyQuantityTypes[rowIndex]?.name ?? ""; }
-      this.findState.textWasFoundAt = (rowIndex: number, columnIndex: number) => { this.selectedKeyQuantityType = this.allKeyQuantityTypes[rowIndex]; }
+      this.findState = new FindState(translation);
+      this.initializeFindState(this.findState)
+  }
+
+  initializeFindState(findState: FindState) {
+      findState.getRowCount = () => { 
+          return this.allKeyQuantityTypes.length;
+      };
+
+      findState.getColumnCount = () => { 
+          return 1;
+      };
+
+      findState.getFindStartAt = () => {
+          if ( ! this.selectedKeyQuantityType)
+            return undefined;
+
+          const rowIndex = this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType); 
+          return { rowIndex: rowIndex, columnIndex: 0 };
+      };
+
+      findState.getCellTextAt = (rowIndex: number, columnIndex: number) => { 
+        if ( ! this.allKeyQuantityTypes[rowIndex])
+          return "";
+
+        return this.allKeyQuantityTypes[rowIndex].name; 
+      };
+
+      findState.textWasFound = (rowIndex: number, columnIndex: number) => { 
+          this.selectedKeyQuantityType = this.allKeyQuantityTypes[rowIndex]; 
+      };
   }
 
   ngOnInit() {
@@ -92,7 +115,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
-      this._snackbarService.clearEntry();
+      this.snackbarService.clearEntry();
   }
 
   ngAfterViewChecked() {
@@ -160,7 +183,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
 
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
-        this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("name"), this.translate("keyQuantityTypesHeader.keyQuantityType"), 60, DataType.String),
+        this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
         this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
         //this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("id"), "ID", 30, DataType.String),
       ];
@@ -187,9 +210,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       return columnInfo;
   }
 
-
-  onRowClick(event: EditingKeyQuantityTypeRow ) {
-      this.selectedKeyQuantityType = event;
+  onRowClick(event: {row: EditingKeyQuantityTypeRow, textInputFieldName: string} ) {
+      this.selectedKeyQuantityType = event.row;
   }
 
   onNonRowClick() {
@@ -206,43 +228,47 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  validateName(row: EditingKeyQuantityTypeRow, newValue: string): { errorCode: string, errorArgs: object } {
-    const name = newValue.trim();
+  validateFieldChange(row: EditingKeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
+    const value = newValue.trim();
     const error = { errorCode: "", errorArgs: {} };
     const rows = this.allKeyQuantityTypes;
+    const isKeyFieldName = fieldName == FieldPath.nameof<EditingKeyQuantityTypeRow>("name");
 
-    if ( ! name) {
+    if (isKeyFieldName) {
+      if ( ! value) {
       if ( ! row.isNewItem)
         error.errorCode = "fieldIsRequired";
     } else {
-      const dupName = rows.firstOrDefault(kqt => kqt != row && kqt.keyQuantityType.name === name);
+        const dupValue = rows.firstOrDefault(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
       
-      if (dupName) {
+        if (dupValue) {
         error.errorCode = "nameAlreadyExists2";
+        }
       }
     }
 
     return error;
   }
 
-  onTextEditChanged(event: { rowIndex: number, newValue: string }) {
-      const editKeyQuantityType = this.allKeyQuantityTypes[event.rowIndex];
-      const oldValue = editKeyQuantityType.keyQuantityType.name;
+  onTextEditChanged(event: { row: EditingKeyQuantityTypeRow, fieldName: string, newValue: string }) {
+      const editKeyQuantityType = event.row;
+      const fieldName = event.fieldName;
+      const oldValue = editKeyQuantityType.keyQuantityType[fieldName];
       const newValue = event.newValue.trim();
 
-      editKeyQuantityType.keyQuantityType.name = newValue;
+      editKeyQuantityType.keyQuantityType[fieldName] = newValue;
       if (oldValue != newValue) {
           if ( ! editKeyQuantityType.isNewItem) {
-              this.updateName(editKeyQuantityType.keyQuantityType, newValue);
-          } else {
+              this.updateField(editKeyQuantityType.keyQuantityType, fieldName, newValue);
+          } else if (newValue) {
               this.addRecord(editKeyQuantityType.keyQuantityType);
           }
       }
   }
 
-  updateName(keyQuantityType: KeyQuantityType, newName: string) {
+  updateField(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
     const patch = new JsonPatch();
-    patch.replace("name", newName);
+    patch.replace(fieldName, newValue);
     this.keyQuantityTypeService.update(keyQuantityType.id, patch).subscribe(result => {
         if (result) {
             // copy back the various modified fields like createdBy and dates
