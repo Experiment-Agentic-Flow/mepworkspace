@@ -54,15 +54,15 @@
                 <div id="item-calculator-header" *ngIf="!showItemPicker">
                   <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                 </div>
-                <div *ngIf="showItemPicker" class="row">
-                  <div class="col-10" style="margin-bottom: 6px; padding-left: 15px">
+                <div class="row">
+                  <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
                     <text-input [id]="'item'" [textInput]="itemLogic" [includeMagicLabel]="true" label="{{ tl('item') }}"
                       placeHolder="{{ tl('itemPlaceholder') }}" [maxLength]="256" [title]="toolTipItem" [isBubbleErrorToolTip]="true"
                       [isCssMedium]="true" (focus)="showAddItemPopup()" [alwaysShowLabel]="true" [disabled]="isAssemblyNameHasError">
                     </text-input>
-                    <div *ngIf="!selectedEstimateItem" class="mt-2">
-                      <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
-                    </div>
+                  </div>
+                  <div *ngIf="showItemPicker && !selectedEstimateItem" class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
+                    <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
                   </div>
                 </div>
                 <div *ngIf="selectedEstimateItem">

@@ -102,11 +102,6 @@ export class SelectEstimateItem implements Action {
   constructor(public payload: EstimateItem) { }
 }
 
-export class EmptyEstimateItemSelected implements Action {
-  readonly type = EstimateItemsActionTypes.EmptyEstimateItemSelected;
-  constructor(public payload: boolean) { }
-}
-
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -121,8 +116,7 @@ DeleteEstimateItemError |
 UpdateEstimateItem |
 EstimateItemUpdated |
 EstimateItemUpdateError | 
-SelectEstimateItem |
-EmptyEstimateItemSelected;
+SelectEstimateItem;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -138,6 +132,5 @@ export const fromEstimateItemsActions = {
   UpdateEstimateItem,
   EstimateItemUpdated,
   EstimateItemUpdateError,
-  SelectEstimateItem,
-  EmptyEstimateItemSelected
+  SelectEstimateItem
 };
