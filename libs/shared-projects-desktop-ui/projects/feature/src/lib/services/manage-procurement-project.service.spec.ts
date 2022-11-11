@@ -92,7 +92,7 @@ describe('ManageProcurementProjectService', () => {
     expect(project).toEqual(expectedProject);
   });
 
-  it('should get the projectForm if it was already created with a null address', () => {
+    it('should get the projectForm if it was already created with a null address', () => {
     const expectedProject = {
       id: '123456',
       name: 'Test Project',
@@ -166,6 +166,40 @@ describe('ManageProcurementProjectService', () => {
         projectManager: null,
         internalProjectId: null,
         accountProjectId: null,
+      } as any,
+    } as any);
+
+    expect(project).toEqual(expectedProject);
+  });
+
+  it('should get the projectForm if the dates are provided as date objects', () => {
+    const expectedProject = {
+      id: '111',
+      name: 'Test Date Project',
+      description: 'Test Date Description',
+      endDate: '2022-10-01',
+      startDate: '2022-10-01',
+      licenseId: 'licenseId',
+      address: {text: null, geometry: null},
+      procurement: {
+        estimator: '',
+        projectManager: '',
+        internalProjectId: '',
+        accountProjectId: '',
+        suppliers: [],
+      },
+    } as any;
+
+    const service = TestBed.inject(ManageProcurementProjectService);
+
+    const project = service.getProjectFromForm('licenseId', {
+      reset: () => {},
+      value: {
+        id: '111',
+        projectName: 'Test Date Project',
+        projectDescription: 'Test Date Description',
+        endDate: new Date(2022, 9, 1, 22, 0, 0), // Will trigger special handling
+        startDate: new Date(2022, 9, 1, 0, 0, 0), // Will trigger special handling
       } as any,
     } as any);
 
