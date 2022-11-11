@@ -1079,7 +1079,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           addEstimateTakeoffItem.code = browserItem.code;
           addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
           this.linkVariablePending = true;
-          this.hideEstimateAddItemPopup([[addEstimateTakeoffItem],[]],'ok');
+          this.closeEstimateAddItemPopup([[addEstimateTakeoffItem],[]], true);
         });
       }
     });
