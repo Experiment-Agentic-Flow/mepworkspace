@@ -1,6 +1,6 @@
 import {
   LabEqDbsLoaded,
-  LabEqDbEdited,
+  LabEqDbUpdated,
   LabEqDbCreated,
   LabEqDbDuplicated,
   LabEqDbDeleted,
@@ -8,11 +8,11 @@ import {
   LabEqDbRestored,
   ClearRestoredLabEqDb,
   ClearDeletedLabEqDb,
-  ClearLabEqDbEditError,
+  ClearLabEqDbUpdateError,
   ClearCreatedLabEqDb,
   ClearDuplicatedLabEqDb,
   ClearLabEqDb,
-  LabEqDbEditError
+  LabEqDbUpdateError
 } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer } from './labeqdb.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
@@ -110,16 +110,16 @@ describe('LabEqDbs Reducer', () => {
       const loadResult: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, loadAction);
       const LabEqDb = LabEqDbs[0];
       LabEqDb.name = 'PRODUCT-AA';
-      const action = new LabEqDbEdited(LabEqDb);
+      const action = new LabEqDbUpdated(LabEqDb);
       const result: LabEqDbsState = LabEqDbsReducer(loadResult, action);
       expect(result.list[0].name).toBe('PRODUCT-AA')
 
-      const LabEqDbEditErrorAction = new LabEqDbEditError({ id: LabEqDb.id, error: { error: 'Updated Error' } as HttpErrorResponse });
+      const LabEqDbEditErrorAction = new LabEqDbUpdateError({ id: LabEqDb.id, error: { error: 'Updated Error' } as HttpErrorResponse });
       const LabEqDbEditErrorResult: LabEqDbsState = LabEqDbsReducer(result, LabEqDbEditErrorAction);
       expect(LabEqDbEditErrorResult.updatedError).toEqual({ LabEqDb: LabEqDb, error: 'Updated Error' })
 
 
-      const loadActionn = new ClearLabEqDbEditError();
+      const loadActionn = new ClearLabEqDbUpdateError();
       const loadResultt: LabEqDbsState = LabEqDbsReducer(LabEqDbEditErrorResult, loadActionn);
       expect(loadResultt.updatedError).toBeUndefined();
     });

@@ -1,5 +1,5 @@
 // This file was TOO long!!!
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
@@ -12,7 +12,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EstimateComponent } from './estimate.component';
+import { EstimateComponent, PtbItemNames } from './estimate.component';
 // Long path
 import {
   TwinePersistConfigService,
@@ -385,6 +385,9 @@ describe('EstimateComponent', () => {
     const eiSvc = TestBed.inject(EstimateItemService);
     const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
+    // ugghhh
+    component.viewState.noWaitForGrid = true;
+
     component.gotEstimate(estimate.id);
     tick(1000);
     expect(spy1).toHaveBeenCalled();
@@ -492,7 +495,7 @@ describe('EstimateComponent', () => {
     expect(component.attributeWbsTypeIds.length).toBe(1);
 
     // Cancel to hide
-    component.hideEstimateAddItemPopup([undefined, undefined], 'cancel');
+    component.closeEstimateAddItemPopup([undefined, undefined], false);
 
     // Show w/o attributeWbsTypeIds
     component.estimate.info.attributeWbsTypeIds = undefined;
@@ -511,14 +514,14 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('test', 'test');
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
-    component.hideEstimateAddItemPopup([[item1], ['wt1']], 'ok');
+    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
     expect(spy2).toHaveBeenCalled();
 
     component.estimateAddItemPopup = undefined;
     component.showEstimateAddItemPopup();
     expect(spy1).toHaveBeenCalled();
 
-    component.hideEstimateAddItemPopup([[item1], ['wt1']], 'ok');
+    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
     expect(spy2).toHaveBeenCalled();
   });
 
@@ -704,11 +707,11 @@ describe('EstimateComponent', () => {
     const sort = EditingViewSortInfo.fromViewSortInfo(sorts[0]);
     component.chipHelper.chipItems.push(sort);
     component.chipListRow = undefined;
-    component.estimateGrid = { nativeElement: { style: { height: "" } } };
+    component.gridDiv = { nativeElement: { style: { height: "" } } };
     component.ngAfterViewChecked();
-    expect(component.estimateGrid.nativeElement.style.height).toBeDefined();
+    expect(component.gridDiv.nativeElement.style.height).toBeDefined();
 
-    component.estimateGrid = undefined;
+    component.gridDiv = undefined;
     component.calculateHeight();
   });
 
@@ -869,14 +872,14 @@ describe('EstimateComponent', () => {
     expect(sel.range.row1).toBe(0); //should stay on the 1st row: "Item 1"
     expect(sel.range.column1).toBe(descColIndex);
 
-    component.findState.findMatchCase = true;
+    component.findState.matchCase = true;
     component.executeCommand(FindCommandNames.FindNext);
     sel = component.viewState.getSelection();
     expect(sel.range.row1).toBe(0); //should not find anything and so stay on same cell selection: "Item 1"
     expect(sel.range.column1).toBe(descColIndex);
 
-    component.findState.findMatchCase = false;
-    component.findState.findMatchWholeWord = true;
+    component.findState.matchCase = false;
+    component.findState.matchWholeWord = true;
     component.viewState.setSelectionToCell(2, 0); //start past Item 2
     component.findState.findLogic.setValueDirect("item 2"); //should find Item 2 above, not Item 20 below
     component.executeCommand(FindCommandNames.FindNext);
@@ -891,10 +894,10 @@ describe('EstimateComponent', () => {
     expect(sel.range.column1).toBe(descColIndex);
 
     component.findState.findIsExpanded = false;
-    component.executeCommand(FindCommandNames.Find);
+    component.executeCommand(FindCommandNames.ToggleFind);
     expect(component.findState.findIsExpanded).toBe(true);
 
-    component.executeCommand(FindCommandNames.Find);
+    component.executeCommand(FindCommandNames.ToggleFind);
     expect(component.findState.findIsExpanded).toBe(false);
   });
 
@@ -1106,7 +1109,7 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem = jasmine.createSpy();
     component.takeoffCalculator.isAutoFormulaLoaded = jasmine.createSpy();
-    component.panelToolbarHelper.panelToolbarItemTakeoffCalc.selected = true;
+    component.panelToolbarItemTakeoffCalc.selected = true;
     component.gridSelectedItemChanged(new ViewRow(new EstimateItem('eid', 'id')));
     expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     expect(component.selectedTotalsPageItemId).toBeFalsy();
@@ -1413,6 +1416,23 @@ describe('EstimateComponent', () => {
   });
   // DEV: If you need to add more tests, see if you can follow the above way
   // I managed to bring Branches to > 80% on 6/16/2022!
+
+
+    it('PanelToolbarHelper should work', () => {
+        expect(component.panelToolbarHelper).toBeDefined();
+
+        component.panelToolbarHelper.updateItemTexts('prefix.', <any>{translate: (key: string) => key});
+        component.panelToolbarChangeView(false, false);
+        component.panelToolbarChangeView(true, true);
+        
+        component.panelToolbarHelper.selectItem(PtbItemNames.estimateWbs);
+        component.panelToolbarHelper.selectItem(PtbItemNames.takeoffCalculator);
+        expect(component.activeTakeoffPanel).toBeTruthy();
+
+        component.panelToolbarHelper.deselectSelected();
+        component.panelToolbarHelper.findAndEnableItem();
+    })
+
 
   afterEach(() => {
     TestBed.resetTestingModule();

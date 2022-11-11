@@ -161,7 +161,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
-    //private applicationSettingsFacade: ApplicationSettingsFacade,
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private assembliesFacade: AssembliesFacade,
