@@ -5,6 +5,5 @@ import { Observable } from "rxjs";
 export abstract class StateService {
   abstract cancelCurrentTakeoff();
   abstract selectedEstimateItem$: Observable<EstimateItem>;
-  abstract emptyEstimateItemSelected$: Observable<boolean>;
   abstract selectedEstimate$: Observable<MEPEstimateDto>;
 }

@@ -99,15 +99,6 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
       break;
     }
 
-    case EstimateItemsActionTypes.EmptyEstimateItemSelected:{
-      console.log("reducer", action);
-      state = {
-        ...state,
-        isEmptyEstimateItemSelected: action.payload
-      };
-      break;
-    }
-
   }
   return state;
 }
