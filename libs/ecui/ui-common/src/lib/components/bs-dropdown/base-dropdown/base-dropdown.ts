@@ -9,7 +9,7 @@ export class BsBaseItem {
   disabled = false;
   visible = true;
   icon: string;
-  isSvgIcon: boolean;
+  isSvgIcon: boolean = false;
   childList: BsBaseItem[];
   
   constructor(text: string) {
@@ -172,7 +172,7 @@ export class BaseDropdown {
 
   // Items of default type
   @Input() items: BsBaseItem[];
-  @Input() costCenters: BsBaseItem[];
+  //@Input() costCenters: BsBaseItem[];
   // Alternative to items, set this for built-in types or objects with text/key properties
   // Elements must be same (base) type
   @Input() itemsSource: any[];

@@ -11,7 +11,7 @@ import { LabEqTradesEffects } from './labeqtrades.effects';
 import { LabEqTradesFacade } from './labeqtrades.facade';
 
 import { LabEqTradesQuery } from './labeqtrades.selectors';
-import { LoadLabEqTrades, LabEqTradesLoaded, CreateLabEqTrade, LabEqTradeEdit, LabEqTradeDelete, RestoreLabEqTrade, DuplicateLabEqTrade, ClearLabEqTrade, ClearLabEqTradeEditError, ClearDeletedLabEqTrade, ClearRestoredLabEqTrade, LabEqTradeHardDelete, ClearCreatedLabEqTrade, ClearDuplicatedLabEqTrade } from './labeqtrades.actions';
+import { LoadLabEqTrades, LabEqTradesLoaded, CreateLabEqTrade, LabEqTradeUpdate, LabEqTradeDelete, RestoreLabEqTrade, DuplicateLabEqTrade, ClearLabEqTrade, ClearLabEqTradeUpdateError, ClearDeletedLabEqTrade, ClearRestoredLabEqTrade, LabEqTradeHardDelete, ClearCreatedLabEqTrade, ClearDuplicatedLabEqTrade } from './labeqtrades.actions';
 import { LabEqTradesState, initialLabEqTradesState, LabEqTradesReducer, LABEQTRADES_FEATURE_KEY } from './labeqtrades.reducer';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
@@ -34,14 +34,14 @@ describe('LabEqTradesFacade', () => {
   beforeEach(() => {
     createLabEqTrade = (
       id: string,
-      labeqdbId: string,
+      databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
     ): LabEqTradeDto => ({
       id,
-      labeqdbId,
+      databaseId,
       code,
       name,
       isDeleted,
@@ -128,14 +128,14 @@ describe('LabEqTradesFacade', () => {
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateLabEqTrade(LabEqTrade));
     });
 
-    it('editLabEqTrade should dispatch appropriate action', () => {
+    it('updateLabEqTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const unit = createLabEqTrade('Product-AAA', "db");
         const patch = new JsonPatch();
-        facade.editLabEqTrade(unit, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new LabEqTradeEdit(unit, patch));
+        facade.updateLabEqTrade(unit, patch);
+        expect(dispatchSpy).toHaveBeenCalledWith(new LabEqTradeUpdate(unit, patch));
     });
 
     it('duplicateLabEqTrade should dispatch appropriate action', () => {
@@ -199,8 +199,8 @@ describe('LabEqTradesFacade', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearLabEqTradeEditError();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqTradeEditError());
+        facade.clearLabEqTradeUpdateError();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqTradeUpdateError());
     });
 
     it('clearDeletedLabEqTrade should dispatch appropriate action', () => {

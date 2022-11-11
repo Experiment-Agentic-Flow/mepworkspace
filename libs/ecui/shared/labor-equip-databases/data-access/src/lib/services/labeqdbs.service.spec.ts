@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqDbService } from './labeqdbs.service';
+import { LabEqDbService, LabEqDbServiceStub, MockLabEqDbDto } from './labeqdbs.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
-import { of } from 'rxjs';
+
 
 const config: LaborEquipDatabasesConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(LabEqDbService.name, () => {
@@ -135,13 +134,20 @@ describe(LabEqDbService.name, () => {
     expect(testRequest.request.method).toEqual('DELETE');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/${LabEqDb.id}/hard`);
   });
+
+  it('should MockLabEqDbDto', () => {
+    const mocks = MockLabEqDbDto.getMockDbs();
+    expect(mocks.length).toBeGreaterThan(0);
+  });
+
+  it('should LabEqDbServiceStub', () => {
+    const stub = new LabEqDbServiceStub();
+
+    expect(stub.getAllLabEqDbs()).toBeTruthy();
+    expect(stub.duplicateLabEqDb("1")).toBeTruthy();
+    expect(stub.getExisitingLabEqDbData("1")).toBeTruthy();
+    expect(stub.hardDeleteLabEqDb("1")).toBeTruthy();
+  });
+
 });
 
-export class LabEqDbServiceStub extends CrudServiceStub {
-  static provide() { return { provide: LabEqDbService, useFactory: () => new LabEqDbServiceStub() } }
-
-  getAllLabEqDbs() { return of([]); }
-  duplicateLabEqDb(id: string) { return of(undefined); }
-  getExisitingLabEqDbData(newLabEqDbText: string, id?: string) { return of(undefined); } 
-  hardDeleteLabEqDb(id: string) { return of(undefined) } 
-}

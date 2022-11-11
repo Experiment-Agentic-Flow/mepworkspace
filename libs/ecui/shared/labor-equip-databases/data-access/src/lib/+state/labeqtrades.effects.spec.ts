@@ -22,9 +22,9 @@ import {
   LabEqTradeHardDelete,
   LabEqTradeHardDeleted,
   LabEqTradeHardDeleteError,
-  LabEqTradeEdit,
-  LabEqTradeEdited,
-  LabEqTradeEditError,
+  LabEqTradeUpdate,
+  LabEqTradeUpdated,
+  LabEqTradeUpdateError,
   LabEqTradeDelete,
   LabEqTradeDeleted,
   LabEqTradeDeleteError,
@@ -105,15 +105,15 @@ describe(LabEqTradesEffects.name, () => {
     });
   });
 
-  describe('editLabEqTrade$', () => {
+  describe('updateLabEqTrade$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(LabEqTradesService);
       const LabEqTrade = new LabEqTradeDto();
       const patch = new JsonPatch();
       spyOn(serviceStub, 'update').and.returnValue(of(LabEqTrade) as any);
 
-      actions = hot('-a-|', { a: new LabEqTradeEdit(LabEqTrade, patch) });
-      expect(effects.editLabEqTrade$).toBeObservable(hot('-a-|', { a: new LabEqTradeEdited(LabEqTrade) }));
+      actions = hot('-a-|', { a: new LabEqTradeUpdate(LabEqTrade, patch) });
+      expect(effects.updateLabEqTrade$).toBeObservable(hot('-a-|', { a: new LabEqTradeUpdated(LabEqTrade) }));
     });
 
     it('should emit an appropriate action error', () => {
@@ -123,9 +123,9 @@ describe(LabEqTradesEffects.name, () => {
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
       spyOn(serviceStub, 'update').and.returnValue(response as any);
 
-      actions = hot('-a-|', { a: new LabEqTradeEdit(LabEqTrade, patch) });
-      expect(effects.editLabEqTrade$).toBeObservable(
-        hot('-a-|', { a: new LabEqTradeEditError({ id: undefined, error: { error: 'Error' } as HttpErrorResponse }) })
+      actions = hot('-a-|', { a: new LabEqTradeUpdate(LabEqTrade, patch) });
+      expect(effects.updateLabEqTrade$).toBeObservable(
+        hot('-a-|', { a: new LabEqTradeUpdateError({ id: undefined, error: { error: 'Error' } as HttpErrorResponse }) })
       );
     });
   });

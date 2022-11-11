@@ -1,137 +1,270 @@
-<div *ngIf="featureRateTablesAndCrews">
-<div class="container-fluid w-100s m-0 p-0" *transloco="let tl;" (click)="onClick();">
-  <div id="div-labeqdb-table" class="box-system">
-    <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
-      <div id="labeqdbs-title" class="title">
-        {{tl('labeqratetable.title')}}
-      </div>
-      <!--
-      <div id="labeqdb-buttons" class="button-container">
-        <ng-container *ngIf="showFind">
-          <div *ngIf="true" class="text-input-wrapper">
-            <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
-              [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-              [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
-              [backgroundColor]="'white'" [divWidth]="'300px'">
-            </text-input>
+<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
+  <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
+    <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
+      <!-- Button is 2/3 of menu width -->
+        <div class="col-auto ml-4" style="width:240px;">
+          <bs-combo-box
+            [id]="list-of-tables"
+            fontSize="14px"
+            [placeholder]="tableListlogic.showPlaceHolders ? (tableListlogic.placeHolder || tableListlogic.label) : ''"
+            [disabled]="disabled"
+            [isCssNoBorder]="tableListlogic.noBorder"
+            [isSvgIcon]="false"
+            icon="arrow_drop_down"
+            iconSize="24px"
+            height="37px"
+            width="100%"
+            menuWidth="100%"
+            [itemsSource]="tableListlogic.comboBoxSource"
+            [selectedValue]="tableListlogic.comboBoxSelectedId"
+            (onItem)="tableListlogic.onComboChanged({'id': $event})"
+          >
+          </bs-combo-box>
+        </div>
+        <icon-button *ngFor="let item of toolbarHelper.items" 
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            (onButton)="onToolbarButton(item.id)">
+        </icon-button>
+        <icon-button 
+            [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
+            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
+        </icon-button>
+        <ng-container *ngIf="findState.findIsExpanded">
+          <div style.margin-right="20px">
+            <text-input
+              #findTextInput
+              [id]="'find-text-input'"
+              [textInput]="findState.findLogic"
+              [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
+              [isCssMedium]="true"
+              [inheritBackground]="false"
+              [isCssNoBorder]="false"
+              [dontCompleteWhenLoseFocus]="true"
+              (onKey)="findTextOnKeyUp($event)"
+              (escape)="findTextInputEscaped()"
+              (initialized)="findTextInput.autoFocus(false)"
+              [isBubbleErrorToolTip]="true"
+              [maxLength]="undefined"
+              [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false"
+              [escapeKeyReverts]="false"
+              [backgroundColor]="'white'"
+              [divWidth]="'300px'"
+              leftIcon="search"
+            ></text-input>
           </div>
-          <div class="toolbar-button">
-            <icon-button [icon]="'chevron_down'" [id]="'findNext'" [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()">
+            <icon-button *ngFor="let item of toolbarHelper.findItems" 
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
-          </div>
-          <div class="toolbar-button">
-            <icon-button [icon]="'chevron_up'" [id]="'findPrevious'" [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()">
-            </icon-button>
-          </div>
-          <div class="toolbar-button">
-              <icon-button icon="common:matchcase" id="matchcase" [isSvgIcon]="true" [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [pressed]="matchCase">
-            </icon-button>
-          </div>
-          <div class="toolbar-button">
-            <icon-button icon="common:matchwholeword" id="matchwholeword" [isSvgIcon]="true" [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [pressed]="findMatchWholeWord">
-            </icon-button>
-          </div>
         </ng-container>
-        <div class="toolbar-button">
+        <div class="row" style="position: absolute; right: 5px;">
           <icon-button
-            id="find-button"
-            icon="search"
-            class="library-icon"
-            title="{{ 'costLibrary.find' | transloco }}"
-            (onButton)="toggleFind()"
-            [pressed]="showFind"
-            [disabled]="! haveAnyDatabases"
-          ></icon-button>
+              [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
+              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
+          </icon-button>
         </div>
-        <div class="toolbar-button">
-          <icon-button
-            id="duplicate-button"
-            icon="content_copy"
-            class="library-icon"
-            title="{{ 'duplicate' | transloco }}"
-            (onButton)="duplicateSelectedLabEqDb()"
-            [disabled]="! selectedLabEqDbId"
-          ></icon-button>
+  </div>
+
+        <!-- calculateHeight sets grid height -->
+    <div #gridDiv id="gridDiv" class="row">
+        <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
+            <!-- [commandExecuter]="commandExecuter" -->
+            <twine-spreadsheet
+            #spreadsheet
+            [customUnitEditor]="customUnitEditor"
+            [customAutoCompleteEditor]="customAutoCompleteEditor"
+            [viewState]="viewState"
+            (gridSelectionChanged)="spreadSheetSelectionChanged()"
+            (commandExecuted)="spreadSheetSelectionChanged()"
+            [isChoosable]="isChoosable"
+            (cellClicked)="gridCellClicked($event)"
+            (cellDblClicked)="gridCellDblClicked($event)"
+            (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
+            (rowHeaderClicked)="gridRowHeaderClicked($event)"
+            (commandKeyPressed)="gridCommandKeyPressed($event)"
+            (clipboardChanged)="gridClipboardChanged()"
+            (menuItemSelected)="menuItemClicked($event)"
+            (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+            >
+            Loading Spreadsheet...
+            </twine-spreadsheet>
         </div>
-        <div class="toolbar-button">
-          <icon-button
-            id="delete-button"
-            icon="delete"
-            class="library-icon"
-            title="{{ 'delete' | transloco }}"
-            (onButton)="deleteSelectedLabEqDb()"
-            [disabled]="! selectedLabEqDbId"
-          ></icon-button>
+        <div *ngIf="showSidePanel" class="row col-auto">
+            <div class="col">
+              <side-panel
+                  #sidePanel
+                  id="sidePanel"
+                  class="drop-shadow-left"
+                  width="400"
+                  [title]="sidePanelTitle"
+                  style="top: 0px; right: 0;"
+                  backgroundColor="#FFFFFF"
+                  [isFocusedClosedButton]="false"
+                  [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
+                  (close)="onCloseSidePanel()"
+              >
+                <ng-container>
+                  <div *ngIf="activeSidePanelIsInfo"> 
+                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0">
+                        <!-- <h1 style="font-size: 20px"> -->
+                          <text-input
+                            [id]="rateTableNameInputId"
+                            #rateTableNameTextInput
+                            [textInput]="rateTableNameLogic"
+                            label="{{ tl('labeqratetable.rateTableNameLabel') }}"
+                            [includeMagicLabel]="true"
+                            [alwaysShowLabel]="true"                            
+                            [isCssMedium]="true"
+                            [isCssNoBorder]="true"
+                            [isBubbleErrorToolTip]="true"
+                            [maxLength]="maxLengthRateTableName + 1"
+                            placeHolder="{{ tl('labeqratetable.rateTableNameLabel') }}"
+                            [title]="toolTipRateTableName"
+                            [escapeKeyReverts]="true"
+                            [restoreFocusOnError]="false"
+                            [simulateNextInputControlOnEnter]="false"
+                            (editingComplete)="changeRateTableName()"
+                            (keyup)="onKeyUpRateTableName($event)"
+                            [asterisk]="true"                            
+                          >
+                          </text-input>
+                        <!-- </h1> -->
+                      </div>
+                      <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
+                        <i
+                          class="ticons ticons-edit estimate-settings-edit"
+                          tabindex="0" (click)="beginEditRateTableName()" click-on-enter-or-space
+                        ></i>
+                      </div>
+                    </div>                  
+                  </div>
+
+                  <div *ngIf="activeSidePanelIsTradePieceList"> 
+                    <tradepiecelist-sidepanel 
+                      [tradePieceList]="tradeCheckboxes"
+                      [labEqType]="labEqType"
+                      [allChecked]="includeAllTrades"
+                      (checkBoxChanged)="onTradeChecked($event)"
+                    ></tradepiecelist-sidepanel>
+                  </div>
+
+                  <div *ngIf="activeSidePanelIsBaseRate"> 
+                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0">
+                        <!-- <h1 style="font-size: 20px"> -->
+                          <text-input
+                            [id]="baseRateNameInputId"
+                            #baseRateNameTextInput
+                            [textInput]="baseRateNameLogic"
+                            label="{{ tl('labeqratetable.baseRateNameLabel') }}"
+                            [includeMagicLabel]="true"
+                            [alwaysShowLabel]="true"                            
+                            [isCssMedium]="true"
+                            [isCssNoBorder]="true"
+                            [isBubbleErrorToolTip]="true"
+                            [maxLength]="maxLengthBaseRateName + 1"
+                            placeHolder="{{ tl('labeqratetable.baseRateNameLabel') }}"
+                            [title]="toolTipBaseRateName"
+                            [escapeKeyReverts]="true"
+                            [restoreFocusOnError]="false"
+                            [simulateNextInputControlOnEnter]="false"
+                            (editingComplete)="changeBaseRateName()"
+                          >
+                          </text-input>
+                        <!-- </h1> -->
+                      </div>
+                    </div>                  
+                  </div>
+
+
+                </ng-container>
+              </side-panel>
+            </div>
+            <div class="col-auto">
+            <panel-toolbar
+                [sidePanelVisible]="sidePanel.isVisible"
+                [items]="panelToolbarHelper.items"
+                [expandCollapseTitles]="expandCollapseTitles"
+                (itemClicked)="onPanelTooblarItem($event)"
+            ></panel-toolbar>
+            </div>
         </div>
-        <div class="toolbar-button">
-          <icon-button
-            id="edit-button"
-            icon="edit"
-            class="library-icon"
-            title="{{ 'edit' | transloco }}"
-            (onButton)="editSelectedLabEqDb()"
-            [disabled]="! selectedLabEqDbId"
-          ></icon-button>
-        </div>
-        <div class="button-wrapper">
-          <primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
-            (onButton)="onShowCreateModal()" [disabled]="snackBarIsOpen || hasLabEqDbError">
-          </primary-button>
-        </div>
-      </div>
-      -->
     </div>
-    <!--
-    <div class="row align-items-center w-100 header-row">
-      <div id="labeqdb-label" class="col-8 name-header ml-4" data-toggle="tooltip" data-placement="top"
-        title="{{ tl('name') }}">
-        {{ 'name' | transloco }}
+
+    <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
+        
+    <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
+      [style]="chooseModalStyle" #chooseModal>
+      <!-- <twineworkspace-choose-box
+          #chooseBox
+          [id]="'choose-box'"
+          [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
+          [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
+          (close)="chooserClose($event)">
+      </twineworkspace-choose-box> -->
+    </twineworkspace-bs-component-modal>
+  </div>
+
+  <div *ngIf="displayingDeletedRateTablePanel" class="col row-header h-100">
+    <div
+      class="modal-content flex-column"
+      style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px;"
+      id="deleted-modal"
+    >
+      <div class="modal-title flex-column">{{ tl('labeqratetable.deletedRateTable.title') }}</div>
+      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('labeqratetable.deletedRateTable.para') }}</div>
+      <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
+        <primary-button
+          text="{{tl('ok')}}"
+          title="{{tl('ok')}}"
+          (onButton)="router.navigate([rateTablesUrl])"
+          isButtonMedium="true"
+          width="112px"
+          height="32px"
+          borderRadius="2px"
+        >
+        </primary-button>
       </div>
-      <div id="Date-Modified-label" class="col-3 last-modified-header ml-4" data-toggle="tooltip" data-placement="top"
-        title="{{ tl('lastModified') }}">
-        {{ 'lastModified' | transloco }}
-      </div>
-      <div class="col-1"></div>
     </div>
-    <div class="container" [style.height]="'calc(100vh - 200px)'" style="overflow:auto;" *ngIf="databasesLoaded">
-      <div class="row align-items-center w-100 m-0"
-        *ngFor="let labEqDb of allLabEqDbs; let i = index">
-        <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
-          (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)">
-        </twineworkspace-labeqdb-row>
-      </div>
-    </div>
-    -->
-    <twineworkspace-spinner [loading]="!rateTablesLoaded"></twineworkspace-spinner>
   </div>
 </div>
-<!--
-<twineworkspace-bs-component-modal 
-  [id]="'new-labeq-database-modal'" 
-  #newLabEqDbModal
-  [style]="newLabEqDbModalStyle"
-  >
-  <div class="d-flex flex-column dialog justify-content-between">
-    <div class="row">
-      <div class="col">
-        <div class="row justify-content-between">
-          <div class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewLabEqDbCancel()" tabindex="0" (keydown)="onCloseKeyDown($event)">
-            <div class="dialog-x">&times;</div>
-          </div>
-        </div>
-        <div class="dialog-label row">Name</div>
-        <input class="dialog-text-input row" type="text" id="new-labeqdb-name-input" [maxLength]="nameMaxLength" 
-              autocomplete="off" (input)="onChangeNewLabEqDbName()" (keydown)="onNewLabEqNameKeyDown($event)">
-        <div class="dialog-text-input-error row" id="new-labeqdb-name-input-error"></div>
-      </div>
-    </div>
-    <div class="row justify-content-end">
-      <button class="dialog-cancel-button" (click)="onNewLabEqDbCancel()">Cancel</button>
-      <button class="dialog-ok-button" (click)="onNewLabEqDbOK()">Create</button>
-    </div>
-  </div>
+
+<twineworkspace-spinner [loading]="rateTableIsLoading"></twineworkspace-spinner>
+
+<bs-confirm-modal
+  #confirmModal
+  [id]="'bs-confirm'"
+  [showInput]="false"
+  (okClicked)="confirmModalOk()"
+  (cancelClicked)="confirmModalCancel()"
+  [isBubbleErrorToolTip]="true"
+></bs-confirm-modal>
+
+
+<!-- <twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle" (onKeyUp)="onKeyUpGridOptions($event)">
+  <grid-options-popup
+    #gridOptionsPopup
+    [gridOptions]="gridOptions"
+    (close)="closeGridOptionsModal($event)"
+  ></grid-options-popup>
+</twineworkspace-bs-component-modal> -->
+
+<twineworkspace-bs-component-modal [id]="'table-modal'" #tableModal [style]="tableModalStyle">
+  <table-popup
+    #tablePopup
+    (close)="closeTableModal($event)"
+  ></table-popup>
 </twineworkspace-bs-component-modal>
--->
-</div>
+
+<!-- (repricedItemDetails)="repricedItemDetails($event)"  -->
+
+<!-- <twineworkspace-bs-component-modal [id]="'cost-center-modal'" [backgroundColor]="'#FFFFFF'"
+  [style]="selectModalStyle" [class]="['p-4']" #selectModal>
+  <twineworkspace-select-dialogue #selectDialog [id]="'cost-center-dialog'"
+    (close)="hideSelectDialog()" (applyClicked)="selectPopupApplyClicked($event)">
+  </twineworkspace-select-dialogue>
+</twineworkspace-bs-component-modal> -->
+
+<bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="simplePopupOk()"></bs-simple-modal>

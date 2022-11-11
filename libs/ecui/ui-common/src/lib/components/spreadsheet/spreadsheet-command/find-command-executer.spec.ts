@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { FindCommandExecuter } from "./find-command-executer";
 import { CommandState } from "../../ui-commands/services/command-router";
-import { SnackbarService } from "../../snackbar/snackbar.service";
+//import { SnackbarService } from "../../snackbar/snackbar.service";
 import { ViewState } from "../view/view-state";
-import { FindState, FindCommandNames } from "@hcworkspace/ecui/ui-common";
+import { FindState, FindCommandNames, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+//import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+//import { TranslocoService } from '@ngneat/transloco';
+//import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 describe('FindCommandExecuter', () => {
   let findState: FindState;
@@ -12,41 +16,50 @@ describe('FindCommandExecuter', () => {
   let currentColumn = 0;
 
   beforeEach(() => {
-    findState = new FindState();
-    executer = new FindCommandExecuter(findState, undefined, undefined);
+    findState = new FindState(undefined);
+    executer = new FindCommandExecuter(findState);
     findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
     findState.getRowCount = () => { return 2};
     findState.getColumnCount = () => { return 2};
     findState.getFindStartAt = () => { return {rowIndex: currentRow, columnIndex: currentColumn}};
-    findState.textWasFoundAt = (r: number, c: number) => { currentRow = r; currentColumn = c; };
+    findState.textWasFound = (r: number, c: number) => { currentRow = r; currentColumn = c; };
 
-    // const snackBarServiceStub = <any>{
-    //   show() {},
-    //   clearEntry() {},
+    const snackBarServiceStub = <any>{
+       show() {},
+       clearEntry() {},
+    };
+
+    // const translocoServiceStub: TranslocoService = <any>{
+    //   translate() { return ""},
     // };
 
-    // TestBed.configureTestingModule({
-    //   providers: [
+   TestBed.configureTestingModule({
+    imports: [
+      // TranslocoTestingModule,
+      // TranslocoLocaleModule.init(), 
+    ],
+    providers: [
+    // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+    // { provide: TranslocoService, useFactory: () => translocoServiceStub },
     //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
-    //   ]
-    // }).compileComponents();
+    ]
+    }).compileComponents();
   });
 
   it('should be created', () => {
     expect(executer).toBeDefined();
 
     // call the initial functions
-    findState = new FindState();
-    executer = new FindCommandExecuter(findState, undefined, undefined);
+    executer = new FindCommandExecuter(findState);
     let rowCount = executer.findState.getRowCount();
     executer.findState.getColumnCount();
     executer.findState.getFindStartAt();
-    executer.findState.textWasFoundAt(0, 0);
+    executer.findState.textWasFound(0, 0);
     executer.findState.getCellTextAt(0, 0);
     executer.findState.getCellTextAt(0, 0);
     executer.findState.executeCommand("");
-    executer.findState.findTextEscaped();
-    expect(rowCount).toBe(0);
+    executer.findState.findTextInputEscaped();
+    expect(rowCount).toBe(2);
      
   });
 
@@ -58,20 +71,20 @@ describe('FindCommandExecuter', () => {
     executer.queryFindPrevious(undefined);
     executer.queryFindPrevious(state);
 
-    executer.queryFind(undefined);
-    executer.queryFind(state);
-    executer.executeFind();
+    executer.queryToggleFind(undefined);
+    executer.queryToggleFind(state);
+    executer.executeToggleFind();
     expect(findState.findIsExpanded).toBe(true);
 
-    executer.queryFindMatchCase(undefined);
-    executer.queryFindMatchCase(state);
-    executer.executeFindMatchCase();
-    expect(findState.findMatchCase).toBe(true);
+    executer.queryMatchCase(undefined);
+    executer.queryMatchCase(state);
+    executer.executeMatchCase();
+    expect(findState.matchCase).toBe(true);
 
-    executer.queryFindMatchWholeWord(state);
-    executer.queryFindMatchWholeWord(undefined);
-    executer.executeFindMatchWholeWord();
-    expect(findState.findMatchWholeWord).toBe(true);
+    executer.queryMatchWholeWord(state);
+    executer.queryMatchWholeWord(undefined);
+    executer.executeMatchWholeWord();
+    expect(findState.matchWholeWord).toBe(true);
   });
 
   it('should loadFindState with ViewState', () => {
@@ -82,7 +95,7 @@ describe('FindCommandExecuter', () => {
   });
     
   it('should findTextIn', () => {
-    let found = executer.findState.findTextIn("hello", "hell", false, false);
+    let found = FieldUtils.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
 
     // moved to FieldUtils spec file
@@ -131,25 +144,25 @@ describe('FindCommandExecuter', () => {
     viewState.loadFindState(executer.findState);
     expect(executer.findState.getCellTextAt).toBeDefined();
 
-    executer.findState.isPressed(FindCommandNames.Find);
-    executer.findState.isPressed(FindCommandNames.FindMatchCase);
-    executer.findState.isPressed(FindCommandNames.FindMatchWholeWord);
-    executer.findState.isDisabled(FindCommandNames.FindNext);
-    executer.findState.isDisabled(FindCommandNames.FindPrevious);
+    executer.findState.isPressed(FindCommandNames.ToggleFind);
+    executer.findState.isPressed(FindCommandNames.MatchCase);
+    executer.findState.isPressed(FindCommandNames.MatchWholeWord);
+    //executer.findState.isDisabled(FindCommandNames.FindNext);
+    //executer.findState.isDisabled(FindCommandNames.FindPrevious);
 
-    executer.findState.executeFindCommand(FindCommandNames.Find);
-    executer.findState.executeFindCommand(FindCommandNames.FindMatchCase);
-    executer.findState.executeFindCommand(FindCommandNames.FindMatchWholeWord);
+    executer.findState.executeFindCommand(FindCommandNames.ToggleFind);
+    executer.findState.executeFindCommand(FindCommandNames.MatchCase);
+    executer.findState.executeFindCommand(FindCommandNames.MatchWholeWord);
     executer.findState.executeFindCommand(FindCommandNames.FindNext);
     executer.findState.executeFindCommand(FindCommandNames.FindPrevious);
 
-    executer.findState.textWasFoundAt(0, 0);
+    executer.findState.textWasFound(0, 0);
     executer.findState.isRowVisible (0);
     executer.findState.isColumnVisible (0);
     executer.findState.getCellTextAt (0, 0);
 
-    executer.findState.findTextOnKeyUp({ key: "F3"} as KeyboardEvent);
-    executer.findState.findTextOnKeyUp({ key: "Enter", shiftKey: true} as KeyboardEvent);
+    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.F3} as KeyboardEvent);
+    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.Enter, shiftKey: true} as KeyboardEvent);
   });
 
   afterAll(() => {
