@@ -6,7 +6,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { LabEqDbsEffects } from './+state/labeqdb.effects';
 import { LabEqDbsFacade } from './+state/labeqdb.facade';
 import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config';
-import { LabEqDbService } from './services/labeqdbs.service';
+import { LabEqDbService } from './services/labeqdb.service';
 import { LabEqDbDto } from './models/dto/labeqdbdto';
 
 @NgModule({
