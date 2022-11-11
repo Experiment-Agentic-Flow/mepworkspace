@@ -72,11 +72,11 @@
   user-select: none;
 }
 
-::ng-deep #assembliesGrid .dx-sortable-dragging .dx-datagrid {
+:host ::ng-deep #assembliesGrid .dx-sortable-dragging .dx-datagrid {
   border-style: dashed;
   border-width: 1px;
   border-color: $col_trimble_blue;
-  background-color: $col_blue_pale_2;
+  background-color: $col_gray_neutral_light;
   tr.dx-row.dx-data-row{
     border: none;
   }
