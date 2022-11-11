@@ -263,29 +263,22 @@ describe('ProjectsComponent', () => {
       expect(createSpy).toHaveBeenCalled();
     });
 
-    it('should enable selectProject when a project is selected', () => {
-      fixture.detectChanges();
-      component.isNoProjectSelected$.next(false);
+    [
+      true,
+      false
+    ].forEach((scenario) => {
+      it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
+        fixture.detectChanges();
+        component.isNoProjectSelected$.next(scenario);
 
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
+        component.setProjectToolbarItems();
+        component.setToolbarOrder();
 
-      const item = component.toolbarItems.find((x) => x.template === 'selectAction');
+        const item = component.toolbarItems.find((x) => x.template === 'selectAction');
 
-      expect(item.disableItem$.value).toBe(false);
-    });
-
-    it('should disable selectProject when no project is selected', () => {
-      fixture.detectChanges();
-      component.isNoProjectSelected$.next(true);
-
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
-
-      const item = component.toolbarItems.find((x) => x.template === 'selectAction');
-
-      expect(item.disableItem$.value).toBe(true);
-    });
+        expect(item.disableItem$.value).toBe(scenario);
+      });
+    })
 
     it('should set the tooltipText for editItem and selectItem', () => {
       component.projectsGrid = projectsGridStub;
