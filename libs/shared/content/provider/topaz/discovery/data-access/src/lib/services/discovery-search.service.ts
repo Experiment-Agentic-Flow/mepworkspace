@@ -12,13 +12,18 @@ import {
   DiscoverySearchFilter,
   DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
+
+  componentClassifications(classification: string, searchOptions: DiscoverySearchFilter) {
+    const url = `${this.config.topazDiscoveryURI}/productClassifications?classifyBy=${classification}`;
+    return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
+  }
 
   search(
     pageNumber: number,

@@ -3,7 +3,8 @@ import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
 import { Subject, from, Observable, of } from 'rxjs';
 import { distinctUntilChanged } from 'rxjs/operators';
-
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Subject, from, Observable, of } from 'rxjs';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
 @Injectable({

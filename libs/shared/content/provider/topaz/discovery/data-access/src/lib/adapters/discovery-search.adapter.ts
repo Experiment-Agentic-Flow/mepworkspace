@@ -1,25 +1,25 @@
-import { Injectable } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
-import { DiscoverySearchService } from '../services/discovery-search.service';
-import { SharedContentProviderTopazDiscoveryDataAccessModule } from '../shared-content-provider-topaz-discovery-data-access.module';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
   PagedSearchResults,
   ResultFilterCategory,
+  SearchFilterCategory
 } from '@hcworkspace/shared/content-search/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import {
   DiscoveryItemResponse,
   DiscoveryPropertyFilter,
-  DiscoverySearchFilter,
+  DiscoverySearchFilter
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { Guid } from 'guid-typescript';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { DiscoverySearchService } from '../services/discovery-search.service';
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = false;
+  filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
@@ -110,5 +110,90 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         text: searchText,
       },
     } as DiscoverySearchFilter;
+  }
+
+  loadFilterCategories(): Observable<SearchFilterCategory[]> {
+    const drilldownFilters = [
+      {
+        filterKey: 'componentGroup',
+        filterHeading: 'Component Group',
+        filterValue: undefined,
+        id: Guid.create().toString(),
+        hasChildren: true,
+      },
+      {
+        filterKey: 'manufacturerName',
+        filterHeading: 'Manufacturer ',
+        filterValue: undefined,
+        id: Guid.create().toString(),
+        hasChildren: true,
+      },
+    ];
+    return of(<any>drilldownFilters);
+  }
+
+  loadFilterSubCategories(
+    filterKey: string,
+    filterValue: any,
+    parentCategories: SearchFilterCategory[] = []
+  ): Observable<any[]> {
+    const searchOptions = <DiscoverySearchFilter>{
+      filters: [
+        {
+          property: 'ContinentCode',
+          values: ['NA'],
+        },
+        {
+          property: 'TradeDisciplines',
+          values: ['electrical'],
+        },
+      ],
+    };
+
+    let subCategoryKey: string;
+    let subCategoryHasChildren = true;
+    console.log({ filterKey, filterValue, parentCategories});
+
+    // Add the currently selected category
+    if (filterKey && filterValue) {
+      searchOptions.filters.push({ property: filterKey, values: filterValue });
+    }
+
+    // Add previously selected categories as filters
+    const subCategories = parentCategories.filter((x) => !!x.filterValue);
+    if (subCategories.length > 0) {
+      const existingSubCategoryFilters = subCategories.map((category) => {
+        return {
+          property: category.filterKey,
+          values: category.filterValue,
+        };
+      });
+      searchOptions.filters.push(...existingSubCategoryFilters);
+
+      switch (filterKey) {
+        case 'componentGroup':
+          subCategoryKey = 'productClass';
+          break;
+        case 'productClass':
+          subCategoryKey = 'productType';
+          subCategoryHasChildren = false;
+          break;
+      }
+    }
+
+    return this.discoverySearchService.componentClassifications(subCategoryKey || filterKey, searchOptions).pipe(
+      map((response) => {
+        const subCategories = response.classifications.items.map((classification) => {
+          return {
+            id: Guid.create().toString(),
+            filterHeading: classification,
+            filterKey: response.classifyBy,
+            filterValue: [classification],
+            hasChildren: subCategoryHasChildren,
+          } as SearchFilterCategory;
+        });
+        return subCategories;
+      })
+    );
   }
 }
