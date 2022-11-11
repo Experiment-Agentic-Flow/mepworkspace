@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
+import * as cloneDeep from 'lodash/cloneDeep';
 
 import {
   ApplicationSettingsConfig,
@@ -79,21 +80,29 @@ export class RegionSelectionComponent implements OnInit {
         this.improveIndustrySelectionEnabled = isEnabled;
       });
 
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
-    }
-
-    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
-      this.applicationSettingsModel.industry = applicationSettings.industry;
-      this.applicationSettingsModel.region = applicationSettings.region;
-      this.applicationSettingsModel.selectedIndustries = applicationSettings.selectedIndustries || [];
-      this.isRegionSaved = !!applicationSettings.region;
-      this.isIndustrySaved = !!applicationSettings.industry;
+    this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
+      for (const industry in DiscriminatorIndustry) {
+        if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
+          const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+          this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+        }
+      }
     });
 
-    if ((!this.applicationSettingsModel.selectedIndustries || this.applicationSettingsModel.selectedIndustries.length < 1) 
-      && this.applicationSettingsModel.industry){
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
+      const appSettings = cloneDeep(applicationSettings);
+      this.applicationSettingsModel.industry = appSettings.industry;
+      this.applicationSettingsModel.region = appSettings.region;
+      this.applicationSettingsModel.selectedIndustries = appSettings.selectedIndustries || [];
+      this.isRegionSaved = !!appSettings.region;
+      this.isIndustrySaved = !!appSettings.industry;
+    });
+
+    if (
+      (!this.applicationSettingsModel.selectedIndustries ||
+        this.applicationSettingsModel.selectedIndustries.length < 1) &&
+      this.applicationSettingsModel.industry
+    ) {
       this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
     }
 

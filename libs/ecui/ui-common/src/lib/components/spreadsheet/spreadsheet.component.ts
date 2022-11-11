@@ -34,11 +34,11 @@ import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadshee
 import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
-import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
+import { StateService } from '../../application-services/state.service';
 
 export interface AutoCompleteCustomEditor {
   getTextLogic: (fieldName: string) => TextInputLogic;
@@ -98,7 +98,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // TODO: Strange thing is More may not show up after changing view
   hoveringColumnFieldName: string;
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
   gridWrapper: FlexGridUpdatableWrapper;
@@ -139,7 +138,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.userAppData.value.gridSettings.gridOptions = gridOptions;
-    this.appSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+    this.stateService.saveUserSettings(this.userAppData.toDto());
   }
   
   getGridOptions(): GridOptions {
@@ -166,11 +165,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private licenseFacade: LicenseFacade,
     //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private stateService: StateService
   ) {
-    this.appSettingsFacade.userAppData$.subscribe(userAppDataDto => {
-      this.userAppData.loadFromDto(userAppDataDto);
-    });
+
+    if (this.stateService) {
+      this.stateService.userSettings$.subscribe(userAppDataDto => {
+        this.userAppData.loadFromDto(userAppDataDto);
+      });
+    }
 
     this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -1048,11 +1050,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    const columnInfo = this.getSelectedColumnInfo();
-
-    if ( ! columnInfo) {
-      return;
-    }
+    const columnInfo = this.getSelectedColumnInfo();    
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
@@ -1074,6 +1072,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     } else {
       switch (event.key) {
         case KeyboardEventKey.Escape: {
+          if ( ! columnInfo) {
+            return;
+          }
           if (this.isBooleanEditor(columnInfo) || this.isAutoCompleteEditor(columnInfo) || this.isUnitEditor(columnInfo)) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
           }
@@ -1109,6 +1110,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
         case KeyboardEventKey.ArrowUp:
         case KeyboardEventKey.ArrowDown:
+          if ( ! columnInfo) {
+            return;
+          }
           if ((this.columnUsesCustomEditor(columnInfo)) && this.customEditorIsActive) {
             event.stopPropagation();
             event.preventDefault();
@@ -1155,6 +1159,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         default:
           if (this.textEditorIsActive || this.customEditorIsActive) {
             break;
+          }
+
+          if ( ! columnInfo) {
+            return;
           }
 
           const isSpace = event.key === KeyboardEventKey.Space;
@@ -1766,10 +1774,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.printName = name;
     this.printFunctors = functors;
 
-    this.printOption.showGridlines = false;
-    this.printModal.show();
+    if (this.printOption && this.printModal) {
+        this.printOption.showGridlines = false;
+        this.printModal.show();
+    }
+
     const elem = document.getElementById('print-okButton');
-    if (elem) elem.focus();
+    if (elem) 
+      elem.focus();
   }
 
   onPrintClose(showGridlines: boolean) {
@@ -1795,7 +1807,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.clipboardModal.hide();
     if (!value) {
       this.userAppData.value.settings[SpreadsheetComponent.keyContAskClipboardFF] = true;
-      this.appSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+      if (this.stateService)
+        this.stateService.saveUserSettings(this.userAppData.toDto());
     }
   }
 }

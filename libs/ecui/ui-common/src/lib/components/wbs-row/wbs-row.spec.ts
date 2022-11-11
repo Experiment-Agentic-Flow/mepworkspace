@@ -358,12 +358,14 @@ describe(WbsRowComponent.name, () => {
   });
 
   it('should select a choice from the dropdown', () => {
-    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id);
+    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id) as HTMLInputElement;
     elem.id = 'tab2content';
     //spyOn(document,'getElementById').and.returnValue(elem).calls.reset();
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
+    expect(elem.select).toBeTruthy();
+    expect(comp.escKeyPressed).toBeFalsy();
     comp.unassignText = '(Unassigned)';
     comp.isItemExplorer = true;
     comp.selectWbs('3', '(Unassigned)');
@@ -493,8 +495,15 @@ describe(WbsRowComponent.name, () => {
 
     const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;    
     comp.isItemExplorer = true;
+    comp.escKeyPressed = true;
     comp.onkeydown(event);
     expect(comp.unassignText).toBeTruthy();
+    expect(comp.droplists[1]).toEqual(null);
+    expect(comp.isTypeSelected).toBeTruthy();
+
+    const spy = spyOn(comp,'initDropDown');
+    comp.onkeydown({ key: KeyboardEventKey.Enter, target:document.getElementById(`wbs2`) as EventTarget } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
 
     const wt0 = new WbsTypeVM();
     wt0.id = '1';
@@ -607,6 +616,7 @@ describe(WbsRowComponent.name, () => {
   it('should loose focus', () => {
     comp.collapseLists = undefined;
     comp.loseFocus({} as FocusEvent, '2');
+    expect(comp.escKeyPressed).toBeFalsy();
 
     comp.collapseLists = new EventEmitter();
     fixture.detectChanges();

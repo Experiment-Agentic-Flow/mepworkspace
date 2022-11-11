@@ -4,7 +4,7 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -34,6 +34,7 @@ import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/t
 import { OrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/order-notification-cell-template.component';
 import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 
 export const projectRoutes: Route[] = [
   {
@@ -71,7 +72,7 @@ export const projectRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
-    SharedProjectsFeatureModule,
+    SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
     TranslocoLocaleModule.init(),
@@ -84,7 +85,7 @@ export const projectRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -108,7 +109,8 @@ export const projectRoutes: Route[] = [
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
-    BomBreadcrumbsService
+    BomBreadcrumbsService,
+    BomOrderCalculationService,
   ],
 })
 export class SxuiProcurementProjectsFeatureModule {}

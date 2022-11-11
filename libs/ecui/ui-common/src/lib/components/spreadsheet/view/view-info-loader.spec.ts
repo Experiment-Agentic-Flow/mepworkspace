@@ -3,7 +3,7 @@ import { waitForAsync, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { ViewInfoLoader } from './view-info-loader';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../../application-services/state.service";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
@@ -13,9 +13,9 @@ describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
 
     beforeEach(waitForAsync(() => {
-        const settingsServiceFacade = <any>{
-            get userAppData$() { return of({}); },
-            saveUserAppSettings: () => { }
+        const stateServiceFacade = <any>{
+            get userSettings$() { return of({}); },
+            saveUserSettings: () => { }
         }
 
         const projectViewServiceStub = <any>{
@@ -27,14 +27,14 @@ describe('ViewInfoLoader', () => {
         TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [
-                { provide: ApplicationSettingsFacade, useFactory: () => settingsServiceFacade },
+                { provide: StateService, useFactory: () => stateServiceFacade },
                 { provide: ProjectViewService, useFactory: () => projectViewServiceStub }
             ]
         }).compileComponents();
     }));
 
     beforeEach(() => {
-        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(ApplicationSettingsFacade));
+        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(StateService));
         subject.projectViewService = TestBed.inject(ProjectViewService);
     });
 

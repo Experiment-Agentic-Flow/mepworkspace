@@ -9,6 +9,8 @@ import {
   Assembly,
   CostCenterService,
   WbsTypesSelected,
+  CostLibrariesFacade,
+  CostLibraryDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -36,11 +38,10 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
-import { forkJoin, throwError } from 'rxjs';
+import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -72,6 +73,7 @@ import {
   SnackbarService,
   TrackableChangeUpdate,
   BsComponentModalComponent,
+  DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -83,6 +85,8 @@ import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { StateService } from '../../application-services/state.service';
+import { LabEqCrewDto, MockLabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -102,6 +106,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
   @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
   @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
+  @ViewChild('mergeModal') mergeModal: BsComponentModalComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -159,6 +164,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addingCostCenter: boolean;
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
   isLeftMenuExpand = false;
+
+  mergeClLists: DropdownItem[] = [];
+  costLibraries: CostLibraryDto[] = [];
+  loadLibraries = true;
+  selectedItem;
+
+  private unsubscribe = new Subject<void>();
 
   costLibraryItemsImportOptions: ImportOptions = new ImportOptions();
 
@@ -239,12 +251,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //private formulaService: FormulaService,
     private chipPanelService: ChipPanelService,
     private translation: TranslocoService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private stateService: StateService,
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService,
+    private costLibraryFacade: CostLibrariesFacade,
   ) {
     this.library = new LibraryDataVM();
 
@@ -269,7 +282,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.loadLibrary();
     });
 
-    this.applicationSettingsFacade.userAppData$.subscribe((userAppDataDto) => {
+    this.stateService.userSettings$.subscribe((userAppDataDto) => {
       if (userAppDataDto) {
         this.userAppData.loadFromDto(userAppDataDto);
       }
@@ -283,10 +296,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             (i) => i.selectedCostLibraryId === this.costLibraryId
           );
           this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies && !itemsOrAssemblies.itemsSelected) {
-            this.itemSelected = false;
-          } else {
-            this.itemSelected = true;
+          if (itemsOrAssemblies) {
+            this.itemSelected = itemsOrAssemblies.itemsSelected;
           }
         } else {
           this.itemSelected = true;
@@ -294,9 +305,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe(costLibraries => {
+      this.loadLibraries = false;
+      this.costLibraries = costLibraries
+        .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+        this.initMergeDropdown();
+    });
+
     this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
       this.isLeftMenuExpand = isMenuExpand;
     });
+
+    if(!this.loadLibraries) {
+      this.costLibraryFacade.loadAll();
+    }
+
   }
 
   private loadLibrary() {
@@ -336,6 +359,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           formulas,
           assemblies,
         }) => {
+          const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
           const systemWbsTypes = allWbsTypes
             .filter((wt) => wt.wbsTypeClient === WbsTypeClients.system)
             .map((wbsTypeDto) => WbsTypeVM.fromDto(wbsTypeDto));
@@ -349,7 +373,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
-          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, formulas, uom);
+          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, crews, formulas, uom);
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();//.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.assemblies = assemblies;
@@ -479,6 +503,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
       this.sub = undefined;
     }
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   // Snackbar stuff
@@ -486,11 +512,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     message: string,
     actionType: SnackbarEntryActionType,
     messageType : SnackbarEntryMessageType,
-    itemsImport?: boolean
+    reloadItems?: boolean
   ) {
     this._snackbarService.show('Cost Library', messageType, message, actionType);
-    if(itemsImport) {
-      this.itemsImportOk();
+    if(reloadItems) {
+      this.reloadItems();
     }
   }
 
@@ -1385,7 +1411,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
     if (!this.userAppData.value) {
-      this.userAppData.value = { } as UserDataModelValue;
+      this.userAppData.value = { } as any;
     }
 
     if (selection) {
@@ -1396,7 +1422,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
     this.userAppData.value.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
-    this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+    this.stateService.saveUserSettings(this.userAppData.toDto());
   }
 
   onKeyUpRadioButtonSelection(event: KeyboardEvent, type: string) {
@@ -1470,6 +1496,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   itemsImportOk() {
+    this.reloadItems();
+  }
+
+  reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
     setTimeout(() => {
@@ -1612,6 +1642,91 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
     this.highlightRow = this.existingItems[this.scrollTo];
   }
+
+  get mergeModalStyle(): { [key: string]: string } {
+    return {
+      width: '400px',
+      left: 'calc(50% - 200px)',
+      height: '232px',
+      top: `calc(50% - ${232 / 2}px)`,
+    };
+  }
+
+  onMerge() {    
+    this.mergeModal.show();
+  }
+
+  onMergeCancel() {
+    this.mergeModal.hide();
+    this.clearSelectedCL();
+  }
+
+  onMergeConfirm() {
+    const reloadData = true;
+    this.busy = true;
+    this.costLibraryService.mergeCostLibrary(this.selectedItem,this.costLibraryId).subscribe(      
+      (data: LibraryDataDto) => {
+        this.busy = false;
+        if (data) {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+          this.showSnackbar(
+           this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      },
+      (err) => {
+        this.busy = false;
+        if (err.status === 504) {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else  {
+          this.showSnackbar(
+           this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      }
+    );
+    
+    this.mergeModal.hide();
+    this.clearSelectedCL();
+  }
+
+  clearSelectedCL() {
+    this.selectedItem = undefined;
+  }
+
+  onSelectedLibrary(selectedLibrary) {
+    this.selectedItem = selectedLibrary;
+  }
+
+  initMergeDropdown() {
+    this.mergeClLists = [];
+    this.costLibraries.forEach(costLibrary => {
+      if (costLibrary.id !== this.costLibraryId) {
+        const item = new DropdownItem(costLibrary.name);
+        item.key = costLibrary.id;
+        this.mergeClLists.push(item);
+      }
+    });
+  } 
 
 }
 

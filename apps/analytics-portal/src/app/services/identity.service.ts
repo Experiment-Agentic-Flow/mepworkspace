@@ -11,7 +11,7 @@ import { Observable, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
-import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
+import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
 import { StateService } from './state.service';

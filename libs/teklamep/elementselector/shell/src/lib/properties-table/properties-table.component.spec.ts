@@ -180,6 +180,10 @@ describe('PropertiesTableComponent', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
         UtilsService,
         ErrorHandlerService,
         {
@@ -322,32 +326,34 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [PropertiesTableComponentMocks.valuesForEditProperties, 0],
-      [PropertiesTableComponentMocks.valuesForEditPropertiesWithoutSelectedValue, 0],
-      [PropertiesTableComponentMocks.valuesForEditProperties, 1]
+      [PropertiesTableComponentMocks.valuesForEditProperties, PropertiesTableComponentMocks.valuesForEditProperties, 1],
+      [
+        PropertiesTableComponentMocks.valuesForEditProperties,
+        PropertiesTableComponentMocks.valuesForEditPropertiesManyEntries,
+        0,
+      ],
+      [PropertiesTableComponentMocks.valuesForEditProperties, ['test'], 0]
     )
-    .it('test preselect element edit mode', (renderedItems, countPreselect) => {
-      const event = PropertiesTableComponentMocks.getEventForPreselection(
-        renderedItems,
-        PropertiesTableComponentMocks.valuesForEditProperties
-      );
+    .it('test preselect element edit mode', (renderedItems, dataSource, countSelection) => {
+      const event = PropertiesTableComponentMocks.getEventForPreselection(renderedItems, dataSource);
       const propertyIndex = 0;
 
       spyOn((component as any).utilService, 'populatePropertySet').and.returnValue(
-        PropertiesTableComponentMocks.valueForSelectableProp[property.propertyName]
+        PropertiesTableComponentMocks.valueForSelectableProp[property.propertyName][0]
       );
       spyOn((component as any).contentService, 'getComponentContributors').and.returnValue({
         data: { templateAttributes: {} },
       });
       spyOn(component as any, 'selectDeselectElement');
+      spyOn(event.component, 'selectItem');
 
       (component as any).initialPreselection = true;
-      (component as any).countPreselect = countPreselect;
 
       component.preselectElement(event, property, propertyIndex);
 
       expect((component as any).utilService.populatePropertySet).toHaveBeenCalledTimes(1);
-      expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(1);
+      expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(countSelection);
+      expect(event.component.selectItem).toHaveBeenCalledTimes(countSelection);
     });
 
   using

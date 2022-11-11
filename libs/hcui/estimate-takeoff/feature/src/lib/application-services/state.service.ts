@@ -35,7 +35,6 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
-  abstract isDevAutomaticFittings$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
@@ -44,6 +43,7 @@ export abstract class StateService {
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
+  abstract hvacIndustryEnabled$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

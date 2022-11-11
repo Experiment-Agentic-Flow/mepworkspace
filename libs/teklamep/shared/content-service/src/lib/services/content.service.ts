@@ -3,7 +3,6 @@
  */
 
 import { Injectable } from '@angular/core';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
@@ -14,7 +13,7 @@ import { ComponentBodyFilter } from '../models/component-filter-property';
 import { FileResponse } from '../models/file-response';
 import { FilterResponse } from '../models/filters-response';
 import { Manufacturer } from '../models/manufacturer';
-import { ComponentPropertyPathConstants, PropertyConstants } from '../util/property-constants';
+import { PropertyConstants } from '../util/property-constants';
 import { ServiceHelper } from '../util/service-helpers';
 import { IContentService } from './content-service.interface';
 
@@ -25,102 +24,12 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-
+  private  readonly providerBodyFilter: ViewBodyFilter = {
+    property: 'provider',
+    values: ['stabi'],
+  };
   constructor(private helpers: ServiceHelper) {}
 
-  // hardcoded data
-  readonly listOFDimensions: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionCategroyData: Record<string, string>[] = [
-    {
-      type: 'Aluminium',
-      material: 'Aluminium',
-      subcategory: 'Standard',
-    },
-    {
-      type: 'Galvanized Steel',
-      material: 'Galvanized Steel',
-      subcategory: 'Standard',
-    },
-  ];
-
-  // hardcoded data
-  readonly listOFDimensionsBend: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-    width2Description: ['100', '200', '300'],
-    height2Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsBendConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-    connectionType2: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionBendData: Record<string, string>[] = [
-    {
-      type: '15',
-      angle: '15',
-      subcategory: 'Flowing',
-    },
-    {
-      type: '30',
-      angle: '30',
-      subcategory: 'Flowing',
-    },
-    {
-      type: '15 InsideSharp',
-      angle: '15',
-      subcategory: 'SharpInside',
-    },
-    {
-      type: '15 Sharp',
-      angle: '15',
-      subcategory: 'Sharp',
-    },
-  ];
-
-  // hardcoded data
-  readonly listOFDimensionsTee: Record<string, string[]> = {
-    width1Description: ['100', '200', '300'],
-    height1Description: ['100', '200', '300'],
-    width2Description: ['100', '200', '300'],
-    height2Description: ['100', '200', '300'],
-    width3Description: ['100', '200', '300'],
-    height3Description: ['100', '200', '300'],
-  };
-  // hardcoded data
-  readonly listOFDimensionsTeeConnectionTypes: Record<string, string> = {
-    connectionType1: '0',
-    connectionType2: '0',
-    connectionType3: '0',
-  };
-  // hardcoded data
-  readonly listOFDimensionTeeData: Record<string, string>[] = [
-    {
-      type: 'T piece 45',
-      angle: '45',
-      subcategory: 'Sharp',
-    },
-    {
-      type: 'T piece 90',
-      angle: '90',
-      subcategory: 'Sharp',
-    },
-  ];
-
-  readonly listUnspecifiedElems: Dimension = {
-    openings: this.listOFDimensions,
-    categoryData: this.listOFDimensionCategroyData,
-    connectionTypes: this.listOFDimensionsConnectionTypes,
-  };
 
   /**
    *
@@ -129,30 +38,46 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string, isBatchChanges :boolean): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(
+    discipline: string,
+    fitting: string,
+    shape: string
+  ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle' 
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
     };
+
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape.toLowerCase()],
+    };
+
     let manufacturersList = [];
-    return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
-      map((data) => (data as any)?.classifications.items),
+    return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
+      disciplineFilter,
+      fittingsFilter,
+      shapeFilter,
+    ]).pipe(
+      map((data) => {
+        return (data as any)?.classifications?.items;
+      }),
       mergeMap((manufacturers) => {
-        if (!manufacturers) {
+        if (!manufacturers || manufacturers.length === 0) {
           return of([]);
         }
         const requests = [];
         manufacturersList = manufacturers;
         manufacturers.forEach((manufacturer) => {
           requests.push(
-            this.getProductClassifications(PropertyConstants.ProductLine, [
+            this.getComponentClassifications(PropertyConstants.ProductLine, [
               disciplineFilter,
               fittingsFilter,
               { property: PropertyConstants.ManufacturerName, values: [manufacturer] },
@@ -192,16 +117,12 @@ export class ContentService implements IContentService {
     fitting: string,
     discipline: string,
     shape: string,
-    productLine: string,
-    isBatchChanges:boolean
+    productLine: string
   ): Observable<any> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
+
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
+        fitting.toLocaleLowerCase() === 'saddle'
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],
@@ -210,13 +131,25 @@ export class ContentService implements IContentService {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
-    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+
+    const shapeFilter: ViewBodyFilter = {
+      property: PropertyConstants.Shape,
+      values: [shape],
+    };
+    let bodyFilters = [shapeFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
+        // the discipline is verify local till the number of filters for a request will increase
         if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
+          return data.filter(
+            (item) =>
+              !item.product.type.toLocaleLowerCase().includes('saddle') &&
+              item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+          );
         }
-        return data;
+        return data.filter(
+          (item) => item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+        );
       })
     );
   }
@@ -262,17 +195,13 @@ export class ContentService implements IContentService {
    * @param viewBodyFilters
    */
   getAllSearchComponents(searchValue: string, viewBodyFilters: ViewBodyFilter[]): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
     const componentGroupFilter: ViewBodyFilter = {
       property: PropertyConstants.ComponentGroup,
       values: ['Accessories', 'Electrical Equipment', 'Hangers', 'Mechanical Equipment', 'Valves'],
     };
     const bodyParameters = this.helpers.createSearchBodyParameters(searchValue, [
       ...viewBodyFilters,
-      providerBodyFilter,
+      this.providerBodyFilter,
       componentGroupFilter,
     ]);
     return this.helpers.httpPost(this.helpers.getComponentsSearchUrl(), bodyParameters).pipe(
@@ -300,12 +229,29 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getProductClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-    const providerBodyFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, providerBodyFilter]);
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
     return this.helpers.httpPost(this.helpers.getProductClassificationUrl(classifyBy), bodyParameters);
+  }
+
+  /**
+   * Get an unique set of classification property based on body filters
+   * @param classifyBy Property to get
+   * @param bodyFilters additional filters
+   */
+  getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+    const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
+    return this.getView(bodyFilters).pipe(
+      mergeMap((result) => {
+        if (!result) {
+          return of([]);
+        }
+        ContentService.viewId = result.viewId;
+        return this.helpers.httpPost(
+          this.helpers.getComponentClassificationUrl(result.viewId, classifyBy),
+          bodyParameters
+        );
+      })
+    );
   }
 
   /**
@@ -350,11 +296,7 @@ export class ContentService implements IContentService {
     if (!viewBodyFilters || !viewBodyFilters.length) {
       return;
     }
-    const stabiViewFilter: ViewBodyFilter = {
-      property: 'provider',
-      values: ['stabi'],
-    };
-    viewBodyFilters.push(stabiViewFilter);
+    viewBodyFilters.push(this.providerBodyFilter);
     const viewBodyParameters = this.helpers.createViewBodyParameters(viewBodyFilters);
     const viewName = `view${this.helpers.composeViewName(viewBodyFilters)}`;
     return this.helpers.httpPost<any>(this.helpers.getViewCreationUrl(viewName), viewBodyParameters);
@@ -396,21 +338,7 @@ export class ContentService implements IContentService {
    * @returns
    */
   getDimensionsForUnspecifiedPLs(category: string): Observable<Dimension> {
-    if (category.toLowerCase().includes('elbow')) {
-      return of({
-        categoryData: this.listOFDimensionBendData,
-        openings: this.listOFDimensionsBend,
-        connectionTypes: this.listOFDimensionsBendConnectionTypes,
-      });
-    }
-    if (category.toLowerCase().includes('tee')) {
-      return of({
-        categoryData: this.listOFDimensionTeeData,
-        openings: this.listOFDimensionsTee,
-        connectionTypes: this.listOFDimensionsTeeConnectionTypes,
-      });
-    }
-    return of(this.listUnspecifiedElems);
+    return this.helpers.httpGet<Dimension>(this.helpers.getPredefinedServiceUrl(category));
   }
   /**
    * Gets json property

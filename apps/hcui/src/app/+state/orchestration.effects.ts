@@ -10,7 +10,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 
@@ -37,7 +37,7 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/shared/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -340,7 +340,10 @@ export class OrchestrationEffects {
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+          return TakeoffOrchestratorActions.saveTakeoff({
+            lineItems: lineItemsToCreate,
+            annotationGroup: annotationGroup,
+          });
         }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
@@ -386,9 +389,7 @@ export class OrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess),
-        withLatestFrom(this.licenseFacade.featureDevAutomaticFittings$),
-        filter(([_, isDevAutomaticFittings]) => isDevAutomaticFittings === true),
-        tap(([action, _]) => {
+        tap((action) => {
           this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.fittingId);
         })
       ),
@@ -451,6 +452,9 @@ export class OrchestrationEffects {
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+          WbsActions.setLastUsedWorkBreakdowns({
+            estimateLineItem: action.takeoffInformation.estimateLineItems[0],
+          }),
         ];
       })
     )

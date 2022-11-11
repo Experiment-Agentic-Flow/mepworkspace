@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
@@ -9,7 +9,7 @@ import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
@@ -17,13 +17,15 @@ import { CommodityViewModel } from '../../models/commodity-view-model';
 import { CompanyRole } from '../../models/company-role';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
+import { Subscription } from 'rxjs';
+import { LifeCycleService } from '../../services/life-cycle.service';
 
 @Component({
   selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
   styleUrls: ['./alert-setup.component.scss']
 })
-export class AlertSetupComponent implements OnInit {
+export class AlertSetupComponent implements OnInit, OnDestroy {
   @Input() alert = new AlertViewModel();
   @Output() returnEvent = new EventEmitter<any>();
 
@@ -45,20 +47,24 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
+  public hideCatalogs: CatalogViewModel[] = [];
   public emails: string[];
   public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
-  public allCatalogsSelected = false;
   public allCompaniesSelected = false;
   public adjustedDate = false;
+  public largeSelectAll = false;
+  public filtersLoaded = false;
+  public subscriptions: Subscription[] = [];
 
 
   constructor(
     public stateService: StateService,
     public alertsService: AlertsService,
     public errorService: ErrorService,
-    public filtersService: FiltersService) {
+    public filtersService: FiltersService,
+    public lifeCycleService: LifeCycleService,) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
@@ -154,8 +160,14 @@ export class AlertSetupComponent implements OnInit {
     this.onChanges();
   }
 
+  ngOnDestroy(): void {
+    this.catalogNumberSelect = null;
+    this.alertForm = null;
+    this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
+  }
+
   onChanges(){
-    this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
+    this.subscriptions.push(this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
       if(this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
         this.alertForm.controls['triggerCount'].disable();
         this.alertForm.get('triggerCount').patchValue(null);
@@ -163,7 +175,7 @@ export class AlertSetupComponent implements OnInit {
       else{
         this.alertForm.controls['triggerCount'].enable();
       }
-    });
+    }));
   }
 
   commoditiesToCatalogs(){
@@ -201,46 +213,54 @@ export class AlertSetupComponent implements OnInit {
     if(nextstep === 2){
       const monitor = this.alertForm.get('monitorSelection').value;
       if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
-        this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+        this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response? response.data : [];
         },
-        (err) => this.errorService.navigateToErrorPage());
+        (err) => this.errorService.navigateToErrorPage()));
       }
       else if(monitor === AlertMonitor[AlertMonitor.SEARCH]){
-        this.stateService.showModalProgress('Getting Filters...');
+        if(!this.filtersLoaded){
+          this.stateService.showModalProgress('Getting Filters...');
 
-        this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
-          //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
-          // Need to sort so that all values of a commodity are loaded into the buffer
-          this.catalogNumberSelect.forEach((a) => {
-            if(!a.commodity){
-              a.commodity = 'No Commodity';
+          this.subscriptions.push(this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
+            //this.companySelect = response.data.companies;
+            this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
+            // Need to sort so that all values of a commodity are loaded into the buffer
+            this.catalogNumberSelect.forEach((a) => {
+              if(!a.commodity){
+                a.commodity = 'No Commodity';
+              }
+              a.uniqueId = a.commodity + a.catalogCode;
+            });
+            this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
+            this.filtersLoaded = true;
+            this.hideCatalogs = this.catalogNumberSelect;
+            this.loadInitialCatalogBuffer();
+            this.stateService.hideModalProgress();
+            if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
+              if(this.alert.commodities.length === 0){
+                this.selectAllCatalogs();
+              }
+              else{
+                this.alertForm.patchValue({
+                  catalogNumbers: this.commoditiesToCatalogs()
+                });
+              }
             }
-            a.uniqueId = a.commodity + a.catalogCode;
-          });
-          this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
-          this.loadMore();
-          this.stateService.hideModalProgress();
-          if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-            if(this.alert.commodities.length === 0){
-              this.selectAllCatalogs();
-            }
-            else{
-              this.alertForm.patchValue({
-                catalogNumbers: this.commoditiesToCatalogs()
-              });
-            }
-          }
         },
         (err) => {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
-        });
+        }));
+        }
       }
     };
     this.step = nextstep;
+  }
+
+  loadInitialCatalogBuffer() {
+    this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
+    this.loadMore();
   }
 
   submit(){
@@ -249,31 +269,31 @@ export class AlertSetupComponent implements OnInit {
 
     if(editing){
       const alert = this.processOldAlert();
+      this.subscriptions.push(
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(alert);
-        this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
       },
-      (err) => this.errorService.navigateToErrorPage());
+      (err) => this.errorService.navigateToErrorPage())
+      );
     }
     else{
       const alert = this.processNewAlert();
+      this.subscriptions.push(
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         this.stateService.hideModalProgress();
-        const alerts = this.stateService.alerts;
         const newAlert = this.processOldAlert();
         newAlert.alertDefinitionId = response.data;
         newAlert.trigger = AlertTrigger[alert.trigger.toString()];
         newAlert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(newAlert);
-        alerts.push(newAlert);
-        this.stateService.setAlerts(alerts);
         this.returnEvent.emit(newAlert);
       },
-      (err) => this.errorService.navigateToErrorPage());
+      (err) => this.errorService.navigateToErrorPage())
+      );
     }
   }
 
@@ -591,7 +611,7 @@ export class AlertSetupComponent implements OnInit {
     }
     // All selected to empty array
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
-    if(selectedCatalogs.length === this.catalogNumberSelect.length){
+    if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
       return [];
     }
     // Catalog numbers into lists under commodity names
@@ -618,9 +638,34 @@ export class AlertSetupComponent implements OnInit {
   }
 
   selectAllCatalogs() {
-    this.alertForm.patchValue({
-        catalogNumbers: this.catalogNumberSelect
+    const largeListThreshhold = 100000;
+    if(this.catalogNumberSelect.length > largeListThreshhold){
+      this.largeSelectAll = true;
+      this.catalogNumberBuffer = [];
+      this.catalogNumberSelect = [];
+      this.alertForm.patchValue({
+        catalogNumbers: ['']
       });
+    }
+    else{
+      this.alertForm.patchValue({
+          catalogNumbers: this.catalogNumberSelect
+        });
+    }
+  }
+
+  removeCatalog() {
+    if(this.largeSelectAll){
+      this.alertForm.patchValue({
+        catalogNumbers: ['']
+      });
+    }
+  }
+
+  clearAllCatalogs() {
+    this.largeSelectAll = false;
+    this.catalogNumberSelect = this.hideCatalogs;
+    this.loadInitialCatalogBuffer();
   }
 
   selectAllCompanies() {

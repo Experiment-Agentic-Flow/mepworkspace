@@ -8,8 +8,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import {
   Discipline,
-  ductCategories,
   ductFittingsCategories,
+  ductRectangularCategories,
+  ductRoundCategories,
   pipeCategories,
   RectangularShape,
   RoundShape,
@@ -40,6 +41,10 @@ describe('FiltersService', () => {
           provide: 'topazV3ApiUrl',
           useValue: '',
         },
+        {
+          provide: 'predefinedServiceUrl',
+          useValue: '',
+        },
       ],
     });
 
@@ -66,15 +71,15 @@ describe('FiltersService', () => {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RoundShape, name: RoundShape },
-      fitting: 'pipe',
-      expectedCategories: pipeCategories,
+      fitting: 'duct Round',
+      expectedCategories: ductRoundCategories,
     },
     {
       openMode: OpenMode.ForFlowpaths,
       discipline: Discipline.Ventilation,
       shape: { id: RectangularShape, name: RectangularShape },
       fitting: 'duct',
-      expectedCategories: ductCategories,
+      expectedCategories: ductRectangularCategories,
     },
     {
       openMode: OpenMode.ForFittings,
@@ -104,6 +109,10 @@ describe('FiltersService', () => {
   ].forEach((args) => {
     it('getAvailableShapes', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
+      spyOn((service as any).contentService, 'getComponentClassifications').and.returnValue(
+        of({ classifications: { items: args.expectedShapes } })
+      );
+
       const result = await service.getAvailableShapes(args.discipline).toPromise();
       const expectedResult = args.expectedShapes.map((value) => {
         return {

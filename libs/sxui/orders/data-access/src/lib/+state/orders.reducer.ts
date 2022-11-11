@@ -87,6 +87,16 @@ const ordersReducer = createReducer(
       orderLines,
     };
   }),
+  on(OrdersActions.setOrderLinesResolution, (state, { linesIds, resolution }) => {
+    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
+    orderLines
+      .filter((orderLine) => linesIds.includes(orderLine.id))
+      .forEach((selectedOrderLine) => (selectedOrderLine.resolution = resolution));
+    return {
+      ...state,
+      orderLines,
+    };
+  }),
   on(OrdersActions.saveOrderSuccess, (state) => {
     return {
       ...state,
@@ -120,7 +130,16 @@ const ordersReducer = createReducer(
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
-  }))
+  })),
+  on(OrdersActions.confirmOrderSuccess, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.Resubmitted,
+      },
+    };
+  })
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {

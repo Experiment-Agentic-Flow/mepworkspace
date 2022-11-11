@@ -1,13 +1,15 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Message, MultiWindowService } from 'ngx-multi-window';
+import { Observable, of, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -15,7 +17,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   templateUrl: './ecui-annotation-properties.component.html',
   styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
-export class EcuiAnnotationPropertiesComponent implements OnInit {
+export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
@@ -26,7 +28,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 
   private readonly unsubscribe$ = new Subject();
-  isOpen$: Observable<boolean>;
+  isOpen = false;
 
   canApplyFillColor$: Observable<boolean>;
   canApplyOutlineColor$: Observable<boolean>;
@@ -34,27 +36,33 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   getLineLabel$: Observable<string>;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
+  showAnnotationDetails = false;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    public takeoffCalculatorService: TakeoffCalculatorService
+    public takeoffCalculatorService: TakeoffCalculatorService,
+    private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit() {
-    this.isOpen$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
-      map((annotationGroup) => {
-        const selectedAnnotationGroupExists =
+    this.annotationsFacade.selectedAnnotationGroup$.subscribe((annotationGroup) => {
+      this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-        this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
-        return selectedAnnotationGroupExists;
-      })
-    );
+        this.annotationsFacade.toggleAnnotationDetailsPanel(this.isOpen);
+        if(this.ecuiAnnotationPropertiesTab){
+          this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
+        }
+         
+        this.showAnnotationDetails = !!annotationGroup;
+      });
+    
 
-    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -71,7 +79,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.circle,
@@ -83,7 +91,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -98,7 +106,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
       })
     );
 
-    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
+    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
@@ -117,7 +125,23 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
         return label;
       })
     );
+
+    this.multiWindowService.onMessage().subscribe((value: Message) => {
+      if(value.event === "estimateItemSelected") {
+        if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+          this.isOpen = true;
+          this.ecuiAnnotationPropertiesTab.isOpen = true;
+        }
+      }
+    });
   }
+
+  ngAfterViewInit(): void {
+    if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+      this.isOpen = true;
+      this.ecuiAnnotationPropertiesTab.isOpen = true;
+    }
+  } 
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -135,5 +159,13 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
     let value = JSON.stringify({ resultValue: result, subtract: true });
     this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value} );
+  }
+
+  onPanelClosed(){
+    //clear the selected annotations on closing popup using close button
+    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.annotationsFacade.clearSelectedAnnotationIds();
+    this.ecuiAnnotationPropertiesTab.isOpen = false;
+    this.isOpen = false;
   }
 }

@@ -1,24 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { filter, mapTo, take } from 'rxjs/operators';
-
-import { StateService } from '../application-services/state.service';
+import { mapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade, private stateService: StateService) { }
+  constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) {}
 
   resolve() {
-    this.stateService.license$.pipe(filter((license) => !!license)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.sku);
-      this.projectsFacade.loadCustomerProjects();
-    });
+    // resolve() is called twice, causing the projects to be loaded twice (which doubles the most expensive API call)
+    // TODO - to be handled in MEPCSF-130
+    this.projectsFacade.loadCustomerProjects();
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess), mapTo(true));
 

@@ -5,23 +5,17 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('hcui/graphical-takeoff/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/hcui-graphical-takeoff-feature',
-      outputFile: 'hcui-graphical-takeoff-feature.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/hcui-graphical-takeoff-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
           statements: 94,
-          branches: 84,
-          functions: 98,
+          branches: 82,
+          functions: 97,
           lines: 94
         }
       }

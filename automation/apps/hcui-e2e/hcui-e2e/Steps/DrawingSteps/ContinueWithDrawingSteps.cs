@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using TechTalk.SpecFlow;
+using Xunit;
+using Newtonsoft.Json;
 
 namespace hcui_e2e.Steps.DrawingSteps
 {
@@ -30,7 +32,7 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void WhenTheEstimatorClicksOnContinueWithDrawingButton()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("takeoff-options");
 
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
@@ -39,10 +41,10 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void ThenUploadDrawingPageIsDisplayed()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      waitHelper.WaitUntilUrlContains("drawings");
 
       string URL = _webDriverManager.WebDriver.Url;
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings",URL);
     }
 
   }

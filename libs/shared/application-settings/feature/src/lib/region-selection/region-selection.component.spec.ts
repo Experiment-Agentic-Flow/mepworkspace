@@ -59,6 +59,7 @@ describe('RegionSelectionComponent', () => {
             MockService(StateService, {
               selectedCustomer$: of(<any>{ accountId: 'testId123' }),
               improveIndustrySelectionEnabled$: of(false),
+              hvacIndustryEnabled$: of(false),
             }),
         },
         {
@@ -98,6 +99,34 @@ describe('RegionSelectionComponent', () => {
         expect(component.improveIndustrySelectionEnabled).toBe(value);
       })
     );
+
+    it('should NOT offer the HVAC industry if the hvacIndustryEnabled$ is not enabled', () => {
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'region.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, checked: false, localisedIndustry: 'region.electrical' },
+      ]);
+    });
+
+    it('should offer the HVAC industry if the hvacIndustryEnabled$ is enabled', () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.hvacIndustryEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.industries).toEqual([
+        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'region.mechanical' },
+        { industry: DiscriminatorIndustry.Electrical, checked: false, localisedIndustry: 'region.electrical' },
+        { industry: DiscriminatorIndustry.HVAC, checked: false, localisedIndustry: 'region.hvac' },
+      ]);
+    });
 
     it('should set industry checked to the current industry if selectedIndustries is empty', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -452,6 +481,7 @@ describe('RegionSelectionComponent', () => {
       expect(busyDirective.mepSpinner).toBeTruthy();
     });
   });
+
   describe('onSelectedIndustriesChanged', () => {
     it('should add the industry to the set of selected industries if checked and set isSubmitEnabled to true', () => {
       const event = {

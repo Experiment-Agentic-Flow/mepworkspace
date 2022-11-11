@@ -25,7 +25,8 @@
     "industries": {
       "Mechanical": "Gebäudetechnik",
       "Electrical": "Elektro",
-      "Plumbing": "Installation"
+      "Plumbing": "Installation",
+      "HVAC": "HLK"
     },
     "search": "Suche",
     "beginYourSearchTextTitle": "Suchkriterien eingeben",

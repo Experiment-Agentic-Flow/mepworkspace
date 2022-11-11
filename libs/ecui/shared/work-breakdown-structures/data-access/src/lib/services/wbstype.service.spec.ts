@@ -6,7 +6,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto, WbsTypeClients } from '../models/dto/wbstype';
 import { WbsDto } from '../models/dto/wbs';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 import { of } from 'rxjs';
 
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };

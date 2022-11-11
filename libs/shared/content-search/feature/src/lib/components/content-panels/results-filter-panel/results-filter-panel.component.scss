@@ -1,0 +1,15 @@
+#filter-panel-view {
+  display: flex;
+  height: 100%;
+  font-family: "Open Sans", Arial, sans-serif;
+}
+
+.panel-content {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+
+.mep-spinner-background {
+  position: absolute;
+}

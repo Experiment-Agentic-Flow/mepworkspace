@@ -1,6 +1,6 @@
 {
   "alert": {
-    "canvasDisabled": "[Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
+    "canvasDisabled": "[Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
   },
   "filters": {
     "annotationFilters": "Filter",
@@ -73,7 +73,9 @@
     "includeInLength": "In die Länge einbeziehen",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
-    "stylePresetLabel": "Voreingestellter Stil"
+    "stylePresetLabel": "Voreingestellter Stil",
+    "customDescription": "Bezeichnung",
+    "enterDescription": "Beschreibung eingeben"
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",
@@ -82,6 +84,7 @@
     "fill-label": "Füllung",
     "outline-label": "Umriss",
     "line-label": "Linie",
+    "highlighter-label": "Textmarker",
     "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen."
   },
   "canvas": {
@@ -150,6 +153,7 @@
     "next": "Weiter",
     "old": "ALT",
     "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",
+    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "Der Massstab der neuen Zeichnung unterscheidet sich vom Massstab der ursprünglichen Zeichnung und wurde aktualisiert, damit er dem Massstab der ursprünglichen Zeichnung entspricht. Überprüfen und aktualisieren Sie den Massstab in der neuen Zeichnung, nachdem die Anmerkungen in die Zeichnung kopiert wurden.",
       "okButton": "OK",

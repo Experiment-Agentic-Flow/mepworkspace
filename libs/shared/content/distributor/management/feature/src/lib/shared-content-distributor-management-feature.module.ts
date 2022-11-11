@@ -34,6 +34,7 @@ export const distributorsFeatureRoutes: Route[] = [
         path: '',
         component: DistributorsGridComponent,
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -41,6 +42,7 @@ export const distributorsFeatureRoutes: Route[] = [
         path: 'add',
         component: AddDistributorComponent,
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -48,6 +50,7 @@ export const distributorsFeatureRoutes: Route[] = [
         path: 'recommendSupplier',
         component: RequestDistributorComponent,
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },

@@ -6,7 +6,7 @@ export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
 export interface ApplicationSettingsState {
   isApplicationSettingsPending: boolean;
   applicationSettings: ApplicationSettings;
-  error?: any; // last none error (if any)
+  error?: any; // last known error (if any)
 }
 
 export interface ApplicationSettingsPartialState {
@@ -21,20 +21,22 @@ export const initialState: ApplicationSettingsState = {
 
 const applicationSettingsReducer = createReducer(
   initialState,
-  on(
-    ApplicationSettingsActions.loadApplicationSettings,
-    (state) => ({
-      ...state,
-      loaded: false,
-      error: null,
-      isApplicationSettingsPending: true,
-    })
-  ),
-  on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => ({
+  on(ApplicationSettingsActions.loadApplicationSettings, (state) => ({
     ...state,
-    applicationSettings: applicationSettings,
-    isApplicationSettingsPending: false,
+    loaded: false,
+    error: null,
+    isApplicationSettingsPending: true,
   })),
+  on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => {
+    const updatedApplicationSettings = { ...applicationSettings };
+    const selectedIndustries = getSelectedIndustries(applicationSettings);
+    updatedApplicationSettings.selectedIndustries = selectedIndustries;
+    return {
+      ...state,
+      applicationSettings: updatedApplicationSettings,
+      isApplicationSettingsPending: false,
+    };
+  }),
   on(ApplicationSettingsActions.buildApplicationSettings, (state) => ({
     ...state,
     error: null,
@@ -69,11 +71,16 @@ const applicationSettingsReducer = createReducer(
   on(
     ApplicationSettingsActions.saveApplicationSettingsSuccess,
     ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
-    (state, { applicationSettings }) => ({
-      ...state,
-      applicationSettings: applicationSettings,
-      isApplicationSettingsPending: false,
-    })
+    (state, { applicationSettings }) => {
+      const updatedApplicationSettings = { ...applicationSettings };
+      const selectedIndustries = getSelectedIndustries(applicationSettings);
+      updatedApplicationSettings.selectedIndustries = selectedIndustries;
+      return {
+        ...state,
+        applicationSettings: updatedApplicationSettings,
+        isApplicationSettingsPending: false,
+      };
+    }
   ),
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
@@ -83,4 +90,13 @@ const applicationSettingsReducer = createReducer(
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
   return applicationSettingsReducer(state, action);
+}
+
+function getSelectedIndustries(applicationSettings) {
+  // Set selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+    return [applicationSettings.industry];
+  }
+
+  return applicationSettings.selectedIndustries;
 }

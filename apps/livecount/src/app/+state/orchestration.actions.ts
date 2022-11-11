@@ -3,7 +3,6 @@ import { ActionWithFeatureFlag } from './orchestration.reducer';
 
 export const navigateToHome = createAction('[Orchestration] Navigate to home');
 export const navigateToRegion = createAction('[Orchestration] Navigate to region');
-export const sendGainsightInfo = createAction('[Orchestration] Send Gainsight Info');
 export const checkNextActionWithFeatureFlag = createAction('[Orchestration] Check Next Action With Feature Flag');
 
 export const executeActionWithFeatureFlag = createAction(

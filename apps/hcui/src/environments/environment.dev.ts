@@ -5,6 +5,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
+  assetURI: 'https://dev-services.trimbleplatform.ninja/asset', //'http://localhost:19832/asset',
   production: false,
   type: 'dev',
   showToasts: true,
@@ -81,6 +82,7 @@ export const environment: IEnvironment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

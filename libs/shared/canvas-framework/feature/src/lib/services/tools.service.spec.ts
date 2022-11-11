@@ -1,11 +1,9 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ToolsService } from './tools.service';
+import { inject, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+import { ToolsService } from './tools.service';
 
-import { ToolsProvider } from './tools.provider';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -13,6 +11,8 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -50,6 +50,7 @@ describe('ToolsService', () => {
     selectedDrawing$: of(),
     keyboardShortcuts$: of(),
     enableLinkedViewTool$: of(),
+    featureMeasurementSummary$: of(),
   } as StateService;
 
   let toolsProvider: ToolsProvider;
@@ -381,9 +382,11 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
         fill: 'fill',
+        baseFill: 'base-fill',
         stroke: 'stroke',
+        baseStroke: 'base-stroke',
         strokeWidth: 2,
-        linePattern: 'linePattern',
+        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -399,10 +402,10 @@ describe('ToolsService', () => {
           isAddition: true,
           groupId: 'gid',
           style: {
-            fill: 'fill',
-            stroke: 'stroke',
+            baseFill: 'base-fill',
+            baseStroke: 'base-stroke',
             strokeWidth: 2,
-            linePattern: 'linePattern',
+            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
             circleStyle: 'circle',
             radius: 2,
             layerId: 'default',
@@ -421,9 +424,11 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
         fill: 'fill',
+        baseFill: 'base-fill',
         stroke: 'stroke',
+        baseStroke: 'base-stroke',
         strokeWidth: 2,
-        linePattern: 'linePattern',
+        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -439,10 +444,10 @@ describe('ToolsService', () => {
           isAddition: true,
           groupId: 'gid',
           style: {
-            fill: 'fill',
-            stroke: 'stroke',
+            baseFill: 'base-fill',
+            baseStroke: 'base-stroke',
             strokeWidth: 2,
-            linePattern: 'linePattern',
+            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
             circleStyle: 'circle',
             radius: 2,
             layerId: 'default',
@@ -463,9 +468,11 @@ describe('ToolsService', () => {
           groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
           groupId: 'gid',
           fill: 'fill',
+          baseFill: 'base-fill',
           stroke: 'stroke',
+          baseStroke: 'base-stroke',
           strokeWidth: 2,
-          linePattern: 'linePattern',
+          linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
           circleStyle: 'circle',
           radius: 2,
           pointText: 'point-text',
@@ -481,10 +488,10 @@ describe('ToolsService', () => {
             isAddition: true,
             groupId: 'gid',
             style: {
-              fill: 'fill',
-              stroke: 'stroke',
+              baseFill: 'base-fill',
+              baseStroke: 'base-stroke',
               strokeWidth: 2,
-              linePattern: 'linePattern',
+              linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
               circleStyle: 'circle',
               radius: 2,
               layerId: 'default',
@@ -508,6 +515,7 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.legend,
+        toolsProvider.toggleAnnotations,
         toolsProvider.pointText,
         toolsProvider.crosshair,
         toolsProvider.copy,
@@ -571,6 +579,18 @@ describe('ToolsService', () => {
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
+    });
+
+    it('should include measurement summary tool if featureMeasurementSummary is true', () => {
+      stateService.featureMeasurementSummary$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.measurementSummary);
+    });
+
+    it('should not include measurement summary tool if featureMeasurementSummary is false', () => {
+      stateService.featureMeasurementSummary$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).not.toContain(toolsProvider.measurementSummary);
     });
   });
 

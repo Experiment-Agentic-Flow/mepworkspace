@@ -5,6 +5,7 @@ import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
+  readonly assetURI: string;
   readonly production: boolean;
   readonly type: string;
   readonly showToasts: boolean;
@@ -131,6 +132,7 @@ interface IEnvironmentFeatures {
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
+  measurementSummary: boolean,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -138,6 +140,7 @@ interface IEnvironmentFeatures {
 export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
+  assetURI = null;
   production = null;
   type = null;
   showToasts = null;

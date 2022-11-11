@@ -5,8 +5,8 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
@@ -21,7 +21,7 @@ describe('Service: ProjectsSharedStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
-      featureFlagData$: EMPTY
+      featureFlagData$: EMPTY,
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
       loadMyDistributors() {},
@@ -195,10 +195,9 @@ describe('Service: ProjectsSharedStateService', () => {
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
-            isDigital: false
+            isDigital: false,
           },
         ],
       };

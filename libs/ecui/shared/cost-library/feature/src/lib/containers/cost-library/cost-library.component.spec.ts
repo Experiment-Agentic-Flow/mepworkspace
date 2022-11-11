@@ -20,6 +20,7 @@ import {
   AssembliesFacade,
   CostCenterService,
   CostLibraryConfig,
+  CostLibrariesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -48,7 +49,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { StateService } from "../../application-services/state.service";
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -254,6 +255,10 @@ describe(CostLibraryComponent.name, () => {
       removeWbs(id: string, wbsIds: string[]) {
         return of({ items: libraryDto });
       },
+
+      mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      }
     };
 
     const costCenterServiceStub = <any>{
@@ -295,11 +300,11 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    const appSettingsFacadeStub = <any>{
-      get userAppData$() {
+    const stateServiceStub = <any>{
+      get userSettings$() {
         return of({ value: {} });
       },
-      saveUserAppSettings: () => {},
+      saveUserSettings: (value: any) => {},
     };
 
     const assembliesFacadeStub = <any>{
@@ -315,6 +320,20 @@ describe(CostLibraryComponent.name, () => {
       loadAllAssemblies() {},
       loadAssembliesByLibraryId(libraryId: string) {},
       clearDeletedAssembly() {},
+    };
+
+    const costLibrariesFacade = <any>{
+      get allCostlibraries$() {
+        return of([{ id: 1, name: 'CL1', isOnline: true }, { id: 2, name: 'CL2', isOnline: true }]);
+      },
+      get loadError$() {
+        return of("error");
+      },
+      updateCostLibrary: () => { },
+      deleteCostLibrary: () => { },
+      loadAll() { },
+      costLibrariesWithCostCenters: () => { },
+      clearCostLibraryError: () => { }
     };
 
     const navigationFacadeStub = {
@@ -373,8 +392,9 @@ describe(CostLibraryComponent.name, () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
@@ -473,8 +493,8 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('else part of userAppData$', () => {
-    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(undefined) as any);
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -486,8 +506,8 @@ describe(CostLibraryComponent.name, () => {
       settings: { dontAskClipboardFF: false, Views: {} },
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     } as UserDataModelValue;
-    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -1503,4 +1523,40 @@ describe(CostLibraryComponent.name, () => {
     expect(component.findResultsIndex.length).toBe(1);
     expect(component.currentSelectionIndex).toBe(0);
   });
+
+  it('should display the merge dialog popup while click on merge', () => {
+    const spy = spyOn(component.mergeModal, 'show');
+    component.onMerge();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on merge Confirm Clicked', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeConfirm();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should close the merge dialog popup while clicking on Cancel button', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on disable the Merge button', () => {
+    const spy = spyOn(component.mergeModal, 'hide');
+    component.onMergeCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on selected Library', () => {
+    component.onSelectedLibrary(undefined);
+    expect(component.selectedItem).toBeUndefined();
+  });
+
+  it('on items Import Ok clicked ', () => {
+    const spy = spyOn(component, 'reloadItems');
+    component.itemsImportOk();
+    expect(spy).toHaveBeenCalled();
+  });  
+  
 });

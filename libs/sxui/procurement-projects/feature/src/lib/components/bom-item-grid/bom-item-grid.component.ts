@@ -22,9 +22,10 @@ import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -70,7 +71,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: MepConfirmationDialogService
+    private confrimationDialog: MepConfirmationDialogService,
+    private bomOrderCalculationService: BomOrderCalculationService
   ) {
     this.projectsFacade.selectedBom$
       .pipe(takeUntil(this.unsubscribe$))
@@ -310,11 +312,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 currency: 'USD',
                 description: row.description,
                 manufacturer: row.manufacturerName,
-                quantity: row.requiredQuantity,
+                quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
                 size: row.size,
                 supplierId: row.supplierId,
                 supplierName: row.supplierName,
-                totalPrice: row.sourcePrice,
                 unitPrice: row.unitPrice,
                 uom: row.priceQuantity,
                 isDigital: this.getIsDigitalOrder(row.supplierName),
@@ -352,7 +353,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     }
 
     const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
-    const orderDialogMessage =`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
+    const orderDialogMessage = `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
     const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
     const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
 

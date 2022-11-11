@@ -42,7 +42,10 @@
         <mep-annotation-style></mep-annotation-style>
         <div class="row colors-container">
           <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
-            <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
+            <mep-annotation-color 
+              [annotationProperty]="'baseFill'" 
+              [label]="t('fill-label')"
+            ></mep-annotation-color>
           </div>
           <div class="col-md-3" *ngIf="canApplyOutlineColor$ | async">
             <mep-annotation-color

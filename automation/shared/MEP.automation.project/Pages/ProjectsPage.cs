@@ -1,8 +1,7 @@
-using MEP.automation.core.Helpers;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using MEP.automation.core.Values;
 using System.Linq;
 
 namespace MEP.automation.project.Pages
@@ -26,7 +25,7 @@ namespace MEP.automation.project.Pages
 
 
     // *********************************                   IWebElements                  *****************************************************
-    public IWebElement CreateProjectButton => WebDriver.FindElement(By.Id("createButton"));
+    public IWebElement CreateProjectButton => WebDriver.FindElement(_byCreateButton);
     public IWebElement DeleteIcon => WebDriver.FindElement(By.Id("deleteButton"));
     public IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));    
     public IWebElement NoItemsMessage => WebDriver.FindElement(_byNoItemsMessage);    
@@ -44,7 +43,7 @@ namespace MEP.automation.project.Pages
    
     public void ClickCreateProjectButton()
     {
-      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+      WaitHelper.WaitUntilUrlContains("projects");
       WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateButton);
       WaitHelper.WaitUntilElementToBeClickable(CreateProjectButton);
@@ -67,6 +66,12 @@ namespace MEP.automation.project.Pages
 
     public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
 
+    public void DoubleClickOnProjectName(string projectName)
+    {
+      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
+      ActionsHelper.DoubleClick(element, _byDataTestFieldName);
+    }
+
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);    
     
     public bool IsProjectDisplayedInGrid(string title)
@@ -86,7 +91,7 @@ namespace MEP.automation.project.Pages
 
     public void IsProjectsPageVisible()
     {
-      WaitUntilSpinnerIsNotVisible();
+      WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
       WaitHelper.WaitUntilElementExists(_byCreateButton);
       WaitHelper.WaitUntilUrlContains("projects");
     }
@@ -111,16 +116,16 @@ namespace MEP.automation.project.Pages
       return ActionsHelper.ReturnText(ProjectName, By.CssSelector("[title=\"" + title + "\"]"));
     }
 
-    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
+    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
-    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigOrangerSpinner);
+    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
 
-    public void WaitForTinyBlueSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byTinyBlueSpinner);
+    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
-    public void WaitUntilCreateButtonVisible() => ActionsHelper.IsElementVisible(_byCreateButton);
+    public void WaitUntilCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateButton);
 
-    public void WaitUntilProjectNameVisible() => ActionsHelper.IsElementVisible(_byProjectName);
+    public void WaitUntilProjectNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byProjectName);
 
-    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
+    public void WaitUntilSpinnerIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
   }
 }
