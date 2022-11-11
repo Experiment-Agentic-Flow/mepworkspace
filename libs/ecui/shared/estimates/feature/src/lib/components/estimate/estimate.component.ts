@@ -2805,9 +2805,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    // if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
-    //   estimateItem = undefined;
-
+   
     if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
       localStorage.setItem("emptyItemSelected", "false");

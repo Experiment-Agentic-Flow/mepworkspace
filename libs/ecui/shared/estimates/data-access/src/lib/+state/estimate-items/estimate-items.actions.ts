@@ -21,7 +21,6 @@ export enum EstimateItemsActionTypes {
   UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error',
 
   SelectEstimateItem = '[EstimateItems] Select Estimate Item',
-  EmptyEstimateItemSelected = '[EstimateItems] Empty Estimate Item',
 }
 
 export class SelectEstimateItems implements Action {
