@@ -26,7 +26,7 @@ export interface EstimateItemsPartialState {
 
 export const initialEstimateItemsState: EstimateItemsState = {
   item: undefined,
-  selectedEstimateItem: undefined,
+  selectedEstimateItem: undefined
 };
 
 export function estimateItemsReducer(state: EstimateItemsState = initialEstimateItemsState, action: EstimateItemsAction): EstimateItemsState {

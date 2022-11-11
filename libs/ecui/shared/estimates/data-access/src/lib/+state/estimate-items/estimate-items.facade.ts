@@ -14,7 +14,7 @@ export class EstimateItemsFacade {
   selectedEstimateItems$ = this.store.pipe(select(estimateItemsQuery.getSelectedEstimateItems));
   error$ = this.store.pipe(select(estimateItemsQuery.getError));
   selectedEstimateItem$ = this.store.pipe(select(estimateItemsQuery.getSelectedEstimateItem));
-  
+
   constructor(private store: Store<EstimateItemsPartialState>) { }
 
   addEstimateItem(estimateItem: MEPAuditViewEstimateItemDto) {
