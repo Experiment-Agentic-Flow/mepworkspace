@@ -45,6 +45,7 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
+  estimateOpenedURL: string;
   estimateURL: string;
   projectURL: string;
   drawingsURL: string;
@@ -54,6 +55,7 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
+  twine_2DTO = "Twine_2DTO"
 
   alive = true;
 
@@ -97,12 +99,14 @@ export class AppComponent implements OnInit {
     private stateService: StateService,
     private multiWindowService: MultiWindowService
   ) {
+    this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
     this.eulaURL = '/eula';
+    let drawingsMenu;
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -115,6 +119,12 @@ export class AppComponent implements OnInit {
         this.showRightNavMenu = false;        
       } else {
         this.showRightNavMenu = true;
+      }
+      drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
+      if(this.location.path().indexOf(this.estimateOpenedURL) > -1) {
+        this.featureMenuItems.splice(2,0,drawingsMenu);
+      } else {
+        this.featureMenuItems.remove(drawingsMenu);
       }
       this.showEstimateHeader(undefined);
     });
@@ -363,8 +373,9 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
         icon: 'drawings',
+        isMatIcon: true,
         selected: false,
-        featureName: 'Twine_2DTO',
+        featureName: this.twine_2DTO,
         id: 'left-nav-menu-item-drawings',
       },
       {
@@ -393,7 +404,7 @@ export class AppComponent implements OnInit {
   //   }
   // }
 
-  clickMenu(menuText) {
+  clickMenu(menuText: string, menuLink: string) {
     let match = this.menuItems.firstOrDefault((mi) => mi.text == menuText);
 
     if (match) {
@@ -415,6 +426,7 @@ export class AppComponent implements OnInit {
       //select this one
       match.selected = true;
     }
+    this.navigateTo(menuLink);
   }
 
   onKeyExpandCollapse(event: KeyboardEvent) {
@@ -425,7 +437,15 @@ export class AppComponent implements OnInit {
 
   onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenu(menuText);
+      this.clickMenu(menuText,menuLink);      
+    }
+  }
+
+  navigateTo(menuLink: string) {
+    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && (menuLink === this.drawingsURL)) {
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      window.open(url, '_blank');
+    } else {
       this.router.navigate([menuLink]);
     }
   }
