@@ -4,7 +4,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-proje
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
-} from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
@@ -12,6 +12,7 @@ import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -81,6 +82,7 @@ describe('ProjectsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
+        { provide: DotNetRequestMessageService, useFactory: () => MockService(DotNetRequestMessageService) },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -135,6 +137,19 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
+    [[true], [false]].forEach((scenario) => {
+      it('should call setTooltips with the value from projectsGrid.toolbarItemDisabled$', () => {
+        const projectsGridStub = <any>{
+          toolbarItemDisabled$: of(scenario[0]),
+        };
+        component.projectsGrid = projectsGridStub;
+        const setSpy = spyOn(component, 'setTooltips');
+        fixture.detectChanges();
+
+        expect(setSpy).toHaveBeenCalledWith(scenario[0]);
+      });
+    });
+
     it('should overwrite projectsGrid.setToolbarOrder', () => {
       const setSpy = spyOn(component, 'setToolbarOrder');
       fixture.detectChanges();
@@ -144,17 +159,17 @@ describe('ProjectsComponent', () => {
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call projectsGrid.setEmptyGridToolbarItems if there are no projects', () => {
+    it('should call setEmptyGridToolbarItems if there are no projects', () => {
       projectsFacade.allUserProjects$ = <any>of([]);
-      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call projectsGrid.setEmptyGridToolbarItems if there are projects', () => {
+    it('should not call setEmptyGridToolbarItems if there are projects', () => {
       projectsFacade.allUserProjects$ = <any>of(['test']);
-      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).not.toHaveBeenCalled();
@@ -199,9 +214,9 @@ describe('ProjectsComponent', () => {
       component.setToolbarOrder();
 
       const item = component.toolbarItems.find((x) => x.template === 'selectAction');
-      item.itemClicked('test');
+      item.itemClicked(null);
 
-      expect(selectSpy).toHaveBeenCalledWith('test');
+      expect(selectSpy).toHaveBeenCalled();
     });
 
     it('should call create when create project is clicked', () => {
@@ -216,6 +231,36 @@ describe('ProjectsComponent', () => {
       item.itemClicked(null);
 
       expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should call create when create project is clicked on empty projects grid', () => {
+      component.projectsGrid = projectsGridStub;
+
+      const createSpy = spyOn(component, 'createProject');
+
+      component.setProjectToolbarItems();
+      component.setEmptyGridToolbarItems();
+
+      const item = component.projectsGrid.toolbarItems.find((x) => x.template === 'createAction');
+      item.itemClicked(null);
+
+      expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should set the tooltipText for editItem and selectItem', () => {
+      component.projectsGrid = projectsGridStub;
+
+      component.editTooltipText$.next('edit');
+      component.selectTooltipText$.next('select');
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const editAction = component.toolbarItems.find((x) => x.template === 'editAction');
+      const selectAction = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+      expect(editAction.tooltipText$.value).toEqual('edit');
+      expect(selectAction.tooltipText$.value).toEqual('select');
     });
   });
 
@@ -259,6 +304,100 @@ describe('ProjectsComponent', () => {
 
       expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
       expect(getProjectSpy).toHaveBeenCalled();
+    });
+
+    it('should send the OnStartProjectEdit message and set the token', () => {
+      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const onEditSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      const clickEvent = { projectId: 'test' };
+      component.onEditClick(clickEvent);
+
+      expect(component.token).toEqual('test');
+      expect(onEditSpy).toHaveBeenCalledWith('OnStartProjectEdit');
+    });
+  });
+
+  describe('createProject', () => {
+    it('should dispatch an action from the grid to create the project', () => {
+      const projectsGrid = TestBed.inject(SharedProjectsComponent);
+      const createProjectSpy = spyOn(projectsGrid, 'createProject');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.projectsGrid = projectsGrid;
+
+      component.createProject();
+
+      expect(createProjectSpy).toHaveBeenCalled();
+    });
+
+    it('should send the OnStartProjectCreate message and set the token', () => {
+      const projectsGrid = TestBed.inject(SharedProjectsComponent);
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const createProjectSpy = spyOn(projectsGrid, 'createProject').and.callFake(() => {});
+      const onCreateSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      component.createProject();
+
+      expect(component.token).toEqual('test');
+      expect(onCreateSpy).toHaveBeenCalledWith('OnStartProjectCreate');
+    });
+  });
+
+  describe('selectProject', () => {
+    it('should send the OnProjectSelected message with the selectedProjectId', () => {
+      const messageHandler = TestBed.inject(DotNetRequestMessageService);
+      const selectSpy = spyOn(messageHandler, 'sendRequest');
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.selectedProjectId = 'test';
+
+      component.selectProject();
+
+      expect(selectSpy).toHaveBeenCalledWith('OnProjectSelected', ['test']);
+    });
+  });
+
+  describe('setTooltips', () => {
+    it('should translate the strings as expected if isDisabled is true', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.setTooltips(true);
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if isDisabled is false', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.setTooltips(false);
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
     });
   });
 });

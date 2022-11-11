@@ -65,7 +65,6 @@
                     </div>
                 </div>
 
-
                 <div class="form-group">
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
@@ -85,7 +84,7 @@
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null ||
-              (this.alertForm.value.triggerSelection === 'Count' && this.alertForm.value.triggerCount === null) ||
+              (this.alertForm.value.triggerSelection === 'COUNT' && this.alertForm.value.triggerCount === null) ||
               !validDateRange || this.alertForm.value.triggerCount > 9999" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
@@ -156,8 +155,10 @@
                             (search)="searchCommodities($event)"
                             [searchFn]="searchFn"
                             (scroll)="onScroll($event)"
-                            (scrollToEnd)="onScrollToEnd()">
-                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                            (scrollToEnd)="onScrollToEnd()"
+                            (clear)="clearAllCatalogs()"
+                            (remove)="removeCatalog()">
+                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
                                   <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
@@ -166,19 +167,29 @@
                                   <span class="ng-value-label">{{items.length - 10}} more...</span>
                               </div>
                             </ng-template>
+                            <ng-template ng-multi-label-tmp let-clear="clearAllCatalogs" *ngIf="largeSelectAll">
+                              <div class="ng-value">
+                              <span class="ng-value-label">All {{hideCatalogs.length}} Selected</span>
+                              </div>
+                            </ng-template>
                             <ng-template ng-header-tmp>
                               <div>
                                 <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
                               </div>
                             </ng-template>
-                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
+                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
                             </ng-template>
-                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
                               [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
+                            <ng-template ng-notfound-tmp *ngIf="largeSelectAll">
+                              <div class="ng-option disabled">
+                                  All Catalogs Selected
+                              </div>
+                          </ng-template>
                         </ng-select>
                       </div>
                   </div>
@@ -221,16 +232,16 @@
                 <div class="form-group">
                     <label for="email-sharing">Who should receive notifications?</label>
                     <ng-select
-                    id="email-sharing-select"
-                    formControlName="alertsEmailSharing"
-                    [items]="emails"
-                    [multiple]="true"
-                    addTagText="Add "
-                    [addTag]="newEmail"
-                    (add)="onAdd($event)"
-                    (remove)="onRemove($event)"
-                    (change)="validateEmailList()">
-                  </ng-select>
+                        id="email-sharing-select"
+                        formControlName="alertsEmailSharing"
+                        [items]="emails"
+                        [multiple]="true"
+                        addTagText="Add "
+                        [addTag]="newEmail"
+                        (add)="onAdd($event)"
+                        (remove)="onRemove($event)"
+                        (change)="validateEmailList()">
+                    </ng-select>
                   <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email addresses are invalid.</label>
                 </div>
               </div>

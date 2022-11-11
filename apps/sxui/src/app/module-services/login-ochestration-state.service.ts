@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/login-orchestration/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
-  customer$: Observable<any>;
+  customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
 
   license$:  Observable<any>;

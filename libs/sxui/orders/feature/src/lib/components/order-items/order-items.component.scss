@@ -29,11 +29,17 @@
   font-size: 12px;
 }
 
+.order-items-accept-all-changes {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
 #order-items-totals {
   .theme-input-label {
     border-bottom: 0px;
   }
-  
+
   .order-total-value {
     font-weight: bold;
   }

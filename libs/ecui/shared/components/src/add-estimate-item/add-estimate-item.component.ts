@@ -3,8 +3,6 @@ import { HashMap, TranslateParams, TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest, Observable, Subscription } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import * as cloneDeep from 'lodash/cloneDeep';
-//import { ApplicationSettingsFacade, UserAppSettingsSaved } from '@hcworkspace/ecui/application-settings';
-
 import {
   CostLibrariesFacade,
   AssembliesFacade,
@@ -162,7 +160,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
-    //private applicationSettingsFacade: ApplicationSettingsFacade,
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private assembliesFacade: AssembliesFacade,

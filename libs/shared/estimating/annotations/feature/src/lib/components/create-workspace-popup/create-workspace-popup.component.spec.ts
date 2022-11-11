@@ -7,12 +7,12 @@ import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
-import { SessionStorageService } from '@hcworkspace/shared/storage/util';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular';
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;

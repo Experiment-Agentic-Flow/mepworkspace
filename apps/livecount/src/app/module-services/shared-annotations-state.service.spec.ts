@@ -1,22 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -28,83 +29,6 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
-  const estimatesFacadeStub = {
-    selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of(),
-    isMetric$: of(),
-    selectedSubJob$: of(),
-  };
-  const drawingFacadeStub = {
-    loaded$: of(),
-    selectedDrawing$: of(),
-    isDigitalDrawing$: of(),
-    activeDrawingScale$: of(),
-    allCalibratedDrawingScales$: of(),
-    selectedId$: of(),
-    scalesLoaded$: of(),
-    allDrawingScales$: of(),
-    selectedScaleId$: of(),
-    selectedScale$: of(),
-    suggestedScale$: of(),
-    allDrawings$: of(),
-    allScales$: of(),
-    allLayers$: of(),
-    selectedDrawingIds$: of(),
-    pendingConversions$: of(),
-    conversionResults$: of(),
-    loadAll() {},
-    loadAllScales() {},
-    selectDrawing() {},
-    clearSelectedDrawing() {},
-    editDrawingName() {},
-    editDrawingOrder() {},
-    editDrawingRotation() {},
-    editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
-    saveCalibratedDrawingScale() {},
-    uploadDrawingBatch() {},
-    queryDrawings() {},
-    setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
-    swapDrawings() {},
-    drawingNameExists() {},
-  };
-
-  const scalesFacadeStub = {
-    scales$: of(),
-  };
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of(),
-  };
-
-  const sharedGraphicalTakeoffSettingsStateService = <any>{
-    canvasSettings$: of(),
-    keyboardShortcuts$: of(),
-    userSettings$: of(),
-  };
-
-  const stylesFacadeStub = {
-    activeStyleId$: of(),
-    activeStyle$: of(),
-    setActiveStyle() {},
-  };
-
-  const layersFacadeStub = {
-    activeLayer$: of(),
-    activeLayerId$: of(),
-    setActiveLayer() {},
-  };
-
-  const autocountFacadeStub = {
-    setSelectedSearchId() {},
-    selectedSearchId$: of(),
-    updateSelectedMatches() {},
-    updateCounts() {},
-    activeDrawingSearches$: of(),
-    isCountedUpdated$: of(),
-  };
-
   const drawingsService = {
     getDrawingsForEstimate() {},
     drawingNameExists() {},
@@ -398,10 +322,10 @@ describe('SharedAnnotationStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -425,15 +349,15 @@ describe('SharedAnnotationStateService', () => {
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
-      const emits = [];
+      const emits: Partial<ToolStyle>[] = [];
       sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -469,10 +393,10 @@ describe('SharedAnnotationStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -496,15 +420,15 @@ describe('SharedAnnotationStateService', () => {
 
       const sharedAnnotationStateService = TestBed.inject(SharedAnnotationStateService);
 
-      const emits = [];
+      const emits: Partial<ToolStyle>[] = [];
       sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },

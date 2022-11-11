@@ -1,22 +1,25 @@
 <div class="ecuiAnnotationPropertiesContainer"  *transloco="let tl; read:'canvasSidePanel'">
     <mep-slider-panel
         id="ecuiAnnotationPropertiesSlider"
+        #ecuiAnnotationPropertiesSlider
         [canTrapFocus]="false"
         [panelWidth]="382"
         [panelHeight]="'calc(100% - 86px)'"
         [panelTopPosition]="'39px'"
         direction="right"
-        [isOpen]="isOpen$ | async"
+        [isOpen]="isOpen"
         [showCloseBtn]="true"
         [isFooterHidden]="false"
         [isHeaderHidden]="false"
         [showMepBusy]="showBusy"
         mepBusySize="medium"
+        (close)="onPanelClosed()"
         >
             <ng-template #headerTitleTemplate>
                 <h2 class="title" id="headerTitle">{{ 'canvasSidePanel.annotationProperties' | transloco }}</h2>
             </ng-template>
             <ng-template #panelContent>
+              <div *ngIf="showAnnotationDetails">
                 <mep-annotation-style></mep-annotation-style>
                 <div class="row colors-container">
                   <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
@@ -43,16 +46,20 @@
                 <div>
                   <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
                 </div>
+              </div>
+              <div>
                 <div id="item-calculator-header">
                     <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
                 </div>
                 <twineworkspace-takeoff-calculator  
-                [canLinkVariable]="true"
+                [canLinkVariable]="showAnnotationDetails"
+                [showAddSubButtons]="showAnnotationDetails"
                 [unitByCodeRepository]="unitByCodeRepository"
                 [estimateItem]="selectedEstimateItem"
                 (onAdd)="onAdd($event)"
                 (onSubtract)="onSubtract($event)"
-              ></twineworkspace-takeoff-calculator>
+                ></twineworkspace-takeoff-calculator>
+              </div>
             </ng-template>
 
             <ng-template #panelFooter>

@@ -73,6 +73,7 @@ describe('OrderListGridConfig', () => {
 
     expect(options.pager.allowedPageSizes).toEqual(allowedPageSizes);
     expect(options.pager.showPageSizeSelector).toEqual(true);
+    expect(options.pager.visible).toEqual(true);
 
     expect(options.searchPanel.visible).toEqual(true);
     expect(options.searchPanel.width).toEqual(265);

@@ -22,7 +22,10 @@ describe('ServiceHelper', () => {
         {
           provide: 'topazV3ApiUrl',
           useValue: 'https://test.test',
-        },
+        },{
+        provide: 'predefinedServiceUrl',
+        useValue: 'https://test.test',
+      },
       ],
     });
     helper = TestBed.inject(ServiceHelper);
@@ -48,6 +51,17 @@ describe('ServiceHelper', () => {
     }ProductClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
 
     const result = helper.getProductClassificationUrl(classifyBy);
+
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('getComponentClassificationUrl', async () => {
+    const classifyBy = 'classification';
+    const viewId = 'viewIdTest';
+    const expectedResult = `${
+      (helper as any).viewServiceBaseUrl
+    }ComponentViews/${viewId}/ComponentClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
+    const result = helper.getComponentClassificationUrl(viewId, classifyBy);
 
     expect(result).toEqual(expectedResult);
   });

@@ -15,7 +15,8 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool)"
     >
-      <i *ngIf="tool.cssIcon" [ngClass]="tool.cssIcon"></i>
+      <i *ngIf="tool.cssIcon && !tool.state" [ngClass]="tool.cssIcon"></i>
+      <i *ngIf="(tool.offCssIcon || tool.cssIcon) && tool.state" [ngClass]="tool.offCssIcon || tool.cssIcon"></i>
       <svg-icon *ngIf="tool.svgIcon" class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>
     </button>
   </span>

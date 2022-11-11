@@ -48,10 +48,26 @@ export class SharedSettingsEffects {
     )
   );
 
+  updateUserSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UserSettingsActions.UpdateUserSettings),
+      switchMap((action) => {
+        return this.userSettingsService.updateUserAppAndCustomerData(action.propertyPath, action.payload).pipe(
+          map((data: any) => {
+            return UserSettingsActions.UpdateUserSettingsSuccess({ payload: data.value });
+          }),
+          catchError((error) => {
+            return of(UserSettingsActions.UpdateUserSettingsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private userSettingsService: UserSettingsService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-  ) {}
+  ) { }
 }

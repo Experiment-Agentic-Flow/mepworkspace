@@ -72,7 +72,6 @@ describe('GraphicalTakeoffStateService', () => {
     const licenseFacadeStub = <any>{
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
-      featureDevAutomaticFittings$: of(),
       featureAutomaticFittings$: of(),
       featureDevAddTakeoffSaga$: of(),
     };
@@ -288,5 +287,17 @@ describe('GraphicalTakeoffStateService', () => {
     service.userId$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(userId);
+  });
+
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureHvacIndustry$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

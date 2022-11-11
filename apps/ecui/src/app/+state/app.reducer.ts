@@ -6,13 +6,15 @@ import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-a
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { UNITS_FEATURE_KEY } from '@hcworkspace/ecui/shared/units/data-access';
+import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -71,6 +73,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ORCHESTRATION_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       ESTIMATEITEMS_FEATURE_KEY,
+      UNITS_FEATURE_KEY,
+      ANNOTATIONS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

@@ -17,98 +17,104 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { BomLineModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
   let mockConfirmationDialog: MepConfirmationDialogService;
 
-  beforeEach(
-    waitForAsync(() => {
-      const mockGridOptions = () => {
-        return {
-          editing: {},
-          grouping: {},
-          scrolling: {},
-          summary: {},
-          columns: [<any>{}],
-          toolbarOptions: <MEPToolbarOptions>{},
-        };
+  beforeEach(waitForAsync(() => {
+    const mockGridOptions = () => {
+      return {
+        editing: {},
+        grouping: {},
+        scrolling: {},
+        summary: {},
+        columns: [<any>{}],
+        toolbarOptions: <MEPToolbarOptions>{},
       };
-      const routerStub = MockService(Router);
-      const gridConfigFactoryStub = MockService(BomItemGridConfig, {
-        getGridOptions: () => mockGridOptions(),
-      });
+    };
+    const routerStub = MockService(Router);
+    const gridConfigFactoryStub = MockService(BomItemGridConfig, {
+      getGridOptions: () => mockGridOptions(),
+    });
 
-      const stateServiceStub = MockService(StateService, {
-        applicationName: 'app-name',
-        isCreateOrdersFailure$: EMPTY,
-        isCreateOrdersSuccess$: EMPTY,
-        isPublishItemsForDistributorPricingSuccess$: EMPTY,
-        isPublishItemsForDistributorPricingFailure$: EMPTY,
-        sessionToken$: EMPTY,
-        userId$: EMPTY,
-        isDigitalOrdersEnabled$: of(false),
-        createOrders: () => {},
-        publishItemsForDistributorPricing: () => {},
-      });
+    const stateServiceStub = MockService(StateService, {
+      applicationName: 'app-name',
+      isCreateOrdersFailure$: EMPTY,
+      isCreateOrdersSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingFailure$: EMPTY,
+      sessionToken$: EMPTY,
+      userId$: EMPTY,
+      isDigitalOrdersEnabled$: of(false),
+      createOrders: () => {},
+      publishItemsForDistributorPricing: () => {},
+    });
 
-      mockConfirmationDialog = MockService(MepConfirmationDialogService, {
-        customOkConfirmation: () => ({
-          afterClosed$: EMPTY,
-        }),
-      });
+    mockConfirmationDialog = MockService(MepConfirmationDialogService, {
+      customOkConfirmation: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
 
-      const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-        selectedBom$: EMPTY,
-        selectedProject$: EMPTY,
-      });
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      selectedBom$: EMPTY,
+      selectedProject$: EMPTY,
+    });
 
-      const bomServiceStub = {
-        getDataSourceConfiguration: () => {},
-      } as any;
+    const bomServiceStub = {
+      getDataSourceConfiguration: () => {},
+    } as any;
 
-      const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
-        componentId: {
-          dataField: 'componentId',
-          groupIndex: 99,
-        },
-        requiredQuantity: {
-          dataField: 'requiredQuantity',
-        },
-        orderedQuantity: {
-          dataField: 'orderedQuantity',
-        },
-        outstandingQuantity: {
-          dataField: 'outstandingQuantity',
-        },
-      });
+    const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
+      componentId: {
+        dataField: 'componentId',
+        groupIndex: 99,
+      },
+      requiredQuantity: {
+        dataField: 'requiredQuantity',
+      },
+      orderedQuantity: {
+        dataField: 'orderedQuantity',
+      },
+      outstandingQuantity: {
+        dataField: 'outstandingQuantity',
+      },
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+    const bomOrderCalculationServiceStub = MockService(BomOrderCalculationService, {
+      calculateOutstandingQuantity(bomLine: BomLineModel) {
+        return 0;
+      },
+    });
 
-        declarations: [
-          BomItemGridComponent,
-          MockComponent(MEPGridComponent),
-          MockDirective(SpinnerDirective),
-          MockComponent(PricingStatusComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: Router, useFactory: () => routerStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: BomService, useFactory: () => bomServiceStub },
-          { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
-          { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: MepConfirmationDialogService, useFactory: () => mockConfirmationDialog },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+
+      declarations: [
+        BomItemGridComponent,
+        MockComponent(MEPGridComponent),
+        MockDirective(SpinnerDirective),
+        MockComponent(PricingStatusComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Router, useFactory: () => routerStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: BomService, useFactory: () => bomServiceStub },
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
+        { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: MepConfirmationDialogService, useFactory: () => mockConfirmationDialog },
+        { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomItemGridComponent);
@@ -707,7 +713,11 @@ describe('BomGridComponent', () => {
 
       component.mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['supplier']);
 
-      expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('componentId', 'groupIndex', 99);
+      expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith(
+        'componentId',
+        'groupIndex',
+        99
+      );
     });
   });
 
@@ -906,37 +916,44 @@ describe('BomGridComponent', () => {
     });
 
     it('should create orders when click the order button', () => {
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: 'supplier-id-1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+        },
+        {
+          id: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          description: 'description-2',
+          manufacturerName: 'manufacturer-name-2',
+          requiredQuantity: 10,
+          size: 'size-2',
+          supplierId: 'supplier-id-1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+        },
+      ];
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0])
+        .and.returnValue(5)
+        .withArgs(selectedRowsData[1])
+        .and.returnValue(10);
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [
-          {
-            id: 'bom-line-id-1',
-            catalogNumber: 'catalog-number-1',
-            componentId: 'component-id-1',
-            description: 'description-1',
-            manufacturerName: 'manufacturer-name-1',
-            requiredQuantity: 10,
-            size: 'size-1',
-            supplierId: 'supplier-id-1',
-            supplierName: 'supplier-name-1',
-            sourcePrice: 100,
-            unitPrice: 10,
-            priceQuantity: 1,
-          },
-          {
-            id: 'bom-line-id-2',
-            catalogNumber: 'catalog-number-2',
-            componentId: 'component-id-2',
-            description: 'description-2',
-            manufacturerName: 'manufacturer-name-2',
-            requiredQuantity: 10,
-            size: 'size-2',
-            supplierId: 'supplier-id-1',
-            supplierName: 'supplier-name-1',
-            sourcePrice: 100,
-            unitPrice: 10,
-            priceQuantity: 1,
-          },
-        ],
+        selectedRowsData,
       } as any);
 
       orderButtonToolbarItem.itemClicked({});
@@ -954,14 +971,13 @@ describe('BomGridComponent', () => {
             currency: 'USD',
             description: 'description-1',
             manufacturer: 'manufacturer-name-1',
-            quantity: 10,
+            quantity: 5,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
-            isDigital: false
+            isDigital: false,
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -974,10 +990,9 @@ describe('BomGridComponent', () => {
             size: 'size-2',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            totalPrice: 100,
             unitPrice: 10,
             uom: 1,
-            isDigital: false
+            isDigital: false,
           },
         ],
       });
@@ -1209,5 +1224,4 @@ describe('BomGridComponent', () => {
       expect(isDigital).toBeFalsy();
     });
   });
-
 });

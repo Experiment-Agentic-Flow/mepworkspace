@@ -4,7 +4,7 @@ import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-
 import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
@@ -69,6 +69,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
             notificationEndDate: alert.notificationEndDate,
             emailSharing: alert.emailSharing
           });
+          if(this.selectedItem !== null &&
+            alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
+            this.selectedItem = alerts[i];
+          }
         }
       }
 
@@ -120,9 +124,12 @@ export class AlertsComponent implements OnInit, OnDestroy {
     if(this.editing) {
       successMsg = 'Alert changes saved!';
     }
+    this.selectedItem = alert;
+    if(this.editing || this.isCreating){
+      this.ngOnInit();
+    }
     this.isCreating = false;
     this.editing = false;
-    this.selectedItem = alert;
     if (alert !== null){
       this.toastService.success(successMsg);
     }

@@ -97,13 +97,35 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // this is handy also for unit testing
   // Made this static so the container of the list of items can set focus to the right textInput when it needs to
-  static generateElementId(itemRow: ItemRow, fieldName: string): string {
+  static generateElementId(itemRow: {id: string}, fieldName: string): string {
     let id = '';
     if (itemRow) {
       id = itemRow.id;
     }
 
     return 'item:' + id + ':' + fieldName;
+  }
+
+  static parseItemIdFromElementId(id: string): string {
+    let itemId = "";
+    if (id.startsWith("item")) {
+      const parts = id.split(":");
+      if (parts.length === 3)
+        itemId = parts[1];
+    }
+
+    return itemId;
+  }
+
+  static parseFieldNameFromElementId(id: string): string {
+    let fieldName = "";
+    if (id.startsWith("item")) {
+      const parts = id.split(":");
+      if (parts.length === 3)
+      fieldName = parts[2];
+    }
+
+    return fieldName;
   }
 
   constructor(public itemService: CostLibraryItemService, private readonly translation: TranslocoService, private readonly _snackbarService: SnackbarService, private router: Router) {
@@ -329,23 +351,24 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 this.updateItem(entry.fieldName, value);
               }
             }
-          } else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
-            if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
-              const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
-              if (!unit) {
-                value = "";
-                this.updateItem(entry.fieldName, value);
-              }
-            }
-          } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
-            if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
-              const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
-              if (!kqt) {
-                value = "";
-                this.updateItem(entry.fieldName, value);
-              }
-            }
-          }
+          } 
+          // else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
+          //   if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
+          //     //const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
+          //     //if (!unit) {
+          //       //value = "";
+          //      // this.updateItem(entry.fieldName, value);
+          //     //}
+          //   }
+          // } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
+          //   if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
+          //     //const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
+          //     //if (!kqt) {
+          //      // value = "";
+          //     //  this.updateItem(entry.fieldName, value);
+          //    // }
+          //   }
+          // }
 
           logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
           logic.errorStateChanged = this.errorStateChanged;
@@ -366,7 +389,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             }
           }
 
-          if (entry.nonEditable) logic.disabled = true;
+          if (entry.nonEditable) 
+            logic.disabled = true;
 
           if (entry.fieldName === this.itemKeyFieldName) {
             this.logicItemCode = logic;

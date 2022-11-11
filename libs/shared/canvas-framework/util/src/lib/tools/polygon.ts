@@ -1,6 +1,6 @@
-import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -61,15 +61,13 @@ export default class PolygonTool extends AnnotationTool {
 
     let points = [startPoint.x, startPoint.y, pointer.x, pointer.y];
 
-    this.options.baseStroke = ActiveTool.properties.stroke;
-    this.options.baseFill = ActiveTool.properties.fill;
-    this.options.baseVertexStroke = ActiveTool.properties.vertexStroke;
     this.options.strokeDashArray = [0, 0];
-    this.options.stroke = this.options.baseVertexStroke;
-    this.options.baseStroke = this.options.baseVertexStroke;
 
     this.line = ObjectFactory.buildLine(this.options, points);
     this.vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+
+    this.utilities.setObjectSpecialStyle(this.line);
+    this.utilities.setObjectSpecialStyle(this.vertex);
 
     if (!this.checkedDetailScale) {
       const detailScale = this.workspaceUtil.getDetailScale(this.vertex);
@@ -144,7 +142,6 @@ export default class PolygonTool extends AnnotationTool {
     });
 
     this.line.setCoords();
-    this.objectsToRemove.push(this.line);
 
     const polygonPoints = this.findPoints();
     const polygon = this.drawPolygon(polygonPoints);
@@ -200,14 +197,9 @@ export default class PolygonTool extends AnnotationTool {
     return {
       groupId: '',
       groupType: undefined,
-      baseStroke: undefined,
-      baseFill: undefined,
-      baseVertexStroke: undefined,
       strokeDashArray: undefined,
-      stroke: undefined,
       detailScaleMultiplier: null,
       workspaceId: '',
-      fill: undefined,
     };
   }
 

@@ -38,6 +38,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   activeDrawing = null;
   selectedEstimateId = null;
+  isSplitPriceAndLaborUnitEnabled: boolean;
 
   constructor(
     private stateService: StateService,
@@ -52,15 +53,16 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
       'estimateTakeoff.assemblyItemSearch.add'
     );
     this.configureSearchProviders();
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([selectedEstimateId, accessToken]) => {
+
+    this.stateService.selectedEstimateId$.pipe(
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe((selectedEstimateId) => {
         const filter: FilterOptions = {
           estimateId: selectedEstimateId,
           catalog: Catalog.Custom,
         };
         const requestOptions: RequestOptions = {
-          authorizationToken: accessToken,
           filterOptions: filter,
         };
         this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
@@ -76,6 +78,10 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     this.stateService.selectedEstimateId$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
+
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((isSplitPriceAndLaborUnitEnabled) => {
+      this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled;
+    });
   }
 
   onCloseAssemblyItemSearch() {
@@ -124,10 +130,11 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         withLatestFrom(
           this.stateService.selectedEstimateId$,
           this.stateService.contentProviders$,
-          this.stateService.selectedDrawing$
+          this.stateService.selectedDrawing$,
+          this.stateService.splitPriceAndLaborUnitEnabled$
         )
       )
-      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
+      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing, isSplitPriceAndLaborUnitEnabled]) => {
         const addedItemCasted = addedItem as any;
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId:
@@ -139,7 +146,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
         };
         this.isSpinnerVisible = true;
 
-        this.estimateItemService.getContentItemDetails(creationConfig).subscribe(
+        this.estimateItemService.getContentItemDetails(creationConfig, isSplitPriceAndLaborUnitEnabled).subscribe(
           (result) => {
             this.addAssemblyItem.emit(result);
 
@@ -190,6 +197,9 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     selectedCustomItem.priceTotal = 0;
     selectedCustomItem.discountMultiplier = 1;
     selectedCustomItem.isAssembly = false;
+    selectedCustomItem.priceQuantity = this.isSplitPriceAndLaborUnitEnabled ? 1 : 0;
+    selectedCustomItem.laborQuantity = this.isSplitPriceAndLaborUnitEnabled ? 1 : 0;
+    selectedCustomItem.priceLaborUnit = this.isSplitPriceAndLaborUnitEnabled ? 0 : 1;
     selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
     selectedCustomItem.drawingName = this.activeDrawing?.name;
 

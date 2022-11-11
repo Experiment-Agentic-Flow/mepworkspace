@@ -6,17 +6,21 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="assets/favicons/liveCountFavicon.svg" />
-    <!-- Gainsight PX Tag-->
-  <script type="text/javascript">
-    (function (n, t, a, e, co) {
-      var i = "aptrinsic"; n[i] = n[i] || function () {
-        (n[i].q = n[i].q || []).push(arguments)
-      }, n[i].p = e; n[i].c = co;
-      var r = t.createElement("script"); r.async = !0, r.src = a + "?a=" + e;
-      var c = t.getElementsByTagName("script")[0]; c.parentNode.insertBefore(r, c)
-    })(window, document, "https://web-sdk.aptrinsic.com/api/aptrinsic.js", "AP-NVUWBBFGMDCF-2-2");
-  </script>
-  <!-- Gainsight PX Tag-->
+
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+    style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
+    img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.mepdevelopment.com;
+    font-src 'self' fonts.gstatic.com;
+    object-src 'self';
+    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.amazonaws.com *.trimblecloud.com *.trimbleplatform.ninja *.mepdevelopment.com *.stage.connect.trimble.com;
+    worker-src 'self' blob:;
+    frame-src 'self'
+    ">
+    <!-- End Content Security Policy -->
+
   </head>
   <body>
     <mep-root></mep-root>

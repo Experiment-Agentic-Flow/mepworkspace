@@ -1,4 +1,4 @@
-import { Scale } from '@hcworkspace/shared/scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Legend } from './legend-model';
 import { StatusType } from './status-type';
 

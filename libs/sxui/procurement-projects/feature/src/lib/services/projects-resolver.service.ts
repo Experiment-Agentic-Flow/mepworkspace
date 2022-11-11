@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { filter, mapTo, take } from 'rxjs/operators';
+import { mapTo, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 
@@ -12,11 +12,15 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: SxuiProjectsFacade, private stateService: StateService) { }
+  constructor(
+    private actions$: Actions,
+    private projectsFacade: SxuiProjectsFacade,
+    private stateService: StateService
+  ) {}
 
   resolve() {
-    this.stateService.license$.pipe(filter((license) => !!license)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.sku);
+    this.stateService.license$.pipe(take(1)).subscribe((license) => {
+      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();
       this.stateService.loadMyDistributors();
     });

@@ -1,6 +1,6 @@
 {
   "alert": {
-    "canvasDisabled": "Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again."
+    "canvasDisabled": "Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again."
   },
   "filters": {
     "annotationFilters": "Filters",
@@ -75,7 +75,9 @@
     "includeInLength": "Include in Length",
     "linked": "Linked",
     "unlinked": "Unlinked",
-    "stylePresetLabel": "Style Preset"
+    "stylePresetLabel": "Style Preset",
+    "customDescription": "Description",
+    "enterDescription": "Enter description"
   },
   "sidebar": {
     "annotationDetails": "Annotation Details",
@@ -84,6 +86,7 @@
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",
+    "highlighter-label": "Highlighter",
     "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties."
   },
   "canvas": {
@@ -152,6 +155,7 @@
     "next": "Next",
     "old": "OLD",
     "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
+    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
       "okButton": "OK",

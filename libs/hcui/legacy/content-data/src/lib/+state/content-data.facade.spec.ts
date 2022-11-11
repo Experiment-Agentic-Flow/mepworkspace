@@ -20,7 +20,7 @@ import { EMPTY, of } from 'rxjs';
 import {
   LuckinsItemPriceViewModel,
   LuckinsFittingViewModel,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { ContentDataService } from '../services/content-data.service';
 import { contentDataQuery } from './content-data.selectors';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';

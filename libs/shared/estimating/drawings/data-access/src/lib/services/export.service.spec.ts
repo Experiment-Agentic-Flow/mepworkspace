@@ -1,13 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import JSZip from 'jszip';
+import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { of, throwError } from 'rxjs';
 import { ExportService, libs } from './export.service';
-import { hot } from 'jasmine-marbles';
-import { TestScheduler } from 'rxjs/testing';
 
 describe('ExportService', () => {
   const mockAllDrawings = [
@@ -44,8 +42,7 @@ describe('ExportService', () => {
 
   const exportProcessorStub = {
     createCanvasForExport() {},
-    exportCanvasToSvgPdf() {},
-    exportCanvasToPngPdf() {},
+    exportCanvasToPdf() {},
   };
 
   beforeEach(() => {
@@ -69,9 +66,9 @@ describe('ExportService', () => {
   });
 
   describe('exportDrawing', () => {
-    it('multiple drawings - should export canvas to svg and save the zip', (done) => {
+    it('multiple drawings - should export canvas to jpeg and save the zip', (done) => {
       const exportProcessor = TestBed.inject(ExportProcessor);
-      spyOn(exportProcessor, 'exportCanvasToSvgPdf').and.returnValue(Promise.resolve(mockPDFDoc));
+      spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
       const service: ExportService = TestBed.inject(ExportService);
       service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.output).toHaveBeenCalled();
@@ -80,32 +77,9 @@ describe('ExportService', () => {
       });
     });
 
-    it('multiple drawings - should export canvas to png when svg fails and save the zip', (done) => {
+    it('single drawings - should export canvas to jpeg and save the pdf', (done) => {
       const exportProcessor = TestBed.inject(ExportProcessor);
-      spyOn(exportProcessor, 'exportCanvasToSvgPdf').and.returnValue(Promise.reject());
-      spyOn(exportProcessor, 'exportCanvasToPngPdf').and.returnValue(mockPDFDoc);
-      const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate').subscribe((_) => {
-        expect(mockPDFDoc.output).toHaveBeenCalled();
-        expect(libs.saveAs).toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('single drawings - should export canvas to svg and save the pdf', (done) => {
-      const exportProcessor = TestBed.inject(ExportProcessor);
-      spyOn(exportProcessor, 'exportCanvasToSvgPdf').and.returnValue(Promise.resolve(mockPDFDoc));
-      const service: ExportService = TestBed.inject(ExportService);
-      service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
-        expect(mockPDFDoc.save).toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('single drawings - should export canvas to png when svg fails and save the pdf', (done) => {
-      const exportProcessor = TestBed.inject(ExportProcessor);
-      spyOn(exportProcessor, 'exportCanvasToSvgPdf').and.returnValue(Promise.reject());
-      spyOn(exportProcessor, 'exportCanvasToPngPdf').and.returnValue(mockPDFDoc);
+      spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
       const service: ExportService = TestBed.inject(ExportService);
       service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.save).toHaveBeenCalled();

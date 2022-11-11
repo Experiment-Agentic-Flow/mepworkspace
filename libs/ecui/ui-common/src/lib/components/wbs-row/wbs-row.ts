@@ -46,6 +46,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   //the selected index of the current dropdown list
   public droplistselectedindex = 0;
   private focusIsInList = false;
+  escKeyPressed = false;
+  wbsTypeId: string;
 
   private itemUpdateSub: Subscription;
   private ngUnSubscribe = new Subject();
@@ -153,8 +155,21 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
     const key: string = FieldUtils.toLocaleLowerCase(e.key);
+    
+    if (key.indexOf('tab') >= 0) return;
+
+    if (!this.droplists[level]) {
+      if (key.indexOf('tab') < 0 && key.indexOf('shift') < 0 && e.key !== KeyboardEventKey.Escape) {
+        this.initDropDown(null, wbsTypeId);
+        return;
+      }
+    }
     if(e.key === KeyboardEventKey.Escape) {
       const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+      this.escKeyPressed = true;
+      this.wbsTypeId = wbsTypeId;
+      // collapse dropdown
+      this.droplists[level] = null;
       if(this.isItemExplorer && this._wbses[level].code === '') {
         input.value = this.unassignText;
       }
@@ -162,15 +177,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         input.value = this._wbses[level].id === '' ? this.unassignText : this._wbses[level].code + ' ' + this._wbses[level].name;
       }
       
-    }
-
-    if (key.indexOf('tab') >= 0) return;
-
-    if (!this.droplists[level]) {
-      if (key.indexOf('tab') < 0 && key.indexOf('shift') < 0) {
-        this.initDropDown(null, wbsTypeId);
-        return;
-      }
     }
 
     if (!this.droplists[level]) {
@@ -241,8 +247,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   isTypeSelected(wbsTypeId: string) {
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
+    const level1 = this._wbstypes.findIndex(wt => wt.id === this.wbsTypeId)
 
-    if (level >= 0 && this.droplists[level]) {
+    if (level >= 0 && this.droplists[level] || (level === level1 && this.escKeyPressed)) {
       return true;
     }
 
@@ -251,6 +258,10 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //when the wbs cell gets focus or click the dropdown button
   initDropDown(evt: MouseEvent, wbsTypeId: string) {
+    const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
+    if (input && !this.escKeyPressed) {
+       input.select()
+    }
     this.select.emit();
     if (evt) {
       evt.cancelBubble = true;
@@ -300,10 +311,12 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         }
       });
     }
+    this.escKeyPressed = false
   }
 
   //when a wbs box loses focus
   loseFocus(evt: FocusEvent, wbsTypeId: string) {
+    this.escKeyPressed = false
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
 

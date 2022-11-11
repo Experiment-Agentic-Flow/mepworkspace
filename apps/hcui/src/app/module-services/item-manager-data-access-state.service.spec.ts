@@ -1,18 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemManagerDataAccessStateService } from './item-manager-data-access-state.service';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 
 describe('ItemManagerDataAccessStateService', () => {
   const luckinsServiceStub = {
-    getItemDetails(itemId){}
-  }
+    getItemDetails(itemId) {},
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         ItemManagerDataAccessStateService,
-        { provide: LuckinsSearchService, useFactory: () => luckinsServiceStub }
-      
+        { provide: LuckinsSearchService, useFactory: () => luckinsServiceStub },
       ],
     });
   });
@@ -24,8 +23,8 @@ describe('ItemManagerDataAccessStateService', () => {
       const luckinsSpy = spyOn(luckinsStub, 'getItemDetails');
 
       subject.getLuckinsItemDetails("test");
-      
+
       expect(luckinsSpy).toHaveBeenCalledWith("test");
     });
-  }); 
-});  
+  });
+});

@@ -11,7 +11,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import {
   PointTexts,
   PolarSettings,
@@ -21,7 +21,7 @@ import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -88,6 +88,8 @@ describe('CanvasComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.isCrossHairEnabled$ = of(false);
+    activeCanvasService.nextTakeoff$ = EMPTY;
+    activeCanvasService.takeoffEditingDisabled$ = EMPTY;
     spyOnAllFunctions(activeCanvasService);
 
     canvasManager = MockService(CanvasManager);
@@ -251,27 +253,59 @@ describe('CanvasComponent', () => {
       expect(canvasManager.loadDrawing).toHaveBeenCalled();
     });
 
-    it('should handle activeAnnotations changes (even if first change)', fakeAsync(() => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
-        callback();
-      });
-      component.activeDrawing = { id: 'test-drawing' } as Drawing;
-      component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+    describe('activeAnnotations', () => {
+      it('should handle changes (even if first change)', fakeAsync(() => {
+        (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+          callback();
+        });
+        component.activeDrawing = { id: 'test-drawing' } as Drawing;
+        component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
 
-      const oldAnnotations = { objects: [{ id: 'foo' }] };
-      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
-      component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
-      });
-      flush();
-      fixture.detectChanges();
+        const oldAnnotations = { objects: [{ id: 'foo' }] };
+        const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
+        component.ngOnChanges({
+          activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
+        });
+        flush();
+        fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
-        { id: 'test-drawing' } as Drawing,
-        [{ id: 'test-aid' }] as Annotation[]
-      );
-    }));
+        expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
+        expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
+          { id: 'test-drawing' } as Drawing,
+          [{ id: 'test-aid' }] as Annotation[]
+        );
+      }));
+
+      [true, false].forEach((hideAnnotations) => {
+        it(`should ${
+          hideAnnotations ? 'hide' : 'show'
+        } annotations if activeCanvasService.hideAnnotations='${hideAnnotations}'`, fakeAsync(() => {
+          spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
+
+          (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+            callback();
+          });
+          component.activeDrawing = { id: 'test-drawing' } as Drawing;
+          component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+
+          const oldAnnotations = { objects: [{ id: 'foo' }] };
+          const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
+          component.ngOnChanges({
+            activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
+          });
+          flush();
+          fixture.detectChanges();
+
+          expect(canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
+
+          if (hideAnnotations) {
+            expect(canvasManager.hideAnnotations).toHaveBeenCalled();
+          } else {
+            expect(canvasManager.hideAnnotations).not.toHaveBeenCalled();
+          }
+        }));
+      });
+    });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
       (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
@@ -384,6 +418,120 @@ describe('CanvasComponent', () => {
       expect(canvasManager.clearSelection).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should generate snap angles', () => {
+      component.polarSettings.angleInterval = 45;
+      component.ngOnInit();
+
+      expect(component.options.snapAngles.length).toBe(9);
+      expect(component.options.snapAngles[0]).toBe(0);
+      expect(component.options.snapAngles[8]).toBe(360);
+    });
+
+    it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
+    });
+
+    it('should get showVerticalLength from stateService and set value to options object', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.options.showAdderAndElevation).toBeTruthy();
+    });
+
+    it('should get showPointText from stateService and set value to options object', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showPointText$ = of(PointTexts.showAlways);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+    });
+
+    describe('next takeoff', () => {
+      describe('if takeoff editing is enabled', () => {
+        it('should do nothing when nexttakeoff is emitted and detached window is used', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = true;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        it('should enable takeoff linked annotations if is in link to estimating step', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = false;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        it('should enable takeoff linked annotations if is in link to estimating step', () => {
+          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+          activeCanvasService.takeoffEditingDisabled$ = of(false);
+          component.detachedMode = false;
+
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+        });
+
+        [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
+          it(`should enable takeoff linked annotations if NOT in link to estimating step: ${
+            nextTakeOff ? true : false
+          }`, () => {
+            activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
+            activeCanvasService.takeoffEditingDisabled$ = of(false);
+            component.detachedMode = false;
+
+            component.ngOnInit();
+            fixture.detectChanges();
+            expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+            expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+          })
+        );
+      });
+
+      describe('if nextTakeoff is not set', () => {
+        [true, false].forEach((value) => {
+          it(`should ${value ? 'disable' : 'enable'} all takeoffs if takeoff editing is ${
+            value ? 'disabled' : 'enabled'
+          }`, () => {
+            activeCanvasService.nextTakeoff$ = of(null);
+            activeCanvasService.takeoffEditingDisabled$ = of(value);
+            component.detachedMode = false;
+
+            component.ngOnInit();
+            fixture.detectChanges();
+
+            if (value) {
+              expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
+              expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+            } else {
+              expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+              expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+            }
+          });
+        });
+      });
     });
   });
 
@@ -560,7 +708,7 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.changeMode).toHaveBeenCalled();
   });
 
-  it('should process a toggle annotations hide command', () => {
+  it('should process a toggle annotations show command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleAnnotations,
@@ -573,10 +721,12 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
+    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
-  it('should process a toggle annotations show command', () => {
+  it('should process a toggle annotations hide command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleAnnotations,
@@ -589,7 +739,9 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
+    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
+    expect(activeCanvasService.toggleAnnotations).toHaveBeenCalledOnceWith(!mockModeCommand.state);
   });
 
   it('should process a toggle shadows command', () => {
@@ -942,74 +1094,39 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should enable the foreground canvas', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: true },
-    };
+  describe('foreground canvas status', () => {
+    it('should enable the foreground canvas', () => {
+      const callback: CanvasCallback = {
+        type: CANVAS_CALLBACK_TYPE.switchCanvas,
+        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
+        data: { visibleForegroundCanvas: true },
+      };
 
-    expect(component.foregroundCanvasVisible).toBeFalsy();
+      expect(component.foregroundCanvasVisible).toBeFalsy();
 
-    component.callbackDelegate(callback);
+      component.callbackDelegate(callback);
 
-    expect(component.foregroundCanvasVisible).toEqual(true);
-  });
+      expect(component.foregroundCanvasVisible).toEqual(true);
+    });
 
-  it('should disable the foreground canvas', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: false },
-    };
+    it('should disable the foreground canvas', () => {
+      const callback: CanvasCallback = {
+        type: CANVAS_CALLBACK_TYPE.switchCanvas,
+        name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
+        data: { visibleForegroundCanvas: false },
+      };
 
-    expect(component.foregroundCanvasVisible).toBeFalsy();
+      expect(component.foregroundCanvasVisible).toBeFalsy();
 
-    component.callbackDelegate(callback);
+      component.callbackDelegate(callback);
 
-    expect(component.foregroundCanvasVisible).toEqual(false);
-  });
-
-  it('should generate snap angles', () => {
-    component.polarSettings.angleInterval = 45;
-    component.ngOnInit();
-
-    expect(component.options.snapAngles.length).toBe(9);
-    expect(component.options.snapAngles[0]).toBe(0);
-    expect(component.options.snapAngles[8]).toBe(360);
-  });
-
-  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
-  });
-
-  it('should get showVerticalLength from stateService and set value to options object', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.options.showAdderAndElevation).toBeTruthy();
-  });
-
-  it('should get showPointText from stateService and set value to options object', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.showPointText$ = of(PointTexts.showAlways);
-
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+      expect(component.foregroundCanvasVisible).toEqual(false);
+    });
   });
 
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, () => {
-        const activeCanvasService = TestBed.inject(ActiveCanvasService);
         activeCanvasService.isCrossHairEnabled$ = of(status);
         component.ngOnInit();
         expect(component.isCrosshairEnabled).toBe(status);
