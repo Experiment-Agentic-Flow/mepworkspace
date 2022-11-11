@@ -6,7 +6,7 @@ import { WbsService } from './wbs.service';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
 
