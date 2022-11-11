@@ -7,7 +7,7 @@ import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService.spec";
+import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in spec)
 @Injectable({
