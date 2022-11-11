@@ -10,8 +10,8 @@ import {
   LabEqDbsActionTypes,
   CreateLabEqDb,
   LabEqDbCreated,
-  LabEqDbEdit,
-  LabEqDbEdited,
+  LabEqDbUpdate,
+  LabEqDbUpdated,
   LabEqDbDelete,
   LabEqDbDeleted,
   LabEqDbDeleteError,
@@ -21,7 +21,7 @@ import {
   RestoreLabEqDb,
   LabEqDbRestored,
   LabEqDbRestoreError,
-  LabEqDbEditError,
+  LabEqDbUpdateError,
   LabEqDbHardDeleted,
   LabEqDbHardDeleteError
 } from './labeqdb.actions';
@@ -58,13 +58,13 @@ export class LabEqDbsEffects {
     }
   }));
 
-  editLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbEdit, {
-    run: (action: LabEqDbEdit) => {
-      return this.LabEqDbsService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbEdited(data)]));
+  updateLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbUpdate, {
+    run: (action: LabEqDbUpdate) => {
+      return this.LabEqDbsService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
     },
-    onError: (action: LabEqDbEdit, error: HttpErrorResponse) => {
+    onError: (action: LabEqDbUpdate, error: HttpErrorResponse) => {
       console.error('Error', error);
-      return new LabEqDbEditError({ id: action.payload.id, error: error });
+      return new LabEqDbUpdateError({ id: action.payload.id, error: error });
     }
   }));
 

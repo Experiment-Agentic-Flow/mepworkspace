@@ -10,8 +10,8 @@ import {
   LabEqTradesActionTypes,
   CreateLabEqTrade,
   LabEqTradeCreated,
-  LabEqTradeEdit,
-  LabEqTradeEdited,
+  LabEqTradeUpdate,
+  LabEqTradeUpdated,
   LabEqTradeDelete,
   LabEqTradeDeleted,
   LabEqTradeDeleteError,
@@ -21,7 +21,7 @@ import {
   RestoreLabEqTrade,
   LabEqTradeRestored,
   LabEqTradeRestoreError,
-  LabEqTradeEditError,
+  LabEqTradeUpdateError,
   LabEqTradeHardDeleted,
   LabEqTradeHardDeleteError
 } from './labeqtrades.actions';
@@ -58,13 +58,13 @@ export class LabEqTradesEffects {
     }
   }));
 
-  editLabEqTrade$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqTradesActionTypes.LabEqTradeEdit, {
-    run: (action: LabEqTradeEdit) => {
-      return this.LabEqTradesService.update<LabEqTradeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqTradeEdited(data)]));
+  updateLabEqTrade$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqTradesActionTypes.LabEqTradeUpdate, {
+    run: (action: LabEqTradeUpdate) => {
+      return this.LabEqTradesService.update<LabEqTradeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqTradeUpdated(data)]));
     },
-    onError: (action: LabEqTradeEdit, error: HttpErrorResponse) => {
+    onError: (action: LabEqTradeUpdate, error: HttpErrorResponse) => {
       console.error('Error', error);
-      return new LabEqTradeEditError({ id: action.payload.id, error: error });
+      return new LabEqTradeUpdateError({ id: action.payload.id, error: error });
     }
   }));
 
