@@ -92,7 +92,7 @@ describe('ManageProcurementProjectService', () => {
     expect(project).toEqual(expectedProject);
   });
 
-    it('should get the projectForm if it was already created with a null address', () => {
+  it('should get the projectForm if it was already created with a null address', () => {
     const expectedProject = {
       id: '123456',
       name: 'Test Project',
