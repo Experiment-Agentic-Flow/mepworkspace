@@ -4,7 +4,6 @@ using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 
 namespace MEP.automation.settings.Helper
 {
@@ -22,9 +21,21 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage = new SettingsStylesPage(webDriverManager);
     }
 
+    public void DeleteCustomStyleIfOneExists()
+    {
+      var customStyle = _settingsStylePage.IsLCNCustomStyleVisible();
+      if (customStyle == true)
+      {
+        _settingsStylePage.ClickCustomLCNStyle();
+        _settingsStylePage.ClickDeleteStyleButton();
+        _settingsStylePage.ClickConfirmDeleteStyleButton();
+      }
+    }
+
     public void CreateNewStyleWithParameters()
     {
       _settingsStylePage.ClickSettingsStyleTab();
+      DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
