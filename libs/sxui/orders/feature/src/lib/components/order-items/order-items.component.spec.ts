@@ -24,7 +24,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { DxTooltipComponent } from 'devextreme-angular';
+import { DxDataGridComponent, DxTooltipComponent } from 'devextreme-angular';
+import dxDataGrid from 'devextreme/ui/data_grid';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -821,7 +822,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
       ] as OrderLineViewModel[];
 
@@ -830,11 +831,7 @@ describe('OrderItemsComponent', () => {
       component.syncOrder();
       fixture.detectChanges();
 
-      expect(toastService.error).toHaveBeenCalledWith(
-        'The price of item is 0. Please remove this item.',
-        null,
-        3000
-      );
+      expect(toastService.error).toHaveBeenCalledWith('The price of item is 0. Please remove this item.', null, 3000);
     });
 
     it('should display the error-toast message when order contains items with invalid price', () => {
@@ -861,7 +858,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
         {
           bomLineId: 'bom-line-id-2',
@@ -877,7 +874,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 20,
           uom: 2,
-          costCode: 'cost-codte-2'
+          costCode: 'cost-codte-2',
         },
       ] as OrderLineViewModel[];
 
@@ -1364,6 +1361,56 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onRowUpdated({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('On cell clicked', () => {
+    let mepGrid: MEPGridComponent;
+    let event: any;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      event = <any>{
+        rowIndex: 1,
+        column: {
+          allowEditing: true,
+        },
+        columnIndex: 1,
+      };
+      mepGrid = {
+        dxGrid: {
+          instance: {
+            getCellElement: (rowIndex: number, columnIndex: number) => {},
+          },
+        },
+      } as MEPGridComponent;
+      component.setGridInitialization = mepGrid;
+    });
+
+    it('should focus the selected cell after clicking it', () => {
+      const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement');
+
+      component.onCellClick(event);
+
+      expect(getCellElement).toHaveBeenCalled();
+    });
+
+    [
+      { rowIndex: -1, column: { allowEditing: true }, columnIndex: 1 } as any,
+      { rowIndex: 1, column: { allowEditing: false }, columnIndex: 1 } as any,
+      { rowIndex: -1, column: { allowEditing: false }, columnIndex: 1 } as any,
+      { rowIndex: null, column: { allowEditing: undefined }, columnIndex: null } as any,
+    ].forEach((event) => {
+      it('should not focus the selected cell', () => {
+        const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement');
+
+        component.onCellClick(event);
+
+        expect(getCellElement).not.toHaveBeenCalled();
+      });
     });
   });
 
