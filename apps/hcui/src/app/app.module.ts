@@ -107,7 +107,10 @@ import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  SharedContentProvidersTopazDataAccessModule,
+  StateService as TopazDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
@@ -254,6 +257,7 @@ import { CloseoutStateApiService } from './module-services/closeout-state.servic
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersMyContentDataAccessStateService } from './module-services/content-providers-my-content-data-access-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { TopazDataAccessStateService } from './module-services/topaz-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
@@ -352,6 +356,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     {
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService,
+    },
+    {
+      provide: TopazDataAccessStateServiceInterface,
+      useExisting: TopazDataAccessStateService,
     },
     {
       provide: PicklistNavigationService,
@@ -548,4 +556,3 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 export class AppModule {
   constructor() {}
 }
- 
