@@ -609,6 +609,7 @@ describe('EstimateLineItemService', () => {
 
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service/v2';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -616,7 +617,7 @@ describe('EstimateLineItemService', () => {
     subject.updateEstimateItemsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
 
     const request = httpTestingController.expectOne(
-      `http://estimatelineitem.service/estimatelineitem/change-scale/${mockDrawingId}`
+      `${config.estimateLineItemURIV2}/estimatelineitem/change-scale/${mockDrawingId}`
     );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);

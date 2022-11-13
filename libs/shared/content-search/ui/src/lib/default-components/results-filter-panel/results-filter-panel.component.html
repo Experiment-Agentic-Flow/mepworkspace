@@ -1,0 +1,33 @@
+<div *transloco="let t; read: 'contentSearch.defaultComponents.resultsFilterPanel'">
+  <mep-slider-panel *ngIf="isOpen" 
+    id="filterPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isOpen" 
+    [panelHeight]="'100%'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="'250'"
+    [showCloseBtn]="true"
+    (close)="onPanelClose()" 
+    [showCloseBtnTooltip]="true"
+    [closeBtnTooltipText]="'close' | transloco" >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{t('applyFilters') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <button type="button" id="close-button" class="theme-button-secondary action-item"
+        (click)="onPanelClose()">
+        {{ t('cancel') }}
+      </button>
+      <button type="button" id="apply-button" class="theme-button-primary action-item" [disabled]="true">
+        {{ t('apply') }}
+      </button>
+    </ng-template>
+  </mep-slider-panel>
+</div>

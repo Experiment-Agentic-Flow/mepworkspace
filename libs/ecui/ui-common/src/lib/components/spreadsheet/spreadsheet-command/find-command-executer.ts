@@ -3,20 +3,22 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 
 export class FindCommandExecuter extends CommandExecuter {
-    constructor(public findState: FindState, public snackbarService: SnackbarService, public translation: TranslocoService) {
+    constructor(public findState: FindState) {//}, public snackbarService: SnackbarService) {//}, public translation: TranslocoService) {
       super("find", FindCommandNames);
     }
 
-    queryFind(state: CommandState | undefined, arg?: any): boolean {
+    queryToggleFind(state: CommandState | undefined, arg?: any): boolean {
         const allow = true;
-        if (state)
+        if (state) {
           state.isDisabled = ! allow;
+          state.isChecked = this.findState.findIsExpanded;
+        }
   
         return allow;
     }
    
-    executeFind(arg?: any): boolean {
-        if (! this.queryFind(undefined)) {
+    executeToggleFind(arg?: any): boolean {
+        if (! this.queryToggleFind(undefined)) {
             return false;
         }
 
@@ -36,15 +38,15 @@ export class FindCommandExecuter extends CommandExecuter {
     }
  
     executeFindNext(arg?: any): boolean {
-        if (! this.queryFind(undefined)) {
+        if (! this.queryFindNext(undefined)) {
             return false;
         }
 
         // open the find panel if it is closed
         this.findState.findIsExpanded = true;
 
-        const found = this.findState.findNext(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
-        this.resultSnackbar(found);
+        const found = this.findState.doFindNext();
+        //this.resultSnackbar(found);
 
         return found;
     }
@@ -60,60 +62,62 @@ export class FindCommandExecuter extends CommandExecuter {
     }
   
     executeFindPrevious(arg?: any): boolean {
-        if (! this.queryFind(undefined)) {
+        if (! this.queryFindPrevious(undefined)) {
             return false;
         }
 
         // open the find panel if it is closed
         this.findState.findIsExpanded = true;
     
-        const found = this.findState.findPrevious(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
-        this.resultSnackbar(found);
+        const found = this.findState.doFindPrevious();
+        //this.resultSnackbar(found);
 
         return found;
     }
 
 
-    queryFindMatchCase(state: CommandState | undefined, arg?: any): boolean {
+    queryMatchCase(state: CommandState | undefined, arg?: any): boolean {
         const allow = true;
         if (state) {
             state.isDisabled = ! allow;
             state.isHidden = ! this.findState.findIsExpanded;
+            state.isChecked = this.findState.matchCase;
         }
     
         return allow;
     }
   
-    executeFindMatchCase(arg?: any): boolean {
-        if (! this.queryFindMatchCase(undefined)) {
+    executeMatchCase(arg?: any): boolean {
+        if (! this.queryMatchCase(undefined)) {
             return false;
         }
 
-        this.findState.findMatchCase = ! this.findState.findMatchCase;
+        this.findState.matchCase = ! this.findState.matchCase;
 
         return true;
     }
 
-    queryFindMatchWholeWord(state: CommandState | undefined, arg?: any): boolean {
+    queryMatchWholeWord(state: CommandState | undefined, arg?: any): boolean {
         const allow = true;
         if (state) {
             state.isDisabled = ! allow;
             state.isHidden = ! this.findState.findIsExpanded;
+            state.isChecked = this.findState.matchWholeWord;
         }
     
         return allow;
     }
 
-    executeFindMatchWholeWord(arg?: any): boolean {
-      if (! this.queryFindMatchWholeWord(undefined)) {
+    executeMatchWholeWord(arg?: any): boolean {
+      if (! this.queryMatchWholeWord(undefined)) {
           return false;
       }
 
-      this.findState.findMatchWholeWord = ! this.findState.findMatchWholeWord;
+      this.findState.matchWholeWord = ! this.findState.matchWholeWord;
 
       return true;
     }
-    
+    /*
     resultSnackbar(found: boolean) {
         if ( ! this.snackbarService)
             return;
@@ -124,9 +128,10 @@ export class FindCommandExecuter extends CommandExecuter {
         } else {
             let message = "";
             if (this.translation)
-                message = this.translation.translate<string>("spreadsheet.find.findMessageNothingFound");
+                message = this.translation.translate<string>("commands.snackbars.find.notFound");
             
             this.snackbarService.show("find", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
         }
     }
+    */
   }

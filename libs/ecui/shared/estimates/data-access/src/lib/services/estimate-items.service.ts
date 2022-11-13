@@ -22,22 +22,11 @@ export class EstimateItemService {
     this.apiUriItem = env.estimateItemURI;
   }
 
-  getById(id: string): Observable<any> {
-    return this.client.get<any>(`${this.apiUri}/records/${id}`, { headers: this.getHeaders });
-  }
-
   add(value: MEPAuditViewEstimateItemDto): Observable<any> {
     //console.log("Add Item: " + JSON.stringify(value));
     return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
-  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
-    values.forEach((value, index) => {
-      //console.log("BatchAdd Item " + index + ": " + JSON.stringify(value));
-    });
-
-    return this.client.post<MEPAuditViewEstimateItemDto[]>(`${this.apiUriBatch}/records/batchsave`, values, { headers: this.getHeaders });
-  }
 
   // The minimum stuff
   update(id: string, patch: JsonPatch): Observable<MEPAuditViewEstimateItemDto> {
@@ -47,10 +36,6 @@ export class EstimateItemService {
 
   delete(request: EstimateItemDeleteRequest): Observable<any> {
     return this.client.delete<any>(`${this.apiUri}/records/${request.estimateId}/${request.itemId}`, { headers: this.getHeaders });
-  }
-
-  batchdelete(request: EstimateItemBatchDeleteRequest): Observable<any> {
-    return this.client.post<any>(`${this.apiUriBatch}/records/batchdelete/${request.estimateId}`, request.itemIds, { headers: this.getHeaders });
   }
 
   addEstimateItems(value: string[]): Observable<any> {

@@ -845,6 +845,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //     return taxableField;
   // }
 
+  // tslint:disable-next-line: member-ordering
+  canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
+    if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
+        return false;
+    return true;
+  }
+
+
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
     // assume disabled
     if (state) 
@@ -883,7 +891,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     } else if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       // Select a cell and double click a row header then cells will be undef
-      if (!cells) return canPaste;
+      if (!cells) 
+        return canPaste;
 
       if (state) {
         ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
@@ -905,8 +914,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           selection.isSingleCell &&
           range.column1 !== -1 &&
           col.dataType === copiedCell.dataType &&
+          row.dataItem instanceof EstimateItem && 
           !(row.dataItem instanceof EstimateItemParentFooter) &&
-          estimate.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
+          row.dataItem.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
 
         if (canPaste && row.dataItem instanceof EstimateItem) {
           const item = row.dataItem as EstimateItem;

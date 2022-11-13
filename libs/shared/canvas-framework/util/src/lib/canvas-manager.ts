@@ -6,7 +6,8 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID
+  ISO_METRIC_SCALE_ID,
+  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -17,13 +18,14 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -77,7 +79,6 @@ import DimensionLineTool from './tools/dimension-line';
 import HighlighterTool from './tools/highlighter';
 import HighlighterLineTool from './tools/highlighter-line';
 import LinkedViewTool from './tools/linked-view';
-import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
@@ -106,6 +107,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
@@ -361,14 +363,11 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
     this.panZoomEventsHandler.bindPanZoomEvents();
 
-    //tools
-    PaintBrushTool.bindToolBrush(this.dataSerializer);
-
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
-      new RectangleWorkspaceTool(this.utilities),
+      new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
@@ -382,7 +381,7 @@ export class CanvasManager {
       ),
       new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
-      new HighlighterTool(this.dataSerializer),
+      new HighlighterTool(this.annotationObjectStyler, this.dataSerializer),
       new PatternSearchTool(
         this.patternUtils,
         this.toastService,
@@ -753,11 +752,13 @@ export class CanvasManager {
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff(false);
+          this.disableAllTakeoff();
           this.disableByGroupType('linkedView', false);
         } else {
-          this.disableAll();
+          Utilities.disableAll();
         }
+      } else if (!this.activeCanvasService.takeoffEditingEnabled) {
+        this.disableAllTakeoff();
       }
     }
   }
@@ -933,7 +934,7 @@ export class CanvasManager {
       }
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
-      this.disableAll();
+      Utilities.disableAll();
     } else {
       ActiveRun.inProgress = false;
       Utilities.enableAll();
@@ -991,7 +992,7 @@ export class CanvasManager {
     }
 
     if (ActiveMode.mode.name === MODES.pan) {
-      this.disableAll();
+      Utilities.disableAll();
     } else {
       Utilities.enableAll();
     }
@@ -1007,7 +1008,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
   }
 
-  changeToolProperties(properties: any) {
+  changeToolProperties(properties: Partial<ToolStyle>) {
     ActiveTool.changeProperties(properties);
   }
 
@@ -1611,21 +1612,6 @@ export class CanvasManager {
     }
   }
 
-  disableAll() {
-    ActiveCanvas.readOnly = true;
-    var objects = ActiveCanvas.canvas.getObjects();
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-        });
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   disableByGroupType(groupType: any, renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
@@ -1643,7 +1629,8 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  disableAllTakeoff() {
+    this.clearSelection();
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1657,7 +1644,7 @@ export class CanvasManager {
         }
       }
     }
-    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   enableAllTakeoff() {
@@ -1839,7 +1826,7 @@ export class CanvasManager {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.calibratingScale = true;
 
-    this.disableAll();
+    Utilities.disableAll();
   }
 
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {

@@ -1,7 +1,7 @@
 import { provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';

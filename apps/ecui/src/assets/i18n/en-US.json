@@ -26,7 +26,7 @@
   "duplicate": "Duplicate",
   "default": "Default",
   "undo": "Undo",
-  "retry": "RETRY",
+  "retry": "Retry",
   "settings": "Settings",
   "filterIcon": "Filter",
   "moreButtonTooltip": "More Options",
@@ -38,7 +38,7 @@
   "takeoff2DButton": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
-  "apply": "APPLY",
+  "apply": "Apply",
   "selectAll":"Select All",
   "clearAll":"Clear All",
   "nextButton": "Next",
@@ -52,8 +52,10 @@
   "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
-  "browse": "Browse",
-  "enterNamePlaceholder": "Enter a name",  
+  "chooseFile": "Browse...",
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
+  "emptyStateNoRowsTitle": "No rows to Display",
+  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",  
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -404,6 +406,7 @@
     "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
     "nameAlreadyExists": "This name is already in use by another {{assetType}}",
     "nameAlreadyExists2": "This name is already in use",
+    "codeAlreadyExists2": "This code is already in use",
     "fieldIsRequired": "This field is required",
     "chipNameCannotBeBlank": "Name cannot be blank",
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
@@ -484,6 +487,11 @@
       "importFieldLabels": "Import Field Labels",
       "fieldLabelOptions": "Field Label Options"
     },
+    "mergeLibrary": {
+      "mergeCostLibrary": "Merge Cost Library",
+      "noCostLibrariesFound": "No other Cost Libraries found",
+      "merge": "Merge"
+    },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "Assembly Members",
@@ -535,7 +543,7 @@
         "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "addItemToAssembly": "Add Item to Assembly",
+        "chooseItemForAssembly": "Choose Item for Assembly",
         "normal": "Normal",
         "pick": "Pick",
         "selectItem": "Select Item",
@@ -574,7 +582,9 @@
       "deleteConfirmationTitle": "Confirm Delete Assembly",
       "deleteConfirmationDescription": "Deleting the selected assembly will permanently delete all of the details and associated data. This operation cannot be undone.",
       "importConfirmationMessage": "Items Imported Successfully.",
-      "importErrorMessage": "Invalid file or no item data found. No items imported."
+      "importErrorMessage": "Invalid file or no item data found. No items imported.",
+      "mergeConfirmationMessage": "Items Merged Successfully.",
+      "mergeErrorMessage": "No item data found. No items merged."
     },
     "deleteMemberModalPopup": {
       "deleteConfirmationTitle": "Confirm Delete Member",
@@ -810,7 +820,8 @@
         "okButton": "Ok",
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
-        "linked": "Linked"
+        "linked": "Linked",
+        "emptyStateInnerText":"Select anywhere within an estimate item row to associate dimension variables."
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -964,7 +975,7 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "Expand Toolbar",
+        "expand": "Expand Toolbar",
         "collapse": "Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "Estimate Info",
@@ -1233,6 +1244,8 @@
       "total": "Grand Total",
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
+      "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1300,7 +1313,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Fleet",
+      "equipmentCode": "Piece",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
@@ -1547,11 +1560,11 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "find.Find": "Find",
+      "find.ToggleFind": "Find",
       "find.FindPrevious": "Find Previous",
       "find.FindNext": "Find Next",
-      "find.FindMatchCase": "Match Case",
-      "find.FindMatchWholeWord": "Match Whole Word"
+      "find.MatchCase": "Match Case",
+      "find.MatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
@@ -1560,6 +1573,10 @@
     },
     "placeholders": {
       "find.FindTextInput": "Find"
+    },
+    "snackbars": {
+      "find.notFound": "Nothing was found that matched the Find criteria",
+      "find.wrapAround": "Wrapped around while Finding"
     }
   },
 
@@ -1822,13 +1839,73 @@
       "cancelButton": "Cancel"
     }
   },
+  "labeq": {
+    "rateTables": {
+      "title": "Rate Tables",
+      "titleForCreate": "Create New Rate Table",
+      "titleForEdit": "Edit Rate Table"
+    },
+    "blends": {
+        "title": "Blends",
+        "titleForCreate": "Create New Blend",
+        "titleForEdit": "Edit Blend"
+    },
+    "crews": {
+        "title": "Crews",
+        "titleForCreate": "Create New Crew",
+        "titleForEdit": "Edit Crew"
+    },
+    "trades": {
+        "title": "Trades",
+        "titleForCreate": "Create New Trade",
+        "titleForEdit": "Edit Trade"
+    }
+  },
   "labeqdbs": {
-    "title": "Labor Databases"
+    "title": "Labor Databases",
+    "nameLabel": "Database Name",
+    "createSuccessMessage": "Labor Database successfully created",
+    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed."
   },
   "labeqdbtables": {
-    "title": "Labor Database Tables"
+    "title": "Labor Database Tables",
+    "nameLabel": "Name",
+    "enterNamePlaceholder": "Enter a Database name",      
+    "toggleCards": "Show Tables"    
   },
   "labeqratetable": {
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "Rate Table Info",
+        "panelTitle": "Rate Table  Info"
+      }, 
+      "tradeList": {
+        "itemCaption": "Trades",
+        "panelTitle": "Trades"
+      }, 
+      "pieceList": {
+        "itemCaption": "Equipment",
+        "panelTitle": "Equipment"
+      }, 
+      "baseRate": {
+          "itemCaption": "Base Rate",
+          "panelTitle": "Base Rate"
+        }
+      },
+    "fieldNames": {
+      "tradeCode": "Trade Code",
+      "tradeName": "Trade Name",
+      "pieceCode": "Equipment Code",
+      "pieceName": "Equipment Name",
+      "totalHourly": "Total Hourly",
+      "totalWeekly": "Total Weekly",
+      "totalMonthly": "Total Monthly"
+    },
+    "enterNamePlaceholder": "Enter a Rate Table name",       
+    "rateTableNameLabel": "Rate Table Name",
+    "baseRateNameLabel":  "Base Rate Name",
+    "allTrades": "All Trades",
+    "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
   "canvasSidePanel": {

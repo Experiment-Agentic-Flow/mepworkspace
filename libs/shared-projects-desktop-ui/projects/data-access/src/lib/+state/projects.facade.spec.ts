@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
@@ -36,10 +36,23 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      subject.setSelectedProjectEvent({ event: 'OnTest', projectId: 'projectId'});
+      subject.setSelectedProjectEvent({ event: 'OnTest', projectId: 'projectId' });
 
       // TODO: .toHaveBeenCalledWith() ?
       expect(storeMock.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('setCustomersDirectConnectLicenseId', () => {
+    it('should dispatch an action to setCustomersDirectConnectLicenseId', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      subject.setCustomersDirectConnectLicenseId('mockLicenseId');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: 'mockLicenseId' })
+      );
     });
   });
 });

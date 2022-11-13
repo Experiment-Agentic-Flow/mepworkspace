@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateTotalsService } from './estimatetotals.service';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 import { of } from 'rxjs';
 
 const config: EstimatesConfig = <any>{ estimateTotalsURI: 'https://dev-estimatetotalsTest' };
@@ -82,7 +82,7 @@ describe(EstimateTotalsService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     spyOn(localStorage, 'getItem')
       .withArgs('languageId')
-      .and.returnValue('de' as any);
+      .and.returnValue('nl' as any);
 
     const results = [];
     const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
@@ -96,7 +96,7 @@ describe(EstimateTotalsService.name, () => {
    it('should check deleteEstimateTotalsById', () => {
     const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('de' as any)
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
     const  estimateId =  '2';
@@ -110,7 +110,7 @@ describe(EstimateTotalsService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     spyOn(localStorage, 'getItem')
       .withArgs('languageId')
-      .and.returnValue('de' as any);
+      .and.returnValue('nl' as any);
 
     const results = [];
     const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');

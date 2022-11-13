@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SelectedProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
 import * as DesktopProjectsAction from './projects.actions';
@@ -19,7 +19,10 @@ export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
   }
 
   setSelectedProjectEvent(selectedProject: SelectedProject) {
-    this.store.dispatch(DesktopProjectsAction.setSelectedProjectEvent({selectedProjectEvent: selectedProject}));
+    this.store.dispatch(DesktopProjectsAction.setSelectedProjectEvent({ selectedProjectEvent: selectedProject }));
   }
 
+  setCustomersDirectConnectLicenseId(connectLicenseId: string) {
+    this.store.dispatch(ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: connectLicenseId }));
+  }
 }

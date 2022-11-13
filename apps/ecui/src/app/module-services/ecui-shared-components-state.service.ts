@@ -20,6 +20,10 @@ export class EcuiSharedComponentsStateService extends StateService {
   }
 
   public saveUserSettings(settings) {
-    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);  
+    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);
+  }
+
+  updateUserSettings(propertyPath: string, data: any) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
   }
 }

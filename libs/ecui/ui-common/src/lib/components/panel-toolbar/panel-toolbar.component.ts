@@ -2,8 +2,10 @@ import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 
 export class PanelToolbarItem {
+    translateKey: string;
     name: string;
     caption: string;
+    panelTitle: string;
     icon: string;
     isSvgIcon: boolean = false;
     disabled = false;

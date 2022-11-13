@@ -21,6 +21,7 @@
     <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
       <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
         <mep-takeoff-toolbar
+          [showDuctworkTakeoff]="showDuctworkTakeoff$ | async"
           [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
           [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
           [(activeToolbarItem)]="activeToolbarItem"
