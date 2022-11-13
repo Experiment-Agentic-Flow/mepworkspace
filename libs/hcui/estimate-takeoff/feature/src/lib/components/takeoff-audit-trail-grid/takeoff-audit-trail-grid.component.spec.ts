@@ -62,6 +62,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
+      splitPriceAndLaborUnitEnabled$: of(false),
       get currencySymbol$() {
         return of('US');
       },
@@ -96,6 +97,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     const columnDefinitionsStub = {
+      laborUnit: {},
+      pricePerUnit: { },
+      priceUnit: { },
       workBreakdownExtendedColumns: [],
     };
 
@@ -380,6 +384,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
       const mockGridOptions = getMockGridOptions();
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' }
+
       mockGridOptions.columns.push({ dataField: 'priceLaborUnit' });
       spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
 
@@ -387,12 +395,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.columns).not.toContain({ dataField: 'priceLaborUnit' });
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.pricePerUnit);
     });
 
     it('should NOT display the PriceQuantity and LaborQuantity columns when split Price and Labor is disabled', () => {
       const stateService = TestBed.inject(StateService);
       stateService.splitPriceAndLaborUnitEnabled$ = of(false);
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.priceUnit = { dataField: 'priceQuantity' }
+      columnDefinitions.laborUnit = { dataField: 'laborQuantity' }
 
       const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
       const mockGridOptions = getMockGridOptions();
@@ -403,8 +415,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.columns).not.toContain({ dataField: 'priceQuantity' });
-      expect(component.gridOptions.columns).not.toContain({ dataField: 'laborQuantity' });
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.priceUnit);
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.laborUnit);
     });
   });
 
