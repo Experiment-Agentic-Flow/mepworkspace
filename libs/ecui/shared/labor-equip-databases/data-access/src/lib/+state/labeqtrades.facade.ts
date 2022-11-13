@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { LabEqTradesPartialState } from './labeqtrades.reducer';
 import { LabEqTradesQuery } from './labeqtrades.selectors';
-import { LoadLabEqTrades, CreateLabEqTrade, LabEqTradeEdit, LabEqTradeDelete, DuplicateLabEqTrade, RestoreLabEqTrade, ClearLabEqTradeEditError, LabEqTradeHardDelete, ClearRestoredLabEqTrade, ClearDeletedLabEqTrade, ClearLabEqTrade, ClearDuplicatedLabEqTrade, ClearCreatedLabEqTrade, ClearUpdatedLabEqTrade } from './labeqtrades.actions';
+import { LoadLabEqTrades, CreateLabEqTrade, LabEqTradeUpdate, LabEqTradeDelete, DuplicateLabEqTrade, RestoreLabEqTrade, ClearLabEqTradeUpdateError, LabEqTradeHardDelete, ClearRestoredLabEqTrade, ClearDeletedLabEqTrade, ClearLabEqTrade, ClearDuplicatedLabEqTrade, ClearCreatedLabEqTrade, ClearUpdatedLabEqTrade } from './labeqtrades.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
@@ -33,8 +33,8 @@ export class LabEqTradesFacade {
   }
 
   // Reducer needs dto to merge updated w/ existing ones
-  editLabEqTrade(dto: LabEqTradeDto, patch: JsonPatch) {
-    this.store.dispatch(new LabEqTradeEdit(dto, patch));
+  updateLabEqTrade(dto: LabEqTradeDto, patch: JsonPatch) {
+    this.store.dispatch(new LabEqTradeUpdate(dto, patch));
   }
 
   deleteLabEqTrade(id: string) {
@@ -49,8 +49,8 @@ export class LabEqTradesFacade {
     this.store.dispatch(new RestoreLabEqTrade(id));
   }
 
-  clearLabEqTradeEditError() {
-    this.store.dispatch(new ClearLabEqTradeEditError());
+  clearLabEqTradeUpdateError() {
+    this.store.dispatch(new ClearLabEqTradeUpdateError());
   }
 
   hardDeleteLabEqTrade(id: string) {

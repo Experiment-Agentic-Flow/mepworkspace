@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazSearchAdapter,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';

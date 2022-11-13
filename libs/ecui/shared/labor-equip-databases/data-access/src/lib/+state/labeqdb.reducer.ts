@@ -69,7 +69,7 @@ export function LabEqDbsReducer(
       break;
     }
 
-    case LabEqDbsActionTypes.LabEqDbEdited: {
+    case LabEqDbsActionTypes.LabEqDbUpdated: {
       const targetLabEqDbIndex = state.list.findIndex(x => x.id === action.payload.id);
       const LabEqDb = state.list[targetLabEqDbIndex];
       // Merge updated w/ existing
@@ -90,7 +90,7 @@ export function LabEqDbsReducer(
       break;
     }
 
-    case LabEqDbsActionTypes.LabEqDbEditError: {
+    case LabEqDbsActionTypes.LabEqDbUpdateError: {
       state = {
         ...state,
         updatedError: { LabEqDb: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
@@ -169,7 +169,7 @@ export function LabEqDbsReducer(
       };
       break;
     }
-    case LabEqDbsActionTypes.ClearLabEqDbEditError: {
+    case LabEqDbsActionTypes.ClearLabEqDbUpdateError: {
       state = {
         ...state,
         updatedError: undefined

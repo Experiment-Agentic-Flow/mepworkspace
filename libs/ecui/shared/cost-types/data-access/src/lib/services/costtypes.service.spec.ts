@@ -4,7 +4,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { CosttypeService } from './costtypes.service';
 import { CostTypeDto } from '../models/dto/costtype';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 import { of } from 'rxjs';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };

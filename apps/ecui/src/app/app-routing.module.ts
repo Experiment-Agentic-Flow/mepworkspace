@@ -77,7 +77,7 @@ const appRoutes: Routes = [
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
-  { path: 'labor/tables/:labeqdbId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
+  { path: 'labor/tables/:databaseId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
   { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
   {
     path: 'libraries/cost/keyquantitytypetable',

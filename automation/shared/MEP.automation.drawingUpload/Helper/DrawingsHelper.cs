@@ -1,10 +1,10 @@
 using MEP.automation.core;
 using MEP.automation.drawingUpload.Pages;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using OpenQA.Selenium;
 
 namespace MEP.automation.drawingUpload.Helper
 {
@@ -98,14 +98,16 @@ namespace MEP.automation.drawingUpload.Helper
     {
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.MoveToScaleDropdown();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
-    public void SetSingleScaleMultipleDrawings(string scale)
+    public void SetSingleScaleMultipleDrawings(int index)
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
-      _drawingsPage.ClickFlyoutScale(scale);
+      _drawingsPage.MoveToFlyoutScaleByIndex(index);
+      _drawingsPage.ClickFlyoutScaleByIndex(index);
     }
 
     public string[] ReturnScaleTextAllDrawings()

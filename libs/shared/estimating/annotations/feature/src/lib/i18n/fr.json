@@ -1,6 +1,6 @@
 {
   "alert": {
-    "canvasDisabled": "[Editing the drawing has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
+    "canvasDisabled": "[Editing your linked takeoffs has been disabled. Return to the Takeoff area in your estimating application to enable editing again.]"
   },
   "filters": {
     "annotationFilters": "Filtres",
@@ -153,6 +153,7 @@
     "next": "Suivant",
     "old": "ANCIEN",
     "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
+    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",

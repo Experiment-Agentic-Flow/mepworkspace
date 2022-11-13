@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
@@ -8,7 +8,8 @@ import {
   StyleConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -21,7 +22,6 @@ import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
-import { fabric } from 'fabric';
 
 @Injectable({
   providedIn: 'root',
@@ -225,6 +225,21 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  static disableAll() {
+    ActiveCanvas.readOnly = true;
+    var objects = ActiveCanvas.canvas.getObjects();
+    for (var obj in objects) {
+      if (objects.hasOwnProperty(obj)) {
+        objects[obj].set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
+      }
+    }
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
   static showAnnotations() {
     const objects = ActiveCanvas.canvas.getObjects() as any[];
 
@@ -297,17 +312,6 @@ export default class Utilities {
     ActiveCanvas.foregroundCanvas.defaultCursor = defaultCursor;
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
     ActiveCanvas.foregroundCanvas.hoverCursor = hoverCursor;
-  }
-
-  static convertHexToRGBA(hex: string, opacity: number) {
-    if (hex.length > 7) return hex;
-
-    hex = hex.replace('#', '');
-    var r = parseInt(hex.substring(0, 2), 16);
-    var g = parseInt(hex.substring(2, 4), 16);
-    var b = parseInt(hex.substring(4, 6), 16);
-
-    return `rgba(${r},${g},${b},${opacity})`;
   }
 
   static shadeColor(color: string, percent: number) {

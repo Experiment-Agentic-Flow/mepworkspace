@@ -32,7 +32,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectedItemsChanged: EventEmitter<string[]> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
-  @Output() rowDblClicked: EventEmitter<any> = new EventEmitter();
+  @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
   get pageIndex() {
     return this._pageIndex;

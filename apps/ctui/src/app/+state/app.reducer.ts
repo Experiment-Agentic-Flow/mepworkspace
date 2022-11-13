@@ -4,10 +4,10 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 
 import {
   MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY
+  MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
-import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/assemblies/data-access';
+import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 export interface AppState {
@@ -30,7 +30,7 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) { }
+  constructor(readonly payload: string) {}
 }
 
 const keys = [
@@ -39,7 +39,7 @@ const keys = [
   LICENSE_FEATURE_KEY,
   APPLICATION_SETTINGS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
-  ASSEMBLIES_FEATURE_KEY
+  ASSEMBLIES_FEATURE_KEY,
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
@@ -72,7 +72,7 @@ export function clearState(reducer) {
   return function (state, action) {
     //on logout clean necessary keys from local storage
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      keys.forEach(key => state[key] = undefined);
+      keys.forEach((key) => (state[key] = undefined));
     }
 
     return reducer(state, action);

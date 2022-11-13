@@ -61,7 +61,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
       const rows = this.viewState.getSelectedRows();
       const columns = this.viewState.columns;
       const selection = this.viewState.getSelection().ranges[0];
-      const fieldName = selection.column1 > -1? columns[selection.column1].fieldName : undefined;
+      const fieldName = selection?.column1 > -1? columns[selection.column1].fieldName : undefined;
 
       if (allow) {
           allow = 
@@ -367,7 +367,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         return actionCompleted;
     }
 
-    public doClipboardCopyRows(clipboard: SpreadsheetClipboard, rows: ViewRow[]): boolean {
+    public doClipboardCopyRows(clipboard: SpreadsheetClipboard, rows: ViewRow[], isCut?: boolean): boolean {
         let actionCompleted = false;
         clipboard.clear();
         const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
@@ -782,16 +782,16 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         return false;
     }
 
-    public queryReprice(state: CommandState, arg?: any): boolean {
-        if (state) {
-            state.isDisabled = true;
-            state.isHidden = true;
-          }
-        return false;
-    }
+    // public queryReprice(state: CommandState, arg?: any): boolean {
+    //     if (state) {
+    //         state.isDisabled = true;
+    //         state.isHidden = true;
+    //       }
+    //     return false;
+    // }
 
-    public executeReprice(arg?: any): boolean {
-         return false;
-    }
+    // public executeReprice(arg?: any): boolean {
+    //      return false;
+    // }
     
 }
