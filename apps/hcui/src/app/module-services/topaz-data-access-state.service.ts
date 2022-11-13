@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { StateService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { StateService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })

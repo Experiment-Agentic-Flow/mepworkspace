@@ -108,7 +108,7 @@ import {
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import {
-  SharedContentProvidersTopazDataAccessModule,
+  HcuiContentProvidersTopazComponentDataAccessModule,
   StateService as TopazDataAccessStateServiceInterface
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -486,7 +486,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     HcuiItemManagerFeatureModule,
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
-    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
