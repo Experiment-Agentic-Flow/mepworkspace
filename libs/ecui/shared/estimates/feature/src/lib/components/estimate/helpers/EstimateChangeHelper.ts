@@ -559,7 +559,7 @@ export class EstimateChangeHelper extends ChangeHelper {
             delete costItem.flags;
           }
 
-          if ( ! costItem) {
+          if ( ! costItem || CostItem.isCostItemEmpty(costItem)) {
             delete tcu.fromValues.costItemsByCode[ciKey];
           }
         });
