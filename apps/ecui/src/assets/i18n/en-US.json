@@ -1245,6 +1245,9 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_labor_labeqDatabase": "[[costTypeName]] [[displayNameLabEqDatabase]]",
+      "costItem_labor_labeqRateTable": "[[costTypeName]] [[displayNameLabEqRateTable]]",
+      "costItem_labor_labeqRateTableColumn": "[[costTypeName]] [[displayNameLabEqRateTableColumn]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
@@ -1280,6 +1283,9 @@
     },
     "costType": {
       "laborCode": "Crew",
+      "laborLabEqDatabase": "Database",
+      "laborLabEqRateTable": "Rate Table",
+      "laborLabEqRateTableColumn": "Rate Table Column",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1313,7 +1319,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Piece",
+      "equipmentCode": "Equipment",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
