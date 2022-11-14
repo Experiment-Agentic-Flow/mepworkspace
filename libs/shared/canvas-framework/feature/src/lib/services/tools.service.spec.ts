@@ -9,7 +9,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ToolsProvider } from './tools.provider';
@@ -518,6 +518,7 @@ describe('ToolsService', () => {
         toolsProvider.toggleAnnotations,
         toolsProvider.pointText,
         toolsProvider.crosshair,
+        toolsProvider.cancelRun,
         toolsProvider.copy,
         toolsProvider.paste,
         toolsProvider.uncount,

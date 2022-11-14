@@ -19,6 +19,7 @@ export class UserAppDataViewModel {
 }
 
 export interface UserDataModelValue {
+  labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
   addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
   settings: UserAppSettingsView;
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
@@ -35,6 +36,11 @@ interface UserAppSettingsView {
 // export interface UserAppSettingsApplicationState {
 //   dontAskClipboardFireFox: boolean;
 // }
+
+export interface UserAppSettingsLabEqRateTablePage {
+  sidePanelOpen: boolean;
+  sidePanelItemName: string;
+}
 
 export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostLibraryId: string;

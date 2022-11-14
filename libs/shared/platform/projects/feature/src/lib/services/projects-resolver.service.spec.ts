@@ -1,15 +1,12 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ProjectsResolverService } from './projects-resolver.service';
-import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import {
-  StateService as ProjectSharedFeatureStateServiceInterface,
-  StateService,
-} from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '../application-services/state.service';
+import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -62,22 +59,6 @@ describe('ProjectsResolverService', () => {
 
     expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456', 'TEST-SKU');
     expect(loadCustomerSpy).toHaveBeenCalled();
-  });
-
-  it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.license$ = of(null);
-
-    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
-    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
-
-    const emits = [];
-    const service = TestBed.inject(ProjectsResolverService);
-    service.resolve().subscribe((projects) => emits.push(projects));
-
-    expect(setCustomersSpy).not.toHaveBeenCalled();
-    expect(loadCustomerSpy).not.toHaveBeenCalled();
   });
 
   it('should provide true on action loadUserProjectsSuccess', () => {

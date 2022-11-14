@@ -40,13 +40,13 @@ export class ToolbarHelper {
       new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     ];
 
-    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.Find);
+    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
 
     this._findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
-      new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
+      new ToolbarItem('matchCase', 'common:matchcase', FindCommandNames.MatchCase, true),
+      new ToolbarItem('matchWholeWord', 'common:matchwholeword', FindCommandNames.MatchWholeWord, true),
     ];
 
   }
