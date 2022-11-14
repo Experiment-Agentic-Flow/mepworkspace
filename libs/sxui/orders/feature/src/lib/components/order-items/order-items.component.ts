@@ -38,6 +38,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridInitialized$.next(true);
     }
   }
+
+  get getMepGrid() {
+    return this.mepGrid;
+  }
+
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -53,7 +58,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
-  isGridLoadPanelDisabled = true;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -112,15 +116,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(): void {
     this.setupDatasource();
     this.isOrderSynchronized();
-  }
-
-  onCellClick(event: any) {
-    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
-      const cell = this.mepGrid.dxGrid.instance.getCellElement(event.rowIndex, event.columnIndex);
-      if (!!cell) {
-        this.mepGrid.dxGrid.instance.focus(cell);
-      }
-    }
   }
 
   setupGridOptions(): void {
@@ -250,6 +245,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
   };
+
+  private onCellClick(event: any) {
+    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      if (!!cell) {
+        this.mepGrid.dxGrid?.instance.focus(cell);
+      }
+    }
+  }
 
   private onRowPrepared(event: RowPreparedEvent) {
     if (
