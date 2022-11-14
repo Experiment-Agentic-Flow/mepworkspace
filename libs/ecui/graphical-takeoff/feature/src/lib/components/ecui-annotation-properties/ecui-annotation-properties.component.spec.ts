@@ -280,6 +280,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   });
 
   it("on Empty Estimate Item Selection on grid, should show item picker",()=>{
+    createComponent();
     component.onEmptyEstimateItemSelected();
 
     component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
@@ -328,6 +329,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   });
 
   it("should send message to add the chosen estimate item",()=>{
+    createComponent();
     component.showItemPicker = true;
     component.addEstimateTakeoffItem = new AddEstimateTakeoffItem();
 
