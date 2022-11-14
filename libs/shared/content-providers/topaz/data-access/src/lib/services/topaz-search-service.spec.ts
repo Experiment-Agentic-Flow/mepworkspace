@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
-import { TopazDataAccessConfig, TopazDataFilter } from '../..';
+import { StateService, TopazDataAccessConfig, TopazDataFilter } from '../..';
 import { TopazSearchService } from './topaz-search.service';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -51,9 +51,17 @@ describe('TopazSearchService', () => {
       laborQuantity: 100,
     };
 
+    const stateServiceStub = <any>{
+      isFeatureSplitPriceLaborUnitEnabled$: of(false),
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TopazSearchService, { provide: TopazDataAccessConfig, useFactory: () => config }],
+      providers: [
+        TopazSearchService,
+        { provide: TopazDataAccessConfig, useFactory: () => config },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     });
   });
 
@@ -464,7 +472,9 @@ describe('TopazSearchService', () => {
         const subject = TestBed.inject(TopazSearchService);
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
         delete mockModified.traser.uom;
+
         const result = subject.mapTopazResponseToViewModel(mockModified);
+
         expect(result.pricePerUnit).toEqual('100'); // UOM is "C" which translates to 100
       });
 
@@ -473,56 +483,104 @@ describe('TopazSearchService', () => {
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
         delete mockModified.traser.uom;
         mockModified.accubid.uom = 'asdf';
+
         const result = subject.mapTopazResponseToViewModel(mockModified);
+
         expect(result.pricePerUnit).toEqual(mockTopazItemResponse.traser.uom);
       });
 
       it('should not set "pricePerUnit" based on accubid UOM if trade service has a UOM', () => {
         const subject = TestBed.inject(TopazSearchService);
-        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         mockTopazItemResponse.accubid.uom = 'E';
         mockTopazItemResponse.traser.uom = 'C';
+
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+
         expect(result.pricePerUnit).toEqual('100');
       });
 
-      it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller', () => {
+      it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller and split price labor unit feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
         mockTopazItemResponse.traser.uom = 'E'; // 1
         mockTopazItemResponse.accubid.uom = 'C'; // 100
+
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+
         expect(result.pricePerUnit).toEqual('100');
       });
 
-      it('should set "pricePerUnit" based on the trade service UOM if accubid UOM is smaller', () => {
+      it('should set "pricePerUnit" based on the trade service UOM if accubid UOM is smaller and split price labor unit feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
-        mockTopazItemResponse.traser.uom = 'C'; // 1
-        mockTopazItemResponse.accubid.uom = 'E'; // 100
+        mockTopazItemResponse.traser.uom = 'C'; // 100
+        mockTopazItemResponse.accubid.uom = 'E'; // 1
+
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+
         expect(result.pricePerUnit).toEqual('100');
+      });
+
+      it('should not set "pricePerUnit" based on comparison between accubid UOM & trade service UOM when split price labor unit feature flag is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(true);
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
+        mockTopazItemResponse.traser.uom = 'E'; // 1
+        mockTopazItemResponse.accubid.uom = 'C'; // 100
+
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+
+        expect(result.pricePerUnit).toEqual('1'); // UOM is "E" which translates to 100
       });
     });
 
     describe('Apply price/labor factors for variance in UOM values', () => {
-      it('should apply a "labor" factor using the trade service UOM if accubid UOM is smaller', () => {
+      it('should apply a "labor" factor using the trade service UOM if accubid UOM is smaller and split price labor unit feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
         mockTopazItemResponse.traser.uom = 'C'; // 100
         mockTopazItemResponse.accubid.uom = 'E'; // 1
         mockTopazItemResponse.accubid.accubidLabor = 5;
+
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
 
         expect(result.trimbleLabor).toEqual(500);
       });
 
-      it('should apply a "price" factor using the accubid UOM if trade service UOM is smaller', () => {
+      it('should apply a "price" factor using the accubid UOM if trade service UOM is smaller and split price labor unit feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
         mockTopazItemResponse.traser.uom = 'E'; // 1
         mockTopazItemResponse.accubid.uom = 'C'; // 100
         mockTopazItemResponse.traser.column3Price = 5;
+
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
 
         expect(result.usPrice).toEqual(500);
         expect(result.canPrice).toEqual(500);
         expect(result.netPrice).toEqual(500);
+      });
+
+      it('should not apply any factor when split price labor unit feature flag is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(true);
+        const subject = TestBed.inject(TopazSearchService);
+        mockTopazItemResponse.traser.uom = 'E'; // 1
+        mockTopazItemResponse.accubid.uom = 'C'; // 100
+        mockTopazItemResponse.traser.column3Price = 5;
+        mockTopazItemResponse.accubid.accubidLabor = 5;
+
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+
+        expect(result.usPrice).toEqual(5);
+        expect(result.canPrice).toEqual(5);
+        expect(result.netPrice).toEqual(5);
+        expect(result.trimbleLabor).toEqual(5);
       });
     });
 
