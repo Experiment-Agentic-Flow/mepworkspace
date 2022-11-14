@@ -969,7 +969,7 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "nl - Expand Toolbar",
+        "expand": "nl - Expand Toolbar",
         "collapse": "nl - Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "nl - Estimate Info",
@@ -1819,6 +1819,17 @@
     "title": "nl - Labor Database Tables"
   },
   "labeqratetable": {
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "nl - Rate Table Info",
+        "panelTitle": "nl - Rate Table  Info"
+      }, "tradeList": {
+        "itemCaption": "nl - Trades",
+        "panelTitle": "nl - Trades"
+      }
+    },
+    "rateTableNameLabel": "nl - Rate Table Name",
+    "allTrades": "nl - All Trades",
     "title": "nl - Labor Rate Table"
   },
   "canvasSidePanel": {

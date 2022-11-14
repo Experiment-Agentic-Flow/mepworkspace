@@ -11,14 +11,14 @@ import { LabEqDbsEffects } from './labeqdb.effects';
 import { LabEqDbsFacade } from './labeqdb.facade';
 
 import { LabEqDbsQuery } from './labeqdb.selectors';
-import { LoadLabEqDbs, LabEqDbsLoaded, CreateLabEqDb, LabEqDbEdit, LabEqDbDelete, RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbEditError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
+import { LoadLabEqDbs, LabEqDbsLoaded, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 
 interface TestSchema {
@@ -126,14 +126,14 @@ describe('LabEqDbsFacade', () => {
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateLabEqDb(LabEqDb));
     });
 
-    it('editLabEqDb should dispatch appropriate action', () => {
+    it('updateLabEqDb should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const unit = createLabEqDb('Product-AAA');
         const patch = new JsonPatch();
-        facade.editLabEqDb(unit, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new LabEqDbEdit(unit, patch));
+        facade.updateLabEqDb(unit, patch);
+        expect(dispatchSpy).toHaveBeenCalledWith(new LabEqDbUpdate(unit, patch));
     });
 
     it('duplicateLabEqDb should dispatch appropriate action', () => {
@@ -197,8 +197,8 @@ describe('LabEqDbsFacade', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearLabEqDbEditError();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqDbEditError());
+        facade.clearLabEqDbUpdateError();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqDbUpdateError());
     });
 
     it('clearDeletedLabEqDb should dispatch appropriate action', () => {
