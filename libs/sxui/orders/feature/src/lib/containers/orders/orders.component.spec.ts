@@ -17,7 +17,7 @@ import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspac
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -1068,7 +1068,7 @@ describe('OrdersComponent', () => {
               let emit: boolean;
               const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
               cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-              
+
               expect(emit).toBeFalsy();
             });
           });
@@ -1583,16 +1583,16 @@ describe('OrdersComponent', () => {
       component = fixture.componentInstance;
 
       const orderItemsComponent = fixture.debugElement
-      .query(By.directive(OrderItemsComponent))
-      .injector.get(OrderItemsComponent);
+        .query(By.directive(OrderItemsComponent))
+        .injector.get(OrderItemsComponent);
 
       component.orderItemsComponent = orderItemsComponent;
 
-      const result = spyOn(component.orderItemsComponent , 'syncOrder');
+      const result = spyOn(component.orderItemsComponent, 'syncOrder');
       component.onSyncOrderValidationChanged(true);
 
       expect(result).toHaveBeenCalled();
-    })
+    });
   });
 
   describe('checkConfirmOrderEnabled', () => {

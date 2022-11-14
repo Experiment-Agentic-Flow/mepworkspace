@@ -6,6 +6,6 @@ import { DialogModule } from '@ngneat/dialog';
 @NgModule({
   imports: [CommonModule, DialogModule.forRoot()],
   declarations: [CustomDialogComponent],
-  exports:[CustomDialogComponent]
+  exports: [CustomDialogComponent],
 })
-export class SharedUserInterfaceMepDialogUiModule {}
+export class SharedUserInterfaceMepDialogModule {}

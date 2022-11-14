@@ -21,7 +21,7 @@ import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -163,11 +163,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.contentLanguages = [
       {
         language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageFrenchSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageFrenchSwitzerland'
+        ),
       },
       {
         language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageGermanSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageGermanSwitzerland'
+        ),
       },
     ];
 
@@ -281,7 +285,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
-    const industryLookup = this.allIndustriesList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
+    const industryLookup = this.allIndustriesList.find(
+      (i) => i.localisedIndustry === this.selectedFavoriteList.industry
+    );
 
     this.modalParameters = {
       action: 'edit',
