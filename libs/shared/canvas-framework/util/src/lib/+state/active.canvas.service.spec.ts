@@ -100,6 +100,18 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setAnyAnnotationsLoaded()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the setAnyAnnotationsLoaded state to ${value}`, () => {
+        activeCanvasService.setAnyAnnotationsLoaded(value);
+
+        activeCanvasService.areAnyAnnotationsLoaded$.subscribe((item) => {
+          expect(item).toBe(value);
+        });
+      });
+    });
+  });
+
   describe('takeoff editing', () => {
     it('takeoff editing should be enabled by default', (done) => {
       activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
