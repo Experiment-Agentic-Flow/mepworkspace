@@ -1905,7 +1905,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.estimateIsLoading = false;
         if(this.linkVariablePending){
           let variableDetails = localStorage.getItem(this.variableKey);
-          this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
+          if(variableDetails){
+            this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
+          }
           this.linkVariablePending = false;
         }
       }, 1000);
