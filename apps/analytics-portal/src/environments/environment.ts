@@ -64,7 +64,7 @@ export const environment = {
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
-  reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
+  reportServiceUrl: 'http://localhost:2502/',
   notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',

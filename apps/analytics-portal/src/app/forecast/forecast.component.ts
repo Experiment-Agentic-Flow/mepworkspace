@@ -16,8 +16,9 @@
 * Trimble Inc.
 */
 
-import { Component, OnInit } from "@angular/core";
+import { Component, EventEmitter, OnInit } from "@angular/core";
 import { CustomerRole } from "../models/customer-role";
+import { ForecastRequestModel } from "../models/requests/forecast-request";
 import { CustomerService } from "../services/customer.service";
 import { StateService } from "../services/state.service";
 import { ToastService } from "../services/toast.service";
@@ -29,6 +30,8 @@ import { ToastService } from "../services/toast.service";
 })
 
 export class ForecastComponent implements OnInit {
+    public forecastReq: ForecastRequestModel = new ForecastRequestModel();
+
     public isElligibleForecastCustomer = false;
 
     constructor(
@@ -47,6 +50,6 @@ export class ForecastComponent implements OnInit {
 
     public refreshReport(event) {
         // Refresh report from <app-forecast-report>
-        console.log(event);
+        this.forecastReq = event;
     }
 }
