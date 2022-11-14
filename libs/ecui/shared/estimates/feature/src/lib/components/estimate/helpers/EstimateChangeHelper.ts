@@ -553,7 +553,6 @@ export class EstimateChangeHelper extends ChangeHelper {
       if (tcu.fromValues.costItemsByCode) {
         Object.keys(tcu.fromValues.costItemsByCode).forEach(ciKey => {
           let costItem = tcu.fromValues.costItemsByCode[ciKey] as CostItem;
-          let costItemEstimatItem = estimateItem.costItemsByCode[ciKey] as CostItem;
 
           if (costItem && costItem.hasOwnProperty('flags')) {
             costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
