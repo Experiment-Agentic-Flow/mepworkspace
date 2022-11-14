@@ -69,7 +69,7 @@ export function LabEqTradesReducer(
       break;
     }
 
-    case LabEqTradesActionTypes.LabEqTradeEdited: {
+    case LabEqTradesActionTypes.LabEqTradeUpdated: {
       const targetLabEqTradeIndex = state.list.findIndex(x => x.id === action.payload.id);
       const LabEqTrade = state.list[targetLabEqTradeIndex];
       // Merge updated w/ existing
@@ -90,7 +90,7 @@ export function LabEqTradesReducer(
       break;
     }
 
-    case LabEqTradesActionTypes.LabEqTradeEditError: {
+    case LabEqTradesActionTypes.LabEqTradeUpdateError: {
       state = {
         ...state,
         updatedError: { LabEqTrade: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
@@ -169,7 +169,7 @@ export function LabEqTradesReducer(
       };
       break;
     }
-    case LabEqTradesActionTypes.ClearLabEqTradeEditError: {
+    case LabEqTradesActionTypes.ClearLabEqTradeUpdateError: {
       state = {
         ...state,
         updatedError: undefined

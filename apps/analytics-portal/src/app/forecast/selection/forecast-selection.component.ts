@@ -53,7 +53,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
             // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
             forecastProductOrCommodity: new FormControl(null, [Validators.required]),
             forecastDateRange: new FormControl(
-                [new Date(moment().subtract(10, 'years').format('YYYY-MM-DD')), new Date(moment().format('YYYY-MM-DD'))],
+                [new Date('2016-06-02'), new Date(moment().format('YYYY-MM-DD'))],
                 [Validators.required]),
             forecastPredictionRange: new FormControl(null, [Validators.required])
         });
@@ -76,7 +76,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     }
 
     validateDateRange(event: Date[]): void {
-        if(moment(event[1]).diff(event[0], 'days') < 7 || event[1] > new Date()) {
+        if(moment(event[1]).diff(event[0], 'days') < 120 || event[1] > new Date()) {
             this.validDateRange = false;
         }
         else {

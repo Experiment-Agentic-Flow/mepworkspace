@@ -113,7 +113,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'],  } as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
 
@@ -160,7 +160,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Electrical']} as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Electrical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of(null));
 
@@ -209,7 +209,7 @@ describe('LoginOrchestrationEffects', () => {
       const stateService: StateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
       spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'], } as any)
+        of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
 
