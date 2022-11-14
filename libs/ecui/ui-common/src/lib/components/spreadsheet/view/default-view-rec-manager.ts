@@ -59,9 +59,9 @@ export class DefaultViewRecManager implements ViewRecManager {
         return this._viewRecs;
     }
 
-    // public setViewRecs(viewRecs: ViewRec[]) {
-    //     this._viewRecs = viewRecs;
-    // }
+     public setViewRecs(viewRecs: ViewRec[]) {
+         this._viewRecs = viewRecs;
+     }
 
     createBlankItem(recTypeId: string, pseudo: boolean): ViewRec | undefined {
         return undefined;

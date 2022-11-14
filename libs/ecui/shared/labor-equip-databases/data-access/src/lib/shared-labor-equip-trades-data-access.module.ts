@@ -8,10 +8,14 @@ import { EffectsModule } from '@ngrx/effects';
 //import { LabEqDbsEffects } from './+state/labeqdb.effects';
 import { LabEqTradesEffects } from './+state/labeqtrades.effects';
 //import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config';
-//import { LabEqDbService } from './services/labeqdbs.service';
-import { LabEqTradesService } from './services/labeqtrades.service';
+//import { LabEqDbService } from './services/labeqdb.service';
+import { LabEqTradeService } from './services/labeqtrade.service';
 import { LaborEquipTradesConfig } from './config/labor-equip-trades.config';
 //import { LabEqDbDto } from './models/dto/labeqdbdto';
+import { LabEqTradeDto } from './models/dto/labeqtradedto';
+import { LabEqCrewDto } from './models/dto/labeqcrewdto';
+import { LabEqRateTableDto } from './models/dto/labeqratetabledto';
+import { LabEqBlendedRateTableDto } from './models/dto/labeqblendedratetabledto';
 
 @NgModule({
   imports: [
@@ -20,9 +24,11 @@ import { LaborEquipTradesConfig } from './config/labor-equip-trades.config';
     EffectsModule.forFeature([LabEqTradesEffects])
   ],
   providers: [
-    LabEqTradesFacade, LabEqTradesService,
+    LabEqTradesFacade, LabEqTradeService,
   ],
-  exports: []
+  exports: [
+    LabEqTradeDto, LabEqRateTableDto, LabEqCrewDto, LabEqBlendedRateTableDto
+  ]
 })
 export class SharedLabEqTradesDataAccessModule {
   static forRoot(config: LaborEquipTradesConfig): ModuleWithProviders<SharedLabEqTradesDataAccessModule> {

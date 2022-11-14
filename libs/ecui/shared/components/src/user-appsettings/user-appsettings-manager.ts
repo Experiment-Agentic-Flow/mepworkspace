@@ -45,10 +45,13 @@ export class UserAppSettingManager {
 
   public setSettingByKeys(value: any, key1: string, key2?: string, key3?: string, key4?: string): void {
     if (!this.userAppData) {
-      // in case we never got the settings, get them now and then save back
-      this.getSettings().subscribe(unused => {
-        this.setSettingByKeys2(value, key1, key2, key3, key4);
-      });
+      let obsv = this.getSettings();
+      if (obsv) {
+        // in case we never got the settings, get them now and then save back
+        this.getSettings().subscribe(unused => {
+          this.setSettingByKeys2(value, key1, key2, key3, key4);
+        });
+      }
     } else {
       this.setSettingByKeys2(value, key1, key2, key3, key4);
     }

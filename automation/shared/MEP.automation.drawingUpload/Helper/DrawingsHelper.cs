@@ -102,11 +102,12 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
-    public void SetSingleScaleMultipleDrawings(string scale)
+    public void SetSingleScaleMultipleDrawings(int index)
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
-      _drawingsPage.ClickFlyoutScale(scale);
+      _drawingsPage.MoveToFlyoutScaleByIndex(index);
+      _drawingsPage.ClickFlyoutScaleByIndex(index);
     }
 
     public string[] ReturnScaleTextAllDrawings()

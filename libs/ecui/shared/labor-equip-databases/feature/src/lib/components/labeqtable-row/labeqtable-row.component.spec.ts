@@ -10,7 +10,7 @@ import { LabEqDbTablesComponent } from '../../containers/labeqdbtables/labeqdbta
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbsFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -24,7 +24,54 @@ describe('LabEqTableRowComponent', () => {
   let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
-    const LabEqDbFacadeStub = <any>{
+
+    const labEqTradesFacadeStub = <any>{
+      get allLabEqTrades$() {
+        return of([]);
+      },
+      get loaded$() {
+        return of(true);
+      },
+      get restoredLabEqTrades$() {
+        return of(undefined);
+      },
+      get deletedLabEqTrades$() {
+        return of(undefined);
+      },
+      get duplicatedLabEqTradesId$() {
+        return of(undefined);
+      },
+      get updateError$() {
+        return of(undefined);
+      },
+      get createdId$() {
+        return of(undefined);
+      },
+      get getCreated$() {
+        return of(undefined);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get getDuplicatedLabEqTrades$() {
+        return of(undefined);
+      },
+      get restoredLabEqTradeId$() {
+        return of(undefined);
+      },
+      updateLabEqTrade: () => {},
+      loadAllLabEqTrades: () => {},
+      clearDeletedLabEqTrade: () => {},
+      clearRestoredLabEqTrade: () => {},
+      clearLabEqTrade: () => {},
+      deleteLabEqTrade: () => {},
+      duplicateLabEqTrade: () => {},
+      restoreLabEqTrade: () => {},
+      clearDuplicatedLabEqTrade: () => {},
+      clearCreatedLabEqTrades: () => {}
+    };
+
+    const labEqDbFacadeStub = <any>{
       get allLabEqDbs$() {
         return of([]);
       },
@@ -42,8 +89,8 @@ describe('LabEqTableRowComponent', () => {
       },
       loadAllLabEqDbs() {},
       createLabEqDb: () => {},
-      editLabEqDb: () => {},
-      clearLabEqDbEditError: () => {},
+      updateLabEqDb: () => {},
+      clearLabEqDbUpdateError: () => {},
       deleteLabEqDb: () => {},
       duplicateLabEqDb: () => {},
       restoreLabEqDb: () => {},
@@ -71,7 +118,8 @@ describe('LabEqTableRowComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
+        { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrade' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]

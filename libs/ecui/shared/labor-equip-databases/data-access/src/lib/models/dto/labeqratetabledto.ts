@@ -15,10 +15,38 @@ export class UserRateColumn {
 export class LabEqRateTableDto {
     static constraints = {name: {minLength: 1, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     name: string;
     baseRateColumns: BaseRateColumn[];
     userRateColumns: UserRateColumn[];
     isDeleted: boolean;
     lastModified: Date;
+}
+
+
+export class MockLabEqRateTableDto {
+  static getMockRateTables(): LabEqRateTableDto[] {
+    //TODO: replace these mock trades with real data when ready
+    const rateTables: LabEqRateTableDto[] = [];
+
+    let rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt1";
+    rateTable.databaseId = "db1";
+    rateTable.name = "Rate Table 1";
+    rateTables.push(rateTable);
+
+    rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt2";
+    rateTable.databaseId = "db1";
+    rateTable.name = "Rate Table 2";
+    rateTables.push(rateTable);
+
+    rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt3";
+    rateTable.databaseId = "db1";
+    rateTable.name = "Rate Table 3";
+    rateTables.push(rateTable);
+
+    return rateTables;
+  }
 }
