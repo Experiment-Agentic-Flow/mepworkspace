@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
-  orders$: Observable<OrderViewModel[]>;
+  orderSummaries$: Observable<OrderSummary[]>;
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
@@ -30,10 +30,13 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    this.orders$ = this.ordersFacade.orders$;
+    const defaultPageNumber = 1;
+    const defaulgPageSize = 25;
+
+    this.orderSummaries$ = this.ordersFacade.orderSummaries$;
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.ordersFacade.loadOrdersByProjectId(project?.id);
+      this.ordersFacade.loadOrderSummariesByProjectId(project?.id, defaultPageNumber, defaulgPageSize);
     });
   }
 
