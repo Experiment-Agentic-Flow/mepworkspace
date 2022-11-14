@@ -568,6 +568,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       if (tcu.toValues.costItemsByCode) {
         Object.keys(tcu.toValues.costItemsByCode).forEach(ciKey => {
           let costItem = tcu.toValues.costItemsByCode[ciKey] as CostItem;
+          let costItemEstimateItem = estimateItem.costItemsByCode[ciKey];
 
           if (costItem && costItem.hasOwnProperty('flags')) {
             costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
@@ -575,7 +576,7 @@ export class EstimateChangeHelper extends ChangeHelper {
           }
 
           // catch removal of cost item
-          if ( ! costItem || CostItem.isCostItemEmpty(costItem)) {
+          if ( ! costItem || (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))) {
             delete tcu.toValues.costItemsByCode[ciKey];
           }
         });
