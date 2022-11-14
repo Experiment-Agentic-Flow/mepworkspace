@@ -4,9 +4,9 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchService } from '../services/topaz-search.service';
-import { SharedContentProvidersTopazDataAccessModule } from '../shared-content-providers-topaz-data-access.module';
+import { HcuiContentProvidersTopazComponentDataAccessModule } from '../hcui-content-providers-topaz-component-data-access.module';
 
-@Injectable({ providedIn: SharedContentProvidersTopazDataAccessModule })
+@Injectable({ providedIn: HcuiContentProvidersTopazComponentDataAccessModule })
 export class TopazSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
