@@ -16,7 +16,7 @@ export class LabEqDbService extends CrudService {
 
   constructor(http: HttpClient, @Inject(LaborEquipDatabasesConfig) public env: LaborEquipDatabasesConfig) {
     //super(env.laborEquipDatabasesURI, 'labeqdb', http);
-    super(env.laborEquipDatabasesURI, 'ratestable', http);
+    super(env.laborEquipDatabasesURI, 'laborequipdb', http);
   }
 
   getAllLabEqDbs(): Observable<LabEqDbDto[]> {
