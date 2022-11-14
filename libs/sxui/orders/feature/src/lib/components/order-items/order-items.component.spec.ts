@@ -578,6 +578,7 @@ describe('OrderItemsComponent', () => {
         .withArgs('ordersGrid.saveOrderQuantityUpdateFailed' as any)
         .and.returnValue(<any>'saveOrderQuantityUpdateFailed');
     });
+
     it('should call orderQuantityUpdated when the quantity cell is edited', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
@@ -1383,7 +1384,8 @@ describe('OrderItemsComponent', () => {
       mepGrid = {
         dxGrid: {
           instance: {
-            getCellElement: (rowIndex: number, columnIndex: number) => {},
+            getCellElement: (rowIndex: number, columnIndex: number) => {HTMLElement},
+            focus:(element: HTMLElement) => {} ,
           },
         },
       } as MEPGridComponent;
@@ -1391,11 +1393,11 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should focus the selected cell after clicking it', () => {
-      const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement');
+      const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement').and.returnValue({} as HTMLElement);
 
       component.onCellClick(event);
 
-      expect(getCellElement).toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.getCellElement).toHaveBeenCalled();
     });
 
     [
