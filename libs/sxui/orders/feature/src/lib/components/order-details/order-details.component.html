@@ -182,7 +182,7 @@
         <label
           class="theme-input-label"
           data-test-label="required-date"
-          [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value"
+          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
         >
           {{ t('requiredDate') }}
         </label>
@@ -214,7 +214,7 @@
       <div>
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value"
+          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
           data-test-label="shipping-address"
         >
           {{ t('shippingAddress') }}
@@ -235,13 +235,26 @@
       </div>
 
       <div>
-        <label class="theme-input-label">{{ t('billingAddress') }}</label>
+        <label 
+          class="theme-input-label" 
+          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
+          data-test-label="billing-address"
+        >
+          {{ t('billingAddress') }}
+        </label>
         <input
           class="theme-input"
           name="billingAddress"
           formControlName="billingAddress"
           [attr.disabled]="isOrderReadonly ? true : undefined"
         />
+        <label
+        *ngIf="orderForm.get('billingAddress').errors?.required && isSubmitted"
+        class="t-input-error-message"
+        data-test-error="billing-address"
+      >
+        {{ t('billingAddressWarning') }}
+      </label>
       </div>
 
       <div>
