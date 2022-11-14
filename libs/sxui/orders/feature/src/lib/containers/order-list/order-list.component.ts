@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
@@ -33,7 +33,9 @@ export class OrderListComponent implements OnInit, OnDestroy {
     const defaultPageNumber = 1;
     const defaulgPageSize = 25;
 
-    this.orderSummaries$ = this.ordersFacade.orderSummaries$;
+    this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
+      this.orderSummaries$ = of(orderSummaries?.items);
+    });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.ordersFacade.loadOrderSummariesByProjectId(project?.id, defaultPageNumber, defaulgPageSize);

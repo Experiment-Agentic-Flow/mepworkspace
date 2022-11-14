@@ -5,6 +5,7 @@ import {
   OrderLineViewModel,
   OrderSummary,
   OrderViewModel,
+  Paginated,
   ResolutionEnum
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
@@ -51,7 +52,7 @@ export const loadOrderSummaries = createAction(
 
 export const loadOrderSummariesSuccess = createAction(
   '[Orders] Load Order Summaries Success',
-  props<{ orderSummaries: OrderSummary[] }>()
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
 export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
@@ -75,7 +76,7 @@ export const loadOrderSummariesByProjectId = createAction(
 
 export const loadOrderSummariesByProjectIdSuccess = createAction(
   '[Orders] Load Order Summaries By ProjectId Success',
-  props<{ orderSummaries: OrderSummary[] }>()
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
 export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');

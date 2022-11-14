@@ -9,6 +9,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-landing-page',
@@ -26,7 +27,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
@@ -56,6 +58,12 @@ export class LandingPageComponent implements OnInit, OnDestroy {
           count === 1
             ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
             : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+      });
+
+      this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
+        this.ordersCardModel.totalsText = orderSummaries.itemCount === 1
+            ? `${orderSummaries.itemCount} ${this.transloco.translate('procurementProjects.order')}`
+            : `${orderSummaries.itemCount} ${this.transloco.translate('procurementProjects.orders')}`;
       });
   }
 

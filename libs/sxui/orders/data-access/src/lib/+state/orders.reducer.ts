@@ -3,7 +3,8 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
-  OrderSummary} from '@hcworkspace/sxui/orders/model';
+  OrderSummary,
+  Paginated} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -14,7 +15,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
-  orderSummaries: OrderSummary[];
+  orderSummaries: Paginated<OrderSummary>;
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
 }
@@ -26,7 +27,7 @@ export interface OrdersPartialState {
 export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
-  orderSummaries: [],
+  orderSummaries: undefined,
   orderLines: [],
   ordersBreadcrumbs: [],
 };
@@ -61,12 +62,12 @@ const ordersReducer = createReducer(
     order: orderView,
     orderLines: orderLineViews,
   })),
-  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: [] })),
+  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
     orderSummaries: action.orderSummaries,
   })),
-  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: [] })),
+  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: undefined })),
   on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
     orderSummaries: action.orderSummaries,
