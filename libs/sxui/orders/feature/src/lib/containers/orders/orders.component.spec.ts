@@ -477,16 +477,18 @@ describe('OrdersComponent', () => {
       it('should show spinner when clicked and save is in-progress', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as OrderViewModel);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
         // Act
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
         saveOrderToolbarItem.itemClicked(null);
-
+        fixture.detectChanges();
+        
         // Assert
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
@@ -497,6 +499,7 @@ describe('OrdersComponent', () => {
       it('should ignore the save request if an order line is currently being edited ', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
@@ -509,6 +512,42 @@ describe('OrdersComponent', () => {
 
         // Assert
         expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
+      });
+
+      it('should ignore the save request  when there is no order line currently being edited and the form is invalid with order status NOT Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
+      });
+
+      it('should call the save request when there is no order line currently being edited and the form is invalid with order status Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        expect(ordersFacade.saveOrder).toHaveBeenCalled();
       });
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
@@ -562,6 +601,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
@@ -612,6 +652,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
