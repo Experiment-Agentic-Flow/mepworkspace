@@ -26,6 +26,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { DxDataGridComponent, DxTooltipComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { OrdersComponent } from '../../containers/orders/orders.component';
+import { featureScopeLoader } from '../../transloco.scope';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -1365,7 +1367,7 @@ describe('OrderItemsComponent', () => {
     });
   });
 
-  describe('On cell clicked', () => {
+  describe('Preventing focus loss after cell editing', () => {
     let mepGrid: MEPGridComponent;
     let event: any;
 
@@ -1381,23 +1383,23 @@ describe('OrderItemsComponent', () => {
         },
         columnIndex: 1,
       };
-      mepGrid = {
+      mepGrid = (<any>{
         dxGrid: {
           instance: {
-            getCellElement: (rowIndex: number, columnIndex: number) => {HTMLElement},
-            focus:(element: HTMLElement) => {} ,
+            getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+            focus: jasmine.createSpy('focus'),
           },
         },
-      } as MEPGridComponent;
+      }) as MEPGridComponent;
       component.setGridInitialization = mepGrid;
     });
 
     it('should focus the selected cell after clicking it', () => {
-      const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement').and.returnValue({} as HTMLElement);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      component.onCellClick(event);
+      mepGrid.gridOptions.onCellClick(event);
 
-      expect(mepGrid.dxGrid.instance.getCellElement).toHaveBeenCalled();
+      expect(component.getMepGrid.dxGrid.instance.focus).toHaveBeenCalled();
     });
 
     [
@@ -1407,11 +1409,13 @@ describe('OrderItemsComponent', () => {
       { rowIndex: null, column: { allowEditing: undefined }, columnIndex: null } as any,
     ].forEach((event) => {
       it('should not focus the selected cell', () => {
-        const getCellElement = spyOn(mepGrid.dxGrid.instance, 'getCellElement');
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
 
-        component.onCellClick(event);
+        mepGrid.gridOptions.onCellClick(event);
 
-        expect(getCellElement).not.toHaveBeenCalled();
+        expect(component.getMepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+        expect(component.getMepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
       });
     });
   });
