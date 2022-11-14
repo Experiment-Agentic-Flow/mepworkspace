@@ -227,8 +227,6 @@ export default class PointGroupTool extends AnnotationTool {
       //update the first point with the continued run calculated length and count if this is a continued run
       this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
       this.objectsToSave[0].supportHover = true;
-      //if more than one drawing in the continued run group we need the counts
-      //if not continuing the run further consume the continued run localstorage info.
       if (!args.continueRun) {
         CallbackInvoker.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
       }
