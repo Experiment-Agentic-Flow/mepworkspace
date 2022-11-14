@@ -1914,6 +1914,10 @@
     "itemCalculator": "Item Calculator",
     "fill-label": "Fill",
     "outline-label": "Outline",
-    "line-label": "Line"
+    "line-label": "Line",
+    "itemDetails": "Item Details",
+    "item": "Item",
+    "itemPlaceholder": "Choose",
+    "itemPickerMessage": "No Estimate Item chosen !"
   }
 }
