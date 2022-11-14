@@ -1,5 +1,9 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+  OrderSummary} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -10,7 +14,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
-  orders: OrderViewModel[];
+  orderSummaries: OrderSummary[];
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
 }
@@ -22,7 +26,7 @@ export interface OrdersPartialState {
 export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
-  orders: [],
+  orderSummaries: [],
   orderLines: [],
   ordersBreadcrumbs: [],
 };
@@ -57,15 +61,15 @@ const ordersReducer = createReducer(
     order: orderView,
     orderLines: orderLineViews,
   })),
-  on(OrdersActions.loadOrders, (state) => ({ ...state, orders: [] })),
-  on(OrdersActions.loadOrdersSuccess, (state, action) => ({
+  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: [] })),
+  on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews,
+    orderSummaries: action.orderSummaries,
   })),
-  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders: [] })),
-  on(OrdersActions.loadOrdersByProjectIdSuccess, (state, action) => ({
+  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: [] })),
+  on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews,
+    orderSummaries: action.orderSummaries,
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
     const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);

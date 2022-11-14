@@ -1,8 +1,8 @@
 import { takeUntil } from 'rxjs/operators';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, AfterContentChecked } from '@angular/core';
-import { Subject } from 'rxjs';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { Observable, Subject } from 'rxjs';
+import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './my-orders.component.html',
@@ -11,7 +11,8 @@ import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 export class MyOrdersComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject();
-  public orders: OrderViewModel[];
+
+  orderSummaries$: Observable<OrderSummary[]>;
 
   constructor(
     private ordersFacade: OrdersFacade
@@ -22,11 +23,11 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   private getOrders() {
-    this.ordersFacade.loadOrders();
+    const defaultPageNumber = 1;
+    const defaulgPageSize = 25;
 
-    this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe)).subscribe((orders) => {
-      this.orders = [...orders];
-    });
+    this.orderSummaries$ = this.ordersFacade.orderSummaries$;
+    this.ordersFacade.loadOrderSummaries(defaultPageNumber, defaulgPageSize);
   }
 
   ngOnDestroy(): void {

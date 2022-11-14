@@ -1,3 +1,5 @@
+import { OrderSummary } from './../../../../model/src/lib/models/order-summary.model';
+import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
@@ -7,6 +9,7 @@ import {
   OrderEmailRequestModel,
   OrderLineViewModel,
   OrderViewModel,
+  Paginated,
   SaveOrderRequest,
   SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
@@ -31,8 +34,14 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
-  getOrders(projectId = ''): Observable<OrderViewModel[]> {
-    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order?projectId=${projectId}`);
+  getOrders(pageNumber: number, pageSize: number, projectId = ''): Observable<OrderSummary[]> {
+    const queryParams: string[] = [];
+    queryParams.push(`projectId=${projectId}`);
+    queryParams.push(`PageNumber=${pageNumber}`);
+    queryParams.push(`PageSize=${pageSize}`);
+
+    const url = `http://localhost:52104/procurementorder/v2/orders/summaries?${queryParams.join('&')}`;
+    return this.httpClient.get<Paginated<OrderSummary>>(url).pipe(map((pagedOrderSummaries) => pagedOrderSummaries?.items || []));
   }
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {

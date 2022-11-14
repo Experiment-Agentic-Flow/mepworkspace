@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderSummary } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -117,10 +117,10 @@ export class OrdersEffects {
 
   loadOrders$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OrdersActions.loadOrders),
-      switchMap((_) =>
-        this.orderService.getOrders().pipe(
-          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersSuccess({ orderViews })),
+      ofType(OrdersActions.loadOrderSummaries),
+      switchMap((action) =>
+        this.orderService.getOrders(action.pageNumber, action.pageSize).pipe(
+          map((orderSummaries: OrderSummary[]) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
             return of(OrdersActions.loadOrdersFailure());
           })
@@ -179,10 +179,10 @@ export class OrdersEffects {
 
   loadOrdersByProjectId$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OrdersActions.loadOrdersByProjectId),
+      ofType(OrdersActions.loadOrderSummariesByProjectId),
       switchMap((action) => {
-        return this.orderService.getOrders(action.projectId).pipe(
-          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })),
+        return this.orderService.getOrders(action.pageNumber, action.pageSize, action.projectId).pipe(
+          map((orderSummaries: OrderSummary[]) => OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })),
           catchError(() => {
             return of(OrdersActions.loadOrdersByProjectIdFailure());
           })
