@@ -215,7 +215,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     if (type === "ok") {
       const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
       this.addEstimateTakeoffItem = addEstimateTakeoffItems[0];
-      this.itemLogic.value = this.addEstimateTakeoffItem.code;
+      this.itemLogic.value = this.addEstimateTakeoffItem.description;
       this.itemLogic.focused = false;
       this.selectedEstimateItem = this.addEstimateTakeoffItem.toEstimateItem(this.estimate);
     }
