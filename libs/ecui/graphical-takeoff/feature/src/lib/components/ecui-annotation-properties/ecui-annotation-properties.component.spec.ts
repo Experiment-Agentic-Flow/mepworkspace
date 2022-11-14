@@ -298,6 +298,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   })
 
   it("should show Add Item Popup, on clicking item picker",()=>{
+    createComponent();
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
