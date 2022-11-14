@@ -30,7 +30,7 @@
         routerLinkActive="active"
         customClass="{{template.disabled? 'premium-only' : ''}}">
         <ng-template tabHeading>
-          <span tooltip="{{template.tooltip}}">{{template.title}}</span>
+          <span class="tab-title" tooltip="{{template.tooltip}}">{{template.title}}</span>
         </ng-template>
           <div #reportViews id="{{template.name}}" class="reportView">
             <div *ngIf="template.dormant !== null" class="modus-content p-4">
@@ -41,8 +41,8 @@
             <div *ngIf="template.disabled !== null" class="modus-content p-4">
               <p></p>
               {{template.disabled}}
-              <p></p>
-              Click <em>here</em>  to be contacted by an account representative to gain access to the full power of Construction Analytics.
+              <!-- <p></p>
+              Click <em>here</em>  to be contacted by an account representative to gain access to the full power of Construction Analytics. -->
             </div>
           </div>
         </tab>
