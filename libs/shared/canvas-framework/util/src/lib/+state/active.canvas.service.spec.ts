@@ -102,11 +102,12 @@ describe('ActiveCanvasService', () => {
 
   describe('setAnyAnnotationsLoaded()', () => {
     [true, false].forEach((value) => {
-      it(`should set the setAnyAnnotationsLoaded state to ${value}`, () => {
+      it(`should set the setAnyAnnotationsLoaded state to ${value}`, (done) => {
         activeCanvasService.setAnyAnnotationsLoaded(value);
 
-        activeCanvasService.areAnyAnnotationsLoaded$.subscribe((item) => {
+        activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(1)).subscribe((item) => {
           expect(item).toBe(value);
+          done();
         });
       });
     });
