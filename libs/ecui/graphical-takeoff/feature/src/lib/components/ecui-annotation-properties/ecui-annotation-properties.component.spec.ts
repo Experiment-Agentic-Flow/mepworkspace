@@ -316,13 +316,14 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     const item1 = new AddEstimateTakeoffItem();
     item1.id = 'ei1';
     item1.code = '10:0001';
+    item1.description = 'item';
     // Hide it
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
     component.hideAddItemPopup([[item1], []], 'ok');
     expect(spy2).toHaveBeenCalled();
-    expect(component.toolTipItem).toEqual("10:0001");
+    expect(component.toolTipItem).toEqual(item1.description);
     expect(component.itemLogic.focused).toBeFalsy();
   });
 
