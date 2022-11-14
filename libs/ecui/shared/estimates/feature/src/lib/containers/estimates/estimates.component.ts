@@ -168,26 +168,22 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }*/
     });
 
-    this.estimatesFacade.loaded$
-    .pipe(
-      takeUntil(this.ngUnSubscribe),
-      filter((loaded) => loaded),
-      withLatestFrom(this.estimatesFacade.allEstimates$)
-    )
-    .subscribe(([, allEstimates]) => {
-      const ests: MEPEstimateDto[] = [];
-      allEstimates.forEach(e => {
-        const ee = new MEPEstimateDto();
-        Object.assign(ee, e);
-        ests.push(ee);
-      });
-      
-      this.init(ests);
+    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
+      if (estimates) {
+        const ests: MEPEstimateDto[] = [];
+        estimates.forEach(e => {
+          const ee = new MEPEstimateDto();
+          Object.assign(ee, e);
+          ests.push(ee);
+        });
+        this.init(ests);
+      }
     });
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
       if (id) {
         const estimate = this.estimates.mustFind((est) => est.id === id);
+        estimate.isDeleted = true;
         this.showSnackbar(
           this.translation.translate('estimates.deleteEstimate.success'),
           SnackbarEntryActionType.Undo,
@@ -199,6 +195,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimates.remove(estimate);
           // this.estimates is being watched by angular, give it a fresh array
           this.estimates = [...this.estimates];
+          // this.allEstimates = [...this.estimates];
           this.columnHeadersLogic.rows = this.estimates;          
         }
       }
@@ -395,6 +392,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
     this.estimatesFacade.clearCreatedEstimate();
+    this.estimatesFacade.clearUpdatedEstimate();
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
   }
@@ -431,11 +429,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
     }
     // Then original array
-    let index = this.allEstimates.findIndex((e) => e.id === dto.id);
-    this.estimates[index] = dto;
+    let index = this.estimates.findIndex((e) => e.id === dto.id);
+    this.estimates[index].projectName = dto.projectName;
     // And just in case, backups
     index = this.allEstimates.findIndex((e) => e.id === dto.id);
-    this.allEstimates[index] = dto;
+    this.allEstimates[index].projectName = dto.projectName;
   }
 
   //   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {

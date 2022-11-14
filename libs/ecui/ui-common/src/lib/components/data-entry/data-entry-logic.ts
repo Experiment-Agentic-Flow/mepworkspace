@@ -44,13 +44,12 @@ export class DataEntryLogic {
 
     constructor(public id: string, public value: string | number | boolean | object | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
-
         if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
             let mode = TextInputLogicMode.Text;
             let valueStringOrNumber: string | number;
             if (dataEntryInfo.dataType === DataType.Number) {
                 mode = TextInputLogicMode.FloatingPoint;
-                valueStringOrNumber = typeof value === "number" ? value : 0;
+                valueStringOrNumber = typeof value === "number" && value==NaN ? value : 0;
             } else {
                 valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
             }
