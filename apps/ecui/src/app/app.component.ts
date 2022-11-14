@@ -122,7 +122,9 @@ export class AppComponent implements OnInit {
       }
       drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
       if(this.location.path().indexOf(this.estimateOpenedURL) > -1) {
-        this.featureMenuItems.splice(2,0,drawingsMenu);
+        if(!this.featureMenuItems.includes(drawingsMenu)) {
+          this.featureMenuItems.splice(2,0,drawingsMenu);
+        }
       } else {
         this.featureMenuItems.remove(drawingsMenu);
       }
@@ -409,9 +411,7 @@ export class AppComponent implements OnInit {
 
     if (match) {
       //de-select all
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-
+      this.deSelectAll();
       //select this one
       match.selected = true;
     }
@@ -421,12 +421,25 @@ export class AppComponent implements OnInit {
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      //select this one
-      match.selected = true;
+      this.deSelectAll();
+      if(this.showRightNavMenu && match.featureName === this.twine_2DTO) {
+        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
+        if(match) {
+          match.selected = true;
+        }
+      } else {
+        //select this one
+        match.selected = true;
+      }
     }
+
+    
     this.navigateTo(menuLink);
+  }
+
+  deSelectAll() {
+    this.featureMenuItems.forEach((mi) => (mi.selected = false));
+    this.menuItems.forEach((mi) => (mi.selected = false));
   }
 
   onKeyExpandCollapse(event: KeyboardEvent) {
