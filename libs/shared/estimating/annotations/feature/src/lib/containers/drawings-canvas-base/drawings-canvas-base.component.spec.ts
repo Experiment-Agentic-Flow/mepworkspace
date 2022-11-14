@@ -2509,8 +2509,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.processCommand).not.toHaveBeenCalled();
       });
-
-      //todo test currentmultipageruninfo null
     });
   });
 
