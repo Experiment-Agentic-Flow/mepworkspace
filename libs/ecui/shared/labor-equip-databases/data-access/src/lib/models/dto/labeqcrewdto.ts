@@ -7,7 +7,7 @@ export class CrewMember {
 export class LabEqCrewDto {
     static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     code: string;
     name: string;
     crewMembers: CrewMember[];
@@ -21,6 +21,8 @@ export class MockLabEqCrewDto {
     const crews: LabEqCrewDto[] = [];
 
     let crew = new LabEqCrewDto();
+    crew.id = "c1";
+    crew.databaseId = "db0";
     crew.crewMembers = [];
     crew.code = "carp";
     crew.name = "Carpentry";
@@ -35,6 +37,8 @@ export class MockLabEqCrewDto {
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c2";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
     crew.code = "lab";
     crew.name = "Labor";
@@ -45,6 +49,8 @@ export class MockLabEqCrewDto {
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c3";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
     crew.code = "conc";
     crew.name = "Concrete";
