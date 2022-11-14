@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import { defaultData, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -36,7 +36,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   const sharedUserSettingsFacadeStub = {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
-    saveUserSettings() { },
+    saveUserSettings() {},
   };
 
   beforeEach(() => {
@@ -77,7 +77,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('should call loadSymbolPointIDs on loadAllSymbolPoints()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
+      SharedGraphicalTakeoffSettingsStateService
+    );
     spyOn(symbolPointsFacadeStub, 'loadSymbolPoints').and.callThrough();
     service.loadAllSymbolPoints();
     expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
@@ -85,7 +87,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
+      SharedGraphicalTakeoffSettingsStateService
+    );
     spyOn(symbolPointsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
     service.loadSelectedSymbolPointIds();
     expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
@@ -93,7 +97,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
+      SharedGraphicalTakeoffSettingsStateService
+    );
     spyOn(symbolPointsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
@@ -168,7 +174,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   it('should call setDefaultMeasurementUnits', () => {
     const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
+      SharedGraphicalTakeoffSettingsStateService
+    );
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
     service.setDefaultMeasurementUnits('UsScale');
 
@@ -228,7 +236,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
       sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: defaultData });
       sharedUserSettingsFacadeStub.IsUserSettingsLoaded$ = of(true);
-      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(SharedUserSettingsDataAccessStateService) as SharedUserSettingsDataAccessStateService;
+      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(
+        SharedUserSettingsDataAccessStateService
+      ) as SharedUserSettingsDataAccessStateService;
       sharedUserSettingsDataAccessStateServiceStub.defaultKeyboardShortcuts$ = of(null);
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.userSettings$.subscribe((data) => {
@@ -241,7 +251,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
       sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: null });
       sharedUserSettingsFacadeStub.IsUserSettingsLoaded$ = of(true);
-      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(SharedUserSettingsDataAccessStateService) as SharedUserSettingsDataAccessStateService;
+      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(
+        SharedUserSettingsDataAccessStateService
+      ) as SharedUserSettingsDataAccessStateService;
       sharedUserSettingsDataAccessStateServiceStub.defaultKeyboardShortcuts$ = of(null);
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.userSettings$.subscribe((data) => {
@@ -252,18 +264,63 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     it('should provide default keyboard shortcut keys', () => {
       const expectedData = { ...defaultData };
       expectedData.keyboardShortcuts = {
-        pan: 's+p', select: 'alt+s', count: 'c', length: 'l', polygon: 'a', search: 'f', disconnect: 'g', uncount: 'shift', polar: 'ctrl', undo: 'esc', copy: 'ctrl+c', paste: 'ctrl+v', fitToWindow: 'ctrl+0', crosshairs: 'h', addToRun: 'ctrl+a', nextDrawing: 'pagedown', previousDrawing: 'pageup', previouslySelectedDrawing: 'left', nextSelectedDrawing: 'right', setActiveLayer: 'shift+l', setActiveStyle: 'shift+s', toggleAddersAndElevations: 'space'
+        pan: 's+p',
+        select: 'alt+s',
+        count: 'c',
+        length: 'l',
+        polygon: 'a',
+        search: 'f',
+        disconnect: 'g',
+        uncount: 'shift',
+        polar: 'ctrl',
+        cancelRun: 'esc',
+        undo: 'ctrl+z',
+        copy: 'ctrl+c',
+        paste: 'ctrl+v',
+        fitToWindow: 'ctrl+0',
+        crosshairs: 'h',
+        addToRun: 'ctrl+a',
+        nextDrawing: 'pagedown',
+        previousDrawing: 'pageup',
+        previouslySelectedDrawing: 'left',
+        nextSelectedDrawing: 'right',
+        setActiveLayer: 'shift+l',
+        setActiveStyle: 'shift+s',
+        toggleAddersAndElevations: 'space',
       };
 
       const inputData = { ...defaultData };
       inputData.keyboardShortcuts = {
-        pan: 's+p', select: 'alt+s', count: 'c', length: 'l', polygon: 'a', search: 'f', disconnect: 'g', uncount: 'shift', polar: 'ctrl', undo: 'esc', copy: 'ctrl+c', paste: 'ctrl+v', fitToWindow: 'ctrl+0', crosshairs: 'h', addToRun: 'ctrl+a', nextDrawing: 'pagedown', previousDrawing: 'pageup', previouslySelectedDrawing: 'left', nextSelectedDrawing: 'right', setActiveLayer: 'shift+l', setActiveStyle: 'shift+s', toggleAddersAndElevations: 'space'
+        pan: 's+p',
+        select: 'alt+s',
+        count: 'c',
+        length: 'l',
+        polygon: 'a',
+        search: 'f',
+        disconnect: 'g',
+        uncount: 'shift',
+        polar: 'ctrl',
+        undo: 'ctrl+z',
+        copy: 'ctrl+c',
+        paste: 'ctrl+v',
+        fitToWindow: 'ctrl+0',
+        crosshairs: 'h',
+        addToRun: 'ctrl+a',
+        nextDrawing: 'pagedown',
+        previousDrawing: 'pageup',
+        previouslySelectedDrawing: 'left',
+        nextSelectedDrawing: 'right',
+        setActiveLayer: 'shift+l',
+        setActiveStyle: 'shift+s',
+        toggleAddersAndElevations: 'space',
       };
 
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
       sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: inputData });
       sharedUserSettingsFacadeStub.IsUserSettingsLoaded$ = of(true);
-      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(SharedUserSettingsDataAccessStateService) as SharedUserSettingsDataAccessStateService;
+      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(
+        SharedUserSettingsDataAccessStateService
+      ) as SharedUserSettingsDataAccessStateService;
       sharedUserSettingsDataAccessStateServiceStub.defaultKeyboardShortcuts$ = of({
         [KEY_BINDING_ACTION.pan]: 's+p',
         [KEY_BINDING_ACTION.select]: 'alt+s',
@@ -274,7 +331,8 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         [KEY_BINDING_ACTION.disconnect]: 'g',
         [KEY_BINDING_ACTION.uncount]: 'shift',
         [KEY_BINDING_ACTION.polar]: 'ctrl',
-        [KEY_BINDING_ACTION.undo]: 'esc',
+        [KEY_BINDING_ACTION.cancelRun]: 'esc',
+        [KEY_BINDING_ACTION.undo]: 'ctrl+z',
         [KEY_BINDING_ACTION.copy]: 'ctrl+c',
         [KEY_BINDING_ACTION.paste]: 'ctrl+v',
         [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
@@ -312,7 +370,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
       sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: inputData });
       sharedUserSettingsFacadeStub.IsUserSettingsLoaded$ = of(true);
-      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(SharedUserSettingsDataAccessStateService) as SharedUserSettingsDataAccessStateService;
+      const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(
+        SharedUserSettingsDataAccessStateService
+      ) as SharedUserSettingsDataAccessStateService;
       sharedUserSettingsDataAccessStateServiceStub.defaultKeyboardShortcuts$ = of(null);
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.userSettings$.subscribe((data) => {
@@ -330,5 +390,4 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       expect(sharedUserSettingsFacadeStub.saveUserSettings).toHaveBeenCalled();
     });
   });
-  
 });
