@@ -18,7 +18,12 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderEmailRequestModel, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -310,9 +315,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
         itemClicked: () => {
-          this.orderDetailsComponent.submit();
+          if (this.order.status !== OrderStatusEnum.Draft) {
+            this.orderDetailsComponent.submit();
+          }
           this.saveOrder$.next();
-        }
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -478,7 +485,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
+          this.order.status !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),
@@ -542,7 +551,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSyncOrderValidationChanged(event) {
-    if(event) {
+    if (event) {
       this.orderItemsComponent.syncOrder();
     }
   }
