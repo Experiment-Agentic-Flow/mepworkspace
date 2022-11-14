@@ -808,13 +808,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.measurementSummary) {
       console.log('Measurement summary launched');
 
-      var details = "some name";
-      this.DownLoadExcel(details);
+      var details = {
+        fileName: 'fileName',
+      };
+      this.getMeasurementReport(details);
 
       return;
     }
-
-
 
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
@@ -1692,22 +1692,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelCurrentTakeoff.emit();
   }
 
-  DownLoadExcel(details){
-    this.annotationsService.getData(details).subscribe(
-      (data: Blob) =>
-      this.downloadExcelLink(data, 'test'),
-      // this.downloadFile(data),
-      // console.log(data),
-      (error) => console.error('Error downloading the file.'),
-      () => console.log('Completed file download.')
+  getMeasurementReport(details) {
+    this.annotationsService.getMeasurementReportData(details).subscribe(
+      (data: Blob) => this.downloadExcelLink(data, details.fileName),
+      (error) => {
+        this.toastService.error(
+          this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+        );
+      },
+      () => {
+        this.toastService.success(
+          this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
+        );
+      }
     );
-  }
-
-  downloadFile(data: Blob) {
-      const contentType = 'application/vnd.openxmlformats-ficedocument.spreadsheetml.sheet';
-      const blob = new Blob([data], { type: contentType });
-      const url = window.URL.createObjectURL(blob);
-      window.open(url);
   }
 
   downloadExcelLink(response, fileName) {

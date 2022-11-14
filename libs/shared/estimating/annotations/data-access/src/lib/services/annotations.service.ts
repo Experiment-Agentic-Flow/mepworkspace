@@ -163,15 +163,13 @@ export class AnnotationsService {
     );
   }
 
-  getData(drawingId: string) {
+  getMeasurementReportData(drawingId: string) {
     const body = {
       drawingId: drawingId,
     };
 
-    return this.httpClient.post(
-      `${this.annotationsConfig.measurementReportURI}/xlsxexport`
-      , body ,{ responseType: 'blob'}
-    );
+    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/xlsxexport`, body, {
+      responseType: 'blob',
+    });
   }
-
 }
