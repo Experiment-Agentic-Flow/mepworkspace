@@ -499,7 +499,7 @@ describe('TopazSearchService', () => {
         expect(result.pricePerUnit).toEqual('100');
       });
 
-      it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller and price labor unit are combined', () => {
+      it('should set "pricePerUnit" based on accubid UOM if trade service UOM is smaller and split price labor unit feature flag is disabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
@@ -511,7 +511,7 @@ describe('TopazSearchService', () => {
         expect(result.pricePerUnit).toEqual('100');
       });
 
-      it('should set "pricePerUnit" based on the trade service UOM if accubid UOM is smaller and price labor unit are combined', () => {
+      it('should set "pricePerUnit" based on the trade service UOM if accubid UOM is smaller and split price labor unit feature flag is disabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
@@ -523,7 +523,7 @@ describe('TopazSearchService', () => {
         expect(result.pricePerUnit).toEqual('100');
       });
 
-      it('should not set "pricePerUnit" based on comparison between accubid UOM & trade service UOM when price labor unit are splitted', () => {
+      it('should not set "pricePerUnit" based on comparison between accubid UOM & trade service UOM when split price labor unit feature flag is enabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(true);
         const subject = TestBed.inject(TopazSearchService);
@@ -538,7 +538,7 @@ describe('TopazSearchService', () => {
     });
 
     describe('Apply price/labor factors for variance in UOM values', () => {
-      it('should apply a "labor" factor using the trade service UOM if accubid UOM is smaller and price labor unit are combined', () => {
+      it('should apply a "labor" factor using the trade service UOM if accubid UOM is smaller and split price labor unit feature flag is disabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
@@ -551,7 +551,7 @@ describe('TopazSearchService', () => {
         expect(result.trimbleLabor).toEqual(500);
       });
 
-      it('should apply a "price" factor using the accubid UOM if trade service UOM is smaller and price labor unit are combined', () => {
+      it('should apply a "price" factor using the accubid UOM if trade service UOM is smaller and split price labor unit is disabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(false);
         const subject = TestBed.inject(TopazSearchService);
@@ -566,7 +566,7 @@ describe('TopazSearchService', () => {
         expect(result.netPrice).toEqual(500);
       });
 
-      it('should not apply any factor when price labor unit are splitted', () => {
+      it('should not apply any factor when split price labor unit feature flag is enabled', () => {
         const stateService = TestBed.inject(StateService);
         stateService.isFeatureSplitPriceLaborUnitEnabled$ = of(true);
         const subject = TestBed.inject(TopazSearchService);
