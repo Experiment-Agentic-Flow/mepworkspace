@@ -19,7 +19,7 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -821,7 +821,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
       ] as OrderLineViewModel[];
 
@@ -830,11 +830,7 @@ describe('OrderItemsComponent', () => {
       component.syncOrder();
       fixture.detectChanges();
 
-      expect(toastService.error).toHaveBeenCalledWith(
-        'The price of item is 0. Please remove this item.',
-        null,
-        3000
-      );
+      expect(toastService.error).toHaveBeenCalledWith('The price of item is 0. Please remove this item.', null, 3000);
     });
 
     it('should display the error-toast message when order contains items with invalid price', () => {
@@ -861,7 +857,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
         {
           bomLineId: 'bom-line-id-2',
@@ -877,7 +873,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 20,
           uom: 2,
-          costCode: 'cost-codte-2'
+          costCode: 'cost-codte-2',
         },
       ] as OrderLineViewModel[];
 

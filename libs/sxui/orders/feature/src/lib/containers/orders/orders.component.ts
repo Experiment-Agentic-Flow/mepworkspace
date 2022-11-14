@@ -18,8 +18,13 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderEmailRequestModel, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import {
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
@@ -539,7 +544,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSyncOrderValidationChanged(event) {
-    if(event) {
+    if (event) {
       this.orderItemsComponent.syncOrder();
     }
   }

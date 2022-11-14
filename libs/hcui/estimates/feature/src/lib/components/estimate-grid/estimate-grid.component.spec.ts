@@ -16,7 +16,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('EstimateGridComponent', () => {
   const estimates: HcuiEstimate[] = [

@@ -19,7 +19,7 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomLineModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 describe('BomGridComponent', () => {

@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -34,20 +34,18 @@ describe('SummaryComponent', () => {
     quitCreateConfirmation() {},
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
-        ],
-        imports: [RouterTestingModule],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+      ],
+      imports: [RouterTestingModule],
+    }).compileComponents();
+  }));
 
   it('should show the new summary component estimate version 2', () => {
     const stateService = TestBed.inject(StateService);

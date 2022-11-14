@@ -18,7 +18,7 @@ import {
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -315,7 +315,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const orderLinesIds = this.selectedOrderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
-      
+
     if (orderLinesIds.length > 0) {
       this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
     }
@@ -363,20 +363,28 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
+      (orderLine) => orderLine.totalPrice === 0
+    ).length;
     const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(orderLinesCountWithWrongPrice !== 0) {
-      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
-      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+    if (orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage =
+        orderLinesCountWithWrongPrice > 1
+          ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+          : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
 
       return false;
     }
 
-    if(!orderLinesValidCostCode) {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    if (!orderLinesValidCostCode) {
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
       return false;
     }
 
