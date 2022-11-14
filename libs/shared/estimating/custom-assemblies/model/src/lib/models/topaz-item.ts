@@ -5,6 +5,8 @@ export interface TopazItem {
   price: number;
   labor: number;
   priceLaborUnit: number;
+  priceUnit: number;
+  laborUnit: number;
   measureType: MeasureType;
   hasMateria3DImage: boolean;
 }

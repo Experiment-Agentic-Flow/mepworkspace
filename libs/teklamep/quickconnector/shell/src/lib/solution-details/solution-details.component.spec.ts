@@ -82,7 +82,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('no article data - not loading viewer', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: 'test-solution',
       uniqueArticleData: null,
     };
@@ -96,7 +95,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('invalid solution json - not loading viewer', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: null,
       uniqueArticleData: [
         {
@@ -118,7 +116,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('unknown trimbnail - not loading viewer', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: null,
       uniqueArticleData: [
         {
@@ -140,7 +137,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('no matching trimbleId for elements - not loading viewer', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: '{"elements":[{"Id":"elemId-1","propertySet":{"trimbleId":"differentTrimbleId"}}]}',
       uniqueArticleData: [
         {
@@ -162,7 +158,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('no transform matrix - loading viewer with one element', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: '{"elements":[{"Id":"elemId-1","propertySet":{"trimbleId":"trimbleId-1"}}]}',
       uniqueArticleData: [
         {
@@ -187,7 +182,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('no transform matrix - no loading viewer for 2 elements', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: '{"elements":[{"Id":"elemId-1","propertySet":{"trimbleId":"trimbleId-1"}},{"Id":"elemId-2","propertySet":{"trimbleId":"trimbleId-2"}}]}',
       uniqueArticleData: [
         {
@@ -219,7 +213,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('loading file into viewer - 1 element', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: '{"elements":[{"Id":"elemId-1","propertySet":{"trimbleId":"trimbleId-1", "Transform":{"Origin":{"X":1,"Y":2,"Z":3},"AxisX":{"X":4,"Y":5,"Z":6},"AxisY":{"X":7,"Y":8,"Z":9},"AxisZ":{"X":10,"Y":11,"Z":12}}}}]}',
       uniqueArticleData: [
         {
@@ -249,7 +242,6 @@ describe('SolutionDetailsComponent', () => {
 
   it('loading file into viewer - 2 elements', () => {
     component.selectedSolution = {
-      image: '',
       nodeSolutionJson: '{"elements":[{"Id":"elemId-1","propertySet":{"trimbleId":"trimbleId-1","Transform":{"Origin":{"X":1,"Y":2,"Z":3},"AxisX":{"X":4,"Y":5,"Z":6},"AxisY":{"X":7,"Y":8,"Z":9},"AxisZ":{"X":10,"Y":11,"Z":12}}}},{"Id":"elemId-2","propertySet":{"trimbleId":"trimbleId-2","Transform":{"Origin":{"X":1,"Y":2,"Z":3},"AxisX":{"X":4,"Y":5,"Z":6},"AxisY":{"X":7,"Y":8,"Z":9},"AxisZ":{"X":10,"Y":11,"Z":12}}}}]}',
       uniqueArticleData: [
         {

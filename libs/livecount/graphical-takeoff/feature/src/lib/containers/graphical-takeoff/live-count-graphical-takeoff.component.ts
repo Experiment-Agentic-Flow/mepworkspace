@@ -65,12 +65,14 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(successMessage: string): void {
+  onDeactivateDrawingCompareMode(event : {success?: boolean,message: string}): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
-    if (successMessage) {
-      this.toastService.success(successMessage, null, 5000);
+    
+    //If message is null then the user pressed cancel, so no error required
+    if (event?.message) {
+      event.success ? this.toastService.success(event.message, null, 5000) : this.toastService.error(event.message, null, 5000);
     }
     this.onToggleSpinner(false);
   }

@@ -4,23 +4,17 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyItem,
-  TopazItem,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 
+import { StateService } from '../application-services/state.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
@@ -91,13 +85,24 @@ describe('AssembliesEffects', () => {
     const serviceStub = TestBed.inject(AssembliesService);
     const subject = TestBed.inject(AssembliesEffects);
 
-    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
+    const foldersResponse = [
+      {
+        id: '123',
+        path: 'Folder',
+      },
+      {
+        id: '1234',
+        path: 'Folder1',
+      },
+    ] as AssemblyFolder[];
+
+    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of(foldersResponse));
     actions$ = hot('-a', {
       a: AssembliesActions.createFolderStructure(),
     });
 
     expect(subject.createFolderStructure$).toBeObservable(
-      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
+      hot('-a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) })
     );
   });
 
@@ -247,20 +252,6 @@ describe('AssembliesEffects', () => {
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
     });
-  });
-
-  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
-    const serviceStub = TestBed.inject(AssembliesService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    spyOn(serviceStub, 'createFolderStructure').and.returnValue(of({}));
-    actions$ = hot('-a', {
-      a: AssembliesActions.createFolderStructure(),
-    });
-
-    expect(subject.createFolderStructure$).toBeObservable(
-      hot('-a', { a: AssembliesActions.createFolderStructureSuccess() })
-    );
   });
 
   describe('editFolder$', () => {
@@ -436,6 +427,8 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        priceUnit: 1,
+        laborUnit: 10,
         measureType: 'Count',
         hasMateria3DImage: false,
       };
@@ -468,6 +461,8 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        priceUnit: 1,
+        laborUnit: 10,
         measureType: 'Count',
         hasMateria3DImage: false,
       };
@@ -587,6 +582,8 @@ describe('AssembliesEffects', () => {
           usPrice: 20,
           trimbleLabor: 30,
           pricePerUnit: '40',
+          priceQuantity: 2,
+          laborQuantity: 3,
           measureType: 'Count',
           modelSources: [],
         },
@@ -599,6 +596,8 @@ describe('AssembliesEffects', () => {
         price: 20,
         labor: 30,
         priceLaborUnit: 40,
+        priceUnit: 2,
+        laborUnit: 3,
         measureType: 'Count',
         hasMateria3DImage: false,
       } as TopazItem;
@@ -622,6 +621,8 @@ describe('AssembliesEffects', () => {
           usPrice: 20,
           trimbleLabor: 30,
           pricePerUnit: '40',
+          priceQuantity: 2,
+          laborQuantity: 3,
           measureType: 'Count',
           modelSources: ['buildingData', 'materia'],
         },
@@ -634,6 +635,8 @@ describe('AssembliesEffects', () => {
         price: 20,
         labor: 30,
         priceLaborUnit: 40,
+        priceUnit: 2,
+        laborUnit: 3,
         measureType: 'Count',
         hasMateria3DImage: true,
       } as TopazItem;
@@ -656,6 +659,8 @@ describe('AssembliesEffects', () => {
           pricePerUnit: '9BX9',
           measureType: 'Count',
           modelSources: [],
+          priceQuantity: 2,
+          laborQuantity: 3,
         },
       ] as DiscoveryItemViewModel[];
 
@@ -666,6 +671,125 @@ describe('AssembliesEffects', () => {
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
+        priceUnit: 2,
+        laborUnit: 3,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with laborUnit taken from priceQuantity if no laborQuantity in source ', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',
+          size: 'size',
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
+          priceQuantity: 2,
+          laborQuantity: 0,
+          measureType: 'Count',
+          modelSources: [],
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+        priceUnit: 2,
+        laborUnit: 2,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit taken from laborQuantity if no priceQuantity in source ', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',
+          size: 'size',
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
+          priceQuantity: 0,
+          laborQuantity: 3,
+          measureType: 'Count',
+          modelSources: [],
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+        priceUnit: 3,
+        laborUnit: 3,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no priceQuantity and laborQuantity in source ', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',
+          size: 'size',
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
+          priceQuantity: 0,
+          laborQuantity: 0,
+          measureType: 'Count',
+          modelSources: [],
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+        priceUnit: 1,
+        laborUnit: 1,
         measureType: 'Count',
         hasMateria3DImage: false,
       } as TopazItem;
