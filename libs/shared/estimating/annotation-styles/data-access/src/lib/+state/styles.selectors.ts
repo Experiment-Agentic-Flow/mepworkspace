@@ -1,9 +1,11 @@
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { STYLES_FEATURE_KEY, StylesState, StylesPartialState } from './styles.reducer';
+import { StylesState, STYLES_FEATURE_KEY } from './styles.reducer';
 
-const getStylesState = createFeatureSelector<StylesPartialState, StylesState>(STYLES_FEATURE_KEY);
-const getStyles = createSelector(getStylesState, (state: StylesState) =>
-  state.styles
+const getStylesState = createFeatureSelector<StylesState>(STYLES_FEATURE_KEY);
+const getRawStyles = createSelector(getStylesState, (state: StylesState) => state.styles);
+const getStyles = createSelector(getRawStyles, (styles: Style[]) =>
+  styles
     .map((style) => {
       style.opacity = transparencyToOpacity(style.transparency);
       return style;
@@ -11,16 +13,17 @@ const getStyles = createSelector(getStylesState, (state: StylesState) =>
     .sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'))
 );
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
-const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
+const isPopupVisible = createSelector(getStylesState, (state: StylesState) => state.popupVisible);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
-const getActiveStyle = createSelector(getStylesState, (state) => {
-  return state.styles.find((x) => x.id === state.activeStyleId) || state.styles.find((x) => x.id === 'default') || null;
+const stateActiveStyleId = createSelector(getStylesState, (state: StylesState) => state.activeStyleId);
+const getActiveStyle = createSelector(getRawStyles, stateActiveStyleId, (styles: Style[], activeStyleId: string) => {
+  return styles.find((x) => x.id === activeStyleId) || styles.find((x) => x.id === 'default') || null;
 });
-const getActiveStyleId = createSelector(getActiveStyle, (style) => style.id);
-const getSelectedStyleId = createSelector(getStylesState, (state) => state.selectedStyleId);
-const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId) => selectedStyleId === null);
-const getLayerIdForNewStyle = createSelector(getStylesState, (state) => state.layerIdForNewStyle);
-const getLayerNameForNewStyle = createSelector(getStylesState, (state) => state.layerNameForNewStyle);
+const getActiveStyleId = createSelector(getActiveStyle, (style: Style) => style?.id);
+const getSelectedStyleId = createSelector(getStylesState, (state: StylesState) => state.selectedStyleId);
+const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId: string) => selectedStyleId === null);
+const getLayerIdForNewStyle = createSelector(getStylesState, (state: StylesState) => state.layerIdForNewStyle);
+const getLayerNameForNewStyle = createSelector(getStylesState, (state: StylesState) => state.layerNameForNewStyle);
 
 export const stylesQuery = {
   getStyles,

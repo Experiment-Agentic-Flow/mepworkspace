@@ -99,7 +99,9 @@ export class SolutionService {
       }
       response.solutions.forEach((solution) => {
         const nodeSolution = new NodeSolution();
-        nodeSolution.image = '';
+
+        //Bind the node id to the solution in order to match the coressponding node in MepStructure
+        solution.id = response.id;
         nodeSolution.nodeSolutionJson = JSON.stringify(solution);
         nodeSolution.uniqueArticleData = this.getUniqueArticles(solution.elements);
         nodeSolutions.push(nodeSolution);

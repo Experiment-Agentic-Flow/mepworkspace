@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryAssemblyService } from './costlibraryassembly.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
+import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 import { of } from 'rxjs';
 import { CostLibraryConfig } from '../config/cost-library.config';
 
