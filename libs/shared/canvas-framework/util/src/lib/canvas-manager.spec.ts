@@ -1578,6 +1578,12 @@ describe('CanvasManager', () => {
         done();
       });
     });
+
+    it('should reset any annotations loaded state', () => {
+      canvasManager.teardown();
+
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('cleanupCalibration()', () => {

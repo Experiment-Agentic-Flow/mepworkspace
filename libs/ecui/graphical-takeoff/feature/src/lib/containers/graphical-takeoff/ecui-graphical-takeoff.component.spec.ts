@@ -10,7 +10,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 import { Message, MultiWindowService } from 'ngx-multi-window';
@@ -48,6 +48,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+    activeCanvasService.areAnyAnnotationsLoaded$ = NEVER;
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -203,6 +204,22 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.onCancelCurrentTakeoff();
 
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('areAnyAnnotationsLoaded$', () => {
+    it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateItem$ = of(new EstimateItem('1', 'estimate-item-id'));
+      
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      canvasService.areAnyAnnotationsLoaded$ = of(true);
+      
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['estimate-item-id'], true);
     });
   });
 });
