@@ -45,7 +45,6 @@ export class CostItemBase extends EstimatingEntity {
     jobCostCategoryId: string;
     costCategory: string;
     labEqDatabaseId: string;
-    labEqRateTableId: string;
 
     code: string;
     labeqDatabase: string;
@@ -205,7 +204,7 @@ export class CostItem extends CostItemBase {
     // }
 
     get labEqDatabaseName(): string {
-      const entry = this.estimate.labEqRateTables.getById(this.labEqRateTableId);
+      const entry = this.estimate.labEqDatabases.getById(this.labEqDatabaseId);
       return entry ? entry.name : "";
     }
 
@@ -216,16 +215,6 @@ export class CostItem extends CostItemBase {
 
     get labEqPieceName(): string {
       const entry = this.estimate.labEqPieces.getByCode(this.code);
-      return entry ? entry.name : "";
-    }
-
-    get labEqRateTableName(): string {
-      const entry = this.estimate.labEqRateTables.getById(this.labEqRateTableId);
-      return entry ? entry.name : "";
-    }
-
-    get labEqRateTableColumnName(): string {
-      const entry = this.estimate.labEqRateTableColumns.getById(this.labEqRateTableId);
       return entry ? entry.name : "";
     }
 
