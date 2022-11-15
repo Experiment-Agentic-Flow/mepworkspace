@@ -332,6 +332,9 @@ export class FormatParse {
             result = "0";
         }
 
+        if (formatString.startsWith("P"))
+          result += " %"; // TODO: LOC does this depned on locale?
+
         return result;
     }
 

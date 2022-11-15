@@ -211,7 +211,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price labor unit column when split price labor unit ff is not enabled', () => {
+      it('should display price labor unit column when split price labor unit feature flag is not enabled', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
@@ -225,7 +225,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price unit column when split price labor unit ff is enabled', () => {
+      it('should display price unit column when split price labor unit feature flag is enabled', () => {
         isSplitPriceLaborEnabledSubject.next(true);
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
