@@ -1,11 +1,11 @@
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../../../../estimates/feature/src/lib/application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { BreadcrumbData } from '../../../../../estimates/feature/src/lib/models/breadcrumb-data';
 import { _ACTION_TYPE_UNIQUENESS_CHECK } from '@ngrx/store/src/tokens';
+import { StateService } from '../application-services/state.service';
+import { BreadcrumbData } from '@hcworkspace/hcui/estimates/feature';
 
 @Injectable({
   providedIn: 'root',

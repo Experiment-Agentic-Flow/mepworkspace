@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -11,7 +11,6 @@ import { BreadcrumbData } from '../models/breadcrumb-data';
 
 describe('BreadcrumbRoutingResolverService', () => {
   let subject: BreadcrumbRoutingResolverService;
-  let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
@@ -41,6 +40,7 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     const project: ProjectResponse = <any>{
       id: 'projectId',
+      name: 'Project Name',
     };
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedProject$ = of(project);
@@ -53,12 +53,14 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
-        name: 'Projects',
+        name: null,
         path: '/projects',
+        routeTranslationKey: 'projects',
       },
       {
         name: project.name,
         path: `${project.id}/estimates`,
+        routeTranslationKey: null,
       },
     ];
 
