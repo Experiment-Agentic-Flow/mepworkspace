@@ -3,7 +3,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
@@ -21,7 +21,8 @@ export class OrderListComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private orderSerice: OrderService
   ) {}
 
   ngOnInit(): void {
@@ -30,15 +31,33 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    const defaultPageNumber = 1;
-    const defaulgPageSize = 25;
+    let orderSummaries: OrderSummary[] = [];
+    let numberOfPages = 0;
 
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-      this.orderSummaries$ = of(orderSummaries?.items);
+      numberOfPages = orderSummaries?.totalItems;
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.ordersFacade.loadOrderSummariesByProjectId(project?.id, defaultPageNumber, defaulgPageSize);
+      for(let index = 1; index <= numberOfPages; index++)
+      {
+        this.orderSerice.getOrderSummaries(index, 100, project?.id).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<OrderSummary>>{
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                ),
+              }
+          )).subscribe((order) => {
+            order.items.forEach((element) => {
+              orderSummaries.push(element);
+            });
+
+          this.orderSummaries$ = of(orderSummaries);
+        });
+      }
     });
   }
 

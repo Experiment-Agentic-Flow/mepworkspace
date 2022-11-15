@@ -1,6 +1,6 @@
 import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
@@ -27,10 +27,17 @@ describe('MyOrdersComponent', () => {
       isDeleteOrderFailure$: EMPTY,
     });
 
+    const orderServiceStub = MockService(OrderService, {
+      getOrderSummaries: () => EMPTY
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
-      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }],
+      providers: [
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: OrderService, useFactory: () => orderServiceStub }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MyOrdersComponent);
@@ -84,6 +91,9 @@ describe('MyOrdersComponent', () => {
       } as Paginated<OrderSummary>
 
       const ordersFcade = TestBed.inject(OrdersFacade);
+      const orderService = TestBed.inject(OrderService);
+
+      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries));
       ordersFcade.orderSummaries$ = of(mockOrderSummaries);
 
       fixture = TestBed.createComponent(MyOrdersComponent);
