@@ -1436,10 +1436,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(dummyCanvasCommand);
 
         expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(<any>{fileName: 'fileName'});
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('fileName');
       });
 
-      it('should show success toast when no errors', () => {
+      it('should show success toaster when requesting the measurement summary and there are no errors', () => {
         const fakeBlob = new Blob(['TestData'], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         });
@@ -1460,7 +1460,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.completeMsg');
       });
 
-      it('should show error toast when getMeasurementReportData give error', () => {
+      it('should show error toast when requesting measurement summary and service throws an error', () => {
         const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(throwError(null));
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',

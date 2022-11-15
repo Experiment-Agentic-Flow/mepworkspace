@@ -818,12 +818,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      console.log('Measurement summary launched');
+      var fileName = 'fileName';
 
-      var details = {
-        fileName: 'fileName',
-      };
-      this.getMeasurementReport(details);
+      this.annotationsService.getMeasurementReportData(fileName).subscribe(
+        (data: Blob) => this.downloadExcelLink(data, fileName),
+        (error) => {
+          this.toastService.error(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+          );
+        },
+        () => {
+          this.toastService.success(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
+          );
+        }
+      );
 
       return;
     }
@@ -1702,22 +1711,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
-  }
-
-  getMeasurementReport(details) {
-    this.annotationsService.getMeasurementReportData(details).subscribe(
-      (data: Blob) => this.downloadExcelLink(data, details.fileName),
-      (error) => {
-        this.toastService.error(
-          this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-        );
-      },
-      () => {
-        this.toastService.success(
-          this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
-        );
-      }
-    );
   }
 
   downloadExcelLink(response, fileName) {
