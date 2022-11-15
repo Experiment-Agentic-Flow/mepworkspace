@@ -24,9 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     // Methods
     public void ClickActualSizeButton()
     {
-      Thread.Sleep(3000); // until HON-18031 will be resoved
-      // WaitHelper.WaitUntilElementIsVisible(_byLeftHandnavigationToolbar); - Daniel (on my computer is not work this method)
-      ActionsHelper.Click(ActualSizeButton);
+      ActionsHelper.Click(_byActualSizeButton);
     }
     public void ClickFitToWindowButton()
     {

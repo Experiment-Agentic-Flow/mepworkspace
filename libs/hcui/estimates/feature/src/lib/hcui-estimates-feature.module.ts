@@ -34,6 +34,7 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { BreadcrumbRoutingResolverService } from './services/breadcrumb-resolver.service';
 
 @NgModule({
   imports: [
@@ -67,7 +68,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
+  providers: [EstimatesResolverService, UserResolverService, BreadcrumbRoutingResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {

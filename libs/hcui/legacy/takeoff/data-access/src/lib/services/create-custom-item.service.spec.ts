@@ -1,12 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { CreateCustomItemService } from './create-custom-item.service';
 import { StateService } from '../application-services/state.service';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { of } from 'rxjs';
 import { CreateJobItemModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { TopazItemViewModel, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazItemViewModel,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchResultsViewModel, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import {
+  ItemLibrarySearchResultsViewModel,
+  ItemLibrarySearchService,
+} from '@hcworkspace/hcui/content-providers/my-content/data-access';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -48,22 +54,23 @@ describe('CreateCustomItemService', () => {
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
-      itemLibrarySearchService.getItemDetails = () => of({
-        id: '12344567',
-        catalogNumber: "asdf1234",
-        manufacturer: "test manufacturer",
-        description: "Test description",
-        sizeString: "No Size",
-        quantityIs: '1',
-        pricePer: "100",
-        price: 123.89,
-        labor: 1,
-        itemType: "Test Type",
-        material: "copper",
-        parentId:'',
-        priceQuantity:10,
-        laborQuantity:10,
-      } as ItemLibrarySearchResultsViewModel);
+      itemLibrarySearchService.getItemDetails = () =>
+        of({
+          id: '12344567',
+          catalogNumber: 'asdf1234',
+          manufacturer: 'test manufacturer',
+          description: 'Test description',
+          sizeString: 'No Size',
+          quantityIs: '1',
+          pricePer: '100',
+          price: 123.89,
+          labor: 1,
+          itemType: 'Test Type',
+          material: 'copper',
+          parentId: '',
+          priceQuantity: 10,
+          laborQuantity: 10,
+        } as ItemLibrarySearchResultsViewModel);
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
@@ -71,18 +78,18 @@ describe('CreateCustomItemService', () => {
 
       // Assert
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
-        itemName: "Test description",
-        size: "No Size",
-        catalogueNumber: "asdf1234",
+        itemName: 'Test description',
+        size: 'No Size',
+        catalogueNumber: 'asdf1234',
         shortDescription: 'Length',
         laborHours: 1,
         unitPrice: 123.89,
         fittingEntryId: '12344567',
         luckinsManufacturerName: 'test manufacturer',
         catalog: Catalog.Custom,
-        product: "Test Type",
-        pricePerUnit: "100",
-        materialName: "copper"
+        product: 'Test Type',
+        pricePerUnit: '100',
+        materialName: 'copper',
       } as CreateJobItemModel);
     });
 
@@ -117,7 +124,7 @@ describe('CreateCustomItemService', () => {
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
         materialName: undefined,
-        product: { id: 'product-info' } as any
+        product: { id: 'product-info' } as any,
       } as CreateJobItemModel);
     });
 
@@ -148,7 +155,7 @@ describe('CreateCustomItemService', () => {
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
         materialName: undefined,
-        product: undefined
+        product: undefined,
       } as CreateJobItemModel);
     });
 
@@ -178,7 +185,7 @@ describe('CreateCustomItemService', () => {
         fittingEntryId: 'item-code',
         luckinsManufacturerName: 'manufacturer',
         catalogueNumber: 'cat-number',
-        materialName: undefined
+        materialName: undefined,
       } as any);
     });
 
@@ -199,7 +206,7 @@ describe('CreateCustomItemService', () => {
             trimbleLabor: 1,
             measureType: 'Length',
             product: 'Test Type',
-            pricePerUnit: '100'
+            pricePerUnit: '100',
           } as TopazItemViewModel)
         );
         const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
@@ -212,14 +219,14 @@ describe('CreateCustomItemService', () => {
           itemName: 'Test description',
           size: 'No Size',
           shortDescription: 'Length',
-          laborHours:1,
+          laborHours: 1,
           unitPrice: 123.89,
           fittingEntryId: '12344567',
           luckinsManufacturerName: 'test manufacturer',
           catalogueNumber: '123446556',
           catalog: Catalog.Topaz,
           product: 'Test Type',
-          pricePerUnit: '100'
+          pricePerUnit: '100',
         } as CreateJobItemModel);
       });
     });
@@ -235,13 +242,17 @@ describe('CreateCustomItemService', () => {
       subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' });
 
       // Assert
-      subject.createNewCustomItem({ estimateId: 'estimate-id', itemName: 'custom-item', pricePerUnit: '100' } as CreateJobItemModel);
+      subject.createNewCustomItem({
+        estimateId: 'estimate-id',
+        itemName: 'custom-item',
+        pricePerUnit: '100',
+      } as CreateJobItemModel);
 
       // Assert
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
-        pricePerUnit: '100'
+        pricePerUnit: '100',
       } as CreateJobItemModel);
     });
 
@@ -257,7 +268,7 @@ describe('CreateCustomItemService', () => {
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         estimateId: 'estimate-id',
         itemName: 'custom-item',
-        pricePerUnit: '1'
+        pricePerUnit: '1',
       } as CreateJobItemModel);
     });
   });

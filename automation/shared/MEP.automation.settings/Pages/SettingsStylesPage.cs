@@ -80,7 +80,7 @@ namespace MEP.automation.settings.Pages
     public void ClickPointStyleDropdown() => ActionsHelper.Click(PointStyleDropdown.ElementAt(0));
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickSpecificRecord(PointStyleComboBox, pointStyle);
     public void SendKeysPointTextField(string pointText) => ActionsHelper.SendKeys(PointTextField, pointText);
-    public void ClickSettingsStyleTab() => ActionsHelper.Click(SettingsStyleTab);
+    public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab);
     public void SendKeysStyleNameField(string styleNameField) => ActionsHelper.SendKeys(StyleNameField, styleNameField);
     public void SendKeysStrokeWidthField(string strokeWidthField) => ActionsHelper.ClearAndSendKeys(StrokeWidthField.ElementAt(1), strokeWidthField);
     public void ClickLinePatternDropdown() => ActionsHelper.Click(LinePatternDropdown.ElementAt(1));

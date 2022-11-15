@@ -283,9 +283,9 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
       // skip empty items, they should not be there, but sometimes they are
       if (!CostItem.isCostItemEmpty(cost)) {
-        let costType = estimate.costTypes.getById(cost.costTypeId);
+        let costType = estimate.costTypes?.getById(cost.costTypeId);
         if ( ! costType) {
-            costType = estimate.costTypes.firstOrDefault(ct => ct.code == costTypeCode);
+            costType = estimate.costTypes?.firstOrDefault(ct => ct.code == costTypeCode);
         }
 
         const costTypeFlags = costType ? costType.costTypeFlags : CostItem.defaultCostCategoryFlags(cost.costCategory);

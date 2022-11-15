@@ -28,6 +28,10 @@ export class FieldUtils {
         return FieldUtils._comparisonLocale;
     }
 
+    static createGuidString() {
+      return Guid.create().toString();
+    }
+        
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | object {
         return FieldPath.getValueFromPropertyPath(item, fieldName);
         //if (item.hasOwnProperty(fieldName))
@@ -36,15 +40,15 @@ export class FieldUtils {
         //return undefined;
     }
 
-    static findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
-      if (!findMatchCase) {
+    static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
+      if (!matchCase) {
           findIn = FieldUtils.toLocaleLowerCase(findIn);
       }
   
       // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
       const ix = findIn.indexOf(textToFind);
   
-      if (!findMatchWholeWord)
+      if (!matchWholeWord)
           return ix >= 0;
       
       if (ix < 0)
@@ -520,7 +524,7 @@ export class FieldUtils {
 
       let newName = copyOfTemplate.replace(nameTag, existingName);
   
-      if (newName.length > maxLength)
+      if (maxLength && newName.length > maxLength)
         newName = newName.substring(0, maxLength);
   
       if (existingNames.indexOf(newName) < 0)
@@ -531,7 +535,7 @@ export class FieldUtils {
         newName = copyNOfTemplate.replace(nameTag, existingName);
         newName = newName.replace(countTag, count.toString());
   
-        if (newName.length > maxLength)
+        if (maxLength && newName.length > maxLength)
           newName = newName.substring(0, maxLength);
   
         if (existingNames.indexOf(newName) < 0)
@@ -539,7 +543,7 @@ export class FieldUtils {
   
         // We are very likely to find an unused sequential name quickly, but we put an arbitrary limit of 99 with a fallback unique name (but ugly)
         if (count > 99) {
-          newName = "_" + Guid.create().toString();
+          newName = "_" + FieldUtils.createGuidString();
           break;
         }
   
@@ -548,7 +552,13 @@ export class FieldUtils {
   
        return newName;
     }
-  
+
+    static getLengthText(length: number) {
+      let text = "A";
+      for (let index = 0; index < length; ++index)
+        text += "0" + (index % 10).toString();
+      return text;
+    }
 }
 
 // reconsider where this should live

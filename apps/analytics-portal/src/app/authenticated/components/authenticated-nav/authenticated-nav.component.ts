@@ -34,6 +34,7 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   public showContactsFeature = environment.showContactsFeature;
   public isElligibleCustomerRoleContacts = false;
   public isElligibleCustomerRoleAlerts = false;
+  public isElligibleForecastCustomer = false;
 
 
   public subscriptions: Subscription[] = [];
@@ -46,9 +47,13 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
       this.isElligibleCustomerRoleContacts = true;
     };
 
-    if(customerRole === CustomerRole.manufacturer) {
+    if (customerRole === CustomerRole.manufacturer) {
       this.isElligibleCustomerRoleAlerts = true;
       this.isElligibleCustomerRoleContacts = true;
+    }
+
+    if (customerRole === CustomerRole.internal) {
+      this.isElligibleForecastCustomer = true;
     }
   }
 

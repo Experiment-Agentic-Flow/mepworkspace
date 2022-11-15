@@ -3,14 +3,14 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 import { Message, MultiWindowService } from 'ngx-multi-window';
@@ -21,7 +21,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
-
+  let canvasManager: CanvasManager;
+  
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
   function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -47,6 +48,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+    activeCanvasService.areAnyAnnotationsLoaded$ = NEVER;
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
     multiWindowService = MockService(MultiWindowService);
     const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0, data: new EstimateItem('1', '')}
     spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
@@ -84,6 +90,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     }).compileComponents();
   });
@@ -197,6 +204,22 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.onCancelCurrentTakeoff();
 
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('areAnyAnnotationsLoaded$', () => {
+    it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateItem$ = of(new EstimateItem('1', 'estimate-item-id'));
+      
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      canvasService.areAnyAnnotationsLoaded$ = of(true);
+      
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['estimate-item-id'], true);
     });
   });
 });
