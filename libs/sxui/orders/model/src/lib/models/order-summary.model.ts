@@ -1,4 +1,4 @@
-import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum } from './order-status-enum';
 
 export class OrderSummary {
   id: string;

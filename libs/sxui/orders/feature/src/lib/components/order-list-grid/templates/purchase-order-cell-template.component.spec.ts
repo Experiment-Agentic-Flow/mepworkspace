@@ -22,7 +22,7 @@ class WrapperComponent {
   dataSource = [
     {
       id: '1',
-      purchaseOrderNo: 'test',
+      number: 'test',
     },
   ];
 }
