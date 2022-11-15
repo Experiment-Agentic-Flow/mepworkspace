@@ -62,7 +62,7 @@ describe('PointGroupTool', () => {
 
     spyResults = {
       Selector: {
-        getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
+        getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1, { multiPageId: 'multiPageId' })[0]],
       },
     };
 
@@ -434,6 +434,7 @@ describe('PointGroupTool', () => {
             pointText: null,
             description: 'description',
             customDescription: 'customDescription',
+            multiPageId: 'multiPageId',
           })
         );
 
