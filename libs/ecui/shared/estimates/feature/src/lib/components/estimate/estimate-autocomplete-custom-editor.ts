@@ -69,7 +69,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
         this.costTypesByFieldName[fieldName] = ct;        
         this.textLogics[fieldName] = this.crewsLogic;
         this.searchProviders[fieldName] = this.crewsSearchProvider;
-        this.placeholders[fieldName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.crewCode") : "Choose...";
+        this.placeholders[fieldName] = this.translation ? this.translation.translate("costItems.placeHolders.labEqCrew") : "Choose...";
         this.disableds[fieldName] = false;
         this.showingDropdowns[fieldName] = false;        
       } else if (ct.costCategory === CostCategory.Equipment) {
