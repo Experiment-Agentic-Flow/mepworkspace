@@ -1578,6 +1578,12 @@ describe('CanvasManager', () => {
         done();
       });
     });
+
+    it('should reset any annotations loaded state', () => {
+      canvasManager.teardown();
+
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('cleanupCalibration()', () => {
@@ -4443,6 +4449,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', () => {
@@ -4474,6 +4481,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(expectedActiveSelection);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', () => {
@@ -4501,6 +4509,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load polygon annotation on the canvas and select the previously selected polygon', () => {
@@ -4524,6 +4533,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', () => {
@@ -4555,6 +4565,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
       expect(canvasManager.disableAllTakeoff).toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should not call disableAllTakeoff and disableByGroupType if takeoff editing is enabled and detached mode is not active', () => {
@@ -4589,6 +4600,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
       expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
   });
 
