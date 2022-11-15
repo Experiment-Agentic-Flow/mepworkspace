@@ -8,6 +8,7 @@ import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
@@ -44,6 +45,7 @@ export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
+  abstract selectedProject$: Observable<ProjectResponse>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

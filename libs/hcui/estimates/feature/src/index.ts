@@ -10,5 +10,6 @@ export * from './lib/services/estimate-v1.guard';
 export * from './lib/services/estimates-project.guard';
 
 export * from './lib/models/estimate-constants';
+export * from './lib/models/breadcrumb-data';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/components/manage-estimate/manage-estimate.component'
