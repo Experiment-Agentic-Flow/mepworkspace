@@ -1,6 +1,6 @@
-import { takeUntil } from 'rxjs/operators';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, AfterContentChecked } from '@angular/core';
+import { map, takeUntil } from 'rxjs/operators';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable, of, Subject } from 'rxjs';
 import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 
@@ -15,7 +15,8 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   orderSummaries$: Observable<OrderSummary[]>;
 
   constructor(
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private orderSerice: OrderService
     ) { }
 
   ngOnInit(): void {
@@ -23,13 +24,32 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   private getOrders() {
-    const defaultPageNumber = 1;
-    const defaulgPageSize = 25;
+    let orderSummaries: OrderSummary[] = [];
+    let numberOfPages = 0;
 
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
-      this.orderSummaries$ = of(orderSummaries?.items);
+      numberOfPages = orderSummaries?.totalPages;
     });
-    this.ordersFacade.loadOrderSummaries(defaultPageNumber, defaulgPageSize);
+
+    for(let index = 1; index <= numberOfPages; index++)
+    {
+      this.orderSerice.getOrderSummaries(index, 100).pipe(
+        map(
+          (pageResult) =>
+            <Paginated<OrderSummary>>{
+              ...pageResult,
+              items: [...pageResult?.items].map(
+                (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+              ),
+            }
+        )).subscribe((order) => {
+          order.items.forEach((element) => {
+            orderSummaries.push(element);
+          });
+
+          this.orderSummaries$ = of(orderSummaries);
+        });
+    }
   }
 
   ngOnDestroy(): void {
