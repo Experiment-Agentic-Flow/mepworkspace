@@ -244,7 +244,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     if (
       !!event.data &&
       this.order.isDigital &&
-      this.order.status === OrderStatusEnum.ChangesPending &&
+      (this.order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
