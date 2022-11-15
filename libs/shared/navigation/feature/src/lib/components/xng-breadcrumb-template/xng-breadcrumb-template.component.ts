@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-xng-breadcrumb-template',
@@ -7,16 +6,11 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./xng-breadcrumb-template.component.scss'],
 })
 export class XngBreadcrumbTemplateComponent implements OnInit, OnDestroy {
-  constructor(private translocoService: TranslocoService) {}
+  constructor() {}
 
   @Input() breadCrumbs: any;
 
-  ngOnInit(): void {
-    if (this.breadCrumbs != null && this.breadCrumbs.length > 0) {
-      const projectsText = this.translocoService.translate('leftNavigation.projects');
-      this.breadCrumbs[0].name = projectsText;
-    }
-  }
+  ngOnInit(): void {}
 
   ngOnDestroy(): void {}
 }
