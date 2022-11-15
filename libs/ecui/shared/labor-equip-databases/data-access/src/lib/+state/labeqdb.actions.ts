@@ -12,9 +12,9 @@ export enum LabEqDbsActionTypes {
   CreateLabEqDb = '[LabEqDbs] LabEqDbs Create',
   LabEqDbCreated = "[LabEqDbs] LabEqDbs Created",
 
-  LabEqDbEdited = "[LabEqDbs] LabEqDbs Edited",
-  LabEqDbEdit = "[LabEqDbs] LabEqDbs Edit",
-  LabEqDbEditError = "[LabEqDbs] LabEqDbs Edit Error",
+  LabEqDbUpdated = "[LabEqDbs] LabEqDbs Updated",
+  LabEqDbUpdate = "[LabEqDbs] LabEqDbs Update",
+  LabEqDbUpdateError = "[LabEqDbs] LabEqDbs Update Error",
 
   LabEqDbDelete = '[LabEqDb] LabEqDb Delete',
   LabEqDbDeleted = '[LabEqDb] LabEqDb Deleted',
@@ -30,7 +30,7 @@ export enum LabEqDbsActionTypes {
 
   ClearRestoredLabEqDb = '[LabEqDb] Clear Restored LabEqDb',
   ClearDeletedLabEqDb = '[LabEqDb] Clear Deleted LabEqDb',
-  ClearLabEqDbEditError = '[LabEqDb] Clear LabEqDb Edit Error',
+  ClearLabEqDbUpdateError = '[LabEqDb] Clear LabEqDb Update Error',
   ClearLabEqDb = '[LabEqDb] Clear LabEqDb',
   ClearLabEqDbError = '[LabEqDb] Clear LabEqDb Error',
   ClearDuplicatedLabEqDb = '[LabEqDb] Clear Duplicated LabEqDb',
@@ -68,19 +68,19 @@ export class LabEqDbCreated implements Action {
   readonly type = LabEqDbsActionTypes.LabEqDbCreated;
   constructor(public payload: LabEqDbDto) { }
 }
-//Edit LabEqDb
-export class LabEqDbEdit implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbEdit;
+//Update LabEqDb
+export class LabEqDbUpdate implements Action {
+  readonly type = LabEqDbsActionTypes.LabEqDbUpdate;
   constructor(public payload: LabEqDbDto, public patch: JsonPatch) { }
 }
 
-export class LabEqDbEdited implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbEdited;
+export class LabEqDbUpdated implements Action {
+  readonly type = LabEqDbsActionTypes.LabEqDbUpdated;
   constructor(public payload: LabEqDbDto) { }
 }
 
-export class LabEqDbEditError implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbEditError;
+export class LabEqDbUpdateError implements Action {
+  readonly type = LabEqDbsActionTypes.LabEqDbUpdateError;
   constructor(public payload: { id: string, error: HttpErrorResponse }) { }
 }
 
@@ -144,8 +144,8 @@ export class ClearDeletedLabEqDb implements Action {
   readonly type = LabEqDbsActionTypes.ClearDeletedLabEqDb;
 }
 
-export class ClearLabEqDbEditError implements Action {
-  readonly type = LabEqDbsActionTypes.ClearLabEqDbEditError;
+export class ClearLabEqDbUpdateError implements Action {
+  readonly type = LabEqDbsActionTypes.ClearLabEqDbUpdateError;
 }
 
 export class ClearLabEqDb implements Action {
@@ -175,8 +175,8 @@ export class ClearUpdatedLabEqDb implements Action {
   readonly type = LabEqDbsActionTypes.ClearUpdatedLabEqDb;
 }
 
-export type LabEqDbsAction = LoadLabEqDbs | LabEqDbsLoaded | LabEqDbsLoadError | CreateLabEqDb | LabEqDbCreated | LabEqDbEdit | LabEqDbEdited | LabEqDbEditError
-  | LabEqDbDelete | LabEqDbDeleted | LabEqDbDeleteError | DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbEditError | ClearCreatedLabEqDb |
+export type LabEqDbsAction = LoadLabEqDbs | LabEqDbsLoaded | LabEqDbsLoadError | CreateLabEqDb | LabEqDbCreated | LabEqDbUpdate | LabEqDbUpdated | LabEqDbUpdateError
+  | LabEqDbDelete | LabEqDbDeleted | LabEqDbDeleteError | DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
 
 export const fromLabEqDbsActions = {
@@ -185,9 +185,9 @@ export const fromLabEqDbsActions = {
   LabEqDbsLoadError,
   CreateLabEqDb,
   LabEqDbCreated,
-  LabEqDbEdit,
-  LabEqDbEdited,
-  LabEqDbEditError,
+  LabEqDbUpdate: LabEqDbUpdate,
+  LabEqDbUpdated: LabEqDbUpdated,
+  LabEqDbUpdateError: LabEqDbUpdateError,
   LabEqDbDelete,
   LabEqDbDeleted,
   LabEqDbDeleteError,
@@ -198,7 +198,7 @@ export const fromLabEqDbsActions = {
   LabEqDbRestored,
   LabEqDbRestoreError,
   ClearUpdatedLabEqDb,
-  ClearLabEqDbEditError,
+  ClearLabEqDbUpdateError: ClearLabEqDbUpdateError,
   LabEqDbHardDelete,
   LabEqDbHardDeleted,
   LabEqDbHardDeleteError,

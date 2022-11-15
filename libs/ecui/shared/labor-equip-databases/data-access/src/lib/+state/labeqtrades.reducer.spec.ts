@@ -1,6 +1,6 @@
 import {
   LabEqTradesLoaded,
-  LabEqTradeEdited,
+  LabEqTradeUpdated,
   LabEqTradeCreated,
   LabEqTradeDuplicated,
   LabEqTradeDeleted,
@@ -8,11 +8,11 @@ import {
   LabEqTradeRestored,
   ClearRestoredLabEqTrade,
   ClearDeletedLabEqTrade,
-  ClearLabEqTradeEditError,
+  ClearLabEqTradeUpdateError,
   ClearCreatedLabEqTrade,
   ClearDuplicatedLabEqTrade,
   ClearLabEqTrade,
-  LabEqTradeEditError
+  LabEqTradeUpdateError
 } from './labeqtrades.actions';
 import { LabEqTradesState, initialLabEqTradesState, LabEqTradesReducer } from './labeqtrades.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
@@ -27,14 +27,14 @@ describe('LabEqTrades Reducer', () => {
   beforeEach(() => {
     createLabEqTrade = (
       id: string,
-      labeqdbId: string,
+      databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
     ): LabEqTradeDto => ({
       id,
-      labeqdbId,
+      databaseId,
       code,
       name,
       isDeleted,
@@ -112,16 +112,16 @@ describe('LabEqTrades Reducer', () => {
       const loadResult: LabEqTradesState = LabEqTradesReducer(initialLabEqTradesState, loadAction);
       const LabEqTrade = LabEqTrades[0];
       LabEqTrade.name = 'PRODUCT-AA';
-      const action = new LabEqTradeEdited(LabEqTrade);
+      const action = new LabEqTradeUpdated(LabEqTrade);
       const result: LabEqTradesState = LabEqTradesReducer(loadResult, action);
       expect(result.list[0].name).toBe('PRODUCT-AA')
 
-      const LabEqTradeEditErrorAction = new LabEqTradeEditError({ id: LabEqTrade.id, error: { error: 'Updated Error' } as HttpErrorResponse });
+      const LabEqTradeEditErrorAction = new LabEqTradeUpdateError({ id: LabEqTrade.id, error: { error: 'Updated Error' } as HttpErrorResponse });
       const LabEqTradeEditErrorResult: LabEqTradesState = LabEqTradesReducer(result, LabEqTradeEditErrorAction);
       expect(LabEqTradeEditErrorResult.updatedError).toEqual({ LabEqTrade: LabEqTrade, error: 'Updated Error' })
 
 
-      const loadActionn = new ClearLabEqTradeEditError();
+      const loadActionn = new ClearLabEqTradeUpdateError();
       const loadResultt: LabEqTradesState = LabEqTradesReducer(LabEqTradeEditErrorResult, loadActionn);
       expect(loadResultt.updatedError).toBeUndefined();
     });

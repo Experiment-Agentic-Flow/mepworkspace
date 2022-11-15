@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 // Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
@@ -162,4 +162,16 @@ export class JsonPatch {
 
     return path;
   }
+}
+
+// Helper class to provide base stub for its children
+export class CrudServiceStub {
+  get() { return of([]) }
+  getDeleted() { return of([])}
+  getById(id: string) { return of({ id: id}) }
+  add(item: any) { return of(item) }
+  update(id: string, patch: JsonPatch) { return of({id: id}) }
+  patch(id: string, ids: string[]) { return of({ id: id}) }
+  delete(id: string) { return of(true) }
+  restore(id: string) { return of({ id: id}) }
 }

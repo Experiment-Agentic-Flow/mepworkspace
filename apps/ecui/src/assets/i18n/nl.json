@@ -969,7 +969,7 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "nl - Expand Toolbar",
+        "expand": "nl - Expand Toolbar",
         "collapse": "nl - Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "nl - Estimate Info",
@@ -1226,6 +1226,9 @@
       "grossUnitCost": "nl - Gross Unit Cost",
       "grossTotal": "nl - Gross Total",
       "costItem_labor_code": "nl - [[costTypeName]] [[displayNameCode]]",
+      "costItem_labor_labeqDatabase": "nl - [[costTypeName]] [[displayNameLabEqDatabase]]",
+      "costItem_labor_labeqRateTable": "nl - [[costTypeName]] [[displayNameLabEqRateTable]]",
+      "costItem_labor_labeqRateTableColumn": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumn]]",
       "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",      
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
@@ -1261,6 +1264,9 @@
     },
     "costType": {
       "laborCode": "nl - Crew",
+      "laborLabEqDatabase": "nl - Database",
+      "laborLabEqRateTable": "nl - Rate Table",
+      "laborLabEqRateTableColumn": "nl - Rate Table Column",
       "laborConversion": "nl - Productivity",
       "laborQuantity": "nl - Hours",
       "laborRate": "nl - Rate",
@@ -1294,7 +1300,7 @@
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
-      "equipmentCode": "nl - Piece",
+      "equipmentCode": "nl - Equipment",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",
@@ -1813,6 +1819,17 @@
     "title": "nl - Labor Database Tables"
   },
   "labeqratetable": {
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "nl - Rate Table Info",
+        "panelTitle": "nl - Rate Table  Info"
+      }, "tradeList": {
+        "itemCaption": "nl - Trades",
+        "panelTitle": "nl - Trades"
+      }
+    },
+    "rateTableNameLabel": "nl - Rate Table Name",
+    "allTrades": "nl - All Trades",
     "title": "nl - Labor Rate Table"
   },
   "canvasSidePanel": {
@@ -1821,6 +1838,10 @@
     "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
-    "line-label": "nl - Line"
+    "line-label": "nl - Line",
+    "itemDetails": "nl - Item Details",
+    "item": "nl - Item",
+    "itemPlaceholder": "nl - Choose",
+    "itemPickerMessage": "nl - No Estimate Item chosen !"
   }
 }

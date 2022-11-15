@@ -156,18 +156,18 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.allKeyQuantityTypes = [row1];
     component.selectedKeyQuantityType = row1;
 
-    component.onTextEditChanged({rowIndex: 0, newValue: "hello"});
+    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
     expect(row1.name).toBe("hello");
 
-    component.onTextEditChanged({rowIndex: 0, newValue: "hello"});
+    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
     expect(row1.name).toBe("hello");
 
     row1.isNewItem = false;
-    component.onTextEditChanged({rowIndex: 0, newValue: "goodbye"});
+    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "goodbye"});
     expect(row1.name).toBe("goodbye");
 
     row1.isNewItem = true;
-    component.onTextEditChanged({rowIndex: 0, newValue: "hello"});
+    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
     expect(row1.name).toBe("hello");
 
   });
@@ -176,18 +176,18 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.allKeyQuantityTypes = [row1, row2];
     component.selectedKeyQuantityType = row1;
 
-    let result = component.validateName(row2, "hello");
+    let result = component.validateFieldChange(row2, "name", "hello");
     expect(result.errorCode).toBeFalsy();
 
-    result = component.validateName(row2, "test1");
+    result = component.validateFieldChange(row2, "name", "test1");
     expect(result.errorCode).toBeTruthy();
 
     row1.isNewItem = true;
-    result = component.validateName(row1, " ");
+    result = component.validateFieldChange(row1, "name", " ");
     expect(result.errorCode).toBeFalsy();
 
     row1.isNewItem = false;
-    result = component.validateName(row2, " ");
+    result = component.validateFieldChange(row2, "name", " ");
     expect(result.errorCode).toBeTruthy();
 
   });
@@ -199,7 +199,7 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.createKeyQuantityType();
     expect(component.selectedKeyQuantityType === row1).toBeFalsy();
 
-    component.onRowClick(row1);
+    component.onRowClick({row: row1, textInputFieldName: "name"});
     expect(component.selectedKeyQuantityType === row1).toBeTruthy();
 
     component.onNonRowClick();
@@ -225,7 +225,7 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.findState.getColumnCount();
     component.findState.getFindStartAt();
     component.findState.getCellTextAt(0, 0);
-    component.findState.textWasFoundAt(0, 0);
+    component.findState.textWasFound(0, 0);
     component.validateInputField.testChangedValue (row1, "name", "goodbye")
   });
 
