@@ -9,6 +9,7 @@ export enum MepAuthenticateActionTypes {
   TokenRefreshSuccess = '[MepAuthenticate] Token Refresh Success',
   TokenRefreshFailed = '[MepAuthenticate] Token Refresh Failed',
   CLEAR_TOKEN = '[MepAuthenticate] ClearToken',
+  CLEAR_TOKEN_FF = '[MepAuthenticate] ClearToken Under Feature Flag',
   GetSession = '[MepAuthenticate] GetSession',
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
   GetSessionError = '[MepAuthenticate] GetSessionError',
@@ -37,6 +38,11 @@ export class TokenRefreshFailed implements Action {
 }
 export class ClearToken implements Action {
   readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN;
+}
+
+export class ClearTokenUnderFeatureFlag implements Action {
+  readonly type = MepAuthenticateActionTypes.CLEAR_TOKEN_FF;
+  constructor(public isClearLocalStorageEnabled: boolean) {}
 }
 
 export class DeleteLicense implements Action {

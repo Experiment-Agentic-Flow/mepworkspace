@@ -1,27 +1,28 @@
 import { TestBed } from '@angular/core/testing';
-import { hot } from 'jasmine-marbles/es6';
-import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { MockService } from 'ng-mocks';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles/es6';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
@@ -327,11 +328,11 @@ describe('SharedAnnotationStateService', () => {
         symbolPointId: 'id1',
       };
 
-      const canvasMappedStyle = {
-        fill: 'red',
-        stroke: 'blue',
+      const canvasMappedStyle: CanvasStyle = {
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -362,10 +363,10 @@ describe('SharedAnnotationStateService', () => {
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -399,11 +400,11 @@ describe('SharedAnnotationStateService', () => {
         symbolPointId: 'id1',
       };
 
-      const canvasMappedStyle = {
-        fill: 'red',
-        stroke: 'blue',
+      const canvasMappedStyle: CanvasStyle = {
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -434,10 +435,10 @@ describe('SharedAnnotationStateService', () => {
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },

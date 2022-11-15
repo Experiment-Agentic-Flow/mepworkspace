@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -28,11 +28,7 @@ describe('BomListComponent', () => {
         TranslocoLocaleModule.init(),
         RouterTestingModule.withRoutes([{ path: 'bom', component: MockComponent(BomComponent) }]),
       ],
-      declarations: [
-        BomListComponent,
-        MockComponent(MepBreadcrumbComponent),
-        MockComponent(BomListGridComponent),
-      ],
+      declarations: [BomListComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomListGridComponent)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

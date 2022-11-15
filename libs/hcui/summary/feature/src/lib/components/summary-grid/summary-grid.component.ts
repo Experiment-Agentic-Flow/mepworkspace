@@ -59,7 +59,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
-import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
@@ -640,7 +640,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem.bind(this))
+        this.selectedRows$.value
+          .filter((item) => item.catalog !== Catalog.Custom)
+          .map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
@@ -664,7 +666,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
-      uom: this.isSplitPriceLabourUnitEnabled? item.priceQuantity : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      uom: this.isSplitPriceLabourUnitEnabled
+        ? item.priceQuantity
+        : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,

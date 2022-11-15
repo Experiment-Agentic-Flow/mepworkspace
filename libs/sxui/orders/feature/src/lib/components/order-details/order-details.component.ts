@@ -31,9 +31,10 @@ export class OrderDetailsComponent implements OnInit {
   orderForm: FormGroup;
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
-  OrderStatus = OrderStatusEnum;
   selectedProjectAddress: string;
   isOrderReadonly = false;
+  isOrderDraft = false;
+  enableERPValidation = false;
 
   private unsubscribe$ = new Subject();
 
@@ -61,9 +62,6 @@ export class OrderDetailsComponent implements OnInit {
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
-  get orderStatus() {
-    return this.order.status;
-  }
   get billingAddressControl() {
     return this.orderForm?.get('billingAddress');
   }
@@ -88,10 +86,13 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submitSyncRequest() {
+    this.enableERPValidation = true;
     this.isSyncSubmitted = true;
-    this.validateSyncRequest();
-    this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
-      && this.glCodeControl.valid && this.vendorCodeControl.valid);
+    this.validateERPFields();
+    this.syncOrderValidationChnaged.emit(
+      this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid
+    );
+    this.enableERPValidation = false;
   }
 
   ngOnInit(): void {
@@ -106,12 +107,15 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
-      filter(([order, _]) => !!order),
-      takeUntil(this.unsubscribe$))
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
+      .pipe(
+        filter(([order, _]) => !!order),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
-        this.isOrderReadonly = this.order.isDigital && this.order.status === OrderStatusEnum.Submitted;
+        this.isOrderReadonly = this.order.isDigital && (this.order.status === OrderStatusEnum.Submitted || this.order.status === OrderStatusEnum.Resubmitted);
+        this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
         this.resetForm();
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
       });
@@ -119,9 +123,11 @@ export class OrderDetailsComponent implements OnInit {
 
   onStatusChanged(_: any) {
     this.isSyncSubmitted = false;
+    this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
     this.statusChanged.emit(this.order.status);
     this.syncOrderValidationChnaged.emit(false);
-    this.validateSyncRequest();
+    this.validateERPFields();
+    this.validate();
   }
 
   onSelectedContactsChange(contacts) {
@@ -158,9 +164,9 @@ export class OrderDetailsComponent implements OnInit {
 
   maxLenghtValidator(control: AbstractControl) {
     const value = control?.value;
-    const validation = (typeof(value) === 'string' && value.length > 50);
+    const validation = typeof value === 'string' && value.length > 50;
 
-    if(validation && this.isFormValidationEnabled()) {
+    if (validation && this.isFormValidationEnabled()) {
       return { maxlength: true };
     }
 
@@ -177,16 +183,23 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private setupOrderForm() {
+    const ERPFieldRequiredValidator = (control: AbstractControl) => {
+      if (this.enableERPValidation) {
+        return this.requiredValidator(control);
+      }
+      return null;
+    };
+
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
-      billingAddress: null,
-      glCode: [null, [this.requiredValidator.bind(this)]],
-      vendorCode: [null, [this.requiredValidator.bind(this)]],
-      erpJobCode: [null, [this.requiredValidator.bind(this), this.maxLenghtValidator.bind(this)]],
+      billingAddress: [null, [this.requiredValidator.bind(this)]],
+      glCode: [null, [ERPFieldRequiredValidator]],
+      vendorCode: [null, [ERPFieldRequiredValidator]],
+      erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
     });
 
@@ -227,12 +240,15 @@ export class OrderDetailsComponent implements OnInit {
         shippingAddress: this.order.shippingAddress,
         billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
         internalNotes: this.order.internalNotes,
+        glCode: this.order.glCode,
+        vendorCode: this.order.vendorCode,
+        erpJobCode: this.order.erpJobCode,
       },
       { emitEvent: false }
     );
   }
 
-  private validateSyncRequest() {
+  private validateERPFields() {
     this.erpJobCodeControl.updateValueAndValidity();
     this.glCodeControl.updateValueAndValidity();
     this.vendorCodeControl.updateValueAndValidity();
@@ -242,6 +258,7 @@ export class OrderDetailsComponent implements OnInit {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
     this.shippingAddressControl.updateValueAndValidity();
+    this.billingAddressControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {

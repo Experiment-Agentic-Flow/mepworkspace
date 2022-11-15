@@ -143,7 +143,7 @@ export class SolutionDetailsComponent implements OnInit {
     viewer.applyQualityPreset(QualityPreset.HighQuality);
 
     //Descrese the fov in order to fit in the view the bigger components
-    viewer.camera.fieldOfView = 45;
+    viewer.camera.fieldOfView = 40;
 
     viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
 

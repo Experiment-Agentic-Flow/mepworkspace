@@ -8,3 +8,11 @@ Scenario: Create Project
  Examples:
 		| regionIndustry |
 		| DesktopUser    |
+
+Scenario: Edit Project
+	Given the user for <regionIndustry> has logged in
+  When the user edits a project
+  Then the project is updated
+ Examples:
+		| regionIndustry |
+		| DesktopUser    |

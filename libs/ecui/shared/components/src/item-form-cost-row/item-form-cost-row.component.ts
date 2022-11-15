@@ -3,7 +3,7 @@ import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structur
 import { Observable, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
-import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostTypeFlags } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
@@ -168,25 +168,16 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
                 const isJcc = FieldPath.nameof<CLCostItem>("jobCostCategory") === entry.fieldName;
-                const addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
+                let addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
+                const isCode = entry.fieldName === FieldPath.nameof<CLCostItem>("code");
+
+                // TODO: allow equipment code when ready
+                if (isCode && this.costItem.costType.costCategory !== CostCategory.Labor) {
+                    addThisColumn = false;
+                }
 
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
-
-                    // if (entry.dataType === DataType.String && entry.fieldName.endsWith("." + FieldPath.nameof<EstimateCostItem>("conversionUnit"))) {
-                    //   if ((value === ConversionUnitKey.QtyPerTime || value === ConversionUnitKey.TimePerQty)) {
-                    //           const inverted = value === ConversionUnitKey.QtyPerTime;
-                    //           text = EstimateCostItem.conversionUnitText(inverted, this.itemRow.item.takeoffUnit, this.prodUnitHourText, this.prodUnitUnitText); 
-                    //       }
-                    //   }
-        
-
-                    // Apply to all CT, even custom ones
-                    // TODO: Remove when not needed
-                    const isCode = entry.fieldName === FieldPath.nameof<CLCostItem>("code");
-                    // if (isCode) {
-                    //     value = this.translation.translate('itemsContainer.comingSoon');
-                    // }
 
                     if (value === undefined) {
                         value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
@@ -459,8 +450,8 @@ class ItemFormCostRowColumns {
     static genericColInfos2 = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
     ];
@@ -499,6 +490,7 @@ class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -507,8 +499,7 @@ class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("totalAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      
       { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
   ];
 
@@ -581,80 +572,10 @@ class ItemFormCostRowColumns {
         return columnInfos;
     }
 
-/*
-    getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
-        const labeqColInfo = [
-            { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Crew", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "Rate", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Unit Cost", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
-
-        const matColInfo = [
-            { "fieldDisplayName": "Price", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Price Link", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Conversion", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Unit", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Waste", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Unit Cost", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
-
-        const subsColInfo = [
-            { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Unit Cost", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
-
-        const otherColInfo = [
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Unit Cost", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
-
-        //let columnInfos: ColumnInfo[] = [];
-        let columnInfos = [];
-
-        if (this.isLaborCostType(costType) || this.isEquipmentCostType(costType)) {
-            columnInfos = labeqColInfo;
-            this.iconName = "common:users"; // TODO: remove this hack
-        } else if (this.isMaterialCostType(costType)) {
-            columnInfos = matColInfo
-            this.iconName = "common:gridon"; // TODO: remove this hack
-        } else if (this.isSubcontractorCostType(costType)) {
-            columnInfos = subsColInfo
-        } else if (this.isOtherCostType(costType)) {
-            columnInfos = otherColInfo
-        }
-
-        return columnInfos;
-    }
-    */
-
-    // this is temp hack stuff
-    // static isLaborCostType(costType: CostType): boolean {
-    //     //return costType.class == CostClass.Labor;
-    //     return costType.iconName == CostType.iconNames.Labor;
-    // }
-
-    // static isEquipmentCostType(costType: CostType): boolean {
-    //     return costType.iconName == CostType.iconNames.Equipment;
-    // }
-
     // we actually do need to know this so we can show fields in the order that is normal for Material
     static isMaterialCostType(costType: CostType): boolean {
         return FlagField.testFlag(costType.conversionFlags, CostTypeFlags.ConversionZeroIsOne); //costType.iconName == CostType.iconNames.Material;
     }
-
-    // static isSubcontractorCostType(costType: CostType): boolean {
-    //     return costType.iconName == CostType.iconNames.Subcontractor;
-    // }
-
-    // static isOtherCostType(costType: CostType): boolean {
-    //     return ! (ItemFormCostRowColumns.isLaborCostType(costType) || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isMaterialCostType(costType) || this.isSubcontractorCostType(costType));
-    // }
 }
 
 

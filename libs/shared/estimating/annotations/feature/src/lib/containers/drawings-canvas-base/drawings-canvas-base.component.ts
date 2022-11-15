@@ -139,13 +139,25 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   filterAndViewsPanelTitleText: string;
 
-  isCanvasDisabled$ = this.activeCanvasService.isCanvasDisabled$;
+  takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
 
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   enableAddersElevation$ = this.stateService.enableAddersElevation$;
   showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
     map((value) => value.length !== 0),
     distinctUntilChanged()
+  );
+
+  navigationToolsDisabled$ = combineLatest([
+    this.stateService.selectedDrawing$,
+    this.canvasManager.loadedDrawingUrl$,
+  ]).pipe(
+    map(([selectedDrawing, loadedDrawingUrl]) => {
+      const disabled =
+        !selectedDrawing?.isDigitalDrawing ||
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+      return disabled;
+    })
   );
 
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;

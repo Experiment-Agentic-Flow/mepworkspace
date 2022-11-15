@@ -21,9 +21,11 @@ export class ActiveCanvasService {
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
 
-  private isCanvasEnabledSubject = new BehaviorSubject<boolean>(true);
-  isCanvasEnabled$ = this.isCanvasEnabledSubject.asObservable();
-  isCanvasDisabled$ = this.isCanvasEnabled$.pipe(map((enabled) => !enabled));
+  private takeoffEditingEnabledSubject = new BehaviorSubject<boolean>(true);
+  takeoffEditingDisabled$ = this.takeoffEditingEnabledSubject.pipe(map((enabled) => !enabled));
+  get takeoffEditingEnabled(): boolean {
+    return this.takeoffEditingEnabledSubject.getValue();
+  }
 
   private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
   nextTakeoff$ = this.nextTakeoffSubject.asObservable();
@@ -78,12 +80,15 @@ export class ActiveCanvasService {
     return this.toggleAnnotationsSubject.getValue();
   }
 
-  enableCanvas() {
-    this.isCanvasEnabledSubject.next(true);
+  private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
+  areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
+
+  enableTakeoffEditing() {
+    this.takeoffEditingEnabledSubject.next(true);
   }
 
-  disableCanvas() {
-    this.isCanvasEnabledSubject.next(false);
+  disableTakeoffEditing() {
+    this.takeoffEditingEnabledSubject.next(false);
   }
 
   cancelRun(isExternal: boolean) {
@@ -152,6 +157,10 @@ export class ActiveCanvasService {
 
   resetInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(false);
+  }
+
+  setAnyAnnotationsLoaded(isLoaded: boolean) {
+    this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
 
   /**

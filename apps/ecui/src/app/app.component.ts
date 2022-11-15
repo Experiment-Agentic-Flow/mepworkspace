@@ -4,13 +4,13 @@ import { NavigationEnd, Router } from '@angular/router';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
+import { FormatParse, ModalUrlService, TranslationUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
@@ -31,6 +31,7 @@ import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
+  showRightNavMenu = true;
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
@@ -55,6 +56,8 @@ export class AppComponent implements OnInit {
   menuWidth = this.menuWidths[0];
 
   alive = true;
+
+  translationLanguageChanged: TranslationLanguageChanged;
 
   userName: string;
   userEmail: string;
@@ -103,6 +106,8 @@ export class AppComponent implements OnInit {
     this.settingsURL = '/settings';
     this.eulaURL = '/eula';
 
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) => this.languageChanged(event));
+
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
 
@@ -110,6 +115,11 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
+      if((event.url === this.graphicalTakeoffURL) || (event.url === this.settingsURL) || (event.url === this.drawingsURL)) {
+        this.showRightNavMenu = false;        
+      } else {
+        this.showRightNavMenu = true;
+      }
       this.showEstimateHeader(undefined);
     });
     window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
@@ -320,6 +330,7 @@ export class AppComponent implements OnInit {
     this.alive = false;
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this.translationLanguageChanged.destroy();
   }
 
   loadMenuItems() {
@@ -433,5 +444,31 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+  
+  languageChanged(event: TranslocoEvents) {
+    if (event) {
+        let langNames = this.translation.getAvailableLangs();
+        let otherNameLang = event.payload.langName;
+        let baseLangName: string = "";
+        if (typeof langNames[0] == "string") {
+          baseLangName = langNames[0];
+        } else {
+          baseLangName = langNames[0].id;
+        }
+
+        if (otherNameLang != baseLangName) {
+          try {
+            let translations = this.translation["translations"] as Map<string, object>;        
+            let baseLang = translations.get(baseLangName);
+            let otherLang = translations.get(otherNameLang);
+            if (otherLang) {
+                TranslationUtils.compareLanguages({key: baseLangName, value: baseLang}, {key: otherNameLang, value: otherLang});
+            }
+          } catch {
+            // carry on, this is just code for QA
+          }
+        }
+    }
   }
 }
