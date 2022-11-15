@@ -18,7 +18,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 
 interface TestSchema {

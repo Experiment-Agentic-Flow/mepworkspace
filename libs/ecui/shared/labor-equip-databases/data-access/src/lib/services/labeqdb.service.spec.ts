@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqDbService, LabEqDbServiceStub, MockLabEqDbDto } from './labeqdbs.service';
+import { LabEqDbService, LabEqDbServiceStub, MockLabEqDbDto } from './labeqdb.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 

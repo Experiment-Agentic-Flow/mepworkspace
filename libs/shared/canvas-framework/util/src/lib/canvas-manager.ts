@@ -36,7 +36,7 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -95,7 +95,7 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl: Subject<string> = new Subject<string>();
+  private loadedDrawingUrl = new BehaviorSubject<string>(null);
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
   private pasteInProgress = false;
@@ -414,6 +414,7 @@ export class CanvasManager {
 
   teardown() {
     this.activeCanvasService.resetInitializedCanvasManager();
+    this.loadedDrawingUrl.next(null);
 
     this.cancelRun(false);
 
