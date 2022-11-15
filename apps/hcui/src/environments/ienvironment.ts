@@ -139,7 +139,6 @@ interface IEnvironmentFeatures {
 export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
-  assetURI = null;
   production = null;
   type = null;
   showToasts = null;
