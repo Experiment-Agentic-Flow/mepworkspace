@@ -53,7 +53,7 @@ export class ContentService implements IContentService {
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
       disciplineFilter,
       fittingsFilter,
-      //shapeFilter, - till the shape property will be set correct in Topaz
+      //shapeFilter, - TO_DO_SHAPE: till the shape property will be set correct in Topaz
     ]).pipe(
       map((data) => {
         return (data as any)?.classifications?.items;
@@ -126,14 +126,14 @@ export class ContentService implements IContentService {
             (item) =>
               !item.product.type.toLocaleLowerCase().includes('saddle') &&
               this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory.toLocaleLowerCase() // temporary validation for shape based on stabi category 
+                stabiCatgeory.toLocaleLowerCase() // TO_DO_SHAPE: temporary validation for shape based on stabi category  
           );
         }
 
         return data.filter(
           (item) =>
             this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-            stabiCatgeory.toLocaleLowerCase() // temporary validation for shape based on stabi category 
+            stabiCatgeory.toLocaleLowerCase() // TO_DO_SHAPE: temporary validation for shape based on stabi category 
         );
       })
     );
