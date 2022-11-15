@@ -114,7 +114,7 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
-        this.isOrderReadonly = this.order.isDigital && this.order.status === OrderStatusEnum.Submitted;
+        this.isOrderReadonly = this.order.isDigital && (this.order.status === OrderStatusEnum.Submitted || this.order.status === OrderStatusEnum.Resubmitted);
         this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
         this.resetForm();
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
