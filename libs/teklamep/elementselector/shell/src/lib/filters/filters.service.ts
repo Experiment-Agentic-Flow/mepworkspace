@@ -16,6 +16,7 @@ import {
   Discipline,
   ductRectangularCategories,
   ductRoundCategories,
+  pipeFittingsCategories,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { map } from 'rxjs/internal/operators/map';
 
@@ -24,8 +25,8 @@ import { map } from 'rxjs/internal/operators/map';
 })
 export class FiltersService {
   constructor(private readonly contentService: ContentService) {}
-  
- // TODO: get dinamic from topaz 
+
+  // TODO: get dinamic from topaz
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesMap: Map<string, Property[]>;
 
@@ -33,30 +34,41 @@ export class FiltersService {
       if (discipline === Discipline.Piping) {
         categoriesMap = pipeCategories;
       } else {
-        categoriesMap = currentShape.name === RoundShape ? ductRoundCategories : ductRectangularCategories;
+        categoriesMap =
+          currentShape.name.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
+            ? ductRoundCategories
+            : ductRectangularCategories;
       }
     } else {
-      categoriesMap = util.shapesFittings.get(currentShape.id);
+      if (discipline === Discipline.Piping) {
+        categoriesMap = pipeFittingsCategories;
+      } else {
+        categoriesMap = util.shapesFittings.get(currentShape.id);
+      }
     }
-
     const defaultFitting = categoriesMap.keys().next().value;
     return of({ categoriesMap, defaultFitting });
   }
 
-  getAvailableShapes(discipline: string) {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
-    return this.contentService.getComponentClassifications(PropertyConstants.Shape,[disciplineFilter]).pipe(
-      map((result) =>
-        result?.classifications.items.map((value: any) => ({
+  // TODO: get dinamic from topaz
+  getAvailableShapes(discipline: string): Observable<FilterItem[]> {
+    let shapesList = [];
+    if (discipline === Discipline.Piping) {
+      shapesList = [RoundShape];
+    } else {
+      shapesList =
+        UserConfig.OpenMode === OpenMode.ForFlowpaths ? [RoundShape, RectangularShape] : [...shapesFittings.keys()];
+    }
+    return of(
+      shapesList.map((value) => {
+        return {
           id: value,
           name: value,
-        }))
-      )
+        };
+      })
     );
   }
+  
   getAvailableDisciplines(): Observable<FilterItem[]> {
     return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
       map((result) =>
