@@ -55,7 +55,7 @@ export const loadOrderSummariesSuccess = createAction(
   props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
-export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
+export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
 
 export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
 
@@ -79,7 +79,7 @@ export const loadOrderSummariesByProjectIdSuccess = createAction(
   props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
-export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
 
 export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 

@@ -33,13 +33,13 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
-  getOrders(pageNumber: number, pageSize: number, projectId = ''): Observable<Paginated<OrderSummary>> {
+  getOrderSummaries(pageNumber: number, pageSize: number, projectId = ''): Observable<Paginated<OrderSummary>> {
     const queryParams: string[] = [];
     queryParams.push(`projectId=${projectId}`);
-    queryParams.push(`PageNumber=${pageNumber}`);
-    queryParams.push(`PageSize=${pageSize}`);
+    queryParams.push(`pageNumber=${pageNumber}`);
+    queryParams.push(`pageSize=${pageSize}`);
 
-    const url = `http://localhost:52104/procurementorder/v2/orders/summaries?${queryParams.join('&')}`;
+    const url = `${this.config.procurementOrderURI}/v2/orders/summaries?${queryParams.join('&')}`;
     return this.httpClient.get<Paginated<OrderSummary>>(url);
   }
 

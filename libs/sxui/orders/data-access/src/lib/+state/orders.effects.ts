@@ -119,10 +119,10 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrdersActions.loadOrderSummaries),
       switchMap((action) =>
-        this.orderService.getOrders(action.pageNumber, action.pageSize).pipe(
+        this.orderService.getOrderSummaries(action.pageNumber, action.pageSize).pipe(
           map((orderSummaries: Paginated<OrderSummary>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
-            return of(OrdersActions.loadOrdersFailure());
+            return of(OrdersActions.loadOrderSummariesFailure());
           })
         )
       )
@@ -181,10 +181,10 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrdersActions.loadOrderSummariesByProjectId),
       switchMap((action) => {
-        return this.orderService.getOrders(action.pageNumber, action.pageSize, action.projectId).pipe(
+        return this.orderService.getOrderSummaries(action.pageNumber, action.pageSize, action.projectId).pipe(
           map((orderSummaries: Paginated<OrderSummary>) => OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })),
           catchError(() => {
-            return of(OrdersActions.loadOrdersByProjectIdFailure());
+            return of(OrdersActions.loadOrderSummariesByProjectIdFailure());
           })
         );
       })
