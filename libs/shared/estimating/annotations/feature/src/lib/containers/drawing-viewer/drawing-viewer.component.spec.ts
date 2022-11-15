@@ -10,6 +10,7 @@ import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand,
+  CanvasStyle,
   CANVAS_CALLBACK_NAME,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
@@ -213,7 +214,7 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should set active style from state.selectedOrDefaultStyle$', () => {
-      const style = { id: 'styleId', name: 'style-name' } as Style;
+      const style = { baseFill: 'pink' } as CanvasStyle;
       stateService.selectedOrDefaultStyle$ = of(style);
 
       createComponent();
