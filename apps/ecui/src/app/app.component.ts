@@ -55,7 +55,8 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
-  twine_2DTO = "Twine_2DTO"
+  twine_2DTO = "Twine_2DTO";
+  twine_Estimate = 'Twine_Estimate';
 
   alive = true;
 
@@ -121,9 +122,12 @@ export class AppComponent implements OnInit {
         this.showRightNavMenu = true;
       }
       drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
-      if(this.location.path().indexOf(this.estimateOpenedURL) > -1) {
-        if(!this.featureMenuItems.includes(drawingsMenu)) {
-          this.featureMenuItems.splice(2,0,drawingsMenu);
+      if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
+        if (!this.featureMenuItems.includes(drawingsMenu)) {
+          let index = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
+          if (index) {
+            this.featureMenuItems.splice(index + 1, 0, drawingsMenu);
+          }
         }
       } else {
         this.featureMenuItems.remove(drawingsMenu);
@@ -357,7 +361,7 @@ export class AppComponent implements OnInit {
         link: '/estimates',
         icon: 'folder_project',
         selected: false,
-        featureName: 'Twine_Estimate',
+        featureName: this.twine_Estimate,
         id: 'left-nav-menu-item-estimate',
       },
       {
