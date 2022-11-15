@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
@@ -31,6 +31,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
+  @Output() onInvalidLink = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject();
   isOpen = false;
@@ -256,5 +257,9 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       this.estimate = JSON.parse(localStorage.getItem("estimate"));
       this.parentTabId = localStorage.getItem("parentTabId");
     }
+  }
+
+  isInvalidLink(isInvalid: boolean) {
+    this.onInvalidLink.emit(isInvalid);
   }
 }

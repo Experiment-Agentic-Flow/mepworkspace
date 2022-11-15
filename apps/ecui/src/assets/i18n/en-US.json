@@ -1942,6 +1942,8 @@
     "itemDetails": "Item Details",
     "item": "Item",
     "itemPlaceholder": "Choose",
-    "itemPickerMessage": "No Estimate Item chosen !"
+    "itemPickerMessage": "No Estimate Item chosen !",
+    "cantLinkAnnotationTitle": "Cannot link an annotation",
+    "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
   }
 }
