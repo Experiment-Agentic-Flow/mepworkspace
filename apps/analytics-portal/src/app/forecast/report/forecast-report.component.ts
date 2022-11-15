@@ -62,7 +62,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
         this.subscriptions.forEach(s => s.unsubscribe());
     }
 
-    private initReport(): void {
+    public initReport(): void {
         if (this.forecastReq != null) {
             this.stateService.showModalProgress("Model is Building...");
 
@@ -70,6 +70,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
                 this.reportService.getCommodityForecast(this.forecastReq).subscribe((x: EmbedReportViewModel) => {
                     this.embedReport(x, this.report.nativeElement);
                 }).pipe(err => {
+                    this.stateService.hideModalProgress();
                     this.toastService.error("Error Loading Model. Please Try Again Later.");
                 })
             );
