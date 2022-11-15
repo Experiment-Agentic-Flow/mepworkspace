@@ -249,7 +249,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:59792/luckinsservice/v2";
   },
   get measurementReportURI() {
-    return 'https://dev-services.trimbleplatform.ninja/measurementreport';
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
     // return "https://localhost:50020/measurementreport";
   },
   get mcaaWebLemURI() {

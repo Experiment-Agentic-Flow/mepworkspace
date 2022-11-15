@@ -27,7 +27,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsConfig, AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterState,
@@ -59,7 +59,6 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LoggerConfig } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -72,7 +71,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -102,7 +101,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationConfig: AnnotationsConfig;
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
@@ -1386,6 +1384,40 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
         expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(<any>{fileName: 'fileName'});
+      });
+
+      it('should show success toast when no errors', () => {
+        const fakeBlob = new Blob(['TestData'], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+        fakeBlob['lastModifiedDate'] = '';
+        fakeBlob['name'] = 'filename';
+
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(
+          of(<Blob>fakeBlob)
+        );
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.completeMsg');
+      });
+
+      it('should show error toast when getMeasurementReportData give error', () => {
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(throwError(null));
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.errorNotification');
       });
 
       describe('toggleAddersAndElevations command', () => {
