@@ -271,10 +271,10 @@ export const ductRectRoundStabiCategories: Map<string, string> = new Map([
   [elbowFittingName, 'BENDRECTROUND'],
   [reducerFittingName, 'REDUCERRECTROUND'],
   [saddleFittingName, 'SADDLERECTROUND'],
-  //[teeFittingName, 'TEERECTROUND'], - will be only for generics 
+  //[teeFittingName, 'TEERECTROUND'], - TO_DO: uncomment when will be content for generics
 ]);
 
-// will be only for generic
+// TO_DO: uncomment when will be content for generics
 // export const ductRoundRectStabiCategories: Map<string, string> = new Map([
 
 //   ['saddle', 'SADDLEROUNDRECT'],
@@ -305,7 +305,7 @@ export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new 
   [RoundShape, ductRoundStabiCategories],
   [RectangularShape, ductRectStabiCategories],
   [RectangularRoundShape, ductRectRoundStabiCategories],
- // [RoundRectangularShape, ductRoundRectStabiCategories],
+ // [RoundRectangularShape, ductRoundRectStabiCategories],- TO_DO: uncomment when will be content for generics
 ]);
 
 export const shapesStabiCatgoeriesPiping: Map<string, Map<string, string>> = new Map([
@@ -315,7 +315,7 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundShape, ductRoundFittingsCategories],
   [RectangularShape, ductRectFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],  
-  //[RoundRectangularShape, ductRoundRectangularFittingsCategories], - will be only for generics 
+  //[RoundRectangularShape, ductRoundRectangularFittingsCategories], - TO_DO: uncomment when will be content for generics
 ]);
 
 /**
