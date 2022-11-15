@@ -26,7 +26,7 @@ import { map } from 'rxjs/internal/operators/map';
 export class FiltersService {
   constructor(private readonly contentService: ContentService) {}
 
-  // TODO: get dinamic from topaz
+  // TO_DO_TOPAZ: get dinamic from topaz
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesMap: Map<string, Property[]>;
 
@@ -50,7 +50,7 @@ export class FiltersService {
     return of({ categoriesMap, defaultFitting });
   }
 
-  // TODO: get dinamic from topaz
+  // TO_DO_TOPAZ: get dinamic from topaz
   getAvailableShapes(discipline: string): Observable<FilterItem[]> {
     let shapesList = [];
     if (discipline === Discipline.Piping) {
