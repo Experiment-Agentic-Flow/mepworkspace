@@ -24,10 +24,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { DxDataGridComponent, DxTooltipComponent } from 'devextreme-angular';
-import dxDataGrid from 'devextreme/ui/data_grid';
-import { OrdersComponent } from '../../containers/orders/orders.component';
-import { featureScopeLoader } from '../../transloco.scope';
+import { DxTooltipComponent } from 'devextreme-angular';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -1399,24 +1396,48 @@ describe('OrderItemsComponent', () => {
 
       mepGrid.gridOptions.onCellClick(event);
 
-      expect(component.getMepGrid.dxGrid.instance.focus).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.focus).toHaveBeenCalled();
     });
 
     [
       { rowIndex: -1, column: { allowEditing: true }, columnIndex: 1 } as any,
-      { rowIndex: 1, column: { allowEditing: false }, columnIndex: 1 } as any,
       { rowIndex: -1, column: { allowEditing: false }, columnIndex: 1 } as any,
-      { rowIndex: null, column: { allowEditing: undefined }, columnIndex: null } as any,
     ].forEach((event) => {
-      it('should not focus the selected cell', () => {
+      it('should not focus when there is not selected row in the grid', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
 
         mepGrid.gridOptions.onCellClick(event);
 
-        expect(component.getMepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
-        expect(component.getMepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+        expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+        expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
       });
+    });
+
+    it('should not focus when it is not an editable cell', () => {
+      event.rowIndex = 1;
+      event.column.allowEditing = false;
+      event.columnIndex = 1;
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onCellClick(event);
+
+      expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
+
+    it('should not focus when it is clicked outside the grid', () => {
+      event.rowIndex = null;
+      event.column.allowEditing = null;
+      event.columnIndex = null;
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onCellClick(event);
+
+      expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
     });
   });
 
