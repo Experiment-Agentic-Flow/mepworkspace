@@ -13,7 +13,10 @@
       style.display="block"
       [unitByCodeRepository]="unitByCodeRepository"
       [selectedEstimateItem]="selectedEstimateItem"
+      (onInvalidLink)="isInvalidLink($event)"
       >
     </mep-ecui-annotation-properties>
   </ng-container>
 </div>
+
+<bs-simple-modal #annotationCantLinkModal [id]="'annotationCantLinkModal'"></bs-simple-modal>

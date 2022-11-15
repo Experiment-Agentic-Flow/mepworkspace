@@ -167,6 +167,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() onVariableLink = new EventEmitter();
+  @Output() onInvalidLink = new EventEmitter<boolean>();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -702,10 +703,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           variableUnitTypeName = "Count";
         }
 
-        variable.textInputLogic.setValueDirect(this.getAnnotationValue(variableUnitTypeName) ?? '');
+        let annotationValue = this.getAnnotationValue(variableUnitTypeName)
 
-        // to calculate quantity result
-        this.onChangeVariableValue(variable);
+        if (annotationValue) {
+          variable.textInputLogic.setValueDirect(annotationValue);
+
+          // to calculate quantity result
+          this.onChangeVariableValue(variable);
+        } else {
+          variable.linked = false;
+          this.onInvalidLink.emit(true);
+        }
       }
     });
   }
@@ -714,22 +722,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     if (variableUnitTypeName === "Length") {
       if (this.annotationLength) {
         return this.annotationLength;
-      } else if (this.selectedAnnotationGroup?.annotations[0].area) {
-        return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+      } else if (this.selectedAnnotationGroup?.annotations[0].length) {
+        return Number(this.selectedAnnotationGroup.annotations[0].length.toFixed(2));
       }
     }
 
     if (this.annotationCount && variableUnitTypeName === "Count") {
       return this.annotationCount.counted;
-    } else if (this.selectedAnnotationGroup?.annotations[0].groupType === "pointGroup"){
-      return this.selectedAnnotationGroup?.annotations.length;
     }
 
     if(variableUnitTypeName === "Area") {
       if (this.selectedAnnotationGroup?.annotations[0].area) {
         return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
-      } else {
-        return this.annotationLength;
       }
     }
 
