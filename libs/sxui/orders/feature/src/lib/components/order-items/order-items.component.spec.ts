@@ -1383,6 +1383,9 @@ describe('OrderItemsComponent', () => {
       mepGrid = (<any>{
         dxGrid: {
           instance: {
+            beginUpdate: () => {},
+            endUpdate: () => {},
+            columnOption: (id: string, optionName: string, optionValue: string) => {},
             getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
             focus: jasmine.createSpy('focus'),
           },
@@ -1392,11 +1395,11 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should focus the selected cell after clicking it', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      mepGrid.gridOptions.onCellClick(event);
+      grid.gridOptions.onCellClick(event);
 
-      expect(component.mepGrid.dxGrid.instance.focus).toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.focus).toHaveBeenCalled();
     });
 
     [
@@ -1404,13 +1407,12 @@ describe('OrderItemsComponent', () => {
       { rowIndex: -1, column: { allowEditing: false }, columnIndex: 1 } as any,
     ].forEach((event) => {
       it('should not focus when there is not selected row in the grid', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-        mepGrid.gridOptions.onCellClick(event);
+        grid.gridOptions.onCellClick(event);
 
-        expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
-        expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+        expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+        expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
       });
     });
 
@@ -1419,12 +1421,11 @@ describe('OrderItemsComponent', () => {
       event.column.allowEditing = false;
       event.columnIndex = 1;
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      grid.gridOptions.onCellClick(event);
 
-      mepGrid.gridOptions.onCellClick(event);
-
-      expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
-      expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
     });
 
     it('should not focus when it is clicked outside the grid', () => {
@@ -1432,12 +1433,11 @@ describe('OrderItemsComponent', () => {
       event.column.allowEditing = null;
       event.columnIndex = null;
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      grid.gridOptions.onCellClick(event);
 
-      mepGrid.gridOptions.onCellClick(event);
-
-      expect(component.mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
-      expect(component.mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
     });
   });
 
