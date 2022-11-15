@@ -11,7 +11,6 @@ export class UniqueArticleData {
 }
 
 export class NodeSolution {
-  image: string;
   nodeSolutionJson: string;
   uniqueArticleData: UniqueArticleData[];
 }

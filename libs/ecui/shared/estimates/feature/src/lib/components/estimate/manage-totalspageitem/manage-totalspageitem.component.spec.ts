@@ -171,19 +171,19 @@ describe('ManageTotalsPageItemComponent', () => {
   it('should select the row', () => {
     const item = new TotalsPageEditItem();
     item.totalsPageItem.type = TotalsPageItemType.Subtotal;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditSubtotalPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.Markup;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditMarkupPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.Spacer;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditSpacerPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
   });
 
   it('should rowOrderChange', () => {

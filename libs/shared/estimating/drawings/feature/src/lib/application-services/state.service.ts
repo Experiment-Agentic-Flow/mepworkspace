@@ -24,7 +24,6 @@ export abstract class StateService {
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
   abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
   abstract clearSession();
-  abstract clearToken();
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract saveEstimate(estimate);
   abstract loadEstimate(id: string);

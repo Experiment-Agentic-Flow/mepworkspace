@@ -27,9 +27,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private crewsLogic = new TextInputLogic();
   private crewsSearchProvider = new UnitSearchProvider(); //TODO: create a CodeAndNameSearchProvider
 
-  private pieces: {id: string, code: string, name: string}[] = [];
-  private piecesLogic = new TextInputLogic();
-  private piecesSearchProvider = new UnitSearchProvider();//TODO: create a CodeAndNameSearchProvider
+  private equipment: {id: string, code: string, name: string}[] = [];
+  private equipmentLogic = new TextInputLogic();
+  private equipmentSearchProvider = new UnitSearchProvider();//TODO: create a CodeAndNameSearchProvider
 
   private costTypesByFieldName: {[key: string]: {code: string, name: string, costCategory: string}} = {};
 
@@ -74,9 +74,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
         this.showingDropdowns[fieldName] = false;        
       } else if (ct.costCategory === CostCategory.Equipment) {
         this.costTypesByFieldName[fieldName] = ct;        
-        this.textLogics[fieldName] = this.piecesLogic;
-        this.searchProviders[fieldName] = this.piecesSearchProvider;
-        this.placeholders[fieldName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.pieceCode") : "Choose...";
+        this.textLogics[fieldName] = this.equipmentLogic;
+        this.searchProviders[fieldName] = this.equipmentSearchProvider;
+        this.placeholders[fieldName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.equipmentCode") : "Choose...";
         this.disableds[fieldName] = false;
         this.showingDropdowns[fieldName] = false;        
       }
@@ -85,12 +85,12 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
 
-  setPieces(pieces: {id: string, code: string, name: string}[]) {
-    this.pieces = pieces;
+  setEquipment(equipment: {id: string, code: string, name: string}[]) {
+    this.equipment = equipment;
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Equipment)
-        this.piecesSearchProvider.setItems(pieces);
+        this.equipmentSearchProvider.setItems(equipment);
     });
   }
 
@@ -166,8 +166,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     const costType = this.costTypesByFieldName[fieldName];
     if (costType) {
       const textLogic = this.textLogics[fieldName];      
-      const crewOrPieceCode = FieldPath.getValueFromPropertyPath(item, fieldName);
-      textLogic.setInitialValue(crewOrPieceCode);
+      const crewOrEquipmentCode = FieldPath.getValueFromPropertyPath(item, fieldName);
+      textLogic.setInitialValue(crewOrEquipmentCode);
     }
 
     return;
@@ -179,7 +179,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteSelectedKeyQuantityType(selected, item);
     } else if (this.costTypesByFieldName[fieldName]) {
-      this.onAutoCompleteSelectedCrewOrPiece(selected, item, fieldName);
+      this.onAutoCompleteSelectedCrewOrEquipment(selected, item, fieldName);
     }
   }
 
@@ -189,7 +189,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteEnteredKeyQuantityType(item);
     } else if (this.costTypesByFieldName[fieldName]) {
-      this.onAutoCompleteEnteredCrewOrPiece(item, fieldName);
+      this.onAutoCompleteEnteredCrewOrEquipment(item, fieldName);
     }
   }
 
@@ -252,16 +252,16 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
 
-  onAutoCompleteEnteredCrewOrPiece(item: {id: string}, fieldName): void {
+  onAutoCompleteEnteredCrewOrEquipment(item: {id: string}, fieldName): void {
     const textLogic = this.textLogics[fieldName];
     if (textLogic?.hasValue) {
       const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment ;
-      const crewsOrPieces = isEquipment ? this.pieces : this.crews;
-      const crewOrPieceCode = textLogic.value;
-      if (crewOrPieceCode) {
-        let match = crewsOrPieces.firstOrDefault(kqt => kqt.code === crewOrPieceCode);
+      const crewsOrEquipment = isEquipment ? this.equipment : this.crews;
+      const crewOrEquipmentCode = textLogic.value;
+      if (crewOrEquipmentCode) {
+        let match = crewsOrEquipment.firstOrDefault(kqt => kqt.code === crewOrEquipmentCode);
         if (match) {
-          this.viewState.applyUserChange(item, fieldName, crewOrPieceCode, ChangeMethod.CellEdit);
+          this.viewState.applyUserChange(item, fieldName, crewOrEquipmentCode, ChangeMethod.CellEdit);
         } else {
           textLogic.errorCode = "noMatchesFound";
         }
@@ -272,13 +272,13 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   };
 
  
-  onAutoCompleteSelectedCrewOrPiece(selected: SuggestionSelection, item: {id: string}, fieldName): void {
+  onAutoCompleteSelectedCrewOrEquipment(selected: SuggestionSelection, item: {id: string}, fieldName): void {
     const searchProvider = this.searchProviders[fieldName];
     const value = searchProvider.getSelectedValue(selected);
-    const crewOrPieceCode = value;
+    const crewOrEquipmentCode = value;
     const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment ;
-    const crewsOrPieces = isEquipment ? this.pieces : this.crews;
-    let match = crewsOrPieces.firstOrDefault(p => p.code === crewOrPieceCode);
+    const crewsOrEquipment = isEquipment ? this.equipment : this.crews;
+    let match = crewsOrEquipment.firstOrDefault(p => p.code === crewOrEquipmentCode);
     let newCode = "";
     if (match)
       newCode = match.code;

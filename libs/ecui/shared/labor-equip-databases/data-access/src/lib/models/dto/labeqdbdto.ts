@@ -11,3 +11,5 @@ export class LabEqDbDto {
     isDeleted: boolean;
     lastModified: Date;
 }
+
+
