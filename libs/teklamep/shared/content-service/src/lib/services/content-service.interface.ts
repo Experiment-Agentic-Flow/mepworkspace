@@ -8,7 +8,7 @@ import { Manufacturer } from '../models/manufacturer';
 
 export interface IContentService {
   getManufacturersAndProductLines(discipline: string, fitting: string, shape:string): Observable<Array<Manufacturer>>;
-  getCollectionList(fitting: string, discipline: string, shape: string, productLine: string): Observable<any>;
+  getCollectionList(fitting: string, discipline: string, stabiCatgeory: string, productLine: string): Observable<any>;
   getProductById(id: string): Observable<any>;
   getProductLineById(id: string): Observable<any>;
   getManufacturerById(id: string): Observable<any>;
