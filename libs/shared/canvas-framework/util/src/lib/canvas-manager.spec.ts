@@ -38,6 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
@@ -449,6 +450,15 @@ describe('CanvasManager', () => {
       canvasManager.init(initOptions);
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadedDrawingUrl$', () => {
+    it('should emit null initially', (done) => {
+      canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+        expect(url).toBe(null);
+        done();
+      });
     });
   });
 
@@ -1417,7 +1427,10 @@ describe('CanvasManager', () => {
         expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
 
-        done();
+        canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+          expect(url).toBe('image-url');
+          done();
+        });
 
         return ActiveCanvas.canvas;
       });
@@ -1546,6 +1559,24 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
+    });
+
+    it('should reset loadedDrawingUrl$', (done) => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as any;
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+      });
+      // call setBackgroundImage to set the loaded url to something
+      canvasManager.setBackgroundImage('test-url', 0, null);
+
+      canvasManager.teardown();
+
+      canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+        expect(url).toBe(null);
+        done();
+      });
     });
   });
 
