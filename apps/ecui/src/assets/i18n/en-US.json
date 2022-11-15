@@ -97,6 +97,12 @@
       "timeOverQuantity": "Time/Quantity",
       "quantityOverTime": "Quantity/Time"
     },
+  "costItems": {
+    "placeHolders": {
+      "labEqCrew": "Choose",
+      "labEqPiece": "Choose"
+    }
+  },    
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
@@ -1029,8 +1035,8 @@
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
-        "changeTableTitle": "Change Alternate Table",
-        "changeWbs": "Choose a new WBS table you would like to use for alternates.",
+        "changeTableTitle": "Change Alternates Table",
+        "changeWbs": "Choose a new WBS table you would like to use for Alternates.",
         "changeButton": "Change",
         "cancelButton": "Cancel",
         "editTableButton": "Edit Table"
@@ -1171,6 +1177,11 @@
   },
 
   "fieldDisplayNames": {
+    "labEqRateTable": {
+      "totalRate": "Total Rate [[index]]",
+      "baseRate": "Base Rate [[index]]",
+      "userRate": "User Rate [[index]]"
+    },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
     },
@@ -1697,7 +1708,7 @@
     "getCostLibraryData": "Failed to get cost library data",
     "loadAllAssemblies": "Failed to load assemblies",
     "checkingWbsTypeInUse": "Failed on validation",
-    "checkingWbsTypeInUseAndOnline": " on validation",
+    "checkingWbsTypeInUseAndOnline": "Failed on validation",
     "importItems": "Failed to import items",
     "deletingLibrary": "Failed to delete library",
     "updatingLibrary": "Failed to update library",
@@ -1907,6 +1918,8 @@
       "totalWeekly": "Total Weekly",
       "totalMonthly": "Total Monthly"
     },
+    "addBaseRateColumnButton": "Add Base Rate",
+    "addCustomRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",       
     "rateTableNameLabel": "Rate Table Name",
     "baseRateNameLabel":  "Base Rate Name",
