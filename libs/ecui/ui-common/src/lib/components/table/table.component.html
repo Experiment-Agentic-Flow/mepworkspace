@@ -1,4 +1,4 @@
-<div
+<div  (keyup)="onRowKeyUp($event)" (keydown)="onRowKeyDown($event)" (keypress)="onKeyPress($event)"
   class="card h-100 parent-style"
   [ngClass]="fullSize ? 'overflowCss' : ''"
   [ngStyle]="{ 'border-left': border ? 'none' : '5px solid #009ad9' }"
@@ -7,23 +7,23 @@
     <div class="col" style="margin-right: 40px">
       <section-header>
         <!-- Title -->
-        <!-- <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div> -->
-        <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>        
+        <div *ngIf=" ! (breadcrumbItems && breadcrumbItems.length)" id="{{id + '-section-title'}}" class="section-title">{{ tableTitle | uppercase }}</div>
+        <breadcrumb *ngIf="(breadcrumbItems && breadcrumbItems.length)" class="section-title" [items]="breadcrumbItems"></breadcrumb>        
         <!-- Action buttons -->
 
-        <div *ngIf="findState && findToolbarHelper" class="section-action btn-group button-container">
+        <div *ngIf="findState" class="section-action btn-group">
           <ng-container *ngIf="findState.findIsExpanded">
             <div style.margin-right="20px" class="text-input-wrapper">
               <text-input
                 #findTextInput
-                id="find-text-input"
+                id="{{id + '-find-text-input'}}"
                 [textInput]="findState.findLogic"
-                [placeHolder]="findToolbarHelper.findTextInputPlaceHolder"
+                [placeHolder]="findState.textInputPlaceHolder"
                 [isCssMedium]="true"
                 [inheritBackground]="false"
                 [isCssNoBorder]="false"
                 [dontCompleteWhenLoseFocus]="true"
-                (onKey)="findState.findTextOnKeyUp($event)"
+                (onKey)="findState.findTextOnKeyDown($event)"
                 (escape)="findState.findTextInputEscaped()"
                 (initialized)="findTextInput.autoFocus(false)"
                 [isBubbleErrorToolTip]="true"
@@ -33,27 +33,19 @@
                 [escapeKeyReverts]="false"
                 backgroundColor="white"
                 divWidth="200px"
+                [leftIconFontSize]="15"                
                 leftIcon="search"
               ></text-input>
             </div>
-            <div *ngFor="let item of findToolbarHelper.findItems" class="toolbar-button">
-              <icon-button  
-                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+              <icon-button *ngFor="let item of findState.toolbarItems" 
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" id="{{id + '-' + item.id}}" [title]="item.toolTip" [disabled]="item.disabled"
                 (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
               </icon-button>
-            </div>              
           </ng-container>
-          <div class="toolbar-button">          
-            <icon-button 
-              [isSvgIcon]="findItem.isSvgIcon" 
-              [icon]="findItem.icon" 
-              [id]="findItem.id" 
-              [title]="findItem.toolTip" 
-              [disabled]="findState.isDisabled(findItem.cmdName)"
-              (onButton)="findState.executeCommand(findItem.cmdName)" 
-              [pressed]="findState.isPressed(findItem.cmdName)">
-            </icon-button>
-          </div>
+          <icon-button *ngFor="let item of [ findState.toggleToolbarItem ]" 
+            [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" id="{{id + '-' + item.id}}" [title]="item.toolTip" [disabled]="item.disabled"
+            (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+          </icon-button>
         </div>
 
         <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="more-buttons" class="section-action btn-group">
@@ -94,7 +86,7 @@
   </div>
   <div *ngIf="emptyStateData">
     <twineworkspace-empty-state 
-        [id]="id + '-noitems'"
+        id="{{id + '-noitems'}}"
         [icon]="emptyStateData.icon ? emptyStateData.icon : 'empty-cl-item-asm.svg'"
         [iconWidth]="'154px'"
         [isHorizontal]="emptyStateData.isHorizontal"
@@ -122,10 +114,10 @@
           <ng-container *ngFor="let columnInfo of columnInfos">
             <th [style.width.px]="columnInfo.width">
               <sorting-column-header
-                id="column-header-{{ columnInfo?.label }}"
-                [fieldName]="columnInfo?.fieldName"
+                id="{{id + '-column-header-' + columnInfo.label }}"
+                [fieldName]="columnInfo.fieldName"
                 [isCssMedium]="true"
-                [label]="columnInfo?.label"
+                [label]="columnInfo.label"
                 [columnHeadersLogic]="columnHeadersLogic"
                 [notSortable]="notSortable"
               ></sorting-column-header>
@@ -135,14 +127,15 @@
         </tr>
       </thead>
       <tbody
-        id="{{ id }}Table"
+        id="{{ id + '-Table'}}"
         cdkDropList class="scroll-box"
         (cdkDropListDropped)="dropRow($event)"
         style="overflow:auto;"
-        [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize? '150px' : ''}"
+        [ngStyle]="{ height: fullSize ? '' : 'calc(100% - 65px)', 'min-height': fullSize ? '150px' : ''}"
       >
         <tr
           *ngFor="let row of columnHeadersLogic.rows; let rowIndex = index"
+          [id]="'table-row:' + row.id"
           tabindex="0"
           style="line-height: 2.5; cursor: pointer; overflow-y:visible; color: #212529;"
           [ngStyle]="{
@@ -157,11 +150,13 @@
           class="useEllipses"
           cdkDragLockAxis="y"
           (click)="onRowClick($event, row)"
+          (dblclick)="onDoubleClick($event, row)"
           (keyup)="onRowKeyUp($event, row)"
-          (keypress)="onKeyPressRow($event)"
+          (keydown)="onRowKeyDown($event, row)" 
+          (keypress)="onKeyPress($event)"
         >
         <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
-          <div *ngIf="isDraggable(rowIndex)" cdkDragHandle>
+          <div *ngIf="isDraggable(rowIndex)">
             <mat-icon [svgIcon]="'common:drag'" style="color: #6A6E79;"></mat-icon>           
           </div>
         </td>
@@ -198,7 +193,7 @@
             </div>
             <div *ngIf="isTextInputColumn(columnInfo) && columnHeadersLogic.rows.length > 0">
               <text-input
-                [textInput]="getTextLogic(rowIndex)"
+                [textInput]="getTextLogic(rowIndex, columnIndex)"
                 [id]="getTextInputId(rowIndex, columnIndex)"
                 [placeHolder]="textColumnPlaceholder(columnIndex)"
                 [disabled]="isDisabledRow(rowIndex)"

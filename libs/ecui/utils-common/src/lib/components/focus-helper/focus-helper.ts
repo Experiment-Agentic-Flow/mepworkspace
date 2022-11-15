@@ -58,7 +58,7 @@ export class FocusHelper {
 
                 if (element instanceof HTMLElement) {
                     element.focus();
-                    element.scrollIntoView();
+                    element.scrollIntoView({block: "nearest", inline: "nearest"});
                 }
             }, 0);
         }
