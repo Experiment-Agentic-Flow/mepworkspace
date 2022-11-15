@@ -105,7 +105,7 @@ namespace MEP.automation.settings.Pages
     public void ClickPickPointColorOrange() => ActionsHelper.Click(PickPointColorOrange);
     public void ClickPickFillColorSelector() => ActionsHelper.Click(PickFillColorSelector);
     public void ClickPickFillColorBlue() => ActionsHelper.Click(PickFillColorBlue);
-    public void ClickCustomLCNStyle() => ActionsHelper.Click(CustomLCNStyle);
-    public bool IsLCNCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
+    public void ClickCustomLcnStyle() => ActionsHelper.Click(CustomLCNStyle);
+    public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
   }
 }

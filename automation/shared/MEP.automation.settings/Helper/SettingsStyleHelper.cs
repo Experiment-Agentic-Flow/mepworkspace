@@ -23,12 +23,26 @@ namespace MEP.automation.settings.Helper
 
     public void DeleteCustomStyleIfOneExists()
     {
-      var customStyle = _settingsStylePage.IsLCNCustomStyleVisible();
-      if (customStyle == true)
+      var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+      if (customStyleVisible == true)
       {
-        _settingsStylePage.ClickCustomLCNStyle();
+        //custom style exists and is visible in grid
+        _settingsStylePage.ClickCustomLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
+      }
+      if (customStyleVisible == false)
+      {
+        //custom style exists and is not visible in grid
+        _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
+        var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+        if (filteredCustomStyleVisible == true)
+        {
+          _settingsStylePage.ClickCustomLcnStyle();
+          _settingsStylePage.ClickDeleteStyleButton();
+          _settingsStylePage.ClickConfirmDeleteStyleButton();
+        }
+        // when no custom style exists, then move on to to create new custom style
       }
     }
 
@@ -62,7 +76,8 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
-      _settingsStylePage.ClickFirstRowInStylesList();
+      _settingsStylePage.IsLcnCustomStyleVisible();
+      _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
     }
