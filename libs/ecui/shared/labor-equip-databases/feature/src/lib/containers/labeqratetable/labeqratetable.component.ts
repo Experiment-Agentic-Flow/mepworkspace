@@ -1077,14 +1077,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   
 
-  // simplePopupOk() {
+  simplePopupOk() {
     
-  //   const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
-  //   if (modalAdapter) {
-  //     modalAdapter.confirmClicked();
-  //   }
-  //   this.simpleModal.hide();
-  // }
+    // const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
+    // if (modalAdapter) {
+    //   modalAdapter.confirmClicked();
+    // }
+    // this.simpleModal.hide();
+  }
 
   get showSidePanel(): boolean {
     return true;
@@ -1129,21 +1129,21 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return undefined;
   }
 
-  // confirmModalOk() {
-  // }
+  confirmModalOk() {
+  }
 
-  // confirmModalCancel() {
-  // }
+  confirmModalCancel() {
+  }
 
-  // closeTableModal(event) {
-  //   if(event){
-  //     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "tableModal");
-  //     if (modalAdapter) {
-  //           modalAdapter.confirmClicked();
-  //     }
-  //   }
-  //   this.tableModal.hide();
-  // }
+  closeTableModal(event) {
+    // if(event){
+    //   const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "tableModal");
+    //   if (modalAdapter) {
+    //         modalAdapter.confirmClicked();
+    //   }
+    // }
+    // this.tableModal.hide();
+  }
 
   static getMemberConditions(): ViewConditionInfo[] {
     const conds = [ 
