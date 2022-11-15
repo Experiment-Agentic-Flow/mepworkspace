@@ -114,11 +114,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/;
+        return (
+          hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/
+        );
       })
     );
 
-    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+    this.showAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
+        return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
 
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
@@ -471,15 +480,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(event : {success?: boolean,message: string}): void {
+  onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
-    
+
     //If message is null then the user pressed cancel, so no error required
     if (event?.message) {
       this.isBottomPanelOpen = false;
-      event.success ? this.toastService.success(event.message, null, 5000) : this.toastService.error(event.message, null, 5000);
+      event.success
+        ? this.toastService.success(event.message, null, 5000)
+        : this.toastService.error(event.message, null, 5000);
     }
     this.onToggleSpinner(false);
   }

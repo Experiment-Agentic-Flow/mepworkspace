@@ -32,11 +32,20 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/;
+        return (
+          hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/
+        );
       })
     );
 
-    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+    this.showAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
+        return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
   }
 
   onTakeoffToolbarSearch() {
