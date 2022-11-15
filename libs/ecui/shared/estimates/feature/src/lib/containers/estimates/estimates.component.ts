@@ -392,7 +392,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
     this.estimatesFacade.clearCreatedEstimate();
-    this.estimatesFacade.clearUpdatedEstimate();
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
   }
@@ -423,17 +422,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   estimateUpdated(dto: MEPEstimateDto) {
     // Update projectName
     if (dto.projectId) {
-      const project = this.projects.firstOrDefault((p) => p.id === dto.projectId);
+      const project = this.projects?.firstOrDefault((p) => p.id === dto.projectId);
       if (project) {
         dto.projectName = project.name;
       }
     }
     // Then original array
     let index = this.estimates.findIndex((e) => e.id === dto.id);
-    this.estimates[index].projectName = dto.projectName;
-    // And just in case, backups
+    this.estimates[index] = dto;
+    //And just in case, backups
     index = this.allEstimates.findIndex((e) => e.id === dto.id);
-    this.allEstimates[index].projectName = dto.projectName;
+    this.allEstimates[index] = dto;
   }
 
   //   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
