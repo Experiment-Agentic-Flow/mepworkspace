@@ -1,17 +1,24 @@
 import { Injectable } from '@angular/core';
-import { Observable, EMPTY, of } from 'rxjs';
+import { Observable, EMPTY } from 'rxjs';
 import { map, take, expand, toArray } from 'rxjs/operators';
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { TopazItemResponse, TopazMultipleItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TopazSearchService {
-  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient) {}
+  isFeatureSplitPriceLaborUnitEnabled: boolean;
+
+  constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient, stateService: StateService) {
+    stateService.isFeatureSplitPriceLaborUnitEnabled$.subscribe(
+      (enabled) => (this.isFeatureSplitPriceLaborUnitEnabled = enabled)
+    );
+  }
 
   getItemDetails(itemId: string): Observable<TopazItemViewModel> {
     return this.httpClient
@@ -122,7 +129,7 @@ export class TopazSearchService {
       // Topaz contains components that have a mismatch between the labor and material price uom quantity
       // Multiply up the smaller of the two in order to keep a single pricePerUnit divisor.
       // We will either need to support two different values here or have the data returned to be the same for both.
-      if (topazItem.traser?.uom && topazItem.accubid?.uom) {
+      if (topazItem.traser?.uom && topazItem.accubid?.uom && !this.isFeatureSplitPriceLaborUnitEnabled) {
         const priceUoMQuantity = uoms[topazItem.traser.uom.trim()];
         const laborUoMQuantity = uoms[topazItem.accubid.uom.trim()];
 

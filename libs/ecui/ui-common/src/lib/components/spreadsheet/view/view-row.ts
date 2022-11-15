@@ -83,15 +83,15 @@ export class ViewRow extends wjRow {
     parentRow: ViewRow;
    
     public static isPaddingRow(row: { dataItem: object }): boolean{
-        return row && row.dataItem === ViewRow._paddingRowData;
+        return row != undefined && row.dataItem === ViewRow._paddingRowData;
     }
 
     public static isEmptyBottomRow(row: {dataItem: object}): boolean {
-        return row && row.dataItem === ViewRow._emptyBottomRowData;
+        return row != undefined && row.dataItem === ViewRow._emptyBottomRowData;
     }
 
     public static isDummyRow(row: {dataItem: object}): boolean {
-        return row && (ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row));
+        return row != undefined && (ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row));
     }
 
     public static isGroupRow(row: {dataItem: object}): boolean {
@@ -99,11 +99,11 @@ export class ViewRow extends wjRow {
     }
 
     public static isNormalRow(row: {dataItem: object}): boolean {
-        return row && !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
+        return row != undefined && !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
     }
 
     public static isDataItemRow(row: {dataItem: object}): boolean {
-        return row && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
+        return row != undefined && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
     }    
 
     public static createPaddingRow(): ViewRow{
