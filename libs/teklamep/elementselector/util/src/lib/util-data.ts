@@ -294,11 +294,11 @@ export const pipeRoundStabiCategories: Map<string, string> = new Map([
 ]);
 
 export const unspecifiedCategoriesMap: Map<string,Record<string, string>>=new Map([[RectangularShape, {
-  ductFittingName: 'FLOWPATHRECT',
-  elbowFittingName:'BENDRECT',
-  teeFittingName:'TEERECT', 
-  couplingFittingName:'COUPLINGRECT',
-  reducerFittingName:'REDUCERRECT'
+  'duct': 'FLOWPATHRECT',
+  'elbow':'BENDRECT',
+  'tee':'TEERECT', 
+  'coupling':'COUPLINGRECT',
+  'reducer':'REDUCERRECT'
 }]]);
 
 export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new Map([
