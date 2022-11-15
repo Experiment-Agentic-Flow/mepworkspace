@@ -27,7 +27,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsConfig, AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterState,
@@ -59,6 +59,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LoggerConfig } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -101,6 +102,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationConfig: AnnotationsConfig;
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
@@ -118,6 +120,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
+  let annotationsService: AnnotationsService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -368,6 +371,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
+    annotationsService = <any>{
+      getMeasurementReportData() {}
+    }
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -420,6 +427,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationsService, useFactory: () => annotationsService }
       ],
     }).compileComponents();
 
@@ -1363,8 +1371,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should call console.log when the command is measurementSummary`, () => {
-        const consoleSpy = spyOn(console, 'log');
+      it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+        const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        fakeBlob['lastModifiedDate'] = '';
+        fakeBlob['name'] = 'filename';
+
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
@@ -1372,8 +1384,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(consoleSpy).toHaveBeenCalledTimes(1);
-        expect(consoleSpy).toHaveBeenCalledWith('Measurement summary launched');
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(<any>{fileName: 'fileName'});
       });
 
       describe('toggleAddersAndElevations command', () => {
