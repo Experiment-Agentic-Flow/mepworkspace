@@ -34,13 +34,9 @@ import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
     if (mepGrid) {
-      this._mepGrid = mepGrid;
+      this.mepGrid = mepGrid;
       this.isGridInitialized$.next(true);
     }
-  }
-
-  get mepGrid() {
-    return this._mepGrid;
   }
 
   @Input() syncToERPButtonEnabled = false;
@@ -51,7 +47,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
-  private _mepGrid: MEPGridComponent;
+  private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
 
   selectedOrderLines: OrderLineViewModel[];
@@ -105,11 +101,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([order, _]) => {
-        this._mepGrid.dxGrid.instance.beginUpdate();
+        this.mepGrid.dxGrid.instance.beginUpdate();
         this.setGridColumnEditing(order);
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
-        this._mepGrid.dxGrid.instance.endUpdate();
+        this.mepGrid.dxGrid.instance.endUpdate();
       });
   }
 
@@ -248,9 +244,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onCellClick(event: any) {
     if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
-      const cell = this._mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
       if (!!cell) {
-        this._mepGrid.dxGrid?.instance.focus(cell);
+        this.mepGrid.dxGrid?.instance.focus(cell);
       }
     }
   }
@@ -453,8 +449,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     gridOptions.columns
       .filter((column) => column.allowEditing)
       .forEach((column) => {
-        this._mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
-        this._mepGrid.dxGrid.instance.columnOption(
+        this.mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
+        this.mepGrid.dxGrid.instance.columnOption(
           column.dataField,
           'cssClass',
           addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
@@ -467,7 +463,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
-      this._mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
+      this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
     });
   }
 
@@ -479,7 +475,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     columnsToRename.forEach((columnName, index) => {
       const caption = isRenamed ? newColumnsCaption[index] : currentColumnsCaption[index];
-      this._mepGrid.dxGrid.instance.columnOption(
+      this.mepGrid.dxGrid.instance.columnOption(
         columnName,
         'caption',
         this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
