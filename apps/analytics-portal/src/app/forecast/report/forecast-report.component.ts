@@ -64,10 +64,13 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
 
     private initReport(): void {
         if (this.forecastReq != null) {
+            this.stateService.showModalProgress("Model is Building...");
+
             this.subscriptions.push(
                 this.reportService.getCommodityForecast(this.forecastReq).subscribe((x: EmbedReportViewModel) => {
-                    console.log('After Service call..');
                     this.embedReport(x, this.report.nativeElement);
+                }).pipe(err => {
+                    this.toastService.error("Error Loading Model. Please Try Again Later.");
                 })
             );
         }
@@ -76,8 +79,8 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
     private embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {
         const config = this.reportService.getIEmbedConfigurationBase(embedReport);
         const report = this.reportService.embedPowerBiReport(nativeElement, config);
+        this.stateService.hideModalProgress();
 
-        console.log('Embedding Report..');
         report.on('loaded', event => {
             this.setTokenExpirationListener(embedReport.embedToken, nativeElement);
         });
@@ -89,7 +92,6 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
         const safetyInterval = minutesToRefresh * 60 * 1000;
         const timeout = expiration - currentTime - safetyInterval;
 
-        console.log('Set Token Listener..');
         if(timeout <= 0){
             this.initReport();
         }
@@ -101,6 +103,8 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
                         this.reportService.getCommodityForecast(this.forecastReq).subscribe((x: EmbedReportViewModel) => {
                             this.reportService.resetEmbedToken(element, x);
                             this.setTokenExpirationListener(x.embedToken, element);
+                        }).pipe(err => {
+                            this.toastService.error("Error Loading Model. Please Try Again Later.");
                         })
                     );
                     this.logService.writeLine('Token reset');
