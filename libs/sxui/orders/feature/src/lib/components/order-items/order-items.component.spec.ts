@@ -974,6 +974,7 @@ describe('OrderItemsComponent', () => {
       { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
       { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
       { order: { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
     ].forEach((testData) => {
       it(`should not be visible when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -991,16 +992,38 @@ describe('OrderItemsComponent', () => {
       });
     });
 
-    it(`should be visible when the order is digital with changes pending status`, () => {
+    [
+      { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+      { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+    ].forEach((testData) => {
+      it(`should be visible when the order is digital with ${testData.order.status}`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('orders.orderItems.acceptAllChanges', undefined, 'en')
+          .and.returnValue('Accept all changes');
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
+          .nativeElement as HTMLButtonElement;
+        expect(btnAcceptAllChanges).not.toBeNull();
+        expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
+      });
+    });
+
+    it(`should be disabled when there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
-
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('orders.orderItems.acceptAllChanges', undefined, 'en')
-        .and.returnValue('Accept all changes');
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
@@ -1008,13 +1031,12 @@ describe('OrderItemsComponent', () => {
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
         .nativeElement as HTMLButtonElement;
-      expect(btnAcceptAllChanges).not.toBeNull();
-      expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
+      expect(btnAcceptAllChanges.disabled).toBeTrue();
     });
 
-    it(`should be disabled when there is no order line with resolution changes pending`, () => {
+    it(`should be disabled when status is resubmitted`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel);
       ordersFacade.orderLines$ = of([
         { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
       ] as OrderLineViewModel[]);
@@ -1472,6 +1494,7 @@ describe('OrderItemsComponent', () => {
         [
           { isDigital: true, status: OrderStatusEnum.Submitted },
           { isDigital: true, status: OrderStatusEnum.ChangesPending },
+          { isDigital: true, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1522,6 +1545,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1601,6 +1625,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1678,6 +1703,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {

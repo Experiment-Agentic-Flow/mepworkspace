@@ -107,7 +107,10 @@ import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/content-providers/luckins/data-access';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import {
+  HcuiContentProvidersTopazComponentDataAccessModule,
+  StateService as TopazDataAccessStateServiceInterface
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
@@ -254,6 +257,7 @@ import { CloseoutStateApiService } from './module-services/closeout-state.servic
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProvidersMyContentDataAccessStateService } from './module-services/content-providers-my-content-data-access-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { TopazDataAccessStateService } from './module-services/topaz-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
@@ -368,6 +372,10 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
       useExisting: LuckinsDataAccessStateService,
     },
     {
+      provide: TopazDataAccessStateServiceInterface,
+      useExisting: TopazDataAccessStateService,
+    },
+    {
       provide: PicklistNavigationService,
       useExisting: NavigationService,
     },
@@ -478,7 +486,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     HcuiItemManagerFeatureModule,
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
-    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
