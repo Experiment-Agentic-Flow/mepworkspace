@@ -6,4 +6,4 @@ import { EffectsModule } from '@ngrx/effects';
 @NgModule({
   imports: [CommonModule, EffectsModule.forFeature([LoginOrchestrationEffects])],
 })
-export class SharedLoginOrchestrationDataAccessModule {}
+export class SharedApplicationOrchestrationEffectsDataAccess {}
