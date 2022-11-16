@@ -26,7 +26,7 @@ describe('StylesEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesService },

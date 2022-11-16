@@ -34,7 +34,7 @@ describe('AutocountEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [, TranslocoTestingModule],
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         AutocountEffects,

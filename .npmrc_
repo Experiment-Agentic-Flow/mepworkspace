@@ -1,6 +1,0 @@
-;Register MEP-SharedVirtual-NPM
-registry=https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/
-//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:_password=QUtDcDVidFZjQzdvQzZpZk03VWJrUmFGa0x0SFVocmkxSzlxd0wyQmdTdURnV3ZFWXdlMVZDY2N3c2Vybzh6R1VWWWppbXRYRg==
-//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:username=sergiu_solomon@trimble.com
-//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:email=sergiu_solomon@trimble.com
-//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:always-auth=true

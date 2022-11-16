@@ -22,7 +22,7 @@ describe('TicksheetService', () => {
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         TicksheetService,
         { provide: ContentDataConfig, useFactory: () => config },

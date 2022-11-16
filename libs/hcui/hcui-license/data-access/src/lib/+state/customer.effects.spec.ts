@@ -31,7 +31,7 @@ describe('CustomerEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CustomerEffects,
         { provide: RestLicenseService, useFactory: () => restLicenseService },

@@ -38,7 +38,7 @@ describe('QCEffects', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, , EffectsModule.forRoot([])],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, EffectsModule.forRoot([])],
       providers: [
         QCEffects,
         SolutionService,

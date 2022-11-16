@@ -201,7 +201,7 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },

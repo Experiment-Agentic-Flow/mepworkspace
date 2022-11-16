@@ -73,7 +73,6 @@ describe('AssembliesFacade', () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

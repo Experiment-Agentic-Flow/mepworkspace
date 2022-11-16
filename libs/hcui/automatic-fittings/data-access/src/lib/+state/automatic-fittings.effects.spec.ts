@@ -43,7 +43,7 @@ describe('AutomaticFittingsEffects', () => {
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
 
     TestBed.configureTestingModule({
-      imports: [, TranslocoTestingModule],
+      imports: [TranslocoTestingModule],
       providers: [
         AutomaticFittingsEffects,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },

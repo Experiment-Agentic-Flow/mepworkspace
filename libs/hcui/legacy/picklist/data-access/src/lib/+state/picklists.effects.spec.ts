@@ -50,7 +50,7 @@ describe('PicklistsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         PicklistsEffects,
         { provide: PicklistService, useFactory: () => picklistServiceStub },

@@ -271,7 +271,6 @@ const env = browserWindow['__environment'] || {};
   imports: [
     BrowserModule,
     HttpClientModule,
-    ,
     SharedProjectsDataAccessModule.forRoot(projectConfig),
     SharedWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),

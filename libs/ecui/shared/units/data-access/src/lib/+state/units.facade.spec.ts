@@ -129,7 +129,6 @@ describe('UnitsFacade', () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

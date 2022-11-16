@@ -19,7 +19,7 @@ describe('IpaddressEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         IpaddressEffects,
         { provide: IpAddressConfigService, useFactory: () => ipConfig },

@@ -51,7 +51,7 @@ describe(LabEqTradesEffects.name, () => {
       duplicateLabEqTrade() { return of(); },
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqTradesEffects,
         provideMockActions(() => actions),

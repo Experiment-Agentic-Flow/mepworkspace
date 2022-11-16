@@ -146,7 +146,7 @@ describe('AnnotationEffects', () => {
     toolsService = MockService(ToolsService);
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },

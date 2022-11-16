@@ -78,7 +78,7 @@ describe(CostLibrariesEffects.name, () => {
       serviceStub.getCostLibraries.and.returnValue(of([]) as Observable<CostLibraryDto[]>);
 
       TestBed.configureTestingModule({
-        imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
         providers: [
           CostLibrariesEffects,
           provideMockActions(() => actions),

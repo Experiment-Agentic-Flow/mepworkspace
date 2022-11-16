@@ -78,7 +78,7 @@ describe('WbsItemsFacade', () => {
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });

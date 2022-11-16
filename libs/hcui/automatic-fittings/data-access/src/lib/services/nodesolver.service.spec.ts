@@ -17,7 +17,7 @@ describe('NodeSolverService', () => {
     TestBed.configureTestingModule({});
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         NodeSolverService,
         { provide: AutoFittingsConfig, useFactory: () => config },

@@ -53,7 +53,7 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [, TranslocoTestingModule, HttpClientTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),

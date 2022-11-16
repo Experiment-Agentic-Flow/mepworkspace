@@ -32,7 +32,7 @@ describe('PicklistService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         PicklistService,
         { provide: PicklistDataAccessConfig, useFactory: () => config },

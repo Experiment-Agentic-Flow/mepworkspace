@@ -20,7 +20,7 @@ let logsFacade: LogsFacade = <any>{
 describe('UserSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },

@@ -476,7 +476,6 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     DxTooltipModule,
     DxMenuModule,
     AngularSvgIconModule,
-    ,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     HcuiLegacyTakeoffFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
