@@ -314,6 +314,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
+          )
+        ),
         itemClicked: () => {
           if (this.order.status !== OrderStatusEnum.Draft) {
             this.orderDetailsComponent.submit();
@@ -330,8 +338,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && order.status === OrderStatusEnum.Resubmitted) ||
-              order.status === OrderStatusEnum.ChangesPending
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
           )
         ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
