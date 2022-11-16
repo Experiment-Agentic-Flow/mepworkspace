@@ -148,6 +148,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
+  navigationToolsDisabled$ = combineLatest([
+    this.stateService.selectedDrawing$,
+    this.canvasManager.loadedDrawingUrl$,
+  ]).pipe(
+    map(([selectedDrawing, loadedDrawingUrl]) => {
+      const disabled =
+        !selectedDrawing?.isDigitalDrawing ||
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+      return disabled;
+    })
+  );
+
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;

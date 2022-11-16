@@ -38,6 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
@@ -449,6 +450,15 @@ describe('CanvasManager', () => {
       canvasManager.init(initOptions);
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadedDrawingUrl$', () => {
+    it('should emit null initially', (done) => {
+      canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+        expect(url).toBe(null);
+        done();
+      });
     });
   });
 
@@ -1417,7 +1427,10 @@ describe('CanvasManager', () => {
         expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
 
-        done();
+        canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+          expect(url).toBe('image-url');
+          done();
+        });
 
         return ActiveCanvas.canvas;
       });
@@ -1546,6 +1559,30 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(activeCanvasService.resetInitializedCanvasManager).toHaveBeenCalled();
+    });
+
+    it('should reset loadedDrawingUrl$', (done) => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as any;
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+      });
+      // call setBackgroundImage to set the loaded url to something
+      canvasManager.setBackgroundImage('test-url', 0, null);
+
+      canvasManager.teardown();
+
+      canvasManager.loadedDrawingUrl$.pipe(take(1)).subscribe((url) => {
+        expect(url).toBe(null);
+        done();
+      });
+    });
+
+    it('should reset any annotations loaded state', () => {
+      canvasManager.teardown();
+
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(false);
     });
   });
 
@@ -4412,6 +4449,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', () => {
@@ -4443,6 +4481,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(expectedActiveSelection);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', () => {
@@ -4470,6 +4509,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should load polygon annotation on the canvas and select the previously selected polygon', () => {
@@ -4493,6 +4533,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', () => {
@@ -4524,6 +4565,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
       expect(canvasManager.disableAllTakeoff).toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
     it('should not call disableAllTakeoff and disableByGroupType if takeoff editing is enabled and detached mode is not active', () => {
@@ -4558,6 +4600,7 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
       expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
   });
 

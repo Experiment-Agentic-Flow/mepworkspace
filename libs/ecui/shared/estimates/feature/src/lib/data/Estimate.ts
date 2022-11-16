@@ -10,7 +10,7 @@ import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
 import { WbsLink } from './WbsLink'
 import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { FieldInfo, RepositoryByCode, TwineException } from '@hcworkspace/ecui/utils-common';
+import { FieldInfo, RepositoryByCode, RepositoryByName, TwineException } from '@hcworkspace/ecui/utils-common';
 import { RepositoryById, RepositoryByKey } from  "@hcworkspace/ecui/utils-common";
 
 import { TypeId } from './TypeId';
@@ -80,8 +80,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public totalsPageItems: RepositoryById<TotalsPageItem>;
     public labEqCrews: RepositoryByCode<{code: string, name: string}>;
     public labEqPieces: RepositoryByCode<{code: string, name: string}>;
-    public labEqRateTables: RepositoryById<{id: string, name: string}>;
-    public labEqRateTableColumns: RepositoryById<{id: string, name: string}>;
+    public labEqRateTables: RepositoryByName<{name: string}>;
+    public labEqRateTableColumns: RepositoryByName<{name: string}>;
     public labEqDatabases: RepositoryById<{id: string, name: string}>;
     
     public formulaRepository: RepositoryById<Formula>;
@@ -191,8 +191,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         
         this.labEqCrews = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
         this.labEqPieces = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
-        this.labEqRateTables = new RepositoryById<{id: string, name: string}>(undefined, undefined);
-        this.labEqRateTableColumns = new RepositoryById<{id: string, name: string}>(undefined, undefined);
+        this.labEqRateTables = new RepositoryByName<{name: string}>(undefined, undefined);
+        this.labEqRateTableColumns = new RepositoryByName<{name: string}>(undefined, undefined);
         this.labEqDatabases = new RepositoryById<{id: string, name: string}>(undefined, undefined);
 
         this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);

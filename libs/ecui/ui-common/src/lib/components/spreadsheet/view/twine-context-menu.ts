@@ -112,7 +112,12 @@ export class TwineContextMenu {
   constructor(private _commandRouter: CommandRouter, private _commandInfo: CommandInfo) {
   }
 
+  menuItemFilter: (item: ContextMenuCommand) => boolean;
+
   get items(): ContextMenuCommand[] {
+    if (this.menuItemFilter)
+      return this.menuItems.filter(item => this.menuItemFilter(item));
+
     return this.menuItems;
   }
 
