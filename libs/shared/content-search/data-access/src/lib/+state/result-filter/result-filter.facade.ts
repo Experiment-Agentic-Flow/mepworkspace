@@ -13,6 +13,9 @@ export class ResultFilterFacade {
   constructor(private store: ScopedStore) {}
 
   toggleResultFilterPanelOpen(isOpen: boolean) {
+    if(!isOpen) {
+      this.store.dispatch(ResultFilterActions.resultFilterPanelClosed());  
+    }
     this.store.dispatch(ResultFilterActions.toggleResultFilterPanelOpen({ isOpen }));
   }
 
