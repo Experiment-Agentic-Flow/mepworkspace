@@ -88,7 +88,7 @@ const getActiveDrawingScale = createSelector(getSelectedDrawings, getAllScales, 
 
 const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
   const calibratedScales = [];
-  state.convertingList.forEach((drawing) => {
+  state.drawingsList.forEach((drawing) => {
     if (
       drawing.scale?.scaleType === ScaleType.Calibrated &&
       !calibratedScales.some((cs) => cs.id === drawing.scaleId)

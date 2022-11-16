@@ -30,10 +30,6 @@ export class ScalesService implements OnDestroy {
     private isometricScaleService: IsometricScalesService,
     private drawingsFacade: DrawingsFacade
   ) {
-    this.sortScales();
-  }
-
-  sortScales() {
     this.allNewScales$ = combineLatest([
       this.scalesFacade.scales$,
       this.estimatesFacade.selectedEstimateMeasurementSystem$,
