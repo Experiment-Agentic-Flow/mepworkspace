@@ -12,7 +12,16 @@ export const loadResultFiltersSuccess = createAction(
 
 export const loadResultFiltersFailure = createAction('[Content Search] LOAD_RESULT_FILTERS_FAILURE');
 
+export const loadResultFiltersCancelled = createAction(
+  '[Content Search] LOAD_RESULT_FILTERS_CANCELLED',
+);
+
 export const toggleResultFilterPanelOpen = createAction(
   '[Content Search] TOGGLE_RESULT_FILTER_PANEL_OPEN',
   props<{ isOpen: boolean }>()
 );
+
+export const resultFilterPanelClosed = createAction(
+  '[Content Search] RESULT_FILTER_PANEL_Closed'
+);
+
