@@ -110,7 +110,7 @@
               [inheritBackground]="false"
               [isCssNoBorder]="false"
               [dontCompleteWhenLoseFocus]="true"
-              (onKey)="findState.findTextOnKeyUp($event)"
+              (onKey)="findState.findTextOnKeyDown($event)"
               (escape)="findState.findTextInputEscaped()"
               (initialized)="findTextInput.autoFocus(false)"
               [isBubbleErrorToolTip]="true"

@@ -393,16 +393,16 @@ describe(LabEqRateTableComponent.name, () => {
 
   });
 
-  it('should findTextOnKeyUp', () => {
+  it('should findTextOnKeyDown', () => {
     component.findState.findIsExpanded = true;
     fixture.detectChanges();
     //expect(component.findTextInput).toBeTruthy();
     let event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.F3, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
 
     component.findTextInputEscaped();
 
