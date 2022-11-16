@@ -38,6 +38,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridInitialized$.next(true);
     }
   }
+
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -133,6 +134,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   setupDatasource(): void {
@@ -240,6 +242,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   };
 
+  private onCellClick(event: any) {
+    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      if (!!cell) {
+        this.mepGrid.dxGrid?.instance.focus(cell);
+      }
+    }
+  }
+
   private onRowPrepared(event: RowPreparedEvent) {
     if (
       !!event.data &&
@@ -315,7 +326,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const orderLinesIds = this.selectedOrderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
-      
+
     if (orderLinesIds.length > 0) {
       this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
     }
@@ -363,20 +374,28 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
+      (orderLine) => orderLine.totalPrice === 0
+    ).length;
     const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(orderLinesCountWithWrongPrice !== 0) {
-      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
-      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+    if (orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage =
+        orderLinesCountWithWrongPrice > 1
+          ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+          : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
 
       return false;
     }
 
-    if(!orderLinesValidCostCode) {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    if (!orderLinesValidCostCode) {
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
       return false;
     }
 
