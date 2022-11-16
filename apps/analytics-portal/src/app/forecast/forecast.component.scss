@@ -47,19 +47,19 @@ $MobileBreak: 576px;
 
 .content {
   width: 100%;
-  height: 100%;
+  height: calc(100% - 48px);
   max-height: 900px;
   display: inline-flex;
 }
 
 #forecast-report-content {
   width: 80%;
-  height: 100%;
+  height: calc(100%);
 }
 
 #forecast-selection-content {
   width: 20%;
-  height: 100%;
+  height: calc(100%);
 }
 
 app-forecast-selection {
