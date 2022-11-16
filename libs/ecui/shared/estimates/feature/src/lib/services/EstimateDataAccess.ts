@@ -145,7 +145,6 @@ export class EstimateDataAccess {
     trackableChangeUpdate: TrackableChangeUpdate,
     changeMethod: ChangeMethod
   ): void {
-
     this.checkEntity(entity, ChangeType.Update);
 
     if (trackableChangeUpdate) {
