@@ -19,6 +19,7 @@ export abstract class StateService {
   abstract orderSummaries$: Observable<Paginated<OrderSummary>>;
 
   abstract loadMyDistributors();
+  abstract loadOrderSummariesByProjectId(projectId: string);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
 }

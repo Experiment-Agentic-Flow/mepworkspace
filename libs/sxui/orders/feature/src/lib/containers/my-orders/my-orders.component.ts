@@ -24,32 +24,30 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   private getOrders() {
-    let orderSummaries: OrderSummary[] = [];
-    let numberOfPages = 0;
+    let results: OrderSummary[] = [];
 
+    this.ordersFacade.loadOrderSummaries();
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
-      numberOfPages = orderSummaries?.totalPages;
-    });
+      for(let index = 1; index <= orderSummaries?.totalPages; index++)
+      {
+        this.orderSerice.getOrderSummaries(index).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<OrderSummary>>{
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                ),
+              }
+          )).subscribe((order) => {
+            order.items.forEach((item) => {
+              results.push(item);
+            });
 
-    for(let index = 1; index <= numberOfPages; index++)
-    {
-      this.orderSerice.getOrderSummaries(index, 100).pipe(
-        map(
-          (pageResult) =>
-            <Paginated<OrderSummary>>{
-              ...pageResult,
-              items: [...pageResult?.items].map(
-                (orderSummaries) => <OrderSummary>{ ...orderSummaries }
-              ),
-            }
-        )).subscribe((order) => {
-          order.items.forEach((element) => {
-            orderSummaries.push(element);
+            this.orderSummaries$ = of(results);
           });
-
-          this.orderSummaries$ = of(orderSummaries);
-        });
-    }
+      }
+    });
   }
 
   ngOnDestroy(): void {

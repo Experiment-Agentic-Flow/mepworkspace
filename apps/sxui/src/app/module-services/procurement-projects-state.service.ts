@@ -10,7 +10,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -51,6 +51,10 @@ export class ProcurementProjectsStateService extends StateService {
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
+  }
+
+  loadOrderSummariesByProjectId(projectId: string) {
+    this.ordersFacade.loadOrderSummariesByProjectId(projectId);
   }
 
   loadMyDistributors() {

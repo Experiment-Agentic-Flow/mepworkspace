@@ -158,5 +158,23 @@ describe('OrderListComponent', () => {
         expect(orderSummaries).toEqual(mockOrderSummaries.items);
       });
     });
+
+    it('should orderFacade.loadOrderSummariesByProjectId called with the expected value', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+      const orderService = TestBed.inject(OrderService);
+
+      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries));
+      ordersFcade.orderSummaries$ = of(mockOrderSummaries);
+      stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
+      spyOn(ordersFcade, 'loadOrderSummariesByProjectId');
+
+      fixture = TestBed.createComponent(OrderListComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.ngOnInit();
+
+      expect(ordersFcade.loadOrderSummariesByProjectId).toHaveBeenCalledWith('1');
+    });
   });
 });

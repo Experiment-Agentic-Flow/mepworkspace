@@ -60,10 +60,14 @@ export class LandingPageComponent implements OnInit, OnDestroy {
             : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
       });
 
+      this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+        this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
+      });
+
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        this.ordersCardModel.totalsText = orderSummaries.itemCount === 1
-            ? `${orderSummaries.itemCount} ${this.transloco.translate('procurementProjects.order')}`
-            : `${orderSummaries.itemCount} ${this.transloco.translate('procurementProjects.orders')}`;
+        this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
+            ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.order')}`
+            : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.orders')}`;
       });
   }
 

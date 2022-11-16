@@ -76,7 +76,9 @@ describe('Service: ProjectsSharedStateService', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       isCreateOrdersSuccess$: EMPTY,
       isCreateOrdersFailure$: EMPTY,
+      orderSummaries$: EMPTY,
       createOrders: () => {},
+      loadOrdersByOrderIds: () => {}
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -283,4 +285,16 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(emits[0]).toEqual(undefined);
     });
   });
+
+  describe('loadOrderSummariesByProjectId', () => {
+    it('should load order summaries by projectId', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.loadOrderSummariesByProjectId('1');
+
+      expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
+    });
+  })
 });

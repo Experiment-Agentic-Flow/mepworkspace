@@ -80,11 +80,11 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 
-  loadOrderSummaries(pageNumber: number, pageSize: number) {
+  loadOrderSummaries(pageNumber = 1, pageSize= 100) {
     this.store.dispatch(OrdersActions.loadOrderSummaries({ pageNumber, pageSize }));
   }
 
-  loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number) {
+  loadOrderSummariesByProjectId(projectId = '', pageNumber = 1, pageSize = 100) {
     this.store.dispatch(OrdersActions.loadOrderSummariesByProjectId({ projectId, pageNumber, pageSize }));
   }
 
