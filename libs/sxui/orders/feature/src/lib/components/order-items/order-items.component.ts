@@ -91,7 +91,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isDigitalAndChangesPending = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+      this.isDigitalAndChangesPending = order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -398,9 +398,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         )
       ),
       this.ordersFacade.order$.pipe(
-        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+        map((order) => order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted))
       ),
-    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPendingOrResubmitted]) => isResolutionUnset && isDigitalAndChangesPendingOrResubmitted));
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
@@ -424,7 +424,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setGridColumnEditing(order: OrderViewModel) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending)
+      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -440,7 +440,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnVisibility(order: OrderViewModel) {
-    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isVisible = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -449,7 +449,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnCaption(order: OrderViewModel) {
-    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isRenamed = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];

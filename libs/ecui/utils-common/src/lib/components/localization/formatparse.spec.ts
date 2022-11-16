@@ -47,7 +47,7 @@ describe('FormatParse', () => {
     //expect(FormatParse.getFormattedNumberText(12, 'Cc', undefined, undefined)).toContain('12.00');
     FormatParse.getFormattedNumberText(12, 'Cc', undefined, undefined); // ''
 
-    expect(FormatParse.getFormattedNumberText(12, 'P', undefined, undefined)).toEqual('12');
+    expect(FormatParse.getFormattedNumberText(12, 'P', undefined, undefined)).toEqual('12 %');
 
     expect(FormatParse.getFormattedNumberText(12, '$c', undefined, undefined)).toEqual('12');
 

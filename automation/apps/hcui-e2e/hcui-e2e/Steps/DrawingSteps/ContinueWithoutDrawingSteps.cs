@@ -4,8 +4,8 @@ using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
-using Shouldly;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.DrawingSteps
 {
@@ -36,7 +36,7 @@ namespace hcui_e2e.Steps.DrawingSteps
       waitHelper.WaitUntilUrlContains("audit-trail");
 
       string URL = _webDriverManager.WebDriver.Url;
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail",URL);
       _projectHelper.DeleteAllProjects();
     }
   }

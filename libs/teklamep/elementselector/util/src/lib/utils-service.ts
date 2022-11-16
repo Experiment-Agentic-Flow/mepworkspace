@@ -10,7 +10,12 @@ import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
-import { unspecifiedCategoriesMap } from './util-data';
+import {
+  Discipline,
+  shapesStabiCatgoeriesDucts,
+  shapesStabiCatgoeriesPiping,
+  unspecifiedCategoriesMap,
+} from './util-data';
 
 @Injectable()
 export class UtilsService {
@@ -41,7 +46,7 @@ export class UtilsService {
     productLine: string,
     fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-   let mapKey = [...fittingsMap.keys()].find((key) => fitting.includes(key));
+    let mapKey = [...fittingsMap.keys()].find((key) => fitting.toLocaleLowerCase() === key.toLocaleLowerCase());
     const properties = fittingsMap.get(mapKey);
     let components = [];
 
@@ -49,6 +54,10 @@ export class UtilsService {
       return of({ components, selectableItems: {} });
     }
 
+    let stabiCategory =
+    discipline === Discipline.Piping
+      ? shapesStabiCatgoeriesPiping.get(shape).get(fitting.toLocaleLowerCase())
+      : shapesStabiCatgoeriesDucts.get(shape).get(fitting.toLocaleLowerCase());
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
@@ -58,7 +67,7 @@ export class UtilsService {
         return of({ selectableItems: {}, components });
       }
       return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, shape, productLine),
+        this.contentService.getCollectionList(fitting, discipline, stabiCategory, productLine),
         this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
       ]).pipe(
         map(([componentsData, dimensions]) => {
@@ -74,7 +83,7 @@ export class UtilsService {
       );
     }
 
-    return this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
+    return this.contentService.getCollectionList(fitting, discipline, stabiCategory, productLine).pipe(
       map((data) => {
         components = data;
 
