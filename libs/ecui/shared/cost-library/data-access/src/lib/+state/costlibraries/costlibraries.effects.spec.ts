@@ -7,9 +7,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { CostLibrariesEffects } from './costlibraries.effects';
 import {
   LoadCostLibraries,
@@ -49,14 +46,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],
@@ -82,10 +78,9 @@ describe(CostLibrariesEffects.name, () => {
       serviceStub.getCostLibraries.and.returnValue(of([]) as Observable<CostLibraryDto[]>);
 
       TestBed.configureTestingModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+        imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useValue: serviceStub },
         ],
@@ -109,14 +104,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],
@@ -163,14 +157,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],
@@ -221,14 +214,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],
@@ -268,14 +260,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],
@@ -314,14 +305,13 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
-          DataPersistence,
           provideMockActions(() => actions),
           { provide: CostLibraryService, useFactory: () => serviceStub },
         ],

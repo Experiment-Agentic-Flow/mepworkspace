@@ -6,9 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { CosttypesEffects } from './costtypes.effects';
 import {
   LoadCosttypes,
@@ -55,10 +52,9 @@ describe(CosttypesEffects.name, () => {
       duplicateCostType() {},
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CosttypesEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: CosttypeService, useFactory: () => serviceStub },
       ],

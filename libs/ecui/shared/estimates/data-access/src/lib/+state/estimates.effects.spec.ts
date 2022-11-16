@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { EstimatesEffects } from './estimates.effects';
 import {
   LoadEstimates,
@@ -43,10 +41,9 @@ describe('EstimatesEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         EstimatesEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: EstimateService, useFactory: () => serviceStub },
       ],
