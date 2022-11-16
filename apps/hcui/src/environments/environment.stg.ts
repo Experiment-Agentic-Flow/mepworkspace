@@ -5,7 +5,6 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   production: true,
   type: 'stg',
   showToasts: true,
