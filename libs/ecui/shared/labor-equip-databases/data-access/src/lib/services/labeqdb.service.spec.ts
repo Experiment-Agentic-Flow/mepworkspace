@@ -124,7 +124,7 @@ describe(LabEqDbService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/labeqdb/${LabEqDb.id}/hard`);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/${LabEqDb.id}/hard`);
     testRequest.flush(LabEqDb);
 
     expect(results).toBeDefined();
@@ -132,7 +132,7 @@ describe(LabEqDbService.name, () => {
     expect(results[0].id).toBe('1');
     expect(results[0].name).toBe('harddelete');
     expect(testRequest.request.method).toEqual('DELETE');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/${LabEqDb.id}/hard`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/${LabEqDb.id}/hard`);
   });
 
   it('should MockLabEqDbDto', () => {
