@@ -18,7 +18,12 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderEmailRequestModel, OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -49,7 +54,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   displayBreadcrumb = true;
   order: OrderViewModel;
-  orderStatusIsOrdered: boolean;
+  isOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -309,7 +314,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
-        itemClicked: () => this.saveOrder$.next(),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
+          )
+        ),
+        itemClicked: () => {
+          if (this.order.status !== OrderStatusEnum.Draft) {
+            this.orderDetailsComponent.submit();
+          }
+          this.saveOrder$.next();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -320,8 +338,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && order.status === OrderStatusEnum.Resubmitted) ||
-              order.status === OrderStatusEnum.ChangesPending
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
           )
         ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
@@ -475,7 +493,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
+          this.order.status !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),
@@ -534,17 +554,17 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private checkOrderStatus(order: OrderViewModel) {
-    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isOrdered = order.status === OrderStatusEnum.Ordered;
     this.isChangePendingOrder = order.status === OrderStatusEnum.ChangesPending;
   }
 
   onSyncOrderValidationChanged(event) {
-    if(event) {
+    if (event) {
       this.orderItemsComponent.syncOrder();
     }
   }
 
-  onSyncOrder() {
+  onSynOrderButtonClicked() {
     this.orderDetailsComponent.submitSyncRequest();
   }
 

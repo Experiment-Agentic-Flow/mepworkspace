@@ -27,7 +27,7 @@ import {
 } from './labeqdb.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
 @Injectable()
@@ -35,7 +35,7 @@ export class LabEqDbsEffects {
   loadLabEqDbs$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LoadLabEqDbs, {
     run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.LabEqDbsService.getAllLabEqDbs().pipe(
+      return this.labEqDbService.getAllLabEqDbs().pipe(
         map(data => {
           return new LabEqDbsLoaded(data);
         })
@@ -50,7 +50,7 @@ export class LabEqDbsEffects {
 
   createLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.CreateLabEqDb, {
     run: (action: CreateLabEqDb) => {
-      return this.LabEqDbsService.add(action.payload).pipe(mergeMap(data => [new LabEqDbCreated(data)]));
+      return this.labEqDbService.add(action.payload).pipe(mergeMap(data => [new LabEqDbCreated(data)]));
     },
     onError: (action: CreateLabEqDb, error) => {
       console.error('Error', error);
@@ -60,7 +60,7 @@ export class LabEqDbsEffects {
 
   updateLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbUpdate, {
     run: (action: LabEqDbUpdate) => {
-      return this.LabEqDbsService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
+      return this.labEqDbService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
     },
     onError: (action: LabEqDbUpdate, error: HttpErrorResponse) => {
       console.error('Error', error);
@@ -70,7 +70,7 @@ export class LabEqDbsEffects {
 
   deleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbDelete, {
     run: (action: LabEqDbDelete) => {
-      return this.LabEqDbsService.delete(action.id).pipe(mapTo(new LabEqDbDeleted(action.id)));
+      return this.labEqDbService.delete(action.id).pipe(mapTo(new LabEqDbDeleted(action.id)));
     },
     onError: (action: LabEqDbDelete, error) => {
       console.error('Error', error);
@@ -80,7 +80,7 @@ export class LabEqDbsEffects {
 
   hardDeleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbHardDelete, {
     run: (action: LabEqDbDelete) => {
-      return this.LabEqDbsService.hardDeleteLabEqDb(action.id).pipe(mapTo(new LabEqDbHardDeleted(action.id)));
+      return this.labEqDbService.hardDeleteLabEqDb(action.id).pipe(mapTo(new LabEqDbHardDeleted(action.id)));
     },
     onError: (action: LabEqDbDelete, error) => {
       console.error('Error', error);
@@ -90,7 +90,7 @@ export class LabEqDbsEffects {
 
   duplicateLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.DuplicateLabEqDb, {
     run: (action: DuplicateLabEqDb) => {
-      return this.LabEqDbsService.duplicateLabEqDb(action.payload).pipe(mergeMap(data => [new LabEqDbDuplicated(data)]));
+      return this.labEqDbService.duplicateLabEqDb(action.payload).pipe(mergeMap(data => [new LabEqDbDuplicated(data)]));
     },
     onError: (action: DuplicateLabEqDb, error) => {
       console.error('Error', error);
@@ -100,7 +100,7 @@ export class LabEqDbsEffects {
 
   restoreLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.RestoreLabEqDb, {
     run: (action: RestoreLabEqDb) => {
-      return this.LabEqDbsService.restore<LabEqDbDto>(action.payload).pipe(mergeMap(data => [new LabEqDbRestored(data)]));
+      return this.labEqDbService.restore<LabEqDbDto>(action.payload).pipe(mergeMap(data => [new LabEqDbRestored(data)]));
     },
     onError: (action: RestoreLabEqDb, error) => {
       console.error('Error', error);
@@ -111,6 +111,6 @@ export class LabEqDbsEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LabEqDbsPartialState>,
-    private LabEqDbsService: LabEqDbService
+    private labEqDbService: LabEqDbService
   ) { }
 }

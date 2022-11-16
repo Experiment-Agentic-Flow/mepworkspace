@@ -1,21 +1,30 @@
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/shared/login-orchestration/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService } from '@hcworkspace/shared/login-orchestration/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
   customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
-  license$:  Observable<any>;
+  license$: Observable<any>;
+  clearLocalStorage$: Observable<boolean>;
 
-  constructor(private customerFacade: CustomerFacade, private appSettingsFacade: ApplicationSettingsFacade, private licenseFacade: LicenseFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
     super();
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
+    this.clearLocalStorage$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_HCUI_ClearLocalStorage)
+    );
   }
 }

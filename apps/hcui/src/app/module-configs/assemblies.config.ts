@@ -2,5 +2,5 @@ import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assembli
 import { environment } from '../../environments/environment';
 
 export const assembliesConfig: AssembliesConfig = {
-  assetURI: environment.assetURI,
+  assetURI: environment.assetsURI,
 };

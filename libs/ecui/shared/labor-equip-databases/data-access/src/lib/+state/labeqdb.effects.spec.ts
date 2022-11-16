@@ -33,7 +33,7 @@ import {
   LabEqDbRestoreError,
 } from './labeqdb.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold } from 'jasmine-marbles';

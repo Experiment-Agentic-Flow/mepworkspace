@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqTradesService, LabEqTradesServiceStub, MockLabEqTradeDto } from './labeqtrades.service';
+import { LabEqTradeService, LabEqTradeServiceStub, MockLabEqTradeDto } from './labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 const config: LaborEquipTradesConfig = <any>{ labeqTradesURI: 'https://dev-labeqTradesTest' };
-describe(LabEqTradesService.name, () => {
+describe(LabEqTradeService.name, () => {
   const labeqtrade = (
     id: string, 
     databaseId: string,
@@ -29,12 +29,12 @@ describe(LabEqTradesService.name, () => {
   }));
 
   it('should be created', () => {
-    const service: LabEqTradesService = TestBed.inject(LabEqTradesService);
+    const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
     expect(service).toBeTruthy();
   });
 
   it('should check getAllLabEqTrades', () => {
-    const service: LabEqTradesService = TestBed.inject(LabEqTradesService);
+    const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
@@ -58,7 +58,7 @@ describe(LabEqTradesService.name, () => {
   });
 
   it('should check duplicateLabEqTrade', () => {
-    const service: LabEqTradesService = TestBed.inject(LabEqTradesService);
+    const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
@@ -79,7 +79,7 @@ describe(LabEqTradesService.name, () => {
   });
 
   it('should check getExisitingLabEqTradeData', () => {
-    const service: LabEqTradesService = TestBed.inject(LabEqTradesService);
+    const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
@@ -116,7 +116,7 @@ describe(LabEqTradesService.name, () => {
   });
 
   it('should check hardDeleteLabEqTrade', () => {
-    const service: LabEqTradesService = TestBed.inject(LabEqTradesService);
+    const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
@@ -141,8 +141,8 @@ describe(LabEqTradesService.name, () => {
     expect(mocks.length).toBeGreaterThan(0);
   });
 
-  it('should LabEqDbServiceStub', () => {
-    const stub = new LabEqTradesServiceStub();
+  it('should LabEqTradeServiceStub', () => {
+    const stub = new LabEqTradeServiceStub();
 
     expect(stub.getAllLabEqTrades()).toBeTruthy();
     expect(stub.duplicateLabEqTrade("1")).toBeTruthy();

@@ -10,6 +10,9 @@ import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shar
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -26,7 +29,9 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    UiCommonModule,
+    TwineSharedComponentsModule
   ],
   declarations: [EcuiGraphicalTakeoffComponent, EcuiAnnotationPropertiesComponent],
   exports: [RouterModule],
