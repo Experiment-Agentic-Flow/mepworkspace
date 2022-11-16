@@ -22,7 +22,7 @@ import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedApplicationOrchestrationEffectsDataAccess } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -104,7 +104,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedApplicationOrchestrationEffectsDataAccess,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
