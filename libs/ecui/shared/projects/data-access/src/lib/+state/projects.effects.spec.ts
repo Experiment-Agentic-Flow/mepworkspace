@@ -80,7 +80,6 @@ describe('ProjectsEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        ,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         RouterTestingModule,

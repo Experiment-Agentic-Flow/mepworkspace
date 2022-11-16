@@ -95,7 +95,7 @@ describe('EstimatesFacade', () => {
     class CustomFeatureModule { }
 
     @NgModule({
-      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
     })
     class RootModule { }
     TestBed.configureTestingModule({ imports: [RootModule] });

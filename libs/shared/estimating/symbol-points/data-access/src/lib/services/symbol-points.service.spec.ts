@@ -12,7 +12,7 @@ describe('SymbolPointsService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [SymbolPointsService, { provide: SymbolPointsConfig, useFactory: () => config }],
     });
     service = TestBed.inject(SymbolPointsService);

@@ -21,7 +21,7 @@ describe('JobsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, ],
+      imports: [HttpClientModule],
       providers: [
         LivecountJobsEffects,
         provideMockActions(() => actions),

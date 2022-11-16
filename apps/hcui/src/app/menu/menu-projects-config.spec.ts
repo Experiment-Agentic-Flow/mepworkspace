@@ -42,7 +42,7 @@ describe('MenuProjectsConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         MenuProjectsConfig,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },

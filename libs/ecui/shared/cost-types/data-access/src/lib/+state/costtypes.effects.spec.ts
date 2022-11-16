@@ -52,7 +52,7 @@ describe(CosttypesEffects.name, () => {
       duplicateCostType() {},
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CosttypesEffects,
         provideMockActions(() => actions),

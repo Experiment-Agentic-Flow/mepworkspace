@@ -51,7 +51,7 @@ describe(LabEqDbsEffects.name, () => {
       duplicateLabEqDb() { return of(); },
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqDbsEffects,
         provideMockActions(() => actions),

@@ -71,7 +71,7 @@ describe('GraphicalTakeoffEffects', () => {
     const toolsServiceStub = MockService(ToolsService);
 
     TestBed.configureTestingModule({
-      imports: [, TranslocoTestingModule],
+      imports: [TranslocoTestingModule],
       providers: [
         GraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },

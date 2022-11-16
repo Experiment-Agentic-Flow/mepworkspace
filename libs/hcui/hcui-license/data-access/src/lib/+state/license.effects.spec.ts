@@ -59,7 +59,7 @@ describe('LicenseEffects', () => {
     const EstimateServiceStub: EstimateService = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         LicenseEffects,
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },

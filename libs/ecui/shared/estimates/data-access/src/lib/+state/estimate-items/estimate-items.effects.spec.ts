@@ -45,7 +45,7 @@ describe('EstimateItemsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         EstimateItemsEffects,
         provideMockActions(() => actions),

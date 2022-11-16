@@ -53,7 +53,7 @@ describe('ContentDataEffects', () => {
     mockContentDataService.getContentData.and.returnValue([of(initialData)]);
 
     TestBed.configureTestingModule({
-      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ContentDataEffects,
         {

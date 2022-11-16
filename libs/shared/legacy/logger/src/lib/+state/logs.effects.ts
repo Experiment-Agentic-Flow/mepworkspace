@@ -9,11 +9,6 @@ import { map } from 'rxjs/operators';
 
 @Injectable()
 export class LogsEffects {
-  constructor(
-    private actions$: Actions,
-    private loggerService: LoggerService
-  ) {}
-
   loadLogs$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LogsActionTypes.LoadLogs),
@@ -52,4 +47,9 @@ export class LogsEffects {
       })
     )
   );
+
+  constructor(
+    private actions$: Actions,
+    private loggerService: LoggerService
+  ) {}
 }
