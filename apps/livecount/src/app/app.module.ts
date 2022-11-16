@@ -45,7 +45,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
-import { SharedApplicationOrchestrationEffectsDataAccess } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
@@ -197,7 +197,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
-    SharedApplicationOrchestrationEffectsDataAccess,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

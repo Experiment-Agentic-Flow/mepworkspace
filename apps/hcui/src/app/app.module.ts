@@ -144,7 +144,7 @@ import {
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedApplicationOrchestrationEffectsDataAccess } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
@@ -552,7 +552,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedLegacyUiModule,
-    SharedApplicationOrchestrationEffectsDataAccess,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
