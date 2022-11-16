@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse, ModalUrlService, TranslationUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -100,7 +100,8 @@ export class AppComponent implements OnInit {
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
     private stateService: StateService,
-    private multiWindowService: MultiWindowService
+    private multiWindowService: MultiWindowService,
+    private estimatesFacade: EstimatesFacade
   ) {
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
@@ -279,10 +280,10 @@ export class AppComponent implements OnInit {
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       this.showEstimateHeader(estimate);
     });
-
-    this.stateService.selectedEstimateItem$.subscribe((estimateItem) => {
+    
+    this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
       if(this.location.path().match(this.drawingsURL)){
-        this.multiWindowService.name = estimateItem.estimateId;
+        this.multiWindowService.name = id;
       }
     });
 
