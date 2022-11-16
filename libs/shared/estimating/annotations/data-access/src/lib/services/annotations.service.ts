@@ -168,7 +168,7 @@ export class AnnotationsService {
       drawingId: drawingId,
     };
 
-    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/xlsxexport`, body, {
+    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
       responseType: 'blob',
     });
   }

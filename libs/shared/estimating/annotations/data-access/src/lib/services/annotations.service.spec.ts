@@ -390,9 +390,9 @@ describe('AnnotationsService', () => {
   });
 
   describe('getMeasurementReportData', () => {
-    it('should call the annotations service to get measurement report by drawing id and specific data', () => {
+    it('should call the measurement report service to get the measurement report', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      const uri = 'http://annotations.service/annotationservice';
+      const uri = 'http://measurement.report.service/measurementreport';
       config.measurementReportURI = uri;
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
