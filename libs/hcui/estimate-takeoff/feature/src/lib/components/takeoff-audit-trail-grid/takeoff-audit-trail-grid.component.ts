@@ -157,6 +157,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((isSplitPriceLaborEnabled) => {
+      if (isSplitPriceLaborEnabled) {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (column) => column.dataField !== this.auditTrailGridColumnDefinition.pricePerUnit.dataField
+        );
+      } else {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (column) => column.dataField !== this.auditTrailGridColumnDefinition.priceUnit.dataField 
+            && column.dataField !== this.auditTrailGridColumnDefinition.laborUnit.dataField
+        );
+      }
+    });
   }
 
   private prepareGridToolBar() {
