@@ -20,15 +20,15 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
   {
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
     //Annotation Properties Data - Imperial
-    ArrowImperial annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<ArrowImperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[0];
-    ArrowImperial annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<ArrowImperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[1];
+    Imperial annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[0];
+    Imperial annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[1];
 
     //Annotation Properties Data - Metric
-    ArrowMetric annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<ArrowMetric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[0];
-    ArrowMetric annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<ArrowMetric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[1];
+    Metric annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[0];
+    Metric annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[1];
     
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -65,13 +65,17 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void WhenTheEstimatorDrawsAArrowAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord
       };
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "ClickAndDrag", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "Click", xyCoords);
     }
 
     [Then(@"the estimator validates the arrow annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -113,9 +117,14 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void WhenTheEstimatorDrawsAArrowAnnotationOnCustomLayerWithCustomStyle()
     {
      int[] xyCoords = {
-       xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-       xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-     };
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord
+      };
+     
      _leftHandNavigationPanelPage.ClickSettingsLink();
      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
      _settingsStyleHelper.CreateNewStyleWithParameters();
@@ -126,7 +135,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
      _canvasLayerHelper.SelectLayerByNameFromDropdown();
      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-     _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "ClickAndDrag", xyCoords);
+     _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "Click", xyCoords);
     }
 
     [Then(@"the estimator validates the arrow annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
