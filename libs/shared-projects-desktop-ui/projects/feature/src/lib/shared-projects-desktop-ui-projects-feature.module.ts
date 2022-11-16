@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
@@ -44,6 +44,7 @@ export const projectRoutes: Route[] = [
   ],
   declarations: [ProjectsComponent, ManageProcurementProjectComponent],
   providers: [
+    DatePipe,
     {
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
