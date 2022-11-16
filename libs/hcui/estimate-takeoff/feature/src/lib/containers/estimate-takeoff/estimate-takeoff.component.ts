@@ -32,9 +32,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return (
-          hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/
-        );
+        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
 
