@@ -16,7 +16,7 @@ export class LabEqTradeService extends CrudService {
   LabEqTradess: Array<LabEqTradeDto> = [];
 
   constructor(http: HttpClient, @Inject(LaborEquipTradesConfig) public env: LaborEquipTradesConfig) {
-    super(env.laborEquipTradesURI, 'labeqtrade', http);
+    super(env.laborEquipTradesURI, 'trade', http);
   }
 
   getAllLabEqTrades(): Observable<LabEqTradeDto[]> {

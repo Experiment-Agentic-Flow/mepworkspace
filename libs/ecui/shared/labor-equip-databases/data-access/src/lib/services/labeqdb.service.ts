@@ -15,7 +15,7 @@ import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 export class LabEqDbService extends CrudService {
 
   constructor(http: HttpClient, @Inject(LaborEquipDatabasesConfig) public env: LaborEquipDatabasesConfig) {
-    super(env.laborEquipDatabasesURI, 'labeqdb', http);
+    super(env.laborEquipDatabasesURI, 'db', http);
   }
 
   getAllLabEqDbs(): Observable<LabEqDbDto[]> {

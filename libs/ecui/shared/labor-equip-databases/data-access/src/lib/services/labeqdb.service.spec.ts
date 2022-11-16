@@ -42,7 +42,7 @@ describe(LabEqDbService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/labeqdb/`);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/`);
     testRequest.flush(costLibrary);
 
     expect(results).toBeDefined();
@@ -53,7 +53,7 @@ describe(LabEqDbService.name, () => {
     expect(results[0][1].id).toBe('2');
     expect(results[0][1].name).toBe('Test 2');
     expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/`);
   });
 
   it('should check duplicateLabEqDb', () => {
@@ -66,7 +66,7 @@ describe(LabEqDbService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/labeqdb/${LabEqDb.id}/duplicate`);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/${LabEqDb.id}/duplicate`);
     testRequest.flush(LabEqDb);
 
     expect(results).toBeDefined();
@@ -74,7 +74,7 @@ describe(LabEqDbService.name, () => {
     expect(results[0].id).toBe('1');
     expect(results[0].name).toBe('duplicate');
     expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/${LabEqDb.id}/duplicate`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/${LabEqDb.id}/duplicate`);
   });
 
   it('should check getExisitingLabEqDbData', () => {
@@ -88,14 +88,14 @@ describe(LabEqDbService.name, () => {
       results.push(result);
     })
 
-    const testRequest1 = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/labeqdb/ValidateLabEqDbChange/${LabEqDb1.name}`);
+    const testRequest1 = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/ValidateLabEqDbChange/${LabEqDb1.name}`);
     testRequest1.flush(LabEqDb1);
 
     service.getExisitingLabEqDbData(LabEqDb2.name, LabEqDb2.id).subscribe(result => {
       results.push(result);
     })
 
-    const testRequest2 = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/labeqdb/ValidateLabEqDbChange/${LabEqDb2.name}/${LabEqDb2.id}`);
+    const testRequest2 = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/ValidateLabEqDbChange/${LabEqDb2.name}/${LabEqDb2.id}`);
     testRequest2.flush(LabEqDb2);
 
     expect(results).toBeDefined();
@@ -108,10 +108,10 @@ describe(LabEqDbService.name, () => {
     expect(results[1].name).toBe('oldLabEqDbText');
 
     expect(testRequest1.request.method).toEqual('GET');
-    expect(testRequest1.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/ValidateLabEqDbChange/${LabEqDb1.name}`);
+    expect(testRequest1.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/ValidateLabEqDbChange/${LabEqDb1.name}`);
 
     expect(testRequest2.request.method).toEqual('GET');
-    expect(testRequest2.request.url).toEqual(`${config.laborEquipDatabasesURI}/labeqdb/ValidateLabEqDbChange/${LabEqDb2.name}/${LabEqDb2.id}`);
+    expect(testRequest2.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/ValidateLabEqDbChange/${LabEqDb2.name}/${LabEqDb2.id}`);
   });
 
   it('should check hardDeleteLabEqDb', () => {
