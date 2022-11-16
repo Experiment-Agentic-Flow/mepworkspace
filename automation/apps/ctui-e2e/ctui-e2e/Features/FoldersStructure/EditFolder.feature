@@ -5,10 +5,11 @@ Scenario: Edit folder in the structure
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded
   And the estimator adds a folder
-  And enter valid data and click on create button
+  And the estimator enter valid data
+  And the estimator clicks on create button
   And the estimator selects folder
 	When the estimator edits folder name
-  And the estimator updates data in the fields and click on save button
+  And the estimator updates data and clicks on save button
 	Then the folder name is updated in the folders structure
 
   Examples:
@@ -27,10 +28,11 @@ Scenario: Cancel edit folder in the structure
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded
   And the estimator adds a folder
-  And enter valid data and click on create button
+  And the estimator enter valid data
+  And the estimator clicks on create button
   And the estimator selects folder
 	When the estimator edits folder name
-  And the estimator updates data in the fields and click on cancel button
+  And the estimator updates data and clicks on cancel button
 	Then the folder name is not updated in the folders structure
 
   Examples:
