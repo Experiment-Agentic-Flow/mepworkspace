@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-estimates-feature",
   "projectType": "library",
-  "root": "libs/ecui/shared/estimates/feature",
   "sourceRoot": "libs/ecui/shared/estimates/feature/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -21,7 +21,7 @@
         "tsConfig": "libs/ecui/shared/estimates/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/estimates/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-estimates-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-estimates-feature"]
     }
   },
   "generators": {

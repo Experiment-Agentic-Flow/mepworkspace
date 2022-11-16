@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-entity-details",
   "projectType": "library",
-  "root": "libs/teklamep/shared/entity-details",
   "sourceRoot": "libs/teklamep/shared/entity-details/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/shared/entity-details/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/entity-details/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-entity-details"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-entity-details"]
     }
   },
   "generators": {

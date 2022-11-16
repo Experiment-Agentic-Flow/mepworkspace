@@ -1,5 +1,5 @@
 {
-  "root": "apps/elementselector-e2e",
+  "name": "elementselector-e2e",
   "sourceRoot": "apps/elementselector-e2e/src",
   "projectType": "application",
   "tags": [],

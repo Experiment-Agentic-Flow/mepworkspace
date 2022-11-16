@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-shared-state",
   "projectType": "library",
-  "root": "libs/teklamep/shared/state",
   "sourceRoot": "libs/teklamep/shared/state/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/shared/state/**/*.ts",
-          "libs/teklamep/shared/state/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/shared/state/**/*.ts", "libs/teklamep/shared/state/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/teklamep/shared/state/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/state/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-state"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-state"]
     }
   },
   "generators": {

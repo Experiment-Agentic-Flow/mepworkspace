@@ -28,7 +28,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
@@ -147,7 +146,7 @@ describe('AnnotationEffects', () => {
     toolsService = MockService(ToolsService);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },

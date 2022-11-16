@@ -2,10 +2,8 @@ import * as CloseoutActions from './closeout.actions';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { CloseoutService } from '../services/closeout.service';
-import { DataPersistence } from '@nrwl/angular';
 import { EffectsModule } from '@ngrx/effects';
 import { LaborSection } from './closeout.reducer';
-import { NxModule } from '@nrwl/angular';
 import { Observable, of, throwError } from 'rxjs';
 import { StoreModule } from '@ngrx/store';
 import { TestBed } from '@angular/core/testing';
@@ -203,10 +201,9 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
-        DataPersistence,
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockActions(() => actions),

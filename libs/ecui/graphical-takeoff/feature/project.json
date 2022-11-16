@@ -1,6 +1,6 @@
 {
+  "name": "ecui-graphical-takeoff-feature",
   "projectType": "library",
-  "root": "libs/ecui/graphical-takeoff/feature",
   "sourceRoot": "libs/ecui/graphical-takeoff/feature/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/ecui/graphical-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/graphical-takeoff/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/ecui-graphical-takeoff-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/ecui-graphical-takeoff-feature"]
     }
   },
   "generators": {

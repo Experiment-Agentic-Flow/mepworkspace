@@ -4,7 +4,6 @@ import { HttpClientModule } from '@angular/common/http';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
 
 import { SystemwbsesEffects } from './systemwbses.effects';
 import { SystemwbsesFacade } from './systemwbses.facade';
@@ -105,7 +104,7 @@ describe('SystemwbsesFacade', () => {
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });

@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-search-bar",
   "projectType": "library",
-  "root": "libs/teklamep/shared/search-bar",
   "sourceRoot": "libs/teklamep/shared/search-bar/src",
   "prefix": "mep",
   "targets": {
@@ -17,7 +17,7 @@
         "tsConfig": "libs/teklamep/shared/search-bar/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/search-bar/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-search-bar"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-search-bar"]
     }
   },
   "generators": {

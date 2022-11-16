@@ -6,7 +6,6 @@ import { QCEffects } from './quick-connector-shell.effects';
 import { Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { NxModule } from '@nrwl/angular';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -39,7 +38,7 @@ describe('QCEffects', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, NxModule.forRoot(), EffectsModule.forRoot([])],
+      imports: [HttpClientTestingModule, TranslocoTestingModule, , EffectsModule.forRoot([])],
       providers: [
         QCEffects,
         SolutionService,

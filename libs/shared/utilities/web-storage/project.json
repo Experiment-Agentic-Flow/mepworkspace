@@ -1,4 +1,5 @@
 {
+  "name": "shared-utilities-web-storage",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/web-storage/src",
@@ -17,7 +18,7 @@
         "tsConfig": "libs/shared/utilities/web-storage/tsconfig.spec.json",
         "karmaConfig": "libs/shared/utilities/web-storage/karma.conf.js"
       },
-      "outputs": ["testreports/shared-utilities-web-storage"]
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-web-storage"]
     }
   },
   "generators": {

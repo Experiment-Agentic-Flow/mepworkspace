@@ -1,6 +1,6 @@
 {
+  "name": "hcui-legacy-picklist-feature",
   "projectType": "library",
-  "root": "libs/hcui/legacy/picklist/feature",
   "sourceRoot": "libs/hcui/legacy/picklist/feature/src",
   "prefix": "mep",
   "targets": {
@@ -17,7 +17,7 @@
         "tsConfig": "libs/hcui/legacy/picklist/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/picklist/feature/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-picklist-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-picklist-feature"]
     }
   },
   "generators": {

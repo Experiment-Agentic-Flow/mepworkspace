@@ -1,5 +1,5 @@
 {
-  "root": "libs/shared/legacy/logger",
+  "name": "shared-legacy-logger",
   "sourceRoot": "libs/shared/legacy/logger/src",
   "projectType": "library",
   "prefix": "hcworkspace",
@@ -11,7 +11,7 @@
         "tsConfig": "libs/shared/legacy/logger/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/logger/karma.conf.js"
       },
-      "outputs": ["testreports/shared-legacy-logger"]
+      "outputs": ["{workspaceRoot}/testreports/shared-legacy-logger"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

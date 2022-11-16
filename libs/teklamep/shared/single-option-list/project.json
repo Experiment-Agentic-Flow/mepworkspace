@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-single-option-list",
   "projectType": "library",
-  "root": "libs/teklamep/shared/single-option-list",
   "sourceRoot": "libs/teklamep/shared/single-option-list/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/shared/single-option-list/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/single-option-list/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-single-option-list"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-single-option-list"]
     }
   },
   "generators": {

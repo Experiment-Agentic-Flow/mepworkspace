@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-search-feature",
   "projectType": "library",
-  "root": "libs/shared/content-search/feature",
   "sourceRoot": "libs/shared/content-search/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/content-search/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content-search/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-search-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-search-feature"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:feature"
-  ]
+  "tags": ["scope:shared", "type:feature"]
 }

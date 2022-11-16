@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { UnitsEffects } from './units.effects';
 import {
   UnitOfMeasureAndMetadataError,
@@ -44,10 +42,9 @@ describe('UnitsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         UnitsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: UnitService, useFactory: () => unitServiceStub },
       ],

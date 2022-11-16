@@ -1,16 +1,13 @@
 {
+  "name": "hcui-item-manager-feature",
   "projectType": "library",
-  "root": "libs/hcui/item-manager/feature",
   "sourceRoot": "libs/hcui/item-manager/feature/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/item-manager/feature/**/*.ts",
-          "libs/hcui/item-manager/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/item-manager/feature/**/*.ts", "libs/hcui/item-manager/feature/**/*.html"]
       }
     },
     "test": {
@@ -19,23 +16,14 @@
         "main": "libs/hcui/item-manager/feature/src/test.ts",
         "tsConfig": "libs/hcui/item-manager/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/item-manager/feature/karma.conf.js",
-        "styles": [
-          "apps/hcui/src/styles.scss"
-        ],
+        "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/hcui/src/styles"
-          ]
+          "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": [
-        "testreports/hcui-item-manager-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-item-manager-feature"]
     }
   },
   "generators": {},
-  "tags": [
-    "scope:hcui",
-    "type:feature"
-  ]
+  "tags": ["scope:hcui", "type:feature"]
 }

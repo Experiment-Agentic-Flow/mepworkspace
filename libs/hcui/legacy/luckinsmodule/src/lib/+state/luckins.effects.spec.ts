@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
@@ -38,7 +37,7 @@ describe('LuckinsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LuckinsEffects,
         { provide: LuckinsConfig, useValue: {} },

@@ -1,6 +1,6 @@
 {
+  "name": "shared-user-interface-mep-grid",
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-grid",
   "sourceRoot": "libs/shared/user-interface/mep-grid/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/user-interface/mep-grid/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-grid/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-user-interface-mep-grid"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-grid"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }

@@ -1,6 +1,6 @@
 {
+  "name": "hcui-automatic-fittings-data-access",
   "projectType": "library",
-  "root": "libs/hcui/automatic-fittings/data-access",
   "sourceRoot": "libs/hcui/automatic-fittings/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/hcui/automatic-fittings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/automatic-fittings/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-automatic-fittings-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-automatic-fittings-data-access"]
     }
   },
   "generators": {

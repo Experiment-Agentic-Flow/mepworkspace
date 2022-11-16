@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-labor-equip-databases-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/labor-equip-databases/data-access",
   "sourceRoot": "libs/ecui/shared/labor-equip-databases/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/labor-equip-databases/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/labor-equip-databases/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-labor-equip-databases-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-labor-equip-databases-data-access"]
     }
   },
   "generators": {

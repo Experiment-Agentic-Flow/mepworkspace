@@ -1,5 +1,5 @@
 {
-  "root": "libs/ecui/twine-persist",
+  "name": "ecui-twine-persist",
   "sourceRoot": "libs/ecui/twine-persist/src",
   "projectType": "library",
   "prefix": "mep",
@@ -11,7 +11,7 @@
         "tsConfig": "libs/ecui/twine-persist/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twine-persist/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-twine-persist"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-twine-persist"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

@@ -1,5 +1,5 @@
 {
-  "root": "libs/hcui/legacy/luckinsmodule",
+  "name": "hcui-legacy-luckinsmodule",
   "sourceRoot": "libs/hcui/legacy/luckinsmodule/src",
   "projectType": "library",
   "prefix": "hcworkspace",
@@ -11,7 +11,7 @@
         "tsConfig": "libs/hcui/legacy/luckinsmodule/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/luckinsmodule/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-luckinsmodule"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-luckinsmodule"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

@@ -1,16 +1,13 @@
 {
+  "name": "hcui-summary-data-access",
   "projectType": "library",
-  "root": "libs/hcui/summary/data-access",
   "sourceRoot": "libs/hcui/summary/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/summary/data-access/**/*.ts",
-          "libs/hcui/summary/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/summary/data-access/**/*.ts", "libs/hcui/summary/data-access/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/hcui/summary/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/summary/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-summary-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-summary-data-access"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

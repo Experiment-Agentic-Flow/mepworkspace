@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-contentbrowser-util",
   "projectType": "library",
-  "root": "libs/teklamep/contentbrowser/util",
   "sourceRoot": "libs/teklamep/contentbrowser/util/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/contentbrowser/util/**/*.ts",
-          "libs/teklamep/contentbrowser/util/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/contentbrowser/util/**/*.ts", "libs/teklamep/contentbrowser/util/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-contentbrowser-util"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-contentbrowser-util"]
     }
   },
   "generators": {

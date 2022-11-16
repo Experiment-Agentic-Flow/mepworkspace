@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -72,7 +71,7 @@ describe('GraphicalTakeoffEffects', () => {
     const toolsServiceStub = MockService(ToolsService);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), TranslocoTestingModule],
+      imports: [, TranslocoTestingModule],
       providers: [
         GraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },

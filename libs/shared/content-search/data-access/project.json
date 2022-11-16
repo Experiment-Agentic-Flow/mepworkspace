@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-search-data-access",
   "projectType": "library",
-  "root": "libs/shared/content-search/data-access",
   "sourceRoot": "libs/shared/content-search/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/content-search/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content-search/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-search-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-search-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

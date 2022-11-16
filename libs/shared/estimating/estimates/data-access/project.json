@@ -1,6 +1,6 @@
 {
+  "name": "shared-estimating-estimates-data-access",
   "projectType": "library",
-  "root": "libs/shared/estimating/estimates/data-access",
   "sourceRoot": "libs/shared/estimating/estimates/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/estimates/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/estimates/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-estimates-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-estimates-data-access"]
     }
   },
   "generators": {

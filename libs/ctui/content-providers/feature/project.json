@@ -1,6 +1,6 @@
 {
+  "name": "ctui-content-providers-feature",
   "projectType": "library",
-  "root": "libs/ctui/content-providers/feature",
   "sourceRoot": "libs/ctui/content-providers/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ctui/content-providers/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/ctui-content-providers-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/ctui-content-providers-feature"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:ctui",
-    "type:feature"
-  ]
+  "tags": ["scope:ctui", "type:feature"]
 }

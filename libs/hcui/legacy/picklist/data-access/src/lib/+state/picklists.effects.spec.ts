@@ -3,8 +3,6 @@ import { of, ReplaySubject } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
@@ -52,10 +50,9 @@ describe('PicklistsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         PicklistsEffects,
-        DataPersistence,
         { provide: PicklistService, useFactory: () => picklistServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },

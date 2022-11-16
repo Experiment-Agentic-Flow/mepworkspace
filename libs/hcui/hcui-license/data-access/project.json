@@ -1,6 +1,6 @@
 {
+  "name": "hcui-hcui-license-data-access",
   "projectType": "library",
-  "root": "libs/hcui/hcui-license/data-access",
   "sourceRoot": "libs/hcui/hcui-license/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/hcui/hcui-license/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/hcui-license/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui/hcui-license/data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui/hcui-license/data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

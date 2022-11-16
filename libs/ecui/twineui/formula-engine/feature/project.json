@@ -1,6 +1,6 @@
 {
+  "name": "ecui-twineui-formula-engine-feature",
   "projectType": "library",
-  "root": "libs/ecui/twineui/formula-engine/feature",
   "sourceRoot": "libs/ecui/twineui/formula-engine/feature/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/formula-engine/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/formula-engine/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-formula-engine-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-formula-engine-feature"]
     }
   },
   "generators": {}

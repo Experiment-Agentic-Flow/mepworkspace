@@ -3,8 +3,6 @@ import { of, Observable } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { hot, cold } from 'jasmine-marbles';
 import { LicenseEffects } from './license.effects';
 import {
@@ -61,10 +59,9 @@ describe('LicenseEffects', () => {
     const EstimateServiceStub: EstimateService = <any>{};
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         LicenseEffects,
-        DataPersistence,
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         { provide: EstimateService, useFactory: () => EstimateServiceStub },

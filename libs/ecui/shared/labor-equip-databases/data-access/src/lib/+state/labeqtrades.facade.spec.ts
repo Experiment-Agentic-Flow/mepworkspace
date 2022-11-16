@@ -5,8 +5,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { LabEqTradesEffects } from './labeqtrades.effects';
 import { LabEqTradesFacade } from './labeqtrades.facade';
 
@@ -62,7 +60,7 @@ describe('LabEqTradesFacade', () => {
       class CustomFeatureModule { }
 
       @NgModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule,RouterTestingModule] });

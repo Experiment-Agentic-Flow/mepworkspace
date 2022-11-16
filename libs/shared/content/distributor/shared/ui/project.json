@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-distributor-shared-ui",
   "projectType": "library",
-  "root": "libs/shared/content/distributor/shared/ui",
   "sourceRoot": "libs/shared/content/distributor/shared/ui/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/content/distributor/shared/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/distributor/shared/ui/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-distributor-shared-ui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-shared-ui"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }

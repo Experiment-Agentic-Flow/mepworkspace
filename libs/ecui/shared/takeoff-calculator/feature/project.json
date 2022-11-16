@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-takeoff-calculator-feature",
   "projectType": "library",
-  "root": "libs/ecui/shared/takeoff-calculator/feature",
   "sourceRoot": "libs/ecui/shared/takeoff-calculator/feature/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/takeoff-calculator/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/takeoff-calculator/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-takeoff-calculator-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-takeoff-calculator-feature"]
     }
   },
   "generators": {

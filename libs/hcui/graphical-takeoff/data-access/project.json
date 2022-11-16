@@ -1,6 +1,6 @@
 {
+  "name": "hcui-graphical-takeoff-data-access",
   "projectType": "library",
-  "root": "libs/hcui/graphical-takeoff/data-access",
   "sourceRoot": "libs/hcui/graphical-takeoff/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/graphical-takeoff/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-graphical-takeoff-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-graphical-takeoff-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

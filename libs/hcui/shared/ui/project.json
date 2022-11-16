@@ -1,16 +1,13 @@
 {
+  "name": "hcui-shared-ui",
   "projectType": "library",
-  "root": "libs/hcui/shared/ui",
   "sourceRoot": "libs/hcui/shared/ui/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/shared/ui/**/*.ts",
-          "libs/hcui/shared/ui/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/shared/ui/**/*.ts", "libs/hcui/shared/ui/**/*.html"]
       }
     },
     "test": {
@@ -19,18 +16,12 @@
         "main": "libs/hcui/shared/ui/src/test.ts",
         "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/shared/ui/karma.conf.js",
-        "styles": [
-          "apps/hcui/src/styles.scss"
-        ],
+        "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/hcui/src/styles"
-          ]
+          "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": [
-        "testreports/hcui-shared-ui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-shared-ui"]
     }
   },
   "generators": {
@@ -38,8 +29,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:ui"
-  ]
+  "tags": ["scope:hcui", "type:ui"]
 }

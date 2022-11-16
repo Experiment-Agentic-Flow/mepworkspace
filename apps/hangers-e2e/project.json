@@ -1,5 +1,5 @@
 {
-  "root": "apps/hangers-e2e",
+  "name": "hangers-e2e",
   "sourceRoot": "apps/hangers-e2e/src",
   "projectType": "application",
   "targets": {
@@ -27,10 +27,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/hangers-e2e/**/*.ts",
-          "apps/hangers-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/hangers-e2e/**/*.ts", "apps/hangers-e2e/**/*.html"]
       }
     }
   },

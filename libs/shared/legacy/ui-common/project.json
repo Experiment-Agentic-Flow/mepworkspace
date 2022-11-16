@@ -1,5 +1,5 @@
 {
-  "root": "libs/shared/legacy/ui-common",
+  "name": "shared-legacy-ui-common",
   "sourceRoot": "libs/shared/legacy/ui-common/src",
   "projectType": "library",
   "prefix": "hcworkspace",
@@ -11,7 +11,7 @@
         "tsConfig": "libs/shared/legacy/ui-common/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/ui-common/karma.conf.js"
       },
-      "outputs": ["testreports/shared-legacy-ui-common"]
+      "outputs": ["{workspaceRoot}/testreports/shared-legacy-ui-common"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

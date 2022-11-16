@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-distributor-management-data-access",
   "projectType": "library",
-  "root": "libs/shared/content/distributor/management/data-access",
   "sourceRoot": "libs/shared/content/distributor/management/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -21,9 +21,7 @@
         "karmaConfig": "libs/shared/content/distributor/management/data-access/karma.conf.js",
         "codeCoverageExclude": []
       },
-      "outputs": [
-        "testreports/shared-content-distributor-management-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-management-data-access"]
     }
   },
   "generators": {
@@ -31,8 +29,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

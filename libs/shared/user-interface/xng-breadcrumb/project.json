@@ -1,4 +1,5 @@
 {
+  "name": "shared-user-interface-xng-breadcrumb",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/xng-breadcrumb/src",
   "prefix": "hcworkspace",

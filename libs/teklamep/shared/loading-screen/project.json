@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-loading-screen",
   "projectType": "library",
-  "root": "libs/teklamep/shared/loading-screen",
   "sourceRoot": "libs/teklamep/shared/loading-screen/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -19,14 +19,9 @@
         "main": "libs/teklamep/shared/loading-screen/src/test.ts",
         "tsConfig": "libs/teklamep/shared/loading-screen/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-shared-loading-screen"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-loading-screen"]
     }
   },
   "generators": {

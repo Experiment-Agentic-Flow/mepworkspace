@@ -1,6 +1,6 @@
 {
+  "name": "shared-user-interface-mep-navigation-breadcrumbs",
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-navigation-breadcrumbs",
   "sourceRoot": "libs/shared/user-interface/mep-navigation-breadcrumbs/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/karma.conf.js"
       },
-      "outputs": ["testreports//shared-user-interface-mep-navigation-breadcrumbs"]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-navigation-breadcrumbs"]
     }
   },
   "generators": {

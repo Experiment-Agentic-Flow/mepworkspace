@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
@@ -20,7 +19,7 @@ let logsFacade: LogsFacade = <any>{
 describe('UserSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         UserSettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },

@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-elementselector-shell",
   "projectType": "library",
-  "root": "libs/teklamep/elementselector/shell",
   "sourceRoot": "libs/teklamep/elementselector/shell/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -19,14 +19,9 @@
         "main": "libs/teklamep/elementselector/shell/src/test.ts",
         "tsConfig": "libs/teklamep/elementselector/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/elementselector/shell/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-elementselector-shell"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-elementselector-shell"]
     }
   },
   "generators": {

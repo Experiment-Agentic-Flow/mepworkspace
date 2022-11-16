@@ -1,6 +1,6 @@
 {
+  "name": "hcui-item-manager-data-access",
   "projectType": "library",
-  "root": "libs/hcui/item-manager/data-access",
   "sourceRoot": "libs/hcui/item-manager/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,14 +20,9 @@
         "tsConfig": "libs/hcui/item-manager/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/item-manager/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-item-manager-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-item-manager-data-access"]
     }
   },
   "generators": {},
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

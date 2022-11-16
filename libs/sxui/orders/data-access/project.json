@@ -1,6 +1,6 @@
 {
+  "name": "sxui-orders-data-access",
   "projectType": "library",
-  "root": "libs/sxui/orders/data-access",
   "sourceRoot": "libs/sxui/orders/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -17,7 +17,7 @@
         "tsConfig": "libs/sxui/orders/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/orders/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/sxui-orders-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/sxui-orders-data-access"]
     }
   },
   "generators": {

@@ -1,5 +1,5 @@
 {
-  "root": "apps/ctui-e2e",
+  "name": "ctui-e2e",
   "projectType": "application",
   "targets": {
     "e2e": {
@@ -17,15 +17,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ctui-e2e/**/*.ts",
-          "apps/ctui-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ctui-e2e/**/*.ts", "apps/ctui-e2e/**/*.html"]
       }
     }
   },
   "tags": [],
-  "implicitDependencies": [
-    "ctui"
-  ]
+  "implicitDependencies": ["ctui"]
 }

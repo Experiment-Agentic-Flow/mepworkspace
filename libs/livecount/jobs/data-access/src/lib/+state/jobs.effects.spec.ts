@@ -2,7 +2,6 @@ import { TestBed, async } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
 import { LivecountJobsEffects } from './jobs.effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LivecountJobsConfig } from '../config/jobs.config';
@@ -22,10 +21,9 @@ describe('JobsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot()],
+      imports: [HttpClientModule, ],
       providers: [
         LivecountJobsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         provideMockStore(),
         { provide: LivecountJobsConfig, useFactory: () => config },

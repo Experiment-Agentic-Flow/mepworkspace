@@ -1,6 +1,6 @@
 {
+  "name": "shared-estimating-symbol-points-data-access",
   "projectType": "library",
-  "root": "libs/shared/estimating/symbol-points/data-access",
   "sourceRoot": "libs/shared/estimating/symbol-points/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/symbol-points/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/symbol-points/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-symbol-points-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-symbol-points-data-access"]
     }
   },
   "generators": {

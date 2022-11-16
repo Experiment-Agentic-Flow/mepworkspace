@@ -13,7 +13,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
@@ -169,10 +168,9 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         DrawingsEffects,
-        DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ExportService, useFactory: () => exportService },

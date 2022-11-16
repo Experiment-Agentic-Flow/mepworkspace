@@ -9,7 +9,6 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
@@ -35,7 +34,7 @@ describe('AutocountEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), TranslocoTestingModule],
+      imports: [, TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         AutocountEffects,

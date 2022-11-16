@@ -190,7 +190,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { NxModule } from '@nrwl/angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -477,7 +476,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     DxTooltipModule,
     DxMenuModule,
     AngularSvgIconModule,
-    NxModule.forRoot(),
+    ,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     HcuiLegacyTakeoffFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),

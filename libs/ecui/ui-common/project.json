@@ -1,5 +1,5 @@
 {
-  "root": "libs/ecui/ui-common",
+  "name": "ecui-ui-common",
   "sourceRoot": "libs/ecui/ui-common/src",
   "projectType": "library",
   "prefix": "twineworkspace",
@@ -11,7 +11,7 @@
         "tsConfig": "libs/ecui/ui-common/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/ui-common/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-ui-common"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-ui-common"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

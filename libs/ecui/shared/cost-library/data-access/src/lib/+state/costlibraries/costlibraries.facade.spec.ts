@@ -5,7 +5,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { readFirst } from '@nrwl/angular/testing';
-import { NxModule } from '@nrwl/angular';
 import { of } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
@@ -62,7 +61,7 @@ describe(CostLibrariesFacade.name, () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

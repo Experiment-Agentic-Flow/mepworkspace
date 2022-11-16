@@ -1,4 +1,5 @@
 {
+  "name": "quickconnector",
   "projectType": "application",
   "generators": {
     "@nrwl/angular:component": {
@@ -177,7 +178,7 @@
         "assets": [],
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/quickconnector"]
+      "outputs": ["{workspaceRoot}/testreports/quickconnector"]
     }
   },
   "tags": []

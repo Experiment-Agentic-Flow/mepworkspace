@@ -1,6 +1,6 @@
 {
+  "name": "shared-legacy-ui",
   "projectType": "library",
-  "root": "libs/shared/legacy/ui",
   "sourceRoot": "libs/shared/legacy/ui/src",
   "prefix": "mep",
   "targets": {
@@ -17,7 +17,7 @@
         "tsConfig": "libs/shared/legacy/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/ui/karma.conf.js"
       },
-      "outputs": ["testreports/shared-legacy-ui"]
+      "outputs": ["{workspaceRoot}/testreports/shared-legacy-ui"]
     }
   },
   "generators": {

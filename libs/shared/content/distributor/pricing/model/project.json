@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-distributor-pricing-model",
   "projectType": "library",
-  "root": "libs/shared/content/distributor/pricing/model",
   "sourceRoot": "libs/shared/content/distributor/pricing/model/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/content/distributor/pricing/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/distributor/pricing/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-distributor-pricing-model"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-pricing-model"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

@@ -7,7 +7,6 @@ import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 
 import { SharedSettingsEffects } from './user-settings.effects';
@@ -32,10 +31,9 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [],
       providers: [
         SharedSettingsEffects,
-        DataPersistence,
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },

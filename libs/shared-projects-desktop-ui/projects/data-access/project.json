@@ -1,6 +1,6 @@
 {
+  "name": "shared-projects-desktop-ui-projects-data-access",
   "projectType": "library",
-  "root": "libs/shared-projects-desktop-ui/projects/data-access",
   "sourceRoot": "libs/shared-projects-desktop-ui/projects/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared-projects-desktop-ui/projects/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared-projects-desktop-ui/projects/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-projects-desktop-ui-projects-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-projects-desktop-ui-projects-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared-projects-desktop-ui",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared-projects-desktop-ui", "type:data-access"]
 }

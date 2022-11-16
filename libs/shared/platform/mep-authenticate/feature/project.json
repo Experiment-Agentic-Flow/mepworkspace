@@ -1,6 +1,6 @@
 {
+  "name": "shared-platform-mep-authenticate-feature",
   "projectType": "library",
-  "root": "libs/shared/platform/mep-authenticate/feature",
   "sourceRoot": "libs/shared/platform/mep-authenticate/feature/src",
   "prefix": "mep",
   "targets": {
@@ -24,7 +24,7 @@
       "stylePreprocessorOptions": {
         "includePaths": ["trimbleThemes/hcui"]
       },
-      "outputs": ["testreports/shared-platform-mep-authenticate-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-authenticate-feature"]
     }
   },
   "generators": {

@@ -1,16 +1,13 @@
 {
+  "name": "hcui-projects-feature",
   "projectType": "library",
-  "root": "libs/hcui/projects/feature",
   "sourceRoot": "libs/hcui/projects/feature/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/projects/feature/**/*.ts",
-          "libs/hcui/projects/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/projects/feature/**/*.ts", "libs/hcui/projects/feature/**/*.html"]
       }
     },
     "test": {
@@ -20,14 +17,9 @@
         "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/projects/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-projects-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-projects-feature"]
     }
   },
   "generators": {},
-  "tags": [
-    "scope:hcui",
-    "type:feature"
-  ]
+  "tags": ["scope:hcui", "type:feature"]
 }

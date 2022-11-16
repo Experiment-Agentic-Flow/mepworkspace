@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-cost-library-feature",
   "projectType": "library",
-  "root": "libs/ecui/shared/cost-library/feature",
   "sourceRoot": "libs/ecui/shared/cost-library/feature/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/cost-library/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/cost-library/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-cost-library-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-cost-library-feature"]
     }
   },
   "generators": {

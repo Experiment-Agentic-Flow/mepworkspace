@@ -1,6 +1,6 @@
 {
+  "name": "shared-estimating-symbol-points-model",
   "projectType": "library",
-  "root": "libs/shared/estimating/symbol-points/model",
   "sourceRoot": "libs/shared/estimating/symbol-points/model/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/symbol-points/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/symbol-points/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-symbol-points-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-symbol-points-model"]
     }
   },
   "generators": {

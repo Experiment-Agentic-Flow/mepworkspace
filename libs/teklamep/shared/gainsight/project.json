@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-shared-gainsight",
   "projectType": "library",
-  "root": "libs/teklamep/shared/gainsight",
   "sourceRoot": "libs/teklamep/shared/gainsight/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/shared/gainsight/**/*.ts",
-          "libs/teklamep/shared/gainsight/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/shared/gainsight/**/*.ts", "libs/teklamep/shared/gainsight/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/teklamep/shared/gainsight/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/gainsight/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-gainsight"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-gainsight"]
     }
   },
   "generators": {

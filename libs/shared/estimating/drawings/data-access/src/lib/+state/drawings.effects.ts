@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { DataPersistence } from '@nrwl/angular';
+import { fetch } from '@nrwl/angular';
 import { combineLatest, of } from 'rxjs';
 import {
   catchError,
@@ -100,14 +100,12 @@ import {
   UploadDrawingError,
   UploadDrawingSuccess,
 } from './drawings.actions';
-import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
-    private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
     private exportService: ExportService,
     private actions$: Actions,
@@ -426,34 +424,37 @@ export class DrawingsEffects implements OnInitEffects {
   );
 
   loadDrawingScales$ = createEffect(() =>
-    this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
-      run: (action: LoadDrawingScales, state: any) => {
-        const isMetric: boolean = state.estimates.estimateList
-          .find((x) => x.id === state.estimates.selectedId)
-          .measurementSystem.startsWith('Metric');
-        const selectedDrawingId = state.drawings.selectedId;
-        return combineLatest([
-          this.scalesService.getScalesForTenant(isMetric, selectedDrawingId),
-          this.stateService.isometricScale$,
-        ]).pipe(
-          take(1),
-          map(([data, isometricScale]) => {
-            if (isometricScale) {
-              if (isMetric) {
-                data.push(this.isometricScaleService.getIsoMetricScale());
-              } else {
-                data.push(this.isometricScaleService.getIsoScale());
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.LoadDrawingScales),
+      fetch({
+        run: (action: LoadDrawingScales, state: any) => {
+          const isMetric: boolean = state.estimates.estimateList
+            .find((x) => x.id === state.estimates.selectedId)
+            .measurementSystem.startsWith('Metric');
+          const selectedDrawingId = state.drawings.selectedId;
+          return combineLatest([
+            this.scalesService.getScalesForTenant(isMetric, selectedDrawingId),
+            this.stateService.isometricScale$,
+          ]).pipe(
+            take(1),
+            map(([data, isometricScale]) => {
+              if (isometricScale) {
+                if (isMetric) {
+                  data.push(this.isometricScaleService.getIsoMetricScale());
+                } else {
+                  data.push(this.isometricScaleService.getIsoScale());
+                }
               }
-            }
 
-            return new DrawingScalesLoaded(data);
-          })
-        );
-      },
-      onError: (action: LoadDrawingScales, error) => {
-        return new DrawingScalesLoadError(error);
-      },
-    })
+              return new DrawingScalesLoaded(data);
+            })
+          );
+        },
+        onError: (action: LoadDrawingScales, error) => {
+          return new DrawingScalesLoadError(error);
+        },
+      })
+    )
   );
 
   saveCalibratedDrawingScale$ = createEffect(() =>

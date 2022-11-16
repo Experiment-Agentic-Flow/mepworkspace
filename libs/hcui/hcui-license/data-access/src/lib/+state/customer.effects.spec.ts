@@ -6,7 +6,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { RestLicenseService } from '../services/rest-license.service';
 import {
@@ -32,10 +31,9 @@ describe('CustomerEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CustomerEffects,
-        DataPersistence,
         { provide: RestLicenseService, useFactory: () => restLicenseService },
         provideMockActions(() => actions$),
       ],

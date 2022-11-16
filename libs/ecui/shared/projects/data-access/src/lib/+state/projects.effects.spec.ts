@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { ProjectsEffects } from './projects.effects';
 import {
   LoadProjects,
@@ -82,14 +80,13 @@ describe('ProjectsEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        NxModule.forRoot(),
+        ,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         RouterTestingModule,
       ],
       providers: [
         ProjectsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: ProjectService, useFactory: () => serviceStub },
         { provide: ProjectTypeService, useFactory: () => projectTypeServiceStub },
