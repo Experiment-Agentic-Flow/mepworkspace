@@ -23,6 +23,9 @@ export class OrderListGridColumnDefinition {
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
         component: PurchaseOrderCellTemplateComponent
+      },
+      calculateSortValue: (rowData) => {
+        rowData.number.replace(/\D/g, '')
       }
     });
   }
