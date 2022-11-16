@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/application/login-orchestration/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application/login-orchestration/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-login-orchestration-data-access"]
+      "outputs": ["testreports/shared-application-login-orchestration-data-access"]
     }
   },
   "generators": {

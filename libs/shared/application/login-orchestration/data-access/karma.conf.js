@@ -13,7 +13,7 @@ module.exports = function (config) {
     },
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-login-orchestration-data-access',
+      outputDir: '../../../../../testreports/shared-application-login-orchestration-data-access',
       outputFile: 'shared-login-orchestration-data-access.xml',
     },
   });
