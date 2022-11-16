@@ -69,7 +69,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
             this.subscriptions.push(
                 this.reportService.getCommodityForecast(this.forecastReq).subscribe((x: EmbedReportViewModel) => {
                     this.embedReport(x, this.report.nativeElement);
-                }).pipe(err => {
+                }, err => {
                     this.stateService.hideModalProgress();
                     this.toastService.error("Error Loading Model. Please Try Again Later.");
                 })
@@ -104,7 +104,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
                         this.reportService.getCommodityForecast(this.forecastReq).subscribe((x: EmbedReportViewModel) => {
                             this.reportService.resetEmbedToken(element, x);
                             this.setTokenExpirationListener(x.embedToken, element);
-                        }).pipe(err => {
+                        }, err => {
                             this.toastService.error("Error Loading Model. Please Try Again Later.");
                         })
                     );
