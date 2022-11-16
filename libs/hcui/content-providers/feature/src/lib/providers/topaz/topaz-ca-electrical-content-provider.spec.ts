@@ -161,7 +161,7 @@ describe('Topaz CA Electrical Content Provider', () => {
         );
       });
 
-      it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
+      it('should display the priceQuantity column with caption as Price Unit when Price Labor Unit feature enabled', () => {
         const stateService: StateService = TestBed.inject(StateService);
         stateService.featureFlagData$ = of({
           TruEst_DEV_PriceLabourUnit: true,
@@ -171,7 +171,7 @@ describe('Topaz CA Electrical Content Provider', () => {
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'pricePerUnit',
+              dataField: 'priceQuantity',
               caption: 'contentProviders.topaz.priceUnit',
               cellTextAlign: 'left',
               allowSorting: true,

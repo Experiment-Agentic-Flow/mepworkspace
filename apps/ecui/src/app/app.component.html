@@ -92,13 +92,16 @@
               *featureToggle="item.featureName"
               id="{{ item.id }}"
               [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
-              routerLink="{{ item.link }}"
-              (click)="clickMenu(item.text)"
+              (click)="clickMenu(item.text, item.link)"
               tabindex="0"
               (keyup)="onKeyMenu($event, item.text, item.link)"
               [title]="isMenuExpanded ? '' : item.text"
             >
-              <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
+            <div style="display:inline-block;">
+              <mat-icon *ngIf="item.isMatIcon" [svgIcon]="'common:' + item.icon" class="menu-icon" style="display: grid;">
+              </mat-icon>
+              <i *ngIf="!item.isMatIcon" [ngClass]="'menu-icon ticons ticons-' + item.icon"></i>
+            </div>
               <div class="menu-link">{{ item.text }}</div>
             </div>
           </div>
@@ -106,9 +109,8 @@
         <div *ngFor="let item of menuItems">
           <div
             [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
-            routerLink="{{ item.link }}"
             id="{{ item.id }}"
-            (click)="clickMenu(item.text)"
+            (click)="clickMenu(item.text, item.link)"
             tabindex="0"
             (keyup)="onKeyMenu($event, item.text, item.link)"
             [title]="isMenuExpanded ? '' : item.text"

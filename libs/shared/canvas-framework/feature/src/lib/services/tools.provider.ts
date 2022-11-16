@@ -18,7 +18,7 @@ import { StateService } from '../application-services/state.service';
 export class ToolsProvider {
   constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
-  get zoomIn() {
+  get zoomIn(): CanvasCommand {
     return {
       id: 'canvasToolZoomIn',
       type: TOOL_TYPE.simple,
@@ -35,7 +35,7 @@ export class ToolsProvider {
     };
   }
 
-  get zoomOut() {
+  get zoomOut(): CanvasCommand {
     return {
       id: 'canvasToolZoomOut',
       type: TOOL_TYPE.simple,
@@ -52,7 +52,7 @@ export class ToolsProvider {
     };
   }
 
-  get pan() {
+  get pan(): CanvasCommand {
     return {
       id: 'canvasToolPan',
       type: TOOL_TYPE.toggle,
@@ -71,7 +71,7 @@ export class ToolsProvider {
     };
   }
 
-  get select() {
+  get select(): CanvasCommand {
     return {
       id: 'canvasToolSelect',
       type: TOOL_TYPE.toggle,
@@ -90,7 +90,7 @@ export class ToolsProvider {
     };
   }
 
-  get actualSize() {
+  get actualSize(): CanvasCommand {
     return {
       id: 'canvasToolZoomActualSize',
       type: TOOL_TYPE.simple,
@@ -105,7 +105,7 @@ export class ToolsProvider {
     };
   }
 
-  get fitToWindow() {
+  get fitToWindow(): CanvasCommand {
     return {
       id: 'canvasToolFitToWindow',
       type: TOOL_TYPE.simple,
@@ -120,7 +120,7 @@ export class ToolsProvider {
     };
   }
 
-  get rectangle() {
+  get rectangle(): CanvasCommand {
     return {
       id: 'canvasToolRectangle',
       type: TOOL_TYPE.annotation,
@@ -136,7 +136,7 @@ export class ToolsProvider {
     };
   }
 
-  get circle() {
+  get circle(): CanvasCommand {
     return {
       id: 'canvasToolCircle',
       type: TOOL_TYPE.annotation,
@@ -152,7 +152,7 @@ export class ToolsProvider {
     };
   }
 
-  get stickyNote() {
+  get stickyNote(): CanvasCommand {
     return {
       id: 'canvasToolNote',
       type: TOOL_TYPE.annotation,
@@ -168,7 +168,7 @@ export class ToolsProvider {
     };
   }
 
-  get polygon() {
+  get polygon(): CanvasCommand {
     return {
       id: 'canvasToolPolygon',
       type: TOOL_TYPE.annotation,
@@ -184,7 +184,7 @@ export class ToolsProvider {
     };
   }
 
-  get area() {
+  get area(): CanvasCommand {
     return {
       id: 'canvasToolArea',
       type: TOOL_TYPE.annotation,
@@ -200,7 +200,7 @@ export class ToolsProvider {
     };
   }
 
-  get dimensionLine() {
+  get dimensionLine(): CanvasCommand {
     return {
       id: 'canvasToolDimensionLine',
       type: TOOL_TYPE.annotation,
@@ -215,7 +215,7 @@ export class ToolsProvider {
     };
   }
 
-  get arrow() {
+  get arrow(): CanvasCommand {
     return {
       id: 'canvasToolArrow',
       type: TOOL_TYPE.annotation,
@@ -230,7 +230,7 @@ export class ToolsProvider {
     };
   }
 
-  get highlighterLine() {
+  get highlighterLine(): CanvasCommand {
     return {
       id: 'canvasHighlighterLine',
       type: TOOL_TYPE.annotation,
@@ -245,7 +245,7 @@ export class ToolsProvider {
     };
   }
 
-  get linkedView() {
+  get linkedView(): CanvasCommand {
     return {
       id: 'canvasLinkedView',
       type: TOOL_TYPE.annotation,
@@ -263,7 +263,7 @@ export class ToolsProvider {
     };
   }
 
-  get highlighter() {
+  get highlighter(): CanvasCommand {
     return {
       id: 'canvasFreeHandHighlighter',
       type: TOOL_TYPE.annotation,
@@ -297,7 +297,7 @@ export class ToolsProvider {
     };
   }
 
-  get rectangleWorkspace() {
+  get rectangleWorkspace(): CanvasCommand {
     return {
       id: 'canvasRectangleWorkspace',
       type: TOOL_TYPE.annotation,
@@ -349,7 +349,7 @@ export class ToolsProvider {
     };
   }
 
-  get polygonWorkspace() {
+  get polygonWorkspace(): CanvasCommand {
     return {
       id: 'canvasPolygonWorkspace',
       type: TOOL_TYPE.annotation,
@@ -369,7 +369,7 @@ export class ToolsProvider {
     };
   }
 
-  get pointGroup() {
+  get pointGroup(): CanvasCommand {
     return {
       id: 'canvasToolManualCount',
       type: TOOL_TYPE.annotation,
@@ -390,7 +390,7 @@ export class ToolsProvider {
     };
   }
 
-  get linkedPointGroup() {
+  get linkedPointGroup(): CanvasCommand {
     return {
       id: 'canvasToolLinkedManualCount',
       type: TOOL_TYPE.annotation,
@@ -426,7 +426,7 @@ export class ToolsProvider {
     };
   }
 
-  get connectedLine() {
+  get connectedLine(): CanvasCommand {
     return {
       id: 'canvasToolLength',
       type: TOOL_TYPE.annotation,
@@ -448,7 +448,7 @@ export class ToolsProvider {
     };
   }
 
-  get linkedConnectedLine() {
+  get linkedConnectedLine(): CanvasCommand {
     return {
       id: 'canvasToolLinkedLength',
       type: TOOL_TYPE.annotation,
@@ -469,7 +469,7 @@ export class ToolsProvider {
     };
   }
 
-  get autoCount() {
+  get autoCount(): CanvasCommand {
     return {
       id: 'canvasToolAutoCount',
       type: TOOL_TYPE.simple,
@@ -589,7 +589,7 @@ export class ToolsProvider {
     };
   }
 
-  get drawingCompare() {
+  get drawingCompare(): CanvasCommand {
     return {
       id: 'canvasDrawingCompare',
       type: TOOL_TYPE.drawing,
@@ -603,7 +603,7 @@ export class ToolsProvider {
     };
   }
 
-  get renameCurrentDrawing() {
+  get renameCurrentDrawing(): CanvasCommand {
     return {
       id: 'canvasRenameCurrentDrawing',
       type: TOOL_TYPE.drawing,
@@ -618,7 +618,7 @@ export class ToolsProvider {
     };
   }
 
-  get measurementSummary() {
+  get measurementSummary(): CanvasCommand {
     return {
       id: 'canvasMeasurementSummary',
       type: TOOL_TYPE.drawing,
@@ -632,7 +632,7 @@ export class ToolsProvider {
     };
   }
 
-  get debugTool() {
+  get debugTool(): CanvasCommand {
     return {
       id: 'canvasToolDebugTool',
       type: TOOL_TYPE.debug,
@@ -646,6 +646,21 @@ export class ToolsProvider {
     };
   }
 
+  get cancelRun(): CanvasCommand {
+    return {
+      id: 'cancelRun',
+      type: TOOL_TYPE.simple,
+      category: TOOL_CATEGORY.modes,
+      command: COMMAND.cancelRun,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.cancelRun'),
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.cancelRun,
+    };
+  }
   get copy(): CanvasCommand {
     return {
       id: 'copy',
