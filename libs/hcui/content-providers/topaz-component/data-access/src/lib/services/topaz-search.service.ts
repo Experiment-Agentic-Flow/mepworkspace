@@ -119,9 +119,15 @@ export class TopazSearchService {
       const uoms = { E: 1, C: 100, M: 1000 };
       if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {
         if (mappedData.laborUnit in uoms) {
+          mappedData.priceQuantity = uoms[mappedData.laborUnit]
           mappedData.pricePerUnit = uoms[mappedData.laborUnit].toString();
         }
       }
+      else if(!mappedData.laborUnit && !!mappedData.pricePerUnit)
+      {
+        mappedData.laborQuantity = uoms[mappedData.pricePerUnit];
+      }
+      
       if (mappedData.pricePerUnit in uoms) {
         mappedData.pricePerUnit = uoms[mappedData.pricePerUnit].toString();
       }
