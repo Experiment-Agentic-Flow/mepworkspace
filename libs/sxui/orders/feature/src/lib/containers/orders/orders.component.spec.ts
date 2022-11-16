@@ -896,6 +896,42 @@ describe('OrdersComponent', () => {
             expect(emit).toBeTruthy();
           });
         });
+
+        [
+          { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should be visible send order if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
+
+        [
+          { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should be visible save button if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
       });
 
       describe('Digital', () => {
@@ -929,14 +965,33 @@ describe('OrdersComponent', () => {
         [
           { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
           { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel },
         ].forEach((testData) => {
-          it(`should be not visible send order if the order has ${testData.order.status} status`, () => {
+          it(`should not visible send order if the order has ${testData.order.status} status`, () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of(testData.order);
             initComponent();
 
             let emit: boolean;
             const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+        });
+
+        [
+          { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should not visible save button if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
