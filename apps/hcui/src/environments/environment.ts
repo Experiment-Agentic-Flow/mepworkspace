@@ -250,7 +250,7 @@ export const environment: IEnvironment = {
   },
   get measurementReportURI() {
     return 'https://dev-services.trimbleplatform.ninja/measurementreports';
-    // return "https://localhost:50020/measurementreport";
+    // return "https://localhost:50020";
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
