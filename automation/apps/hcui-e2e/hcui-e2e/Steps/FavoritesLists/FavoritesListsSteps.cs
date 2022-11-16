@@ -3,7 +3,6 @@ using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.core;
 using Newtonsoft.Json;
-using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
