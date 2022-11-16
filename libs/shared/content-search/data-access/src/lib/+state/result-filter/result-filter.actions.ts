@@ -10,7 +10,7 @@ export const loadResultFiltersSuccess = createAction(
   props<{ filterCategories: Array<ResultFilterCategory> }>()
 );
 
-export const loadResultFiltersFailure = createAction('[Content Search] LOAD_RESULT_FILTERS_FAILUE');
+export const loadResultFiltersFailure = createAction('[Content Search] LOAD_RESULT_FILTERS_FAILURE');
 
 export const toggleResultFilterPanelOpen = createAction(
   '[Content Search] TOGGLE_RESULT_FILTER_PANEL_OPEN',

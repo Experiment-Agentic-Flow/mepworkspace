@@ -55,5 +55,13 @@
     gap: 10px;
     padding: 5px;
     border-top: 1px solid $col_gray_2;
+
+    #close-button {
+      order: 2;
+    }
+
+    #apply-button {
+      order: 1;
+    }
   }
 }
