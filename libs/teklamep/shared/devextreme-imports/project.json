@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-devextreme-imports",
   "projectType": "library",
-  "root": "libs/teklamep/shared/devextreme-imports",
   "sourceRoot": "libs/teklamep/shared/devextreme-imports/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/devextreme-imports/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-devextreme-imports"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-devextreme-imports"]
     }
   },
   "generators": {

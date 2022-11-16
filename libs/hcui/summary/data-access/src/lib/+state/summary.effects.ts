@@ -1,7 +1,7 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
-import { createEffect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { fetch, optimisticUpdate } from '@nrwl/angular';
 import { SummaryPartialState } from './summary.reducer';
 import {
   SummaryActionTypes,
@@ -38,7 +38,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable()
 export class SummaryEffects {
   constructor(
-    private dataPersistence: DataPersistence<SummaryPartialState>,
+    private actions$: Actions,
     private summaryService: SummaryService,
     private logsFacade: LogsFacade,
     private toastService: ToastService,
@@ -51,113 +51,127 @@ export class SummaryEffects {
   ) {}
 
   
-  loadSummary$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
-    run: (action: LoadSummary, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
-        take(1),
-        switchMap(([estimate, drawings]) => {
-          return this.summaryService.getSummaryWithDrawings(drawings, estimate);
-        }),
-        map((data) => new SummaryLoaded(data))
-      );
-    },
-    onError: (action: LoadSummary, error) => {
-      return new SummaryLoadError(error);
-    },
-  }));
+  loadSummary$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.LoadSummary),
+    fetch({
+      run: (action: LoadSummary, state: any) => {
+        return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
+          take(1),
+          switchMap(([estimate, drawings]) => {
+            return this.summaryService.getSummaryWithDrawings(drawings, estimate);
+          }),
+          map((data) => new SummaryLoaded(data))
+        );
+      },
+      onError: (action: LoadSummary, error) => {
+        return new SummaryLoadError(error);
+      },
+    })
+  ));
 
   
-  saveSummary$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
-    run: (_action, state: any) => this.saveSummary(state),
-    undoAction: (_action, error) => {
-      this.toastService.error(this.translocoService.translate('summary.saveSummary'));
-      return of(new SummarySaveError(error));
-    },
-  }));
+  saveSummary$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.SaveSummary),
+    optimisticUpdate({
+      run: (_action, state: any) => this.saveSummary(state),
+      undoAction: (_action, error) => {
+        this.toastService.error(this.translocoService.translate('summary.saveSummary'));
+        return of(new SummarySaveError(error));
+      }
+    })
+  ));
+
+  saveSummaryAndRefresh$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.SaveAndRefreshPage),
+    optimisticUpdate({
+      run: (_action, state: any) => this.saveSummary(state),
+      undoAction: (_action, error) => {
+        this.toastService.error(this.translocoService.translate('summary.saveSummary'));
+        return of(new SummarySaveError(error));
+      }
+    })
+  ));
+
+  applyPricingUpdate$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.ApplyPricingUpdate),
+    fetch({
+      run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
+        return this.estimatesFacade.selectedEstimate$.pipe(
+          take(1),
+          switchMap((estimate) => {
+            return this.summaryService
+              .applyPricingUpdate(estimate.id)
+              .pipe(mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.id), new LoadSummary()]));
+          })
+        );
+      },
+      onError: (action: ApplyPricingUpdate, error) => {
+        this.logsFacade.saveLog(this.translocoService.translate('summary.applyPricingUpdate'), 'error');
+        return new ApplyPricingUpdateError(error);
+      }
+    })
+  ));
+
+  vendorQuoteRequest$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.RequestVendorQuote),
+    optimisticUpdate({
+      run: (action: RequestVendorQuote, state: any) => {
+        return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
+          take(1),
+          concatMap(([selectedEstimate, drawings]) => {
+            const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
+            action.payload.id = state.estimates.selectedId;
+            action.payload.estimateName = selectedEstimate.name;
+            action.payload.tenantName = state.customer.customer.accountName;
+            action.payload.estimateId = selectedEstimate.estimateid;
+            action.payload.dueDate = selectedEstimate.dueDate;
+            action.payload.estimate = selectedEstimate;
+            action.payload.drawings = drawingsList;
+            return this.summaryService.postVendorQuote(action.payload).pipe(
+              map((data) => {
+                if (data) {
+                  this.toastService.success(
+                    this.translocoService.translate('summary.requestVendorQuote'),
+                    'summary-toast-success'
+                  );
+                  return new RequestVendorQuoteSent(data);
+                } else {
+                  console.log('RequestVendorQuote failed for estimate name: ' + action.payload.estimateName);
+                }
+              })
+            );
+          })
+        );
+      },
+      undoAction: (action: RequestVendorQuote, error) => {
+        this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
+        return of(new RequestVendorQuoteError(error));
+      },
+    })
+  ));
 
   
-  saveSummaryAndRefresh$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
-    run: (_action, state: any) => this.saveSummary(state),
-    undoAction: (_action, error) => {
-      this.toastService.error(this.translocoService.translate('summary.saveSummary'));
-      return of(new SummarySaveError(error));
-    },
-  }));
+  loadSummaryNotifications$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.LoadSummaryNotification),
+    fetch({
+      run: (action: LoadSummaryNotification, state: any) => {
+        return this.estimatesFacade.selectedEstimate$.pipe(
+          take(1),
+          switchMap((estimate) => {
+            return this.lineItemSummaryService.getNotifications(estimate.id);
+          }),
+          map((data) => new SummaryNotificationLoaded(data))
+        );
+      },
+      onError: (action: LoadSummaryNotification, error) => {
+        return new SummaryNotificationError(error);
+      },
+    })
+  ));
 
-  
-  applyPricingUpdate$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
-    run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
-      return this.estimatesFacade.selectedEstimate$.pipe(
-        take(1),
-        switchMap((estimate) => {
-          return this.summaryService
-            .applyPricingUpdate(estimate.id)
-            .pipe(mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.id), new LoadSummary()]));
-        })
-      );
-    },
-    onError: (action: ApplyPricingUpdate, error) => {
-      this.logsFacade.saveLog(this.translocoService.translate('summary.applyPricingUpdate'), 'error');
-      return new ApplyPricingUpdateError(error);
-    },
-  }));
-
-  
-  vendorQuoteRequest$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
-    run: (action: RequestVendorQuote, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
-        take(1),
-        concatMap(([selectedEstimate, drawings]) => {
-          const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
-          action.payload.id = state.estimates.selectedId;
-          action.payload.estimateName = selectedEstimate.name;
-          action.payload.tenantName = state.customer.customer.accountName;
-          action.payload.estimateId = selectedEstimate.estimateid;
-          action.payload.dueDate = selectedEstimate.dueDate;
-          action.payload.estimate = selectedEstimate;
-          action.payload.drawings = drawingsList;
-          return this.summaryService.postVendorQuote(action.payload).pipe(
-            map((data) => {
-              if (data) {
-                this.toastService.success(
-                  this.translocoService.translate('summary.requestVendorQuote'),
-                  'summary-toast-success'
-                );
-                return new RequestVendorQuoteSent(data);
-              } else {
-                console.log('RequestVendorQuote failed for estimate name: ' + action.payload.estimateName);
-              }
-            })
-          );
-        })
-      );
-    },
-    undoAction: (action: RequestVendorQuote, error) => {
-      this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
-      return of(new RequestVendorQuoteError(error));
-    },
-  }));
-
-  
-  loadSummaryNotifications$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
-    run: (action: LoadSummaryNotification, state: any) => {
-      return this.estimatesFacade.selectedEstimate$.pipe(
-        take(1),
-        switchMap((estimate) => {
-          return this.lineItemSummaryService.getNotifications(estimate.id);
-        }),
-        map((data) => new SummaryNotificationLoaded(data))
-      );
-    },
-    onError: (action: LoadSummaryNotification, error) => {
-      return new SummaryNotificationError(error);
-    },
-  }));
-
-  
-  applyPricingUpdateforEstimateLineItems$ = createEffect(() => this.dataPersistence.fetch(
-    SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems,
-    {
+  applyPricingUpdateforEstimateLineItems$ = createEffect(() => this.actions$.pipe(
+    ofType(SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems),
+    fetch({
       run: (action: ApplyPricingUpdateforEstimateLineItems, state: any) => {
         return combineLatest([
           this.estimatesFacade.selectedEstimateId$,
@@ -179,7 +193,7 @@ export class SummaryEffects {
       onError: (action: ApplyPricingUpdateforEstimateLineItems, error) => {
         return new ApplyPricingUpdateforEstimateLineItemsError(error);
       },
-    }
+    })
   ));
 
   saveSummary(state: any) {

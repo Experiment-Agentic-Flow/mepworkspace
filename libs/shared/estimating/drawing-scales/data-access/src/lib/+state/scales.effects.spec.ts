@@ -4,7 +4,6 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
 import { ScalesEffects } from './scales.effects';
 import * as ScalesActions from './scales.actions';
 import { ScalesService } from '../services/scales.service';
@@ -26,10 +25,9 @@ describe('ScalesEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ScalesEffects,
-        DataPersistence,
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: ScalesFacade, useFactory: () => scalesFacade },
         provideMockActions(() => actions$),

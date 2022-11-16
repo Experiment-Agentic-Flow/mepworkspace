@@ -1,7 +1,6 @@
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -33,7 +32,7 @@ describe('PicklistService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         PicklistService,
         { provide: PicklistDataAccessConfig, useFactory: () => config },

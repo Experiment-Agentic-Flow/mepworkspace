@@ -1,6 +1,6 @@
 {
+  "name": "hcui-legacy-takeoff-data-access",
   "projectType": "library",
-  "root": "libs/hcui/legacy/takeoff/data-access",
   "sourceRoot": "libs/hcui/legacy/takeoff/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/hcui/legacy/takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/takeoff/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-takeoff-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-takeoff-data-access"]
     }
   },
   "generators": {

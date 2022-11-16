@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-contentbrowser-shell",
   "projectType": "library",
-  "root": "libs/teklamep/contentbrowser/shell",
   "sourceRoot": "libs/teklamep/contentbrowser/shell/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/contentbrowser/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/contentbrowser/shell/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-contentbrowser-shell"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-contentbrowser-shell"]
     }
   },
   "generators": {

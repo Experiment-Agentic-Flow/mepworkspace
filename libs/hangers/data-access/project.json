@@ -1,16 +1,13 @@
 {
+  "name": "hangers-data-access",
   "projectType": "library",
-  "root": "libs/hangers/data-access",
   "sourceRoot": "libs/hangers/data-access/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hangers/data-access/**/*.ts",
-          "libs/hangers/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hangers/data-access/**/*.ts", "libs/hangers/data-access/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hangers/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hangers-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
     }
   },
   "generators": {

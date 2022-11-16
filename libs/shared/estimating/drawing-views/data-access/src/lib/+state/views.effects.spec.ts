@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 import { ViewsStateService } from '../application-services/views-state-service';

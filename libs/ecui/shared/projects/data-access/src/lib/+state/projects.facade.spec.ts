@@ -5,8 +5,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
 
@@ -63,7 +61,7 @@ describe('ProjectsFacade', () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
+          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

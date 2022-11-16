@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-systemmanager-util",
   "projectType": "library",
-  "root": "libs/teklamep/systemmanager/util",
   "sourceRoot": "libs/teklamep/systemmanager/util/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/systemmanager/util/**/*.ts",
-          "libs/teklamep/systemmanager/util/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/systemmanager/util/**/*.ts", "libs/teklamep/systemmanager/util/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/teklamep/systemmanager/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/systemmanager/util/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-systemmanager-util"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-systemmanager-util"]
     }
   },
   "generators": {

@@ -1,6 +1,6 @@
 {
+  "name": "shared-user-interface-mep-toast-util",
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-toast/util",
   "sourceRoot": "libs/shared/user-interface/mep-toast/util/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/user-interface/mep-toast/util/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-toast/util/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-mep-toast-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toast-util"]
     },
     "generators": {
       "@schematics/angular:component": {

@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-quickconnector-shell",
   "projectType": "library",
-  "root": "libs/teklamep/quickconnector/shell",
   "sourceRoot": "libs/teklamep/quickconnector/shell",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-quickconnector-shell"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-quickconnector-shell"]
     }
   },
   "generators": {

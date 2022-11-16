@@ -1,4 +1,5 @@
 {
+  "name": "shared-projects-desktop-ui",
   "sourceRoot": "apps/shared-projects-desktop-ui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -158,7 +159,7 @@
         "scripts": [],
         "assets": ["apps/shared-projects-desktop-ui/src/favicon.ico", "apps/shared-projects-desktop-ui/src/assets"]
       },
-      "outputs": ["testreports/shared-projects-desktop-ui"]
+      "outputs": ["{workspaceRoot}/testreports/shared-projects-desktop-ui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

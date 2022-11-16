@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-shared-button",
   "projectType": "library",
-  "root": "libs/teklamep/shared/button",
   "sourceRoot": "libs/teklamep/shared/button/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/shared/button/**/*.ts",
-          "libs/teklamep/shared/button/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/shared/button/**/*.ts", "libs/teklamep/shared/button/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/teklamep/shared/button/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/button/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-button"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-button"]
     }
   },
   "generators": {

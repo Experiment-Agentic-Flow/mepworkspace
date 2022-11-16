@@ -1,7 +1,7 @@
 import { EstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { fetch } from '@nrwl/angular';
 import { LicenseState } from './license.reducer';
 
 import {
@@ -31,19 +31,22 @@ import { RestLicenseService } from '../services/rest-license.service';
 @Injectable()
 export class LicenseEffects {
   loadedLicense$ = createEffect(() =>
-    this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
-      run: (action: LicenseCheckedOut, state: LicenseState) => {
-        return this.estimateService.saveConfigureMaterialsandItemsSeed().pipe(
-          map((data) => {
-            return new MaterialsAndItemsSeededTenant();
-          })
-        );
-      },
-      onError: (action: LicenseCheckedOut, error) => {
-        console.error('Error', error);
-        return new LicenseLoadError(error);
-      },
-    })
+    this.actions$.pipe(
+      ofType(LicenseActionTypes.LicenseCheckedOut),
+      fetch({
+        run: (action: LicenseCheckedOut, state: LicenseState) => {
+          return this.estimateService.saveConfigureMaterialsandItemsSeed().pipe(
+            map((data) => {
+              return new MaterialsAndItemsSeededTenant();
+            })
+          );
+        },
+        onError: (action: LicenseCheckedOut, error) => {
+          console.error('Error', error);
+          return new LicenseLoadError(error);
+        },
+      })
+    )
   );
 
   checkoutLicense$ = createEffect(() =>
@@ -135,7 +138,6 @@ export class LicenseEffects {
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<LicenseState>,
     private restLicenseService: RestLicenseService,
     private estimateService: EstimateService,
     private mepFeatureService: MepFeatureService

@@ -1,6 +1,6 @@
 {
+  "name": "sxui-orders-model",
   "projectType": "library",
-  "root": "libs/sxui/orders/model",
   "sourceRoot": "libs/sxui/orders/model/src",
   "prefix": "mep",
   "targets": {
@@ -17,7 +17,7 @@
         "tsConfig": "libs/sxui/orders/model/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/orders/model/karma.conf.js"
       },
-      "outputs": ["testreports/sxui-orders-model"]
+      "outputs": ["{workspaceRoot}/testreports/sxui-orders-model"]
     }
   },
   "generators": {

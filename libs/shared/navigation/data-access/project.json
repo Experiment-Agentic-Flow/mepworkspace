@@ -1,6 +1,6 @@
 {
+  "name": "shared-navigation-data-access",
   "projectType": "library",
-  "root": "libs/shared/navigation/data-access",
   "sourceRoot": "libs/shared/navigation/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/navigation/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/navigation/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-navigation-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-navigation-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

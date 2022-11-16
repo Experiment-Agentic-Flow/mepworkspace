@@ -76,7 +76,7 @@
     "@ngrx/entity": "14.0.2",
     "@ngrx/router-store": "14.0.2",
     "@ngrx/store": "14.0.2",
-    "@nrwl/angular": "14.7.5",
+    "@nrwl/angular": "15.0.13",
     "@technology/dbkitwrapper": "file:trimble-creator/dbkitwrapper-2.2.0.tgz",
     "@technology/dbobject": "file:trimble-creator/dbobject-1.1.0.tgz",
     "@technology/web3d": "file:trimble-creator/web3d-3.0.3856.tgz",
@@ -159,17 +159,17 @@
   "devDependencies": {
     "@angular-devkit/build-angular": "14.2.0",
     "@angular-eslint/builder": "13.1.0",
-    "@angular-eslint/eslint-plugin": "14.0.0",
-    "@angular-eslint/eslint-plugin-template": "14.0.0",
-    "@angular-eslint/template-parser": "14.0.0",
+    "@angular-eslint/eslint-plugin": "14.0.4",
+    "@angular-eslint/eslint-plugin-template": "14.0.4",
+    "@angular-eslint/template-parser": "14.0.4",
     "@angular/cli": "14.2.0",
     "@angular/compiler-cli": "14.2.2",
     "@angular/language-service": "14.2.2",
     "@ngrx/schematics": "14.0.2",
     "@ngrx/store-devtools": "14.0.2",
-    "@nrwl/cli": "14.7.5",
-    "@nrwl/eslint-plugin-nx": "14.7.5",
-    "@nrwl/workspace": "14.7.5",
+    "@nrwl/cli": "15.0.13",
+    "@nrwl/eslint-plugin-nx": "15.0.13",
+    "@nrwl/workspace": "15.0.13",
     "@playwright/test": "1.22.2",
     "@trimbleinc/modus-framework": "0.9.1",
     "@types/bootstrap": "4.3.1",
@@ -211,7 +211,7 @@
     "ng-mocks": "13.5.2",
     "ng-packagr": "14.2.0",
     "ngx-autosize": "1.8.4",
-    "nx": "^14.7.5",
+    "nx": "15.0.13",
     "popper.js": "1.15.0",
     "postcss": "8.3.9",
     "postcss-import": "14.1.0",
@@ -231,7 +231,7 @@
     "svg-inline-loader": "0.8.0",
     "ts-node": "10.9.1",
     "tsickle": "0.39.1",
-    "typescript": "4.7.2",
+    "typescript": "4.8.4",
     "webdriver-manager": "12.1.7"
   },
   "overrides": {
@@ -240,3 +240,4 @@
     }
   }
 }
+

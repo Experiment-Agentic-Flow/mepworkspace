@@ -1,16 +1,13 @@
 {
+  "name": "shared-navigation-model",
   "projectType": "library",
-  "root": "libs/shared/navigation/model",
   "sourceRoot": "libs/shared/navigation/model/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/navigation/model/**/*.ts",
-          "libs/shared/navigation/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/navigation/model/**/*.ts", "libs/shared/navigation/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/shared/navigation/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/navigation/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-navigation-model"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-navigation-model"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

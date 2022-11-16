@@ -1,16 +1,13 @@
 {
+  "name": "teklamep-systemmanager-shell",
   "projectType": "library",
-  "root": "libs/teklamep/systemmanager/shell",
   "sourceRoot": "libs/teklamep/systemmanager/shell/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/systemmanager/shell/**/*.ts",
-          "libs/teklamep/systemmanager/shell/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/systemmanager/shell/**/*.ts", "libs/teklamep/systemmanager/shell/**/*.html"]
       }
     },
     "test": {
@@ -19,14 +16,9 @@
         "main": "libs/teklamep/systemmanager/shell/src/test.ts",
         "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-systemmanager-shell"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-systemmanager-shell"]
     }
   },
   "generators": {

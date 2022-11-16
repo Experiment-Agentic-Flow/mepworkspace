@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
 import { CloseoutFacade } from './closeout.facade';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
@@ -33,7 +32,7 @@ describe('CloseoutFacade', () => {
     class CustomFeatureModule {}
 
     @NgModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
     })
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });

@@ -1,6 +1,6 @@
 {
+  "name": "shared-estimating-autocount-model",
   "projectType": "library",
-  "root": "libs/shared/estimating/autocount/model",
   "sourceRoot": "libs/shared/estimating/autocount/model/src",
   "prefix": "mep",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/autocount/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/autocount/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-autocount-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-autocount-model"]
     }
   },
   "generators": {

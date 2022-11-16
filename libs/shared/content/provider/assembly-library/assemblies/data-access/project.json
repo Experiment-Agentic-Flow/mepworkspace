@@ -1,6 +1,6 @@
 {
+  "name": "shared-content-provider-assembly-library-assemblies-data-access",
   "projectType": "library",
-  "root": "libs/shared/content/provider/assembly-library/assemblies/data-access",
   "sourceRoot": "libs/shared/content/provider/assembly-library/assemblies/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/content/provider/assembly-library/assemblies/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/provider/assembly-library/assemblies/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-provider-assembly-library-assemblies-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-provider-assembly-library-assemblies-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

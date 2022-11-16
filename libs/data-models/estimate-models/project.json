@@ -1,16 +1,13 @@
 {
+  "name": "data-models-estimate-models",
   "projectType": "library",
-  "root": "libs/data-models/estimate-models",
   "sourceRoot": "libs/data-models/estimate-models/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/data-models/estimate-models/**/*.ts",
-          "libs/data-models/estimate-models/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/data-models/estimate-models/**/*.ts", "libs/data-models/estimate-models/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
         "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
       },
-      "outputs": [
-        "testreports/estimate-models"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/estimate-models"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

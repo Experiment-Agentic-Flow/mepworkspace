@@ -1,5 +1,5 @@
 {
-  "root": "apps/quickconnector-e2e",
+  "name": "quickconnector-e2e",
   "sourceRoot": "apps/quickconnector-e2e/src",
   "projectType": "application",
   "targets": {
@@ -27,10 +27,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/quickconnector-e2e/**/*.ts",
-          "apps/quickconnector-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/quickconnector-e2e/**/*.ts", "apps/quickconnector-e2e/**/*.html"]
       }
     }
   },

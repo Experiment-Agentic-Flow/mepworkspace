@@ -6,9 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { LabEqTradesEffects } from './labeqtrades.effects';
 import {
   LoadLabEqTrades,
@@ -54,10 +51,9 @@ describe(LabEqTradesEffects.name, () => {
       duplicateLabEqTrade() { return of(); },
     };
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqTradesEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: LabEqTradeService, useFactory: () => serviceStub },
       ],

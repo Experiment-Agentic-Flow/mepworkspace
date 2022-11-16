@@ -4,7 +4,6 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
-import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -58,10 +57,9 @@ describe('LicenseEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         LicenseEffects,
-        DataPersistence,
         { provide: LicenseService, useFactory: () => licenseServiceStub },
         provideMockActions(() => actions$),
         {

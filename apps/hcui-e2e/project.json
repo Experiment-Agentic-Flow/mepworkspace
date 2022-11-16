@@ -1,5 +1,5 @@
 {
-  "root": "apps/hcui-e2e/",
+  "name": "hcui-e2e",
   "projectType": "application",
   "targets": {
     "e2e": {
@@ -22,10 +22,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/hcui-e2e//**/*.ts",
-          "apps/hcui-e2e//**/*.html"
-        ]
+        "lintFilePatterns": ["apps/hcui-e2e//**/*.ts", "apps/hcui-e2e//**/*.html"]
       }
     }
   },

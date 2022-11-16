@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-formulas-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/formulas/data-access",
   "sourceRoot": "libs/ecui/shared/formulas/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/formulas/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/formulas/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-formulas-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-formulas-data-access"]
     }
   },
   "generators": {

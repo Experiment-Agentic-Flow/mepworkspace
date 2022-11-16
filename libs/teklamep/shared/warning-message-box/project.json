@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-warning-message-box",
   "projectType": "library",
-  "root": "libs/teklamep/shared/warning-message-box",
   "sourceRoot": "libs/teklamep/shared/warning-message-box/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/teklamep/shared/warning-message-box/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/warning-message-box/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-warning-message-box"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-warning-message-box"]
     }
   },
   "generators": {

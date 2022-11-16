@@ -4,7 +4,6 @@ import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
@@ -30,7 +29,7 @@ describe('MenuHomeConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },

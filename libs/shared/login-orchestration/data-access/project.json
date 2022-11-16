@@ -1,6 +1,6 @@
 {
+  "name": "shared-login-orchestration-data-access",
   "projectType": "library",
-  "root": "libs/shared/login-orchestration/data-access",
   "sourceRoot": "libs/shared/login-orchestration/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/login-orchestration/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/login-orchestration/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-login-orchestration-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-login-orchestration-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

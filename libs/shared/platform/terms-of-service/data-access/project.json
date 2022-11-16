@@ -1,6 +1,6 @@
 {
+  "name": "shared-platform-terms-of-service-data-access",
   "projectType": "library",
-  "root": "libs/shared/platform/terms-of-service/data-access",
   "sourceRoot": "libs/shared/platform/terms-of-service/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/platform/terms-of-service/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/terms-of-service/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-platform-terms-of-service-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

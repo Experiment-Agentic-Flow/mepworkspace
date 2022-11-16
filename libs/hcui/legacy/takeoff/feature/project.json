@@ -1,5 +1,5 @@
 {
-  "root": "libs/hcui/legacy/takeoff/feature",
+  "name": "hcui-legacy-takeoff-feature",
   "sourceRoot": "libs/hcui/legacy/takeoff/feature/src",
   "projectType": "library",
   "prefix": "mep",
@@ -12,7 +12,7 @@
         "karmaConfig": "libs/hcui/legacy/takeoff/feature/karma.conf.js",
         "sourceMap": true
       },
-      "outputs": ["testreports/hcui-legacy-takeoff-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-takeoff-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

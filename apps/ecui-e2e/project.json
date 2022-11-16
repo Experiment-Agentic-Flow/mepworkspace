@@ -1,5 +1,5 @@
 {
-  "root": "apps/ecui-e2e",
+  "name": "ecui-e2e",
   "projectType": "application",
   "targets": {
     "e2e": {
@@ -17,15 +17,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ecui-e2e/**/*.ts",
-          "apps/ecui-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ecui-e2e/**/*.ts", "apps/ecui-e2e/**/*.html"]
       }
     }
   },
   "tags": [],
-  "implicitDependencies": [
-    "ecui"
-  ]
+  "implicitDependencies": ["ecui"]
 }

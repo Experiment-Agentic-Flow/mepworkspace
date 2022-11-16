@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerEffects } from './item-manager.effects';
 import * as ItemManagerActions from './item-manager.actions';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -74,7 +73,6 @@ describe('Item Manager Effects', () => {
       imports: [],
       providers: [
         ItemManagerEffects,
-        DataPersistence,
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },

@@ -5,7 +5,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 
@@ -96,7 +95,7 @@ describe('EstimatesFacade', () => {
     class CustomFeatureModule { }
 
     @NgModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [HttpClientModule, , StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
     })
     class RootModule { }
     TestBed.configureTestingModule({ imports: [RootModule] });

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { SymbolPointsService } from './symbol-points.service';
 import { SymbolPointsConfig } from '../config/symbolPointsConfig';
@@ -13,7 +12,7 @@ describe('SymbolPointsService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [SymbolPointsService, { provide: SymbolPointsConfig, useFactory: () => config }],
     });
     service = TestBed.inject(SymbolPointsService);

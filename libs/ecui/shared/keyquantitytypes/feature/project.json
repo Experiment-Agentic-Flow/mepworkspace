@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-keyquantitytypes-feature",
   "projectType": "library",
-  "root": "libs/ecui/shared/keyquantitytypes/feature",
   "sourceRoot": "libs/ecui/shared/keyquantitytypes/feature/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/keyquantitytypes/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/keyquantitytypes/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-keyquantitytypes-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-keyquantitytypes-feature"]
     }
   },
   "generators": {

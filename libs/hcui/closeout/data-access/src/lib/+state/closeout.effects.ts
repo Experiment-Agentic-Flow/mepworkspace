@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { fetch, pessimisticUpdate } from '@nrwl/angular';
 import { of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BreakdownsPayload } from '../models';
@@ -16,48 +16,53 @@ export class CloseoutEffects {
   constructor(
     private actions$: Actions,
     private closeoutFacade: CloseoutFacade,
-    private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService
   ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
-  loadLabor$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadLabor, {
-    run: (action: CloseoutActions.LoadLabor, state: any) => {
-      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-      return this.closeoutService.getLabor(stateEstimate.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.LaborLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadLabor, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadLabor');
-      return new CloseoutActions.LaborLoadError(error);
-    },
-  }));
+  loadLabor$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadLabor),
+    fetch({
+      run: (action: CloseoutActions.LoadLabor, state: any) => {
+        const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
+        return this.closeoutService.getLabor(stateEstimate.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.LaborLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadLabor, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadLabor');
+        return new CloseoutActions.LaborLoadError(error);
+      },
+    })
+  ));
 
 
-  loadTotalLabor$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadTotalLabor, {
-    run: (action: CloseoutActions.LoadTotalLabor, state: any) => {
-      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-      return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.TotalLaborLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadTotalLabor, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadLabor');
-      return new CloseoutActions.LaborLoadError(error);
-    },
-  }));
+  loadTotalLabor$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLabor),
+    fetch({
+      run: (action: CloseoutActions.LoadTotalLabor, state: any) => {
+        const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
+        return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.TotalLaborLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadTotalLabor, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadLabor');
+        return new CloseoutActions.LaborLoadError(error);
+      },
+    })
+  ));
 
 
-  loadTotalLaborUsingLineItemData$ = createEffect(() => this.dataPersistence.fetch(
-    CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData,
-    {
+  loadTotalLaborUsingLineItemData$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
+    fetch({
       run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
         const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
         return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedId, action.payload).pipe(
@@ -71,84 +76,91 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'LoadLabor');
         return new CloseoutActions.LaborLoadError(error);
       },
-    }
+    })
   ));
 
+  saveLabor$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModel),
+    pessimisticUpdate({
+      run: (action: CloseoutActions.CreateLaborPayloadModel, state: any) => {
+        const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
+        action.payload.estimateId = stateEstimates.selectedId;
+        return this.closeoutService
+          .saveLabor(action.payload)
+          .pipe(
+            concatMap((data) => [
+              new CloseoutActions.CreateLaborPayloadModelSaved(data),
+              new CloseoutActions.LoadFinalPricing(),
+            ])
+          );
+      },
+      onError: (action: CloseoutActions.CreateLaborPayloadModel, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'CreateLaborPayloadModel');
+        return new CloseoutActions.CreateEquipmentPayloadModelSaveError(error);
+      },
+    })
+  ));
 
-  saveLabor$ = createEffect(() => this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModel, {
-    run: (action: CloseoutActions.CreateLaborPayloadModel, state: any) => {
-      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-      action.payload.estimateId = stateEstimates.selectedId;
-      return this.closeoutService
-        .saveLabor(action.payload)
-        .pipe(
-          concatMap((data) => [
-            new CloseoutActions.CreateLaborPayloadModelSaved(data),
-            new CloseoutActions.LoadFinalPricing(),
-          ])
+  startReview$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.StartLabor),
+    pessimisticUpdate({
+      run: (action: CloseoutActions.StartLabor, state: any) => {
+        const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
+        const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
+        payload.estimateId = stateEstimates.selectedId;
+        switch (action.payload) {
+          case LaborSection.Direct: {
+            payload.directStarted = true;
+            break;
+          }
+          case LaborSection.Breakdown: {
+            payload.breakdownStarted = true;
+            break;
+          }
+          case LaborSection.Indirect: {
+            payload.indirectStarted = true;
+            break;
+          }
+        }
+        return this.closeoutService.saveLabor(payload).pipe(
+          map(() => {
+            return new CloseoutActions.LaborStarted(action.payload);
+          })
         );
-    },
-    onError: (action: CloseoutActions.CreateLaborPayloadModel, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateLaborPayloadModel');
-      return new CloseoutActions.CreateEquipmentPayloadModelSaveError(error);
-    },
-  }));
-
-   startReview$ = createEffect(() => this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.StartLabor, {
-    run: (action: CloseoutActions.StartLabor, state: any) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
-      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-      payload.estimateId = stateEstimates.selectedId;
-      switch (action.payload) {
-        case LaborSection.Direct: {
-          payload.directStarted = true;
-          break;
-        }
-        case LaborSection.Breakdown: {
-          payload.breakdownStarted = true;
-          break;
-        }
-        case LaborSection.Indirect: {
-          payload.indirectStarted = true;
-          break;
-        }
-      }
-      return this.closeoutService.saveLabor(payload).pipe(
-        map(() => {
-          return new CloseoutActions.LaborStarted(action.payload);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.StartLabor, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'StartLabor');
-      return new CloseoutActions.LaborStartedError(error);
-    },
-  }));
+      },
+      onError: (action: CloseoutActions.StartLabor, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'StartLabor');
+        return new CloseoutActions.LaborStartedError(error);
+      },
+    })
+  ));
   //END LABOR
 
   //BEGIN EQUIPMENT
 
-  loadEquipment$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadEquipment, {
-    run: (action: CloseoutActions.LoadEquipment, state: any) => {
-      return this.closeoutService.getEquipment(state.estimates.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.EquipmentLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadEquipment, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadEquipment');
-      return new CloseoutActions.EquipmentLoadError(error);
-    },
-  }));
+  loadEquipment$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadEquipment),
+    fetch({
+      run: (action: CloseoutActions.LoadEquipment, state: any) => {
+        return this.closeoutService.getEquipment(state.estimates.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.EquipmentLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadEquipment, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadEquipment');
+        return new CloseoutActions.EquipmentLoadError(error);
+      },
+    })
+  ));
 
-
-  saveEquipment$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel,
-    {
+  saveEquipment$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.CreateEquipmentPayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
         action.payload.estimateId = stateEstimates.selectedId;
@@ -166,31 +178,32 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'CreateEquipmentPayloadModel');
         return new CloseoutActions.CreateEquipmentPayloadModelSaveError(error);
       },
-    }
+    })
   ));
   //BEGIN EQUIPMENT
 
   //BEGIN GENERAL EXPENSE
+  loadGeneralExpenses$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense),
+    fetch({
+      run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
+        return this.closeoutService.getGeneralExpense(state.estimates.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.GeneralExpenseLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadGeneralExpense, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadGeneralExpense');
+        return new CloseoutActions.GeneralExpenseLoadError(error);
+      },
+    })
+  ));
 
-  loadGeneralExpenses$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense, {
-    run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
-      return this.closeoutService.getGeneralExpense(state.estimates.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.GeneralExpenseLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadGeneralExpense, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadGeneralExpense');
-      return new CloseoutActions.GeneralExpenseLoadError(error);
-    },
-  }));
-
-
-  saveGeneralExpense$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModel,
-    {
+  saveGeneralExpense$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.CreateGeneralExpensePayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
         action.payload.estimateId = stateEstimates.selectedId;
@@ -208,79 +221,84 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'CreateGeneralExpensePayloadModel');
         return new CloseoutActions.CreateGeneralExpensePayloadModelSaveError(error);
       },
-    }
+    })
   ));
   //END GENERAL EXPENSE
 
   //BEGIN SUBCONTRACTORS
-
-  loadSub$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadSub, {
-    run: (action: CloseoutActions.LoadSub, state: any) => {
-      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-      return this.closeoutService.getSub(stateEstimate.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.SubLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadSub, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadSub');
-      return new CloseoutActions.SubLoadError(error);
-    },
-  }));
-
-
-  saveSub$ = createEffect(() => this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.CreateSubPayloadModel, {
-    run: (action: CloseoutActions.CreateSubPayloadModel, state: any) => {
-      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-      action.payload.estimateId = stateEstimates.selectedId;
-      return this.closeoutService
-        .saveSub(action.payload)
-        .pipe(
-          concatMap((data) => [
-            new CloseoutActions.CreateSubPayloadModelSaved(data),
-            new CloseoutActions.LoadFinalPricing(),
-          ])
+  loadSub$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadSub),
+    fetch({
+      run: (action: CloseoutActions.LoadSub, state: any) => {
+        const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
+        return this.closeoutService.getSub(stateEstimate.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.SubLoaded(data);
+          })
         );
-    },
-    onError: (action: CloseoutActions.CreateSubPayloadModel, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateSubPayloadModel');
-      return new CloseoutActions.CreateSubPayloadModelSaveError(error);
-    },
-  }));
+      },
+      onError: (action: CloseoutActions.LoadSub, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadSub');
+        return new CloseoutActions.SubLoadError(error);
+      },
+    })
+  ));
 
+  saveSub$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateSubPayloadModel),
+    pessimisticUpdate({
+      run: (action: CloseoutActions.CreateSubPayloadModel, state: any) => {
+        const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
+        action.payload.estimateId = stateEstimates.selectedId;
+        return this.closeoutService
+          .saveSub(action.payload)
+          .pipe(
+            concatMap((data) => [
+              new CloseoutActions.CreateSubPayloadModelSaved(data),
+              new CloseoutActions.LoadFinalPricing(),
+            ])
+          );
+      },
+      onError: (action: CloseoutActions.CreateSubPayloadModel, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'CreateSubPayloadModel');
+        return new CloseoutActions.CreateSubPayloadModelSaveError(error);
+      },
+    })
+  ));
 
-  updateSub$ = createEffect(() => this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.UpdateSubPayloadModel, {
-    run: (action: CloseoutActions.UpdateSubPayloadModel, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
-      const idx = payload.groups.findIndex((x) => x.id === action.payload.id);
-      if (idx !== -1) {
-        payload.groups[idx] = action.payload;
-      } else {
-        payload.groups.push(action.payload);
-      }
-      return this.closeoutService
-        .saveSub(payload)
-        .pipe(
-          concatMap((data) => [
-            new CloseoutActions.CreateSubPayloadModelSaved(data),
-            new CloseoutActions.LoadFinalPricing(),
-          ])
-        );
-    },
-    onError: (action: CloseoutActions.UpdateSubPayloadModel, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'UpdateSubPayloadModel');
-      return new CloseoutActions.CreateSubPayloadModelSaveError(error);
-    },
-  }));
+  updateSub$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateSubPayloadModel),
+    pessimisticUpdate({
+      run: (action: CloseoutActions.UpdateSubPayloadModel, state: CloseoutPartialState) => {
+        const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
+        const idx = payload.groups.findIndex((x) => x.id === action.payload.id);
+        if (idx !== -1) {
+          payload.groups[idx] = action.payload;
+        } else {
+          payload.groups.push(action.payload);
+        }
+        return this.closeoutService
+          .saveSub(payload)
+          .pipe(
+            concatMap((data) => [
+              new CloseoutActions.CreateSubPayloadModelSaved(data),
+              new CloseoutActions.LoadFinalPricing(),
+            ])
+          );
+      },
+      onError: (action: CloseoutActions.UpdateSubPayloadModel, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'UpdateSubPayloadModel');
+        return new CloseoutActions.CreateSubPayloadModelSaveError(error);
+      },
+    })
+  ));
 
-
-  updateQuote$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateQuoteSubPayloadModel,
-    {
+  updateQuote$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateQuoteSubPayloadModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateQuoteSubPayloadModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
         for (let i = 0; i < payload.groups.length; i++) {
@@ -304,26 +322,28 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateQuoteSubPayloadModel');
         return new CloseoutActions.CreateSubPayloadModelSaveError(error);
       },
-    }
+    })
   ));
   //END SUBCONTRACTORS
 
   //BEGIN FINAL PRICING
-
-  loadFinalPricing$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadFinalPricing, {
-    run: (action: CloseoutActions.LoadFinalPricing, state: any) => {
-      return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.FinalPricingLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadFinalPricing, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadFinalPricing');
-      return new CloseoutActions.FinalPricingLoadError(error);
-    },
-  }));
+  loadFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadFinalPricing),
+    fetch({
+      run: (action: CloseoutActions.LoadFinalPricing, state: any) => {
+        return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.FinalPricingLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadFinalPricing, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadFinalPricing');
+        return new CloseoutActions.FinalPricingLoadError(error);
+      },
+    })
+  ));
 
   loadFinalPricingUsingLineItemData$ = createEffect(() =>
     this.actions$.pipe(
@@ -343,10 +363,9 @@ export class CloseoutEffects {
     )
   );
 
-
-  updateFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.CreateFinalPricingPayloadModel,
-    {
+  updateFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateFinalPricingPayloadModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.CreateFinalPricingPayloadModel, state: any) => {
         const payload = action.payload;
         payload.id = !payload.id ? state.closeout.finalPricing.id : payload.id;
@@ -359,32 +378,33 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'CreateFinalPricingPayloadModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
+  updateFinalPricingTotals$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateTotals),
+    pessimisticUpdate({
+      run: (action: CloseoutActions.UpdateTotals, state: CloseoutPartialState) => {
+        const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+        payload.footerTax = action.payload.footerTax;
+        payload.footerOverhead = action.payload.footerOverhead;
+        payload.footerMarkup = action.payload.footerMarkup;
 
-  updateFinalPricingTotals$ = createEffect(() => this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.UpdateTotals, {
-    run: (action: CloseoutActions.UpdateTotals, state: CloseoutPartialState) => {
-      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
-      payload.footerTax = action.payload.footerTax;
-      payload.footerOverhead = action.payload.footerOverhead;
-      payload.footerMarkup = action.payload.footerMarkup;
+        return this.closeoutService
+          .updateFinalPricingTotals(payload)
+          .pipe(concatMap((data) => [new CloseoutActions.FinalPricingTotalsUpdated(data)]));
+      },
+      onError: (action: CloseoutActions.UpdateTotals, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'CreateFinalPricingPayloadModel');
+        return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
+      },
+    })
+  ));
 
-      return this.closeoutService
-        .updateFinalPricingTotals(payload)
-        .pipe(concatMap((data) => [new CloseoutActions.FinalPricingTotalsUpdated(data)]));
-    },
-    onError: (action: CloseoutActions.UpdateTotals, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'CreateFinalPricingPayloadModel');
-      return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
-    },
-  }));
-
-
-  updateMaterialFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateMaterialPricingModel,
-    {
+  updateMaterialFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateMaterialPricingModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateMaterialPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
         payload.materialPricing = action.payload;
@@ -400,13 +420,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateMaterialPricingModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateLaborFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateLaborPricingModel,
-    {
+  updateLaborFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateLaborPricingModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateLaborPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
         payload.laborPricing = action.payload;
@@ -422,13 +441,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateLaborPricingModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateRentalEquipmentFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateRentalEquipmentPricingModel,
-    {
+  updateRentalEquipmentFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateRentalEquipmentPricingModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateRentalEquipmentPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
         payload.rentalEquipmentPricing = action.payload;
@@ -444,13 +462,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateRentalEquipmentPricingModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateGeneralExpenseFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateGeneralExpensePricingModel,
-    {
+  updateGeneralExpenseFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateGeneralExpensePricingModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateGeneralExpensePricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
         payload.generalExpensePricing = action.payload;
@@ -466,13 +483,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateGeneralExpensePricingModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateSubContractorsFinalPricing$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateSubContractorsPricingModel,
-    {
+  updateSubContractorsFinalPricing$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateSubContractorsPricingModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateSubContractorsPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
         payload.subContractorsPricing = action.payload;
@@ -488,31 +504,32 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateSubContractorsPricingModel');
         return new CloseoutActions.CreateFinalPricingPayloadModelSaveError(error);
       },
-    }
+    })
   ));
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN FACTORING
+  loadBreakdownFactoring$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadBreakdown),
+    fetch({
+      run: (action: CloseoutActions.LoadBreakdown, state: any) => {
+        return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
+          map((data) => {
+            return new CloseoutActions.BreakdownLoaded(data);
+          })
+        );
+      },
+      onError: (action: CloseoutActions.LoadBreakdown, error) => {
+        console.error('Error', error);
+        this.apiErrorRaise(error, 'LoadBreakdown');
+        return new CloseoutActions.FinalPricingLoadError(error);
+      },
+    })
+  ));
 
-  loadBreakdownFactoring$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadBreakdown, {
-    run: (action: CloseoutActions.LoadBreakdown, state: any) => {
-      return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
-        map((data) => {
-          return new CloseoutActions.BreakdownLoaded(data);
-        })
-      );
-    },
-    onError: (action: CloseoutActions.LoadBreakdown, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadBreakdown');
-      return new CloseoutActions.FinalPricingLoadError(error);
-    },
-  }));
-
-
-  updateBreakdowns$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.CreateBreakdownPayloadModel,
-    {
+  updateBreakdowns$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.CreateBreakdownPayloadModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.CreateBreakdownPayloadModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
         payload.selectedBreakdown = action.payload.selectedBreakdown;
@@ -530,13 +547,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'CreateBreakdownPayloadModel');
         return new CloseoutActions.CreateBreakdownPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateGlobalFactorBreakdowns$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateGlobalFactorsModel,
-    {
+  updateGlobalFactorBreakdowns$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateGlobalFactorsModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateGlobalFactorsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
         payload.globalFactors = action.payload;
@@ -555,13 +571,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateGlobalFactorsModel');
         return new CloseoutActions.CreateBreakdownPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateSystemBreakdowns$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateSystemsBreakdownsModel,
-    {
+  updateSystemBreakdowns$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateSystemsBreakdownsModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateSystemsBreakdownsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
         payload.systemBreakdowns = action.payload;
@@ -580,13 +595,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateSystemsBreakdownsModel');
         return new CloseoutActions.CreateBreakdownPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
-
-  updateDrawingBreakdowns$ = createEffect(() => this.dataPersistence.pessimisticUpdate(
-    CloseoutActions.CloseoutActionTypes.UpdateDrawingsBreakdownsModel,
-    {
+  updateDrawingBreakdowns$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.UpdateDrawingsBreakdownsModel),
+    pessimisticUpdate({
       run: (action: CloseoutActions.UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
         payload.drawingBreakdowns = action.payload;
@@ -605,16 +619,15 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'UpdateDrawingsBreakdownsModel');
         return new CloseoutActions.CreateBreakdownPayloadModelSaveError(error);
       },
-    }
+    })
   ));
 
   //END BREAKDOWN FACTORING
 
   //START CLOSEOUT USING LINE ITEM DATA
-
-  loadTotalLaborFromLineItem$ = createEffect(() => this.dataPersistence.fetch(
-    CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItem,
-    {
+  loadTotalLaborFromLineItem$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItem),
+    fetch({
       run: (action: CloseoutActions.LoadTotalLaborFromLineItem, state: any) => {
         return this.closeoutService.getTotalLaborFromLineItem(action.selectedEstimateId).pipe(
           map((data) => {
@@ -627,13 +640,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'LoadTotalLaborFromLineItem');
         return new CloseoutActions.LoadLineItemError(error);
       },
-    }
+    })
   ));
 
-
-  loadTotalPriceFromLineItem$ = createEffect(() => this.dataPersistence.fetch(
-    CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItem,
-    {
+  loadTotalPriceFromLineItem$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItem),
+    fetch({
       run: (action: CloseoutActions.LoadTotalPriceFromLineItem, state: any) => {
         return this.closeoutService.getTotalPriceFromLineItem(action.selectedEstimateId).pipe(
           map((data) => {
@@ -646,13 +658,12 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'LoadTotalPriceFromLineItem');
         return new CloseoutActions.LoadLineItemError(error);
       },
-    }
+    })
   ));
 
-
-  loadLaborDetailFromLineItem$ = createEffect(() => this.dataPersistence.fetch(
-    CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem,
-    {
+  loadLaborDetailFromLineItem$ = createEffect(() => this.actions$.pipe(
+    ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
+    fetch({
       run: (action: CloseoutActions.LoadLaborDetailFromLineItem, state: any) => {
         return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
           map((data) => {
@@ -668,7 +679,7 @@ export class CloseoutEffects {
         this.apiErrorRaise(error, 'LoadLaborDetailFromLineItem');
         return new CloseoutActions.LoadLineItemError(error);
       },
-    }
+    })
   ));
 
   loadBreakdownFactoringUsingLineItemData$ = createEffect(() =>

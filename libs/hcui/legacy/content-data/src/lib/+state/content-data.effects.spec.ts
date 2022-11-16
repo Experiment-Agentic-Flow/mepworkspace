@@ -7,9 +7,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { ContentDataEffects } from './content-data.effects';
 import {
   ContentDataLoadError,
@@ -56,10 +53,9 @@ describe('ContentDataEffects', () => {
     mockContentDataService.getContentData.and.returnValue([of(initialData)]);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ContentDataEffects,
-        DataPersistence,
         {
           provide: ContentDataService,
           useFactory: () => contentDataServiceStub,

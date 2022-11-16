@@ -1,16 +1,13 @@
 {
+  "name": "shared-content-search-ui",
   "projectType": "library",
-  "root": "libs/shared/content-search/ui",
   "sourceRoot": "libs/shared/content-search/ui/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/content-search/ui/**/*.ts",
-          "libs/shared/content-search/ui/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/content-search/ui/**/*.ts", "libs/shared/content-search/ui/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-search-ui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-search-ui"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }

@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-cost-types-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/cost-types/data-access",
   "sourceRoot": "libs/ecui/shared/cost-types/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/cost-types/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/cost-types/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-cost-types-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-cost-types-data-access"]
     }
   },
   "generators": {

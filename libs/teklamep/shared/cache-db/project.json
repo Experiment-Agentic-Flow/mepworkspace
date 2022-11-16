@@ -1,6 +1,6 @@
 {
+  "name": "teklamep-shared-cache-db",
   "projectType": "library",
-  "root": "libs/teklamep/shared/cache-db",
   "sourceRoot": "libs/teklamep/shared/cache-db/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -18,7 +18,7 @@
         "karmaConfig": "libs/teklamep/shared/cache-db/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/teklamep-shared-cache-db"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-cache-db"]
     }
   },
   "generators": {

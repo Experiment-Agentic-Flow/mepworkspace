@@ -1,6 +1,6 @@
 {
+  "name": "shared-user-interface-mep-dialog-ui",
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-dialog/ui",
   "sourceRoot": "libs/shared/user-interface/mep-dialog/ui/src",
   "prefix": "mep",
   "targets": {

@@ -1,6 +1,6 @@
 {
+  "name": "shared-user-interface-mep-toolbar",
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-toolbar",
   "sourceRoot": "libs/shared/user-interface/mep-toolbar/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-toolbar/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-user-interface-mep-toolbar"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toolbar"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }

@@ -3,8 +3,6 @@ import { Observable, of } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { TakeoffEffects } from './takeoff.effects';
 import {
@@ -106,10 +104,9 @@ describe('TakeoffEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         TakeoffEffects,
-        DataPersistence,
         { provide: TakeoffService, useFactory: () => takeoffServiceStub },
         { provide: ToolsService, useValue: mockToolsService },
         { provide: LogsFacade, useFactory: () => logsFacade },

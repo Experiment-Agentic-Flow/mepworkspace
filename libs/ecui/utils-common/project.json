@@ -1,5 +1,5 @@
 {
-  "root": "libs/ecui/utils-common",
+  "name": "ecui-utils-common",
   "sourceRoot": "libs/ecui/utils-common/src",
   "projectType": "library",
   "prefix": "mep",
@@ -16,7 +16,7 @@
           "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
         ]
       },
-      "outputs": ["testreports/ecui-utils-common"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-utils-common"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-estimates-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/estimates/data-access",
   "sourceRoot": "libs/ecui/shared/estimates/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/estimates/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/estimates/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-estimates-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-estimates-data-access"]
     },
     "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"]
   },

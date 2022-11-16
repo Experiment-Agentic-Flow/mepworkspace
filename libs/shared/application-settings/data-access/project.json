@@ -1,6 +1,6 @@
 {
+  "name": "shared-application-settings-data-access",
   "projectType": "library",
-  "root": "libs/shared/application-settings/data-access",
   "sourceRoot": "libs/shared/application-settings/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +20,7 @@
         "tsConfig": "libs/shared/application-settings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application-settings/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-application-settings-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-application-settings-data-access"]
     }
   },
   "generators": {
@@ -30,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

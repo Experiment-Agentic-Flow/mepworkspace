@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
-import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { NodeSolverService } from './nodesolver.service';
@@ -18,7 +17,7 @@ describe('NodeSolverService', () => {
     TestBed.configureTestingModule({});
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [, StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         NodeSolverService,
         { provide: AutoFittingsConfig, useFactory: () => config },

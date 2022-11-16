@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-projects-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/projects/data-access",
   "sourceRoot": "libs/ecui/shared/projects/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/projects/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/projects/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-projects-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-projects-data-access"]
     }
   },
   "generators": {}

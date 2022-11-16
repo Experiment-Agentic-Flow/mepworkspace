@@ -2,7 +2,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { DataPersistence } from '@nrwl/angular';
 import { hot, cold } from 'jasmine-marbles';
 import { SummaryEffects } from './summary.effects';
 import {
@@ -146,7 +145,6 @@ describe('SummaryEffects', () => {
       imports: [],
       providers: [
         SummaryEffects,
-        DataPersistence,
         provideMockStore({ initialState }),
         provideMockActions(() => actions$),
         { provide: SummaryService, useFactory: () => summaryService },

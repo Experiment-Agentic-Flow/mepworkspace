@@ -1,5 +1,5 @@
 {
-  "root": "libs/hcui/summary/feature",
+  "name": "hcui-summary-feature",
   "sourceRoot": "libs/hcui/summary/feature/src",
   "projectType": "library",
   "prefix": "mep",
@@ -10,26 +10,17 @@
         "main": "libs/hcui/summary/feature/src/test.ts",
         "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
-        "styles": [
-          "apps/hcui/src/styles.scss"
-        ],
+        "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/hcui/src/styles"
-          ]
+          "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": [
-        "testreports/hcui-summary-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-summary-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/summary/feature/**/*.ts",
-          "libs/hcui/summary/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/summary/feature/**/*.ts", "libs/hcui/summary/feature/**/*.html"]
       }
     }
   },
@@ -38,8 +29,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:feature"
-  ]
+  "tags": ["scope:hcui", "type:feature"]
 }

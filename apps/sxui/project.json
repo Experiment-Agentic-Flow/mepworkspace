@@ -1,4 +1,5 @@
 {
+  "name": "sxui",
   "sourceRoot": "apps/sxui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -189,7 +190,7 @@
         "scripts": [],
         "assets": ["apps/sxui/src/favicon.ico", "apps/sxui/src/assets"]
       },
-      "outputs": ["testreports/sxui"]
+      "outputs": ["{workspaceRoot}/testreports/sxui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

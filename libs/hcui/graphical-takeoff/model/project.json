@@ -1,16 +1,13 @@
 {
+  "name": "hcui-graphical-takeoff-model",
   "projectType": "library",
-  "root": "libs/hcui/graphical-takeoff/model",
   "sourceRoot": "libs/hcui/graphical-takeoff/model/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/graphical-takeoff/model/**/*.ts",
-          "libs/hcui/graphical-takeoff/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/graphical-takeoff/model/**/*.ts", "libs/hcui/graphical-takeoff/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/hcui/graphical-takeoff/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/graphical-takeoff/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-graphical-takeoff-model"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/hcui-graphical-takeoff-model"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:model"
-  ]
+  "tags": ["scope:hcui", "type:model"]
 }
