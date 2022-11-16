@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
@@ -50,6 +50,9 @@
   <ItemGroup>
     <Compile Update="Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.Feature.cs">
       <DependentUpon>BasicDrawLinkedManualCount.feature</DependentUpon>
+    </Compile>
+    <Compile Update="TestData\Arrow\BasicDraw\Imperial.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\DefaultDrawingScales\DefaultDrawingScales.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -224,6 +227,12 @@
     </None>
     <None Update="TestData\AnnotationProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Arrow\BasicDraw\Imperial.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Arrow\BasicDraw\Metric.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AutoCountProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

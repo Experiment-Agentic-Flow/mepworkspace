@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData.Arrow.BasicDraw
 {
-  class ArrowMetric
+  class Metric
   {
     public string annotationType { get; set; }
     public string layer { get; set; }
