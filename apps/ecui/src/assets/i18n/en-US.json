@@ -97,6 +97,12 @@
       "timeOverQuantity": "Time/Quantity",
       "quantityOverTime": "Quantity/Time"
     },
+  "costItems": {
+    "placeHolders": {
+      "labEqCrew": "Choose",
+      "labEqPiece": "Choose"
+    }
+  },    
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
@@ -1029,8 +1035,8 @@
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
-        "changeTableTitle": "Change Alternate Table",
-        "changeWbs": "Choose a new WBS table you would like to use for alternates.",
+        "changeTableTitle": "Change Alternates Table",
+        "changeWbs": "Choose a new WBS table you would like to use for Alternates.",
         "changeButton": "Change",
         "cancelButton": "Cancel",
         "editTableButton": "Edit Table"
@@ -1171,6 +1177,11 @@
   },
 
   "fieldDisplayNames": {
+    "labEqRateTable": {
+      "totalRate": "Total Rate [[index]]",
+      "baseRate": "Base Rate [[index]]",
+      "userRate": "User Rate [[index]]"
+    },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
     },
@@ -1245,6 +1256,9 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_labor_labeqDatabase": "[[costTypeName]] [[displayNameLabEqDatabase]]",
+      "costItem_labor_labeqRateTable": "[[costTypeName]] [[displayNameLabEqRateTable]]",
+      "costItem_labor_labeqRateTableColumn": "[[costTypeName]] [[displayNameLabEqRateTableColumn]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
@@ -1280,6 +1294,9 @@
     },
     "costType": {
       "laborCode": "Crew",
+      "laborLabEqDatabase": "Database",
+      "laborLabEqRateTable": "Rate Table",
+      "laborLabEqRateTableColumn": "Rate Table Column",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1313,7 +1330,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Piece",
+      "equipmentCode": "Equipment",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
@@ -1691,7 +1708,7 @@
     "getCostLibraryData": "Failed to get cost library data",
     "loadAllAssemblies": "Failed to load assemblies",
     "checkingWbsTypeInUse": "Failed on validation",
-    "checkingWbsTypeInUseAndOnline": " on validation",
+    "checkingWbsTypeInUseAndOnline": "Failed on validation",
     "importItems": "Failed to import items",
     "deletingLibrary": "Failed to delete library",
     "updatingLibrary": "Failed to update library",
@@ -1901,6 +1918,8 @@
       "totalWeekly": "Total Weekly",
       "totalMonthly": "Total Monthly"
     },
+    "addBaseRateColumnButton": "Add Base Rate",
+    "addCustomRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",       
     "rateTableNameLabel": "Rate Table Name",
     "baseRateNameLabel":  "Base Rate Name",
@@ -1914,6 +1933,10 @@
     "itemCalculator": "Item Calculator",
     "fill-label": "Fill",
     "outline-label": "Outline",
-    "line-label": "Line"
+    "line-label": "Line",
+    "itemDetails": "Item Details",
+    "item": "Item",
+    "itemPlaceholder": "Choose",
+    "itemPickerMessage": "No Estimate Item chosen !"
   }
 }

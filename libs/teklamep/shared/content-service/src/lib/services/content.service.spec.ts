@@ -107,7 +107,7 @@ describe('ContentService', () => {
       expect(service.getComponentClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
         disciplineFilter,
         args.fittingFilter,
-        shapeFilter
+       //shapeFilter
       ]);
     });
   });
@@ -185,7 +185,7 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
-      const expectedBodyFilters = [ shapeFilter, fittingFilter, productLineFilter];
+      const expectedBodyFilters = [ disciplineFilter, fittingFilter, productLineFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
@@ -204,12 +204,12 @@ describe('ContentService', () => {
         name: 'Cap',
         tradeDisciplines:'Piping'
       },
-      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
+      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece', category:"ENDPIECE" } } }],
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'endpiece', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -223,8 +223,18 @@ describe('ContentService', () => {
       product: {
         name: 'TeeName',
         type: 'Tee',
-        tradeDisciplines:"Piping",
+        tradeDisciplines: 'Piping',
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
     const saddle = {
       id: 'someId2',
@@ -233,11 +243,22 @@ describe('ContentService', () => {
         type: 'Saddle',
         tradeDisciplines:"Piping",
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
+    spyOn(service, 'getComponentContributors').and.callThrough();
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine ).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'TEE', productLine ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);

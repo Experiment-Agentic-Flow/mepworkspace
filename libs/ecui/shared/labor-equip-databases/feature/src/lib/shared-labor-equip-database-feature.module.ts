@@ -5,11 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { IconButtonComponent, PrimaryButtonComponent, SpinnerComponent, TextInputComponent, TwineSpreadsheetModule, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSpreadsheetModule, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { LabEqTradesFacade, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbTableComponent } from './containers/labeqdb/labeqdb.component';
 import { LabEqDbRowComponent } from './components/labeqdbrow/labeqdb-row.component';
 import { LabEqDbTablesComponent } from './containers/labeqdbtables/labeqdbtables.component';
@@ -28,8 +26,6 @@ import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-si
     TwineSpreadsheetModule,    
     TranslocoModule,
     DragDropModule,
-    SharedLabEqDbDataAccessModule,
-    SharedLabEqTradesDataAccessModule,
     TranslocoLocaleModule.init()
   ],
   declarations: [
@@ -38,12 +34,6 @@ import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-si
     LabEqDbRowComponent, 
     LabEqDbTablesComponent, 
     LabEqTableRowComponent, 
-    LabEqRateTableComponent,
-    //LabEqDbsFacade, 
-    //LabEqTradesFacade, 
-    TextInputComponent, 
-    IconButtonComponent, 
-    SpinnerComponent, 
-    PrimaryButtonComponent]
+    LabEqRateTableComponent]
 })
 export class SharedLabEqDbFeatureModule {}

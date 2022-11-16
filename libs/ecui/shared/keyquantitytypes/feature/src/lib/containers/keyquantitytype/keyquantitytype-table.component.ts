@@ -14,7 +14,7 @@ import {
   FindCommandNames
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
-import { EditingKeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
+import { KeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
@@ -35,9 +35,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   keyQuantityTypesLoaded: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
-  selectedKeyQuantityType: EditingKeyQuantityTypeRow;
+  selectedKeyQuantityType: KeyQuantityTypeRow;
 
-  allKeyQuantityTypes: EditingKeyQuantityTypeRow[] = [];
+  allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
   showSpace = false;
 
@@ -52,7 +52,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
       this.languageChanged();
       this.validateInputField = new TableValidateInputField();
-      this.validateInputField.testChangedValue = (kqy: EditingKeyQuantityTypeRow, fieldName: string, newValue: any) => { return this.validateFieldChange(kqy, fieldName, newValue);};
+      this.validateInputField.testChangedValue = (kqy: KeyQuantityTypeRow, fieldName: string, newValue: any) => { return this.validateFieldChange(kqy, fieldName, newValue);};
 
       // if we need custom behavior
       this.tableGetRowInfo = new TableGetRowInfo();
@@ -96,7 +96,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   getAllSucceeded(dtos: KeyQuantityTypeDto[]) {
-      this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
+      this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new KeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
       // for some reason, Tim wants no row selected when we first open the page
       this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
       this.keyQuantityTypesLoaded = true;
@@ -144,13 +144,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.moreMenuItems.push(moreMenuItem);
   }  
 
-  invokeCommandOnRow(event: { row: EditingKeyQuantityTypeRow, menuItem: string }) {
+  invokeCommandOnRow(event: { row: KeyQuantityTypeRow, menuItem: string }) {
       if (event && event.menuItem === MoreKeys.Delete) {
           this.deleteKeyQuantityType(event.row)
       }
   }
 
-  deleteKeyQuantityType(item: EditingKeyQuantityTypeRow) {
+  deleteKeyQuantityType(item: KeyQuantityTypeRow) {
 
     if (item.isNewItem)
         this.deleteSucceeded(item);
@@ -164,7 +164,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       }
   }
 
-  deleteSucceeded(item: EditingKeyQuantityTypeRow) {
+  deleteSucceeded(item: KeyQuantityTypeRow) {
       let index = this.allKeyQuantityTypes.indexOf(item);
       item.keyQuantityType.isDeleted = true;
       this.allKeyQuantityTypes.remove(item);
@@ -177,15 +177,15 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  deleteFailed(item: EditingKeyQuantityTypeRow, error: any) {
+  deleteFailed(item: KeyQuantityTypeRow, error: any) {
       console.log("delete failed on " + item.id + ":  " + JSON.stringify(error));
   }
 
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
-        this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
-        this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
-        //this.createColumnInfo(FieldPath.nameof<EditingKeyQuantityTypeRow>("id"), "ID", 30, DataType.String),
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
+        //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
       ];
 
       this.initialSortFieldName = this.keyQuantityTypeColumnInfos[0].fieldName;
@@ -210,7 +210,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       return columnInfo;
   }
 
-  onRowClick(event: {row: EditingKeyQuantityTypeRow, textInputFieldName: string} ) {
+  onRowClick(event: {row: KeyQuantityTypeRow, textInputFieldName: string} ) {
       this.selectedKeyQuantityType = event.row;
   }
 
@@ -219,7 +219,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 }
 
   createKeyQuantityType() {
-      let newKeyQuantityType = new EditingKeyQuantityTypeRow(new KeyQuantityType(), true);
+      let newKeyQuantityType = new KeyQuantityTypeRow(new KeyQuantityType(), true);
       this.allKeyQuantityTypes = [...this.allKeyQuantityTypes, newKeyQuantityType];
 
       this.selectedKeyQuantityType = newKeyQuantityType;
@@ -228,11 +228,11 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  validateFieldChange(row: EditingKeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
+  validateFieldChange(row: KeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
     const value = newValue.trim();
     const error = { errorCode: "", errorArgs: {} };
     const rows = this.allKeyQuantityTypes;
-    const isKeyFieldName = fieldName == FieldPath.nameof<EditingKeyQuantityTypeRow>("name");
+    const isKeyFieldName = fieldName == FieldPath.nameof<KeyQuantityTypeRow>("name");
 
     if (isKeyFieldName) {
       if ( ! value) {
@@ -250,7 +250,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     return error;
   }
 
-  onTextEditChanged(event: { row: EditingKeyQuantityTypeRow, fieldName: string, newValue: string }) {
+  onTextEditChanged(event: { row: KeyQuantityTypeRow, fieldName: string, newValue: string }) {
       const editKeyQuantityType = event.row;
       const fieldName = event.fieldName;
       const oldValue = editKeyQuantityType.keyQuantityType[fieldName];

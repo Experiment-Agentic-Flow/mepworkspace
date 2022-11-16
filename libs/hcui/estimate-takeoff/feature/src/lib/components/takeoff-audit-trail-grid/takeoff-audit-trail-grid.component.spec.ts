@@ -62,6 +62,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
+      splitPriceAndLaborUnitEnabled$: of(false),
       get currencySymbol$() {
         return of('US');
       },
@@ -96,6 +97,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     const columnDefinitionsStub = {
+      laborUnit: {},
+      pricePerUnit: { },
+      priceUnit: { },
       workBreakdownExtendedColumns: [],
     };
 
@@ -372,6 +376,88 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
       expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
+    });
+
+    it('should NOT display the PriceLaborUnit column when split Price and Labor is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
+
+      const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+      const mockGridOptions = getMockGridOptions();
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' }
+
+      mockGridOptions.columns.push({ dataField: 'priceLaborUnit' });
+      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.pricePerUnit);
+    });
+
+    it('should display the PriceLaborUnit column when split Price and Labor is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
+
+      const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+      const mockGridOptions = getMockGridOptions();
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' }
+
+      mockGridOptions.columns.push({ dataField: 'priceLaborUnit' });
+      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.columns).toContain(columnDefinitions.pricePerUnit);
+    });
+
+    it('should NOT display the PriceQuantity and LaborQuantity columns when split Price and Labor is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.priceUnit = { dataField: 'priceQuantity' }
+      columnDefinitions.laborUnit = { dataField: 'laborQuantity' }
+
+      const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+      const mockGridOptions = getMockGridOptions();
+      mockGridOptions.columns.push(...[{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }]);
+      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.priceUnit);
+      expect(component.gridOptions.columns).not.toContain(columnDefinitions.laborUnit);
+    });
+
+    it('should display the PriceQuantity and LaborQuantity columns when split Price and Labor is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      columnDefinitions.priceUnit = { dataField: 'priceQuantity' }
+      columnDefinitions.laborUnit = { dataField: 'laborQuantity' }
+
+      const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+      const mockGridOptions = getMockGridOptions();
+      mockGridOptions.columns.push(...[{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }]);
+      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.columns).toContain(columnDefinitions.priceUnit);
+      expect(component.gridOptions.columns).toContain(columnDefinitions.laborUnit);
     });
   });
 

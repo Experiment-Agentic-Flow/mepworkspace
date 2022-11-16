@@ -43,6 +43,9 @@ export class CostType {
   costAdjustmentMethod: number;
   conversionFlags: number;
   displayNameCode: string;
+  displayNameLabEqDatabase: string;
+  displayNameLabEqRateTable: string;
+  displayNameLabEqRateTableColumn: string;
   displayNameConversion: string;
   displayNameConversionAdjusted: string;
   displayNameConversionUnit: string;
@@ -86,8 +89,14 @@ export class CostType {
     // fix broken costTypes
     if (this.costCategory === CostCategory.Labor && ! this.displayNameCode)
       this.displayNameCode = "Crew";
-    else if (this.costCategory === CostCategory.Equipment && ! this.displayNameCode)
-      this.displayNameCode = "Piece";
+    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqDatabase)
+      this.displayNameLabEqDatabase = "Database";
+    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqRateTable)
+      this.displayNameLabEqRateTable = "Rate Table";
+    if (this.costCategory === CostCategory.Labor && ! this.displayNameLabEqRateTableColumn)
+      this.displayNameLabEqRateTableColumn = "Rate Table Column";
+    if (this.costCategory === CostCategory.Equipment && ! this.displayNameCode)
+      this.displayNameCode = "Equipment Code";
 
     this.lastModified = dto.lastModified;
     this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
@@ -330,17 +339,23 @@ export class CostType {
     // before you find a similar deleted element.
     // Also fixup old Labor and Equip cost types to inclide the "code" field
     // NOTE: this does the work inside the array you passed in!
-    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, lastModified: Date, isDeleted?: boolean}[]): void {
+    static cleanupCostTypes(costTypes: { code: string; order: number; costCategory: string, displayNameCode: string, displayNameLabEqDatabase: string, displayNameLabEqRateTable: string, displayNameLabEqRateTableColumn: string, lastModified: Date, isDeleted?: boolean}[]): void {
       let costTypesNonDeleted = costTypes.filter(costType => !costType.isDeleted);
       let costTypesDeleted = costTypes.filter(costType => costType.isDeleted).sort((a,b) => a.lastModified.valueOf() - b.lastModified.valueOf());
       let orderMax = 0;
       
-      // fix old cost types for crews and pieces
+      // fix old cost types for crews and equipment
       costTypes.forEach(ct => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
-            ct.displayNameCode = "Crew";
-        else if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
-            ct.displayNameCode = "Piece";
+          ct.displayNameCode = "Crew";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabase) 
+          ct.displayNameLabEqDatabase = "Database";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTable) 
+          ct.displayNameLabEqRateTable = "Rate Table";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumn) 
+          ct.displayNameLabEqRateTableColumn = "Rate Table Column";
+        if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
+          ct.displayNameCode = "Equipment Code";
       });
 
 
