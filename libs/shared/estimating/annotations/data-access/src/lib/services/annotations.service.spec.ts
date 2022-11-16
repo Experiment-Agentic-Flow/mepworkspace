@@ -405,7 +405,7 @@ describe('AnnotationsService', () => {
 
       subject.getMeasurementReportData(drawingId).subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/xlsxexport');
+      const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(body);
     });
