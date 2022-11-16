@@ -98,18 +98,17 @@ $MobileBreak: 576px;
     cursor: default;
     color: #b6b7bb;
   }
-  .premium-only > a.nav-link:hover{
-    background-color: transparent;
-    color: #b6b7bb;
-  }
   .premium-only > a.nav-link:active{
     background-color: transparent;
-    pointer-events: none;
     color: #b6b7bb;
   }
 }
 
-
+.tab-title {
+  // increase "hitbox" for the tooltip
+  padding: 12px 33px;
+  margin: -12px -33px;
+}
 .tab-content{
   height: 100%;
 }
