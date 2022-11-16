@@ -26,6 +26,7 @@ export class ProjectsComponent implements OnInit {
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
+  isNoProjectSelected$ = new BehaviorSubject(false);
   isNewProject: boolean;
   additionalToolbarItems: MEPToolbarItem[];
   hasProjects = false;
@@ -46,7 +47,8 @@ export class ProjectsComponent implements OnInit {
       .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
         this.toolbarItemDisabled$.next(isDisabled);
         this.selectedProjectId = selectedProjectId;
-        this.setTooltips(isDisabled);
+        this.isNoProjectSelected$.next(!selectedProjectId);
+        this.setTooltips();
 
         if (allUserProjects.length < 1) {
           this.setEmptyGridToolbarItems();
@@ -58,12 +60,17 @@ export class ProjectsComponent implements OnInit {
     };
   }
 
-  setTooltips(isDisabled: boolean) {
-    if (isDisabled) {
+  setTooltips() {
+    if (this.toolbarItemDisabled$.value) {
       this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectDisabledTooltip'));
-      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
     } else {
       this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectTooltip'));
+    }
+
+    if (this.isNoProjectSelected$.value) {
+      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+    }
+    else {
       this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
     }
   }
@@ -140,7 +147,7 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultSelectToolbarItem,
         id: 'selectToolbarButton',
-        disableItem$: this.toolbarItemDisabled$,
+        disableItem$: this.isNoProjectSelected$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
           this.selectProject();

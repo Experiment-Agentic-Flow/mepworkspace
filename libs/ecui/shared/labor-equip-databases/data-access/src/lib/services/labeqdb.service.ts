@@ -8,7 +8,7 @@ import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 
-// DEV: If you change any signature of the CRUD methods, please sync it up with LabEqDbServiceStub (in spec)
+// DEV: If you change any signature of the CRUD methods, please sync it up with LabEqDbServiceStub (in this file, after this class)
 @Injectable({
   providedIn: 'root'
 })

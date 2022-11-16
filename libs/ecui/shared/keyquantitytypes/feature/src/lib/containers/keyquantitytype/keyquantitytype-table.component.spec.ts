@@ -26,7 +26,7 @@ import {
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { EditingKeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
+import { KeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
@@ -40,8 +40,8 @@ describe('KeyQuantityTypeTableComponent', () => {
   const kqt1 = new KeyQuantityType();
 
   const kqt2 = new KeyQuantityType();
-  const row1 = new EditingKeyQuantityTypeRow(kqt1, true);
-  const row2 = new EditingKeyQuantityTypeRow(kqt2);
+  const row1 = new KeyQuantityTypeRow(kqt1, true);
+  const row2 = new KeyQuantityTypeRow(kqt2);
 
 
   beforeEach(waitForAsync(() => {
@@ -106,7 +106,7 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component).toBeTruthy();
 
     const kqt = kqt1;
-    const row = new EditingKeyQuantityTypeRow(kqt);
+    const row = new KeyQuantityTypeRow(kqt);
     expect(row.id).toBe(kqt1.id);
     expect(row.name).toBe(kqt.name);
     expect(row.lastModified).toBe(kqt.lastModified);
