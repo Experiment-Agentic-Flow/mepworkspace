@@ -17,7 +17,7 @@ import {
   WbsNodesResolverService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
-  BreadcrumbRoutingResolverService,
+  BreadcrumbEstimatesRoutingResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -224,7 +224,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbEstimatesRoutingResolverService,
     },
   },
   {

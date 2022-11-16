@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-xng-breadcrumb-template',
@@ -6,7 +7,11 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./xng-breadcrumb-template.component.scss'],
 })
 export class XngBreadcrumbTemplateComponent {
-  constructor() {}
+  constructor(private router: Router) {}
 
   @Input() breadCrumbs: any;
+
+  breadcrumbNavigateTo(url: string) {
+    this.router.navigate([url]);
+  }
 }

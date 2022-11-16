@@ -5,12 +5,12 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
+import { BreadcrumbEstimatesRoutingResolverService } from './breadcrumb-estimates-resolver.service';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BreadcrumbData } from '../models/breadcrumb-data';
 
-describe('BreadcrumbRoutingResolverService', () => {
-  let subject: BreadcrumbRoutingResolverService;
+describe('BreadcrumbEstimatesRoutingResolverService', () => {
+  let subject: BreadcrumbEstimatesRoutingResolverService;
 
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
@@ -22,13 +22,13 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        BreadcrumbRoutingResolverService,
+        BreadcrumbEstimatesRoutingResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useValue: stateService },
       ],
     });
 
-    subject = TestBed.inject(BreadcrumbRoutingResolverService);
+    subject = TestBed.inject(BreadcrumbEstimatesRoutingResolverService);
   });
 
   it('should load the list of breadcrumbs', () => {

@@ -7,7 +7,7 @@ import { BreadcrumbData } from '../models/breadcrumb-data';
 @Injectable({
   providedIn: 'root',
 })
-export class BreadcrumbRoutingResolverService implements Resolve<any> {
+export class BreadcrumbEstimatesRoutingResolverService implements Resolve<any> {
   breadcrumbsData: BreadcrumbData[] = [];
   resolve(route: ActivatedRouteSnapshot): any {
     this.estimateStateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
