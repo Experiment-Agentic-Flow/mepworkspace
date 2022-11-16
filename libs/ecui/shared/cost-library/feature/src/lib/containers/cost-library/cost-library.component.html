@@ -23,7 +23,7 @@
                     <div class="mr-5">
                       <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
                         [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-                        [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
+                        [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
                         [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
                         [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
                     </div>
