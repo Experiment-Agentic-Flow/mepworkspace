@@ -59,18 +59,16 @@ describe('ForecastReportComponent', () => {
         expect(component.initReport).toHaveBeenCalled();
     });
 
-    it('should call Report Service from InitReport()', () => {
+    it('should not call Report Service from InitReport()', () => {
         expect(component).toBeTruthy();
         spyOn(component.reportService, 'getCommodityForecast');
 
-        let testReq = new ForecastRequestModel();
-        testReq.commodity = 'test';
-        testReq.predictionRange = 'Thirty';
+        let testReq = null;
 
         component.forecastReq = testReq;
         component.initReport();
         fixture.detectChanges();
 
-        expect(component.reportService.getCommodityForecast).toHaveBeenCalled();
+        expect(component.reportService.getCommodityForecast).not.toHaveBeenCalled();
     });
 });
