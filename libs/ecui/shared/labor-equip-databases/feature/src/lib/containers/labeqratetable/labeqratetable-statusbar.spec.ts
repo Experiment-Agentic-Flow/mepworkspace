@@ -5,27 +5,27 @@ import { LabEqRateTableStatusBar } from "./labeqratetable-statusbar";
 import { LabEqRateTable } from "./labeqratetable-viewrec-manager";
 
 describe(LabEqRateTableStatusBar.name, () => {
-  let labeqstatusbar = new LabEqRateTableStatusBar(new ViewState());
+  let labEqStatusbar = new LabEqRateTableStatusBar(new ViewState());
 
   beforeEach(() => {
   });
 
   it('should create', () => {
-    expect(labeqstatusbar).toBeTruthy();
-    expect(labeqstatusbar.statusbarEntries.length).toBe(2);
-    expect(labeqstatusbar.statusbarEntriesWithoutItem.length).toBe(1);
+    expect(labEqStatusbar).toBeTruthy();
+    expect(labEqStatusbar.statusbarEntries.length).toBe(2);
+    expect(labEqStatusbar.statusbarEntriesWithoutItem.length).toBe(1);
 
-    labeqstatusbar.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto());
-    labeqstatusbar.labEqRateTable.name = "test";
+    labEqStatusbar.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto());
+    labEqStatusbar.labEqRateTable.name = "test";
 
-    let columnInfo = { fieldName: labeqstatusbar.prefixLabEqRateTable + "." + "name", } as ViewColumnInfo;
+    let columnInfo = { fieldName: labEqStatusbar.prefixLabEqRateTable + "." + "name", } as ViewColumnInfo;
     
-    let text = labeqstatusbar.statusbarEntryTextGetter(columnInfo);
-    expect(text).toBe(labeqstatusbar.labEqRateTable.name);
+    let text = labEqStatusbar.statusbarEntryTextGetter(columnInfo);
+    expect(text).toBe(labEqStatusbar.labEqRateTable.name);
 
-    columnInfo = { fieldName: labeqstatusbar.prefixMember + "." + "junk", } as ViewColumnInfo;
+    columnInfo = { fieldName: labEqStatusbar.prefixMember + "." + "junk", } as ViewColumnInfo;
     
-    text = labeqstatusbar.statusbarEntryTextGetter(columnInfo);
+    text = labEqStatusbar.statusbarEntryTextGetter(columnInfo);
     expect(text).toBe("");
 
   });

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
@@ -25,6 +26,7 @@ describe('LoginOrchestrationStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
+      featureFlagData$: of({ TruEst_HCUI_ClearLocalStorage: true }),
     };
 
     TestBed.configureTestingModule({
@@ -68,6 +70,20 @@ describe('LoginOrchestrationStateService', () => {
         accountId: '123456',
         sku: 'TEST_SKU',
         uuid: '111',
+      });
+    });
+  });
+
+  describe('clearLocalStorage$', () => {
+    [true, false].forEach((value) => {
+      it(`should provide clearLocalStorage flag value from licenseFacade: value=${value}`, () => {
+        const facade = TestBed.inject(LicenseFacade);
+        facade.featureFlagData$ = of({ TruEst_HCUI_ClearLocalStorage: value } as FeatureToggleData);
+
+        const subject = TestBed.inject(LoginOrchestrationStateService);
+        const emits = [];
+        subject.clearLocalStorage$.subscribe((e) => emits.push(e));
+        expect(emits[0]).toEqual(value);
       });
     });
   });
