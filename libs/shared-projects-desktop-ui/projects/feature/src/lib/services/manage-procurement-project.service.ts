@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProcurementProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
 
@@ -8,7 +9,9 @@ import { ProcurementProject } from '@hcworkspace/shared-projects-desktop-ui/proj
 export class ManageProcurementProjectService {
   projectForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private datePipe: DatePipe) {}
 
   createProjectForm(): FormGroup {
     this.projectForm = this.formBuilder.group({
@@ -40,17 +43,12 @@ export class ManageProcurementProjectService {
     // return the actual date set by the user.
     // See MEPCSF-215 for additional information
     //
-    // Implementation - TODO - awaiting feedback on the PR
-    // 1. Is this the best place to handle the formatting? It should be as close as possible to the control, but I don't know how to handle it there
-    // 2. If we use this approach, what implementation is best to use?
-    //
     // The objective is to convert the date to the yyyy-mm-dd format, which is compatible with Trimble Connect
-    // As a solution, we can reuse the built-in toLocaleDateString with a locale that matches the desired goal.
-    // The Canadian official format matches the goal. 
-    // Other options are: use DatePipe, use moment library, use Date.toISOstring (with an offset for the timezone)
-    // Alternative
-    //return typeof date === 'object' ? this.datepipe.transform(date, 'yyyy-MM-dd') : date;
-    return typeof date === 'object' ? date.toLocaleDateString('en-CA') : date;
+    if (date === undefined || date === null ) {
+      return null;
+    }
+
+    return typeof date === 'object' ? this.datePipe.transform(date, 'yyyy-MM-dd') : date;
   }
 
   getProjectFromForm(licenseId: string, projectForm: FormGroup) {
@@ -58,8 +56,8 @@ export class ManageProcurementProjectService {
       id: projectForm.value.id,
       name: projectForm.value.projectName,
       description: projectForm.value.projectDescription,
-      startDate: this.getFormattedDate(projectForm.value.startDate),
-      endDate: this.getFormattedDate(projectForm.value.endDate),
+      startDate: this.getFormattedDate(projectForm.value.startDate), // The expectation is that this object is Date or undefined
+      endDate: this.getFormattedDate(projectForm.value.endDate), // The expectation is that this object is Date or undefined
       licenseId,
       address: { text: projectForm.value.projectAddress ?? null, geometry: null },
       procurement: {
@@ -77,9 +75,8 @@ export class ManageProcurementProjectService {
       id: projectData?.id,
       projectName: projectData?.name ?? '',
       projectDescription: projectData?.description ?? '',
-      // TODO Awaiting feedback on the PR - is if fine or call getFormattedValue for consistency (with the null change)
-      startDate: projectData?.startDate ?? null, // Formatting the date is not necessary since it will always be a string if not undefined
-      endDate: projectData?.endDate ?? null, // Formatting the date is not necessary since it will always be a string if not undefined
+      startDate: this.getFormattedDate(projectData?.startDate), // The expectation is that this object is string or undefined
+      endDate: this.getFormattedDate(projectData?.endDate), // The expectation is that this object is string or undefined
       projectUsers: userEmails,
       projectAddress: projectData?.address?.text ?? null,
       estimator: projectData?.procurement?.estimator ?? null,
