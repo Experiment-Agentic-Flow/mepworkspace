@@ -49,7 +49,7 @@ export class DataEntryLogic {
             let valueStringOrNumber: string | number;
             if (dataEntryInfo.dataType === DataType.Number) {
                 mode = TextInputLogicMode.FloatingPoint;
-                valueStringOrNumber = typeof value === "number" && value==NaN ? value : 0;
+                valueStringOrNumber = typeof value === "number" ? value : 0;
             } else {
                 valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
             }

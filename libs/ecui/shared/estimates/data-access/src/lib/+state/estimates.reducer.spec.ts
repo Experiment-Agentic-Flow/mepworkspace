@@ -155,7 +155,8 @@ describe('Estimates Reducer', () => {
       const clearUpdatedAction = new ClearUpdatedEstimate();
       const clearUpdatedResult: EstimatesState = estimatesReducer(updateErrorResult, clearUpdatedAction);
 
-      expect(clearUpdatedResult.deletedEstimateId).toBeUndefined();
+      expect(clearUpdatedResult.updated).toBeUndefined();
+      expect(clearUpdatedResult.error).toBeUndefined();
       
       //delete
       const deleteAction = new EstimateDeleted('2');

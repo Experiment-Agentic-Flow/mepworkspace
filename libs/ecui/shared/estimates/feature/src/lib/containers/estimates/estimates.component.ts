@@ -195,7 +195,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimates.remove(estimate);
           // this.estimates is being watched by angular, give it a fresh array
           this.estimates = [...this.estimates];
-          // this.allEstimates = [...this.estimates];
           this.columnHeadersLogic.rows = this.estimates;          
         }
       }
