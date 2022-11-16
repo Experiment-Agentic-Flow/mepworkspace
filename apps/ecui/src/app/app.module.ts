@@ -87,7 +87,6 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { DataPersistence } from '@nrwl/angular';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -354,7 +353,7 @@ const env = browserWindow['__environment'] || {};
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),

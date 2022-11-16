@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
 import { SystemwbsesPartialState } from './systemwbses.reducer';
 import {
@@ -28,54 +28,66 @@ import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/d
 
 @Injectable()
 export class SystemwbsesEffects {
-  loadSystemwbses$ = createEffect(() => this.dataPersistence.fetch(SystemwbsesActionTypes.LoadSystemwbses, {
-    run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
-      return this.wbsTypesService.getWbsTypes().pipe(
-        map(data => {
-          return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => WbsTypeDto.isHierarchyWbsType(d)) : data);
-        })
-      );
-    },
-    onError: (action: LoadSystemwbses, error) => {
-      console.error('Error', error);
-      return new SystemwbsesLoadError(error);
-    }
-  }));
+  loadSystemwbses$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.LoadSystemwbses),
+    fetch({
+      run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
+        return this.wbsTypesService.getWbsTypes().pipe(
+          map(data => {
+            return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => WbsTypeDto.isHierarchyWbsType(d)) : data);
+          })
+        );
+      },
+      onError: (action: LoadSystemwbses, error) => {
+        console.error('Error', error);
+        return new SystemwbsesLoadError(error);
+      }
+    })
+  ));
 
-  createWbsTypes$ = createEffect(() => this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.CreateWbsType, {
-    run: (action: CreateWbsType) => {
-      return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypesSelected(data)]));
-    },
-    onError: (action: CreateWbsType, error) => {
-      console.error('Error', error);
-      return new WbsTypeCreateError(error);
-    }
-  }));
+  createWbsTypes$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.CreateWbsType),
+    pessimisticUpdate({
+      run: (action: CreateWbsType) => {
+        return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypesSelected(data)]));
+      },
+      onError: (action: CreateWbsType, error) => {
+        console.error('Error', error);
+        return new WbsTypeCreateError(error);
+      }
+    })
+  ));
 
-  updateWbsType$ = createEffect(() => this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
-    run: (action: UpdateWbsType) => {
-      return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated(data)])
-      );
-    },
-    onError: (action: UpdateWbsType, error) => {
-      console.error('Error', error);
-      return new WbsTypeUpdateError(error);
-    }
-  }));
+  updateWbsType$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.UpdateWbsType),
+    pessimisticUpdate({
+      run: (action: UpdateWbsType) => {
+        return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated(data)])
+        );
+      },
+      onError: (action: UpdateWbsType, error) => {
+        console.error('Error', error);
+        return new WbsTypeUpdateError(error);
+      }
+    })
+  ));
 
-  selectWbsTypes$ = createEffect(() => this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.SelectWbsTypes, {
-    run: (action: SelectWbsTypes) => {
-      return this.wbsTypesService.getWbsTypesByRootWorkBreakDownTypeId(action.payload).pipe(map(data => new WbsTypesSelected(data)));
-    },
-    onError: (action: SelectWbsTypes, error) => {
-      console.error('Error', error);
-      return new WbsTypeCreateError(error);
-    }
-  }));
+  selectWbsTypes$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.SelectWbsTypes),
+    pessimisticUpdate({
+      run: (action: SelectWbsTypes) => {
+        return this.wbsTypesService.getWbsTypesByRootWorkBreakDownTypeId(action.payload).pipe(map(data => new WbsTypesSelected(data)));
+      },
+      onError: (action: SelectWbsTypes, error) => {
+        console.error('Error', error);
+        return new WbsTypeCreateError(error);
+      }
+    })
+  ));
 
-  deleteWbsType$ = createEffect(() => this.dataPersistence.fetch(
-    SystemwbsesActionTypes.DeleteWbsType,
-    {
+  deleteWbsType$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.DeleteWbsType),
+    fetch({
       run: (action: DeleteWbsType) => {
         return this.wbsTypesService.delete(action.id).pipe(
           mapTo(new WbsTypeDeleted(action.id))
@@ -84,22 +96,24 @@ export class SystemwbsesEffects {
       onError: (action: DeleteWbsType, error) => {
         return new WbsTypeDeleteError(error);
       }
-    }
+    })
   ));
 
-  importItems$ = createEffect(() => this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.ImportItems, {
-    run: (action: ImportItems) => {
-      return this.wbsTypesService.importItems(action.rootWorkBreakDownTypeId, action.payload).pipe(map(data => new ItemsImported(data)));
-    },
-    onError: (action: ImportItems, error) => {
-      console.error('Error', error);
-      return new ItemsImportError(error);
-    }
-  }));
+  importItems$ = createEffect(() => this.actions$.pipe(
+    ofType(SystemwbsesActionTypes.ImportItems),
+    pessimisticUpdate({
+      run: (action: ImportItems) => {
+        return this.wbsTypesService.importItems(action.rootWorkBreakDownTypeId, action.payload).pipe(map(data => new ItemsImported(data)));
+      },
+      onError: (action: ImportItems, error) => {
+        console.error('Error', error);
+        return new ItemsImportError(error);
+      }
+    })
+  ));
 
   constructor(
     private actions$: Actions,
     private wbsTypesService: WbsTypeService,
-    private dataPersistence: DataPersistence<SystemwbsesPartialState>
   ) { }
 }

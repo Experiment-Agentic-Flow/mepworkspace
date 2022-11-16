@@ -2,9 +2,9 @@ export interface Assembly {
   id: string;
   assemblyDescription: string;
   assetName: string;
-  createdDate: string;
+  createdDate: Date;
   createdBy: string;
-  modifiedDate: string;
+  modifiedDate: Date;
   modifiedBy: string;
   path: string;
 }
