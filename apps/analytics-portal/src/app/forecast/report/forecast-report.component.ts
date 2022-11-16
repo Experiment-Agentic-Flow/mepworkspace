@@ -71,7 +71,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
                     this.embedReport(x, this.report.nativeElement);
                 }, err => {
                     this.stateService.hideModalProgress();
-                    this.toastService.error("Error Loading Model. Please Try Again Later.");
+                    this.toastService.error("Error Loading Model. Please Try Again Later.", true);
                 })
             );
         }
@@ -105,7 +105,7 @@ export class ForecastReportComponent implements OnInit, OnDestroy {
                             this.reportService.resetEmbedToken(element, x);
                             this.setTokenExpirationListener(x.embedToken, element);
                         }, err => {
-                            this.toastService.error("Error Loading Model. Please Try Again Later.");
+                            this.toastService.error("Error Loading Model. Please Try Again Later.", true);
                         })
                     );
                     this.logService.writeLine('Token reset');
