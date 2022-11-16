@@ -284,7 +284,7 @@ export class LabEqDbTableComponent implements OnInit {
     }
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case "F3":
       case "Enter":

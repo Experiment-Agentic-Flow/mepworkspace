@@ -1628,7 +1628,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return executed;
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 
