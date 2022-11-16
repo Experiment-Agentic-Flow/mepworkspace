@@ -2,8 +2,8 @@
 
 .modus-content{
     background: white;
-    min-height: calc(100vh - 192px);
-    max-width: calc(100vw - 460px);
+    min-height: calc(100%);
+    max-width: 100vw;
     @media only screen and (max-width: 891px) {
         width: 100%;
         max-width: 100%;
@@ -48,7 +48,7 @@
             line-height: 1.5;
         }
     }
-  
+
     .report {
         border: 1px solid #cbcdd6;
         height: calc(1.21*(100vw - 1480px));
