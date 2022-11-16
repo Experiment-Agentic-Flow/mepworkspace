@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Router } from '@angular/router';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { XngBreadcrumbTemplateComponent } from './xng-breadcrumb-template.component';
 
 describe('XngBreadcrumbTemplateComponent', () => {
@@ -70,7 +71,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
         name: 'Projects',
         path: '/projects',
         routeTranslationKey: 'projects',
-      }
+      },
     ];
     fixture.detectChanges();
 
@@ -87,7 +88,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
         name: 'Projects',
         path: '/projects',
         routeTranslationKey: null,
-      }
+      },
     ];
 
     fixture.detectChanges();
@@ -105,7 +106,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
         name: null,
         path: '/projects',
         routeTranslationKey: 'projects',
-      }
+      },
     ];
 
     fixture.detectChanges();
@@ -113,5 +114,17 @@ describe('XngBreadcrumbTemplateComponent', () => {
     const breadcrumbText = fixture.debugElement.query(By.css('.last-breadcrumb')).nativeElement.innerText;
 
     expect(breadcrumbText).toEqual('en.leftNavigation.projects');
+  });
+
+  it('breadcrumbNavigateTo should call router navigate', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate')
+
+    const url = '/estimates';
+    const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
+    const component = fixture.componentInstance;
+    component.breadcrumbNavigateTo(url);
+
+    expect(navigateSpy).toHaveBeenCalledWith([url]);
   });
 });

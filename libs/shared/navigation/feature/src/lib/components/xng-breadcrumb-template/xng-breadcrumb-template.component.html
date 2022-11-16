@@ -2,7 +2,7 @@
   <div *ngIf="breadCrumbs?.length > 0">
     <span *ngFor="let breadCrumb of breadCrumbs; let firstItem = first; let lastItem = last">
       <span *ngIf="!lastItem && breadCrumb.path != null">
-        <a class="breadcrumb" [class]="firstItem ? 'first-breadcrumb' : ''" href="{{ breadCrumb.path }}">{{
+        <a class="breadcrumb" [class]="firstItem ? 'first-breadcrumb' : ''" (click)="breadcrumbNavigateTo(breadCrumb.path)" >{{
           breadCrumb.routeTranslationKey != null ? t(breadCrumb.routeTranslationKey) : breadCrumb.name
           }}</a>
         <span class="separator">></span>
