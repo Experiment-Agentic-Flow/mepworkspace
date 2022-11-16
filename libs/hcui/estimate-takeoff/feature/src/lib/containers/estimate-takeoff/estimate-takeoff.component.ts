@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -31,9 +32,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return (
-          hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/
-        );
+        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
 

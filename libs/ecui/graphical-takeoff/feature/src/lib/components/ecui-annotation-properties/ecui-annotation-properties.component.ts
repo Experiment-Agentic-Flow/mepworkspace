@@ -248,7 +248,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     }
     else{
       this.estimate = JSON.parse(localStorage.getItem("estimate"));
-      this.parentTabId = JSON.parse(localStorage.getItem("parentTabId"));
+      this.parentTabId = localStorage.getItem("parentTabId");
     }
   }
 }
