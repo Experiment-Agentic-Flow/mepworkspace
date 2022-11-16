@@ -56,8 +56,8 @@ export class UtilsService {
 
     let stabiCategory =
     discipline === Discipline.Piping
-      ? shapesStabiCatgoeriesPiping.get(shape).get(fitting.toLocaleLowerCase())
-      : shapesStabiCatgoeriesDucts.get(shape).get(fitting.toLocaleLowerCase());
+      ? shapesStabiCatgoeriesPiping.get(shape)?.get(fitting.toLocaleLowerCase())
+      : shapesStabiCatgoeriesDucts.get(shape)?.get(fitting.toLocaleLowerCase());
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
