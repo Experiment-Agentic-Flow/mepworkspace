@@ -43,6 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actionsHelper.PressDownArrowKey();
       _actionsHelper.PressPageDownKey();
       _actionsHelper.PressPageDownKey();
+      _actionsHelper.PressPageDownKey();
       _graphicalTakeoffWorkspacePage.ClickCalibratedScaleInDropdown("Calibrated");
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
