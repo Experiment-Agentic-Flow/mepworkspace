@@ -124,9 +124,9 @@ export class AppComponent implements OnInit {
       drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
-          let index = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
-          if (index) {
-            this.featureMenuItems.splice(index + 1, 0, drawingsMenu);
+          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
+          if (estimateMenuIndex > -1) {
+            this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
           }
         }
       } else {
