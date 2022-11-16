@@ -45,6 +45,7 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
+  estimateOpenedURL: string;
   estimateURL: string;
   projectURL: string;
   drawingsURL: string;
@@ -54,6 +55,8 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
+  twine_2DTO = "Twine_2DTO";
+  twine_Estimate = 'Twine_Estimate';
 
   alive = true;
 
@@ -99,12 +102,14 @@ export class AppComponent implements OnInit {
     private stateService: StateService,
     private multiWindowService: MultiWindowService
   ) {
+    this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
     this.eulaURL = '/eula';
+    let drawingsMenu;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) => this.languageChanged(event));
 
@@ -119,6 +124,17 @@ export class AppComponent implements OnInit {
         this.showRightNavMenu = false;        
       } else {
         this.showRightNavMenu = true;
+      }
+      drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
+      if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
+        if (!this.featureMenuItems.includes(drawingsMenu)) {
+          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
+          if (estimateMenuIndex > -1) {
+            this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
+          }
+        }
+      } else {
+        this.featureMenuItems.remove(drawingsMenu);
       }
       this.showEstimateHeader(undefined);
     });
@@ -350,7 +366,7 @@ export class AppComponent implements OnInit {
         link: '/estimates',
         icon: 'folder_project',
         selected: false,
-        featureName: 'Twine_Estimate',
+        featureName: this.twine_Estimate,
         id: 'left-nav-menu-item-estimate',
       },
       {
@@ -368,8 +384,9 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
         icon: 'drawings',
+        isMatIcon: true,
         selected: false,
-        featureName: 'Twine_2DTO',
+        featureName: this.twine_2DTO,
         id: 'left-nav-menu-item-drawings',
       },
       {
@@ -398,14 +415,12 @@ export class AppComponent implements OnInit {
   //   }
   // }
 
-  clickMenu(menuText) {
+  clickMenu(menuText: string, menuLink: string) {
     let match = this.menuItems.firstOrDefault((mi) => mi.text == menuText);
 
     if (match) {
       //de-select all
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-
+      this.deSelectAll();
       //select this one
       match.selected = true;
     }
@@ -415,11 +430,25 @@ export class AppComponent implements OnInit {
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      //select this one
-      match.selected = true;
+      this.deSelectAll();
+      if(this.showRightNavMenu && match.featureName === this.twine_2DTO) {
+        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
+        if(match) {
+          match.selected = true;
+        }
+      } else {
+        //select this one
+        match.selected = true;
+      }
     }
+
+    
+    this.navigateTo(menuLink);
+  }
+
+  deSelectAll() {
+    this.featureMenuItems.forEach((mi) => (mi.selected = false));
+    this.menuItems.forEach((mi) => (mi.selected = false));
   }
 
   onKeyExpandCollapse(event: KeyboardEvent) {
@@ -430,7 +459,15 @@ export class AppComponent implements OnInit {
 
   onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenu(menuText);
+      this.clickMenu(menuText,menuLink);      
+    }
+  }
+
+  navigateTo(menuLink: string) {
+    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && (menuLink === this.drawingsURL)) {
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      window.open(url, '_blank');
+    } else {
       this.router.navigate([menuLink]);
     }
   }

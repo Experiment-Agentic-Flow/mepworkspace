@@ -126,14 +126,14 @@ export class ContentService implements IContentService {
             (item) =>
               !item.product.type.toLocaleLowerCase().includes('saddle') &&
               this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category  
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category  
           );
         }
 
         return data.filter(
           (item) =>
             this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-            stabiCatgeory.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category 
+            stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category 
         );
       })
     );

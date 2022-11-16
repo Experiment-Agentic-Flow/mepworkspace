@@ -241,8 +241,8 @@ export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = n
 export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
   [saddleFittingName, [type, height, width, branchDiameter2]],
-  [teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, diameter]],
   [reducerFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
+  //[teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, diameter]],- TO_DO: uncomment when will be content for generics
 ]);
 
 // we use hardcoded map between fitting and stabiCategory to filter by shape (stabi category contains in name the shape)
