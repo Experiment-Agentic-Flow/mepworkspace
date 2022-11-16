@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -114,9 +114,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return (
-          hvacIndustryEnabled && !!selectedEstimate /*&& selectedEstimate.industry === DiscriminatorIndustry.HVAC*/
-        );
+        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
 
