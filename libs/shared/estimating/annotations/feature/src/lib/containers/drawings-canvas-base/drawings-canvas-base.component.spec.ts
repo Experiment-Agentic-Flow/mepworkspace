@@ -70,6 +70,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
+import moment from 'moment';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
@@ -357,9 +358,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    annotationsService = <any>{
-      getMeasurementReportData() {}
-    }
+    annotationsService = MockService(AnnotationsService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -1427,6 +1426,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         fakeBlob['lastModifiedDate'] = '';
         fakeBlob['name'] = 'filename';
 
+        var fileName = 'null_' + moment().format('YYYYMMDD');
+
         const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
@@ -1436,7 +1437,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(dummyCanvasCommand);
 
         expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('fileName');
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(fileName);
       });
 
       it('should show success toaster when requesting the measurement summary and there are no errors', () => {

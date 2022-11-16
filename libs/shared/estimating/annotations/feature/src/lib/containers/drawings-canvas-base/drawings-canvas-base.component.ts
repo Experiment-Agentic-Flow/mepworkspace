@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import moment from 'moment';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -818,11 +819,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      var fileName = 'fileName';
+      var formattedDate = moment().format('YYYYMMDD');
+      var currentDate = moment().format('YYYYMMDD');
+      var fileName = this.selectedEstimateId + '_' + currentDate;
 
       this.annotationsService.getMeasurementReportData(fileName).subscribe(
-        (data: Blob) => this.downloadExcelLink(data, fileName),
+        (data: Blob) => this.downloadBlob(data, fileName),
         (error) => {
+          console.error('Failed to download the measurement summary.');
           this.toastService.error(
             this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
           );
@@ -1713,7 +1717,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelCurrentTakeoff.emit();
   }
 
-  downloadExcelLink(response, fileName) {
+  private downloadBlob(response, fileName) {
     // Doing it this way allows you to name the file
     var link = document.createElement('a');
     link.href = window.URL.createObjectURL(response);
