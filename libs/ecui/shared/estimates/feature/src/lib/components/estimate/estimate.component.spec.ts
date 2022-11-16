@@ -24,7 +24,8 @@ import {
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
-  CostLibraryConfig
+  CostLibraryConfig,
+  DuplicateImage
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -76,7 +77,6 @@ import { WbsItem } from "../../data/WbsItem";
 import { estWbsAlterTests } from './est-wbs-alt.spec';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
-import { CostLibraryItemServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryitem.service.spec';
 import { CostLibrariesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
 import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
@@ -147,6 +147,12 @@ export function estCompBeforeEachAsync() {
     loadAllUnitOfMeasureAndMetadata() { },
   }
 
+  const costLibraryItemServiceStub = <any>{
+    uploadImage(formData: FormData) {},
+    duplicateImage(items: DuplicateImage) { return of({ items: undefined }) },
+    getItemsByIds() {return of([])},
+  };
+
   const multiWindowService = MockService(MultiWindowService);
   const knownWindow = {id: '1', name: '1', heartbeat: 1, stalled: true, self: false};
   const windows = [
@@ -160,6 +166,8 @@ export function estCompBeforeEachAsync() {
   ];
   spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
   spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+  const message = { messageId: '1', sendTime: 1, senderId: '', event: 'AddNewEstimateItem',recipientId: '12', type: 0, data:{ "costLibraryItemId": '1', 'costCenterId': '1', 'costLibraryId': '1'}}
+  spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
@@ -213,10 +221,10 @@ export function estCompBeforeEachAsync() {
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       { provide: MultiWindowService, useValue: multiWindowService },
       { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+      { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
-      CostLibraryItemServiceStub.provide(),
       CostTypeServiceStub.provide(),
       KeyQuantityTypeServiceStub.provide(),
       EstimatesFacadeStub.provide(),
@@ -1143,7 +1151,7 @@ describe('EstimateComponent', () => {
     it('most cases', () => {
       // Footer case
       component.setTakeoffCalculatorEstimateItem(new EstimateItemParentFooter(eid, '0'));
-      expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
+      expect(component.takeoffCalculatorEstimateItem).toBeDefined();
 
       // Formula found
       const estItem = new EstimateItem(eid, '3');
