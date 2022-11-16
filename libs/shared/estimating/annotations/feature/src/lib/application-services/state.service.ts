@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
@@ -28,7 +29,7 @@ export abstract class StateService {
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
-  abstract selectedOrDefaultStyle$: Observable<any>;
+  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract isometricScale$: Observable<boolean>;
   abstract isMetric$: Observable<boolean>;

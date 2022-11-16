@@ -136,6 +136,7 @@
   },
   "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered",
+  "billingAddressWarning": "A billing address must be entered",
   "search": "Search",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",
