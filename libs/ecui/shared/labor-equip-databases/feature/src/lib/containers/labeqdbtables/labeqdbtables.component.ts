@@ -428,7 +428,7 @@ export class LabEqDbTablesComponent implements OnInit {
 
       case TableId.ratetables:
         error = this.addLabEqRateTable(name, validateOnly);
-        if ( ! error) {
+        if ( ! error && ! validateOnly) {
           this.router.navigate(['/labor/ratetable', this.tables[1].selectedId ?? "abc123"]);          
         }
         break;
@@ -715,7 +715,9 @@ export class LabEqDbTablesComponent implements OnInit {
         }
       }, 1);
     } else if (tableId == TableId.ratetables) {
-      this.router.navigate(['/labor/ratetable', this.tables[1].selectedId]);
+      const rateTableId = this.tables.firstOrDefault(t => t.id == TableId.ratetables)?.selectedId;
+      if (rateTableId)
+        this.router.navigate(['/labor/ratetable', rateTableId]);
     }
   }
 

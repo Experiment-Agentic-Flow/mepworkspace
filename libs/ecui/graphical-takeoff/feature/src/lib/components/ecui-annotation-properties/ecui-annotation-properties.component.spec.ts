@@ -18,6 +18,9 @@ import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { Message, MultiWindowService } from 'ngx-multi-window';
+import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
@@ -274,5 +277,70 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(component.isOpen).toBeFalsy();
     expect(component.showAnnotationDetails).toBeFalsy();
 
+  });
+
+  it("on Empty Estimate Item Selection on grid, should show item picker",()=>{
+    createComponent();
+    component.onEmptyEstimateItemSelected();
+
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+    let estimate = new Estimate('1');
+    localStorage.setItem("estimate", JSON.stringify(estimate));
+    localStorage.setItem("parentTabId",'parent Id 1');
+    component.onEmptyEstimateItemSelected();
+
+    expect(component.parentTabId).toEqual('parent Id 1');
+
+    const message = { messageId: '1', sendTime: 1, senderId: '2', event: 'estimateItemSelected',recipientId: '12', type: 0, data: {estimate}}
+    component.onEmptyEstimateItemSelected(message);
+    expect(component.parentTabId).toEqual('2');
+
   })
+
+  it("should show Add Item Popup, on clicking item picker",()=>{
+    createComponent();
+    component.estimateAddItemPopup = undefined;
+
+    component.showAddItemPopup();
+    component.hideAddItemPopup([[], []], 'cancel');
+    expect(component.itemLogic.focused).toBeFalsy();
+    expect(component.toolTipItem).toEqual("");
+
+    component.estimateAddItemPopup = new BsComponentModalComponent();
+    component.showAddItemPopup();
+
+    const spy1 = spyOn(component.estimateAddItemPopup, 'show');
+    component.showAddItemPopup();
+    expect(spy1).toHaveBeenCalled();
+    expect(component.itemLogic.focused).toBeTruthy();
+
+    // Requires ids
+    const item1 = new AddEstimateTakeoffItem();
+    item1.id = 'ei1';
+    item1.code = '10:0001';
+    item1.description = 'item';
+    // Hide it
+    const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
+
+    component.estimate = new Estimate('1');
+    component.hideAddItemPopup([[item1], []], 'ok');
+    expect(spy2).toHaveBeenCalled();
+    expect(component.toolTipItem).toEqual(item1.description);
+    expect(component.itemLogic.focused).toBeFalsy();
+  });
+
+  it("should send message to add the chosen estimate item",()=>{
+    createComponent();
+    component.showItemPicker = true;
+    component.addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+
+    component.addEstimateTakeoffItem.id = 'ei1';
+    component.addEstimateTakeoffItem.code = '10:0001';
+    component.addEstimateTakeoffItem.costCenterId = '1';
+    component.addEstimateTakeoffItem.costLibraryId = '123';
+
+    component.addEstimateItem();
+    expect(component.showItemPicker).toBeFalsy();
+
+  });
 });
