@@ -286,8 +286,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should ngOnDestroy", () => {
     component.ngOnDestroy();
-    // do again!
-    component.ngOnDestroy();
+
+    // additional coverage (else coverage)
+    component.unsubscribeAndClearSubscriptions();
   });
 
   it("should spreadSheetSelectionChanged, spreadSheetClipboardChanged", () => {
