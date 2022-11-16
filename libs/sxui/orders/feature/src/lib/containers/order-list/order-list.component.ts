@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map, takeUntil, tap } from 'rxjs/operators';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
@@ -31,33 +31,32 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    let orderSummaries: OrderSummary[] = [];
-    let numberOfPages = 0;
+    let resuts: OrderSummary[] = [];
 
-    this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-      numberOfPages = orderSummaries?.totalItems;
-    });
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.ordersFacade.loadOrderSummariesByProjectId(selectedProject?.id);
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      for(let index = 1; index <= numberOfPages; index++)
-      {
-        this.orderSerice.getOrderSummaries(index, 100, project?.id).pipe(
-          map(
-            (pageResult) =>
-              <Paginated<OrderSummary>>{
-                ...pageResult,
-                items: [...pageResult?.items].map(
-                  (orderSummaries) => <OrderSummary>{ ...orderSummaries }
-                ),
-              }
-          )).subscribe((order) => {
-            order.items.forEach((element) => {
-              orderSummaries.push(element);
-            });
+      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
+        for(let index = 1; index <= orderSummaries?.totalPages; index++)
+        {
+          this.orderSerice.getOrderSummaries(index, 100, selectedProject?.id).pipe(
+            map(
+              (pageResult) =>
+                <Paginated<OrderSummary>>{
+                  ...pageResult,
+                  items: [...pageResult?.items].map(
+                    (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                  ),
+                }
+            )).subscribe((order) => {
+              order.items.forEach((item) => {
+                resuts.push(item);
+              });
 
-          this.orderSummaries$ = of(orderSummaries);
-        });
-      }
+            this.orderSummaries$ = of(resuts);
+          });
+        }
+      });
     });
   }
 

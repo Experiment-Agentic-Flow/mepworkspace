@@ -481,7 +481,7 @@ describe('OrdersFacade', () => {
   });
 
   describe('loadOrderSummaries', () => {
-    it('should dispatch an action to load order summaries', () => {
+    it('should dispatch an action to load order summaries with provided pageNumber and pageSize', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
@@ -489,6 +489,16 @@ describe('OrdersFacade', () => {
       subject.loadOrderSummaries(1, 1);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 1 }));
+    });
+
+    it('should dispatch an action to load order summaries with default pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrderSummaries();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 100 }));
     });
   });
 
@@ -505,7 +515,7 @@ describe('OrdersFacade', () => {
   });
 
   describe('loadOrderSummariesByProjectId', () => {
-    it('should dispatch an action to load order summaries by projectId', () => {
+    it('should dispatch an action to load order summaries by projectId with provided projectId, pageNumber and pageSize', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
@@ -513,6 +523,16 @@ describe('OrdersFacade', () => {
       subject.loadOrderSummariesByProjectId('1', 1, 1);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 }));
+    });
+
+    it('should dispatch an action to load order summaries by projectId with default projectId, pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrderSummariesByProjectId();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummariesByProjectId({ projectId: '', pageNumber: 1, pageSize: 100 }));
     });
   });
 

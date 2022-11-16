@@ -215,10 +215,13 @@ describe('LandingPageComponent', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const testCases = [{ count: 0 }, { count: 6 }];
       const service = TestBed.inject(StateService);
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+
       spyOn(translocoServiceStub, 'translate').and.returnValue('Orders');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       testCases.forEach((test) => {
-        mockOrderSummaries.itemCount = test.count;
+        mockOrderSummaries.totalItems = test.count;
         service.orderSummaries$ = of(mockOrderSummaries);
 
         fixture = TestBed.createComponent(LandingPageComponent);
@@ -234,9 +237,12 @@ describe('LandingPageComponent', () => {
     it('should set totalsText in Order card for 1 Order', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      mockOrderSummaries.itemCount = 1;
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      mockOrderSummaries.totalItems = 1;
       service.orderSummaries$ = of(mockOrderSummaries);
 
       fixture = TestBed.createComponent(LandingPageComponent);
