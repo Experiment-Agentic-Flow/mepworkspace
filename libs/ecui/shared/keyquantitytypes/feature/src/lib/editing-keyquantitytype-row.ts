@@ -2,7 +2,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { KeyQuantityType } from "../../../data-access/src/lib/models/viewmodel/keyquantitytype";
 
-export class EditingKeyQuantityTypeRow {
+export class KeyQuantityTypeRow {
   keyQuantityType: KeyQuantityType;
   isNewItem = false;
 

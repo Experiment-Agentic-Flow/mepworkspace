@@ -10,7 +10,8 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -18,7 +19,7 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
@@ -29,23 +30,30 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private activeCanvasService: ActiveCanvasService
   ) {}
 
   ngOnInit(): void {
     this.stateService.cancelCurrentTakeoff();
 
-    this.unitRepository.getUnits().subscribe((units) => {
+    this.unitRepository.getUnits().pipe(takeUntil(this.unsubscribe)).subscribe((units) => {
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
-    this.stateService.selectedEstimateItem$.subscribe((selectedEstimateItem) => {
+
+    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem) => {
       if (selectedEstimateItem) {
         this.selectedEstimateItem = selectedEstimateItem;
+      }
+    });
+
+    this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(loaded => {
+      if(loaded && this.selectedEstimateItem) {
         this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.id], true);
       }
     });
 
-    this.multiWindowService.onMessage().subscribe((value: Message) => {
+    this.multiWindowService.onMessage().pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
       if(value.event === "estimateItemSelected"){
         this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
         this.selectedEstimateItem.fromDto(value.data);
