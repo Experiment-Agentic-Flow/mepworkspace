@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import { tap } from 'rxjs/operators';

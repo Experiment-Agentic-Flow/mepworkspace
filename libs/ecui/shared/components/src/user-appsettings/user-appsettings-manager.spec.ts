@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { Store, StoreModule } from "@ngrx/store";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { StateService } from "../application-services/state.service";
 import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
 import { UserAppSettingManager } from "./user-appsettings-manager";
@@ -10,16 +10,16 @@ import { UserAppSettingManager } from "./user-appsettings-manager";
 describe(UserAppSettingManager.name, () => {
 
     const stateServiceStub = <any>{
-        get userSettings$() {
-            return of({
-                value: {
-                    addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-                    settings: { dontAskClipboardFF: false, Views: {} },
-                    itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-                }
-            });
-        },
-        saveUserSettings: (value: any) => { }
+        userSettings$ : of({
+            id:'1',
+            value: {
+                addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+                settings: { dontAskClipboardFF: false, Views: {} },
+                itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+            }
+        }),
+        saveUserSettings: () => { },
+        updateUserSettings: () => { },
     };
 
     beforeEach(waitForAsync(() => {
@@ -44,9 +44,8 @@ describe(UserAppSettingManager.name, () => {
 
     it('should get Setting', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-        expect(service.getSettings()).toBeDefined();
-        service.getSettingByKeys('new');
-        service.setSettingByKeys('', 'key 1');
+        const stateservice: StateService = TestBed.inject(StateService);
+        spyOn(stateservice, 'updateUserSettings');
 
         const vm = new UserAppDataViewModel();
         vm.id = '1';
@@ -60,9 +59,30 @@ describe(UserAppSettingManager.name, () => {
         service.getSettingByKeys('new');
         service.setSettingByKeys('', 'key 1');
 
-        service.userAppData = undefined;
-        service.getSettingByKeys('new');
-        service.setSettingByKeys('', 'key 1');
+        expect(service.getSettings()).toBeDefined();
+        expect(stateservice.updateUserSettings).toHaveBeenCalled();
     });
 
+    it('should get latest setting', () => {
+        const stateservice: StateService = TestBed.inject(StateService);
+        spyOn(stateservice, 'updateUserSettings');
+        
+        const vm = new UserAppDataViewModel();
+        vm.id = 'new-id';
+        vm.value = {
+            addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+            settings: { dontAskClipboardFF: false, Views: {} },
+            itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+        } as UserDataModelValue;
+        
+        const userSettingsSubject = new Subject<UserAppDataViewModel>();         
+        stateservice.userSettings$ = userSettingsSubject;      
+        
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+
+        userSettingsSubject.next(vm);
+        service.initialize();
+        expect(service.getSettings()).toBeDefined();
+        expect(service.userAppData.id).toEqual('new-id');
+    });
 });

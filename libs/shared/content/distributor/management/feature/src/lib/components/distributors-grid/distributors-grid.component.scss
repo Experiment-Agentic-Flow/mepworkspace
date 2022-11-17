@@ -2,8 +2,8 @@
 
 .distributors-grid-container {
   margin: 0 14px 20px 14px;
-  padding-top: 30px;
-  height:100%;
+  padding-top: 20px;
+  height: calc(100% - 14px);
   border-bottom: 1px solid $col_gray_2;
 }
 

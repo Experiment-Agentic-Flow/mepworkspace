@@ -80,6 +80,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
@@ -94,6 +95,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
@@ -108,6 +110,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
@@ -122,6 +125,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
@@ -136,6 +140,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
@@ -167,7 +172,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoLocaleModule.init(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
-    
+
   ],
   declarations: [
     CloseoutComponent,

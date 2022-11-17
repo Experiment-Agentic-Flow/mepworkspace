@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -38,6 +38,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridInitialized$.next(true);
     }
   }
+
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -52,7 +53,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
-  isSubtitleVisible: boolean;
+  isDigitalAndChangesPending: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -62,6 +63,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.dataField);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
+  isAcceptAllChangesEnabled$: Observable<boolean>;
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -81,6 +83,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupToolbar();
       this.setVisibilityOfSyncButton();
+      this.setVisibilityOfAcceptAllChangesButton();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
@@ -89,7 +92,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+      this.isDigitalAndChangesPending = order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -131,6 +134,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   setupDatasource(): void {
@@ -238,11 +242,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   };
 
+  private onCellClick(event: any) {
+    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      if (!!cell) {
+        this.mepGrid.dxGrid?.instance.focus(cell);
+      }
+    }
+  }
+
   private onRowPrepared(event: RowPreparedEvent) {
     if (
       !!event.data &&
       this.order.isDigital &&
-      this.order.status === OrderStatusEnum.ChangesPending &&
+      (this.order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -309,6 +322,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.synOrderButtonClicked.emit(event);
   };
 
+  acceptAllChanges() {
+    const orderLinesIds = this.selectedOrderLines
+      .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
+      .map((orderLine) => orderLine.id);
+
+    if (orderLinesIds.length > 0) {
+      this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
+    }
+  }
+
   public syncOrder() {
     if (this.validateOrderItems()) {
       const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
@@ -349,32 +372,30 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private validateOrderItems(): boolean {
-    let wrongPriceMessage: string, wrongQuantityMessage: string;
+    let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
-    const orderLinesCountWithWrongQuantity = this.selectedOrderLines.filter((orderLine) => orderLine.quantity === 0).length;
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
+      (orderLine) => orderLine.totalPrice === 0
+    ).length;
     const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(orderLinesCountWithWrongPrice !== 0) {
-      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
-      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+    if (orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage =
+        orderLinesCountWithWrongPrice > 1
+          ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+          : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
 
       return false;
     }
 
-    if(orderLinesCountWithWrongQuantity !== 0) {
-      wrongQuantityMessage = orderLinesCountWithWrongQuantity > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemsWarning`)
-        : this.translocoService.translate(`${this.translationBaseSelector}.quantityOfItemWarning`);
-
-      this.toastService.error(wrongQuantityMessage, null, 3000);
-
-      return false;
-    }
-
-    if(!orderLinesValidCostCode) {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    if (!orderLinesValidCostCode) {
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
       return false;
     }
 
@@ -388,19 +409,41 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
+  private setVisibilityOfAcceptAllChangesButton() {
+    this.isAcceptAllChangesEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted))
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPendingOrResubmitted]) => isResolutionUnset && isDigitalAndChangesPendingOrResubmitted));
+  }
+
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+    return (
+      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      orderLine.supplierQuantity > 0
+    );
+  }
+
   private calculateOrderTotal(field: string): Observable<number> {
-    return this.ordersFacade.orderLines$.pipe(
-      filter((orderLines) => orderLines?.length > 0),
-      switchMap((orderLines) =>
-        of(orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2))
-      )
+    return this.ordersFacade.activeOrderLines$.pipe(
+      switchMap((orderLines) => {
+        if (orderLines?.length === 0) return of(0);
+        return of(
+          orderLines.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+        );
+      })
     );
   }
 
   private setGridColumnEditing(order: OrderViewModel) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending)
+      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -416,7 +459,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnVisibility(order: OrderViewModel) {
-    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isVisible = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -425,7 +468,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnCaption(order: OrderViewModel) {
-    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isRenamed = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];

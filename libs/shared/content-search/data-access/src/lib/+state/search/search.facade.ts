@@ -14,16 +14,15 @@ export class SearchFacade {
   selectedSearchResults$ = this.store.select(SearchQuery.getSelectedSearchResults);
   totalResultsCount$ = this.store.select(SearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(SearchQuery.getPageNumber);
- 
-  constructor(private store: ScopedStore) { 
-  }
+
+  constructor(private store: ScopedStore) {}
 
   updateSearchTerm(searchTerm: string) {
-    this.store.dispatch(SearchActions.searchTermUpdated({searchTerm}));
+    this.store.dispatch(SearchActions.searchTermUpdated({ searchTerm }));
   }
 
   updatePageSize(pageSize: number) {
-    this.store.dispatch(SearchActions.pageSizeUpdated({pageSize}));
+    this.store.dispatch(SearchActions.pageSizeUpdated({ pageSize }));
   }
 
   updatePageNumber(pageNumber: number, pageSize: number) {

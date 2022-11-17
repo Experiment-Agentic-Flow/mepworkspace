@@ -1,11 +1,14 @@
 <div class="details-container" *transloco="let t">
-  <div class="filters-area">
-    <mep-filters
-      [filters]="filterData"
-      [disabledFilters]="disabledFilters"
-      (selectionChanged)="updateFilters($event)"
-      (resetFiltersAdditionalAction)="resetFiltersTrack()"
-    ></mep-filters>
+  <div class="filters-elements">
+    <button class="filters-button" (click)="toggleFilters()"><i class="fa fa-filter"></i> Filter</button>
+    <div class="filters-area" [hidden]="hideFilters()">
+      <mep-filters
+        [filters]="filterData"
+        [disabledFilters]="disabledFilters"
+        (selectionChanged)="updateFilters($event)"
+        (resetFiltersAdditionalAction)="resetFiltersTrack()"
+      ></mep-filters>
+    </div>
   </div>
   <div class="products-area">
     <mep-entity-list

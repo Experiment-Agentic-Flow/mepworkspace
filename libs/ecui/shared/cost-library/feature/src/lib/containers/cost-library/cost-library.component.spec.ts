@@ -1519,7 +1519,7 @@ describe(CostLibraryComponent.name, () => {
     component.library = new LibraryDataVM();
     component.library.items = [item];
     component.findLogic.value = '1';
-    component.findTextOnKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.findTextOnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.findResultsIndex.length).toBe(1);
     expect(component.currentSelectionIndex).toBe(0);
   });
@@ -1552,6 +1552,11 @@ describe(CostLibraryComponent.name, () => {
     component.onSelectedLibrary(undefined);
     expect(component.selectedItem).toBeUndefined();
   });
-  
+
+  it('on items Import Ok clicked ', () => {
+    const spy = spyOn(component, 'reloadItems');
+    component.itemsImportOk();
+    expect(spy).toHaveBeenCalled();
+  });  
   
 });

@@ -8,124 +8,111 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
 @@@Raptor                 cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com george_folea@trimble.com
 
-@@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
 @@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com dragos_dumitriu@trimble.com viorel_samoila@trimble.com matthew_dexter@trimble.com
 @@@Phoenix                christopher_s_johnson@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
-@@@Analytics              nolan_brown@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com
+@@@Analytics              nolan_brown@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com scott_maness@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com
 CODEOWNERS               @@OwnersGroup
-*               			   @@OwnersGroup
+*               		 @@OwnersGroup
 
-apps/analytics-portal/         @@Analytics
-apps/contentbrowser/		   @@DaVinci
-apps/contentbrowser-e2e/	   @@DaVinci
-apps/elementselector/		   @@DaVinci
-apps/elementselector-e2e/	   @@DaVinci
-apps/systemmanager/			   @@DaVinci
-apps/systemmanager-e2e/		   @@DaVinci
-libs/teklamep/				   @@DaVinci
+apps/analytics-portal/          @@Analytics
+apps/contentbrowser/		    @@DaVinci
+apps/contentbrowser-e2e/	    @@DaVinci
+apps/ctui/                      @@Beethoven
+apps/ctui-e2e/                  @@QAGroup
+apps/ecui/                      @@Twine
+apps/ecui-e2e/                  @@Twine
+apps/elementselector/		    @@DaVinci
+apps/elementselector-e2e/	    @@DaVinci
+apps/hangers/			  	    @@Pulsar
+apps/hangers-e2e/		        @@Pulsar
+apps/hcui/                      @@EstimationGroup
+apps/hcui/src/app/+state/       @@Quantum
+apps/hcui-e2e/                  @@QAGroup
+apps/livecount/                 @@Panthers
+apps/livecount-e2e/             @@QAPanthersGroup
+apps/quickconnector/            @@Raptor
+apps/quickconnector-e2e/        @@Raptor
+apps/shared-projects-desktop-ui @@Atom
+apps/sxui/                      @@Beethoven
+apps/sxui-e2e/                  @@QAGroup
+apps/systemmanager/			    @@DaVinci
+apps/systemmanager-e2e/		    @@DaVinci
+libs/teklamep/				    @@DaVinci
 
-apps/hcui-e2e/                 @@QAGroup
-apps/livecount-e2e/            @@QAPanthersGroup
-apps/sxui-e2e/                 @@QAGroup
-apps/ctui-e2e/                 @@QAGroup
+assets/estimation/                                                  @@EstimationGroup
 
-apps/hcui/                                                        @@EstimationGroup
-apps/hcui/src/app/+state/                                         @@Quantum
-apps/livecount/                                                   @@Panthers
-apps/sxui/                                                        @@Beethoven
-apps/ctui/                                                        @@Beethoven
-libs/ctui/                                                        @@Beethoven
+libs/ctui/                                                          @@Beethoven
+libs/hangers/        		                                        @@Pulsar
+libs/data-models/                                                   @@EstimationGroup
+libs/ecui/                                                          @@Twine
 
-apps/shared-projects-desktop-ui                                   @@Atom
-
-assets/estimation/                                                @@EstimationGroup
-
-libs/content-data/                                                @@EstimationGroup
-libs/data-models/                                                 @@EstimationGroup
-libs/gainsight/                                                   @@EstimationGroup
-libs/hcui/	                                                      @@EstimationGroup
-libs/hcui/automatic-fittings                                      @@Quantum
-libs/hcui/closeout/	                                              @@EstimationGroup
+libs/hcui/	                                                        @@EstimationGroup
+libs/hcui/automatic-fittings                                        @@Quantum
+libs/hcui/closeout/	                                                @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
-libs/hcui/drawings/	                                              @@EstimationGroup
-libs/hcui/estimate-export/	                                      @@Quantum
-libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven
-libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-audit-trail-item-replace/	@@Quantum
-libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-selected-replacement-item-grid/	@@Quantum
-libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-item-to-replace-grid/	@@Quantum
-libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-add-assembly/	@@Quantum
+libs/hcui/drawings/	                                                @@EstimationGroup
+libs/hcui/estimate-export/	                                        @@Quantum
+libs/hcui/estimate-takeoff/	                                        @@Quantum @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
-libs/hcui/item-manager/	                                          @@Phoenix
-libs/hcui/mcaa/	                                                  @@EstimationGroup
-libs/hcui/hcui-license/	                                          @@EstimationGroup
-libs/hcui/picklist/	                                              @@EstimationGroup
+libs/hcui/item-manager/	                                            @@Phoenix
+libs/hcui/legacy/	                                                @@EstimationGroup
+libs/hcui/mcaa/	                                                    @@EstimationGroup
+libs/hcui/hcui-license/	                                            @@EstimationGroup
+libs/hcui/picklist/	                                                @@EstimationGroup
 libs/hcui/shared/ui/	                                            @@EstimationGroup
-libs/hcui/projects/	                                              @@Beethoven @@Phoenix
+libs/hcui/projects/	                                                @@Beethoven @@Phoenix
 libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
 libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
 libs/hcui/shared/ui/src/lib/components/item-quantity/	            @@Quantum	@@Beethoven
-libs/hcui/shared/ui/src/lib/components/length-count-assembly/     @@Quantum
+libs/hcui/shared/ui/src/lib/components/length-count-assembly/       @@Quantum
 libs/hcui/shared/ui/src/lib/components/measure-type/	            @@Phoenix
 libs/hcui/shared/ui/src/lib/components/mep-grid/	                @@Willow
 libs/hcui/shared/ui/src/lib/components/pricing-labor/	            @@Beethoven
 libs/hcui/shared/ui/src/lib/components/slider-panel/	            @@Phoenix
-libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	  @@Quantum
+libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	    @@Quantum
 libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
-libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
-libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
-libs/hcui/summary/	                                              @@Willow
-libs/hcui/takeoff/	                                              @@EstimationGroup
-libs/hcui/takeoff-orchestrator                                    @@Quantum
-libs/hcui/wbs/	                                                  @@Quantum
-libs/ipaddress/	                                                  @@Quantum
-libs/livecount/	                                                  @@Panthers @@Phoenix @@Galaxy
-libs/logger/	                                                    @@EstimationGroup
-libs/luckinsmodule/	                                              @@EstimationGroup
-libs/persist/                                                     @@EstimationGroup
-libs/share/                                                       @@EstimationGroup
+libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/    @@Quantum
+libs/hcui/shared/ui/src/lib/components/price-and-labor/	            @@Beethoven
+libs/hcui/summary/	                                                @@Willow
+libs/hcui/takeoff/	                                                @@EstimationGroup
+libs/hcui/takeoff-orchestrator                                      @@Quantum
+libs/hcui/wbs/	                                                    @@Quantum
+
+libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
+
 libs/shared/	                                                    @@EstimationGroup
-libs/shared/mep-license/	                                        @@EstimationGroup
-libs/shared/estimating/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
-libs/shared/drawings                                                @@EstimationGroup @@Galaxy
-libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
-libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
-libs/shared/contacts/	                                            @@Bizet
-libs/hcui/shared/content/                                          @@Willow
-libs/shared/content-providers/                                    @@Willow
-libs/shared/content-search/	                                      @@Willow
-libs/shared/feature-flags/                             	          @@Beethoven
-libs/shared/mep-authenticate/	                                    @@EstimationGroup
-libs/shared/sites/	                                              @@Bizet
-libs/shared/terms-of-service/	                                    @@Quantum
-libs/shared/ui/	                                                  @@EstimationGroup
-libs/shared/ui/src/lib/components/country-select/	                @@Bizet
-libs/shared/util/	                                                @@EstimationGroup
-libs/shared/navigation/	                                          @@Beethoven
-libs/shared/projects/	                                            @@Beethoven @@Phoenix
-libs/shared/estimating/annotation-layers/	                                              @@Panthers @@Phoenix @@Galaxy
-libs/shared-projects-desktop-ui/                                  @@Atom
-libs/takeoff/	                                                    @@EstimationGroup
-libs/ui-common/	                                                  @@EstimationGroup
-libs/utils-common/	                                              @@EstimationGroup
-libs/shared/data-sharing/                                         @@Analytics
-libs/shared/assemblies/	                                            @@Beethoven
+libs/shared/platform/mep-license/	                                @@EstimationGroup
+libs/shared/estimating/annotations/	                                @@Panthers @@Phoenix @@Galaxy
+libs/shared/estimating/drawings                                     @@EstimationGroup @@Galaxy
+libs/shared/canvas-framework/	                                    @@Panthers @@Phoenix william_thomas@trimble.com
+libs/shared/estimating/autocount/	                                @@Panthers @@Phoenix @@Galaxy
+libs/shared/platform/mep-contacts/	                                @@EstimationGroup
+libs/shared/content/                                                @@Willow
+libs/shared/content-providers/                                      @@Willow
+libs/shared/content-search/	                                        @@Willow
+libs/shared/feature-flags/                             	            @@Beethoven
+libs/shared/gainsight/                                              @@EstimationGroup
+libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
+libs/shared/platform/mep-sites/	                                    @@EstimationGroup
+libs/shared/platform/terms-of-service/	                            @@Quantum
+libs/shared/user-interface/                     	                @@EstimationGroup
+libs/shared/utilities/                                              @@EstimationGroup
+libs/shared/navigation/	                                            @@Beethoven
+libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
+libs/shared/estimating/annotation-layers/	                        @@Panthers @@Phoenix @@Galaxy
+libs/shared-projects-desktop-ui/                                    @@Atom
+libs/shared/legacy/	                                                @@EstimationGroup
+libs/shared/data-sharing/                                           @@Analytics
+libs/shared/estimating/custom-assemblies/	                        @@Beethoven
 
-apps/hangers/			  	   @@Pulsar
-apps/hangers-e2e/		       @@Pulsar
-libs/hangers/        		   @@Pulsar
-
-apps/quickconnector/           @@Raptor
-apps/quickconnector-e2e/       @@Raptor
 libs/teklamep/quickconnector/  @@Raptor
 
-apps/ecui/                     @@Twine
-apps/ecui-e2e/                 @@Twine
-libs/ecui/                     @@Twine
+

@@ -1,3 +1,5 @@
+import { ResolutionEnum } from "./resolution-enum";
+
 export class OrderLineViewModel {
   bomLineId: string;
   catalogNumber: string;
@@ -16,4 +18,5 @@ export class OrderLineViewModel {
   costCode: string;
   supplierPrice: number;
   supplierQuantity: number;
+  resolution?: ResolutionEnum;
 }

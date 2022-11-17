@@ -4,10 +4,10 @@ import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.s
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AdViewModel } from 'apps/analytics-portal/src/app/models/ad-view-model';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { ResponseModel } from '../models/responses/response-model';
 
 
 describe('AlertsService', () => {

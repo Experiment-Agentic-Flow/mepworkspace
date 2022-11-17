@@ -17,6 +17,7 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
+  "cancelOrder": "Bestellung stornieren",
   "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
@@ -26,7 +27,10 @@
     "sendOrderFailure": "Die Bestellung konnte nicht versendet werden",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}"
+    "emailFromName": "From {{name}}",
+    "confirmOrderBtnLabel": "Bestellung bestätigen",
+    "confirmOrderSuccess": "Bestellung erfolgreich bestätigt",
+    "disabledButtonTooltipConfirmOrder": "Alle Änderungen des Lieferanten müssen vor der Auftragsbestätigung geklärt werden"
   },
   "return": "Zurück",
   "ordering": "Ordering",
@@ -47,12 +51,14 @@
     "ordered": "Bestellt",
     "declined": "Abgelehnt",
     "changesPending": "Anstehende Änderungen",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "resubmitted": "Erneut vorgelegt"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",
     "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
@@ -97,9 +103,7 @@
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
-    "quantityOfItemWarning": "The quantity of item is 0. Please remove this item.",
-    "quantityOfItemsWarning": "The quantity of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
@@ -132,6 +136,7 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
   "search": "Suche",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",

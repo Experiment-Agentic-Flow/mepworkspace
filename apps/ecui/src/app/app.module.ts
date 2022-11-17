@@ -1,4 +1,3 @@
-
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
@@ -58,15 +57,27 @@ import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.conf
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { SharedEstimatesFeatureModule, StateService as EcuiSharedEstimatesStateServiceInterface } from '@hcworkspace/ecui/shared/estimates/feature';
+import {
+  SharedEstimatesFeatureModule,
+  StateService as EcuiSharedEstimatesStateServiceInterface,
+} from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SharedCostLibraryFeatureModule, StateService as EcuiSharedCostLibraryStateServiceInterface } from '@hcworkspace/ecui/shared/cost-library/feature';
+import {
+  SharedCostLibraryFeatureModule,
+  StateService as EcuiSharedCostLibraryStateServiceInterface,
+} from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
-import { SharedLabEqDbDataAccessModule, SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { UtilsCommonModule, StateService as EcuiUtilsCommonStateServiceInterface } from '@hcworkspace/ecui/utils-common';
+import {
+  SharedLabEqDbDataAccessModule,
+  SharedLabEqTradesDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  UtilsCommonModule,
+  StateService as EcuiUtilsCommonStateServiceInterface,
+} from '@hcworkspace/ecui/utils-common';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -83,8 +94,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
@@ -116,7 +127,10 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 
-import { TwineSharedComponentsModule, StateService as EcuiSharedComponentsStateServiceInterface } from '@hcworkspace/ecui/shared/components';
+import {
+  TwineSharedComponentsModule,
+  StateService as EcuiSharedComponentsStateServiceInterface,
+} from '@hcworkspace/ecui/shared/components';
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
@@ -362,7 +376,7 @@ const env = browserWindow['__environment'] || {};
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
   ],
@@ -379,8 +393,8 @@ export class AppModule {
       case 'en':
         cultureLanguage = 'en-US';
         break;
-      case 'de':
-        cultureLanguage = 'de';
+      case 'nl':
+        cultureLanguage = 'nl';
         break;
       default:
         cultureLanguage = 'en-US';

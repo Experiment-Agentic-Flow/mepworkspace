@@ -5,7 +5,6 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  assetURI: 'https://services.trimbleplatform.com/asset',
   production: true,
   type: 'prod',
   showToasts: true,

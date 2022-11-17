@@ -1,0 +1,8 @@
+<div class="px-0" id="contentSearchContainer" [style.height]="panelHeight">
+  <mep-content-search
+    id="hvacTakeoffSearch"
+    data-test="hvac-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+</div>

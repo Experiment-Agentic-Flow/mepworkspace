@@ -1,5 +1,6 @@
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MultiPageRunInfo } from './multi-page-run-info';
+import { ToolStyle } from './tool-style';
 
 export interface CanvasTool {
   name?: string;
@@ -18,8 +19,9 @@ export interface CanvasTool {
   pointStyleSVG?: string;
   drawingCompare?: boolean;
   paused?: boolean;
-  style?: any;
+  style?: Partial<ToolStyle>;
   step?: number;
   scalePage?: boolean;
   scaleFull?: boolean;
+  hoverCursor?: string;
 }
