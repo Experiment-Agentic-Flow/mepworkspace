@@ -13,14 +13,11 @@ export class BreadcrumbEstimatesRoutingResolverService implements Resolve<any> {
     this.estimateStateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
       this.breadcrumbsData = [];
       const projectBreadCrumb = {
-        name: null,
         path: '/projects',
         routeTranslationKey: 'projects',
       };
       const projectNameBreadCrumb = {
         name: selectedProject.name,
-        path: `${selectedProject.id}/estimates`,
-        routeTranslationKey: null,
       };
       this.breadcrumbsData.push(projectBreadCrumb, projectNameBreadCrumb);
     });

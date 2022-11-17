@@ -1,5 +1,5 @@
 export interface BreadcrumbData {
-  name: string;
-  path: string;
-  routeTranslationKey : string;
+  name?: string;
+  path?: string;
+  routeTranslationKey?: string;
 }
