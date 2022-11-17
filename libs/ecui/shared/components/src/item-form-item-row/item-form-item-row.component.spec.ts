@@ -102,6 +102,7 @@ describe(ItemFormItemRowComponent.name, () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
+      crews: [],            
       formulas: formulas,
       units: units
     };
@@ -714,6 +715,14 @@ describe(ItemFormItemRowComponent.name, () => {
     component.costItemRemove(new CostType());
     expect(snackBarSpy).not.toHaveBeenCalled();
 
-  })
+  });
+
+  it('should parseItemIdFromElementId and parseFieldNameFromElementId',()=> {
+    let id = ItemFormItemRowComponent.generateElementId({id: "hello"}, "name");
+
+    expect(ItemFormItemRowComponent.parseItemIdFromElementId(id)).toBe("hello");
+    expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe("name");
+  });
+
 });
 

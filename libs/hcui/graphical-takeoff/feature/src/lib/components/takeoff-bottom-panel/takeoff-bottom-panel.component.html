@@ -20,6 +20,11 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-favorites-takeoff>
     </div>
+    <div id="hvacTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
+      <mep-hvac-takeoff
+        [panelHeight]="'100%'"
+      ></mep-hvac-takeoff>
+    </div>
     <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
       <mep-assemblies-takeoff
         [alwaysShowClearButtonOnQuantity]="true"

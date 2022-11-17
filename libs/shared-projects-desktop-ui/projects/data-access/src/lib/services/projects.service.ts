@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -21,15 +21,23 @@ export class ProjectsService {
   }
 
   createProject(project) {
-    return this.httpClient.post<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
+    return this.httpClient.post<ProjectResponse>(
+      `${this.projectConfig.extendedProjectsURI}/procurementprojects`,
+      project
+    );
   }
 
   getProject(projectId) {
-    return this.httpClient.get<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`);
+    return this.httpClient.get<ProjectResponse>(
+      `${this.projectConfig.extendedProjectsURI}/procurementprojects/${projectId}`
+    );
   }
 
   editProject(project) {
-    return this.httpClient.put<ProjectResponse>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`, project);
+    return this.httpClient.put<ProjectResponse>(
+      `${this.projectConfig.extendedProjectsURI}/procurementprojects`,
+      project
+    );
   }
 
   addUsersToProject(projectId, user) {
@@ -41,6 +49,8 @@ export class ProjectsService {
   }
 
   removeUserFromProject(projectId: string, userId: string) {
-    return this.httpClient.delete<any>(`${this.projectConfig.extendedProjectsURI}/project/${projectId}/users/${userId}`);
+    return this.httpClient.delete<any>(
+      `${this.projectConfig.extendedProjectsURI}/project/${projectId}/users/${userId}`
+    );
   }
 }

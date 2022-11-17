@@ -19,7 +19,7 @@
                 <h2 class="title" id="headerTitle">{{ 'canvasSidePanel.annotationProperties' | transloco }}</h2>
             </ng-template>
             <ng-template #panelContent>
-              <div *ngIf="!showOnlyTakeoffCalc">
+              <div *ngIf="showAnnotationDetails">
                 <mep-annotation-style></mep-annotation-style>
                 <div class="row colors-container">
                   <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
@@ -48,20 +48,48 @@
                 </div>
               </div>
               <div>
-                <div id="item-calculator-header">
-                    <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+                <div id="item-calculator-header" *ngIf="showItemPicker">
+                  <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
                 </div>
-                <twineworkspace-takeoff-calculator  
-                [canLinkVariable]="true"
-                [unitByCodeRepository]="unitByCodeRepository"
-                [estimateItem]="selectedEstimateItem"
-                (onAdd)="onAdd($event)"
-                (onSubtract)="onSubtract($event)"
-                ></twineworkspace-takeoff-calculator>
+                <div id="item-calculator-header" *ngIf="!showItemPicker">
+                  <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+                </div>
+                <div class="row">
+                  <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
+                    <text-input [id]="'item'" [textInput]="itemLogic" [includeMagicLabel]="true" label="{{ tl('item') }}"
+                      placeHolder="{{ tl('itemPlaceholder') }}" [maxLength]="256" [title]="toolTipItem" [isBubbleErrorToolTip]="true"
+                      [isCssMedium]="true" (focus)="showAddItemPopup()" [alwaysShowLabel]="true" [disabled]="isAssemblyNameHasError">
+                    </text-input>
+                  </div>
+                  <div *ngIf="showItemPicker && !selectedEstimateItem" class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
+                    <span class="use-this-feature-to">{{tl('itemPickerMessage')}}</span>
+                  </div>
+                </div>
+                <div *ngIf="selectedEstimateItem">
+                  <twineworkspace-takeoff-calculator [canLinkVariable]="showAnnotationDetails"
+                    [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
+                    [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" (onAdd)="onAdd($event)"
+                    (onSubtract)="onSubtract($event)" (onVariableLink)="addEstimateItem()"></twineworkspace-takeoff-calculator>
+                </div>
               </div>
             </ng-template>
-
             <ng-template #panelFooter>
             </ng-template>
     </mep-slider-panel>
 </div>
+<twineworkspace-bs-component-modal
+    [id]="'add-item-estimate-modal'"
+    [backgroundColor]="'#F3F3F7'"
+    [class]="['h-100', 'p-4']"
+    [style]="{ width: '1000px', left: 'calc(50% - 500px)' }"
+    #estimateAddItemPopup
+  >
+    <twineworkspace-add-estimate-item
+      *ngIf="showAddItemScreen"
+      [id]="'add-item-estimate'"
+      [hideTakeoffSection]="true"
+      (okClicked)="hideAddItemPopup($event, 'ok')"
+      (cancelClicked)="hideAddItemPopup($event, 'cancel')"
+      #estimateAddItem
+    ></twineworkspace-add-estimate-item>
+  </twineworkspace-bs-component-modal>

@@ -6,7 +6,6 @@ import {
   AuthenticatedLogin,
   Authorize,
   ClearSession,
-  ClearToken,
   GetSession,
   Login,
   Logout,
@@ -146,20 +145,6 @@ describe('MepAuthenticateFacade', () => {
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(SetToken));
-    });
-  });
-
-  describe('clearToken', () => {
-    it('should dispatch a ClearToken action', () => {
-      const storeStub = TestBed.inject(Store);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-
-      const facade = new MepAuthenticateFacade(storeStub);
-      facade.clearToken();
-
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(ClearToken));
     });
   });
 
