@@ -9,8 +9,8 @@ import {
   PagedSearchResults,
 } from '@hcworkspace/shared/content-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { DiscoverySearchFilter } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoverySearchFilter } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
@@ -19,6 +19,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
   isSplitPriceLaborEnabled = false;
+  searchOptions = <DiscoverySearchFilter>{
+    filters: [],
+  };
 
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
 
@@ -46,7 +49,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         map((response) => {
           const discoverySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
-            data: response.items.map((item) => ({ ...discoveryItemMapper.mapToDiscoveryItem(item, this.isSplitPriceLaborEnabled) })),
+            data: response.items.map((item) => ({
+              ...discoveryItemMapper.mapToDiscoveryItem(item, this.isSplitPriceLaborEnabled),
+            })),
           };
 
           return discoverySearchResults;
