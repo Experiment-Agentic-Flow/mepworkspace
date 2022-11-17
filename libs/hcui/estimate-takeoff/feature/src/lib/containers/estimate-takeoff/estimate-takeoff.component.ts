@@ -36,7 +36,14 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
       })
     );
 
-    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+    this.showAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
+        return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
   }
 
   onTakeoffToolbarSearch() {
