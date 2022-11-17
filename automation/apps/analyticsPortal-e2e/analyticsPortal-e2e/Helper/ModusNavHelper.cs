@@ -150,7 +150,7 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public void DefaultPageLoaded(string userRole)
+    public void WaitForDefaultPageLoaded(string userRole)
     {
 
       switch (userRole)

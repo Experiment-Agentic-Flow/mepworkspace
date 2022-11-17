@@ -70,7 +70,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");  //(analytcisScoreTitleCSS, "Analytics Score");
+        isDisplayed = ActionsHelper.IsElementTextPresent(analyticsScoreTitleCSS, "Engagement Trends");  
       }
       catch
       {

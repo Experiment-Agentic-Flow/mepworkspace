@@ -17,8 +17,8 @@ namespace analyticsPortal_e2e.Pages
     }
 
     //   HELP page elements 
-    private By _byContactInforCard = By.CssSelector("div#contactCard > img");
-    private By _byContactInformationCardTitle = By.XPath("//h3[text()='Contact Information']");
+    private By _byContactInforCard = By.Id("help-card-contact");
+    private By _byContactInformationCardTitle = By.Id("help-title-contact");
     private By _byContactInformationButton = By.XPath("//a[text()='Open Contact Information']");
     private By _byLicensingCardTitle = By.XPath("//h3[text()='Licensing']");
     private By _byLicensingButton = By.XPath("//a[text()='Go to Portal']");
