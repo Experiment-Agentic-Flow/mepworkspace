@@ -200,22 +200,22 @@ describe('TakeoffToolbarComponent', () => {
       expect(estimateTakeoffCustomItem.classList).toContain('disabled');
     });
 
-    it('should hide the ductwork toolbar item if showDuctworkTakeoff is false', () => {
+    it('should hide the DuctWork toolbar item if showHvacTakeoff is false', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.showDuctworkTakeoff = false;
+      fixture.componentInstance.showHvacTakeoff = false;
       fixture.detectChanges();
 
-      const ductworkTab = fixture.debugElement.query(By.css('#ductworkTakeoff'));
-      expect(ductworkTab).toBeFalsy();
+      const hvacTab = fixture.debugElement.query(By.css('#hvacTakeoff'));
+      expect(hvacTab).toBeFalsy();
     });
 
-    it('should show the ductwork toolbar item if showDuctworkTakeoff  is true', () => {
+    it('should show the Ductwork toolbar item if showHvacTakeoff is true', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      fixture.componentInstance.showDuctworkTakeoff = true;
+      fixture.componentInstance.showHvacTakeoff = true;
       fixture.detectChanges();
 
-      const ductworkTab = fixture.debugElement.query(By.css('#ductworkTakeoff'));
-      expect(ductworkTab).toBeTruthy();
+      const hvacTab = fixture.debugElement.query(By.css('#hvacTakeoff'));
+      expect(hvacTab).toBeTruthy();
     });
 
     it('should disable assemblies toolbar item if isAddTakeoffDisabled is true', () => {
@@ -231,7 +231,7 @@ describe('TakeoffToolbarComponent', () => {
   });
 
   describe('onTakeoffToolbarItemClick', () => {
-    it('should emit auditTrailClicked when audit trail tab click', () => {
+    it('should emit auditTrailClicked when audit trail tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
       spyOn(fixture.componentInstance.auditTrailClicked, 'emit');
@@ -245,7 +245,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.AuditTrail);
     });
 
-    it('should emit searchClicked when library search tab click', () => {
+    it('should emit searchClicked when library search tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
       spyOn(fixture.componentInstance.searchClicked, 'emit');
@@ -259,7 +259,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Search);
     });
 
-    it('should emit favoritesTakeoffClicked when favorites tab click', () => {
+    it('should emit favoritesTakeoffClicked when favorites tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showFavoritesTakeoff = true;
       fixture.detectChanges();
@@ -274,7 +274,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
     });
 
-    it('should emit addCustomItemClicked when custom item tab click', () => {
+    it('should emit addCustomItemClicked when custom item tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
       spyOn(fixture.componentInstance.addCustomItemClicked, 'emit');
@@ -288,7 +288,7 @@ describe('TakeoffToolbarComponent', () => {
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
 
-    it('should emit assembliesTakeoffClicked when assemblies tab click', () => {
+    it('should emit assembliesTakeoffClicked when assemblies tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showAssembliesTakeoff = true;
 
@@ -302,6 +302,21 @@ describe('TakeoffToolbarComponent', () => {
 
       expect(fixture.componentInstance.assembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
+    });
+
+    it('should emit hvacTakeoffClicked when Ductwork tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showHvacTakeoff = true;
+
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.hvacTakeoffClicked, 'emit');
+      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const hvacTakeoff = fixture.debugElement.query(By.css('#hvacTakeoff')).nativeElement as HTMLAnchorElement;
+      hvacTakeoff.click();
+
+      expect(fixture.componentInstance.hvacTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
     });
   });
 });
