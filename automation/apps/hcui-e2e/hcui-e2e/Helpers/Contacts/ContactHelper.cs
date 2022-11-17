@@ -17,16 +17,12 @@ namespace hcui_e2e.Helpers.Contacts
     WaitHelper waitHelper;
     ContactsPage contactsPage;
 
-    private By _byCreateContact = By.Id("sidePanelButton");
-    private By _byMenuContacts = By.Id("menuContacts");
-
     public ContactHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       waitHelper = new WaitHelper(_webDriverManager);
       contactsPage = new ContactsPage(_webDriverManager);
     }
-
 
     public void CancelCreateContact()
     {
@@ -109,10 +105,10 @@ namespace hcui_e2e.Helpers.Contacts
 
     private void NavigateToContactHelper()
     {
-      waitHelper.WaitUntilElementIsVisible(_byMenuContacts);
+      contactsPage.WaitForMenuContactsIsVisible();
       contactsPage.ClickMenuContacts();
       waitHelper.WaitUntilUrlContains("contacts");
-      waitHelper.WaitUntilElementIsVisible(_byCreateContact);
+      contactsPage.WaitForCreateContactToBeVisible();
     }
   }
 }

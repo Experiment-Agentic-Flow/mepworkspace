@@ -5,9 +5,9 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import {
-    GetSession,
-    MepAuthenticateFacade,
-    SessionAcquired
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -17,7 +17,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 
 describe('LoginOrchestrationEffects', () => {
