@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
 
-export const clearResultFilters = createAction('[Content Search] CLEAR_RESULT_FILTERS');
+export const closeResultFilterPanel = createAction('[Content Search] CLOSE_RESULT_FILTER_PANEL');
 
 export const loadResultFilters = createAction('[Content Search] LOAD_RESULT_FILTERS');
 
@@ -12,16 +12,6 @@ export const loadResultFiltersSuccess = createAction(
 
 export const loadResultFiltersFailure = createAction('[Content Search] LOAD_RESULT_FILTERS_FAILURE');
 
-export const loadResultFiltersCancelled = createAction(
-  '[Content Search] LOAD_RESULT_FILTERS_CANCELLED',
-);
+export const loadResultFiltersCancelled = createAction('[Content Search] LOAD_RESULT_FILTERS_CANCELLED');
 
-export const toggleResultFilterPanelOpen = createAction(
-  '[Content Search] TOGGLE_RESULT_FILTER_PANEL_OPEN',
-  props<{ isOpen: boolean }>()
-);
-
-export const resultFilterPanelClosed = createAction(
-  '[Content Search] RESULT_FILTER_PANEL_Closed'
-);
-
+export const openResultFilterPanel = createAction('[Content Search] OPEN_RESULT_FILTER_PANEL');

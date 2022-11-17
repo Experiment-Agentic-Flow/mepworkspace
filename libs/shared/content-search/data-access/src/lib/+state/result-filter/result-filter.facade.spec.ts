@@ -33,28 +33,27 @@ describe('ResultFilterFacade', () => {
     });
   });
 
-  describe('toggleResultFilterPanelOpen', () => {
+  describe('openResultFilterPanel', () => {
     it('should dispatch an action to open result filter panel open', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
-      subject.toggleResultFilterPanelOpen(true);
+      subject.openResultFilterPanel();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        ResultFilterActions.toggleResultFilterPanelOpen({ isOpen: true })
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
     });
+  });
+
+  describe('closeResultFilterPanel', () => {
     it('should dispatch an action to close result filter panel open', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
-      subject.toggleResultFilterPanelOpen(false);
+      subject.closeResultFilterPanel();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        ResultFilterActions.toggleResultFilterPanelOpen({ isOpen: false })
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.closeResultFilterPanel());
     });
   });
 

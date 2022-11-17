@@ -16,7 +16,7 @@ export class ResultFilterEffects extends ScopedEffects {
     actions$: Actions,
     scopeService: ScopeService,
     private searchFacade: SearchFacade,
-    private resultsFilteracade: ResultFilterFacade,
+    private resultFilterFacade: ResultFilterFacade,
     private searchProviderFacade: SearchProviderFacade
   ) {
     super(actions$, scopeService);
@@ -28,7 +28,7 @@ export class ResultFilterEffects extends ScopedEffects {
       switchMap(([_, selectedProvider, searchTerm]) => {
         return race(
           this.scopeActions$.pipe(
-            ofType(ResultFilterActions.resultFilterPanelClosed),
+            ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
           selectedProvider.searchAdapter.loadResultFilters(searchTerm).pipe(
@@ -47,13 +47,13 @@ export class ResultFilterEffects extends ScopedEffects {
   reloadloadResultFilters$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(ofType(SearchActions.searchTermUpdated)).pipe(
       filter((action) => !!action.searchTerm),
-      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$, this.resultsFilteracade.isPanelOpen$),
+      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$, this.resultFilterFacade.isPanelOpen$),
       filter(([_, __, isPanelOpen]) => isPanelOpen),
       switchMap(([action, selectedProvider]) => {
         return race(
           this.scopeActions$.pipe(
-            ofType(ResultFilterActions.resultFilterPanelClosed),
-            mapTo(ResultFilterActions.loadResultFiltersCancelled)
+            ofType(ResultFilterActions.closeResultFilterPanel),
+            mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
           selectedProvider.searchAdapter.loadResultFilters(action.searchTerm).pipe(
             map((filterCategories) => {

@@ -44,7 +44,7 @@ describe('SearchPanelComponent', () => {
 
     const resultsFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
-      toggleResultFilterPanelOpen(isOpen) {},
+      openResultFilterPanel() {},
     });
 
     TestBed.configureTestingModule({
@@ -259,7 +259,7 @@ describe('SearchPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultsFilterFacade, 'toggleResultFilterPanelOpen');
+      spyOn(resultsFilterFacade, 'openResultFilterPanel');
 
       const mockComponent = getMockSearchComponent();
 
@@ -268,7 +268,7 @@ describe('SearchPanelComponent', () => {
 
       mockComponent.resultsFilterClicked.emit();
 
-      expect(resultsFilterFacade.toggleResultFilterPanelOpen).toHaveBeenCalledWith(true);
+      expect(resultsFilterFacade.openResultFilterPanel).toHaveBeenCalled();
     });
   });
 

@@ -83,7 +83,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     });
 
     component.resultsFilterClicked.subscribe(() => {
-      this.resultFilterFacade.toggleResultFilterPanelOpen(true);
+      this.resultFilterFacade.openResultFilterPanel();
     });
   }
 

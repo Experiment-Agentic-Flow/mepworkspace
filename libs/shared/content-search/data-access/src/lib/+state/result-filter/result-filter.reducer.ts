@@ -18,18 +18,31 @@ export const initialResultFilterState: ResultFilterState = {
 
 const reducer = createReducer<ResultFilterState>(
   initialResultFilterState,
-  on(ResultFilterActions.toggleResultFilterPanelOpen, (state, { isOpen }) => {
+  on(ResultFilterActions.openResultFilterPanel, (state) => {
     return {
       ...state,
-      isPanelOpen: isOpen,
+      isPanelOpen: true,
     };
   }),
-  on(ResultFilterActions.loadResultFilters, SearchActions.searchTermUpdated, (state) => {
+  on(ResultFilterActions.loadResultFilters, (state) => {
     return {
       ...state,
       filterCategories: [],
       isResultFiltersLoading: true,
     };
+  }),
+  on(SearchActions.searchTermUpdated, (state, { searchTerm }) => {
+    if (!!searchTerm) {
+      return {
+        ...state,
+        filterCategories: [],
+        isResultFiltersLoading: true,
+      };
+    } else {
+      return {
+        ...initialResultFilterState,
+      };
+    }
   }),
   on(ResultFilterActions.loadResultFiltersSuccess, (state, { filterCategories }) => {
     return {
@@ -50,7 +63,7 @@ const reducer = createReducer<ResultFilterState>(
     SearchProviderActions.searchProviderSelected,
     SearchActions.cancelSearch,
     SearchActions.clearState,
-    ResultFilterActions.clearResultFilters,
+    ResultFilterActions.closeResultFilterPanel,
     () => {
       return {
         ...initialResultFilterState,

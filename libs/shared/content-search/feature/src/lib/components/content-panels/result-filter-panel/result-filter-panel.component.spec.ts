@@ -5,10 +5,8 @@ import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/co
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ResultFilterPanelComponent } from './result-filter-panel.component';
 import { IResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { MockDirective, MockService } from 'ng-mocks';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { MockService } from 'ng-mocks';
 import { EventEmitter } from '@angular/core';
-import { By } from '@angular/platform-browser';
 
 describe('ResultFilterPanelComponent', () => {
   let resultFilterComponentMock: IResultFilterPanelComponent;
@@ -16,6 +14,7 @@ describe('ResultFilterPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     resultFilterComponentMock = {
       filterCategories: [],
+      isLoading: false,
       close: new EventEmitter<void>(),
     };
 
@@ -32,12 +31,12 @@ describe('ResultFilterPanelComponent', () => {
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
       isResultFiltersLoading$: EMPTY,
-      toggleResultFilterPanelOpen(isOpen) {},
+      closeResultFilterPanel() {},
       loadResultFilters() {},
     });
 
     TestBed.configureTestingModule({
-      declarations: [ResultFilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
+      declarations: [ResultFilterPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
@@ -93,31 +92,6 @@ describe('ResultFilterPanelComponent', () => {
     expect(resultFilterFacade.loadResultFilters).toHaveBeenCalled();
   });
 
-  describe('Busy spinner', () => {
-    [true, false].forEach((isBusy) => {
-      it(`should show busy spinner when load result filter is ${isBusy}`, () => {
-        const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-        searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
-
-        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-        resultFilterFacade.isResultFiltersLoading$ = of(isBusy);
-
-        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-        componentCreatorService.loadComponent = jasmine
-          .createSpy('loadComponent')
-          .and.returnValue(of(resultFilterComponentMock));
-
-        // Act
-        const fixture = TestBed.createComponent(ResultFilterPanelComponent);
-        fixture.detectChanges();
-        const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-        // Assert
-        expect(busySpinner.mepSpinner).toEqual(isBusy);
-      });
-    });
-  });
-
   describe('Result Filter Panel Component Inputs', () => {
     it('should show the filter categories', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
@@ -135,6 +109,46 @@ describe('ResultFilterPanelComponent', () => {
 
       expect(resultFilterComponentMock.filterCategories).toEqual(expected);
     });
+
+    describe('Busy spinner', () => {
+      it(`should show busy spinner when result filters are loading`, () => {
+        const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
+        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultFilterFacade.filterCategories$ = of([]);
+        resultFilterFacade.isResultFiltersLoading$ = of(true);
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = jasmine
+          .createSpy('loadComponent')
+          .and.returnValue(of(resultFilterComponentMock));
+
+        // Act
+        const fixture = TestBed.createComponent(ResultFilterPanelComponent);
+        fixture.detectChanges();
+
+        // Assert
+        expect(resultFilterComponentMock.isLoading).toBeTruthy();
+      });
+
+      it(`should not show busy spinner when result filters are loaded`, () => {
+        const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
+        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultFilterFacade.filterCategories$ = of([]);
+        resultFilterFacade.isResultFiltersLoading$ = of(false);
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = jasmine
+          .createSpy('loadComponent')
+          .and.returnValue(of(resultFilterComponentMock));
+
+        // Act
+        const fixture = TestBed.createComponent(ResultFilterPanelComponent);
+        fixture.detectChanges();
+
+        // Assert
+        expect(resultFilterComponentMock.isLoading).toBeFalsy();
+      });
+    });
   });
 
   describe('Result Filter Panel Component Outputs', () => {
@@ -143,7 +157,7 @@ describe('ResultFilterPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultFilterFacade, 'toggleResultFilterPanelOpen');
+      spyOn(resultFilterFacade, 'closeResultFilterPanel');
       resultFilterFacade.filterCategories$ = of([]);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -156,7 +170,7 @@ describe('ResultFilterPanelComponent', () => {
       resultFilterComponentMock.close.emit();
 
       // Assert
-      expect(resultFilterFacade.toggleResultFilterPanelOpen).toHaveBeenCalledWith(false);
+      expect(resultFilterFacade.closeResultFilterPanel).toHaveBeenCalled();
     });
   });
 });
