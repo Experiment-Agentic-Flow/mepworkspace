@@ -17,6 +17,8 @@ namespace hcui_e2e.Pages.Contacts
 
     // Elements
 
+    private By _byMenuContacts = By.Id("menuContacts");
+    private By _byCreateContact = By.Id("sidePanelButton");
     private IWebElement _addressLine1Textbox => WebDriver.FindElement(By.Name("addressLine1"));
     private IWebElement _addressLine2Textbox => WebDriver.FindElement(By.Name("addressLine2"));
     private IReadOnlyCollection<IWebElement> _allContactNames => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
@@ -83,5 +85,7 @@ namespace hcui_e2e.Pages.Contacts
       ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
       return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
     }
+    public void WaitForCreateContactToBeVisible() => ActionsHelper.IsElementVisible(_byCreateContact);
+    public void WaitForMenuContactsIsVisible() => ActionsHelper.IsElementVisible(_byMenuContacts);
   }
 }
