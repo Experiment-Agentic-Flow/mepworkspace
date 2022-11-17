@@ -21,6 +21,7 @@ export class ClipboardRulesService {
 
   objectsAllowCopy(activeObject: any): RuleResult {
     const objects = ObjectUtils.getObjectsOfObject(activeObject);
+    const hasMultiLink = objects.some((a: { multiDrawingLink: any }) => a.multiDrawingLink);
 
     switch (objects[0].groupType) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
@@ -33,8 +34,6 @@ export class ClipboardRulesService {
           );
         }
 
-        const hasMultiLink = objects.some((a: { multiDrawingLink: any }) => a.multiDrawingLink);
-
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
             this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
@@ -42,6 +41,14 @@ export class ClipboardRulesService {
         }
         break;
       }
+
+      case AnnotationsConstants.GROUP_TYPE.pointGroup:
+        if (hasMultiLink) {
+          return this.ruleResultFactory.failed(
+            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
+          );
+        }
+        break;
     }
 
     return this.ruleResultFactory.success();

@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -42,10 +42,10 @@ export enum LabEqDbsActionTypes {
   LabEqDbHardDeleteError = "[LabEqDbs] LabEqDbs Hard Delete Error",
 }
 
-//Load all LabEqDbs
+//Load all LabEqDbs (labor or equipment)
 export class LoadLabEqDbs implements Action {
   readonly type = LabEqDbsActionTypes.LoadLabEqDbs;
-  constructor() { }
+  constructor(public labEqType: LabEqType) { }
 }
 
 export class LabEqDbsLoadError implements Action {
