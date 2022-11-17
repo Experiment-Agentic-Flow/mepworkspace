@@ -143,7 +143,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of(undefined);
       },
       updateLabEqTrade: () => {},
-      loadAllLabEqTrades: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
       clearRestoredLabEqTrade: () => {},
       clearLabEqTrade: () => {},
@@ -286,6 +286,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should ngOnDestroy", () => {
     component.ngOnDestroy();
+
+    // additional coverage (else coverage)
+    component.unsubscribeAndClearSubscriptions();
   });
 
   it("should spreadSheetSelectionChanged, spreadSheetClipboardChanged", () => {
