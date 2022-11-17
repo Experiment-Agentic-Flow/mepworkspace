@@ -103,14 +103,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       )
       .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
+        this.activeDrawing = drawing;
 
-        //if activeDrawing is set, then ngOnChanges from canvas.component is called
-        // * the background is reset/re-loaded on canvas
-        // * zoom on canvas is reset
-        // * annotations are re-loaded on canvas
-        //even if the drawing is not changed
         if (this.drawingChanged) {
-          this.activeDrawing = drawing;
           this.resetAnnotations(drawing.id, this.drawingChanged);
         }
       });
