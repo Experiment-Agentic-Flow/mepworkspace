@@ -4,5 +4,5 @@ export enum ToolbarOptions {
   CustomItem = 'custom-item',
   AuditTrail = 'audit-trail',
   Assemblies = 'assemblies',
-  Ductwork = 'ductwork',
+  HVAC = 'hvac',
 }

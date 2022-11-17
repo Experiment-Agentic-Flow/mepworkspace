@@ -304,6 +304,21 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).toHaveBeenCalledWith();
   });
 
+  it('should not call embedPowerBIReport when calling displayReport on a disabled tab', () => {
+    component.user = MockFactory.getMockUserManufacturer();
+    const state = TestBed.inject(StateService);
+    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomerId('999');
+
+    component.user.customerIsPremium = false;
+    component.createTabs();
+    component.routeChange('quotes');
+
+    const spy = spyOn(component, 'embedPowerBIReport');
+    component.displayReport();
+    expect(spy).not.toHaveBeenCalledWith();
+  });
+
   it('should show an error when calling embedPowerBIReportInternal and recieving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal();
@@ -394,21 +409,6 @@ describe('ReportsTabbedComponent', () => {
 
     for(const tab of component.reportTabs){
       expect(tab.element).not.toBeNull();
-    }
-  });
-
-  it('should assign an element to non-disabled tabs when calling addElementsToTabs', async () => {
-    component.user.customerIsPremium = false;
-    component.createTabs();
-    component.addElementsToTabs();
-
-    for(const tab of component.reportTabs){
-      if(!tab.disabled) {
-        expect(tab.element).not.toBeNull();
-      }
-      else {
-        expect(tab.element).toBeNull();
-      }
     }
   });
 

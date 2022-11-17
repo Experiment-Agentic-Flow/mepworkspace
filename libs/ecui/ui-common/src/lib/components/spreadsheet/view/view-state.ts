@@ -47,6 +47,7 @@ export class ViewState {//extends SpreadsheetViewState {
     // so we catch nested batch calls
     private _batchForRefresh = { count: 0, reason: ViewTableRowsChangedReason.view, selectedId: "", selectedFieldName: "" };
 
+    public noWaitForGrid = false;
     public itemsHaveLevels: boolean;
     public doSyncViewChange = false;
     public readOnlyViewInfo: boolean;
@@ -468,12 +469,12 @@ export class ViewState {//extends SpreadsheetViewState {
             
             if (this._grid)
                 this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);    
-            // else {
-            //     // For FF, _grid may not be ready yet and, if yes, delay calling refreshGrid
-            //     this.waitforGrid(250, () => {
-            //         this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
-            //     });
-            // }
+            else if ( ! this.noWaitForGrid) {
+                 // _grid may not be ready yet and, if yes, delay calling refreshGrid
+                 this.waitforGrid(250, () => {
+                    this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
+               });
+            }
         } /* TODO: Uncomment when false
         else {
             this.invalidateGrid();
@@ -483,13 +484,15 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
     waitforGrid(intervalMilli: number, action: () => void) {
+        let count = 2000 / intervalMilli;
         let intervalId = setInterval(() => {
-            if (this._grid) {
+            if (this._grid || count <= 0) {
                 clearInterval(intervalId);
                 action();
             } else {
                 console.log("waiting for grid to exists");
             }
+            --count;
         }, intervalMilli);
     }
 
@@ -1674,46 +1677,52 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
 
-     loadFindState(findState: FindState) {
-       const viewState = this;
-       findState.getRowCount = () => { return viewState.getRowCount(); };
-       findState.getColumnCount = () => { return viewState.columns.length; };
-       findState.getFindStartAt = () => {
-           const range = viewState.getSelection().range;
-           const sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
+    loadFindState(findState: FindState) {
+      const viewState = this;
+      findState.getRowCount = () => { 
+          return viewState.getRowCount(); 
+      };
+      
+      findState.getColumnCount = () => { 
+          return viewState.columns.length; 
+      };
+
+      findState.getFindStartAt = () => {
+          const range = viewState.getSelection().range;
+          let sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
            if (range) {
                sel.rowIndex = range.row1;
                sel.columnIndex = range.column1;
-           }
+          } else {
+              sel = undefined;
+          }
       
            return sel;
-         }
+      };
 
-       findState.textWasFoundAt = (rowIndex: number, columnIndex: number) => {
-           viewState.setSelectionToCell(rowIndex, columnIndex);
-       }
+      findState.textWasFound = (rowIndex: number, columnIndex: number) => {
+          viewState.setSelectionToCell(rowIndex, columnIndex);
+      };
+    
+      findState.isRowVisible = (rowIndex: number) => {
+          const viewRow = viewState.getRowAtIndex(rowIndex);
+          return viewRow != undefined && viewRow.isVisible;
+      }
   
-  
-       findState.isRowVisible = (rowIndex: number) => {
-           const viewRow = viewState.getRowAtIndex(rowIndex);
-           return viewRow != undefined && viewRow.isVisible;
-       }
-  
-       findState.isColumnVisible = (columnIndex: number) => {
-           const ci = viewState.columns[columnIndex];
-           return ci && ! ci.hidden;
-       }
+      findState.isColumnVisible = (columnIndex: number) => {
+          const ci = viewState.columns[columnIndex];
+          return ci && ! ci.hidden;
+      }
 
-       findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-           let text = "";
-           const ci = viewState.columns[columnIndex];
+      findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
+          let text = "";
+          const ci = viewState.columns[columnIndex];
            const viewRow = viewState.getRowAtIndex(rowIndex);
       
            if (ci && viewRow)
               text = viewState.getFormattedGridText(viewRow, ci);
       
            return text;
-       }    
-     }
-    
+      }    
+   }
 }

@@ -7,7 +7,7 @@ export class CrewMember {
 export class LabEqCrewDto {
     static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     code: string;
     name: string;
     crewMembers: CrewMember[];
@@ -21,40 +21,54 @@ export class MockLabEqCrewDto {
     const crews: LabEqCrewDto[] = [];
 
     let crew = new LabEqCrewDto();
+    crew.id = "c1";
+    crew.databaseId = "db0";
     crew.crewMembers = [];
-    crew.code = "carp";
+    crew.code = "CARP";
     crew.name = "Carpentry";
     let member = new CrewMember();
-    member.quantity = 3;
-    member.tradeId = "carp"
+    member.quantity = 1;
+    member.tradeId = "t1"
     crew.crewMembers.push(member);
     member = new CrewMember();
     member.quantity = 1;
-    member.tradeId = "lab"
+    member.tradeId = "t3"
     crew.crewMembers.push(member);
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c2";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
-    crew.code = "lab";
-    crew.name = "Labor";
+    crew.code = "CLAB";
+    crew.name = "Common Laborer";
     member = new CrewMember();
-    member.quantity = 3;
-    member.tradeId = "lab"
+    member.quantity = 1;
+    member.tradeId = "t3"
     crew.crewMembers.push(member);
     crews.push(crew);
 
     crew = new LabEqCrewDto();
+    crew.id = "c3";
+    crew.databaseId = "db1";
     crew.crewMembers = [];
-    crew.code = "conc";
-    crew.name = "Concrete";
+    crew.code = "ELEC";
+    crew.name = "Electricians";
     member = new CrewMember();
-    member.quantity = 2;
-    member.tradeId = "conc"
+    member.quantity = 1;
+    member.tradeId = "t2"
     crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c4";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "ROOF";
+    crew.name = "Roofer";
     member = new CrewMember();
-    member.quantity = 2;
-    member.tradeId = "lab"
+    member.quantity = 1;
+    member.tradeId = "t6"
     crew.crewMembers.push(member);
     crews.push(crew);
 

@@ -7,7 +7,7 @@ export class RateTableBlend {
 export class LabEqBlendedRateTableDto {
     static constraints = {name: {minLength: 1, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     name: string;
     rateTableBlends: RateTableBlend[];
     isDeleted: boolean;

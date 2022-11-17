@@ -71,6 +71,7 @@
     "disconnect": "Mesure de longueur déconnectée",
     "uncount": "Points non comptés",
     "polar": "Activer le mode polaire",
+    "cancelRun": "Annuler l'exécution active",
     "undo": "Annuler",
     "copy": "Copier",
     "paste": "Coller",
