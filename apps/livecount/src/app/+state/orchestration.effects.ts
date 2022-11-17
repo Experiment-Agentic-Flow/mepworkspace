@@ -5,7 +5,7 @@ import {
   loadApplicationSettingsSuccess,
   saveApplicationSettingsSuccess,
   selectRegionForApplicationSettings,
-  updateApplicationSettingsLoading
+  updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -13,13 +13,13 @@ import {
   DrawingsActionTypes,
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess
+  UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Actions,  createEffect,  ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';

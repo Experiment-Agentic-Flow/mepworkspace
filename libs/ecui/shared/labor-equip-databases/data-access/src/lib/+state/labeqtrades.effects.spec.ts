@@ -22,9 +22,9 @@ import {
   LabEqTradeHardDelete,
   LabEqTradeHardDeleted,
   LabEqTradeHardDeleteError,
-  LabEqTradeEdit,
-  LabEqTradeEdited,
-  LabEqTradeEditError,
+  LabEqTradeUpdate,
+  LabEqTradeUpdated,
+  LabEqTradeUpdateError,
   LabEqTradeDelete,
   LabEqTradeDeleted,
   LabEqTradeDeleteError,
@@ -33,7 +33,7 @@ import {
   LabEqTradeRestoreError,
 } from './labeqtrades.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { LabEqTradesService } from '../services/labeqtrades.service';
+import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold } from 'jasmine-marbles';
@@ -44,7 +44,7 @@ describe(LabEqTradesEffects.name, () => {
   let effects: LabEqTradesEffects;
 
   beforeEach(() => {
-    const serviceStub: LabEqTradesService = <any>{
+    const serviceStub: LabEqTradeService = <any>{
       getAllLabEqTrades() { return of([]);},
       add() { return of(); },
       update() { return of(); },
@@ -59,7 +59,7 @@ describe(LabEqTradesEffects.name, () => {
         LabEqTradesEffects,
         DataPersistence,
         provideMockActions(() => actions),
-        { provide: LabEqTradesService, useFactory: () => serviceStub },
+        { provide: LabEqTradeService, useFactory: () => serviceStub },
       ],
     });
     effects = TestBed.inject(LabEqTradesEffects);
@@ -67,14 +67,14 @@ describe(LabEqTradesEffects.name, () => {
 
   describe('loadLabEqTrades$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       spyOn(serviceStub, 'getAllLabEqTrades').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadLabEqTrades("1") });
       expect(effects.loadLabEqTrades$).toBeObservable(hot('-a-|', { a: new LabEqTradesLoaded([]) }));
     });
 
     it('should emit an error action when there has been error retrieving labeqtrade', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
 
       const response = cold('#', null, 'Expected error');
       spyOn(serviceStub, 'getAllLabEqTrades').and.returnValue(response as any);
@@ -86,7 +86,7 @@ describe(LabEqTradesEffects.name, () => {
 
   describe('createLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       spyOn(serviceStub, 'add').and.returnValue(of(LabEqTrade) as any);
 
@@ -95,7 +95,7 @@ describe(LabEqTradesEffects.name, () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'add').and.returnValue(response as any);
@@ -105,34 +105,34 @@ describe(LabEqTradesEffects.name, () => {
     });
   });
 
-  describe('editLabEqTrade$', () => {
+  describe('updateLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       const patch = new JsonPatch();
       spyOn(serviceStub, 'update').and.returnValue(of(LabEqTrade) as any);
 
-      actions = hot('-a-|', { a: new LabEqTradeEdit(LabEqTrade, patch) });
-      expect(effects.editLabEqTrade$).toBeObservable(hot('-a-|', { a: new LabEqTradeEdited(LabEqTrade) }));
+      actions = hot('-a-|', { a: new LabEqTradeUpdate(LabEqTrade, patch) });
+      expect(effects.updateLabEqTrade$).toBeObservable(hot('-a-|', { a: new LabEqTradeUpdated(LabEqTrade) }));
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       const patch = new JsonPatch();
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
       spyOn(serviceStub, 'update').and.returnValue(response as any);
 
-      actions = hot('-a-|', { a: new LabEqTradeEdit(LabEqTrade, patch) });
-      expect(effects.editLabEqTrade$).toBeObservable(
-        hot('-a-|', { a: new LabEqTradeEditError({ id: undefined, error: { error: 'Error' } as HttpErrorResponse }) })
+      actions = hot('-a-|', { a: new LabEqTradeUpdate(LabEqTrade, patch) });
+      expect(effects.updateLabEqTrade$).toBeObservable(
+        hot('-a-|', { a: new LabEqTradeUpdateError({ id: undefined, error: { error: 'Error' } as HttpErrorResponse }) })
       );
     });
   });
 
   describe('deleteLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
 
@@ -141,7 +141,7 @@ describe(LabEqTradesEffects.name, () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'delete').and.returnValue(response as any);
@@ -153,7 +153,7 @@ describe(LabEqTradesEffects.name, () => {
 
   describe('hardDeleteLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       const LabEqTrade = new LabEqTradeDto();
       LabEqTrade.id = 'Product-AAA';
@@ -164,7 +164,7 @@ describe(LabEqTradesEffects.name, () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'hardDeleteLabEqTrade').and.returnValue(response as any);
@@ -176,7 +176,7 @@ describe(LabEqTradesEffects.name, () => {
 
   describe('restoreLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       const LabEqTrade = new LabEqTradeDto();
       spyOn(serviceStub, 'restore').and.returnValue(of(LabEqTrade) as any);
@@ -186,7 +186,7 @@ describe(LabEqTradesEffects.name, () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'restore').and.returnValue(response as any);
@@ -198,7 +198,7 @@ describe(LabEqTradesEffects.name, () => {
 
   describe('duplicateLabEqTrade$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       spyOn(serviceStub, 'duplicateLabEqTrade').and.returnValue(of(LabEqTrade) as any);
 
@@ -207,7 +207,7 @@ describe(LabEqTradesEffects.name, () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqTradesService);
+      const serviceStub = TestBed.inject(LabEqTradeService);
       const LabEqTrade = new LabEqTradeDto();
       const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'duplicateLabEqTrade').and.returnValue(response as any);

@@ -83,10 +83,6 @@ export class SharedDrawingsStateService extends StateService {
     this.mepAuthenticateFacade.clearSession();
   }
 
-  clearToken() {
-    this.mepAuthenticateFacade.clearToken();
-  }
-
   saveEstimate(estimate: Estimate) {
     this.estimatesFacade.editEstimate(estimate);
   }

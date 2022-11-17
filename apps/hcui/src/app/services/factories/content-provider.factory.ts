@@ -22,6 +22,8 @@ import {
   DiscoveryNAElectricalContentProvider,
   AssembliesContentProvider,
   AssemblyLibraryContentProvider,
+  DiscoveryHvacRectangularProvider,
+  DiscoveryHvacRoundProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -30,12 +32,14 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
   providedIn: 'root',
 })
 export class ContentProviderFactory {
+  readonly unsubscribe$ = new Subject();
+
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   takeoffAssemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
+  hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
-  readonly unsubscribe$ = new Subject();
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -52,9 +56,19 @@ export class ContentProviderFactory {
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
     private assembliesProvider: AssembliesContentProvider,
-    private assemblyLibraryProvider: AssemblyLibraryContentProvider
+    private assemblyLibraryProvider: AssemblyLibraryContentProvider,
+    private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
+    private hvacRoundProvider: DiscoveryHvacRoundProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
+
+    this.hvacContentProviders$ = this.licenseFacade.featureHvacIndustry$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((isHvacFeatureEnabled) => {
+        return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
+      })
+    );
+
     this.assembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
       takeUntil(this.unsubscribe$),
       map((isCraftTableAssembliesEnabled) => {

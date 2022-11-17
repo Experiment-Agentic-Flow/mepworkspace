@@ -112,17 +112,17 @@ describe('EstimateComponent View Tests', () => {
             expect(component.selectedEstimateViewId).toBe(component.views[1].id);
             expect(component.chipHelper.chipItems.length).toBe(0);
 
-            component.panelToolbarHelper.panelToolbarItemTakeoffCalc.selected = true;
+            component.panelToolbarItemTakeoffCalc.selected = true;
             component.changeView(ViewInfoKeys.Takeoff);
         });
 
-        it('changeView - onPromptSave', () => {
+        it('changeView - onPromptSaveView', () => {
             const helper = new TestHelper(fixture.debugElement);
             expect(component.confirmModal).toBeDefined();
             expect($('#bs-confirm').hasClass('show')).toBeFalsy();
 
             // Just check if modal can show and hide
-            component.onPromptSave('Labor');
+            component.onPromptSaveView('Labor');
             fixture.detectChanges();
 
             expect($('#bs-confirm').hasClass('show')).toBeTruthy();
@@ -134,7 +134,7 @@ describe('EstimateComponent View Tests', () => {
         const vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
         component.viewState.setViewInfo(vi);
 
-        component.confirmSaveOk();
+        component.confirmSaveViewOk();
         fixture.detectChanges();
 
         expect($('#view-modal').hasClass('show')).toBeTruthy();
@@ -149,7 +149,7 @@ describe('EstimateComponent View Tests', () => {
         component.viewState.setViewInfo(uv);
         uv.changedByUser = true;
 
-        component.confirmSaveCancel();
+        component.confirmSaveViewCancel();
         expect(component.views[0].changedByUser).toBeFalsy();
         });
 
@@ -239,7 +239,7 @@ describe('EstimateComponent View Tests', () => {
           data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
           component.viewState.setViewInfo(data.view);
           spyOn(component.snackbarService.onShow, 'emit');
-          component.onPromptSave('Labor');
+          component.onPromptSaveView('Labor');
     
           component.closeViewModal(data);
           expect(component.viewMenuResult).toBeDefined();
@@ -253,7 +253,7 @@ describe('EstimateComponent View Tests', () => {
           component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
           spyOn(component.snackbarService.onShow, 'emit');
           component.changeView(ViewInfoKeys.Takeoff);
-          component.confirmSaveCancel();
+          component.confirmSaveViewCancel();
     
           component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
           component.closeViewModal(data);
@@ -308,19 +308,19 @@ describe('EstimateComponent View Tests', () => {
           expect($('#bs-confirm').hasClass('show')).toBeTruthy();
         });
     
-        it('confirmSaveOk', () => {
+        it('confirmSaveViewOk', () => {
           component.views[0].changedByUser = true;
           spyOn(component.promptSaveSubject, 'emit');
     
           component.canDeactivate();
-          component.confirmSaveOk();
+          component.confirmSaveViewOk();
           fixture.detectChanges();
     
           expect(component.promptSaveSubject.emit).toHaveBeenCalled();
         });
     
         it('closeViewModal', () => {
-          component.onPromptSave('save');
+          component.onPromptSaveView('save');
           component.closeViewModal(undefined);
     
           component.views[0].changedByUser = true;
