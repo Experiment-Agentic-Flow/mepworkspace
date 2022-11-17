@@ -18,7 +18,7 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { AptrinsicService, GainsightConfig } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -49,6 +49,7 @@ describe('EstimatesEffects', () => {
 
     const stateServiceStub: StateService = <any>{
       featureBetaTesting$: of(false),
+      aptrinsicService: new AptrinsicService(<GainsightConfig>{}),
     };
 
     TestBed.configureTestingModule({
@@ -60,7 +61,6 @@ describe('EstimatesEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
         {

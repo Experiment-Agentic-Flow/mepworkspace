@@ -4,7 +4,6 @@ import {
   EstimatesEffects,
   StateService,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -38,17 +37,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected stateService: StateService,
-    protected aptrinsicService: AptrinsicService
+    protected stateService: StateService
   ) {
-    super(
-      estimateDataService,
-      estimatesFacade,
-      toastService,
-      translocoService,
-      actions$,
-      stateService,
-      aptrinsicService
-    );
+    super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, stateService);
   }
 }
