@@ -305,10 +305,10 @@ namespace MEP.automation.core.Helpers
     }
 
     // experimental code to possibly help with stale element exception
-    public string ReturnText(Func<IWebElement> getElementFunc, By locator, double maxWaitMs = Times.MINUTE)
+    public string ReturnText(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return getElementFunc().Text;
+      return elementName().Text;
     }
 
     //Is this method needed? Not used? Also, By locator and maxWaitMs not used in method
