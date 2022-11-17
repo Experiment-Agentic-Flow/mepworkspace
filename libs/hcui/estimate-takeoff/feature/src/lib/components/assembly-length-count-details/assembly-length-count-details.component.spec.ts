@@ -11,7 +11,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
@@ -48,8 +48,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
-          provide: MepConfirmationDialogService,
-          useFactory: () => MockService(MepConfirmationDialogService, { deleteConfirmation() {} }),
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} }),
         },
         { provide: AssemblyCalculationService, useValue: assemblyCalculationServiceStub },
       ],
@@ -684,7 +684,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
+      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = {
@@ -710,7 +710,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
+      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       component.mepGrid = {
         dxGrid: {
@@ -791,7 +791,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
         const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
 
-        const confirmationDialog: MepConfirmationDialogService = TestBed.inject(MepConfirmationDialogService);
+        const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
         spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.mepGrid = {

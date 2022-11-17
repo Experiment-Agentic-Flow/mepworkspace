@@ -17,7 +17,7 @@ import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspac
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -69,8 +69,8 @@ describe('OrdersComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
-    const confirmationDialogStub = MockService(MepConfirmationDialogService, {
-      customOkConfirmation: () => ({
+    const dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
         afterClosed$: EMPTY,
       }),
     });
@@ -99,7 +99,7 @@ describe('OrdersComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
         { provide: Location, useClass: SpyLocation },
@@ -242,28 +242,30 @@ describe('OrdersComponent', () => {
 
     describe('Delete Order Button Click', () => {
       it('should show the delete confirmation dialog', () => {
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
         initComponent();
 
         // Act
         getDeleteOrderToolbarItem().itemClicked({});
 
         // Assert
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          'orders.deleteOrderConfirmation.title',
-          'orders.deleteOrderConfirmation.message',
-          'orders.deleteOrderConfirmation.continue',
-          'orders.deleteOrderConfirmation.cancel'
-        );
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: 'en.orders.deleteOrderConfirmation.title',
+          message: 'en.orders.deleteOrderConfirmation.message',
+          primaryButtonText: 'en.orders.deleteOrderConfirmation.continue',
+          secondaryButtonText: 'en.orders.deleteOrderConfirmation.cancel',
+          isCloseDisabled: false,
+          dialogHeight: 'auto',
+          dialogMinHeight: '120px',
+          dialogWidth: '307px',
+        } as MEPDialogOptions);
       });
 
       describe('Delete Order Confirmed', () => {
         beforeEach(() => {
-          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-          confirmationDialog.customOkConfirmation = jasmine
-            .createSpy('customOkConfirmation')
-            .and.returnValue({ afterClosed$: of(true) });
+          const dialogService = TestBed.inject(MepDialogService);
+          dialogService.customDialog = jasmine.createSpy('customDialog').and.returnValue({ afterClosed$: of(true) });
 
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ id: '1' } as any);
@@ -391,10 +393,8 @@ describe('OrdersComponent', () => {
           ordersFacade.order$ = orderSubject.asObservable();
           ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject.asObservable();
 
-          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-          confirmationDialog.customOkConfirmation = jasmine
-            .createSpy('customOkConfirmation')
-            .and.returnValue({ afterClosed$: of(true) });
+          const dialogService = TestBed.inject(MepDialogService);
+          dialogService.customDialog = jasmine.createSpy('customDialog').and.returnValue({ afterClosed$: of(true) });
         });
 
         [
@@ -441,10 +441,8 @@ describe('OrdersComponent', () => {
           ordersFacade.orderIds$ = of(<any>['1']);
           ordersFacade.deleteOrder = jasmine.createSpy('deleteOrder');
 
-          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-          confirmationDialog.customOkConfirmation = jasmine
-            .createSpy('customOkConfirmation')
-            .and.returnValue({ afterClosed$: of(false) });
+          const dialogService = TestBed.inject(MepDialogService);
+          dialogService.customDialog = jasmine.createSpy('customDialog').and.returnValue({ afterClosed$: of(false) });
 
           initComponent();
 
@@ -516,8 +514,8 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
 
@@ -529,11 +527,16 @@ describe('OrdersComponent', () => {
         saveOrderToolbarItem.itemClicked({});
 
         // Assert
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          'orders.zeroQtyItemsDialog.title',
-          'orders.zeroQtyItemsDialog.message',
-          'orders.zeroQtyItemsDialog.ok'
-        );
+        const translationKey = `en.${featureScopeName}.zeroQtyItemsDialog.`;
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: translationKey + 'title',
+          message: translationKey + 'message',
+          primaryButtonText: translationKey + 'ok',
+          isCloseDisabled: false,
+          dialogHeight: 'auto',
+          dialogMinHeight: '120px',
+          dialogWidth: '307px',
+        } as MEPDialogOptions);
       });
 
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
@@ -541,8 +544,8 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
         component.onOrderStatusChanged(OrderStatusEnum.Draft);
@@ -552,7 +555,7 @@ describe('OrdersComponent', () => {
         saveOrderToolbarItem.itemClicked({});
 
         // Assert
-        expect(confirmationDialog.customOkConfirmation).not.toHaveBeenCalled();
+        expect(dialogService.customDialog).not.toHaveBeenCalled();
       });
     });
 
@@ -1163,8 +1166,8 @@ describe('OrdersComponent', () => {
           ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
           spyOn(ordersFacade, 'sendOrder');
 
-          const dialogService = TestBed.inject(MepConfirmationDialogService);
-          spyOn(dialogService, 'customOkConfirmation');
+          const dialogService = TestBed.inject(MepDialogService);
+          spyOn(dialogService, 'customDialog');
           initComponent();
 
           component.onOrderDetailsValidationChanged({ isFormValid: true });
@@ -1174,7 +1177,7 @@ describe('OrdersComponent', () => {
           const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
           sendOrderToolbarItem.itemClicked(null);
 
-          expect(dialogService.customOkConfirmation).toHaveBeenCalled();
+          expect(dialogService.customDialog).toHaveBeenCalled();
           expect(ordersFacade.sendOrder).not.toHaveBeenCalled();
         });
       });
@@ -1451,8 +1454,8 @@ describe('OrdersComponent', () => {
     });
 
     it('should show unsaved changes dialog on another order selection while current order has changes', () => {
-      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
       initComponent();
 
@@ -1463,18 +1466,22 @@ describe('OrdersComponent', () => {
 
       component.onOrderSelected('1');
 
-      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        translationKey + 'title',
-        translationKey + 'message',
-        translationKey + 'continue',
-        translationKey + 'cancel'
-      );
+      const translationKey = `en.${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: translationKey + 'title',
+        message: translationKey + 'message',
+        primaryButtonText: translationKey + 'continue',
+        secondaryButtonText: translationKey + 'cancel',
+        isCloseDisabled: false,
+          dialogHeight: 'auto',
+          dialogMinHeight: '120px',
+          dialogWidth: '307px',
+      } as MEPDialogOptions);
     });
 
     it('should show unsaved changes dialog on another order selection while current order items have changes due to item deletion', () => {
-      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
       initComponent();
 
@@ -1485,18 +1492,22 @@ describe('OrdersComponent', () => {
 
       component.onOrderSelected('1');
 
-      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        translationKey + 'title',
-        translationKey + 'message',
-        translationKey + 'continue',
-        translationKey + 'cancel'
-      );
+      const translationKey = `en.${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: translationKey + 'title',
+        message: translationKey + 'message',
+        primaryButtonText: translationKey + 'continue',
+        secondaryButtonText: translationKey + 'cancel',
+        isCloseDisabled: false,
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        dialogWidth: '307px',
+      } as MEPDialogOptions);
     });
 
     it('should show unsaved changes dialog on another order selection while current order items have changes due to item edit', () => {
-      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
       initComponent();
 
@@ -1507,20 +1518,24 @@ describe('OrdersComponent', () => {
 
       component.onOrderSelected('1');
 
-      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        translationKey + 'title',
-        translationKey + 'message',
-        translationKey + 'continue',
-        translationKey + 'cancel'
-      );
+      const translationKey = `en.${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: translationKey + 'title',
+        message: translationKey + 'message',
+        primaryButtonText: translationKey + 'continue',
+        secondaryButtonText: translationKey + 'cancel',
+        isCloseDisabled: false,
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        dialogWidth: '307px',
+      } as MEPDialogOptions);
     });
 
     it('should select another order if you click continue to discard changes happened on the current order', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'orderSelected');
-      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       initComponent();
 

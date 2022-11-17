@@ -21,7 +21,7 @@ import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -62,7 +62,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
-    private confirmationDialogService: MepConfirmationDialogService,
+    private dialogService: MepDialogService,
     private stateService: StateService,
     private router: Router
   ) {
@@ -341,7 +341,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   deleteItem() {
     if (this.selectedFavoriteList) {
-      const deleteDialog = this.confirmationDialogService.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
 
       deleteDialog.afterClosed$.subscribe((dialogResult) => {
         if (dialogResult) {

@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -58,7 +58,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
     private stateService: StateService,
-    private confirmationDialogService: MepConfirmationDialogService
+    private dialogService: MepDialogService
   ) {
     this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe((applicationId) => {
       this.applicationId = applicationId;
@@ -216,7 +216,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
-    const deleteDialog = this.confirmationDialogService.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

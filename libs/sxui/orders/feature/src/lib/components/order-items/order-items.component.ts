@@ -18,7 +18,7 @@ import {
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -70,7 +70,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private confirmationDialogService: MepConfirmationDialogService,
+    private dialogService: MepDialogService,
     private toastService: MepToastService,
     private stateService: StateService
   ) {
@@ -281,17 +281,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderLine(orderLineId: string) {
-    const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
-    const confirmationDialogMessage = `${this.translationBaseSelector}.deleteConfirmation.message`;
-    const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
-    const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
+    const orderDialog = createDialogOptions({
+      title: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`),
+      message: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`),
+      primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`),
+      secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.cancel`),
+    });
 
-    const result = this.confirmationDialogService.customOkConfirmation(
-      confirmationDialogTitle,
-      confirmationDialogMessage,
-      confirmationDialogContinue,
-      confirmationDialogCancel
-    );
+    const result = this.dialogService.customDialog(orderDialog);
 
     result.afterClosed$
       .pipe(
@@ -323,19 +320,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   public syncOrder() {
     if (this.validateOrderItems()) {
-      const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
-      const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
-      const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
-      const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
+      const orderDialog = createDialogOptions({
+        title: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.title`),
+        message: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.message`),
+        primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.continue`),
+        secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`),
+      });
 
-      const result = this.confirmationDialogService.customOkConfirmation(
-        confirmationDialogTitle,
-        confirmationDialogMessage,
-        confirmationDialogContinue,
-        confirmationDialogCancel,
-        false,
-        '400px'
-      );
+      const result = this.dialogService.customDialog(orderDialog);
 
       result.afterClosed$
         .pipe(
