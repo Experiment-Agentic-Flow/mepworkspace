@@ -12,7 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
-import { TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { FindState, TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -480,7 +480,122 @@ describe('TableComponent', () => {
     expect(result).toBeFalsy();    
   });
 
+  it('onRowClick', () => {
+    const row = { id: "1"};
+    const event: Event = new MouseEvent("click");
+    const spy = spyOn(component.rowClick, 'emit');
+    component.onRowClick(event, row);
+    component.notDraggable  = true;
+    component.onRowClick(event, row);
+    expect(spy).toHaveBeenCalled();
+  });
   
+  it('onDoubleClick', () => {
+    const row = { id: "1"};
+    const event: Event = new MouseEvent("click");
+    const spy = spyOn(component.rowDoubleClick, 'emit');
+    component.onDoubleClick(event, row);
+    component.notDraggable  = true;
+    component.onDoubleClick(event, row);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('onClickTableDiv', () => {
+    const event: Event = new MouseEvent("click");
+    const spy = spyOn(component.nonRowClick, 'emit');
+    component.onClickTableDiv(event);
+    expect(spy).toHaveBeenCalled();
+    component.nonRowClick = undefined;
+    component.onClickTableDiv(event);
+  });
+
+  it('onRowKeyDown1', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: "f", ctrlKey: true});
+    component.findState = new FindState(undefined);
+    const spy = spyOn(component.findState, 'setFocusToTextInput');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('onRowKeyDown2', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
+    const spy = spyOn(component.rowClick, 'emit');
+    component.focusOnTextInput = true;
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalledTimes(0);
+  });
+
+  it('onRowKeyDown3', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+    const spy = spyOn(component.rowClick, 'emit');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onRowKeyDown4', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
+    const spy = spyOn(component.rowClick, 'emit');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onRowKeyDown5', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
+    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onRowKeyDown6', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowUp});
+    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onRowKeyDown6', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowDown});
+    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    component.onRowKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onKeyPress1', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+    const spy = spyOn(event, 'preventDefault');
+    component.focusOnTextInput = false;
+    component.onKeyPress(event);
+    expect(spy).toHaveBeenCalled();
+  }); 
+
+  it('onKeyPress2', () => {
+    let event: KeyboardEvent;
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+    const spy = spyOn(event, 'preventDefault');
+    component.focusOnTextInput = true;
+    component.onKeyPress(event);
+    expect(spy).toHaveBeenCalledTimes(0);
+  }); 
+
+  it('setInitialSortFieldName', () => {
+    component.setInitialSortFieldName = "test";
+    component.setInitialSortFieldName = undefined;
+  }); 
+
+  it('initializeSortHeader', () => {
+    component.columnInfos  = [];
+    component.initialSortFieldName  = "1";
+    component.initializeSortHeader();
+    component.initializeSortHeader(true);
+  }); 
 
   afterAll(() => {
     TestBed.resetTestingModule();

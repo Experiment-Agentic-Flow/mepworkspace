@@ -1737,8 +1737,13 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           input= document.getElementById("autocompleteInput") as HTMLInputElement;
 
         this.initCustomEditor(input, false);
+        
+        // TODO: research this an find a better fix
         // Just leave blank. Prevents left and right arrow keys from setting formula to unassigned.
-        input.value = "";
+        //input.value = "";
+        
+
+        input.value = text;
       }, 1);
     }
     else if (twCol && this.isBooleanEditor(twCol)) {
