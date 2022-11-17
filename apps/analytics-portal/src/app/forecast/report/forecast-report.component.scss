@@ -50,10 +50,9 @@
     }
 
     .report {
-        border: 1px solid #cbcdd6;
-        height: calc(1.21*(100vw - 1480px));
-        @media only screen and (max-width: 891px) {
-            height: calc(1.21*(100vw - 60px));
+        height: calc(100vh - 190px);
+        @media only screen and (max-width: 1110px) {
+            height: calc(100vh - 100px);
         }
     }
 }
