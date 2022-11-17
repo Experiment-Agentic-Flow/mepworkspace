@@ -32,6 +32,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
         _graphicalTakeoffWorkspacePage.ClickSpecificScaleInWorkspaceDropdown(scale);
       }
+      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
     }
