@@ -9,6 +9,7 @@ import { IResultFilterPanelComponent } from '../../interfaces/result-filter-pane
 })
 export class ResultFilterPanelComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() isLoading = false;
   @Output() close = new EventEmitter<any>();
 
   onPanelClose() {

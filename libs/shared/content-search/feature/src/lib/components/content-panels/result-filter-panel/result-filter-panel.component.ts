@@ -18,7 +18,6 @@ export class ResultFilterPanelComponent
   implements OnInit, OnDestroy
 {
   private readonly unsubscribe = new Subject<void>();
-  isResultFilterLoading$: Observable<boolean>;
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
@@ -42,7 +41,6 @@ export class ResultFilterPanelComponent
         this.loadComponent(providerId);
       });
 
-    this.isResultFilterLoading$ = this.resultFilterFacade.isResultFiltersLoading$;
     this.resultFilterFacade.loadResultFilters();
   }
 
@@ -50,11 +48,15 @@ export class ResultFilterPanelComponent
     this.resultFilterFacade.filterCategories$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((filterCategories) => (component.filterCategories = filterCategories));
+
+    this.resultFilterFacade.isResultFiltersLoading$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isResultFiltersLoading) => (component.isLoading = isResultFiltersLoading));
   };
 
   bindComponentOutputs = (component: IResultFilterPanelComponent) => {
     component.close.subscribe(() => {
-      this.resultFilterFacade.toggleResultFilterPanelOpen(false);
+      this.resultFilterFacade.closeResultFilterPanel();
     });
   };
 

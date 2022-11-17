@@ -11,16 +11,51 @@ describe('Result Filter Reducer', () => {
     expect(newState).toEqual(initialResultFilterState);
   });
 
-  describe('toggleResultFilterPanelOpen', () => {
-    it('should toggle result filter panel open', () => {
+  describe('openResultFilterPanel', () => {
+    it('should open the result filter panel', () => {
       const initialState: ResultFilterState = {
         ...initialResultFilterState,
         isPanelOpen: false,
       };
-      const action = ResultFilterActions.toggleResultFilterPanelOpen({ isOpen: true });
+      const action = ResultFilterActions.openResultFilterPanel();
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.isPanelOpen).toBeTruthy();
+    });
+  });
+
+  describe('closeResultFilterPanel', () => {
+    it('should close the result filter panel', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        isPanelOpen: true,
+      };
+      const action = ResultFilterActions.closeResultFilterPanel();
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.isPanelOpen).toBeFalsy();
+    });
+
+    it('should stop busy spinner when closing the result filter panel', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        isResultFiltersLoading: true,
+      };
+      const action = ResultFilterActions.closeResultFilterPanel();
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.isResultFiltersLoading).toBeFalsy();
+    });
+
+    it('should clear result filter categories when closing the result filter panel', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        filterCategories: [{ filterTitle: 'Item Type', filterItems: ['cable'] }],
+      };
+      const action = ResultFilterActions.closeResultFilterPanel();
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.filterCategories).toEqual([]);
     });
   });
 
@@ -99,21 +134,6 @@ describe('Result Filter Reducer', () => {
     });
   });
 
-  describe('clearResultFilters', () => {
-    it('should assign initial value when clear result filters is triggered', () => {
-      const initialState: ResultFilterState = {
-        ...initialResultFilterState,
-        filterCategories: [{ filterTitle: 'Item Type', filterItems: ['cable'] }],
-        isResultFiltersLoading: true,
-        isPanelOpen: true,
-      };
-      const action = ResultFilterActions.clearResultFilters();
-      const newState = resultFilterReducer(initialState, action);
-
-      expect(newState).toEqual(initialResultFilterState);
-    });
-  });
-
   describe('SearchActions', () => {
     describe('searchTermUpdated', () => {
       it('should clear filter categoreis when search term updated', () => {
@@ -136,6 +156,41 @@ describe('Result Filter Reducer', () => {
         const newState = resultFilterReducer(initialState, action);
 
         expect(newState.isResultFiltersLoading).toBeTruthy();
+      });
+
+      describe('clearSearchTerm', () => {
+        it('should clear filter categoreis when clearing search term', () => {
+          const initialState: ResultFilterState = {
+            ...initialResultFilterState,
+            filterCategories: [{ filterTitle: 'Item Type', filterItems: ['cable'] }],
+          };
+          const action = SearchActions.searchTermUpdated({ searchTerm: '' });
+          const newState = resultFilterReducer(initialState, action);
+    
+          expect(newState.filterCategories).toEqual([]);
+        });
+  
+        it('should stop spinner when clearing search term', () => {
+          const initialState: ResultFilterState = {
+            ...initialResultFilterState,
+            isResultFiltersLoading: true,
+          };
+          const action = SearchActions.searchTermUpdated({ searchTerm: '' });
+          const newState = resultFilterReducer(initialState, action);
+  
+          expect(newState.isResultFiltersLoading).toBeFalsy();
+        });
+
+        it('should close result filter panel when clearing search term', () => {
+          const initialState: ResultFilterState = {
+            ...initialResultFilterState,
+            isPanelOpen: true,
+          };
+          const action = SearchActions.searchTermUpdated({ searchTerm: '' });
+          const newState = resultFilterReducer(initialState, action);
+  
+          expect(newState.isPanelOpen).toBeFalsy();
+        });
       });
     });
 

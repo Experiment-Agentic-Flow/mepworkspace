@@ -68,6 +68,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
 class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
   close: EventEmitter<any>;
   filterCategories: ResultFilterCategory[];
+  isLoading: boolean;
 }
 
 class MockProviderConfig implements ContentSearchProviderConfig {

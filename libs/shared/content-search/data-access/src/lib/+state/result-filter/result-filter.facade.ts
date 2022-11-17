@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import * as ResultFilterActions from './result-filter.actions';
 import * as ResultFilterQuery from './result-filter.selectors';
 import { ScopedStore } from '../scope/scoped.store';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class ResultFilterFacade {
@@ -12,11 +11,12 @@ export class ResultFilterFacade {
 
   constructor(private store: ScopedStore) {}
 
-  toggleResultFilterPanelOpen(isOpen: boolean) {
-    if(!isOpen) {
-      this.store.dispatch(ResultFilterActions.resultFilterPanelClosed());  
-    }
-    this.store.dispatch(ResultFilterActions.toggleResultFilterPanelOpen({ isOpen }));
+  openResultFilterPanel() {
+    this.store.dispatch(ResultFilterActions.openResultFilterPanel());
+  }
+
+  closeResultFilterPanel() {
+    this.store.dispatch(ResultFilterActions.closeResultFilterPanel());
   }
 
   loadResultFilters() {
