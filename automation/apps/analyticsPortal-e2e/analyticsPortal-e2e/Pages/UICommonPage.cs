@@ -93,7 +93,7 @@ namespace analyticsPortal_e2e.Pages
 
     public void MenuBtnClickableWait2()
       {
-      _waitHelper.WaitUntilElementToBeClickable(menuButton, 30000);     // 
+      _waitHelper.WaitUntilElementToBeClickable(menuButton);
     }
 
     public void clickTileMyProfile() => profileButton.Click();

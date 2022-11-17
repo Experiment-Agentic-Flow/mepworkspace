@@ -1,13 +1,15 @@
 using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
-using MEP.automation.core.Configuration;
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
 
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace analyticsPortal_e2e.Steps
 {
   [ExcludeFromCodeCoverage]
@@ -22,6 +24,8 @@ namespace analyticsPortal_e2e.Steps
     private readonly PublicHomePage _publicHomePage;
     private readonly UICommonPage _uICommonPage;
     private readonly CALoginHelper _caLoginHelper;
+    string testRole;
+    string nextPage;
 
     public VisitEachPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
@@ -33,70 +37,35 @@ namespace analyticsPortal_e2e.Steps
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _dataHelper = new DataHelper(output);
       _output = output;
+      testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [Given(@"the user '(.*)' has logged in")]
     public void GivenLoggedInAsUser(string role)
     {
-      _scenarioContext.Add("user", role);
       _webDriverManager.SwitchWebDriver(role);
-      _publicHomePage.WaitForSignInLogoToBeInvisible();
-      _uICommonPage.MenuBtnClickableWait();
-      Thread.Sleep(1000);
     }
 
     [When(@"User lands on the default page")]
     public void WhenLandsOnTheDefaultPage()
     {
-      _uICommonPage.MenuBtnClickableWait();
-      string testRole = _scenarioContext.Get<string>("user");
-      _modusNavHelper.DefaultPageLoaded(testRole);
+      _uICommonPage.MenuBtnClickableWait2();
+      _modusNavHelper.WaitForDefaultPageLoaded(testRole);
     }
 
     [Then(@"Assert that default page is displayed")]
     public void ThenAssertThatDefaultPageIsDisplayed()
     {
-      string defaultpage = _dataHelper.GetDataSetting(_scenarioContext.Get<string>("user"), "DefaultPage");   // verify 'user' has landed on the specified page
+      string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");   // verify 'testRole' has landed on the specified page
       bool result = _modusNavHelper.VerifyPageLoaded(defaultpage);                 
       Assert.True(result);
-    }
-
-    [Given(@"User logs out of CA")]
-    public void GivenUserLogsOutOfCA()
-    {
-      string testRole = _scenarioContext.Get<string>("user");
-      if (_webDriverManager.IsWebDriverLoggedin(testRole))
-      {
-        _uICommonPage.MenuBtnClickableWait();
-        _uICommonPage.ClickLogoutButton();
-        Thread.Sleep(1000);
-      }
-    }
-
-    [Given(@"Start login process for '(.*)' from public Home page")]
-    public void GivenStartLoginProcessForFromPublicHomePage(string role)
-    {
-      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == role);
-      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/?automation=true");
-      _publicHomePage.WaitForSignInLinkToBeVisible();
-      _caLoginHelper.StartByClickingSigninButton();
-      _caLoginHelper.LoginAs(login.UserName, login.Password);
-      _scenarioContext.Add("user", role);
-      _output.WriteLine(" current URL= " + _webDriverManager.WebDriver.Url);
     }
 
     [When(@"User navigates to (.*) page in CA")]
     public void WhenUserNavigatesToNextPageInCA(string next)
     {
-      if (next.Equals("Second"))
-      {
-        _scenarioContext.Add("next", "Second");
-      }
-      else
-      {
-        _scenarioContext["next"] = next;
-      }
-      string targetPage = _dataHelper.GetDataSetting(_scenarioContext.Get<string>("user"), next + "Page");    // read setting for 'next' page for specified 'user'  
+      nextPage = next;
+      string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");    // read setting for 'next' page for specified 'testRole'  
       Thread.Sleep(1000);
       _modusNavHelper.NavigateToPage(targetPage);
     }
@@ -104,8 +73,8 @@ namespace analyticsPortal_e2e.Steps
     [Then(@"Assert that correct page is displayed")]
     public void ThenAssertThatCorrectPageIsDisplayed()
     {
-      string targetPage = _dataHelper.GetDataSetting(_scenarioContext.Get<string>("user"), _scenarioContext.Get<string>("next") + "Page");
-      bool result = _modusNavHelper.VerifyPageLoaded(targetPage);                                     // verify User has landed on the specified page
+      string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");
+      bool result = _modusNavHelper.VerifyPageLoaded(targetPage);                         // verify 'testRole' has landed on the specified page
       _output.WriteLine("  ---- Asserting CORRECT page displayed.  targetpage= " + targetPage);
       Assert.True(result);
     }

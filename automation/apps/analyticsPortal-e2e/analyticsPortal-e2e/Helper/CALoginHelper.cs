@@ -1,19 +1,13 @@
 using analyticsPortal_e2e.Pages;
-using MEP.automation.core;
-using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.authentication.Helper;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
+using MEP.automation.core;
 using System.Diagnostics.CodeAnalysis;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
 {
   [ExcludeFromCodeCoverage]
-  class CALoginHelper
+  public class CALoginHelper
   {
     private WebDriverManager _webDriverManager;
     private readonly UICommonPage _uICommonPage;
@@ -51,7 +45,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void WaitForLoginToFinish()
     {
-      //_output.WriteLine("^^^ GivenLoggedInAsUser() > current URL= " +  _webDriverManager.WebDriver.Url); 
       _uICommonPage.MenuBtnClickableWait();
 
       if (_webDriverManager.WebDriver.Url.Contains("reports"))
@@ -64,28 +57,6 @@ namespace analyticsPortal_e2e.Helper
       {
         _homePage.WaitForHomePageContentToDisplay();
       }
-    }
-
-    public void LoginAs(string username, string password)
-    {
-      _tidPage.EnterAutomationUser(username);
-      _tidPage.EnterAutomationPassword(password);
-      _tidPage.ClickAutomationSubmit();
-    }
-
-    public void HooksUserLogin(WebDriverManager webDriverManager, string role)
-    {
-      _output.WriteLine($"ORIG Logging in webdriver for 'featureContext.FeatureInfo.Title'");
-      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == role);
-      _publicHomePage.WaitForSignInLinkToBeVisible();
-      StartByClickingSigninButton();
-      _loginHelper.LoginToSite(
-          login.UserName,
-          login.Password
-          );
-
-      WaitForLoginToFinish();
-      webDriverManager.SetDriverLoggedIn(role);
     }
 
   }
