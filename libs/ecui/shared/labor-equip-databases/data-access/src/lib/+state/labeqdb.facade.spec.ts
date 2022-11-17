@@ -107,12 +107,12 @@ describe('LabEqDbsFacade', () => {
         expect(isLoaded).toBe(true);
     });
 
-    it('loadAllLabEqDb should dispatch appropriate action', () => {
+    it('loadAllLabEqDbs should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.loadAllLabEqDbs();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadLabEqDbs());
+        facade.loadAllLabEqDbs(LabEqType.Labor);
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadLabEqDbs(LabEqType.Labor));
     });
 
     it('createLabEqDb should dispatch appropriate action', () => {

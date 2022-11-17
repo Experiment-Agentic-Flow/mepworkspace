@@ -79,7 +79,7 @@ describe('LabEqTradesFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAllLabEqTrades("db");
+        facade.loadAllLabEqTrades("dbid");
 
         store.dispatch(new LabEqTradesLoaded([createLabEqTrade("AAA", "db"), createLabEqTrade("BBB", "db")]));
 
