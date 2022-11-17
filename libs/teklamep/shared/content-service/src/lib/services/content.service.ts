@@ -24,12 +24,14 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
+  private readonly saddleFittingName = 'saddle';
+  private readonly teeFittingName = 'tee';
+  private readonly pipingDisciplineName = 'piping';
   private readonly providerBodyFilter: ViewBodyFilter = {
     property: 'provider',
     values: ['stabi'],
   };
   constructor(private helpers: ServiceHelper) {}
-
 
   /**
    *
@@ -45,8 +47,16 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
-      values: [fitting],
+        discipline.toLocaleLowerCase() === this.pipingDisciplineName &&
+        fitting.toLocaleLowerCase() === this.saddleFittingName
+          ? PropertyConstants.ProductType
+          : PropertyConstants.ProductClass,
+      values: [
+        discipline.toLocaleLowerCase() !== this.pipingDisciplineName &&
+        fitting.toLocaleLowerCase() === this.saddleFittingName
+          ? this.teeFittingName
+          : fitting,
+      ],
     };
 
     let manufacturersList = [];
@@ -109,8 +119,16 @@ export class ContentService implements IContentService {
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
-      values: [fitting],
+        discipline.toLocaleLowerCase() === this.pipingDisciplineName &&
+        fitting.toLocaleLowerCase() === this.saddleFittingName
+          ? PropertyConstants.ProductType
+          : PropertyConstants.ProductClass,
+      values: [
+        discipline.toLocaleLowerCase() !== this.pipingDisciplineName &&
+        fitting.toLocaleLowerCase() === this.saddleFittingName
+          ? this.teeFittingName
+          : fitting,
+      ],
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
@@ -120,21 +138,28 @@ export class ContentService implements IContentService {
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        // the discipline is verify local till the number of filters for a request will increase
-        if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter(
-            (item) =>
-              !item.product.type.toLocaleLowerCase().includes('saddle') &&
-              this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category  
-          );
+        switch (fitting.toLocaleLowerCase()) {
+          case this.teeFittingName:
+            return data.filter(
+              (item) =>
+                !item.product.type.toLocaleLowerCase().includes(this.saddleFittingName) &&
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                  stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
+          case this.saddleFittingName:
+            return data.filter(
+              (item) =>
+                item.product.type.toLocaleLowerCase().includes(this.saddleFittingName) &&
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
+          default:
+            return data.filter(
+              (item) =>
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
         }
-
-        return data.filter(
-          (item) =>
-            this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-            stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category 
-        );
       })
     );
   }
