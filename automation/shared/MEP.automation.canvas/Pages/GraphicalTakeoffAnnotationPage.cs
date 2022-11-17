@@ -14,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // By Elements
     private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
@@ -28,6 +29,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // IWebElement elements
     public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
+    public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
     private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
     private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
@@ -44,6 +46,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       switch (annotationType)
       {
+        case "Arrow":
+          ActionsHelper.Click(ArrowAnnotationButton);
+          break;
+
         case "AutoCount":
           ActionsHelper.Click(AutoCountAnnotationButton);
           break;

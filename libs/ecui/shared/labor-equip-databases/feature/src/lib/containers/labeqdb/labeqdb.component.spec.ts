@@ -371,45 +371,45 @@ describe('LabEqDbTableComponent', () => {
     expect(component.selectedLabEqDbId).toBe(undefined);
   });
 
-  it('should findTextOnKeyUp Enter', () => {
+  it('should findTextOnKeyDown Enter', () => {
     component.showFind = true;
     fixture.detectChanges();
     expect(component.findTextInput).toBeTruthy();
     const doFindNext = spyOn(component, "doFindNext").and.callThrough();
     component.findLogic.value = "Test";
     const event = new KeyboardEvent("keyup", {key: "Enter"});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     expect(doFindNext).toHaveBeenCalled();
     expect(component.selectedLabEqDbId).toBe("2");
   });
 
-  it('should findTextOnKeyUp F3', () => {
+  it('should findTextOnKeyDown F3', () => {
     const doFindNext = spyOn(component, "doFindNext");
     component.showFind = true;
     fixture.detectChanges();
     component.findLogic.value = "Test";
     const event = new KeyboardEvent("keyup", {key: "F3"});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     expect(doFindNext).toHaveBeenCalled();
   });
 
-  it('should findTextOnKeyUp shift+F3', () => {
+  it('should findTextOnKeyDown shift+F3', () => {
     const doFindPrevious = spyOn(component, "doFindPrevious");
     component.showFind = true;
     fixture.detectChanges();
     component.findLogic.value = "Test";
     const event = new KeyboardEvent("keyup", {key: "Enter", shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
-  it('should findTextOnKeyUp shift+F3', () => {
+  it('should findTextOnKeyDown shift+F3', () => {
     const doFindPrevious = spyOn(component, "doFindPrevious");
     component.showFind = true;
     fixture.detectChanges();
     component.findLogic.value = "Test";
     const event = new KeyboardEvent("keyup", {key: "F3", shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
