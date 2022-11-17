@@ -54,7 +54,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   displayBreadcrumb = true;
   order: OrderViewModel;
-  orderStatusIsOrdered: boolean;
+  isOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -316,7 +316,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
-        itemClicked: () => this.saveOrder$.next(),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
+          )
+        ),
+        itemClicked: () => {
+          if (this.order.status !== OrderStatusEnum.Draft) {
+            this.orderDetailsComponent.submit();
+          }
+          this.saveOrder$.next();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -327,8 +340,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && order.status === OrderStatusEnum.Resubmitted) ||
-              order.status === OrderStatusEnum.ChangesPending
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
           )
         ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
@@ -480,7 +493,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
+          this.order.status !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),
@@ -539,7 +554,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private checkOrderStatus(order: OrderViewModel) {
-    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isOrdered = order.status === OrderStatusEnum.Ordered;
     this.isChangePendingOrder = order.status === OrderStatusEnum.ChangesPending;
   }
 
@@ -549,7 +564,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
   }
 
-  onSyncOrder() {
+  onSynOrderButtonClicked() {
     this.orderDetailsComponent.submitSyncRequest();
   }
 

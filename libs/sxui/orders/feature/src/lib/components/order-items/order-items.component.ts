@@ -38,6 +38,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridInitialized$.next(true);
     }
   }
+
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -91,7 +92,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isDigitalAndChangesPending = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+      this.isDigitalAndChangesPending = order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -133,6 +134,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   setupDatasource(): void {
@@ -240,11 +242,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   };
 
+  private onCellClick(event: any) {
+    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      if (!!cell) {
+        this.mepGrid.dxGrid?.instance.focus(cell);
+      }
+    }
+  }
+
   private onRowPrepared(event: RowPreparedEvent) {
     if (
       !!event.data &&
       this.order.isDigital &&
-      this.order.status === OrderStatusEnum.ChangesPending &&
+      (this.order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -398,9 +409,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         )
       ),
       this.ordersFacade.order$.pipe(
-        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+        map((order) => order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted))
       ),
-    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPendingOrResubmitted]) => isResolutionUnset && isDigitalAndChangesPendingOrResubmitted));
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
@@ -424,7 +435,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setGridColumnEditing(order: OrderViewModel) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending)
+      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -440,7 +451,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnVisibility(order: OrderViewModel) {
-    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isVisible = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -449,7 +460,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnCaption(order: OrderViewModel) {
-    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const isRenamed = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];

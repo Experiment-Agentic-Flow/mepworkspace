@@ -44,7 +44,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterPrice(price);
       _createAndTakeoffItemSliderPage.EnterLabor(labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
-      _waitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+      _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
 
     }
     public void OpenCreateAndCommitCustomItemSlider()

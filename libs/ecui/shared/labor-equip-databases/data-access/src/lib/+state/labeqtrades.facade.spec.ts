@@ -18,7 +18,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LabEqTradesService } from '../services/labeqtrades.service';
+import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 interface TestSchema {
@@ -57,7 +57,7 @@ describe('LabEqTradesFacade', () => {
           StoreModule.forFeature(LABEQTRADES_FEATURE_KEY, LabEqTradesReducer, { initialState: initialLabEqTradesState }),
           EffectsModule.forFeature([LabEqTradesEffects])
         ],
-        providers: [LabEqTradesFacade, Store, LabEqTradesService, { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: "http://localhost:49792/laborequiptrades" } }]
+        providers: [LabEqTradesFacade, Store, LabEqTradeService, { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: "http://localhost:49792/laborequiptrades" } }]
       })
       class CustomFeatureModule { }
 
@@ -81,7 +81,7 @@ describe('LabEqTradesFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAllLabEqTrades("db");
+        facade.loadAllLabEqTrades("dbid");
 
         store.dispatch(new LabEqTradesLoaded([createLabEqTrade("AAA", "db"), createLabEqTrade("BBB", "db")]));
 
