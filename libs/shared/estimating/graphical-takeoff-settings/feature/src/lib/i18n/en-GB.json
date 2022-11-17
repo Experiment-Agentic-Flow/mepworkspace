@@ -71,6 +71,7 @@
     "disconnect": "Disconnected Length Measurement",
     "uncount": "Uncounted Points",
     "polar": "Activate Polar Mode",
+    "cancelRun": "Cancel Active Run",
     "undo": "Undo",
     "copy": "Copy",
     "paste": "Paste",

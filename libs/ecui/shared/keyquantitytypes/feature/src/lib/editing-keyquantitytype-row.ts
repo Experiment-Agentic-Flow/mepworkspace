@@ -1,8 +1,8 @@
-import { Guid } from "guid-typescript";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { KeyQuantityType } from "../../../data-access/src/lib/models/viewmodel/keyquantitytype";
 
-export class EditingKeyQuantityTypeRow {
+export class KeyQuantityTypeRow {
   keyQuantityType: KeyQuantityType;
   isNewItem = false;
 
@@ -10,12 +10,11 @@ export class EditingKeyQuantityTypeRow {
     this.isNewItem = isNewItem;
     
     if (this.isNewItem && ! keyQuantityType.id)
-      keyQuantityType.id = Guid.create().toString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
+      keyQuantityType.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
  
     this.keyQuantityType = keyQuantityType;
   }
 
-  //nameInput: TextInputComponent;
   nameLogic: TextInputLogic = new TextInputLogic();
 
   get name(): string {return this.keyQuantityType.name;}

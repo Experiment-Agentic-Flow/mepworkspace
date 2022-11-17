@@ -1,0 +1,52 @@
+<div style="padding: 0 8px">
+  <div class="row m-0" style="padding-top: 20px;">
+    <div class="col">
+      <div class="col">
+        <custom-checkbox
+          id="checkbox-input-all"
+          [value]="'all'"
+          [checked]="isChecked(allCheckBoxId)"
+          (onCheckbox)="checkBoxClicked(allCheckBoxId)"
+          [paddingLeft]="22"
+          [disabled]="isDisabled(allCheckBoxId)"
+        >
+        </custom-checkbox>
+        <span
+          id="checkbox-label-all"
+          [title]="allCheckBoxLabel"
+          class="useEllipses"
+          (click)="checkBoxClicked(allCheckBoxId)"
+          style="width: 100%; font-size: 14px; cursor: pointer"
+        >
+          {{ allCheckBoxLabel }}
+        </span>
+  
+      </div>
+
+      <div style="padding-top: 20px;"></div>
+
+      <div *ngFor="let item of tradePieceList" class="col">
+        <custom-checkbox
+          id="checkbox-input-{{ item.id }}"
+          [value]="item.id"
+          [checked]="isChecked(item.id)"
+          (onCheckbox)="checkBoxClicked(item.id)"
+          [paddingLeft]="22"
+          [disabled]="isDisabled(item.id)"
+        >
+        </custom-checkbox>
+        <span
+          id="checkbox-label-{{ item.id }}"
+          [title]="checkBoxLabel(item)"
+          class="useEllipses"
+          (click)="checkBoxClicked(item.id)"
+          style="width: 100%; font-size: 14px; cursor: pointer"
+        >
+          {{ checkBoxLabel(item) }}
+        </span>
+  
+      </div>
+    </div>
+  </div>
+
+</div>

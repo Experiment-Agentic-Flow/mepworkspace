@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -155,6 +156,11 @@ namespace hcui_e2e.Pages.CustomItem
     public void WaitForWBSComboToBeVisible()
     {
       WaitHelper.WaitUntilElementIsVisible(_selectWBSComboBox);
+    }
+
+    public void WaitForItemDescriptionToBeVisible(string itemDescription)
+    {
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
     }
   }
 }

@@ -24,7 +24,7 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-  private  readonly providerBodyFilter: ViewBodyFilter = {
+  private readonly providerBodyFilter: ViewBodyFilter = {
     property: 'provider',
     values: ['stabi'],
   };
@@ -38,33 +38,22 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(
-    discipline: string,
-    fitting: string,
-    shape: string
-  ): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(discipline: string, fitting: string, shape: string): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' 
-          ? PropertyConstants.ProductType
-          : PropertyConstants.ProductClass,
+        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
       values: [fitting],
-    };
-
-    const shapeFilter: ViewBodyFilter = {
-      property: PropertyConstants.Shape,
-      values: [shape.toLowerCase()],
     };
 
     let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
       disciplineFilter,
       fittingsFilter,
-      shapeFilter,
+      //shapeFilter, - TO_DO_TOPAZ: till the shape property will be set correct in Topaz
     ]).pipe(
       map((data) => {
         return (data as any)?.classifications?.items;
@@ -96,7 +85,7 @@ export class ContentService implements IContentService {
             categories: new Set<string>(),
             disabled: false,
             productLineList: productLineNames.map(
-              (name): ProductLine => ({ id: name + '-id', name, manufacturerId: manufacturersList[index] })
+              (name: string): ProductLine => ({ id: name + '-id', name, manufacturerId: manufacturersList[index] })
               //the id should include the name but shouldn't be the same as the name
             ),
           });
@@ -113,18 +102,14 @@ export class ContentService implements IContentService {
    * @param shape
    * @param productLine
    */
-  getCollectionList(
-    fitting: string,
-    discipline: string,
-    shape: string,
-    productLine: string
-  ): Observable<any> {
-
+  getCollectionList(fitting: string, discipline: string, stabiCatgeory: string, productLine: string): Observable<any> {
+    const disciplineFilter: ViewBodyFilter = {
+      property: PropertyConstants.TradeDisciplines,
+      values: [discipline],
+    };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle'
-          ? PropertyConstants.ProductType
-          : PropertyConstants.ProductClass,
+        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
       values: [fitting],
     };
     const productLineFilter: ViewBodyFilter = {
@@ -132,11 +117,7 @@ export class ContentService implements IContentService {
       values: [productLine],
     };
 
-    const shapeFilter: ViewBodyFilter = {
-      property: PropertyConstants.Shape,
-      values: [shape],
-    };
-    let bodyFilters = [shapeFilter, fittingsFilter, productLineFilter];
+    let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         // the discipline is verify local till the number of filters for a request will increase
@@ -144,11 +125,15 @@ export class ContentService implements IContentService {
           return data.filter(
             (item) =>
               !item.product.type.toLocaleLowerCase().includes('saddle') &&
-              item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+              this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category  
           );
         }
+
         return data.filter(
-          (item) => item.product.tradeDisciplines.toLocaleLowerCase() === discipline.toLocaleLowerCase()
+          (item) =>
+            this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+            stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category 
         );
       })
     );
