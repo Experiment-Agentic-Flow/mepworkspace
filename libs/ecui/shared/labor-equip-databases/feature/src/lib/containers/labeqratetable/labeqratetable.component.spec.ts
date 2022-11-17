@@ -143,7 +143,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of(undefined);
       },
       updateLabEqTrade: () => {},
-      loadAllLabEqTrades: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
       clearRestoredLabEqTrade: () => {},
       clearLabEqTrade: () => {},
@@ -286,8 +286,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should ngOnDestroy", () => {
     component.ngOnDestroy();
-    // do again!
-    component.ngOnDestroy();
+
+    // additional coverage (else coverage)
+    component.unsubscribeAndClearSubscriptions();
   });
 
   it("should spreadSheetSelectionChanged, spreadSheetClipboardChanged", () => {
@@ -392,16 +393,16 @@ describe(LabEqRateTableComponent.name, () => {
 
   });
 
-  it('should findTextOnKeyUp', () => {
+  it('should findTextOnKeyDown', () => {
     component.findState.findIsExpanded = true;
     fixture.detectChanges();
     //expect(component.findTextInput).toBeTruthy();
     let event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.F3, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
 
     component.findTextInputEscaped();
 

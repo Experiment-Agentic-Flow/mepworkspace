@@ -1570,7 +1570,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   */
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 
