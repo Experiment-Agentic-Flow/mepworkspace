@@ -59,6 +59,7 @@ describe('ContentService', () => {
 
   [
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
         values: ['elbow'],
@@ -66,6 +67,7 @@ describe('ContentService', () => {
       fitting: 'elbow'
     },
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductType,
         values: ['saddle'],
@@ -73,6 +75,15 @@ describe('ContentService', () => {
       fitting: 'saddle'
     },
     {
+      discipline:"Sheet Metal",
+      fittingFilter: {
+        property: PropertyConstants.ProductClass,
+        values: ['tee'],
+      },
+      fitting: 'saddle'
+    },
+    {
+      discipline:"Sheet Metal",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
         values: ['duct'],
@@ -83,12 +94,13 @@ describe('ContentService', () => {
     it('getManufacturersAndProductLines', async () => {
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
-        values: [''],
+        values: [args.discipline],
       };
-      const shapeFilter: ViewBodyFilter = {
-        property: PropertyConstants.Shape,
-        values: [''],
-      };
+      //TO_DO_TOPAZ: till the shape property will be set correct in Topaz
+      // const shapeFilter: ViewBodyFilter = {
+      //   property: PropertyConstants.Shape,
+      //   values: [''],
+      // };
       const manufacturers = ['manufacturer1', 'manufacturer2'];
       const manufacturersClassifications = {
         classifications: {
@@ -98,7 +110,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getComponentClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting,'').toPromise();
+      const result = await service.getManufacturersAndProductLines(args.discipline, args.fitting,'').toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
@@ -155,11 +167,20 @@ describe('ContentService', () => {
         'Sheet Metal',
         "Rectangular",
         {
+          property: PropertyConstants.ProductClass,
+          values: ['tee'],
+        },
+        'saddle'
+      ], 
+      [
+        'Piping',
+        "Rectangular",
+        {
           property: PropertyConstants.ProductType,
           values: ['saddle'],
         },
         'saddle'
-      ], 
+      ],
       [
         'Sheet Metal',
         "Rectangular",
