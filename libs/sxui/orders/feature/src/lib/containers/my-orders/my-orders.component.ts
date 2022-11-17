@@ -43,9 +43,9 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
             order.items.forEach((item) => {
               results.push(item);
             });
-
-            this.orderSummaries$ = of(results);
           });
+
+          this.orderSummaries$ = of(results);
       }
     });
   }

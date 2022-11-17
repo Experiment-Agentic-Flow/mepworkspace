@@ -211,27 +211,45 @@ describe('LandingPageComponent', () => {
       expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
     });
 
-    it('should set totalsText in Order card for 0 or more then 1 Order', () => {
+    it('should set totalsText in Order card for more then 1 Order', () => {
+      const totalItems = 6;
       const translocoServiceStub = TestBed.inject(TranslocoService);
-      const testCases = [{ count: 0 }, { count: 6 }];
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
       spyOn(translocoServiceStub, 'translate').and.returnValue('Orders');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
-      testCases.forEach((test) => {
-        mockOrderSummaries.totalItems = test.count;
-        service.orderSummaries$ = of(mockOrderSummaries);
+      mockOrderSummaries.totalItems = totalItems;
+      service.orderSummaries$ = of(mockOrderSummaries);
 
-        fixture = TestBed.createComponent(LandingPageComponent);
-        component = fixture.componentInstance;
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        expect(component.ordersCardModel).not.toBeNull();
-        expect(component.ordersCardModel.totalsText).toEqual(`${test.count} Orders`);
-      });
+      expect(component.ordersCardModel).not.toBeNull();
+      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Orders`);
+    });
+
+    it('should set totalsText in Order card for 0 when no one order was found', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const service = TestBed.inject(StateService);
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      mockOrderSummaries.totalItems = undefined;
+      service.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.ordersCardModel).not.toBeNull();
+      expect(component.ordersCardModel.totalsText).toEqual('0 Order');
     });
 
     it('should set totalsText in Order card for 1 Order', () => {

@@ -65,9 +65,13 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       });
 
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
-            ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.order')}`
-            : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.orders')}`;
+        if(orderSummaries?.totalItems === undefined){
+          this.ordersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.orders')}`
+        } else {
+          this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
+          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.order')}`
+          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.orders')}`;
+        }
       });
   }
 

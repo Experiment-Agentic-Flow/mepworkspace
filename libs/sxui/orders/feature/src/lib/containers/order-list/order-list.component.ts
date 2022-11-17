@@ -52,9 +52,9 @@ export class OrderListComponent implements OnInit, OnDestroy {
               order.items.forEach((item) => {
                 resuts.push(item);
               });
-
-            this.orderSummaries$ = of(resuts);
           });
+
+          this.orderSummaries$ = of(resuts);
         }
       });
     });
