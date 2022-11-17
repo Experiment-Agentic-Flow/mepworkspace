@@ -133,8 +133,8 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterSubCategories(
-    filterKey: string,
-    filterValue: any,
+    categoryKey: string,
+    categoryValue: any,
     parentCategories: SearchFilterCategory[] = []
   ): Observable<any[]> {
     const searchOptions = <DiscoverySearchFilter>{
@@ -150,38 +150,43 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       ],
     };
 
-    let subCategoryKey: string;
+    let nextCategoryKey: string;
     let subCategoryHasChildren = true;
-    console.log({ filterKey, filterValue, parentCategories});
+    console.log({ categoryKey, categoryValue, parentCategories });
 
-    // Add the currently selected category
-    if (filterKey && filterValue) {
-      searchOptions.filters.push({ property: filterKey, values: filterValue });
-    }
+    if (parentCategories.length === 0) {
+      // Root category selected. Load sub categories for the root category key
+      nextCategoryKey = categoryKey; 
+    } else {
+      // Child category selected.
+      // Add currently selected category and value to the filters
+      searchOptions.filters.push({ property: categoryKey, values: categoryValue });
+      
+      // Add all previously selected categories to the filters (ignoring root)
+      const selectedCategories = parentCategories.filter((x) => !!x.filterValue);
+      if (selectedCategories.length > 0) {
+        const existingCategoryFilters = selectedCategories.map((category) => {
+          return {
+            property: category.filterKey,
+            values: category.filterValue,
+          };
+        });
+        searchOptions.filters.push(...existingCategoryFilters);
+      }
 
-    // Add previously selected categories as filters
-    const subCategories = parentCategories.filter((x) => !!x.filterValue);
-    if (subCategories.length > 0) {
-      const existingSubCategoryFilters = subCategories.map((category) => {
-        return {
-          property: category.filterKey,
-          values: category.filterValue,
-        };
-      });
-      searchOptions.filters.push(...existingSubCategoryFilters);
-
-      switch (filterKey) {
+      // Set the next set of categories to load based on current category
+      switch (categoryKey) {
         case 'componentGroup':
-          subCategoryKey = 'productClass';
+          nextCategoryKey = 'productClass';
           break;
         case 'productClass':
-          subCategoryKey = 'productType';
+          nextCategoryKey = 'productType';
           subCategoryHasChildren = false;
           break;
       }
     }
 
-    return this.discoverySearchService.componentClassifications(subCategoryKey || filterKey, searchOptions).pipe(
+    return this.discoverySearchService.componentClassifications(nextCategoryKey, searchOptions).pipe(
       map((response) => {
         const subCategories = response.classifications.items.map((classification) => {
           return {
