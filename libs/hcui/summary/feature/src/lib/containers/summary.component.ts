@@ -1,6 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -15,7 +15,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   isAlive = true;
   cannotDeactivate = false;
 
-  constructor(private stateService: StateService, private confirmationDialogService: MepConfirmationDialogService) {
+  constructor(private stateService: StateService, private dialogService: MepDialogService) {
     //Checking new summary feature flag removed. Estimate version only need
     //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
     //Summary is populated from new estimate line item api.
@@ -33,7 +33,7 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
       return true;
     }
     const navigateAway$: Subject<boolean> = new Subject<boolean>();
-    this.confirmationDialogService.quitCreateConfirmation().afterClosed$.subscribe((dialogResult: any) => {
+    this.dialogService.quitCreatingConfirmation().afterClosed$.subscribe((dialogResult: any) => {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
