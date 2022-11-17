@@ -11,7 +11,7 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { StateService } from '../application-services/state.service';
-import { aptrinsicEstimatingConstants } from '@hcworkspace/shared/gainsight/data-access';
+import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 
 @Injectable()
 export class EstimatesEffects {
@@ -61,8 +61,8 @@ export class EstimatesEffects {
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
       switchMap((action) => {
-        this.stateService.aptrinsicService.aptrinsicTrack(aptrinsicEstimatingConstants.createEstimateIndustry, {
-          [aptrinsicEstimatingConstants.value]: action.estimate.industry,
+        this.stateService.aptrinsicService.aptrinsicTrack(aptrinsicConstants.createEstimateIndustry, {
+          [aptrinsicConstants.value]: action.estimate.industry,
         });
 
         return this.estimateDataService.createEstimate(action.estimate).pipe(
