@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { _ACTION_TYPE_UNIQUENESS_CHECK } from '@ngrx/store/src/tokens';
 import { StateService } from '../application-services/state.service';
 import { BreadcrumbData } from '@hcworkspace/hcui/estimates/feature';
 
@@ -18,23 +17,17 @@ export class BreadcrumbTakeoffRoutingResolverService implements Resolve<any> {
       .subscribe(([selectedProject, selectedEstimate]) => {
         this.breadcrumbsData = [];
         const projectBreadCrumb = {
-          name: null,
           path: '/projects',
           routeTranslationKey: 'projects',
         };
         const projectNameBreadCrumb = {
           name: selectedProject.name,
           path: `${selectedProject.id}/estimates`,
-          routeTranslationKey: null,
         };
         const estimatesBreadCrumb = {
           name: `${selectedEstimate.name}`,
-          path: null,
-          routeTranslationKey: null,
         };
         const takeoffBreadCrumb = {
-          name: null,
-          path: null,
           routeTranslationKey: 'takeoff',
         };
         this.breadcrumbsData.push(projectBreadCrumb, projectNameBreadCrumb, estimatesBreadCrumb, takeoffBreadCrumb);

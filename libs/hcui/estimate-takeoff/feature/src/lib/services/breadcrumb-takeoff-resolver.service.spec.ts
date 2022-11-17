@@ -53,23 +53,17 @@ describe('BreadcrumbTakeoffRoutingResolverService', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
-        name: null,
         path: '/projects',
         routeTranslationKey: 'projects',
       },
       {
         name: project.name,
         path: `${project.id}/estimates`,
-        routeTranslationKey: null,
       },
       {
         name: `${estimate.name}`,
-        path: null,
-        routeTranslationKey: null,
       },
       {
-        name: null,
-        path: null,
         routeTranslationKey: 'takeoff',
       },
     ];
