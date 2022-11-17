@@ -227,7 +227,7 @@ describe('HighlighterLineTool', () => {
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should hide line if disconneted', () => {
+      it('should hide line if disconnected', () => {
         (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(true);
 
         subject.onMouseUp({ e: new MouseEvent('') });
@@ -245,7 +245,7 @@ describe('HighlighterLineTool', () => {
         );
       });
 
-      it('should count line if not disconneted', () => {
+      it('should count line if not disconnected', () => {
         (DisconnectUtils.isDisconnectActive as jasmine.Spy).and.returnValue(false);
 
         subject.onMouseUp({ e: new MouseEvent('') });
@@ -257,6 +257,7 @@ describe('HighlighterLineTool', () => {
         expect(line).toEqual(
           jasmine.objectContaining({
             counted: true,
+            opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
           })
         );
       });
