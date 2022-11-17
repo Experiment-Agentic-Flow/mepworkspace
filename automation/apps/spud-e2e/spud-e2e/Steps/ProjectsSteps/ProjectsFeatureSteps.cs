@@ -168,9 +168,6 @@ namespace spud_e2e.Steps.ProjectsSteps
 
     private void AssertHelperForStateData()
     {
-      // make a json with the different event names
-      // assert on all events - seperate method for this and maybe feature file tests
-
       IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
       var eventName = js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).selectedProjectEvent.event").ToString();
       var eventProjectId = js.ExecuteScript("return JSON.parse(window.localStorage.getItem('projects')).selectedProjectEvent.projectId").ToString();

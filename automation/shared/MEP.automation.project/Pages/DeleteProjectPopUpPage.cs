@@ -22,12 +22,12 @@ namespace MEP.automation.project.Pages
     public void ClickYesDeleteButtonInPrompt()
     {     
       WaitHelper.WaitUntilElementIsVisible(_byModalSubmit);
-      ActionsHelper.Click(YesDeleteButtonInModelDialog);
+      ActionsHelper.Click(() => YesDeleteButtonInModelDialog);
     }
     public void ClickCancelButtonInPrompt()
     {
       WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
-      ActionsHelper.Click(CancelButtonInModelDialog);
+      ActionsHelper.Click(() => CancelButtonInModelDialog);
     }
   }
 }
