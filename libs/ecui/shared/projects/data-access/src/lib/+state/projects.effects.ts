@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { ProjectsPartialState } from './projects.reducer';
 import {
   LoadProjects,
   ProjectsLoaded,
@@ -38,7 +37,7 @@ export class ProjectsEffects {
   loadProjects$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.LoadProjects),
     fetch({
-      run: (action: LoadProjects, state: ProjectsPartialState) => {
+      run: (action: LoadProjects) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.projectService.getAllProjects().pipe(
           map(data => {
@@ -56,7 +55,7 @@ export class ProjectsEffects {
   loadProjectTypes$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.LoadProjectTypes),
     fetch({
-      run: (action: LoadProjectTypes, state: ProjectsPartialState) => {
+      run: (action: LoadProjectTypes) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.projectTypeService.getAllProjectTypes().pipe(
           map(data => {
@@ -74,7 +73,7 @@ export class ProjectsEffects {
   loadConnectLicenses$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.LoadConnectLicenses),
     fetch({
-      run: (action: LoadConnectLicenses, state: ProjectsPartialState) => {
+      run: (action: LoadConnectLicenses) => {
         return this.projectService.getConnectLicenses().pipe(
           map(data => {
             return new ConnectLicensesLoaded(data);
@@ -87,7 +86,7 @@ export class ProjectsEffects {
   getProjectDetails$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.GetProjectDetails),
     fetch({
-      run: (action: GetProjectDetails, state: ProjectsPartialState) => {
+      run: (action: GetProjectDetails) => {
         return this.projectService.getDetails(action.payload).pipe(
           map(data => {
             return new GotProjectDetails(data);
@@ -104,7 +103,7 @@ export class ProjectsEffects {
   getFolderItems$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.GetFolderItems),
     fetch({
-      run: (action: GetFolderItems, state: ProjectsPartialState) => {
+      run: (action: GetFolderItems) => {
         return this.projectService.getFolderItems(action.projectId, action.itemId).pipe(
           map(data => {
             return new GotFolderItems(data);
@@ -117,7 +116,7 @@ export class ProjectsEffects {
   getUpdatedItem$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.UpdateItemDescription),
     fetch({
-      run: (action: UpdateItemDescription, state: ProjectsPartialState) => {
+      run: (action: UpdateItemDescription) => {
         return this.projectService
           .updateItemDesc(
             action.payload.projectId,
@@ -141,7 +140,7 @@ export class ProjectsEffects {
   createProject$ = createEffect(() => this.actions$.pipe(
     ofType(ProjectsActionTypes.CreateProject),
     fetch({
-      run: (action: CreateProject, state: ProjectsPartialState) => {
+      run: (action: CreateProject) => {
         return this.projectService.create(action.payload).pipe(
           map(data => {
             return new ProjectCreated(data);

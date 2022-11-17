@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular'
 
-import { WbsItemsPartialState } from './wbs-items.reducer';
 import {
   LoadWbsItems,
   WbsItemsLoaded,
@@ -25,7 +24,7 @@ export class WbsItemsEffects {
   loadWbsItems$ = createEffect(() => this.actions$.pipe(
     ofType(WbsItemsActionTypes.LoadWbsItems),
     fetch({
-      run: (action: LoadWbsItems, state: WbsItemsPartialState) => {
+      run: (action: LoadWbsItems) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.wbsService.getWbses().pipe(
           map(data => {

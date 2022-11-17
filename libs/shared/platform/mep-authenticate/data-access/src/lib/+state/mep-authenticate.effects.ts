@@ -87,7 +87,7 @@ export class MepAuthenticateEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.GetSession),
       pessimisticUpdate({
-            run: (action: GetSession, state: any) =>
+            run: (action: GetSession) =>
               this.mepCredentialService.isSessionValid().pipe(map((data) => new SessionAcquired())),
             onError: (action: GetSession, error) => new GetSessionError(error)
       })

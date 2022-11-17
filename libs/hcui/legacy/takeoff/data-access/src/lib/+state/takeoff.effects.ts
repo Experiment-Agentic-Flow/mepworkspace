@@ -1,6 +1,7 @@
 import { TakeoffFacade } from './takeoff.facade';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect,ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 import {
   LoadTakeoff,
@@ -27,7 +28,7 @@ import {
   NewLuckinsTakeoffItemAdded,
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
-import { map, tap } from 'rxjs/operators';
+import { map, tap, withLatestFrom } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -40,6 +41,7 @@ export class TakeoffEffects {
   saveTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffActionTypes.SaveTakeoff),
+      withLatestFrom(this.takeoffStateStore$),
       pessimisticUpdate({
         run: (action: SaveTakeoff, state: any) => {
           //devnote: can have a null action.payload.secondaryPayload but it exists in state.
@@ -102,7 +104,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.LoadTakeoff),
       fetch({
-        run: (action: LoadTakeoff, state: TakeoffState) => {
+        run: (action: LoadTakeoff) => {
           return this.takeoffService.getAllTakeoffRecordsByDrawingId(action.payload).pipe(
             map((data) => {
               return new TakeoffRecordsLoaded(data);
@@ -121,7 +123,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.StartNewRun),
       fetch({
-        run: (action: StartNewRun, state: TakeoffState) => {
+        run: (action: StartNewRun) => {
           const newRun = this.takeoffService.createNewRun(action.drawingId, action.estimateId, action.options);
           return new NewRunStarted(newRun);
         },
@@ -137,7 +139,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.NewRunStarted),
       fetch({
-        run: (action: NewRunStarted, state: TakeoffState) => {
+        run: (action: NewRunStarted) => {
           if (action.payload.secondaryPayload.isValid) {
             //build new canvas command request
             const commandRequest: CanvasCommandRequest = {
@@ -163,6 +165,7 @@ export class TakeoffEffects {
   runUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffActionTypes.NewRunUpdated),
+      withLatestFrom(this.takeoffStateStore$),
       fetch({
         run: (action: NewRunUpdated, state: any) => {
           const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
@@ -195,6 +198,7 @@ export class TakeoffEffects {
   endRun$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffActionTypes.EndNewRun),
+      withLatestFrom(this.takeoffStateStore$),
       fetch({
         run: (action: EndNewRun, state: any) => {
           if (state.takeoff.newRun && state.takeoff.runValid) {
@@ -240,7 +244,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.NewRunEnded),
       fetch({
-        run: (action: NewRunEnded, state: TakeoffState) => {
+        run: (action: NewRunEnded) => {
           if (action.generateCommand) {
             //build new canvas command request
             const commandRequest: CanvasCommandRequest = {
@@ -267,7 +271,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.NewRunCancelled),
       fetch({
-        run: (action: NewRunCancelled, state: TakeoffState) => {
+        run: (action: NewRunCancelled) => {
           //build new canvas command request
           const commandRequest: CanvasCommandRequest = {
             command: COMMAND.cancelRun,
@@ -292,7 +296,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.ChangeTakeoffScale),
       fetch({
-        run: (action: ChangeTakeoffScale, state: TakeoffState) => {
+        run: (action: ChangeTakeoffScale) => {
           return this.takeoffService.changeTakeoffScaleByDrawingId(action.payload, action.scale).pipe(
             map((data) => {
               return new TakeoffRecordsLoaded(data);
@@ -311,7 +315,7 @@ export class TakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffActionTypes.DeleteTakeoff),
       pessimisticUpdate({
-        run: (action: DeleteTakeoff, state: TakeoffState) => {
+        run: (action: DeleteTakeoff) => {
           return this.takeoffService.deleteTakeoffByGroupId(action.payload.drawingId, action.payload.groupId).pipe(
             map((data) => {
               this.logsFacade.saveLogSuccess(data.message, 'success');
@@ -350,6 +354,7 @@ export class TakeoffEffects {
   addNewTakeoffItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffActionTypes.AddNewLuckinsTakeoffItem),
+      withLatestFrom(this.takeoffStateStore$),
       fetch({
         run: (action: AddNewLuckinsTakeoffItem, state: any) => {
           const isExistingItem = state.takeoff.uniqueLuckinsTakeoffItems.some(
@@ -364,6 +369,7 @@ export class TakeoffEffects {
   );
 
   constructor(
+    private takeoffStateStore$: Store<TakeoffState>,
     private actions$: Actions,
     private takeoffService: TakeoffService,
     private toolsService: ToolsService,

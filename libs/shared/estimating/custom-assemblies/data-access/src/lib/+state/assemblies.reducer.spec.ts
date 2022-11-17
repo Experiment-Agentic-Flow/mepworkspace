@@ -304,9 +304,9 @@ describe('Assemblies Reducer', () => {
     initialState.selectedAssembly = {
       id: '1',
       assemblyDescription: 'name',
-      createdDate: new Date().toString(),
+      createdDate: new Date(),
       createdBy: 'somebody',
-      modifiedDate: new Date().toString(),
+      modifiedDate: new Date(),
       modifiedBy: 'somebody',
       path: 'path',
       assetName: 'name',

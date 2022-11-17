@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { UnitsPartialState } from './units.reducer';
 import {
   LoadUnitOfMeasureAndMetadata,
   UnitOfMeasureAndMetadataLoaded,
@@ -26,7 +25,7 @@ export class UnitsEffects {
   loadUnitOfMeasureAndMetadata$ = createEffect(() => this.actions$.pipe(
     ofType(UnitsActionTypes.LoadUnitOfMeasureAndMetadata),
     fetch({
-      run: (action: LoadUnitOfMeasureAndMetadata, state: UnitsPartialState) => {
+      run: (action: LoadUnitOfMeasureAndMetadata) => {
         return this.unitService.getUnitsMetaData().pipe(
           map(data => {
             return new UnitOfMeasureAndMetadataLoaded(data);

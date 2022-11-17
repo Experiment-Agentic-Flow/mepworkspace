@@ -1,6 +1,7 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { fetch, optimisticUpdate } from '@nrwl/angular';
 import { SummaryPartialState } from './summary.reducer';
 import {
@@ -24,7 +25,7 @@ import {
   ApplyPricingUpdateforEstimateLineItemsError,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
+import { map, take, mergeMap, concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -38,6 +39,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable()
 export class SummaryEffects {
   constructor(
+    private summaryPartialStateStore$: Store<SummaryPartialState>,
     private actions$: Actions,
     private summaryService: SummaryService,
     private logsFacade: LogsFacade,
@@ -54,7 +56,7 @@ export class SummaryEffects {
   loadSummary$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.LoadSummary),
     fetch({
-      run: (action: LoadSummary, state: any) => {
+      run: (action: LoadSummary) => {
         return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
           take(1),
           switchMap(([estimate, drawings]) => {
@@ -72,6 +74,7 @@ export class SummaryEffects {
   
   saveSummary$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.SaveSummary),
+    withLatestFrom(this.summaryPartialStateStore$),
     optimisticUpdate({
       run: (_action, state: any) => this.saveSummary(state),
       undoAction: (_action, error) => {
@@ -83,6 +86,7 @@ export class SummaryEffects {
 
   saveSummaryAndRefresh$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.SaveAndRefreshPage),
+    withLatestFrom(this.summaryPartialStateStore$),
     optimisticUpdate({
       run: (_action, state: any) => this.saveSummary(state),
       undoAction: (_action, error) => {
@@ -95,7 +99,7 @@ export class SummaryEffects {
   applyPricingUpdate$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdate),
     fetch({
-      run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
+      run: (action: ApplyPricingUpdate) => {
         return this.estimatesFacade.selectedEstimate$.pipe(
           take(1),
           switchMap((estimate) => {
@@ -114,6 +118,7 @@ export class SummaryEffects {
 
   vendorQuoteRequest$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.RequestVendorQuote),
+    withLatestFrom(this.summaryPartialStateStore$),
     optimisticUpdate({
       run: (action: RequestVendorQuote, state: any) => {
         return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
@@ -154,7 +159,7 @@ export class SummaryEffects {
   loadSummaryNotifications$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.LoadSummaryNotification),
     fetch({
-      run: (action: LoadSummaryNotification, state: any) => {
+      run: (action: LoadSummaryNotification) => {
         return this.estimatesFacade.selectedEstimate$.pipe(
           take(1),
           switchMap((estimate) => {
@@ -172,7 +177,7 @@ export class SummaryEffects {
   applyPricingUpdateforEstimateLineItems$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems),
     fetch({
-      run: (action: ApplyPricingUpdateforEstimateLineItems, state: any) => {
+      run: (action: ApplyPricingUpdateforEstimateLineItems) => {
         return combineLatest([
           this.estimatesFacade.selectedEstimateId$,
           this.summaryFacade.priceUpdateEstimateLineItems$,

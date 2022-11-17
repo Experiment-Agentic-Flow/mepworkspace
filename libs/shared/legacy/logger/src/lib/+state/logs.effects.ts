@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { LogsPartialState } from './logs.reducer';
 import { AddLog, LoadLogs, LogsLoaded, LogsLoadError, LogsActionTypes, LogAdded, AddLogError } from './logs.actions';
 import { LoggerService } from '../services/logger.service';
 import { map } from 'rxjs/operators';
@@ -13,7 +12,7 @@ export class LogsEffects {
     this.actions$.pipe(
       ofType(LogsActionTypes.LoadLogs),
       fetch({
-        run: (action: LoadLogs, state: LogsPartialState) => {
+        run: (action: LoadLogs) => {
           return this.loggerService.getLogs().pipe(
             map((data) => {
               return new LogsLoaded(data);

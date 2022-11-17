@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { CosttypesPartialState } from './costtypes.reducer';
 import {
   LoadCosttypes,
   CosttypesLoaded,
@@ -35,7 +34,7 @@ export class CosttypesEffects {
   loadCosttypes$ = createEffect(() => this.actions$.pipe(
     ofType(CosttypesActionTypes.LoadCosttypes),
     fetch({
-      run: (action: LoadCosttypes, state: CosttypesPartialState) => {
+      run: (action: LoadCosttypes) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.costTypesService.getAllCostTypes().pipe(
           map(data => {
