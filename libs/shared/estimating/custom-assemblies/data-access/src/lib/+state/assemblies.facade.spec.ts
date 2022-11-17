@@ -248,10 +248,10 @@ describe('AssembliesFacade', () => {
       assemblyDescription: 'descr',
       assetName: 'name',
       createdBy: 'smb',
-      createdDate: new Date(),
+      createdDate: new Date().toString(),
       id: '1',
       modifiedBy: 'smb',
-      modifiedDate: new Date(),
+      modifiedDate: new Date().toString(),
       path: 'path',
     };
 
