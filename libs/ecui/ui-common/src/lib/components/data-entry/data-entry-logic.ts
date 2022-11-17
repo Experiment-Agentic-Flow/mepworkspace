@@ -253,6 +253,16 @@ export class DataEntryLogic {
         }
     }
 
+    setUpCrews(crews: {id: string, code: string, name: string}[]) {
+      const provider = new UnitSearchProvider();
+      this.autoCompleteProvider = provider;
+
+      if (crews) {
+          provider.setItems(crews);
+          provider.reloadSuggestions();
+      }
+  }
+
     setUpKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
       const provider = new NameSearchProvider();
       this.autoCompleteProvider = provider;
