@@ -143,7 +143,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of(undefined);
       },
       updateLabEqTrade: () => {},
-      loadAllLabEqTrades: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
       clearRestoredLabEqTrade: () => {},
       clearLabEqTrade: () => {},

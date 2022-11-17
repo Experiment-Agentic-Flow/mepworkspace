@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqDbService, LabEqDbServiceStub, MockLabEqDbDto } from './labeqdb.service';
-import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqDbService, LabEqDbServiceStub } from './labeqdb.service';
+import { LabEqDbDto, LabEqType, MockLabEqDbDto } from '../models/dto/labeqdbdto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 
-const config: LaborEquipDatabasesConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
+const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labEqDbTest' };
 describe(LabEqDbService.name, () => {
   const labeqdb = (
     id: string, 
@@ -38,11 +38,11 @@ describe(LabEqDbService.name, () => {
 
     const results = [];
     const costLibrary = [labeqdb('1', 'Test 1'), labeqdb('2', 'Test 2')];
-    service.getAllLabEqDbs().subscribe(result => {
+    service.getAllLabEqDbs(LabEqType.Labor).subscribe(result => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/`);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/db/labor`);
     testRequest.flush(costLibrary);
 
     expect(results).toBeDefined();
@@ -53,7 +53,7 @@ describe(LabEqDbService.name, () => {
     expect(results[0][1].id).toBe('2');
     expect(results[0][1].name).toBe('Test 2');
     expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/db/labor`);
   });
 
   it('should check duplicateLabEqDb', () => {
@@ -143,7 +143,7 @@ describe(LabEqDbService.name, () => {
   it('should LabEqDbServiceStub', () => {
     const stub = new LabEqDbServiceStub();
 
-    expect(stub.getAllLabEqDbs()).toBeTruthy();
+    expect(stub.getAllLabEqDbs(LabEqType.Labor)).toBeTruthy();
     expect(stub.duplicateLabEqDb("1")).toBeTruthy();
     expect(stub.getExisitingLabEqDbData("1")).toBeTruthy();
     expect(stub.hardDeleteLabEqDb("1")).toBeTruthy();

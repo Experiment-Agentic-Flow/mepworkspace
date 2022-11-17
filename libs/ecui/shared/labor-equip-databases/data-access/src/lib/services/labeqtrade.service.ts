@@ -16,11 +16,12 @@ export class LabEqTradeService extends CrudService {
   LabEqTradess: Array<LabEqTradeDto> = [];
 
   constructor(http: HttpClient, @Inject(LaborEquipTradesConfig) public env: LaborEquipTradesConfig) {
-    super(env.laborEquipTradesURI, 'trade', http);
+    super(env.laborEquipTradesURI, "trade", http);
   }
 
-  getAllLabEqTrades(): Observable<LabEqTradeDto[]> {
-    return this.get<LabEqTradeDto[]>();
+  getAllLabEqTrades(databaseId: string): Observable<LabEqTradeDto[]> {
+    const requestTarget = "getByDbId/" + databaseId;
+    return this.getRequest<LabEqTradeDto[]>(requestTarget);
   }
 
   //Duplicate

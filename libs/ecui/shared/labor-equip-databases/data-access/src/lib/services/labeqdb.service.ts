@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
@@ -15,11 +15,12 @@ import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
 export class LabEqDbService extends CrudService {
 
   constructor(http: HttpClient, @Inject(LaborEquipDatabasesConfig) public env: LaborEquipDatabasesConfig) {
-    super(env.laborEquipDatabasesURI, 'db', http);
+    super(env.laborEquipDatabasesURI, "db", http);
   }
 
-  getAllLabEqDbs(): Observable<LabEqDbDto[]> {
-    return this.get<LabEqDbDto[]>();
+  getAllLabEqDbs(labEqType: LabEqType): Observable<LabEqDbDto[]> {
+    const requestTarget = (labEqType == LabEqType.Labor ? "labor" : "equipment");
+    return this.getRequest<LabEqDbDto[]>(requestTarget);
   }
 
   //Duplicate
@@ -48,29 +49,9 @@ export class LabEqDbService extends CrudService {
 export class LabEqDbServiceStub extends CrudServiceStub {
   static provide() { return { provide: LabEqDbService, useFactory: () => new LabEqDbServiceStub() } }
 
-  getAllLabEqDbs() { return of([]); }
+  getAllLabEqDbs(labEqType: LabEqType) { return of([]); }
   duplicateLabEqDb(id: string) { return of(undefined); }
   getExisitingLabEqDbData(newLabEqDbText: string, id?: string) { return of(undefined); } 
   hardDeleteLabEqDb(id: string) { return of(undefined) } 
 }
 
-export class MockLabEqDbDto {
-  static getMockDbs(): LabEqDbDto[] {
-    //TODO: replace these mock crews with real data when ready
-    const dbs: LabEqDbDto[] = [];
-
-    let db = new LabEqDbDto();
-    db.id = "db1";
-    db.name = "Databse 1";
-    db.lastModified = new Date();
-    dbs.push(db);
-
-    db = new LabEqDbDto();
-    db.id = "db2";
-    db.name = "Database 2";
-    db.lastModified = new Date();
-    dbs.push(db);
-
-    return dbs;
-  }
-}
