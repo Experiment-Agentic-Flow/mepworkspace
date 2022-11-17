@@ -1945,7 +1945,12 @@ export class CanvasManager {
 
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-        this.fitToViewport();
+
+        const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+        if (shouldChangeZoom) {
+          this.fitToViewport();
+        }
+
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }
