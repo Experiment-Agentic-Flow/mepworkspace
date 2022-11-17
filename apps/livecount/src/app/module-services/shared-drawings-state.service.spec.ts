@@ -13,7 +13,6 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
     token$: of(),
-    clearToken() {},
     clearSession() {},
   };
 
@@ -167,17 +166,6 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
-  it('should clearToken', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const clearTokenSpy = spyOn(mepAuthenticateFacade, 'clearToken');
-
-    const subject = TestBed.inject(SharedDrawingsStateService);
-
-    subject.clearToken();
-
-    expect(clearTokenSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should saveEstimate', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
@@ -238,7 +226,7 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-  
+
   describe('drawingExportDisabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

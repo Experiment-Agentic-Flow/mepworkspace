@@ -6,7 +6,7 @@ import {
   loadApplicationSettingsSuccess,
   saveApplicationSettingsSuccess,
   selectRegionForApplicationSettings,
-  updateApplicationSettingsLoading
+  updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -14,12 +14,12 @@ import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles
 import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess
+  UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';

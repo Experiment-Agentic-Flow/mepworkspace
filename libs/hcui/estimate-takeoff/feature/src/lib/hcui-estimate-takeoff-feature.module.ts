@@ -56,6 +56,7 @@ import { CountLengthEditCellTemplateComponent } from './components/templates/cou
 import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
 import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { BreadcrumbRoutingResolverService } from 'libs/hcui/estimates/feature/src/lib/services/breadcrumb-resolver.service';
+import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -107,7 +108,22 @@ export const estimateTakeoffRoutes = (menuType) => [
           menuItemIds: ['menuEstimateTakeoff'],
         },
         resolve: {
-          breadcrumbData: BreadcrumbRoutingResolverService
+          breadcrumbData: BreadcrumbRoutingResolverService,
+        },
+      },
+      {
+        path: 'hvac',
+        children: [
+          {
+            path: '',
+            component: HvacTakeoffComponent,
+          },
+        ],
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -199,6 +215,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
     AssembliesTakeoffComponent,
+    HvacTakeoffComponent,
   ],
   providers: [
     CustomItemGridConfigFactory,
@@ -221,6 +238,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
     AssembliesTakeoffComponent,
+    HvacTakeoffComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

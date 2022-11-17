@@ -2,13 +2,13 @@
 <div id="addEstimateDialog" class="row h-100">
   <div class="col h-100" *transloco="let tl;">
     <div class="row h-100 row-of-icons">
-      <div class="p-4 h-100" [ngClass]="singleSelectFromItemsOnly ? 'col-12': 'col-8'" (click)="clearTakeoffSelection()">
+      <div class="p-4 h-100" [ngClass]="singleSelectFromItemsOnly || hideTakeoffSection ? 'col-12': 'col-8'" (click)="clearTakeoffSelection()">
         <div id="titleRow" class="row" (click)="clearSelection()">
           <div *ngIf="!singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
             {{ tl('estimates.estimate.addEstimateItem.addItemToEstimate') }}
           </div>
           <div *ngIf="singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ tl('costLibrary.createAssembly.general.addItemToAssembly') }}
+            {{ tl('costLibrary.createAssembly.general.chooseItemForAssembly') }}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
@@ -133,7 +133,7 @@
           </div>
         </div>
         <!-- CL & WBS Column -->
-        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly ? 'calc(100% - 140px)' : 'calc(100% - 100px)'">
+        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 140px)' : 'calc(100% - 100px)'">
           <div class="col-5 h-100 scroll-box" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <twineworkspace-estimate-wbs-item-container
@@ -214,7 +214,7 @@
             </ng-template>
           </div>
         </div>
-        <div class="row" *ngIf="singleSelectFromItemsOnly" style="position: absolute; bottom: 10px; right: 20px;">
+        <div class="row" *ngIf="singleSelectFromItemsOnly || hideTakeoffSection" style="position: absolute; bottom: 10px; right: 20px;">
           <div class="col d-flex justify-content-end align-items-center">
             <secondary-button
               id="estimate-add-item-cancel-button"
@@ -240,7 +240,7 @@
           </div>
         </div>
       </div>
-      <div *ngIf="!singleSelectFromItemsOnly" id="estTakeoffAttributeSection" class="col-4 h-100 p-4 takeoff" (click)="clearSelection('removeTakeoffPaneSelection')">
+      <div *ngIf="!singleSelectFromItemsOnly && !hideTakeoffSection" id="estTakeoffAttributeSection" class="col-4 h-100 p-4 takeoff" (click)="clearSelection('removeTakeoffPaneSelection')">
         <!-- Takeoff Items Column -->
         <div class="row h-50" >
           <div class="col h-100">
@@ -290,7 +290,7 @@
                   <i class="ticons ticons-model_tree"></i>
                   {{ tl('estimates.estimate.addEstimateItem.attributes', { count: attributesCount }) }}
                 </div>
-                <div id="add-attribute-button" class="col-auto title add-attributes-title">
+                <div [ngStyle]="{ 'pointer-events': selectedTakeoffItems.length > 0 ? '': 'none'}" id="add-attribute-button" class="col-auto title add-attributes-title">
                   <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
                     >+ {{ tl('estimates.estimate.addEstimateItem.addAttribute') }}</a
                   >

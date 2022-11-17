@@ -16,15 +16,15 @@
         (statusChanged)="onOrderStatusChanged($event)"
         (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
-        [syncOrderEnabled]="orderStatusIsOrdered"
+        [syncOrderEnabled]="isOrdered"
       ></mep-sxui-order-details>
     </div>
 
     <div class="order-items-container">
       <mep-sxui-order-items
         [order]="order"
-        [syncToERPButtonEnabled]="orderStatusIsOrdered"
-        (synOrderButtonClicked)="onSyncOrder()"
+        [syncToERPButtonEnabled]="isOrdered"
+        (synOrderButtonClicked)="onSynOrderButtonClicked()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"

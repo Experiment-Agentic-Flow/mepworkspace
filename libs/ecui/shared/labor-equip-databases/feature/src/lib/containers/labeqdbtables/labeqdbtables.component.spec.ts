@@ -79,7 +79,7 @@ describe('LabEqDbTablesComponent', () => {
       get restoredLabEqDbId$() {
         return of(undefined);
       },
-      editLabEqDb: () => {},
+      updateLabEqDb: () => {},
       loadAllLabEqDbs: () => {},
       clearDeletedLabEqDb: () => {},
       clearRestoredLabEqDb: () => {},
