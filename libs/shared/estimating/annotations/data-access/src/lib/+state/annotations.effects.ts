@@ -24,6 +24,7 @@ import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, wit
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 
@@ -40,6 +41,7 @@ export class AnnotationsEffects {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
+    private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade
   ) {
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
@@ -749,6 +751,25 @@ export class AnnotationsEffects {
               this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
             );
             return of(AnnotationActions.manuallyAlignDrawingsError());
+          })
+        );
+      })
+    )
+  );
+
+  getMeasurementReportData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.getMeasurementReportData),
+      concatMap((action) => {
+        return this.MeasurementReportService.getMeasurementReportData(action.drawingPoints).pipe(
+          map((matrix: []) => {
+            return AnnotationActions.getMeasurementReportDataSuccess(matrix);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
+            );
+            return of(AnnotationActions.getMeasurementReportDataError());
           })
         );
       })
