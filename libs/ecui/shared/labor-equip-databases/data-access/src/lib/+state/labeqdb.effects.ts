@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { LabEqDbsPartialState } from './labeqdb.reducer';
 import {
   LoadLabEqDbs,
   LabEqDbsLoaded,
@@ -35,7 +34,7 @@ export class LabEqDbsEffects {
   loadLabEqDbs$ = createEffect(() => this.actions$.pipe(
     ofType(LabEqDbsActionTypes.LoadLabEqDbs),
     fetch({
-      run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
+      run: (action: LoadLabEqDbs) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.labEqDbService.getAllLabEqDbs().pipe(
           map(data => {

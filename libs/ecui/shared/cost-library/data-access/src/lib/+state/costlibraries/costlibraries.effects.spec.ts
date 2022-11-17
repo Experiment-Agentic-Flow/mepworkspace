@@ -46,7 +46,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
@@ -104,7 +103,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
@@ -157,7 +155,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
@@ -214,7 +211,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
@@ -260,7 +256,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,
@@ -305,7 +300,6 @@ describe(CostLibrariesEffects.name, () => {
       TestBed.configureTestingModule({
         imports: [
           HttpClientModule,
-          ,
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           HttpClientTestingModule,

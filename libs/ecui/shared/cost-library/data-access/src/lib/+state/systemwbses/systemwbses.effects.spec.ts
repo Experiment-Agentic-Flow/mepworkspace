@@ -54,7 +54,6 @@ describe('systemWbses.effects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        ,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         HttpClientTestingModule,

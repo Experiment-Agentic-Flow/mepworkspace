@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { SystemwbsesPartialState } from './systemwbses.reducer';
 import {
   LoadSystemwbses,
   SystemwbsesLoaded,
@@ -31,7 +30,7 @@ export class SystemwbsesEffects {
   loadSystemwbses$ = createEffect(() => this.actions$.pipe(
     ofType(SystemwbsesActionTypes.LoadSystemwbses),
     fetch({
-      run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
+      run: (action: LoadSystemwbses) => {
         return this.wbsTypesService.getWbsTypes().pipe(
           map(data => {
             return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => WbsTypeDto.isHierarchyWbsType(d)) : data);
@@ -114,6 +113,6 @@ export class SystemwbsesEffects {
 
   constructor(
     private actions$: Actions,
-    private wbsTypesService: WbsTypeService,
+    private wbsTypesService: WbsTypeService
   ) { }
 }

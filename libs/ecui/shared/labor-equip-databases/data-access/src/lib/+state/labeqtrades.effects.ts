@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { LabEqTradesPartialState } from './labeqtrades.reducer';
 import {
   LoadLabEqTrades,
   LabEqTradesLoaded,
@@ -35,7 +34,7 @@ export class LabEqTradesEffects {
   loadLabEqTrades$ = createEffect(() => this.actions$.pipe(
     ofType(LabEqTradesActionTypes.LoadLabEqTrades),
     fetch({
-      run: (action: LoadLabEqTrades, state: LabEqTradesPartialState) => {
+      run: (action: LoadLabEqTrades) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.labEqTradeService.getAllLabEqTrades().pipe(
           map(data => {

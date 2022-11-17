@@ -2,7 +2,6 @@ import { EstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
-import { LicenseState } from './license.reducer';
 
 import {
   LicenseLoadError,
@@ -34,7 +33,7 @@ export class LicenseEffects {
     this.actions$.pipe(
       ofType(LicenseActionTypes.LicenseCheckedOut),
       fetch({
-        run: (action: LicenseCheckedOut, state: LicenseState) => {
+        run: (action: LicenseCheckedOut) => {
           return this.estimateService.saveConfigureMaterialsandItemsSeed().pipe(
             map((data) => {
               return new MaterialsAndItemsSeededTenant();

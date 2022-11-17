@@ -3,7 +3,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 import { map, mergeMap, mapTo } from 'rxjs/operators';
 
-import { CostLibrariesPartialState } from './costlibraries.reducer';
 import {
   LoadCostLibraries,
   CostLibrariesLoaded,

@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
 import { of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -16,12 +17,14 @@ export class CloseoutEffects {
   constructor(
     private actions$: Actions,
     private closeoutFacade: CloseoutFacade,
+    private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService
   ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
   loadLabor$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadLabor),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadLabor, state: any) => {
         const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -42,6 +45,7 @@ export class CloseoutEffects {
 
   loadTotalLabor$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLabor),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadTotalLabor, state: any) => {
         const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -62,6 +66,7 @@ export class CloseoutEffects {
 
   loadTotalLaborUsingLineItemData$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
         const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -81,6 +86,7 @@ export class CloseoutEffects {
 
   saveLabor$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateLaborPayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -104,6 +110,7 @@ export class CloseoutEffects {
 
   startReview$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.StartLabor),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.StartLabor, state: any) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
@@ -142,6 +149,7 @@ export class CloseoutEffects {
 
   loadEquipment$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadEquipment),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadEquipment, state: any) => {
         return this.closeoutService.getEquipment(state.estimates.selectedId).pipe(
@@ -160,6 +168,7 @@ export class CloseoutEffects {
 
   saveEquipment$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateEquipmentPayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -185,6 +194,7 @@ export class CloseoutEffects {
   //BEGIN GENERAL EXPENSE
   loadGeneralExpenses$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
         return this.closeoutService.getGeneralExpense(state.estimates.selectedId).pipe(
@@ -203,6 +213,7 @@ export class CloseoutEffects {
 
   saveGeneralExpense$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateGeneralExpensePayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -228,6 +239,7 @@ export class CloseoutEffects {
   //BEGIN SUBCONTRACTORS
   loadSub$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadSub),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadSub, state: any) => {
         const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -247,6 +259,7 @@ export class CloseoutEffects {
 
   saveSub$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateSubPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateSubPayloadModel, state: any) => {
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -270,6 +283,7 @@ export class CloseoutEffects {
 
   updateSub$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateSubPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateSubPayloadModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
@@ -298,6 +312,7 @@ export class CloseoutEffects {
 
   updateQuote$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateQuoteSubPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateQuoteSubPayloadModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
@@ -329,6 +344,7 @@ export class CloseoutEffects {
   //BEGIN FINAL PRICING
   loadFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadFinalPricing),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadFinalPricing, state: any) => {
         return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
@@ -365,6 +381,7 @@ export class CloseoutEffects {
 
   updateFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateFinalPricingPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateFinalPricingPayloadModel, state: any) => {
         const payload = action.payload;
@@ -383,6 +400,7 @@ export class CloseoutEffects {
 
   updateFinalPricingTotals$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateTotals),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateTotals, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -404,6 +422,7 @@ export class CloseoutEffects {
 
   updateMaterialFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateMaterialPricingModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateMaterialPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -425,6 +444,7 @@ export class CloseoutEffects {
 
   updateLaborFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateLaborPricingModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateLaborPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -446,6 +466,7 @@ export class CloseoutEffects {
 
   updateRentalEquipmentFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateRentalEquipmentPricingModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateRentalEquipmentPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -467,6 +488,7 @@ export class CloseoutEffects {
 
   updateGeneralExpenseFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateGeneralExpensePricingModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateGeneralExpensePricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -488,6 +510,7 @@ export class CloseoutEffects {
 
   updateSubContractorsFinalPricing$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateSubContractorsPricingModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateSubContractorsPricingModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
@@ -511,6 +534,7 @@ export class CloseoutEffects {
   //BEGIN BREAKDOWN FACTORING
   loadBreakdownFactoring$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadBreakdown),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadBreakdown, state: any) => {
         return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
@@ -529,6 +553,7 @@ export class CloseoutEffects {
 
   updateBreakdowns$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.CreateBreakdownPayloadModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.CreateBreakdownPayloadModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -552,6 +577,7 @@ export class CloseoutEffects {
 
   updateGlobalFactorBreakdowns$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateGlobalFactorsModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateGlobalFactorsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -576,6 +602,7 @@ export class CloseoutEffects {
 
   updateSystemBreakdowns$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateSystemsBreakdownsModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateSystemsBreakdownsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -600,6 +627,7 @@ export class CloseoutEffects {
 
   updateDrawingBreakdowns$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.UpdateDrawingsBreakdownsModel),
+    withLatestFrom(this.closeoutPartialStateStore$),
     pessimisticUpdate({
       run: (action: CloseoutActions.UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
@@ -627,6 +655,7 @@ export class CloseoutEffects {
   //START CLOSEOUT USING LINE ITEM DATA
   loadTotalLaborFromLineItem$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItem),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadTotalLaborFromLineItem, state: any) => {
         return this.closeoutService.getTotalLaborFromLineItem(action.selectedEstimateId).pipe(
@@ -645,6 +674,7 @@ export class CloseoutEffects {
 
   loadTotalPriceFromLineItem$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItem),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadTotalPriceFromLineItem, state: any) => {
         return this.closeoutService.getTotalPriceFromLineItem(action.selectedEstimateId).pipe(
@@ -663,6 +693,7 @@ export class CloseoutEffects {
 
   loadLaborDetailFromLineItem$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
+    withLatestFrom(this.closeoutPartialStateStore$),
     fetch({
       run: (action: CloseoutActions.LoadLaborDetailFromLineItem, state: any) => {
         return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(

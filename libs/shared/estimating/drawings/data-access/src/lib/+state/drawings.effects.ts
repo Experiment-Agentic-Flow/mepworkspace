@@ -100,12 +100,14 @@ import {
   UploadDrawingError,
   UploadDrawingSuccess,
 } from './drawings.actions';
+import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
+    private drawingsStateStore: Store<DrawingsState>,
     private drawingService: DrawingsService,
     private exportService: ExportService,
     private actions$: Actions,
@@ -426,6 +428,7 @@ export class DrawingsEffects implements OnInitEffects {
   loadDrawingScales$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.LoadDrawingScales),
+      withLatestFrom(this.drawingsStateStore),
       fetch({
         run: (action: LoadDrawingScales, state: any) => {
           const isMetric: boolean = state.estimates.estimateList

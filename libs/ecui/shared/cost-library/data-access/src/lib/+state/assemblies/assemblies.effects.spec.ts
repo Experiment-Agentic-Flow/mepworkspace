@@ -53,7 +53,7 @@ describe('AssembliesEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, ],
+      imports: [HttpClientModule],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions),

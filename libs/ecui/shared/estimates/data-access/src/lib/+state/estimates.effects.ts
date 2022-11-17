@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
 
-import { EstimatesPartialState } from './estimates.reducer';
 import { LoadEstimates, EstimatesLoaded, EstimatesLoadError, EstimatesActionTypes, SelectEstimate, SelectEstimateError, EstimateSelected, CreateEstimate, CreateEstimateError, UpdateEstimate, UpdateEstimateError, EstimateCreated, EstimateUpdated, DeleteEstimate, EstimateDeleted, DeleteEstimateError } from './estimates.actions';
 import { EstimateService } from '../services/estimate.service';
 import { map } from 'rxjs/operators';
@@ -12,7 +11,7 @@ export class EstimatesEffects {
   loadEstimates$ = createEffect(() => this.actions$.pipe(
     ofType(EstimatesActionTypes.LoadEstimates),
     fetch({
-      run: (action: LoadEstimates, state: EstimatesPartialState) => {
+      run: (action: LoadEstimates) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.estimateService.get().pipe(
           map(data => {
@@ -31,7 +30,7 @@ export class EstimatesEffects {
   selectEstimate$ = createEffect(() => this.actions$.pipe(
     ofType(EstimatesActionTypes.SelectEstimate),
     fetch({
-      run: (action: SelectEstimate, state: EstimatesPartialState) => {
+      run: (action: SelectEstimate) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.estimateService.getById(action.payload).pipe(
           map(data => {
@@ -50,7 +49,7 @@ export class EstimatesEffects {
   createEstimate$ = createEffect(() => this.actions$.pipe(
     ofType(EstimatesActionTypes.CreateEstimate),
     fetch({
-      run: (action: CreateEstimate, state: EstimatesPartialState) => {
+      run: (action: CreateEstimate) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.estimateService.add(action.payload).pipe(
           map(data => {
@@ -69,7 +68,7 @@ export class EstimatesEffects {
   updateEstimate$ = createEffect(() => this.actions$.pipe(
     ofType(EstimatesActionTypes.UpdateEstimate),
     fetch({
-      run: (action: UpdateEstimate, state: EstimatesPartialState) => {
+      run: (action: UpdateEstimate) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.estimateService.update(action.payload).pipe(
           map(data => {
@@ -89,7 +88,7 @@ export class EstimatesEffects {
   deleteEstimate$ = createEffect(() => this.actions$.pipe(
     ofType(EstimatesActionTypes.DeleteEstimate),
     fetch({
-      run: (action: DeleteEstimate, state: EstimatesPartialState) => {
+      run: (action: DeleteEstimate) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.estimateService.delete(action.payload).pipe(
           map(data => {

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
-import { switchMap, map } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { PicklistsPartialState } from './picklists.reducer';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
@@ -16,6 +17,7 @@ export class PicklistsEffects {
   loadPicklists$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.LoadPicklists),
+      withLatestFrom(this.picklistsPartialStateStore$),
       fetch({
         run: (action: PicklistsActions.LoadPicklists, state: any) => {
           // Your custom REST 'load' logic goes here. For now just return an empty list...
@@ -39,26 +41,28 @@ export class PicklistsEffects {
   loadPicklistsForTenant$ = createEffect(() =>
       this.actions$.pipe(
         ofType(PicklistsActions.PicklistsActionTypes.LoadPicklistsForTenant),
+        withLatestFrom(this.picklistsPartialStateStore$),
         fetch({
-        run: (action: PicklistsActions.LoadPicklistsForTenant, state: any) => {
-          const curEstimate = state.estimates.estimateList.find((x) => x.id === state.estimates.selectedId);
-          return this.picklistService.getEstimateTenantSetup(state.estimates.selectedId, curEstimate.industry).pipe(
-            map((data) => {
-              return new PicklistsActions.PicklistsLoadedForTenant(data);
-            })
-          );
-        },
+          run: (action: PicklistsActions.LoadPicklistsForTenant, state: any) => {
+            const curEstimate = state.estimates.estimateList.find((x) => x.id === state.estimates.selectedId);
+            return this.picklistService.getEstimateTenantSetup(state.estimates.selectedId, curEstimate.industry).pipe(
+              map((data) => {
+                return new PicklistsActions.PicklistsLoadedForTenant(data);
+              })
+            );
+          },
 
-        onError: (action: PicklistsActions.LoadPicklistsForTenant, error) => {
-          return new PicklistsActions.PicklistsLoadErrorForTenant(error);
-        },
-      })
-    )
+          onError: (action: PicklistsActions.LoadPicklistsForTenant, error) => {
+            return new PicklistsActions.PicklistsLoadErrorForTenant(error);
+          },
+        })
+     )
   );
 
   createConfigure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.CreateSystem),
+      withLatestFrom(this.picklistsPartialStateStore$),
       pessimisticUpdate({
         run: (action: PicklistsActions.CreateSystem, state: any) => {
           const systemSetupPayloadRec: SystemSetupPayload = {
@@ -84,6 +88,7 @@ export class PicklistsEffects {
   deleteSystem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.DeleteSystem),
+      withLatestFrom(this.picklistsPartialStateStore$),
       pessimisticUpdate({
         run: (action: PicklistsActions.DeleteSystem, state: any) => {
           const systemSetupPayloadRec: SystemSetupPayload = {
@@ -105,6 +110,7 @@ export class PicklistsEffects {
   loadedFlatSystems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.LoadFlatSystems),
+      withLatestFrom(this.picklistsPartialStateStore$),
       fetch({
         run: (action: PicklistsActions.LoadFlatSystems, state: any) => {
           return this.picklistService.getFlatSystems(state.estimates.selectedId).pipe(
@@ -123,6 +129,7 @@ export class PicklistsEffects {
   loadedParts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.LoadPickListParts),
+      withLatestFrom(this.picklistsPartialStateStore$),
       fetch({
         run: (action: PicklistsActions.LoadPickListParts, state: PicklistsPartialState) => {
           return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(
@@ -141,6 +148,7 @@ export class PicklistsEffects {
   createNewJobItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.CreateNewJobItem),
+      withLatestFrom(this.picklistsPartialStateStore$),
       pessimisticUpdate({
         run: (action: PicklistsActions.CreateNewJobItem, state: any) => {
           const {
@@ -191,6 +199,7 @@ export class PicklistsEffects {
   createNewBDItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.CreateNewBDItem),
+      withLatestFrom(this.picklistsPartialStateStore$),
       pessimisticUpdate({
         run: (action: PicklistsActions.CreateNewBDItem, state: any) => {
           return this.picklistService
@@ -215,6 +224,7 @@ export class PicklistsEffects {
   reloadParts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.CustomItemAdded),
+      withLatestFrom(this.picklistsPartialStateStore$),
       fetch({
         run: (action: PicklistsActions.CustomItemAdded, state: any) => {
           return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(
@@ -233,6 +243,7 @@ export class PicklistsEffects {
   loadCurrentItemPrice$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.ItemSizeSelected),
+      withLatestFrom(this.picklistsPartialStateStore$),
       fetch({
         //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
         run: (action: PicklistsActions.ItemSizeSelected, state: any) => {
@@ -255,6 +266,7 @@ export class PicklistsEffects {
   customItemSize$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PicklistsActions.PicklistsActionTypes.ItemCustomSize),
+      withLatestFrom(this.picklistsPartialStateStore$),
       pessimisticUpdate({
         //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
         run: (action: PicklistsActions.ItemCustomSize, state: any) => {
@@ -275,6 +287,7 @@ export class PicklistsEffects {
   constructor(
     private logsFacade: LogsFacade,
     private picklistService: PicklistService,
+    private picklistsPartialStateStore$: Store<PicklistsPartialState>,
     private actions$: Actions,
     private picklistsFacade: PicklistsFacade
   ) {}

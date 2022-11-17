@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
+import { fetch, pessimisticUpdate } from '@nrwl/angular';
 
-import { EstimateItemsPartialState } from './estimate-items.reducer';
 import {
   EstimateItemsActionTypes, SelectEstimateItems, EstimateItemsSelected, SelectEstimateItemsError, AddEstimateItem, EstimateItemAdded, AddEstimateItemError,
   DeleteEstimateItem, EstimateItemDeleted, DeleteEstimateItemError, UpdateEstimateItem, EstimateItemUpdated, EstimateItemUpdateError
@@ -15,7 +14,7 @@ export class EstimateItemsEffects {
   selectEstimateItems$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateItemsActionTypes.SelectEstimateItems),
     fetch({
-      run: (action: SelectEstimateItems, state: EstimateItemsPartialState) => {
+      run: (action: SelectEstimateItems) => {
         return this.estimateItemService.getByEstimateId(action.payload).pipe(
       //return this.estimateItemService.getById(action.payload).pipe(/*** Construct Estimate Item Service***/
           map(data => {
@@ -33,7 +32,7 @@ export class EstimateItemsEffects {
   addEstimateIem$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateItemsActionTypes.AddEstimateItem),
     fetch({
-      run: (action: AddEstimateItem, state: EstimateItemsPartialState) => {
+      run: (action: AddEstimateItem) => {
         return this.estimateItemService.add(action.payload).pipe(
           map(data => {
             return new EstimateItemAdded(data);
@@ -50,7 +49,7 @@ export class EstimateItemsEffects {
   deleteEstimateItem$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateItemsActionTypes.DeleteEstimateItem),
     fetch({
-      run: (action: DeleteEstimateItem, state: EstimateItemsPartialState) => {
+      run: (action: DeleteEstimateItem) => {
         return this.estimateItemService.delete(action.payload).pipe(
           map(data => {
             return new EstimateItemDeleted(action.payload);
