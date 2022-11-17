@@ -92,6 +92,9 @@ export class FieldUtils {
     }
 
     static toLocaleLowerCase(text: string) {
+      if ( ! text)
+        return "";
+
       const locale = FieldUtils._comparisonLocale;
       if (locale === "en" || locale.startsWith("en-"))
           return text.toLowerCase();

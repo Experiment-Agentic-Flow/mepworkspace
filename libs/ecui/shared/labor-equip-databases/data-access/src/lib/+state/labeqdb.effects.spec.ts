@@ -31,7 +31,7 @@ import {
 } from './labeqdb.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbService } from '../services/labeqdb.service';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold } from 'jasmine-marbles';
 
@@ -42,7 +42,7 @@ describe(LabEqDbsEffects.name, () => {
 
   beforeEach(() => {
     const serviceStub: LabEqDbService = <any>{
-      getAllLabEqDbs() { return of([]);},
+      getAllLabEqDbs(labEqType: LabEqType) { return of([]);},
       add() { return of(); },
       update() { return of(); },
       delete() { return of(); },
@@ -65,7 +65,7 @@ describe(LabEqDbsEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(LabEqDbService);
       spyOn(serviceStub, 'getAllLabEqDbs').and.returnValue(of([]) as any);
-      actions = hot('-a-|', { a: new LoadLabEqDbs() });
+      actions = hot('-a-|', { a: new LoadLabEqDbs(LabEqType.Labor) });
       expect(effects.loadLabEqDbs$).toBeObservable(hot('-a-|', { a: new LabEqDbsLoaded([]) }));
     });
 
@@ -75,7 +75,7 @@ describe(LabEqDbsEffects.name, () => {
       const response = cold('#', null, 'Expected error');
       spyOn(serviceStub, 'getAllLabEqDbs').and.returnValue(response as any);
 
-      actions = hot('-a', { a: new LoadLabEqDbs() });
+      actions = hot('-a', { a: new LoadLabEqDbs(LabEqType.Labor) });
       expect(effects.loadLabEqDbs$).toBeObservable(hot('-a', { a: new LabEqDbsLoadError('Expected error') }));
     });
   });

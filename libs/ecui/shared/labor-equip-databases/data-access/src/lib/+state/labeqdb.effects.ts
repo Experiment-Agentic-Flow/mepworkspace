@@ -36,7 +36,7 @@ export class LabEqDbsEffects {
     fetch({
       run: (action: LoadLabEqDbs) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.labEqDbService.getAllLabEqDbs().pipe(
+        return this.labEqDbService.getAllLabEqDbs(action.labEqType).pipe(
           map(data => {
             return new LabEqDbsLoaded(data);
           })

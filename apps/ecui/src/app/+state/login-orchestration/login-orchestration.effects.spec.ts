@@ -24,7 +24,7 @@ import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';

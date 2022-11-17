@@ -4,7 +4,7 @@ import { LabEqDbsPartialState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LoadLabEqDbs, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, DuplicateLabEqDb, RestoreLabEqDb, ClearLabEqDbUpdateError, LabEqDbHardDelete, ClearRestoredLabEqDb, ClearDeletedLabEqDb, ClearLabEqDb, ClearDuplicatedLabEqDb, ClearCreatedLabEqDb, ClearUpdatedLabEqDb } from './labeqdb.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 @Injectable()
@@ -24,8 +24,8 @@ export class LabEqDbsFacade {
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
-  loadAllLabEqDbs() {
-    this.store.dispatch(new LoadLabEqDbs());
+  loadAllLabEqDbs(labEqType: LabEqType) {
+    this.store.dispatch(new LoadLabEqDbs(labEqType));
   }
 
   createLabEqDb(LabEqDb: LabEqDbDto) {
