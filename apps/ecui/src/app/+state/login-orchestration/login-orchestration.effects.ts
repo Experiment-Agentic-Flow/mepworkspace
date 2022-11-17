@@ -16,7 +16,7 @@ import {
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import * as OrchestrationActions from '../orchestration.actions';
