@@ -15,19 +15,20 @@ namespace MEP.automation.project.Pages
     private By _byModalSubmit = By.Id("modalSubmit");
 
     // *********************************                   IWebElements                  *****************************************************
-    private IWebElement CancelButtonInModelDialog => WebDriver.FindElement(_byModalCancel);
-    private IWebElement YesDeleteButtonInModelDialog => WebDriver.FindElement(_byModalSubmit);
+    private IWebElement _cancelButtonInModalDialog => WebDriver.FindElement(_byModalCancel);
+    private IWebElement _yesDeleteButtonInModalDialog => WebDriver.FindElement(_byModalSubmit);
 
     // *********************************                   Methods                       *****************************************************
     public void ClickYesDeleteButtonInPrompt()
     {     
       WaitHelper.WaitUntilElementIsVisible(_byModalSubmit);
-      ActionsHelper.Click(() => YesDeleteButtonInModelDialog);
+      ActionsHelper.Click(() => _yesDeleteButtonInModalDialog);
     }
+
     public void ClickCancelButtonInPrompt()
     {
       WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
-      ActionsHelper.Click(() => CancelButtonInModelDialog);
+      ActionsHelper.Click(() => _cancelButtonInModalDialog);
     }
   }
 }
