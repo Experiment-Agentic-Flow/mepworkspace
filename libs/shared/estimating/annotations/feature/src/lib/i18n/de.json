@@ -161,7 +161,8 @@
     },
     "errorNotification": {
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
-    }
+    },
+    "drawing": "Zeichnung"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
