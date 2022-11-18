@@ -218,7 +218,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         [
           {
             title: 'Ads', name: 'ads',
-            disabled: 'This report tracks the performance of ads you can purchase on our Trade Services'+
+            disabled: 'This report tracks the performance of ads you can purchase on our Trade Service'+
             ' content pricing platform. Purchasing advertisements is available to premium users.',
              report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
@@ -246,7 +246,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           },
           {
             title: 'Quotes', name: 'quotes',
-            disabled: 'This report shows how, when, and where contractors are requesting updated' +
+            disabled: 'This report shows how, when, and where contractors are requesting updated ' +
              'pricing from distributors to use in their estimation and bidding process.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
