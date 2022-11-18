@@ -20,6 +20,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+    (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcutToolId' } as CanvasCommand]);
@@ -43,6 +44,11 @@ describe('DrawingViewCanvasToolbarComponent', () => {
   describe('init', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
+    });
+
+    it('should have detached takeoff tools', () => {
+      expect(component.takeoffTools).toContain({ id: 'takeoffToolId' } as CanvasCommand);
+      expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached non-takeoff tools', () => {

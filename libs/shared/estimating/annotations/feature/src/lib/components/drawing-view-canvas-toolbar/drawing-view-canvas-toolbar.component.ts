@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class DrawingViewCanvasToolbarComponent implements OnDestroy {
   enableDetachedWindowSelect$: Observable<Boolean>;
+  takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
   shortcutTools: CanvasCommand[];
@@ -22,6 +23,7 @@ export class DrawingViewCanvasToolbarComponent implements OnDestroy {
 
   constructor(stateService: StateService, toolsService: ToolsService) {
     this.enableDetachedWindowSelect$ = stateService.enableDetachedWindowSelect$.pipe(takeUntil(this.unsubscribe));
+    this.takeoffTools = toolsService.getTakeoffTools(true);
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(true);
     this.modeTools = toolsService.getModeTools(true);
     this.shortcutTools = toolsService.getShortcutTools(true);
