@@ -1,4 +1,4 @@
-import { Action } from '@ngrx/store';
+import { Action, createAction, props } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -42,32 +42,16 @@ export enum LabEqDbsActionTypes {
   LabEqDbHardDeleteError = "[LabEqDbs] LabEqDbs Hard Delete Error",
 }
 
-//Load all LabEqDbs (labor or equipment)
-export class LoadLabEqDbs implements Action {
-  readonly type = LabEqDbsActionTypes.LoadLabEqDbs;
-  constructor(public labEqType: LabEqType) { }
-}
+export const LoadLabEqDbs = createAction(LabEqDbsActionTypes.LoadLabEqDbs);
 
-export class LabEqDbsLoadError implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbsLoadError;
-  constructor(public payload: any) { }
-}
+export const LabEqDbsLoadError = createAction(LabEqDbsActionTypes.LabEqDbsLoadError, props<{ error: any }>());
 
-export class LabEqDbsLoaded implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbsLoaded;
-  constructor(public payload: LabEqDbDto[]) { }
-}
+export const LabEqDbsLoaded = createAction(LabEqDbsActionTypes.LabEqDbsLoaded, props<{ payload: LabEqDbDto[] }>());
 
-//Create LabEqDb
-export class CreateLabEqDb implements Action {
-  readonly type = LabEqDbsActionTypes.CreateLabEqDb;
-  constructor(public payload: LabEqDbDto) { }
-}
+export const CreateLabEqDb = createAction(LabEqDbsActionTypes.CreateLabEqDb, props<{ payload: LabEqDbDto }>());
 
-export class LabEqDbCreated implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbCreated;
-  constructor(public payload: LabEqDbDto) { }
-}
+export const LabEqDbCreated = createAction(LabEqDbsActionTypes.LabEqDbCreated, props<{ payload: LabEqDbDto }>());
+
 //Update LabEqDb
 export class LabEqDbUpdate implements Action {
   readonly type = LabEqDbsActionTypes.LabEqDbUpdate;
@@ -175,14 +159,11 @@ export class ClearUpdatedLabEqDb implements Action {
   readonly type = LabEqDbsActionTypes.ClearUpdatedLabEqDb;
 }
 
-export type LabEqDbsAction = LoadLabEqDbs | LabEqDbsLoaded | LabEqDbsLoadError | CreateLabEqDb | LabEqDbCreated | LabEqDbUpdate | LabEqDbUpdated | LabEqDbUpdateError
+export type LabEqDbsAction = LabEqDbUpdate | LabEqDbUpdated | LabEqDbUpdateError
   | LabEqDbDelete | LabEqDbDeleted | LabEqDbDeleteError | DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
 
-export const fromLabEqDbsActions = {
-  LoadLabEqDbs,
-  LabEqDbsLoaded,
-  LabEqDbsLoadError,
+export const fromLabEqDbsActions = {  
   CreateLabEqDb,
   LabEqDbCreated,
   LabEqDbUpdate: LabEqDbUpdate,

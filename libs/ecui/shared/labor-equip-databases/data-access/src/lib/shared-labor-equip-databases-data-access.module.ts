@@ -1,7 +1,7 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
-import { initialLabEqDbState, LABEQDBS_FEATURE_KEY, LabEqDbsReducer } from './+state/labeqdb.reducer';
+import { LABEQDBS_FEATURE_KEY, reducer } from './+state/labeqdb.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { LabEqDbsEffects } from './+state/labeqdb.effects';
 import { LabEqDbsFacade } from './+state/labeqdb.facade';
@@ -11,7 +11,10 @@ import { LabEqDbService } from './services/labeqdb.service';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(LABEQDBS_FEATURE_KEY, LabEqDbsReducer, { initialState: initialLabEqDbState }),
+    StoreModule.forFeature(
+      LABEQDBS_FEATURE_KEY,
+      reducer
+    ),
     EffectsModule.forFeature([LabEqDbsEffects]),
   ],
   providers: [LabEqDbsFacade, LabEqDbService],

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions } from '@ngrx/effects';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 
 import { LabEqDbsPartialState } from './labeqdb.reducer';
@@ -25,38 +25,63 @@ import {
   LabEqDbHardDeleted,
   LabEqDbHardDeleteError
 } from './labeqdb.actions';
-import { map, mapTo, mergeMap } from 'rxjs/operators';
+import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { RatesTableService } from '../services/rates-table.service';
+import * as LabEqActions from './labeqdb.actions';
+import { of } from 'rxjs';
 
 @Injectable()
 export class LabEqDbsEffects {
-  loadLabEqDbs$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LoadLabEqDbs, {
-    run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.labEqDbService.getAllLabEqDbs(action.labEqType).pipe(
-        map(data => {
-          return new LabEqDbsLoaded(data);
-        })
-      );
-    },
+  // loadLabEqDbs$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LoadLabEqDbs, {
+  //   run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
+  //     // Your custom REST 'load' logic goes here. For now just return an empty list...
+  //     return this.ratesTableService.getRateTableDbs().pipe(
+  //       map(data => {
+  //         return new LabEqDbsLoaded(data);
+  //       })
+  //     );
+  //   },
 
-    onError: (action: LoadLabEqDbs, error) => {
-      console.error('Error', error);
-      return new LabEqDbsLoadError(error);
-    }
-  }));
+  //   onError: (action: LoadLabEqDbs, error) => {
+  //     console.error('Error', error);
+  //     return new LabEqDbsLoadError(error);
+  //   }
+  // }));
 
-  createLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.CreateLabEqDb, {
-    run: (action: CreateLabEqDb) => {
-      return this.labEqDbService.add(action.payload).pipe(mergeMap(data => [new LabEqDbCreated(data)]));
-    },
-    onError: (action: CreateLabEqDb, error) => {
-      console.error('Error', error);
-      return new LabEqDbsLoadError(error);
-    }
-  }));
+  loadLabEqDbs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LoadLabEqDbs),
+      switchMap((_action) => {
+        return this.ratesTableService.getRateTableDbs().pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbsLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbsLoadError(error));
+          })
+        );
+      })
+    )
+  );
+
+  createLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateLabEqDb),
+      switchMap((_action) => {
+        return this.ratesTableService.createRateTableDb(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbsLoadError(error));
+          })
+        );
+      })
+    )
+  );
 
   updateLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbUpdate, {
     run: (action: LabEqDbUpdate) => {
@@ -111,6 +136,7 @@ export class LabEqDbsEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LabEqDbsPartialState>,
-    private labEqDbService: LabEqDbService
+    private labEqDbService: LabEqDbService,
+    private ratesTableService: RatesTableService,
   ) { }
 }
