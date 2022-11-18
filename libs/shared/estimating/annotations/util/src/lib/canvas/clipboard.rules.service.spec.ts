@@ -130,7 +130,7 @@ describe('ClipboardRulesService', () => {
         }
       );
 
-      [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
+      [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
         (groupType) => {
           it(`should return "failed" for groupType = ${groupType} if there are selected multi-page run points`, () => {
             const annotations = [

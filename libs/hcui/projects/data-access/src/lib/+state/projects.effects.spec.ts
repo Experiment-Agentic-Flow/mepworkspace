@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';

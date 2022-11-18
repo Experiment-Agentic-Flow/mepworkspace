@@ -47,7 +47,7 @@
                         [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         (bsValueChange)="validateDateRange($event)" >
                         <label *ngIf="!validDateRange" style="color: red;" for="forecastDateRange">
-                            Please choose dates prior to today, and dates that have atleast 7 days between them.
+                            Please choose dates prior to today, and dates that have atleast 120 days between them.
                         </label>
                 </div>
 
@@ -55,19 +55,19 @@
                     <label for="forecastPredictionRange">Forecast Prediction Range</label>
 
                     <div>
-                        <input id="30-day-prediction-range" type="radio"  value="30" name="forecastPredictionRange"
+                        <input id="30-day-prediction-range" type="radio"  value="Thirty" name="forecastPredictionRange"
                             formControlName="forecastPredictionRange" class="radio-button">
                         <label for="30-day-prediction-range" class="radio-label">30 Days</label>
                     </div>
 
                     <div>
-                        <input id="60-day-prediction-range" type="radio" value="60" name="forecastPredictionRange"
+                        <input id="60-day-prediction-range" type="radio" value="Sixty" name="forecastPredictionRange"
                             formControlName="forecastPredictionRange" class="radio-button">
                         <label for="60-day-prediction-range" class="radio-label">60 Days</label>
                     </div>
 
                     <div>
-                      <input id="90-day-prediction-range" type="radio" value="90" name="forecastPredictionRange"
+                      <input id="90-day-prediction-range" type="radio" value="Ninety" name="forecastPredictionRange"
                           formControlName="forecastPredictionRange" class="radio-button">
                       <label for="90-day-prediction-range" class="radio-label">90 Days</label>
                     </div>

@@ -553,8 +553,8 @@ export class ToolsService implements OnDestroy {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
       tool.tool.style = {
-        fill: obj.fill,
-        stroke: obj.stroke,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
         strokeWidth: obj.strokeWidth,
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,
@@ -577,6 +577,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
+    tools.push(this.toolsProvider.cancelRun);
     tools.push(this.toolsProvider.copy);
     tools.push(this.toolsProvider.paste);
     tools.push(this.toolsProvider.uncount);

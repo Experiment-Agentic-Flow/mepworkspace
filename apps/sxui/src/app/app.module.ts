@@ -14,7 +14,7 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
-import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
+import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
@@ -31,7 +31,7 @@ import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
   SharedMepAuthenticateDataAccessModule,
@@ -41,11 +41,11 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
-} from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -93,7 +93,7 @@ import { SharedContentDistributorManagementStateService } from './module-service
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -153,7 +153,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
-      useExisting: OrdersDataAccessStateService
+      useExisting: OrdersDataAccessStateService,
     },
     {
       provide: OrdersFeatureStateServiceInterface,
@@ -192,7 +192,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedNavigationFeatureModule,

@@ -13,15 +13,18 @@ export class TakeoffToolbarComponent {
   @Output() addCustomItemClicked = new EventEmitter<ToolbarOptions>();
   @Output() auditTrailClicked = new EventEmitter<ToolbarOptions>();
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
+  @Output() hvacTakeoffClicked = new EventEmitter<ToolbarOptions>();
   @Output() assembliesTakeoffClicked = new EventEmitter<ToolbarOptions>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
   @Input() nextButtonRouterLink: string;
   @Input() showFavoritesTakeoff = true;
+  @Input() showHvacTakeoff = false;
   @Input() showAssembliesTakeoff = false;
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
+
   private _activeToolbarItem: ToolbarOptions;
   get activeToolbarItem() {
     return this._activeToolbarItem;
@@ -51,6 +54,9 @@ export class TakeoffToolbarComponent {
         break;
       case ToolbarOptions.Assemblies:
         this.assembliesTakeoffClicked.emit(toolbarItem);
+        break;
+      case ToolbarOptions.HVAC:
+        this.hvacTakeoffClicked.emit(toolbarItem);
         break;
     }
   }

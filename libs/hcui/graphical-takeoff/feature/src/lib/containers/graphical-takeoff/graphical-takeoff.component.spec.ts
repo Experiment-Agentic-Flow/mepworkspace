@@ -1,7 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffAddItemComponentReadyEventArgs, TakeoffCommittedEventArgs } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -45,6 +48,7 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoFittingsToggled$: EMPTY,
       selectedLineItem$: EMPTY,
       userId$: of(undefined),
+      hvacIndustryEnabled$: EMPTY,
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -378,7 +382,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
     });
 
-    it('sholuld delete takeoff when row deleted from audit trail', () => {
+    it('should delete takeoff when row deleted from audit trail', () => {
       const takeoffBottomPanelComponent = fixture.debugElement
         .query(By.directive(TakeoffBottomPanelComponent))
         .injector.get(TakeoffBottomPanelComponent);
@@ -387,7 +391,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
-    it('sholuld delete takeoff when related canvas deleted', () => {
+    it('should delete takeoff when related canvas deleted', () => {
       const drawingsCanvasBaseComponent = fixture.debugElement
         .query(By.directive(DrawingsCanvasBaseComponent))
         .injector.get(DrawingsCanvasBaseComponent);
@@ -396,7 +400,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
-    it('sholuld not delete takeoff when canvas with null item id been deleted', () => {
+    it('should not delete takeoff when canvas with null item id been deleted', () => {
       const drawingsCanvasBaseComponent = fixture.debugElement
         .query(By.directive(DrawingsCanvasBaseComponent))
         .injector.get(DrawingsCanvasBaseComponent);
@@ -405,7 +409,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
 
-    it('sholuld delete line items by annotation group when related canvas deleted and automatic fittings', () => {
+    it('should delete line items by annotation group when related canvas deleted and automatic fittings', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
 
@@ -427,7 +431,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
-    it('sholuld delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
+    it('should delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
@@ -469,7 +473,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
-    it('sholuld delete takeoff when a sub item with annotation is deleted from audit trail', () => {
+    it('should delete takeoff when a sub item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
@@ -508,7 +512,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('2', 'Item Description');
     });
 
-    it('sholuld not delete takeoff when item with null id is selected from audit trail', () => {
+    it('should not delete takeoff when item with null id is selected from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
 
@@ -572,6 +576,20 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+    });
+
+    it('should show HVAC takeoff component on bottom panel when Ductwork tab is clicked', () => {
+      component.isBottomPanelOpen = true;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.hvacTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.HVAC);
     });
 
     it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {
@@ -1207,24 +1225,39 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       component.isBottomPanelOpen = true;
 
-      component.onDeactivateDrawingCompareMode('woohoo!');
+      component.onDeactivateDrawingCompareMode({success: true,message:'woohoo!'});
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
       expect(component.isBottomPanelOpen).toBe(false);
     });
 
-    it('should not show a success message or hide the bottom panel if drawing compare is not complete (canceled)', () => {
+    it('should show an error toast message and hide the bottom panel if drawing compare fails', () => {
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-
+      spyOn(toastService, 'error');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
+      component.isBottomPanelOpen = true;
+
+      component.onDeactivateDrawingCompareMode({success: false,message:'failed!'});
+
+      expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should not show a success message or hide the bottom panel if drawing compare is (cancelled)', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'success');
+      
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'onToggleSpinner');
       component.isBottomPanelOpen = true;
 
       component.onDeactivateDrawingCompareMode(null);
 
       expect(toastService.success).not.toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
   });
 

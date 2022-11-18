@@ -1,8 +1,6 @@
 
 import { Injectable } from "@angular/core";
 import { Observable, of } from "rxjs";
-import { first, map } from "rxjs/operators";
-import { UserSettingsData } from "@hcworkspace/shared/platform/user-settings-model";
 import { FieldPath } from "../../../../utils-common/src";
 import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
 // this is wrapper for applicationSettingsFacade.userAppData$ that allows
@@ -18,7 +16,15 @@ export class UserAppSettingManager {
   userAppData: UserAppDataViewModel;
 
   constructor(private stateService: StateService) {
+    this.initialize();
+  }
 
+  public initialize(){
+    //this subscribe the changes and keep local userAppData with latest changes
+    this.stateService.userSettings$.pipe().subscribe((data) => {
+      this.userAppData = new UserAppDataViewModel();
+      this.userAppData.loadFromDto(data);
+    });
   }
 
   public getSettingByKeys(key1: string, key2?: string, key3?: string, key4?: string): Observable<any> {
@@ -31,22 +37,6 @@ export class UserAppSettingManager {
 
       return of(value);
     }
-
-    const loadAndCopy = map((dto: UserSettingsData) => {
-      this.userAppData = new UserAppDataViewModel();
-
-      this.userAppData.loadFromDto(dto);
-
-      let value: any;
-      if (!key1)
-        value = this.userAppData.value;
-      else
-        value = FieldPath.getValueFromPropertyPath(this.userAppData.value, FieldPath.makeObjectPath(key1, key2, key3, key4));
-
-      return value;
-    });
-
-    return loadAndCopy(this.stateService.userSettings$).pipe(first());
   }
 
   public getSettings(): Observable<UserDataModelValue> {
@@ -55,10 +45,13 @@ export class UserAppSettingManager {
 
   public setSettingByKeys(value: any, key1: string, key2?: string, key3?: string, key4?: string): void {
     if (!this.userAppData) {
-      // in case we never got the settings, get them now and then save back
-      this.getSettings().subscribe(unused => {
-        this.setSettingByKeys2(value, key1, key2, key3, key4);
-      });
+      let obsv = this.getSettings();
+      if (obsv) {
+        // in case we never got the settings, get them now and then save back
+        this.getSettings().subscribe(unused => {
+          this.setSettingByKeys2(value, key1, key2, key3, key4);
+        });
+      }
     } else {
       this.setSettingByKeys2(value, key1, key2, key3, key4);
     }

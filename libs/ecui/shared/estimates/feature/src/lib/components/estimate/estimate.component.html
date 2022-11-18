@@ -43,7 +43,7 @@
             [defaultViewId]="viewInfoLoader.getDefaultViewId()"
             (onItem)="changeView($event)"
             (onSubItem)="onViewMenu($event)"
-            (promptSave)="onPromptSave($event)"
+            (promptSave)="onPromptSaveView($event)"
             >
             </view-manager>
         </div>
@@ -52,7 +52,7 @@
             text="+ {{ tl('estimates.estimate.addItemsButton') }}"
             title="{{ tl('estimates.estimate.addItemsButton') }}"
             [rightIcon]="false"
-            isButtonMedium="true"
+            [isButtonMedium]="true"
             height="2.5em"
             (onButton)="showEstimateAddItemPopup()"
             [title]="toolbarHelper.tooltips['addEstimateItems']"
@@ -63,7 +63,7 @@
             text="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
             title="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
             [rightIcon]="false"
-            isButtonMedium="true"
+            [isButtonMedium]="true"
             height="2.5em"
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
             [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
@@ -95,8 +95,9 @@
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
-            [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
-            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
+            [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip" 
+            [disabled]="findState.toggleToolbarItem.isDisabled"
+            (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">
           <div style.margin-right="20px">
@@ -104,26 +105,26 @@
               #findTextInput
               [id]="'find-text-input'"
               [textInput]="findState.findLogic"
-              [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
+              [placeHolder]="findState.textInputPlaceHolder"
               [isCssMedium]="true"
               [inheritBackground]="false"
               [isCssNoBorder]="false"
               [dontCompleteWhenLoseFocus]="true"
-              (onKey)="findTextOnKeyUp($event)"
-              (escape)="findTextInputEscaped()"
+              (onKey)="findState.findTextOnKeyDown($event)"
+              (escape)="findState.findTextInputEscaped()"
               (initialized)="findTextInput.autoFocus(false)"
               [isBubbleErrorToolTip]="true"
               [maxLength]="undefined"
               [restoreFocusOnError]="false"
               [simulateNextInputControlOnEnter]="false"
               [escapeKeyReverts]="false"
-              [backgroundColor]="'white'"
-              [divWidth]="'300px'"
+              backgroundColor="white"
+              divWidth="300px"
               leftIcon="search"
             ></text-input>
           </div>
-            <icon-button *ngFor="let item of toolbarHelper.findItems" 
-                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+            <icon-button *ngFor="let item of findState.toolbarItems" 
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.isDisabled"
                 (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
             </icon-button>
         </ng-container>
@@ -189,7 +190,7 @@
     </div>
 
         <!-- calculateHeight sets grid height -->
-    <div #estimateGrid id="estimateGrid" class="row">
+    <div #gridDiv id="gridDiv" class="row">
         <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
@@ -366,8 +367,8 @@
           [attributeWbsTypeIds]="attributeWbsTypeIds"
           [estimateId]="mepEst?.id"
           [projectId]="mepEst?.projectId"
-          (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
-          (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')"
+          (okClicked)="closeEstimateAddItemPopup($event, true)"
+          (cancelClicked)="closeEstimateAddItemPopup($event, false)"
           #estimateAddItem
       ></twineworkspace-add-estimate-item>
     </twineworkspace-bs-component-modal>
@@ -430,8 +431,8 @@
   #confirmModal
   [id]="'bs-confirm'"
   [showInput]="false"
-  (okClicked)="confirmSaveOk()"
-  (cancelClicked)="confirmSaveCancel()"
+  (okClicked)="confirmSaveViewOk()"
+  (cancelClicked)="confirmSaveViewCancel()"
   [isBubbleErrorToolTip]="true"
 ></bs-confirm-modal>
 

@@ -121,11 +121,12 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   private clipboard: SpreadsheetClipboard;
 
   get liveBorderBottom() {
-    if (this.textInput.hasError) return '2px solid #E72B2D';
-    else if (this.textInput.focused && (!this.isReadOnly || this.isReadOnlyCell)) return '2px solid #009AD9';
-    else if (this.textInput.focused && this.isReadOnly && !this.isReadOnlyCell) return '2px solid #C0D9D9';
-    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
-
+    if (this.textInput) {
+      if (this.textInput.hasError) return '2px solid #E72B2D';
+      else if (this.textInput.focused && (!this.isReadOnly || this.isReadOnlyCell)) return '2px solid #009AD9';
+      else if (this.textInput.focused && this.isReadOnly && !this.isReadOnlyCell) return '2px solid #C0D9D9';
+      else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
+    }
     return 'none';
   }
 
@@ -202,6 +203,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     const input = document.getElementById(this.id) as HTMLInputElement;
     if (input) {
       input.focus();
+      this.onFocus();      
     }
   }
 
@@ -219,9 +221,15 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
   }
 
+  onClick() {
+    // the (click) event used to call onFocus(), which I think is wrong - it means you cannot easilly move the carat around the text
+    console.log("TextInput onClick:" + this.id);
+
+  }
+
   onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
-    if(!this.isReadOnly) {
+    if(!this.disabled) {
       this.textInput.focused = true;
       this.input.nativeElement.select();
       this.focus.emit(this);
@@ -259,7 +267,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           // FF requires setTimeout for focus to work
           setTimeout(() => {
             const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input) input.focus();
+            if (input) 
+              input.focus();
           }, 10);
         } else {
           this.setReadOnlyOnFocusIEFix(false);
