@@ -4,7 +4,6 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-
 import { drawingsQuery } from './drawings.selectors';
 
 describe('Drawings Selectors', () => {
@@ -57,7 +56,7 @@ describe('Drawings Selectors', () => {
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
-        scales: [createScales('veni', 5), createScales('vidi', 50), createScales('vici', 500, 0, 'DRAWING-DDD')],
+        scales: [createScales('veni', 5), createScales('vidi', 50)],
         selectedUoMId: 'r2d2',
         uoms: [createUoMs('r2d2'), createUoMs('c3p0')],
         selectedDrawingIds: [],
@@ -241,7 +240,7 @@ describe('Drawings Selectors', () => {
     it('should return the list of scales', () => {
       const results = drawingsQuery.getAllScales(storeState);
 
-      expect(results.length).toEqual(3);
+      expect(results.length).toEqual(2);
       expect(results[0].id).toEqual('veni');
     });
 
@@ -274,11 +273,11 @@ describe('Drawings Selectors', () => {
   describe('getActiveDrawingScale()', () => {
     it('should return the active drawing scale', () => {
       let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-      selDrawing.scaleId = 'vici';
+      selDrawing.scaleId = 'vidi';
 
       const result = drawingsQuery.getActiveDrawingScale(storeState);
 
-      expect(result.id).toEqual('vici');
+      expect(result.id).toEqual('vidi');
     });
 
     it('should return undefined', () => {
@@ -302,11 +301,45 @@ describe('Drawings Selectors', () => {
   });
 
   describe('getAllCalibratedDrawingScales()', () => {
-    it('should return calibrated drawing scales', () => {
+    it('should return only calibrated drawing scales from drawings', () => {
+      const scale1 = createScales('scale1', 50, 3);
+      storeState.drawings.drawingsList[0].scale = scale1;
+      storeState.drawings.drawingsList[0].scaleId = scale1.id;
+      const scale2 = createScales('scale2', 100, 3);
+      storeState.drawings.drawingsList[1].scale = scale2;
+      storeState.drawings.drawingsList[1].scaleId = scale2.id;
+      const scale3 = createScales('nonCalibrated', 150, 2)
+      storeState.drawings.drawingsList[2].scale = scale3;
+      storeState.drawings.drawingsList[2].scaleId = scale3.id;
+
+      const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
+
+      expect(result.length).toBe(2);
+      expect(result[0].id).toBe('scale1');
+      expect(result[1].id).toBe('scale2');
+    });
+
+    it('should return only unique calibrated drawing scales from drawings', () => {
+      const scale1 = createScales('scale1', 50, 3);
+      storeState.drawings.drawingsList[0].scale = scale1;
+      storeState.drawings.drawingsList[0].scaleId = scale1.id;
+      storeState.drawings.drawingsList[1].scale = scale1;
+      storeState.drawings.drawingsList[1].scaleId = scale1.id;
+
       const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
 
       expect(result.length).toBe(1);
-      expect(result[0].id).toBe('vici');
+      expect(result[0].id).toBe('scale1');
+    });
+
+    it('should return calibrated scales from the scales list', () => {
+      const oldCalibratedScale = createScales('oldCalibratedScale', 100, 0, 'DRAWING-AAA');      
+      storeState.drawings.scales.push(oldCalibratedScale);
+
+      const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
+
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('oldCalibratedScale');
     });
   });
 
