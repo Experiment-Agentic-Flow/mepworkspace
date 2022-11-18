@@ -4,4 +4,6 @@ import { UserSettingsConfig } from '@hcworkspace/shared/platform/user-settings-d
 export const userSettingsConfig: UserSettingsConfig = {
   applicationSettingsURI: environment.applicationSettingsURI,
   applicationId: environment.applicationId,
+  hideSucessToast: true,
+  hideFailureToast: false,
 };
