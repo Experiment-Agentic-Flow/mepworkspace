@@ -73,6 +73,7 @@ export const environment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
+  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
