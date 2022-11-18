@@ -3,7 +3,9 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  OrderSummary,
   OrderViewModel,
+  Paginated,
   ResolutionEnum
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
@@ -43,14 +45,17 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
-export const loadOrders = createAction('[Orders] Load Orders');
+export const loadOrderSummaries = createAction(
+  '[Orders] Load Order Summaries',
+  props<{ pageNumber: number, pageSize: number }>()
+  );
 
-export const loadOrdersSuccess = createAction(
-  '[Orders] Load Orders Success',
-  props<{ orderViews: OrderViewModel[] }>()
+export const loadOrderSummariesSuccess = createAction(
+  '[Orders] Load Order Summaries Success',
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
-export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
+export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
 
 export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
 
@@ -64,17 +69,17 @@ export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
 export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
 
-export const loadOrdersByProjectId = createAction(
-  '[Orders] Load Orders By ProjectId',
-  props<{ projectId: string }>()
+export const loadOrderSummariesByProjectId = createAction(
+  '[Orders] Load Order Summaries By ProjectId',
+  props<{ projectId: string, pageNumber: number, pageSize: number }>()
   );
 
-export const loadOrdersByProjectIdSuccess = createAction(
-  '[Orders] Load Orders By ProjectId Success',
-  props<{ orderViews: OrderViewModel[] }>()
+export const loadOrderSummariesByProjectIdSuccess = createAction(
+  '[Orders] Load Order Summaries By ProjectId Success',
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
 );
 
-export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
 
 export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 

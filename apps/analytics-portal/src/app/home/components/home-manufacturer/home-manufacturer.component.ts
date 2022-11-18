@@ -8,6 +8,7 @@ import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
+import { EmailService } from '../../../services/email.service';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -35,7 +36,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     public reportService: ReportsService,
     public logService: LogService,
     public stateService: StateService,
-    public customerService: CustomerService) { }
+    public customerService: CustomerService,
+    public emailService: EmailService) { }
 
   public get isInternalRoleSelected(): boolean {
     return this.stateService.effectiveRole === CustomerRole.internal;
@@ -135,6 +137,10 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   public isChildCustomerSelected(): boolean {
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
   }
+
+  // public sendMarketingEmail(){
+  //   this.emailService.sendInternalEmails('DASHBOARD').subscribe();
+  // }
 
   public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
     const currentTime = Date.now();

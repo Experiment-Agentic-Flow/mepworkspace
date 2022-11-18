@@ -118,7 +118,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.showAssembliesTakeoff$ = this.stateService.isAssembliesTakeoffEnabled$;
+    this.showAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
+        return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
 
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;

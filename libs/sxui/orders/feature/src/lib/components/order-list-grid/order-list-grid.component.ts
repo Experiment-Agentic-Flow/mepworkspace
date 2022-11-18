@@ -20,7 +20,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
-  @Input() orders: OrderViewModel[];
+  @Input() orderSummaries: OrderViewModel[];
   @Input() isProductNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -61,7 +61,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnChanges(): void {
       this.isBusy = false;
-      this.gridOptions.dataSource = this.orders;
+      this.gridOptions.dataSource = this.orderSummaries;
   }
 
   ngOnDestroy(): void {
