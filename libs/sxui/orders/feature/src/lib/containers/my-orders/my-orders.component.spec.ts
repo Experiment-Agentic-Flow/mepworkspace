@@ -81,27 +81,40 @@ describe('MyOrdersComponent', () => {
         status: OrderStatusEnum.Draft
       } as OrderSummary;
 
-      const mockOrderSummaries = {
+      const mockOrderSummaries1 = {
         items: [mockOrderSummary1, mockOrderSummary2],
         itemCount: 2,
-        totalPages: 1,
+        totalPages: 2,
         totalItems: 2,
         pageNumber: 1,
         pageSize: 2
       } as Paginated<OrderSummary>
 
+      const mockOrderSummaries2 = {
+        items: [mockOrderSummary1],
+        itemCount: 1,
+        totalPages: 2,
+        totalItems: 1,
+        pageNumber: 2,
+        pageSize: 2
+      } as Paginated<OrderSummary>
+
+      const mockOrderSummaries3 = {
+        items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
+      } as Paginated<OrderSummary>
+
       const ordersFcade = TestBed.inject(OrdersFacade);
       const orderService = TestBed.inject(OrderService);
 
-      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries));
-      ordersFcade.orderSummaries$ = of(mockOrderSummaries);
+      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries2));
+      ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
 
       fixture = TestBed.createComponent(MyOrdersComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       component.orderSummaries$.subscribe((orderSummaries) => {
-        expect(orderSummaries).toEqual(mockOrderSummaries.items);
+        expect(orderSummaries).toEqual(mockOrderSummaries3.items);
       });
     });
   });
