@@ -178,5 +178,11 @@
       "noScale": "The scale has not been set for this drawing. Please select a scale",
       "deleteWarning": "You cannot delete a linked point to a run on another drawing"
     }
+  },
+  "measurementSummary": {
+    "toast": {
+      "completeMsg": "[The measurement summary has successfully been downloaded]",
+      "errorNotification": "[Failed to download the measurement summary]"
+    }
   }
 }
