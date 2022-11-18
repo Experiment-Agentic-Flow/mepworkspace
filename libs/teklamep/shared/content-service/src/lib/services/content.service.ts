@@ -24,9 +24,9 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
-  private readonly saddleFittingName = 'saddle';
-  private readonly teeFittingName = 'tee';
-  private readonly pipingDisciplineName = 'piping';
+  private readonly saddleFitting = 'saddle';
+  private readonly teeFitting = 'tee';
+  private readonly pipingDiscipline = 'piping';
   private readonly providerBodyFilter: ViewBodyFilter = {
     property: 'provider',
     values: ['stabi'],
@@ -116,17 +116,17 @@ export class ContentService implements IContentService {
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
         switch (fitting.toLocaleLowerCase()) {
-          case this.teeFittingName:
+          case this.teeFitting:
             return data.filter(
               (item) =>
-                !item.product.type.toLocaleLowerCase().includes(this.saddleFittingName) &&
+                !item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
                 this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
                   stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
             );
-          case this.saddleFittingName:
+          case this.saddleFitting:
             return data.filter(
               (item) =>
-                item.product.type.toLocaleLowerCase().includes(this.saddleFittingName) &&
+                item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
                 this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
                 stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
             );
@@ -372,14 +372,14 @@ export class ContentService implements IContentService {
 
     return {
       property:
-        discipline.toLocaleLowerCase() === this.pipingDisciplineName &&
-        fitting.toLocaleLowerCase() === this.saddleFittingName
+        discipline.toLocaleLowerCase() === this.pipingDiscipline &&
+        fitting.toLocaleLowerCase() === this.saddleFitting
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [
-        discipline.toLocaleLowerCase() !== this.pipingDisciplineName &&
-        fitting.toLocaleLowerCase() === this.saddleFittingName
-          ? this.teeFittingName
+        discipline.toLocaleLowerCase() !== this.pipingDiscipline &&
+        fitting.toLocaleLowerCase() === this.saddleFitting
+          ? this.teeFitting
           : fitting,
       ],
     };
