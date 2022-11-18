@@ -35,7 +35,7 @@ export class LabEqTradesEffects {
   loadLabEqTrades$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.LoadLabEqTrades, {
     run: (action: LoadLabEqTrades, state: LabEqTradesPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.labEqTradeService.getAllLabEqTrades().pipe(
+      return this.labEqTradeService.getAllLabEqTrades(action.databaseId).pipe(
         map(data => {
           return new LabEqTradesLoaded(data);
         })

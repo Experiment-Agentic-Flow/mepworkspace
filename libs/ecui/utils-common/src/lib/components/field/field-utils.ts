@@ -92,6 +92,9 @@ export class FieldUtils {
     }
 
     static toLocaleLowerCase(text: string) {
+      if ( ! text)
+        return "";
+
       const locale = FieldUtils._comparisonLocale;
       if (locale === "en" || locale.startsWith("en-"))
           return text.toLowerCase();
@@ -551,6 +554,13 @@ export class FieldUtils {
       }
   
        return newName;
+    }
+
+    static getLengthText(length: number) {
+      let text = "A";
+      for (let index = 0; index < length; ++index)
+        text += "0" + (index % 10).toString();
+      return text;
     }
 }
 
