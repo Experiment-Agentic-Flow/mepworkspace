@@ -128,7 +128,7 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const component = fixture.componentInstance;
 
-      component.isProductNameVisible = false;
+      component.isProjectNameVisible = false;
       fixture.detectChanges();
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
