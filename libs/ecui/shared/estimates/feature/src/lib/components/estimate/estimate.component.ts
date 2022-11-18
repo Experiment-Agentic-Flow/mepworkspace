@@ -1390,7 +1390,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     item = new PanelToolbarItem();
     item.name = PtbItemNames.groupSort;
     item.caption = 'Group / Sort';
-    item.icon = 'common:grouping';
+    item.icon = 'grouping.svg';
     item.isSvgIcon = true;
     items.push(item);
 
@@ -1404,7 +1404,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     item.name = PtbItemNames.takeoffCalculator;
     item.caption = 'Takeoff Calculator';
     // TODO: The template is a bit clunky to display .svg icons, so fix it
-    item.icon = "common:takeoffcalculator";
+    item.icon = "takeoff-calculator.svg";
     item.isSvgIcon = true;
     items.push(item);
 
@@ -1417,7 +1417,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     item = new PanelToolbarItem();
     item.name = PtbItemNames.alternate;
     item.caption = 'Alternate';
-    item.icon = 'common:alternate';
+    item.icon = 'alternate.svg';
     item.isSvgIcon = true;
     items.push(item);
 

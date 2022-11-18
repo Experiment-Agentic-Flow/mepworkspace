@@ -69,7 +69,7 @@
           <bs-dropdown
             id="bsdropdown"
             height="dropdownButtonHeight"
-            icon="wizard:chevrondown"
+            icon="wizard-chevron-down.svg"
             [isSvgIcon]="true" 
             [text]="buttonText"
             [toolTipTextForButton]="buttonText"
@@ -157,7 +157,7 @@
         >
         <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
           <div *ngIf="isDraggable(rowIndex)">
-            <mat-icon [svgIcon]="'common:drag'" style="color: #6A6E79;"></mat-icon>           
+            <img src="assets/images/drag.svg" style="color: #6A6E79;"/>           
           </div>
         </td>
         <td *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}">
@@ -235,14 +235,13 @@
         <!-- Empty table -->
         <tr *ngIf="columnHeadersLogic.rows.length <= 0" class="empty-row" style="color: #212529;">
           <td class="empty-icon" [ngStyle]="{ 'padding-bottom': fullSize ? '150px' : '0px' }">
-            <mat-icon
+            <img
               *ngIf="!rightIconIsMaterial"
-              inline="true"
-              [svgIcon]="leftIcon"
+              src="{{'../assets/images/' + leftIcon}}"
               attr.aria-label="Icon"
               class="empty-mat-icon"
               inline="true"
-            ></mat-icon>
+            />
             <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" style="color: #BBBAC0; line-height: 0px">
               <i [ngClass]="'ticons ticons-' + leftIcon" [style.font-size]="iconSize"></i>
             </div>
