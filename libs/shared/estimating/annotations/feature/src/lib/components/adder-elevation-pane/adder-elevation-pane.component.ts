@@ -1,5 +1,16 @@
-import { Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  forwardRef,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
+import { DxNumberBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-adder-elevation-pane',
@@ -19,13 +30,13 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
   @Input() adderElevationMode: string;
   @Output() valueSubmitted = new EventEmitter();
 
+  @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;
+
   adderElevationForm!: FormGroup;
 
   get adderElevationControl() {
     return this.adderElevationForm.get('adderOrElevationValue');
   }
-
-  constructor() {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (
@@ -35,6 +46,12 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
     ) {
       this.adderElevationForm?.patchValue({ adderOrElevationValue: changes.adderOrElevationValue.currentValue });
       this.disableCommitButton(); // ensure adder-elevation pane is opened with commit button disabled
+    }
+
+    if (changes.paneOpen?.currentValue) {
+      setTimeout(() => {
+        this.adderElevationNumberInput.instance.focus();
+      }, 10);
     }
   }
 

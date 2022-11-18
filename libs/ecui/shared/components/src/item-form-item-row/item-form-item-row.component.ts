@@ -97,13 +97,35 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // this is handy also for unit testing
   // Made this static so the container of the list of items can set focus to the right textInput when it needs to
-  static generateElementId(itemRow: ItemRow, fieldName: string): string {
+  static generateElementId(itemRow: {id: string}, fieldName: string): string {
     let id = '';
     if (itemRow) {
       id = itemRow.id;
     }
 
     return 'item:' + id + ':' + fieldName;
+  }
+
+  static parseItemIdFromElementId(id: string): string {
+    let itemId = "";
+    if (id.startsWith("item")) {
+      const parts = id.split(":");
+      if (parts.length === 3)
+        itemId = parts[1];
+    }
+
+    return itemId;
+  }
+
+  static parseFieldNameFromElementId(id: string): string {
+    let fieldName = "";
+    if (id.startsWith("item")) {
+      const parts = id.split(":");
+      if (parts.length === 3)
+      fieldName = parts[2];
+    }
+
+    return fieldName;
   }
 
   constructor(public itemService: CostLibraryItemService, private readonly translation: TranslocoService, private readonly _snackbarService: SnackbarService, private router: Router) {
@@ -367,7 +389,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             }
           }
 
-          if (entry.nonEditable) logic.disabled = true;
+          if (entry.nonEditable) 
+            logic.disabled = true;
 
           if (entry.fieldName === this.itemKeyFieldName) {
             this.logicItemCode = logic;

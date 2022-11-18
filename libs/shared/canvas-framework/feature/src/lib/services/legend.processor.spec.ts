@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -10,7 +11,6 @@ import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
@@ -46,7 +46,7 @@ describe('LegendProcessor', () => {
       saveLegend: jasmine.createSpy('stateService.saveLegend') as any,
     } as StateService;
 
-    spyOn(console, 'error').and.callThrough();
+    spyOn(console, 'error');
 
     spyOn(fabric, 'loadSVGFromString').and.callFake((svgString, callback) => {
       callback([], {});

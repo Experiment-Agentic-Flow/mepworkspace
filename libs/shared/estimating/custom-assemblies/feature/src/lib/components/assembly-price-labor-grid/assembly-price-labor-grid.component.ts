@@ -5,6 +5,8 @@ import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-a
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
+import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 
@@ -22,7 +24,8 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: AssemblyPriceLaborGridConfig,
     private route: ActivatedRoute,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private stateService: StateService,
   ) {}
 
   ngOnInit(): void {
@@ -46,17 +49,17 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       rowRenderingMode: 'virtual',
     });
 
-    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$, this.stateService.isSplitPriceLaborEnabled$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblyItems, topazItems]) => {
-        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems);
+      .subscribe(([assemblyItems, topazItems, isSplitPriceLaborEnabled]) => {
+        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
       });
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point
   // so the individual values are used to calculate the totals
   // we have the calculation controller in the estimate item service, needs discussions if this should be used
-  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[]) {
+  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[], isSplitPriceLaborEnabled: boolean) {
     let assemblyUnitPrice = 0;
     let assemblyUnitLabor = 0;
 
@@ -66,8 +69,8 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
     }));
 
     for (const item of items) {
-      assemblyUnitPrice += (item.price / item.priceLaborUnit) * item.quantity;
-      assemblyUnitLabor += (item.labor / item.priceLaborUnit) * item.quantity;
+      assemblyUnitPrice += (item.price / (isSplitPriceLaborEnabled? item.priceUnit: item.priceLaborUnit)) * item.quantity;
+      assemblyUnitLabor += (item.labor / (isSplitPriceLaborEnabled? item.laborUnit: item.priceLaborUnit)) * item.quantity;
     }
 
     return [

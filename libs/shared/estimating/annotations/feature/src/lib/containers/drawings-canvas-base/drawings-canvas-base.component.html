@@ -194,7 +194,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
-    [disabled]="isNoDrawing"
+    [disabled]="navigationToolsDisabled$ | async"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"

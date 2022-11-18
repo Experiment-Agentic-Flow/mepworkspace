@@ -41,7 +41,7 @@ describe('OrdersComponent', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       activeOrderLines$: EMPTY,
       order$: EMPTY,
-      orders$: EMPTY,
+      orderSummaries$: EMPTY,
       orderLines$: EMPTY,
       isLoadOrder$: EMPTY,
       orderIds$: EMPTY,
@@ -477,16 +477,18 @@ describe('OrdersComponent', () => {
       it('should show spinner when clicked and save is in-progress', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as OrderViewModel);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
         // Act
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
         saveOrderToolbarItem.itemClicked(null);
-
+        fixture.detectChanges();
+        
         // Assert
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
@@ -497,6 +499,7 @@ describe('OrdersComponent', () => {
       it('should ignore the save request if an order line is currently being edited ', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
@@ -509,6 +512,42 @@ describe('OrdersComponent', () => {
 
         // Assert
         expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
+      });
+
+      it('should ignore the save request  when there is no order line currently being edited and the form is invalid with order status NOT Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
+      });
+
+      it('should call the save request when there is no order line currently being edited and the form is invalid with order status Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        expect(ordersFacade.saveOrder).toHaveBeenCalled();
       });
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
@@ -562,6 +601,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
@@ -612,6 +652,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
@@ -855,6 +896,42 @@ describe('OrdersComponent', () => {
             expect(emit).toBeTruthy();
           });
         });
+
+        [
+          { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should be visible send order if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
+
+        [
+          { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should be visible save button if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+        });
       });
 
       describe('Digital', () => {
@@ -888,14 +965,33 @@ describe('OrdersComponent', () => {
         [
           { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
           { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel },
         ].forEach((testData) => {
-          it(`should be not visible send order if the order has ${testData.order.status} status`, () => {
+          it(`should not visible send order if the order has ${testData.order.status} status`, () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of(testData.order);
             initComponent();
 
             let emit: boolean;
             const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+        });
+
+        [
+          { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+          { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel },
+        ].forEach((testData) => {
+          it(`should not visible save button if the order has ${testData.order.status} status`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of(testData.order);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'save-order-button');
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
@@ -1068,7 +1164,7 @@ describe('OrdersComponent', () => {
               let emit: boolean;
               const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
               cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-              
+
               expect(emit).toBeFalsy();
             });
           });
@@ -1543,7 +1639,7 @@ describe('OrdersComponent', () => {
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Ordered);
 
-      expect(component.orderStatusIsOrdered).toBeTruthy();
+      expect(component.isOrdered).toBeTruthy();
     });
 
     it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
@@ -1553,7 +1649,7 @@ describe('OrdersComponent', () => {
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
-      expect(component.orderStatusIsOrdered).toBeFalsy();
+      expect(component.isOrdered).toBeFalsy();
     });
 
     it('should set isChangePendingOrder to true when order status is "ChangesPending"', () => {

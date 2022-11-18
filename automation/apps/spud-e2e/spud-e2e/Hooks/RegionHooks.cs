@@ -1,12 +1,14 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
 using MEP.automation.project.Pages;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 
 namespace spud_e2e.Hooks
@@ -17,17 +19,16 @@ namespace spud_e2e.Hooks
     public RegionHooks()
     {
     }
+
     public enum RegionIndustry
     {      
       DesktopUser
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
-      ITestOutputHelper outputHelper)
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
@@ -37,12 +38,11 @@ namespace spud_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        var _projectsPage = new ProjectsPage(webDriverManager);
+        var projectsPage = new ProjectsPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-          WaitHelper waitHelper = new WaitHelper(webDriverManager);
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
           new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
 
@@ -52,21 +52,49 @@ namespace spud_e2e.Hooks
             // Pass in the license id
             url += $"?{queryParam.Name}={queryParam.Value}";
           }
-          // This call is required because the UI is expecting for the licenseId to be passed in the url
+          // This call is required because the UI is expecting the licenseId to be passed in the url
           webDriverManager.WebDriver.Navigate().GoToUrl(url);
-
-          _projectsPage.WaitUntilCreateButtonVisible();
+          projectsPage.WaitUntilCreateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          WaitHelper waitHelper = new WaitHelper(webDriverManager);
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-          _projectsPage.WaitUntilCreateButtonVisible();
+          projectsPage.WaitUntilCreateButtonVisible();
         }
       }
-
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterStep()]
+    public static void MakeScreenshotAfterStep(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
+    {
+      if (scenarioContext.StepContext.Status.ToString() != "OK")
+      {
+        string scenarioTitle = scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+        specFlowOutputHelper.AddAttachment(fileName);
+      }
+      specFlowOutputHelper.WriteLine("Step Status: " + scenarioContext.StepContext.Status);
+      specFlowOutputHelper.WriteLine("Step Title: " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterScenario]
+    public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
+    {
+      if (scenarioContext.TestError == null)
+      {
+        return;
+      }
+      string scenarioTitle = scenarioContext.ScenarioInfo.Title;
+      scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+      var fileName = Path.ChangeExtension(scenarioTitle, "png");
+      ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+      specFlowOutputHelper.AddAttachment(fileName);
+      specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
+      specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);      
     }
 
     [AfterTestRun]

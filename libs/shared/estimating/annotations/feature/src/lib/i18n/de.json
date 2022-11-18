@@ -180,5 +180,11 @@
       "noScale": "Für diese Zeichnung wurde kein Massstab festgelegt. Bitte wählen Sie einen Massstab",
       "deleteWarning": "Sie können einen Punkt, der mit einem Lauf auf einer anderen Zeichnung verknüpft ist, nicht löschen"
     }
+  },
+  "measurementSummary": {
+    "toast": {
+      "completeMsg": "Die Zusammenfassung der Messung wurde erfolgreich heruntergeladen",
+      "errorNotification": "[Failed to download the measurement summary]"
+    }
   }
 }

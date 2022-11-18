@@ -53,7 +53,9 @@
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "browse": "nl - Browse",
-  "enterNamePlaceholder": "nl - Enter a name",    
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
+  "emptyStateNoRowsTitle": "nl - No rows to Display",
+  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",       
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -910,18 +912,18 @@
         },
         "markupCheckboxes": {
           "applyOnlyToTaxableItems": "nl - Apply only to Items marked as Taxable",
-          "allocate": "nl - Allocate",
+          "allocate": "nl - Allocate to Item Gross Unit Cost and Gross Total fields",
           "hideFromViewOnPrintReport": "nl - Hide from Print/Export"
         },
         "modalPopup": {
           "deleteConfirmationTitle": "nl - Confirm Delete",
-          "deleteConfirmationDescriptionInUse": "nl - This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove this link and may affect totals page calculations.",
-          "deleteConfirmationDescriptionInUseMultiple": "nl - One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these item will remove such links and may affect totals page calculations.",
+          "deleteConfirmationDescriptionInUse": "nl - This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",
+          "deleteConfirmationDescriptionInUseMultiple": "nl - One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these items will remove references to them and that may affect totals page calculations.",
           "cutConfirmationTitle": "nl - Confirm Cut",
           "cutConfirmationDescriptionInUse": "nl - This item is being used to calculate other items (Markups or Subtotals), cutting this item will remove references to it and that may affect totals page calculations.",
           "cutConfirmationDescriptionInUseMultiple": "nl - One or more of the items to cut are being used to calculate other items (Markups or Subtotals), cutting these items will remove references to them and that may affect totals page calculations.",
           "deactivateConfirmationTitle": "nl - Confirm Deactivate",
-          "deactiveConfirmationDescriptionInUse": "nl - This item is being used to calculate other items (Markups or Subtotals), deactivating this item will remove this link and may affect totals page calculations.",
+          "deactiveConfirmationDescriptionInUse": "nl - This item is being used to calculate other items (Markups or Subtotals), deactivating this item will remove references to it and that may affect totals page calculations.",
           "activateConfirmationDescriptionInUse": "nl - You are activating this item, but its Apply To setting points to an inactive Markup or Subtotal. This is not allowed.  If you continue with activating this Markup, it's Apply To setting will be changed to 'Default'.",
           "activateConfirmationTitle": "nl - Confirm Activate"
         },
@@ -969,7 +971,7 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "nl - Expand Toolbar",
+        "expand": "nl - Expand Toolbar",
         "collapse": "nl - Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "nl - Estimate Info",
@@ -1014,17 +1016,17 @@
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "nl - Base Estimate",
-        "wbsAlternate": "nl - WBS Alternate",
+        "wbsAlternate": "nl - WBS Alternates",
         "selectWbs": "nl - Select WBS Hierarchy",
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "nl - WBS Hierarchy: ",
         "estimateLevel": "nl - Estimate Level",
         "baseEstimateName": "nl - Base Estimate",
         "systemLevel": "nl - System Level",
-        "createPanelTitle": "nl - Define Alternate WBS Hierarchy",
+        "createPanelTitle": "nl - Define Alternates WBS Hierarchy",
         "changeTableButton": "nl - Change Table",
-        "changeTableTitle": "nl - Change Alternate Table",
-        "changeWbs": "nl - Choose a new WBS table you would like to use for alternates.",
+        "changeTableTitle": "nl - Change Alternates Table",
+        "changeWbs": "nl - Choose a new WBS table you would like to use for Alternates.",
         "changeButton": "nl - Change",
         "cancelButton": "nl - Cancel",
         "editTableButton": "nl - Edit Table"
@@ -1034,7 +1036,7 @@
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "costCenterDescription": "nl - Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
-        "costcenter": "nl - Cost Center",
+        "costCenter": "nl - Cost Center",
         "costCenterPlaceholder": "nl - Select Cost Center",
         "applyButton":"nl - Apply",
         "cancelButton":"nl - Cancel",
@@ -1226,6 +1228,9 @@
       "grossUnitCost": "nl - Gross Unit Cost",
       "grossTotal": "nl - Gross Total",
       "costItem_labor_code": "nl - [[costTypeName]] [[displayNameCode]]",
+      "costItem_labor_labeqDatabase": "nl - [[costTypeName]] [[displayNameLabEqDatabase]]",
+      "costItem_labor_labeqRateTable": "nl - [[costTypeName]] [[displayNameLabEqRateTable]]",
+      "costItem_labor_labeqRateTableColumn": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumn]]",
       "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",      
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
@@ -1261,6 +1266,9 @@
     },
     "costType": {
       "laborCode": "nl - Crew",
+      "laborLabEqDatabase": "nl - Database",
+      "laborLabEqRateTable": "nl - Rate Table",
+      "laborLabEqRateTableColumn": "nl - Rate Table Column",
       "laborConversion": "nl - Productivity",
       "laborQuantity": "nl - Hours",
       "laborRate": "nl - Rate",
@@ -1294,7 +1302,7 @@
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
 
-      "equipmentCode": "nl - Piece",
+      "equipmentCode": "nl - Equipment",
       "equipmentConversion": "nl - Productivity",
       "equipmentQuantity": "nl - Hours",
       "equipmentRate": "nl - Rate",
@@ -1813,6 +1821,17 @@
     "title": "nl - Labor Database Tables"
   },
   "labeqratetable": {
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "nl - Rate Table Info",
+        "panelTitle": "nl - Rate Table  Info"
+      }, "tradeList": {
+        "itemCaption": "nl - Trades",
+        "panelTitle": "nl - Trades"
+      }
+    },
+    "rateTableNameLabel": "nl - Rate Table Name",
+    "allTrades": "nl - All Trades",
     "title": "nl - Labor Rate Table"
   },
   "canvasSidePanel": {
@@ -1821,6 +1840,10 @@
     "itemCalculator": "nl - Item Calculator",
     "fill-label": "nl - Fill",
     "outline-label": "nl - Outline",
-    "line-label": "nl - Line"
+    "line-label": "nl - Line",
+    "itemDetails": "nl - Item Details",
+    "item": "nl - Item",
+    "itemPlaceholder": "nl - Choose",
+    "itemPickerMessage": "nl - No Estimate Item chosen !"
   }
 }

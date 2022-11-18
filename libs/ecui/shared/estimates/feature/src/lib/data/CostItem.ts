@@ -44,8 +44,13 @@ export class CostItemBase extends EstimatingEntity {
     costCenterId: string;
     jobCostCategoryId: string;
     costCategory: string;
+    labEqDatabaseId: string;
 
     code: string;
+    labeqDatabase: string;
+    labeqRateTable: string;
+    labeqRateTableColumn: string;
+
     conversion: number;
     //conversionFlags: number;
     conversionAdjusted: number;
@@ -197,6 +202,22 @@ export class CostItem extends CostItemBase {
 
     //     return costItem;
     // }
+
+    get labEqDatabaseName(): string {
+      const entry = this.estimate.labEqDatabases.getById(this.labEqDatabaseId);
+      return entry ? entry.name : "";
+    }
+
+    get labEqCrewName(): string {
+      const entry = this.estimate.labEqCrews.getByCode(this.code);
+      return entry ? entry.name : "";
+    }
+
+    get labEqPieceName(): string {
+      const entry = this.estimate.labEqPieces.getByCode(this.code);
+      return entry ? entry.name : "";
+    }
+
 
     private static defaultCostItem: CostItem;
     private static defaultCostItemObject: object;
