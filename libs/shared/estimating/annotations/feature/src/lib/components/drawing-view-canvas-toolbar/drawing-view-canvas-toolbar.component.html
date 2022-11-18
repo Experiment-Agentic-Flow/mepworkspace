@@ -1,4 +1,7 @@
 <div id="canvas-toolbar-controls" *ngIf="enableDetachedWindowSelect$ | async">
+  <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
+    <canvas-toolbar [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)"> </canvas-toolbar>
+  </div>
   <div class="control-section right-separator">
     <canvas-toolbar [tools]="nonTakeoffTools" (toolSelectedEvent)="onToolSelected($event)"> </canvas-toolbar>
   </div>

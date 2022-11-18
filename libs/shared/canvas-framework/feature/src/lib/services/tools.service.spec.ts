@@ -371,6 +371,21 @@ describe('ToolsService', () => {
       ]);
     });
 
+    it('should only include tools that work on detached if requested', () => {
+      stateService.enableManualCountTool$ = of(true);
+      stateService.enableLengthTool$ = of(true);
+      stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAreaTool$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
+
+      expect(tools).toEqual([
+        toolsProvider.area,
+        toolsProvider.pointGroup,
+        toolsProvider.connectedLine,
+      ]);
+    });
+
     it('should not include manual count if not enabled', () => {
       stateService.enableManualCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();

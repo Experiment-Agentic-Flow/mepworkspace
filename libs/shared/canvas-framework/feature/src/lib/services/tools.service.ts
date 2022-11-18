@@ -514,7 +514,10 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  getTakeoffTools() {
+  /**
+   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
+   */
+   getTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
     if (this.enableAreaTool) {
@@ -527,7 +530,7 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.connectedLine);
     }
     if (this.enableAutoCountTool) {
-      tools.push(this.toolsProvider.autoCount);
+      !detached && tools.push(this.toolsProvider.autoCount);
     }
 
     return tools;
