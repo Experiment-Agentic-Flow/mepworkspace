@@ -698,4 +698,21 @@ describe('ContentService', () => {
     expect((service as any).helpers.getViewDeletionUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.httpDelete).toHaveBeenCalledTimes(1);
   });
+
+  [
+    { discipline:"piping", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues: ["elbow"] },
+    { discipline:"piping", fitting:"saddle", expectedProperty:PropertyConstants.ProductType , expectedPropertyValues: ["saddle"] },
+ 
+    { discipline:"sheet metal", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["elbow"] },
+ 
+    { discipline:"sheet metal", fitting:"saddle", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["tee"] },
+ 
+  ].forEach((args) => {
+  it('getFittingFilter', async () => {
+
+
+    let fittingFilter = (service as any).getFittingFilter(args.fitting, args.discipline);
+    expect(fittingFilter.property).toEqual(args.expectedProperty)
+    expect(fittingFilter.values).toEqual(args.expectedPropertyValues)
+  });});
 });
