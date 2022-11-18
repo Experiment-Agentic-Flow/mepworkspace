@@ -20,7 +20,9 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'commandId' } as CanvasCommand]);
+    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
+    (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcutToolId' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -43,9 +45,19 @@ describe('DrawingViewCanvasToolbarComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should have not takeoff tools', () => {
-      expect(component.nonTakeoffTools).toContain({ id: 'commandId' } as CanvasCommand);
+    it('should have detached non-takeoff tools', () => {
+      expect(component.nonTakeoffTools).toContain({ id: 'nonTakeoffToolId' } as CanvasCommand);
       expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
+    });
+
+    it('should have detached mode tools', () => {
+      expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
+      expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
+    });
+
+    it('should have detached shortcut tools', () => {
+      expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
+      expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
     });
 
     [true, false].forEach((enableDetachedWindowSelect) => {
