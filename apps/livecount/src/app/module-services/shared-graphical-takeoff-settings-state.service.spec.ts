@@ -1,11 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import {
   defaultData,
   KEY_BINDING_ACTION,
@@ -14,9 +8,14 @@ import {
   verticalLength,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { environment } from '../../environments/environment';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { doesNotReject } from 'assert';
+import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
   let licenseFacadeStub;
@@ -116,9 +115,9 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       sharedUserSettingsFacadeStub.IsUserSettingsLoaded$ = of(true);
       const sharedUserSettingsDataAccessStateServiceStub = TestBed.inject(SharedUserSettingsDataAccessStateService);
       sharedUserSettingsDataAccessStateServiceStub.defaultKeyboardShortcuts$ = of(null);
-      
+
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-      
+
       subject.userSettings$.subscribe((data) => {
         const expectedData = { ...defaultData };
         expect(data).toEqual(expectedData);
@@ -138,7 +137,8 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         disconnect: 'g',
         uncount: 'shift',
         polar: 'ctrl',
-        undo: 'esc',
+        cancelRun: 'esc',
+        undo: 'ctrl+z',
         copy: 'ctrl+c',
         paste: 'ctrl+v',
         fitToWindow: 'ctrl+0',
@@ -164,7 +164,8 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         disconnect: 'g',
         uncount: 'shift',
         polar: 'ctrl',
-        undo: 'esc',
+        cancelRun: 'esc',
+        undo: 'ctrl+z',
         copy: 'ctrl+c',
         paste: 'ctrl+v',
         fitToWindow: 'ctrl+0',
@@ -195,7 +196,8 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         [KEY_BINDING_ACTION.disconnect]: 'g',
         [KEY_BINDING_ACTION.uncount]: 'shift',
         [KEY_BINDING_ACTION.polar]: 'ctrl',
-        [KEY_BINDING_ACTION.undo]: 'esc',
+        [KEY_BINDING_ACTION.cancelRun]: 'esc',
+        [KEY_BINDING_ACTION.undo]: 'ctrl+z',
         [KEY_BINDING_ACTION.copy]: 'ctrl+c',
         [KEY_BINDING_ACTION.paste]: 'ctrl+v',
         [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',

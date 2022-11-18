@@ -45,7 +45,8 @@ export class OrderListGridConfig {
   private getPagerConfig() {
     return {
       allowedPageSizes: this.allowedPageSizes,
-      showPageSizeSelector: true
+      showPageSizeSelector: true,
+      visible: true
     }
   }
 

@@ -264,6 +264,7 @@ export class FindToolbarHelper {
   }
 }
 */
+/*
 export class FindToolbarHelper extends ToolbarHelper {
   protected readonly _findItem: ToolbarItem;
   public findTextInputPlaceHolder: string;
@@ -279,16 +280,17 @@ export class FindToolbarHelper extends ToolbarHelper {
   protected _findItems = [
     new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
     new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-    new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
-    new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
+    new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.MatchCase, true),
+    new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.MatchWholeWord, true),
   ];
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
     super(translation, items);
 
-    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.Find);
+    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
 
 
     this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
   }
 }
+*/

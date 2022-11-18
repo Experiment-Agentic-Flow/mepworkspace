@@ -1,57 +1,58 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY
+} from '@hcworkspace/shared/canvas-framework/model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  TOOLS
+} from '@hcworkspace/shared/canvas-framework/util';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
   AnnotationUser,
   defaultKnownLength,
   DetachedMessage,
-  DrawingCompareConfig,
+  DrawingCompareConfig
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer,
+  AnnotationSerializer
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent,
+  AutoCountSearchResultComponent
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  SelectedMatch
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -59,12 +60,12 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
+import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
-import { MultiWindowService } from 'ngx-multi-window';
+import { HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -148,6 +149,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
+  navigationToolsDisabled$ = combineLatest([
+    this.stateService.selectedDrawing$,
+    this.canvasManager.loadedDrawingUrl$,
+  ]).pipe(
+    map(([selectedDrawing, loadedDrawingUrl]) => {
+      const disabled =
+        !selectedDrawing?.isDigitalDrawing ||
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+      return disabled;
+    })
+  );
+
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
@@ -227,6 +240,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
+    private annotationsService: AnnotationsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
@@ -804,7 +818,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      console.log('Measurement summary launched');
+      var fileName = 'fileName';
+
+      this.annotationsService.getMeasurementReportData(fileName).subscribe(
+        (data: Blob) => this.downloadExcelLink(data, fileName),
+        (error) => {
+          this.toastService.error(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+          );
+        },
+        () => {
+          this.toastService.success(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
+          );
+        }
+      );
+
       return;
     }
 
@@ -1142,7 +1171,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.activeCanvasService.isMultiPageRunInprogress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
-      this.processCommand(this.toolsProvider.connectedLine);
+      switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
+        case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+          this.processCommand(this.toolsProvider.pointGroup);
+          break;
+        }
+        case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+          this.processCommand(this.toolsProvider.connectedLine);
+          break;
+        }
+      }
     }
   }
 
@@ -1682,5 +1720,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
+  }
+
+  downloadExcelLink(response, fileName) {
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
   }
 }

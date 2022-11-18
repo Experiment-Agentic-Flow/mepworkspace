@@ -211,7 +211,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price labor unit column when split price labor unit ff is not enabled', () => {
+      it('should display price labor unit column when split price labor unit feature flag is not enabled', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
@@ -225,7 +225,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price unit column when split price labor unit ff is enabled', () => {
+      it('should display price unit column when split price labor unit feature flag is enabled', () => {
         isSplitPriceLaborEnabledSubject.next(true);
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
@@ -269,6 +269,30 @@ describe('Discovery NA Electrical Content Provider', () => {
             },
           ])
         );
+      });
+    });
+
+    describe('Result Filter Fields', () => {
+      let resultFilterFields;
+      beforeEach(() => {
+        translationLoaded = true;
+        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+        resultFilterFields = (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).resultFilterFields;
+      });
+
+      it('should configure "Manufacturer" to filter the search results', () => {
+        expect(resultFilterFields[0].fieldKey).toEqual('manufacturerName');
+        expect(resultFilterFields[0].fieldDescription).toEqual('manufacturer');
+      });
+
+      it('should configure "Size" to filter the search results', () => {
+        expect(resultFilterFields[1].fieldKey).toEqual('componentName');
+        expect(resultFilterFields[1].fieldDescription).toEqual('size');
+      });
+
+      it('should configure "Item Type" to filter the search results', () => {
+        expect(resultFilterFields[2].fieldKey).toEqual('productClass');
+        expect(resultFilterFields[2].fieldDescription).toEqual('itemType');
       });
     });
   });

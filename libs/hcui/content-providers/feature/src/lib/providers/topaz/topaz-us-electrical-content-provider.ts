@@ -119,7 +119,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
         allowSorting: true,
       },
       {
-        dataField: 'pricePerUnit',
+        dataField: isPriceLabourUnitEnabled ? 'priceQuantity' : 'pricePerUnit',
         caption: this.translocoService.translate(
           `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
         ),

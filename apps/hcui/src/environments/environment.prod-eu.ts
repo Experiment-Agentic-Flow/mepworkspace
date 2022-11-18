@@ -5,7 +5,6 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  assetURI: 'https://services.trimbleplatform.com/asset',
   production: true,
   type: 'prod',
   showToasts: true,
@@ -114,6 +113,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
+  measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',

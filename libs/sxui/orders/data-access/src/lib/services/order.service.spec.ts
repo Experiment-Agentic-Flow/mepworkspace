@@ -238,9 +238,12 @@ describe('OrderService', () => {
     });
   });
 
-  describe('getOrders', () => {
-    ['', '1'].forEach((projectId) => {
-      it('should get orders', () => {
+  describe('getOrderSummaries', () => {
+    [
+      { projectId: '', pageNumber: 2, pageSize: 20 },
+      { projectId: '1', pageNumber: 1, pageSize: 30 },
+    ].forEach((event) => {
+      it('should get orderSummaries with provided pageSize and pageNumber', () => {
         const config = TestBed.inject(OrdersDataAccessConfig);
         config.procurementOrderURI = 'http://procurementorderuri';
 
@@ -249,19 +252,38 @@ describe('OrderService', () => {
 
         const results = [];
 
-        if(projectId === ''){
-          subject.getOrders().subscribe((result) => results.push(result));
+        if(event.projectId === ''){
+          subject.getOrderSummaries(event.pageNumber, event.pageSize).subscribe((result) => results.push(result));
         } else {
-          subject.getOrders(projectId).subscribe((result) => results.push(result));
+          subject.getOrderSummaries(event.pageNumber, event.pageSize, event.projectId).subscribe((result) => results.push(result));
         }
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/order?projectId=${projectId}`);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
         request.flush(mockOrderViews);
 
         expect(results[0]).toEqual(mockOrderViews);
         expect(request.request.method).toEqual('GET');
-        expect(request.request.url).toEqual(`http://procurementorderuri/order?projectId=${projectId}`);
+        expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
       });
+    });
+
+    it('should get orderSummaries with default pageSize and pageNumber', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+
+      subject.getOrderSummaries().subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
+      request.flush(mockOrderViews);
+
+      expect(results[0]).toEqual(mockOrderViews);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
     });
   });
 
