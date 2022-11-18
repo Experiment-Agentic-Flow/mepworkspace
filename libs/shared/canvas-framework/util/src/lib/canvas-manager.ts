@@ -368,7 +368,7 @@ export class CanvasManager {
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
-      new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupTool(this.annotationQuantityProcessor, this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
@@ -1945,7 +1945,12 @@ export class CanvasManager {
 
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-        this.fitToViewport();
+
+        const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+        if (shouldChangeZoom) {
+          this.fitToViewport();
+        }
+
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }

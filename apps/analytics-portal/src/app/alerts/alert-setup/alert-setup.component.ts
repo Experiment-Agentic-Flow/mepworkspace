@@ -64,7 +64,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     public alertsService: AlertsService,
     public errorService: ErrorService,
     public filtersService: FiltersService,
-    public lifeCycleService: LifeCycleService,) {
+    public lifeCycleService: LifeCycleService)
+  {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }

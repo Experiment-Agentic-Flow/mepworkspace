@@ -924,7 +924,7 @@ describe('TakeoffComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffComponent);
     const component = fixture.componentInstance;
-    const mockData = { data: { groupType: 'a', groupId: 'b', takeoffId: 'c', takeoffItem: null, drawingCount: 1 } };
+    const mockData = { groupType: 'a', groupId: 'b', takeoffId: 'c', takeoffItem: null, drawingCount: 1 };
 
     // Act
     const result = component.createContinueRunArgs(mockData);
@@ -933,6 +933,7 @@ describe('TakeoffComponent', () => {
     // Assert
     expect(result.continuedRun).toBeTruthy();
     expect(result.runInfo).toEqual(mockData);
+    expect(result.groupType).toEqual(mockData.groupType);
   });
 
   it('createLinkedViewArgs() should return args', () => {
