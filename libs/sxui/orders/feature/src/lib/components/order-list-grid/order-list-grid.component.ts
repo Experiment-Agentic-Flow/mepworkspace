@@ -21,7 +21,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() orderSummaries: OrderViewModel[];
-  @Input() isProductNameVisible = true;
+  @Input() isProjectNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isBusy: boolean;
@@ -52,7 +52,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   removeProjectNameColumn(): void {
-    if(!this.isProductNameVisible) {
+    if(!this.isProjectNameVisible) {
       this.gridOptions.columns = this.gridOptions.columns
         .filter(column => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField);
     }
