@@ -6,6 +6,7 @@ import { LoadLabEqDbs, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, DuplicateLab
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import * as LabEqActions from './labeqdb.actions';
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -24,12 +25,12 @@ export class LabEqDbsFacade {
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
-  loadAllLabEqDbs(labEqType: LabEqType) {
-    this.store.dispatch(new LoadLabEqDbs(labEqType));
+  loadAllLabEqDbs() {
+    this.store.dispatch(LabEqActions.LoadLabEqDbs());
   }
 
   createLabEqDb(LabEqDb: LabEqDbDto) {
-    this.store.dispatch(new CreateLabEqDb(LabEqDb));
+    this.store.dispatch(LabEqActions.CreateLabEqDb({ payload: LabEqDb }));
   }
 
   // Reducer needs dto to merge updated w/ existing ones
@@ -73,11 +74,11 @@ export class LabEqDbsFacade {
     this.store.dispatch(new ClearDuplicatedLabEqDb());
   }
 
-  clearCreatedLabEqDb(){
+  clearCreatedLabEqDb() {
     this.store.dispatch(new ClearCreatedLabEqDb());
   }
 
-  clearUpdatedLabEqDb(){
+  clearUpdatedLabEqDb() {
     this.store.dispatch(new ClearUpdatedLabEqDb());
   }
 
