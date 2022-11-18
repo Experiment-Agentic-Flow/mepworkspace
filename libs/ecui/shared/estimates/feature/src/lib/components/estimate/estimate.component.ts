@@ -760,12 +760,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.estimateItemFacade.clearEstimateItemsState(); 
 
           this.setTakeoffCalculatorEstimateItem(estimateItem);
-          let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
-
-          knownWindowsList.forEach( tab =>{
-            this.multiWindowService.sendMessage(tab.id , 'estimateItemSelected', estimateItem);
-          });
-          
+          this.sendMessage('estimateItemSelected', estimateItem);
         }
       }
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -1909,6 +1904,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
           }
           this.linkVariablePending = false;
+          this.sendMessage("estimateAddedSuccessfully");
         }
       }, 1000);
     }
@@ -2813,12 +2809,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       localStorage.setItem("emptyItemSelected", "false");
     }
     else{
-      let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
-      knownWindowsList.forEach( tab =>{
-        this.multiWindowService.sendMessage(tab.id , 'emptyItemSelected', this.estimate);
-        localStorage.setItem("emptyItemSelected", "true");
-        localStorage.setItem("estimate",JSON.stringify(this.estimate));
-        localStorage.setItem("parentTabId",tab.id);
+      this.sendMessage('emptyItemSelected', this.estimate);
+      localStorage.setItem("emptyItemSelected", "true");
+      localStorage.setItem("estimate", JSON.stringify(this.estimate));
+      localStorage.setItem("parentTabId", this.multiWindowService.id);
       });
     }
 
@@ -3521,5 +3515,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
+  }
+
+  sendMessage(event: string, data?: any){
+    let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
+
+    knownWindowsList.forEach( tab =>{
+      this.multiWindowService.sendMessage(tab.id , event, data);
+    });
   }
 }
