@@ -5,7 +5,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
@@ -68,7 +67,7 @@ import {
   FilterItem,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
@@ -350,7 +349,6 @@ describe(CostLibraryComponent.name, () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
-        MatIconModule,
         ScrollingModule,
         HttpClientTestingModule,
         FormsModule,
@@ -398,18 +396,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
-    })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

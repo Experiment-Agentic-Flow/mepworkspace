@@ -3,7 +3,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { RowHeight, TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
 
@@ -102,7 +101,6 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     CommonModule,
     RouterModule,
     FormsModule,
-    MatIconModule,
     DragDropModule,
     UiCommonModule,
     UtilsCommonModule,

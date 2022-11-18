@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
@@ -112,7 +111,6 @@ describe('EstimatesComponent', () => {
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          MatIconModule,
           UiCommonModule,
           UtilsCommonModule,
           TranslocoTestingModule,
