@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { Observable, of } from 'rxjs';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
@@ -10,10 +10,7 @@ export class LoginOrchestrationStateService extends StateService {
 
   license$: Observable<any>;
 
-  constructor(
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
-  ) {
+  constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
     this.customer$ = this.customerFacade.customer$;
     this.license$ = this.licenseFacade.license$;

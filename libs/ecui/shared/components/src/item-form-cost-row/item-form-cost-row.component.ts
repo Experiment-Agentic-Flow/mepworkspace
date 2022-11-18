@@ -209,8 +209,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                         this.setUpProdUnits(logic);
                     } else if (isCode) {
-                        // TODO: Remove when not needed
-                        // logic.disabled = true;
+                      logic.setUpCrews(this.itemRow.collections.crews);
                     }
                     
                     // we are definitly not showing placeholders anymore.  It is just cluttered looking.  Tim agrees.
@@ -436,7 +435,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 // this caches the columsn that get build by costtype so we don't have to do it every time
 class ItemFormCostRowColumns {
     // order appropriate for CL material
-    static genericColInfos1 = [
+    static genericColInfosCostLibMat = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversion"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unit"), "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
@@ -447,17 +446,17 @@ class ItemFormCostRowColumns {
     ];
 
     // order appropriate for the CL rest
-    static genericColInfos2 = [
+    static genericColInfosCostLib = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
     ];
 
     // order appropriate for estimate material
-    static genericColInfos3 = [
+    static genericColInfosEstMat = [
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversion"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unit"), "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
@@ -479,7 +478,7 @@ class ItemFormCostRowColumns {
     ];
 
     // order appropriate for the estimate rest
-    static genericColInfos4 = [
+    static genericColInfosEst = [
       //{ "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversion"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
@@ -490,7 +489,7 @@ class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -508,10 +507,10 @@ class ItemFormCostRowColumns {
   static languageChanged() {
         ItemFormCostRowColumns.mapCostTypesToColumnsCache = new Map<string, any[]>();
 
-        ItemFormCostRowColumns.genericColInfos1.forEach(ci => ci.fieldDisplayName = "");
-        ItemFormCostRowColumns.genericColInfos2.forEach(ci => ci.fieldDisplayName = "");
-        ItemFormCostRowColumns.genericColInfos3.forEach(ci => ci.fieldDisplayName = "");
-        ItemFormCostRowColumns.genericColInfos4.forEach(ci => ci.fieldDisplayName = "");
+        ItemFormCostRowColumns.genericColInfosCostLibMat.forEach(ci => ci.fieldDisplayName = "");
+        ItemFormCostRowColumns.genericColInfosCostLib.forEach(ci => ci.fieldDisplayName = "");
+        ItemFormCostRowColumns.genericColInfosEstMat.forEach(ci => ci.fieldDisplayName = "");
+        ItemFormCostRowColumns.genericColInfosEst.forEach(ci => ci.fieldDisplayName = "");
 
     }
 
@@ -527,14 +526,14 @@ class ItemFormCostRowColumns {
 
         let genericColInfos;
         if (itemRow.item instanceof CLItem) {
-            ItemFormCostRowColumns.genericColInfos2.forEach(ci => ci.fieldDisplayName = "");
-            genericColInfos = ItemFormCostRowColumns.genericColInfos2;
+            ItemFormCostRowColumns.genericColInfosCostLib.forEach(ci => ci.fieldDisplayName = "");
+            genericColInfos = ItemFormCostRowColumns.genericColInfosCostLib;
               if (ItemFormCostRowColumns.isMaterialCostType(costType))
-                  genericColInfos = ItemFormCostRowColumns.genericColInfos1;
+                  genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibMat;
           } else {
-              genericColInfos = ItemFormCostRowColumns.genericColInfos4;
+              genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
               if (ItemFormCostRowColumns.isMaterialCostType(costType))
-                  genericColInfos = ItemFormCostRowColumns.genericColInfos3;
+                  genericColInfos = ItemFormCostRowColumns.genericColInfosEstMat;
           }
 
         columnInfos = [];
@@ -574,7 +573,7 @@ class ItemFormCostRowColumns {
 
     // we actually do need to know this so we can show fields in the order that is normal for Material
     static isMaterialCostType(costType: CostType): boolean {
-        return FlagField.testFlag(costType.conversionFlags, CostTypeFlags.ConversionZeroIsOne); //costType.iconName == CostType.iconNames.Material;
+        return costType.costCategory === CostCategory.Material;
     }
 }
 

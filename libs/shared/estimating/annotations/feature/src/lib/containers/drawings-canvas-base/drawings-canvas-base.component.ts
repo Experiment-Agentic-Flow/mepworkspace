@@ -1,5 +1,23 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY
+} from '@hcworkspace/shared/canvas-framework/model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  TOOLS
+} from '@hcworkspace/shared/canvas-framework/util';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -7,51 +25,34 @@ import {
   AnnotationUser,
   defaultKnownLength,
   DetachedMessage,
-  DrawingCompareConfig,
+  DrawingCompareConfig
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer,
+  AnnotationSerializer
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent,
+  AutoCountSearchResultComponent
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  SelectedMatch
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -59,12 +60,11 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
+import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
-import { MultiWindowService } from 'ngx-multi-window';
 import { HttpHeaders } from '@angular/common/http';
 
 @Component({
@@ -1171,7 +1171,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.activeCanvasService.isMultiPageRunInprogress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
-      this.processCommand(this.toolsProvider.connectedLine);
+      switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
+        case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+          this.processCommand(this.toolsProvider.pointGroup);
+          break;
+        }
+        case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+          this.processCommand(this.toolsProvider.connectedLine);
+          break;
+        }
+      }
     }
   }
 

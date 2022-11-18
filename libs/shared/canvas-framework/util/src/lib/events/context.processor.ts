@@ -106,6 +106,7 @@ export class ContextProcessor {
       case GROUP_TYPE.connectedLine:
         return contextInfo.runLength >= 3;
       case GROUP_TYPE.pointGroup:
+        return contextInfo.runLength > 0;
       default:
         return false;
     }
