@@ -1,5 +1,5 @@
 import * as HcuiProjectsActions from './projects.actions';
-import { ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {

@@ -1,19 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { hot } from 'jasmine-marbles';
-import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
-import { of } from 'rxjs';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { environment } from '../../environments/environment';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { MockService } from 'ng-mocks';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -27,7 +28,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       featureFlagData$: of(),
     };
     const sharedGraphicalTakeoffSettingsStateService = <any>{
-      userSettings$: of('')
+      userSettings$: of(''),
     };
     const stylesFacadeStub = {};
     const layersFacadeStub = {
@@ -35,10 +36,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     };
     drawingFacade = {
       selectedDrawing$: of(),
-      previousDrawing() { },
-      nextDrawing() { },
-      selectPreviouslySelectedDrawing() { },
-      selectNextSelectedDrawing() { },
+      previousDrawing() {},
+      nextDrawing() {},
+      selectPreviouslySelectedDrawing() {},
+      selectNextSelectedDrawing() {},
     };
 
     TestBed.configureTestingModule({
@@ -46,7 +47,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         SharedCanvasFrameworkFeatureStateService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: SharedGraphicalTakeoffSettingsStateService, useFactory: () => sharedGraphicalTakeoffSettingsStateService },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+        },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacade },
@@ -294,7 +298,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
       })
     );
-
   });
 
   it('should call the nextDrawing on the DrawingsFacade when selectNextDrawing is called', () => {
@@ -361,10 +364,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -388,15 +391,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
-      const emits = [];
+      const emits: Partial<ToolStyle>[] = [];
       sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -432,10 +435,10 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
       spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -459,15 +462,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
-      const emits = [];
+      const emits: Partial<ToolStyle>[] = [];
       sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
 
       expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
       expect(emits[0]).toEqual({
-        fill: 'red',
-        stroke: 'blue',
+        baseFill: 'red',
+        baseStroke: 'blue',
         strokeWidth: 1,
-        vertexStroke: 'green',
+        baseVertexStroke: 'green',
         highlighterColor: 'yellow',
         highlighterWidth: 2,
         linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
@@ -515,15 +518,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
 
       const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
 
-      const emits = [];
+      const emits: Partial<ToolStyle>[] = [];
       sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
 
       expect(canvasStyleMapper.mapToCanvasProperties).not.toHaveBeenCalled();
       expect(emits[0]).toEqual({
-        stroke: '#084a91',
+        baseStroke: '#084a91',
         strokeWidth: 3,
-        vertexStroke: '#084a91',
-        fill: '#084a91',
+        baseVertexStroke: '#084a91',
+        baseFill: '#084a91',
         linePattern: { name: 'Solid', strokeDashArray: null },
         styleId: 'default',
       });
@@ -533,7 +536,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('canvasSettings$', () => {
     it(`should provide value default value`, () => {
       const value = <any>{ canvasSettings: {} };
-      const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService) as SharedGraphicalTakeoffSettingsStateService;
+      const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       sharedGraphicalTakeoffSettingsStateService.userSettings$ = hot('a', { a: { value } });
       const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
       expect(subject.canvasSettings$).toBeObservable(hot('a', { a: defaultData.canvasSettings }));

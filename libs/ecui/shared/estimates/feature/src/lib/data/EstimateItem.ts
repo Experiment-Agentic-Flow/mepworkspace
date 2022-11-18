@@ -21,7 +21,7 @@ import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
-import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
@@ -922,11 +922,11 @@ export class EstimateItem extends EstimateItemBase {
     // }
 
     static composeCostItemFieldName(
-        costItemOrType: CostItem | CostType,
+        costItemOrType: CostItem | CostType | {code: string, costCategory: string | CostCategory },
         fieldName: string,
         costCenter?: {id: string, name: string}
     ): string {
-        let costType: CostType;
+        let costType: CostType | {code: string, costCategory: string | CostCategory };
         if (costItemOrType instanceof CostItem)
             costType = costItemOrType.costType;
         else
@@ -2922,6 +2922,9 @@ export class EstimateItem extends EstimateItemBase {
         
         if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
           members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
+
+        if ( ! (estimate && estimate.enableRateTables))
+          members = members.filter(f => ! EstimateItem.isCostItemFieldName(f.fieldName, CostItem.nameof("code")));
 
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it

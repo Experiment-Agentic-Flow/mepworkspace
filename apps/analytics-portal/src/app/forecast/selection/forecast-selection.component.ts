@@ -33,7 +33,7 @@ import { CommodityList } from "./temp-commodity-list";
 })
 
 export class ForecastSelectionComponent implements OnInit, OnDestroy {
-    @Output() embedReport: EventEmitter<EmbedReportViewModel> = new EventEmitter();
+    @Output() embedReport: EventEmitter<ForecastRequestModel> = new EventEmitter();
 
     public forecastReq: ForecastRequestModel = new ForecastRequestModel();
     public forecastForm: FormGroup;
@@ -53,7 +53,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
             // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
             forecastProductOrCommodity: new FormControl(null, [Validators.required]),
             forecastDateRange: new FormControl(
-                [new Date(moment().subtract(10, 'years').format('YYYY-MM-DD')), new Date(moment().format('YYYY-MM-DD'))],
+                [new Date('2016-06-02'), new Date(moment().format('YYYY-MM-DD'))],
                 [Validators.required]),
             forecastPredictionRange: new FormControl(null, [Validators.required])
         });
@@ -68,15 +68,13 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
-        this.forecastReq.predictionRange = Number(this.forecastForm.value.forecastPredictionRange);
+        this.forecastReq.predictionRange = this.forecastForm.value.forecastPredictionRange;
 
-        this.reportService.getCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
-            this.embedReport.emit(res);
-        });
+        this.embedReport.emit(this.forecastReq);
     }
 
     validateDateRange(event: Date[]): void {
-        if(moment(event[1]).diff(event[0], 'days') < 7 || event[1] > new Date()) {
+        if(moment(event[1]).diff(event[0], 'days') < 120 || event[1] > new Date()) {
             this.validDateRange = false;
         }
         else {

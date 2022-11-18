@@ -7,6 +7,7 @@ import {
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -21,6 +22,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   ObjectUtils,
@@ -34,7 +36,7 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -77,7 +79,6 @@ import DimensionLineTool from './tools/dimension-line';
 import HighlighterTool from './tools/highlighter';
 import HighlighterLineTool from './tools/highlighter-line';
 import LinkedViewTool from './tools/linked-view';
-import PaintBrushTool from './tools/paint-brush';
 import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
@@ -94,7 +95,7 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl: Subject<string> = new Subject<string>();
+  private loadedDrawingUrl = new BehaviorSubject<string>(null);
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
   private pasteInProgress = false;
@@ -106,6 +107,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
@@ -361,15 +363,12 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
     this.panZoomEventsHandler.bindPanZoomEvents();
 
-    //tools
-    PaintBrushTool.bindToolBrush(this.dataSerializer);
-
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
-      new RectangleWorkspaceTool(this.utilities),
-      new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
+      new PointGroupTool(this.annotationQuantityProcessor, this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
@@ -382,7 +381,7 @@ export class CanvasManager {
       ),
       new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
       new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
-      new HighlighterTool(this.dataSerializer),
+      new HighlighterTool(this.annotationObjectStyler, this.dataSerializer),
       new PatternSearchTool(
         this.patternUtils,
         this.toastService,
@@ -415,6 +414,9 @@ export class CanvasManager {
 
   teardown() {
     this.activeCanvasService.resetInitializedCanvasManager();
+    this.loadedDrawingUrl.next(null);
+
+    this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
 
@@ -761,6 +763,8 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
   }
 
@@ -1009,7 +1013,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
   }
 
-  changeToolProperties(properties: any) {
+  changeToolProperties(properties: Partial<ToolStyle>) {
     ActiveTool.changeProperties(properties);
   }
 

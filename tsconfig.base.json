@@ -149,6 +149,9 @@
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
+      "@hcworkspace/shared/application/login-orchestration/data-access": [
+        "libs/shared/application/login-orchestration/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
@@ -274,9 +277,6 @@
       "@hcworkspace/shared/legacy/ui-common": ["libs/shared/legacy/ui-common/src/index.ts"],
       "@hcworkspace/shared/legacy/util": ["libs/shared/legacy/util/src/index.ts"],
       "@hcworkspace/shared/legacy/utils-common": ["libs/shared/legacy/utils-common/src/index.ts"],
-      "@hcworkspace/shared/login-orchestration/data-access": [
-        "libs/shared/login-orchestration/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
       "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],
@@ -288,6 +288,9 @@
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
@@ -299,10 +302,6 @@
         "libs/shared/platform/user-settings/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
-      "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
-      "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
-      "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
-      "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
@@ -321,6 +320,7 @@
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
+      "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],

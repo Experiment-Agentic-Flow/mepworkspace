@@ -10,7 +10,7 @@
           <div *ngIf="true" class="text-input-wrapper">
             <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
               [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-              [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true"
+              [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
               [backgroundColor]="'white'" [divWidth]="'300px'">
             </text-input>

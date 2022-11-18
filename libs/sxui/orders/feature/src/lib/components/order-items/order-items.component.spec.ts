@@ -133,6 +133,7 @@ describe('OrderItemsComponent', () => {
       order$: EMPTY,
       isSyncOrderSuccess$: EMPTY,
       isSyncOrderFailure$: EMPTY,
+      activeOrderLines$: EMPTY,
       deleteOrderLine: () => {},
       orderLineQuantityUpdated: () => {},
       syncOrder: () => {},
@@ -576,6 +577,7 @@ describe('OrderItemsComponent', () => {
         .withArgs('ordersGrid.saveOrderQuantityUpdateFailed' as any)
         .and.returnValue(<any>'saveOrderQuantityUpdateFailed');
     });
+
     it('should call orderQuantityUpdated when the quantity cell is edited', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
@@ -820,7 +822,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
       ] as OrderLineViewModel[];
 
@@ -829,11 +831,7 @@ describe('OrderItemsComponent', () => {
       component.syncOrder();
       fixture.detectChanges();
 
-      expect(toastService.error).toHaveBeenCalledWith(
-        'The price of item is 0. Please remove this item.',
-        null,
-        3000
-      );
+      expect(toastService.error).toHaveBeenCalledWith('The price of item is 0. Please remove this item.', null, 3000);
     });
 
     it('should display the error-toast message when order contains items with invalid price', () => {
@@ -860,7 +858,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 10,
           uom: 1,
-          costCode: 'cost-codte-1'
+          costCode: 'cost-codte-1',
         },
         {
           bomLineId: 'bom-line-id-2',
@@ -876,7 +874,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 0,
           unitPrice: 20,
           uom: 2,
-          costCode: 'cost-codte-2'
+          costCode: 'cost-codte-2',
         },
       ] as OrderLineViewModel[];
 
@@ -973,6 +971,7 @@ describe('OrderItemsComponent', () => {
       { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel },
       { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
       { order: { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel },
+      { order: { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
     ].forEach((testData) => {
       it(`should not be visible when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -990,16 +989,38 @@ describe('OrderItemsComponent', () => {
       });
     });
 
-    it(`should be visible when the order is digital with changes pending status`, () => {
+    [
+      { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel },
+      { order: { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel },
+    ].forEach((testData) => {
+      it(`should be visible when the order is digital with ${testData.order.status}`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('orders.orderItems.acceptAllChanges', undefined, 'en')
+          .and.returnValue('Accept all changes');
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
+          .nativeElement as HTMLButtonElement;
+        expect(btnAcceptAllChanges).not.toBeNull();
+        expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
+      });
+    });
+
+    it(`should be disabled when there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
-
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('orders.orderItems.acceptAllChanges', undefined, 'en')
-        .and.returnValue('Accept all changes');
+      ordersFacade.orderLines$ = of([
+        { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
+      ] as OrderLineViewModel[]);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
@@ -1007,13 +1028,12 @@ describe('OrderItemsComponent', () => {
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
         .nativeElement as HTMLButtonElement;
-      expect(btnAcceptAllChanges).not.toBeNull();
-      expect(btnAcceptAllChanges.textContent).toContain('Accept all changes');
+      expect(btnAcceptAllChanges.disabled).toBeTrue();
     });
 
-    it(`should be disabled when there is no order line with resolution changes pending`, () => {
+    it(`should be disabled when status is resubmitted`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+      ordersFacade.order$ = of({ isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel);
       ordersFacade.orderLines$ = of([
         { id: 'id-1', quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 },
       ] as OrderLineViewModel[]);
@@ -1270,7 +1290,7 @@ describe('OrderItemsComponent', () => {
   describe('Order Totals', () => {
     beforeEach(() => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of([
+      ordersFacade.activeOrderLines$ = of([
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -1278,6 +1298,7 @@ describe('OrderItemsComponent', () => {
           currency: 'USD',
           description: 'description-1',
           id: 'id-1',
+          isDeleted: false,
           manufacturer: 'manufacturer-1',
           orderId: 'order-id-1',
           quantity: 10,
@@ -1293,6 +1314,7 @@ describe('OrderItemsComponent', () => {
           currency: 'USD',
           description: 'description-2',
           id: 'id-2',
+          isDeleted: false,
           manufacturer: 'manufacturer-2',
           orderId: 'order-id-2',
           quantity: 20,
@@ -1317,6 +1339,21 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
       expect(totalOrderQuantity.innerText).toEqual('30.00');
+    });
+
+    it('should return zero if activeOrderLines have no items', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.activeOrderLines$ = of([]);
+
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component['calculateOrderTotal']('quantity');
+      const totalOrderQuantity = fixture.debugElement.query(By.css('#order-total-quantity .order-total-value'))
+        .nativeElement as HTMLLabelElement;
+
+      expect(totalOrderQuantity.innerText).toEqual('0.00');
     });
   });
 
@@ -1346,6 +1383,83 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onRowUpdated({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('Preventing focus loss after cell editing', () => {
+    let mepGrid: MEPGridComponent;
+    let event: any;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      event = <any>{
+        rowIndex: 1,
+        column: {
+          allowEditing: true,
+        },
+        columnIndex: 1,
+      };
+      mepGrid = (<any>{
+        dxGrid: {
+          instance: {
+            beginUpdate: () => {},
+            endUpdate: () => {},
+            columnOption: (id: string, optionName: string, optionValue: string) => {},
+            getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+            focus: jasmine.createSpy('focus'),
+          },
+        },
+      }) as MEPGridComponent;
+      component.setGridInitialization = mepGrid;
+    });
+
+    it('should focus the selected cell after clicking it', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      grid.gridOptions.onCellClick(event);
+
+      expect(mepGrid.dxGrid.instance.focus).toHaveBeenCalled();
+    });
+
+    [
+      { rowIndex: -1, column: { allowEditing: true }, columnIndex: 1 } as any,
+      { rowIndex: -1, column: { allowEditing: false }, columnIndex: 1 } as any,
+    ].forEach((event) => {
+      it('should not focus when there is not selected row in the grid', () => {
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+        grid.gridOptions.onCellClick(event);
+
+        expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+        expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not focus when it is not an editable cell', () => {
+      event.rowIndex = 1;
+      event.column.allowEditing = false;
+      event.columnIndex = 1;
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      grid.gridOptions.onCellClick(event);
+
+      expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
+
+    it('should not focus when it is clicked outside the grid', () => {
+      event.rowIndex = null;
+      event.column.allowEditing = null;
+      event.columnIndex = null;
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      grid.gridOptions.onCellClick(event);
+
+      expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+      expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
     });
   });
 
@@ -1379,12 +1493,14 @@ describe('OrderItemsComponent', () => {
       { isDigital: true, status: OrderStatusEnum.Ordered } as OrderViewModel,
       { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel,
       { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel,
       { isDigital: true, status: OrderStatusEnum.Declined } as OrderViewModel,
       { isDigital: false, status: OrderStatusEnum.Draft } as OrderViewModel,
       { isDigital: false, status: OrderStatusEnum.Ordered } as OrderViewModel,
       { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel,
       { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel,
       { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel,
+      { isDigital: false, status: OrderStatusEnum.Resubmitted } as OrderViewModel,
     ].forEach((order) => {
       it(`should not set text decoration of all columns of the order item that has supplier quantity greater than zero and the order is ${
         order.isDigital ? 'digital' : 'non digital'
@@ -1400,12 +1516,18 @@ describe('OrderItemsComponent', () => {
       });
     });
 
-    it('should set text decoration to line-through of all columns of the order item that has zero supplier quantity and the order is digital in changes pending', () => {
-      component.order = { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel;
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onRowPrepared(event);
+    [
+      { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel,
+      { isDigital: true, status: OrderStatusEnum.Resubmitted } as OrderViewModel,
+    ].forEach((order) => {
+      it(`should set text decoration to line-through of all columns of the order item that has zero supplier quantity and the order is digital in ${order.status}`, () => {
+        component.order = order;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onRowPrepared(event);
 
-      expect(event.rowElement.children[0].style.textDecoration).toEqual('line-through');
+        expect(event.rowElement.children[0].style.textDecoration).toEqual('line-through');
+      });
     });
   });
 
@@ -1454,6 +1576,7 @@ describe('OrderItemsComponent', () => {
         [
           { isDigital: true, status: OrderStatusEnum.Submitted },
           { isDigital: true, status: OrderStatusEnum.ChangesPending },
+          { isDigital: true, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1504,6 +1627,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1583,6 +1707,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1660,6 +1785,7 @@ describe('OrderItemsComponent', () => {
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
           { isDigital: false, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Resubmitted },
         ] as OrderViewModel[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {

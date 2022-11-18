@@ -9,6 +9,7 @@ export enum KEY_BINDING_ACTION {
   uncount = 'uncount',
   polar = 'polar',
   undo = 'undo',
+  cancelRun = 'cancelRun',
   copy = 'copy',
   paste = 'paste',
   fitToWindow = 'fitToWindow',
