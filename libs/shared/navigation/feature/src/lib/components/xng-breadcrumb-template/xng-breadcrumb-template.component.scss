@@ -1,6 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
-a {
+
+a:not([href]):not([tabindex]) {
+  text-decoration: none;
   color: #0063A3;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .breadcrumb {

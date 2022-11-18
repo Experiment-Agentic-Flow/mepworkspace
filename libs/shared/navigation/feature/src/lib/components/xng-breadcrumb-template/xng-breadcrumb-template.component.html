@@ -1,11 +1,24 @@
-<div *ngIf="breadCrumbs?.length > 0">
-  <span *ngFor="let breadCrumb of breadCrumbs; let firstItem = first; let lastItem = last">
-    <span *ngIf="!lastItem">
-      <a class="breadcrumb" [class]="firstItem ? 'first-breadcrumb' : ''" href="{{ breadCrumb.path }}">{{
-        breadCrumb.name
-      }}</a>
-      <span class="separator">></span>
+<ng-container *transloco="let t; read: 'leftNavigation'">
+  <div *ngIf="breadCrumbs?.length > 0">
+    <span *ngFor="let breadCrumb of breadCrumbs; let firstItem = first; let lastItem = last">
+      <ng-container *ngIf="
+          breadCrumb.routeTranslationKey != null ? t(breadCrumb.routeTranslationKey) : breadCrumb.name;
+          let breadcrumbText
+        ">
+        <span>
+          <a *ngIf="!lastItem && breadCrumb.path != null; else noLink"
+            [class]="firstItem ? ' breadcrumb first-breadcrumb' : 'breadcrumb'"
+            (click)="breadcrumbNavigateTo(breadCrumb.path)">
+            {{ breadcrumbText }}
+          </a>
+          <ng-template #noLink>
+            <span [class]="lastItem ? 'breadcrumb last-breadcrumb' : 'breadcrumb'">
+              {{ breadcrumbText }}
+            </span>
+          </ng-template>
+          <span *ngIf="!lastItem" class="separator">></span>
+        </span>
+      </ng-container>
     </span>
-    <span *ngIf="lastItem" class="breadcrumb last-breadcrumb">{{ breadCrumb.name }}</span>
-  </span>
-</div>
+  </div>
+</ng-container>
