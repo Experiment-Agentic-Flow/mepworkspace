@@ -13,6 +13,7 @@ import {
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   LinkType,
   MultiPageRunInfo,
@@ -2541,12 +2542,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('drawingLoadedCallback', () => {
-      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set', () => {
-        component.activeDrawing = <any>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
+      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2557,13 +2559,45 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
       });
 
-      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
-        component.activeDrawing = <any>{ id: 'drawing-id' };
+      it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
-          revisionId: 'drawing-id',
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+          revisionId: 'drawing-id-1',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup
         });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+        } as CanvasCallback);
+
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+      });
+
+      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id' };
+
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+          revisionId: 'drawing-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+        });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+        } as CanvasCallback);
+
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
+
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
         component.onNotifyUser({

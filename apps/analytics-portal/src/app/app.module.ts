@@ -93,6 +93,7 @@ import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component'
 import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
 import { ForecastComponent } from './forecast/forecast.component';
 import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
+import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 
 @NgModule({
   declarations: [
@@ -139,7 +140,8 @@ import { ForecastSelectionComponent } from './forecast/selection/forecast-select
     AlertSetupComponent,
     AlertsReportComponent,
     ForecastComponent,
-    ForecastSelectionComponent
+    ForecastSelectionComponent,
+    ForecastReportComponent
   ],
   imports: [
     AccordionModule.forRoot(),

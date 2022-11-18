@@ -63,7 +63,10 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)",
-    "priceUnit": "Price Unit"
+    "priceUnit": "Price Unit",
+    "rectangular": "Rectangular",
+    "round": "Round",
+    "itemDescription": "Item Description"
   },
   "favorites": {
     "providerName": "Favorites",
