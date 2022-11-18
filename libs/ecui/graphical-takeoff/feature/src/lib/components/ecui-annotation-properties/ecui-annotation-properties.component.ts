@@ -49,6 +49,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   parentTabId: string;
   estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
+  showLoader = false;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
   showAnnotationDetails = false;
@@ -153,6 +154,9 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       if(value.event === "emptyItemSelected"){
         this.onEmptyEstimateItemSelected(value);
       }
+      if(value.event === "estimateAddedSuccessfully"){
+        this.showLoader = false;
+      }
     });
     
     let isEmptyEstimateItemSelected = JSON.parse(localStorage.getItem("emptyItemSelected"));
@@ -231,6 +235,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   addEstimateItem() {
     this.showItemPicker = false;
     this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
+    this.showLoader = true;
   }
 
   onEmptyEstimateItemSelected(value?: Message){
