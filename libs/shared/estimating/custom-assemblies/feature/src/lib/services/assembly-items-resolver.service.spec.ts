@@ -64,7 +64,7 @@ describe('AssemblyItemsResolverService', () =>{
     const service = TestBed.inject(AssemblyItemsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(loadAssemblyItemsSpy).toHaveBeenCalled();
+    expect(loadAssemblyItemsSpy).toHaveBeenCalledWith("10");
   });
 
   it('should not call loadAssemblyItems on the projects facade when selectedAssembly$ is null', () => {
