@@ -65,7 +65,7 @@ describe('OrderListGridComponent', () => {
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
-      orders$: EMPTY,
+      orderSummaries$: EMPTY,
       orderLines$: EMPTY,
       isLoadOrder$: EMPTY,
       orderIds$: EMPTY,

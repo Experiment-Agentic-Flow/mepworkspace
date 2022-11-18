@@ -1,22 +1,17 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-xng-breadcrumb-template',
   templateUrl: './xng-breadcrumb-template.component.html',
   styleUrls: ['./xng-breadcrumb-template.component.scss'],
 })
-export class XngBreadcrumbTemplateComponent implements OnInit, OnDestroy {
-  constructor(private translocoService: TranslocoService) {}
+export class XngBreadcrumbTemplateComponent {
+  constructor(private router: Router) {}
 
   @Input() breadCrumbs: any;
 
-  ngOnInit(): void {
-    if (this.breadCrumbs != null && this.breadCrumbs.length > 0) {
-      const projectsText = this.translocoService.translate('leftNavigation.projects');
-      this.breadCrumbs[0].name = projectsText;
-    }
+  breadcrumbNavigateTo(url: string) {
+    this.router.navigate([url]);
   }
-
-  ngOnDestroy(): void {}
 }
