@@ -181,5 +181,11 @@
       "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle",
       "deleteWarning": "Vous ne pouvez pas supprimer un point lié à une exécution sur un autre dessin"
     }
+  },
+  "measurementSummary": {
+    "toast": {
+      "completeMsg": "L'aperçu des mesures a été téléchargé avec succès",
+      "errorNotification": "[Failed to download the measurement summary]"
+    }
   }
 }

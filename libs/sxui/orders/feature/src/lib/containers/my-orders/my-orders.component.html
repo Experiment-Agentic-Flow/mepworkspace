@@ -1,5 +1,5 @@
 <div class="my-orders-container" *transloco="'orders'">
   <div class="order-list-grid-container">
-    <mep-sxui-order-list-grid [orders]="orders"></mep-sxui-order-list-grid>
+    <mep-sxui-order-list-grid [orderSummaries]="orderSummaries$ | async"></mep-sxui-order-list-grid>
   </div>
 </div>

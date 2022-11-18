@@ -3,15 +3,14 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { BreadcrumbRoutingResolverService } from './breadcrumb-resolver.service';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BreadcrumbData } from '../models/breadcrumb-data';
+import { BreadcrumbTakeoffRoutingResolverService } from './breadcrumb-takeoff-resolver.service';
+import { BreadcrumbData } from '@hcworkspace/hcui/estimates/feature';
 
-describe('BreadcrumbRoutingResolverService', () => {
-  let subject: BreadcrumbRoutingResolverService;
-  let actions$: Observable<any> = <any>{};
+describe('BreadcrumbTakeoffRoutingResolverService', () => {
+  let subject: BreadcrumbTakeoffRoutingResolverService;
 
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
@@ -23,13 +22,13 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        BreadcrumbRoutingResolverService,
+        BreadcrumbTakeoffRoutingResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useValue: stateService },
       ],
     });
 
-    subject = TestBed.inject(BreadcrumbRoutingResolverService);
+    subject = TestBed.inject(BreadcrumbTakeoffRoutingResolverService);
   });
 
   it('should load the list of breadcrumbs', () => {
@@ -41,6 +40,7 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     const project: ProjectResponse = <any>{
       id: 'projectId',
+      name: 'Project Name',
     };
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedProject$ = of(project);
@@ -53,12 +53,18 @@ describe('BreadcrumbRoutingResolverService', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
-        name: 'Projects',
         path: '/projects',
+        routeTranslationKey: 'projects',
       },
       {
         name: project.name,
         path: `${project.id}/estimates`,
+      },
+      {
+        name: `${estimate.name}`,
+      },
+      {
+        routeTranslationKey: 'takeoff',
       },
     ];
 

@@ -46,59 +46,59 @@ namespace MEP.automation.project.Pages
     private IReadOnlyCollection<IWebElement> _inviteEmail => WebDriver.FindElements(_byInviteEmail);
 
     // *********************************                   Methods                       *****************************************************
-    public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
+    public void ClickCancelButton() => ActionsHelper.Click(() => _cancelButton);
 
-    public void ClickInviteEmailClear() => ActionsHelper.Click(_inviteEmailClear);
+    public void ClickInviteEmailClear() => ActionsHelper.Click(() => _inviteEmailClear);
 
-    public void ClickName() => ActionsHelper.Click(_name);
+    public void ClickName() => ActionsHelper.Click(() => _name);
 
-    public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
+    public void ClickSaveButton() => ActionsHelper.Click(() => _saveButton);
 
-    public void EditAccountId(string accountId) => ActionsHelper.ClearAndSendKeys(_accountId, accountId);
+    public void EditAccountId(string accountId) => ActionsHelper.ClearAndSendKeys(() => _accountId, accountId);
 
-    public void EditAddress(string address) => ActionsHelper.ClearAndSendKeys(_address, address);
+    public void EditAddress(string address) => ActionsHelper.ClearAndSendKeys(() => _address, address);
 
-    public void EditDescription(string description) => ActionsHelper.ClearAndSendKeys(_description, description);
+    public void EditDescription(string description) => ActionsHelper.ClearAndSendKeys(() => _description, description);
 
-    public void EditEndDate(string endDate) => ActionsHelper.ClearAndSendKeys(_endDate, endDate);
+    public void EditEndDate(string endDate) => ActionsHelper.ClearAndSendKeys(() => _endDate, endDate);
 
-    public void EditEstimator(string estimator) => ActionsHelper.ClearAndSendKeys(_estimator, estimator);
+    public void EditEstimator(string estimator) => ActionsHelper.ClearAndSendKeys(() => _estimator, estimator);
 
-    public void EditInternalProjectId(string internalProjectId) => ActionsHelper.ClearAndSendKeys(_internalProjectId, internalProjectId);
+    public void EditInternalProjectId(string internalProjectId) => ActionsHelper.ClearAndSendKeys(() => _internalProjectId, internalProjectId);
 
     public void EditInviteEmail(string email)
     {
-      ActionsHelper.SendKeys(_inviteEmailInput, email);
-      ActionsHelper.SendKeys(_inviteEmailInput, Keys.Enter);
+      ActionsHelper.SendKeys(() => _inviteEmailInput, email);
+      ActionsHelper.SendKeys(() => _inviteEmailInput, Keys.Enter);
     }
 
-    public void EditProjectManager(string projectManager) => ActionsHelper.ClearAndSendKeys(_projectManager, projectManager);
+    public void EditProjectManager(string projectManager) => ActionsHelper.ClearAndSendKeys(() => _projectManager, projectManager);
 
-    public void EditProjectName(string projectName) => ActionsHelper.ClearAndSendKeys(_name, projectName);
+    public void EditProjectName(string projectName) => ActionsHelper.ClearAndSendKeys(() => _name, projectName);
 
-    public void EditStartDate(string startDate) => ActionsHelper.ClearAndSendKeys(_startDate, startDate);
+    public void EditStartDate(string startDate) => ActionsHelper.ClearAndSendKeys(() => _startDate, startDate);
 
-    public string ReturnAccountId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_accountId, _byAccountId, attributeValue);
+    public string ReturnAccountId(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _accountId, _byAccountId, attributeValue);
 
-    public string ReturnAddress(string attributeValue) => ActionsHelper.ReturnAttributeValue(_address, _byAddress, attributeValue);
+    public string ReturnAddress(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _address, _byAddress, attributeValue);
 
-    public int ReturnCountOfEmailAddress() => ActionsHelper.ReturnCount(_inviteEmail, _byInviteEmail);
+    public int ReturnCountOfEmailAddress() => ActionsHelper.ReturnCount(() => _inviteEmail, _byInviteEmail);
 
-    public string ReturnDescription(string attributeValue) => ActionsHelper.ReturnAttributeValue(_description, _byDescription, attributeValue);
+    public string ReturnDescription(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _description, _byDescription, attributeValue);
 
-    public string ReturnEndDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_endDate, _byTextInput, attributeValue);
+    public string ReturnEndDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _endDate, _byTextInput, attributeValue);
 
-    public string ReturnEstimator(string attributeValue) => ActionsHelper.ReturnAttributeValue(_estimator, _byEstimator, attributeValue);
+    public string ReturnEstimator(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _estimator, _byEstimator, attributeValue);
 
-    public string ReturnInternalProjectId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_internalProjectId, _byInternalProjectId, attributeValue);
+    public string ReturnInternalProjectId(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _internalProjectId, _byInternalProjectId, attributeValue);
 
-    public string ReturnInviteEmail() => ActionsHelper.ReturnText(_inviteEmail.ElementAt(0), _byInviteEmail);
+    public string ReturnInviteEmail() => ActionsHelper.ReturnText(() => _inviteEmail.ElementAt(0), _byInviteEmail);
 
-    public string ReturnName(string attributeValue) => ActionsHelper.ReturnAttributeValue(_name, _byName, attributeValue);
+    public string ReturnName(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _name, _byName, attributeValue);
 
-    public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(_projectManager, _byProjectManager, attributeValue);
+    public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _projectManager, _byProjectManager, attributeValue);
 
-    public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_startDate, _byTextInput, attributeValue);
+    public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(() => _startDate, _byTextInput, attributeValue);
 
     public bool WaitForDelay() => ActionsHelper.IsElementVisible(_byDelay, Times.TWO_HUNDRED_MS);
 

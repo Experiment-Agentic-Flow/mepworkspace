@@ -18,7 +18,7 @@
                 "message": "Use category drilldowns or a keyword to begin searching"
             }
         },
-        "resultsFilterPanel": {
+        "resultFilterPanel": {
             "applyFilters": "Apply Filters",
             "apply": "Apply",
             "cancel": "Cancel",
