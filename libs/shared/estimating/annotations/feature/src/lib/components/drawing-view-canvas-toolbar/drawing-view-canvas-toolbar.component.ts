@@ -13,14 +13,18 @@ import { StateService } from '../../application-services/state.service';
 export class DrawingViewCanvasToolbarComponent implements OnDestroy {
   enableDetachedWindowSelect$: Observable<Boolean>;
   nonTakeoffTools: CanvasCommand[];
+  modeTools: CanvasCommand[];
+  shortcutTools: CanvasCommand[];
 
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
   readonly unsubscribe = new Subject();
 
-  constructor(private stateService: StateService, private toolsService: ToolsService) {
+  constructor(stateService: StateService, toolsService: ToolsService) {
     this.enableDetachedWindowSelect$ = stateService.enableDetachedWindowSelect$.pipe(takeUntil(this.unsubscribe));
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(true);
+    this.modeTools = toolsService.getModeTools(true);
+    this.shortcutTools = toolsService.getShortcutTools(true);
   }
 
   ngOnDestroy(): void {
