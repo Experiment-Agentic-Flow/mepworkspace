@@ -18,7 +18,7 @@
                 "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
             }
         },
-        "resultsFilterPanel": {
+        "resultFilterPanel": {
             "applyFilters": "Filter anwenden",
             "apply": "Übernehmen",
             "cancel": "Abbrechen",
