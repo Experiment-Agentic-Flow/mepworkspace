@@ -39,6 +39,7 @@ import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { TypeId } from '../../data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { LabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
   selector: 'twineworkspace-item-explorer',
@@ -65,6 +66,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.imageUploaded = true;
 
       this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();      
+      this.crews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];      
       
       this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
       if (this.keyQuantityTypes.length === 0) 
@@ -103,7 +105,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}) as unknown as WbsTypeVM[],
         keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
-        crews: [],
+        crews: this.crews,
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
       this.itemRow = new ItemRow(estimateItem, this.collections, []);
@@ -140,6 +142,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
   wbsHierarchies: WbsHierarchy[] = [];
+  crews: LabEqCrewDto[] = [];
   keyQuantityTypes: KeyQuantityType[];
   private unsubscribe = new Subject<void>();
   errorCode: string;
