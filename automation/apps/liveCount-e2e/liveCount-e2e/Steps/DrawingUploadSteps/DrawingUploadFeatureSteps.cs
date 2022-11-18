@@ -37,6 +37,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _jobsHelper.DeleteAllJobs();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
