@@ -275,18 +275,6 @@ export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
 
 export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
 
-export const getMeasurementReportData = createAction(
-  '[Annotations] Measurement Report Data',
-  (estimateId: string) => ({ estimateId })
-);
-
-export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Measurement Report Data Success',
-  (estimateId: string) => ({ estimateId })
-);
-
-export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
-
 export const automaticallyAlignDrawings = createAction(
   '[Annotations] Automatic Align Drawings',
   (
@@ -387,6 +375,17 @@ export const manuallyAlignDrawingsSuccess = createAction(
 );
 
 export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
+
+export const getMeasurementReportData = createAction(
+  '[Annotations] Measurement Report Data',
+  (estimateId: string) => ({ estimateId })
+);
+
+export const getMeasurementReportDataSuccess = createAction(
+  '[Annotations] Measurement Report Data Success'
+);
+
+export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
 const allAnnotationActions = union({
   createAnnotationGroup,

@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import moment from 'moment';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -19,7 +18,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
@@ -66,7 +65,6 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -241,7 +239,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
-    private annotationsService: AnnotationsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
@@ -819,25 +816,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      var formattedDate = moment().format('YYYYMMDD');
-      var currentDate = moment().format('YYYYMMDD');
-      var fileName = this.selectedEstimateId + '_' + currentDate;
-
-      this.annotationsService.getMeasurementReportData(fileName).subscribe(
-        (data: Blob) => this.downloadBlob(data, fileName),
-        (error) => {
-          console.error('Failed to download the measurement summary.');
-          this.toastService.error(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-          );
-        },
-        () => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
-          );
-        }
-      );
-
+      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId);
       return;
     }
 
@@ -1724,13 +1703,5 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
-  }
-
-  private downloadBlob(response, fileName) {
-    // Doing it this way allows you to name the file
-    var link = document.createElement('a');
-    link.href = window.URL.createObjectURL(response);
-    link.download = fileName;
-    link.click();
   }
 }

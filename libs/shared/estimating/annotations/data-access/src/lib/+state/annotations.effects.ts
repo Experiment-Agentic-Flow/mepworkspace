@@ -27,6 +27,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import moment from 'moment';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -757,25 +758,6 @@ export class AnnotationsEffects {
     )
   );
 
-  getMeasurementReportData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.getMeasurementReportData),
-      concatMap((action) => {
-        return this.MeasurementReportService.getMeasurementReportData(action.drawingPoints).pipe(
-          map((matrix: []) => {
-            return AnnotationActions.getMeasurementReportDataSuccess(matrix);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
-            );
-            return of(AnnotationActions.getMeasurementReportDataError());
-          })
-        );
-      })
-    )
-  );
-
   automaticAlignDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.automaticallyAlignDrawings),
@@ -899,4 +881,39 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  getMeasurementReportData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.getMeasurementReportData),
+      concatMap((action) => {
+        return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
+          map((data: any) => {
+            this.downloadBlob(data, action.estimateId),
+            this.toastService.success(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
+              'success'
+            );
+            return AnnotationActions.getMeasurementReportDataSuccess();
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+            );
+            return of(AnnotationActions.getMeasurementReportDataError());
+          })
+        );
+      })
+    )
+  );
+
+  private downloadBlob(response, estimateId) {
+    var currentDate = moment().format('YYYYMMDD');
+    var fileName = estimateId + '_' + currentDate;
+
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
+  }
 }
