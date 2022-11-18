@@ -123,7 +123,7 @@ describe('OrderListGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
     });
 
-    it('should exclude projectName column from grid', () => {
+    it('should exclude projectName column from grid when it is configured not to show it', () => {
       fixture = TestBed.createComponent(OrderListGridComponent);
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const component = fixture.componentInstance;
