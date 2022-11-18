@@ -36,7 +36,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
         this.isBusy = true;
         this.setupGridOptions();
-        this.setupColumnVisibility();
+        this.removeProjectNameColumn();
     });
   }
 
@@ -51,12 +51,11 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 
-  setupColumnVisibility(): void {
-    this.gridOptions.columns.forEach(column => {
-      if(column.dataField === this.gridConfig.columnDefinitions.projectName.dataField) {
-        column.visible = this.isProductNameVisible;
-      }
-    });
+  removeProjectNameColumn(): void {
+    if(!this.isProductNameVisible) {
+      this.gridOptions.columns = this.gridOptions.columns
+        .filter(column => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField);
+    }
   }
 
   ngOnChanges(): void {
