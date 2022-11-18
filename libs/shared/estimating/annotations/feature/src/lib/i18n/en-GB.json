@@ -163,7 +163,8 @@
     },
     "errorNotification": {
       "unsuccessful": "The drawing compare process was not successful. Please try again."
-    }
+    },
+    "drawing": "Drawing"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
