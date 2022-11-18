@@ -28,7 +28,11 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
 
     this.ordersFacade.loadOrderSummaries();
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
-      for(let index = 1; index <= orderSummaries?.totalPages; index++)
+      if(orderSummaries !== undefined) {
+        results = [...orderSummaries?.items]
+      }
+
+      for(let index = 2; index <= orderSummaries?.totalPages; index++)
       {
         this.orderSerice.getOrderSummaries(index).pipe(
           map(
@@ -44,9 +48,9 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
               results.push(item);
             });
           });
-
-          this.orderSummaries$ = of(results);
       }
+
+      this.orderSummaries$ = of(results);
     });
   }
 

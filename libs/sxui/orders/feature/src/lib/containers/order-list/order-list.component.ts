@@ -31,13 +31,17 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    let resuts: OrderSummary[] = [];
+    let results: OrderSummary[] = [];
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
       this.ordersFacade.loadOrderSummariesByProjectId(selectedProject?.id);
 
       this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
-        for(let index = 1; index <= orderSummaries?.totalPages; index++)
+        if(orderSummaries !== undefined) {
+          results = [...orderSummaries?.items]
+        }
+
+        for(let index = 2; index <= orderSummaries?.totalPages; index++)
         {
           this.orderSerice.getOrderSummaries(index, 100, selectedProject?.id).pipe(
             map(
@@ -50,12 +54,12 @@ export class OrderListComponent implements OnInit, OnDestroy {
                 }
             )).subscribe((order) => {
               order.items.forEach((item) => {
-                resuts.push(item);
+                results.push(item);
               });
           });
-
-          this.orderSummaries$ = of(resuts);
         }
+
+        this.orderSummaries$ = of(results);
       });
     });
   }
