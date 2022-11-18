@@ -18,6 +18,8 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/anno
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -104,6 +106,12 @@ describe('EstimateTakeoffStateService', () => {
     saveTakeoff() {},
   };
 
+  const projectsFacadeStub = <any>{
+    get selectedProject$() {
+      return EMPTY;
+    },
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -143,6 +151,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: TakeoffOrchestratorFacade,
           useFactory: () => takeoffOrchestratorFacadeStub,
+        },
+        {
+          provide: ProjectsFacade,
+          useFactory: () => projectsFacadeStub,
         },
       ],
     })
@@ -548,5 +560,20 @@ describe('EstimateTakeoffStateService', () => {
     service.saveTakeoff(lineItems, annotationGroup);
 
     expect(takeoffOrchestratorFacade.saveTakeoff).toHaveBeenCalledWith(lineItems, annotationGroup);
+  });
+
+  it('should set selectedProject$ with the selectedProject$ from ProjectsFacade', () => {
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    const selectedProject: ProjectResponse = <any>{
+      id: 'id',
+      name: 'project name'
+    };
+    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.selectedProject$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(selectedProject);
   });
 });

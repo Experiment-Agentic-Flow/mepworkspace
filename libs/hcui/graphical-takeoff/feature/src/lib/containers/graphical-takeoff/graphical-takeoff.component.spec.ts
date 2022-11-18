@@ -382,7 +382,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
     });
 
-    it('sholuld delete takeoff when row deleted from audit trail', () => {
+    it('should delete takeoff when row deleted from audit trail', () => {
       const takeoffBottomPanelComponent = fixture.debugElement
         .query(By.directive(TakeoffBottomPanelComponent))
         .injector.get(TakeoffBottomPanelComponent);
@@ -391,7 +391,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
-    it('sholuld delete takeoff when related canvas deleted', () => {
+    it('should delete takeoff when related canvas deleted', () => {
       const drawingsCanvasBaseComponent = fixture.debugElement
         .query(By.directive(DrawingsCanvasBaseComponent))
         .injector.get(DrawingsCanvasBaseComponent);
@@ -400,7 +400,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
-    it('sholuld not delete takeoff when canvas with null item id been deleted', () => {
+    it('should not delete takeoff when canvas with null item id been deleted', () => {
       const drawingsCanvasBaseComponent = fixture.debugElement
         .query(By.directive(DrawingsCanvasBaseComponent))
         .injector.get(DrawingsCanvasBaseComponent);
@@ -409,7 +409,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
 
-    it('sholuld delete line items by annotation group when related canvas deleted and automatic fittings', () => {
+    it('should delete line items by annotation group when related canvas deleted and automatic fittings', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
 
@@ -431,7 +431,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
-    it('sholuld delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
+    it('should delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
@@ -473,7 +473,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
     });
 
-    it('sholuld delete takeoff when a sub item with annotation is deleted from audit trail', () => {
+    it('should delete takeoff when a sub item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
@@ -512,7 +512,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('2', 'Item Description');
     });
 
-    it('sholuld not delete takeoff when item with null id is selected from audit trail', () => {
+    it('should not delete takeoff when item with null id is selected from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
 
@@ -576,6 +576,20 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+    });
+
+    it('should show HVAC takeoff component on bottom panel when Ductwork tab is clicked', () => {
+      component.isBottomPanelOpen = true;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.hvacTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.HVAC);
     });
 
     it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {

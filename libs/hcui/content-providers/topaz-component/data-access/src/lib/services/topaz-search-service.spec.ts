@@ -385,7 +385,6 @@ describe('TopazSearchService', () => {
         const result = subject.mapTopazResponseToViewModel(mockModified);
         expect('trimbleLabor' in result).toEqual(false);
         expect('laborUnit' in result).toEqual(false);
-        expect('laborQuantity' in result).toEqual(false);
       });
 
       it('should map "accubidLabor" to "trimbleLabor"', () => {
@@ -425,7 +424,6 @@ describe('TopazSearchService', () => {
         expect('usPrice' in result).toEqual(false);
         expect('canPrice' in result).toEqual(false);
         expect('netPrice' in result).toEqual(false);
-        expect('priceQuantity' in result).toEqual(false);
         expect(result.pricePerUnit).toEqual('100'); // This comes from the "fallback" option to use accubid uom
       });
 
@@ -468,7 +466,7 @@ describe('TopazSearchService', () => {
     });
 
     describe('pricePerUnit fallbacks for variance in UOM values', () => {
-      it('should set "pricePerUnit" based on accubid UOM if trade service does not have a UOM and has a valid UOM', () => {
+      it('should set "pricePerUnit" based on the accubid (labor) UOM if trade service does not provide a UOM', () => {
         const subject = TestBed.inject(TopazSearchService);
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
         delete mockModified.traser.uom;
@@ -478,7 +476,27 @@ describe('TopazSearchService', () => {
         expect(result.pricePerUnit).toEqual('100'); // UOM is "C" which translates to 100
       });
 
-      it('should not set "pricePerUnit" based on accubid UOM if trade service does not have a UOM but UOM is unknown', () => {
+      it('should set "priceQuantity" based on the accubid (labor) UOM if trade service does not provide a UOM', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
+        delete mockModified.traser.uom;
+
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+
+        expect(result.priceQuantity).toEqual(100);
+      });
+
+      it('should set "laborQuantity" based on trade service (pricing) UOM if accubid does not provide a UOM', () => {
+        const subject = TestBed.inject(TopazSearchService);
+        const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
+        delete mockModified.accubid.uom;
+
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+
+        expect(result.laborQuantity).toEqual(100);
+      });
+
+      it('should not set "pricePerUnit" based on accubid UOM if trade service does not have a UOM and the labor UOM is unknown', () => {
         const subject = TestBed.inject(TopazSearchService);
         const mockModified: TopazItemResponse = { ...mockTopazItemResponse };
         delete mockModified.traser.uom;
