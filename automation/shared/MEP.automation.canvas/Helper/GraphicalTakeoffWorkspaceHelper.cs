@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -30,7 +31,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
       if (scale != null)
       {
         _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
-        _graphicalTakeoffWorkspacePage.ClickSpecificScaleInWorkspaceDropdown(scale);
+        if (scale == "1/32\" = 1'")
+        {
+          _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceImperialScale();
+        }
+        else
+        {
+          _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceMetricScale();
+        }
       }
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
