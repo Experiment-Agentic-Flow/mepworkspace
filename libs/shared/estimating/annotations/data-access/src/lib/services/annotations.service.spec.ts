@@ -152,7 +152,7 @@ describe('AnnotationsService', () => {
   });
 
   describe('updateLinkedViewAnnotation', () => {
-    it(`should call the annotations service with the linked view to update 
+    it(`should call the annotations service with the linked view to update
       and the transform matrix with its viewpoint and return both the linked view annotation group and its partner group`, () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
@@ -386,6 +386,28 @@ describe('AnnotationsService', () => {
           `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
       );
       expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getMeasurementReportData', () => {
+    it('should call the measurement report service to get the measurement report', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://measurement.report.service/measurementreport';
+      config.measurementReportURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const drawingId = 'estimateId';
+      const body = {
+        drawingId: drawingId,
+      };
+
+      subject.getMeasurementReportData(drawingId).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(body);
     });
   });
 });

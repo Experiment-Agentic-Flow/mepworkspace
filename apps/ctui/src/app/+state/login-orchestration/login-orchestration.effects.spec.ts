@@ -17,7 +17,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';

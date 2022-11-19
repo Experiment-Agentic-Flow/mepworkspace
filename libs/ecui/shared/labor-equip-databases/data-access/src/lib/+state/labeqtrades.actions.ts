@@ -45,7 +45,7 @@ export enum LabEqTradesActionTypes {
 //Load all LabEqTrades
 export class LoadLabEqTrades implements Action {
   readonly type = LabEqTradesActionTypes.LoadLabEqTrades;
-  constructor(public dbId: string) { }
+  constructor(public databaseId: string) { }
 }
 
 export class LabEqTradesLoadError implements Action {
