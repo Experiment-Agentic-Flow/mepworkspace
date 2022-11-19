@@ -24,12 +24,14 @@ export class ContentService implements IContentService {
   private static viewId: string;
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
+  private readonly saddleFitting = 'saddle';
+  private readonly teeFitting = 'tee';
+  private readonly pipingDiscipline = 'piping';
   private readonly providerBodyFilter: ViewBodyFilter = {
     property: 'provider',
     values: ['stabi'],
   };
   constructor(private helpers: ServiceHelper) {}
-
 
   /**
    *
@@ -43,11 +45,7 @@ export class ContentService implements IContentService {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
-    const fittingsFilter: ViewBodyFilter = {
-      property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
-      values: [fitting],
-    };
+    const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting,discipline);
 
     let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
@@ -107,34 +105,38 @@ export class ContentService implements IContentService {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
-    const fittingsFilter: ViewBodyFilter = {
-      property:
-        fitting.toLocaleLowerCase() === 'saddle' ? PropertyConstants.ProductType : PropertyConstants.ProductClass,
-      values: [fitting],
-    };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
 
+    const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting, discipline);
+
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        // the discipline is verify local till the number of filters for a request will increase
-        if (fitting.toLocaleUpperCase() === 'TEE') {
-          return data.filter(
-            (item) =>
-              !item.product.type.toLocaleLowerCase().includes('saddle') &&
-              this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category  
-          );
+        switch (fitting.toLocaleLowerCase()) {
+          case this.teeFitting:
+            return data.filter(
+              (item) =>
+                !item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                  stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
+          case this.saddleFitting:
+            return data.filter(
+              (item) =>
+                item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
+          default:
+            return data.filter(
+              (item) =>
+                this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
+                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+            );
         }
-
-        return data.filter(
-          (item) =>
-            this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-            stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category 
-        );
       })
     );
   }
@@ -362,5 +364,24 @@ export class ContentService implements IContentService {
       return NaN;
     }
     return this.noPropValue;
+  }
+
+  /*Return a fitting view body filter based on fitting and Discipline
+  */
+  private getFittingFilter(fitting:string, discipline:string):ViewBodyFilter{
+
+    return {
+      property:
+        discipline.toLocaleLowerCase() === this.pipingDiscipline &&
+        fitting.toLocaleLowerCase() === this.saddleFitting
+          ? PropertyConstants.ProductType
+          : PropertyConstants.ProductClass,
+      values: [
+        discipline.toLocaleLowerCase() !== this.pipingDiscipline &&
+        fitting.toLocaleLowerCase() === this.saddleFitting
+          ? this.teeFitting
+          : fitting,
+      ],
+    };
   }
 }

@@ -132,7 +132,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   ngOnInit(): void {
   }
-  ngAfterViewInit(): void{
+  ngAfterViewInit(): void {
     this.initReportsExternal();
   }
   ngOnDestroy(): void {
@@ -148,7 +148,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       }
     }
 
-    if(this.alert.emailSharing !== null){
+    if(this.alert.emailSharing !== null) {
       this.alert.emailSharing.forEach((a) => {
         if(!a.isDeleted) { this.emails.push(a.email); }
       });
@@ -160,7 +160,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.initReportsExternal();
   }
 
-  public formatDate(inputDate: string){
+  public formatDate(inputDate: string) {
     const date = moment(inputDate).utcOffset(0);
     const local = date.local();
     return local.format('MM/DD/yyyy');
@@ -180,10 +180,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
     report.on('loaded', event => {
       this.setTokenExpirationListener(embedReport.embedToken, nativeElement);
-    } );
+    });
   }
 
-  public setTokenExpirationListener(token: EmbedTokenViewModel, element: any, minutesToRefresh = -1){
+  public setTokenExpirationListener(token: EmbedTokenViewModel, element: any, minutesToRefresh = -1) {
     const currentTime = Date.now();
     const expiration = Date.parse(token.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;

@@ -235,6 +235,17 @@ describe('EstimatesComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should load estimate collection', () => {
+    const estimates = [createEstimate('1', 'Estimate 1'), createEstimate('2', 'Estimate 2')];
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const allEstimatesSpy = spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of(estimates) as any);
+    const spy = spyOn(component, 'init');
+    component.ngOnInit();
+
+    expect(allEstimatesSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(estimates);
+  });
+
   it('can delete', () => {
     const helper = new TestHelper(fixture.debugElement);
     component.estimates = [createEstimate('1', 'Estimate 1')];
