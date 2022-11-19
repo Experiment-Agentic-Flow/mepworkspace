@@ -22,6 +22,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
     private By _byCreateWorkspaceScaleDropdown = By.Id("createWorkspaceScaleInput");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.=concat('1/32\"',\" = 1'\")]");
+    private By _byCustomWorkspaceMetricScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.='1 : 2500']");
     private By _bySetCalibratedScaleButton = By.Id("pane-button-primary");
 
     // IReadOnlyCollection<IWebElement> elements
@@ -33,14 +35,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement CreateWorkspaceNameField => WebDriver.FindElement(_byCreateWorkspaceNameInputField);
     private IWebElement CreateWorkspaceSaveButton => WebDriver.FindElement(_byCreateWorkspaceSaveButton);
     private IWebElement CreateWorkspaceScaleDropdown => WebDriver.FindElement(_byCreateWorkspaceScaleDropdown);
+    private IWebElement CustomWorkspaceImperialScale => WebDriver.FindElement(_byCustomWorkspaceImperialScale);
+    private IWebElement CustomWorkspaceMetricScale => WebDriver.FindElement(_byCustomWorkspaceMetricScale);
     private IWebElement SetCalibratedScaleButton => WebDriver.FindElement(_bySetCalibratedScaleButton);
 
     // Methods
     public void ClickCalibratedScaleInDropdown(string calibratedScale) => ActionsHelper.ClickOnMatchingText(WorkspaceScalesCombobox.Last(), calibratedScale, WorkspaceScalesCombobox);
     public void ClickCreateWorkspaceSaveButton() => ActionsHelper.Click(CreateWorkspaceSaveButton);
     public void ClickCreateWorkspaceScaleDropdown() => ActionsHelper.Click(CreateWorkspaceScaleDropdown);
+    public void ClickCustomWorkspaceImperialScale() => ActionsHelper.Click(CustomWorkspaceImperialScale);
+    public void ClickCustomWorkspaceMetricScale() => ActionsHelper.Click(CustomWorkspaceMetricScale);
     public void ClickSetCalibratedScaleButton() => ActionsHelper.Click(SetCalibratedScaleButton);
-    public void ClickSpecificScaleInWorkspaceDropdown(string workspaceScale) => ActionsHelper.ClickOnMatchingText(WorkspaceScalesCombobox.ElementAt(0), workspaceScale, WorkspaceScalesCombobox);
     public void SendKeysCalibrateWorkspaceDistanceInputField(string distance) => ActionsHelper.ClearAndSendKeys(CalibrateWorkspaceDistanceInputField, distance);
     public void SendKeysCreateWorkspaceNameField(string name) => ActionsHelper.ClearAndSendKeys(CreateWorkspaceNameField, name);
     public void WaitForInvisibilityOfCalibrateWorkspaceScaleModal() => WaitHelper.WaitUntilElementIsInvisible(_byCalibrateWorkspaceScaleDialog);
