@@ -6,7 +6,9 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  OrderSummary,
   OrderViewModel,
+  Paginated,
   SaveOrderRequest,
   SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
@@ -31,8 +33,14 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
-  getOrders(projectId = ''): Observable<OrderViewModel[]> {
-    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order?projectId=${projectId}`);
+  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<Paginated<OrderSummary>> {
+    const queryParams: string[] = [];
+    queryParams.push(`pageNumber=${pageNumber}`);
+    queryParams.push(`pageSize=${pageSize}`);
+    queryParams.push(`projectId=${projectId}`);
+
+    const url = `${this.config.procurementOrderURI}/v2/orders/summaries?${queryParams.join('&')}`;
+    return this.httpClient.get<Paginated<OrderSummary>>(url);
   }
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {

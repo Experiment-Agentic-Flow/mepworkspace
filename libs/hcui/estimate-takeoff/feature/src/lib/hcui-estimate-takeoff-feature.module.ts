@@ -55,8 +55,8 @@ import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-dupl
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BreadcrumbRoutingResolverService } from 'libs/hcui/estimates/feature/src/lib/services/breadcrumb-resolver.service';
 import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
+import { BreadcrumbTakeoffRoutingResolverService } from './services/breadcrumb-takeoff-resolver.service';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -72,10 +72,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
+        },
+        resolve: {
+          breadcrumbData: BreadcrumbTakeoffRoutingResolverService
         },
       },
       {
@@ -87,10 +94,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
+        },
+        resolve: {
+          breadcrumbData: BreadcrumbTakeoffRoutingResolverService
         },
       },
       {
@@ -102,13 +116,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
         resolve: {
-          breadcrumbData: BreadcrumbRoutingResolverService,
+          breadcrumbData: BreadcrumbTakeoffRoutingResolverService
         },
       },
       {
@@ -135,10 +153,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
+        },
+        resolve: {
+          breadcrumbData: BreadcrumbTakeoffRoutingResolverService
         },
       },
       {
@@ -150,10 +175,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
+        },
+        resolve: {
+          breadcrumbData: BreadcrumbTakeoffRoutingResolverService
         },
       },
     ],

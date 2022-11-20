@@ -20,6 +20,8 @@ import { filter, map, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -60,6 +62,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -70,7 +73,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
     private annotationsFacade: AnnotationsFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -144,6 +148,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
+    this.selectedProject$ = this.projectsFacade.selectedProject$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

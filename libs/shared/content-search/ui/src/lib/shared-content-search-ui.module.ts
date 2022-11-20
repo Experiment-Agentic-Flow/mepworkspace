@@ -16,7 +16,8 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ResultsFilterPanelComponent } from './default-components/results-filter-panel/results-filter-panel.component';
+import { ResultFilterPanelComponent } from './default-components/result-filter-panel/result-filter-panel.component';
+import { ResultFilterItemComponent } from './custom-components/result-filter-item/result-filter-item.component';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { ResultsFilterPanelComponent } from './default-components/results-filter
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
     ContentHostDirective,
-    ResultsFilterPanelComponent,
+    ResultFilterPanelComponent,
+    ResultFilterItemComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -51,7 +53,8 @@ import { ResultsFilterPanelComponent } from './default-components/results-filter
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
     ContentHostDirective,
-    ResultsFilterPanelComponent,
+    ResultFilterPanelComponent,
+    ResultFilterItemComponent
   ],
 })
 export class SharedContentSearchUiModule {}
