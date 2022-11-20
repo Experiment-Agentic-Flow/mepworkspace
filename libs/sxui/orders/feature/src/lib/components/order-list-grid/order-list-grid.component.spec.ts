@@ -65,7 +65,7 @@ describe('OrderListGridComponent', () => {
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
-      orders$: EMPTY,
+      orderSummaries$: EMPTY,
       orderLines$: EMPTY,
       isLoadOrder$: EMPTY,
       orderIds$: EMPTY,
@@ -121,6 +121,18 @@ describe('OrderListGridComponent', () => {
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
+    });
+
+    it('should exclude projectName column from grid when it is configured not to show it', () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.isProjectNameVisible = false;
+      fixture.detectChanges();
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(8);
     });
   });
 
