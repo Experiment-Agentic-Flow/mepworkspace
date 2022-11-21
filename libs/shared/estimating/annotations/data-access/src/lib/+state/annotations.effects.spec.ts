@@ -35,6 +35,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
@@ -46,6 +47,7 @@ describe('AnnotationEffects', () => {
   let stateService: StateService;
   let toolsService: ToolsService;
   let logsFacade: LogsFacade;
+  let measurementReportService: MeasurementReportService;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -131,8 +133,13 @@ describe('AnnotationEffects', () => {
     }),
   };
 
+  const measurementReportServiceStub = {
+    getMeasurementReportData(estimateId: string) {}, 
+  }
+
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
+    measurementReportService = MockService(MeasurementReportService);
 
     logsFacade = MockService(LogsFacade);
     spyOnAllFunctions(logsFacade);
@@ -158,6 +165,7 @@ describe('AnnotationEffects', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub},
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -2746,4 +2754,70 @@ describe('AnnotationEffects', () => {
       );
     });
   });
+
+  describe('getMeasurementReportData$', () => {
+    it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
+      const estimateId = "1234";
+      const estimateName = "estimateName"
+      const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName) });
+      
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess() })
+      );
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(estimateId);
+    });
+
+    it('should display a successful toast message when service result is valid', () => {
+      const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName") });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'success');
+
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
+      
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess() })
+      );
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
+        'success'
+      );
+    });
+
+    it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName") });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
+
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(throwError('error'));
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
+      );
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith("estimateId");
+      expect(toastSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+      );
+    });
+   });
 });

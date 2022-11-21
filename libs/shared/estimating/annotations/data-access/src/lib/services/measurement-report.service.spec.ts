@@ -35,7 +35,7 @@ describe('MeasurementReportService', () => {
 
       const estimateId = 'estimateId';
       const body = {
-        drawingId: estimateId,
+        estimateId: estimateId,
       };
 
       subject.getMeasurementReportData(estimateId).subscribe();
@@ -45,5 +45,4 @@ describe('MeasurementReportService', () => {
       expect(req.request.body).toEqual(body);
     });
   });
-
 });

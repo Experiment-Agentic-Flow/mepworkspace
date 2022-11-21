@@ -887,7 +887,7 @@ export class AnnotationsEffects {
       ofType(AnnotationActions.getMeasurementReportData),
       concatMap((action) => {
         return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
-          map((data: any) => {
+          map((data: Blob) => {
             this.downloadBlob(data, action.estimateName),
             this.toastService.success(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
@@ -906,9 +906,9 @@ export class AnnotationsEffects {
     )
   );
 
-  private downloadBlob(response, estimateId) {
+  private downloadBlob(response, estimateName) {
     var currentDate = moment().format('YYYYMMDD');
-    var fileName = estimateId + '_' + currentDate;
+    var fileName = estimateName + '_' + currentDate;
 
     // Doing it this way allows you to name the file
     var link = document.createElement('a');
