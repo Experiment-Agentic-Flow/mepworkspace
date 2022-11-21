@@ -7,11 +7,10 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
-import { LabEqDbTableComponent } from '../../containers/labeqdb/labeqdb.component';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { Component, ElementRef, Input } from '@angular/core';
@@ -42,7 +41,7 @@ describe('LabEqDbRowComponent', () => {
       get duplicatedLabEqDbId$() {
         return of([]);
       },
-      loadAllLabEqDbs() {},
+      loadAllLabEqDbs(labEqType: LabEqType) {},
       createLabEqDb: () => {},
       updateLabEqDb: () => {},
       clearLabEqDbUpdateError: () => {},
@@ -59,7 +58,7 @@ describe('LabEqDbRowComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
+      declarations: [LabEqDbRowComponent, TextInputComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
         MatIconModule,
