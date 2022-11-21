@@ -150,25 +150,52 @@ test.describe('Content Browser advanced tests', () => {
     expect(noOfSelectedElements).toBe(2);
   });
 
-  test('Test if filter functionality is working', async () => {
+  [{ useSmallDesign: true }, { useSmallDesign: false }].forEach((testCase) =>
+    test(`Test if filter functionality is working when using small design is ${testCase.useSmallDesign}`, async ({
+      page,
+    }) => {
+      if (testCase.useSmallDesign) {
+        page.setViewportSize({ width: 990, height: 650 });
+        const filterButton = await pageObject.getFilterButton();
+        await filterButton.click();
+      }
+      const firstSelectedFilter = await pageObject.makeFilterSelection('Product Series', 1);
+      const secondSelectedFilter = await pageObject.makeFilterSelection('Diameter', 1);
+
+      const entityListEntries = await pageObject.getEntityListEntries();
+      const noOfEntries = await entityListEntries.count();
+
+      for (let i = 0; i < noOfEntries; i++) {
+        const currentEntity = entityListEntries.nth(i);
+
+        const firstFilterEntryValue = await pageObject.getEntityListPropertyByName(currentEntity, 'Product Series');
+        const secondFilterEntryValue = await pageObject.getEntityListPropertyByName(currentEntity, 'Diameter');
+
+        const firstInputValue = await pageObject.getSelectionFilterInputValue(firstSelectedFilter);
+        const secondInputValue = await pageObject.getSelectionFilterInputValue(secondSelectedFilter);
+
+        expect(firstFilterEntryValue).toBe(` ${firstInputValue} `);
+        expect(secondFilterEntryValue).toBe(` ${secondInputValue} `);
+      }
+    })
+  );
+
+  test('Test if filters are still set after window resize', async ({ page }) => {
     const firstSelectedFilter = await pageObject.makeFilterSelection('Product Series', 1);
     const secondSelectedFilter = await pageObject.makeFilterSelection('Diameter', 1);
 
-    const entityListEntries = await pageObject.getEntityListEntries();
-    const noOfEntries = await entityListEntries.count();
+    const standardDesignFirstInputValue = await pageObject.getSelectionFilterInputValue(firstSelectedFilter);
+    const standardDesignsecondInputValue = await pageObject.getSelectionFilterInputValue(secondSelectedFilter);
 
-    for (let i = 0; i < noOfEntries; i++) {
-      const currentEntity = entityListEntries.nth(i);
+    page.setViewportSize({ width: 990, height: 650 });
+    const filterButton = await pageObject.getFilterButton();
+    await filterButton.click();
 
-      const firstFilterEntryValue = await pageObject.getEntityListPropertyByName(currentEntity, 'Product Series');
-      const secondFilterEntryValue = await pageObject.getEntityListPropertyByName(currentEntity, 'Diameter');
+    const smallDesignFirstInputValue = await pageObject.getSelectionFilterInputValue(firstSelectedFilter);
+    const smallDesignsecondInputValue = await pageObject.getSelectionFilterInputValue(secondSelectedFilter);
 
-      const firstInputValue = await pageObject.getSelectionFilterInputValue(firstSelectedFilter);
-      const secondInputValue = await pageObject.getSelectionFilterInputValue(secondSelectedFilter);
-
-      expect(firstFilterEntryValue).toBe(` ${firstInputValue} `);
-      expect(secondFilterEntryValue).toBe(` ${secondInputValue} `);
-    }
+    expect(standardDesignFirstInputValue).toBe(smallDesignFirstInputValue);
+    expect(standardDesignsecondInputValue).toBe(smallDesignsecondInputValue);
   });
 
   test('Test if 3DViewer and Image content exists when selecting an entity', async () => {
