@@ -11,9 +11,9 @@ export class MeasurementReportService {
     private httpClient: HttpClient
   ) {}
 
-  getMeasurementReportData(drawingId: string) {
+  getMeasurementReportData(estimateId: string) {
     const body = {
-      drawingId: drawingId,
+      estimateId: estimateId,
     };
 
     return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
