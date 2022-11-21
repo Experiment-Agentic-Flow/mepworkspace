@@ -16,10 +16,11 @@ import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-acce
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -309,5 +310,70 @@ describe('TakeoffCalculatorComponent', () => {
     const spy =  spyOn(component.takeoff2DButtonClicked, 'emit');
     component.onTakeoff2DClicked();
     expect(spy).toHaveBeenCalled();
+  });
+
+
+  it('should return annotation length when variable unit type is Length using variable unit code', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'name';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.unit = 'sqft';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    const annotationLength = 10;
+    component.annotationLength = annotationLength;
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.integerValue).toBe(annotationLength);
+  });
+
+  it('should return selected annotation length when variable unit type is Length using variable unit name', () => {
+  const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'sqft';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+    
+    const annotationLength = 10.32;
+    component.selectedAnnotationGroup = {} as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [ { length: annotationLength } as Annotation ] as Annotation[];
+    component.annotationLength = undefined;
+    component.annotationCount = undefined;
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.integerValue).toBe(10);
   })
 });
