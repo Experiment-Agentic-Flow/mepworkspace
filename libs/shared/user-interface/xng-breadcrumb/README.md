@@ -33,3 +33,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Author name: Uday Vunnam
+
+Steps to use xng-breadcrumb:
+
+1. In the module, where the routes are defined, for each route add to the data an object called "breadcrumb". This object may contain:
+- "skip: true" -> if you don't want to see the breadcrumb on that route
+- "label: (breadcrumb, activatedRouteSnapshot) => {
+    return activatedRouteSnapshot.data.breadcrumbData;
+  }" -> if you want to see the breadcrumb on that route; In addition to this, you will have to add to the resolve object "breadcrumbData: YourResolver". In "YourResolver" you have create a list of breadcrumbs. For each breadcrumb, you can define :
+    - name = the value displayed in the UI
+    - path = the url you will be redirected to when you click on the breadcrumb
+    - routeTranslationKey = contains the translationKey, if the value displayed in the UI needs to be translated
+
+2. Add "<xng-breadcrumb>" in the html which is rendered first. Add a "<ng-container \*xngBreadcrumbItem="let breadcrumb">" inside the "<xng-breadcrumb>". This will take the breadcrumb label from the route. There is a template that will be used in all applications that will use the breadcrumb component. This is called XngBreadcrumbTemplateComponent and is found in libs/shared/navigation/feature/src/lib/components/xng-breadcrumb-template.

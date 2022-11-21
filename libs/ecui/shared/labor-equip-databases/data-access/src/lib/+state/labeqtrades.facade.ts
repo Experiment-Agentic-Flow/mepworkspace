@@ -24,8 +24,8 @@ export class LabEqTradesFacade {
 
   constructor(private store: Store<LabEqTradesPartialState>) { }
 
-  loadAllLabEqTrades(dbId: string) {
-    this.store.dispatch(new LoadLabEqTrades(dbId));
+  loadAllLabEqTrades(databaseId: string) {
+    this.store.dispatch(new LoadLabEqTrades(databaseId));
   }
 
   createLabEqTrade(LabEqTrade: LabEqTradeDto) {
