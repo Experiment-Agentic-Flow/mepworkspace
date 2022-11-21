@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/application/shell/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/application/shell/model/**/*.ts",
+          "libs/shared/application/shell/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/application/shell/model/src/test.ts",
+        "tsConfig": "libs/shared/application/shell/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/application/shell/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-navigation-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}
