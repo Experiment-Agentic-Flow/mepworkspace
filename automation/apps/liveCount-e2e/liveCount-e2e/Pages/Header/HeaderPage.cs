@@ -20,7 +20,7 @@ namespace liveCount_e2e.Pages.Header
     //Elements
     private IWebElement UserProfileButton => WebDriver.FindElement(By.Id("userSettings"));
     private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
-    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-text")).Last();
+    private IWebElement signOutPromptSignoutButton => WebDriver.FindElement(By.CssSelector(".modal-blue-button"));
     private IWebElement signOutPromptCancelButton => WebDriver.FindElement(By.CssSelector("[aria-label='Cancel'] > .dx-button-content"));
     
     //Methods
