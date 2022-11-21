@@ -135,7 +135,7 @@ describe('AnnotationEffects', () => {
 
   const measurementReportServiceStub = {
     getMeasurementReportData(estimateId: string) {}, 
-  }
+  };
 
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
@@ -165,7 +165,7 @@ describe('AnnotationEffects', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub},
+        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -2758,7 +2758,7 @@ describe('AnnotationEffects', () => {
   describe('getMeasurementReportData$', () => {
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
       const estimateId = "1234";
-      const estimateName = "estimateName"
+      const estimateName = "estimateName";
       const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
       actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName) });
@@ -2787,7 +2787,6 @@ describe('AnnotationEffects', () => {
       measurementReportService = TestBed.inject(MeasurementReportService);
       spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
       
-
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
