@@ -16,6 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAddersContextMenu = By.Id("toggleAddersMenuItem");
     private By _byAddPointContextMenu = By.Id("addPointMenuItem");
     private By _byAddToRunContextMenu = By.Id("addToRunMenuItem");
+    private By _byCanvasContextMenu = By.CssSelector("[class=\"dx-submenu\"]");
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
     private By _byElevationContextMenu = By.Id("toggleElevationMenuItem");
@@ -29,6 +30,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement AddersContextMenu => WebDriver.FindElement(_byAddersContextMenu);
     private IWebElement AddPointContextMenu => WebDriver.FindElement(_byAddPointContextMenu);
     private IWebElement AddToRunContextMenu => WebDriver.FindElement(_byAddToRunContextMenu);
+    private IWebElement CanvasContextMenu => WebDriver.FindElement(_byCanvasContextMenu);
     private IWebElement CopyContextMenu => WebDriver.FindElement(_byCopyContextMenu);
     private IWebElement DeleteContextMenu => WebDriver.FindElement(_byDeleteContextMenu);
     private IWebElement ElevationContextMenu => WebDriver.FindElement(_byElevationContextMenu);
@@ -50,6 +52,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickPasteContextMenu() => ActionsHelper.Click(PasteContextMenu);
     public void ClickSplitContextMenu() => ActionsHelper.Click(SplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(UndoContextMenu);
+    public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
     
   }
 }
