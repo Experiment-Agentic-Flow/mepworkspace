@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { Observable } from 'rxjs';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuJobsConfig } from './menu-jobs-config';
@@ -9,7 +9,7 @@ import { menuType } from './menu-type';
   providedIn: 'root',
 })
 export class MenuConfigFactory {
-  constructor(private menuHomeConfig: MenuHomeConfig, private menuJobsConfig: MenuJobsConfig,) { }
+  constructor(private menuHomeConfig: MenuHomeConfig, private menuJobsConfig: MenuJobsConfig) {}
 
   getMenuOptions(viewType: string): Observable<MenuOptions> {
     switch (viewType) {
