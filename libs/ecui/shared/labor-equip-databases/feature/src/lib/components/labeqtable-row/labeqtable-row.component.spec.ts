@@ -16,7 +16,7 @@ import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
 @Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
+class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe('LabEqTableRowComponent', () => {
   let component: LabEqTableRowComponent;
@@ -32,6 +32,9 @@ describe('LabEqTableRowComponent', () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqTrades$() {
         return of(undefined);
       },
