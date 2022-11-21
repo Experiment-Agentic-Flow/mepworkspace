@@ -409,7 +409,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
     case DrawingsActionTypes.EditMultipleDrawingsScaleError:
     case DrawingsActionTypes.DownloadDrawingsSuccess:
-    case DrawingsActionTypes.DownloadDrawingsError: {
+    case DrawingsActionTypes.DownloadDrawingsError:
+    case DrawingsActionTypes.DownloadActiveDrawingSuccess:
+    case DrawingsActionTypes.DownloadActiveDrawingError: {
       state = {
         ...state,
         busy: false,
@@ -603,7 +605,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DownloadDrawings: {
+
+    case DrawingsActionTypes.DownloadDrawings:
+    case DrawingsActionTypes.DownloadActiveDrawing: {
       state = {
         ...state,
         busy: true,

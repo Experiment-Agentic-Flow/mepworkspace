@@ -37,6 +37,9 @@ import {
   DeleteDrawingsError,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadActiveDrawing,
+  DownloadActiveDrawingSuccess,
+  DownloadActiveDrawingError,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
@@ -569,6 +572,24 @@ export class DrawingsEffects implements OnInitEffects {
             console.error(err);
             this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
             return of(new DownloadDrawingsError());
+          })
+        );
+      })
+    )
+  );
+
+  downloadActiveDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadActiveDrawing>(DrawingsActionTypes.DownloadActiveDrawing),
+      switchMap((action) => {
+        return this.exportService.exportActiveDrawing(action.drawingId, action.annotationGroups).pipe(
+          map(() => {
+            this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
+            return new DownloadActiveDrawingSuccess()}),
+          catchError((err) => {
+            console.error(err);
+            this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+            return of(new DownloadActiveDrawingError());
           })
         );
       })

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
@@ -37,6 +38,7 @@ import {
   SelectNextSelectedDrawing,
   SortDrawings,
   SwapDrawings,
+  DownloadActiveDrawing,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -227,6 +229,10 @@ export class DrawingsFacade {
 
   downloadDrawings(drawingIds: string[], estimateName: string) {
     this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
+  }
+
+  downloadActiveDrawing(drawingId: string, annotations: AnnotationGroup[]) {
+    this.store.dispatch(new DownloadActiveDrawing(drawingId, annotations));
   }
 
   restoreDrawing(drawingId: string) {

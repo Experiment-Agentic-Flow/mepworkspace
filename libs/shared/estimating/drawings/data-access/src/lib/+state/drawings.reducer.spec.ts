@@ -57,8 +57,12 @@ import {
   NextDrawingSuccess,
   SelectPreviouslySelectedDrawing,
   SelectNextSelectedDrawing,
+  DownloadActiveDrawing,
+  DownloadActiveDrawingSuccess,
+  DownloadActiveDrawingError,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('Drawings Reducer', () => {
   beforeEach(() => {
@@ -1294,6 +1298,33 @@ describe('Drawings Reducer', () => {
   describe('downloadDrawingsError', () => {
     it('should set busy to false', () => {
       const action = new DownloadDrawingsError();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    });
+  });
+
+  describe('downloadActiveDrawing', () => {
+    it('should set busy to true', () => {
+      const action = new DownloadActiveDrawing('drawing-id', [{id:'annotation-group-id'} as AnnotationGroup]);
+      const state: DrawingsState = <DrawingsState>{ busy: false };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(true);
+    });
+  });
+
+  describe('downloadActiveDrawingSuccess', () => {
+    it('should set busy to false', () => {
+      const action = new DownloadActiveDrawingSuccess();
+      const state: DrawingsState = <DrawingsState>{ busy: true };
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.busy).toBe(false);
+    });
+  });
+
+  describe('downloadActiveDrawingError', () => {
+    it('should set busy to false', () => {
+      const action = new DownloadActiveDrawingError();
       const state: DrawingsState = <DrawingsState>{ busy: true };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(false);

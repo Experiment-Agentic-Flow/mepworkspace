@@ -53,18 +53,38 @@ export class ExportService {
     return this.exportDrawing(drawingIds[0]);
   }
 
+  exportActiveDrawing(drawingId: string, annotations: AnnotationGroup[]): Observable<any> {
+    return this.getDrawing(drawingId).pipe(
+      map(drawing => {
+        return from(
+          (async () => {
+            await this.processFile(drawing, annotations, undefined);
+          })()
+        );
+      })
+    );
+  }
+
   private exportDrawing(drawingId: string, zipFile: JSZip = undefined): Observable<any> {
     return this.getDrawingWithAnnotations(drawingId).pipe(
       switchMap(({ drawing, annotations }) => {
         return from(
           (async () => {
-            const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
-            const doc = this.exportProcessor.exportCanvasToPdf(canvas);
-            this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
+            await this.processFile(drawing, annotations, zipFile);
           })()
         );
       })
     );
+  }
+
+  private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
+    /* zipFile is required because if window.alert is available, then if the call output() method results in an error,
+        the error is displayed in an window.alert() which blocks the UI
+    */
+
+    const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
+    const doc = this.exportProcessor.exportCanvasToPdf(canvas);
+    this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
   }
 
   private saveOrZipDoc(doc: jsPDF, fileName: string, zipFile: JSZip) {
@@ -88,13 +108,17 @@ export class ExportService {
     }
   }
 
-  private getDrawingWithAnnotations(
-    drawingId: string
-  ): Observable<{ drawing: Drawing; annotations: AnnotationGroup[] }> {
-    const selectedDrawing$ = this.drawingsFacade.allDrawings$.pipe(
+  private getDrawing(drawingId: string){
+    return this.drawingsFacade.allDrawings$.pipe(
       take(1),
       map((drawings) => drawings.find((d) => d.id === drawingId) || null)
     );
+  }
+
+  private getDrawingWithAnnotations(
+    drawingId: string
+  ): Observable<{ drawing: Drawing; annotations: AnnotationGroup[] }> {
+    const selectedDrawing$ = this.getDrawing(drawingId);
 
     const selectedDrawingAnnotations$ = this.stateService.loadAnnotationsForDrawing(drawingId).pipe(
       take(1),
