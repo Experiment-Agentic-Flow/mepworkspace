@@ -93,6 +93,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing>;
   selectedEstimateId = null;
+  selectedEstimateName = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
   tabs = [
@@ -167,8 +168,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
-  private selectedEstimateName: string;
-
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
