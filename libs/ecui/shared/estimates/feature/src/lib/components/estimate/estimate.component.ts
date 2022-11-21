@@ -2812,7 +2812,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateItemFacade.selectEstimateItem(estimateItem);
       localStorage.setItem("emptyItemSelected", "false");
     }
-    else{
+    else if (this.estimate) {
       let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
       knownWindowsList.forEach( tab =>{
         this.multiWindowService.sendMessage(tab.id , 'emptyItemSelected', this.estimate);
