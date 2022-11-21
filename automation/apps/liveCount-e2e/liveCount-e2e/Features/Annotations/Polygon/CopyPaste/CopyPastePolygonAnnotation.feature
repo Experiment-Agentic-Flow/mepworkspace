@@ -1,5 +1,5 @@
 @ignore @CopypastePolygonAnnotation
-Feature: Copy and Paste Arrow Annotation
+Feature: Copy and Paste Polygon Annotation
 
 @ignore @copyPastePolygonAnnotationDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a Polygon annotation with default layer and style on same drawing
