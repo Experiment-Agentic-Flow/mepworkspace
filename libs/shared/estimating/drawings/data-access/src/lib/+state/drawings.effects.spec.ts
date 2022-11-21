@@ -34,6 +34,9 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadActiveDrawing,
+  DownloadActiveDrawingError,
+  DownloadActiveDrawingSuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
@@ -90,6 +93,7 @@ import {
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { ExportService } from '../services/export.service';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -1380,6 +1384,30 @@ describe('DrawingsEffects', () => {
       spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
+    });
+  });
+
+  describe('downloadActiveDrawing$', () => {
+    it('should emit the DownloadActiveDrawingSuccess action', () => {
+      const exportServiceStub = TestBed.inject(ExportService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+      actions$ = hot('-a', { a: new DownloadActiveDrawing('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      spyOn(exportServiceStub, 'exportActiveDrawing').and.returnValue(of({} as any));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadActiveDrawing$).toBeObservable(hot('-a', { a: new DownloadActiveDrawingSuccess() }));
+      expect(toastSpy).toHaveBeenCalled();
+    });
+
+    it('should throw error and emit the DownloadActiveDrawingError action', () => {
+      const exportServiceStub = TestBed.inject(ExportService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      actions$ = hot('-a', { a: new DownloadActiveDrawing('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      spyOn(exportServiceStub, 'exportActiveDrawing').and.returnValue(throwError(''));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadActiveDrawing$).toBeObservable(hot('-a', { a: new DownloadActiveDrawingError() }));
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 

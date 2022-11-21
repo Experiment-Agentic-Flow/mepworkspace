@@ -8,13 +8,13 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   SaveWorkspaceCallbackData,
-  TOOLS
+  TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -25,23 +25,23 @@ import {
   AnnotationUser,
   defaultKnownLength,
   DetachedMessage,
-  DrawingCompareConfig
+  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent
+  AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch
+  SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -96,6 +96,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
+  filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
     {
       name: 'tab1',
@@ -817,6 +818,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.downloadActiveDrawing) {
+      var annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+        ? undefined
+        : this.filteredAnnotationGroups;
+      this.drawingsFacade.downloadActiveDrawing(this.activeDrawing.id, annotationsInActiveDrawing);
+      return;
+    }
+
     if (command.command === COMMAND.measurementSummary) {
       var fileName = 'fileName';
 
@@ -1455,12 +1464,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
     this.cancelSplit();
 
-    const filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+    this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
       this.annotationGroups,
       this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
     );
 
-    const objects = filteredAnnotationGroups
+    const objects = this.filteredAnnotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 

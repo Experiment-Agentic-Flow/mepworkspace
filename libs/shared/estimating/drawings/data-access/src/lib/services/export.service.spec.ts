@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import JSZip from 'jszip';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -65,7 +66,7 @@ describe('ExportService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('exportDrawing', () => {
+  describe('exportDrawings', () => {
     it('multiple drawings - should export canvas to jpeg and save the zip', (done) => {
       const exportProcessor = TestBed.inject(ExportProcessor);
       spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
@@ -77,12 +78,25 @@ describe('ExportService', () => {
       });
     });
 
-    it('single drawings - should export canvas to jpeg and save the pdf', (done) => {
+    it('single drawing - should export canvas to jpeg and save the pdf', (done) => {
       const exportProcessor = TestBed.inject(ExportProcessor);
       spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
       const service: ExportService = TestBed.inject(ExportService);
       service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
         expect(mockPDFDoc.save).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('exportActiveDrawing', () => {
+    it('should export canvas and desired annotations to jpeg and save the pdf', (done) => {
+      const exportProcessor = TestBed.inject(ExportProcessor);
+      spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
+      spyOn(exportProcessor, 'createCanvasForExport');
+      const service: ExportService = TestBed.inject(ExportService);
+      service.exportActiveDrawing('drawing-1', [{id: 'annotation-group-id'} as AnnotationGroup]).subscribe((_) => {
+        expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith({id: 'drawing-1', name: 'drawing-1'} as Drawing, [{id: 'annotation-group-id'} as AnnotationGroup]);
         done();
       });
     });
