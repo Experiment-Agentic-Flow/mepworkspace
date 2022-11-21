@@ -31,7 +31,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Output() onInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject();
   isOpen = false;
@@ -259,7 +259,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     }
   }
 
-  isInvalidLink(isInvalid: boolean) {
-    this.onInvalidLink.emit(isInvalid);
+  setInvalidLink(isInvalid: boolean) {
+    this.isInvalidLink.emit(isInvalid);
   }
 }
