@@ -886,7 +886,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.getMeasurementReportData),
       concatMap((action) => {
-        return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
+        return this.measurementReportService.getMeasurementReportData(action.estimateId, action.allDrawingsIds).pipe(
           map((data: any) => {
             this.downloadBlob(data, action.estimateName),
             this.toastService.success(

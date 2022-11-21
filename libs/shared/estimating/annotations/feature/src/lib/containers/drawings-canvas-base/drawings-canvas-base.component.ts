@@ -82,6 +82,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   alive = true;
   activeStyle: any;
   drawings$: Observable<any>;
+  allDrawingsIds: string[];
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
@@ -343,6 +344,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.unshift(sortedFiltered[ndIndex]);
             sortedFiltered.splice(ndIndex + 1, 1);
           }
+
+          this.allDrawingsIds = allDrawings.map(dr => dr.id);
         }
         return sortedFiltered;
       })
@@ -821,7 +824,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName);
+      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName, this.allDrawingsIds);
       return;
     }
 
