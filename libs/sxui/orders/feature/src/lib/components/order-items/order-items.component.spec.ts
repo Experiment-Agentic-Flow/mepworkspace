@@ -19,7 +19,11 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -521,10 +525,10 @@ describe('OrderItemsComponent', () => {
           message: translationKey + 'message',
           primaryButtonText: translationKey + 'continue',
           secondaryButtonText: translationKey + 'cancel',
-          isCloseDisabled: false,
-          dialogHeight: 'auto',
-          dialogMinHeight: '120px',
-          dialogWidth: '307px',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
         } as MEPDialogOptions);
       });
 
@@ -1229,10 +1233,10 @@ describe('OrderItemsComponent', () => {
         message: translationKey + 'message',
         primaryButtonText: translationKey + 'continue',
         secondaryButtonText: translationKey + 'cancel',
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        dialogWidth: '307px',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
     });
 

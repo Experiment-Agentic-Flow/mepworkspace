@@ -292,14 +292,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderLine(orderLineId: string) {
-    const orderDialog = createDialogOptions({
+    const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`),
       message: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`),
       primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.cancel`),
     });
 
-    const result = this.dialogService.customDialog(orderDialog);
+    const result = this.dialogService.customDialog(dialogOptions);
 
     result.afterClosed$
       .pipe(
@@ -331,14 +331,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   public syncOrder() {
     if (this.validateOrderItems()) {
-      const orderDialog = createDialogOptions({
+      const dialogOptions = createDialogOptions({
         title: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.title`),
         message: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.message`),
         primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.continue`),
         secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`),
       });
 
-      const result = this.dialogService.customDialog(orderDialog);
+      const result = this.dialogService.customDialog(dialogOptions);
 
       result.afterClosed$
         .pipe(

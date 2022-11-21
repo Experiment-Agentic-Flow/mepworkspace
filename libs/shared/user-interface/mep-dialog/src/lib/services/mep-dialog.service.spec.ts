@@ -3,7 +3,14 @@ import { MepDialogService } from './mep-dialog.service';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
-import { MEPDialogOptions } from '../components/custom-dialog/models/dialog-options';
+import {
+  defaultDeleteConfirmationDialog,
+  defaultOkConfirmationDialog,
+  defaultQuitCreatingConfirmationDialog,
+  defaultQuitEditingConfirmationDialog,
+  MEPDialogOptions,
+} from '../components/custom-dialog/models/dialog-options';
+import { featureScopeName } from '../transloco.scope';
 
 describe('MepDialogService', () => {
   let mepDialogService: MepDialogService;
@@ -56,15 +63,15 @@ describe('MepDialogService', () => {
 
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
-        width: '307px',
-        height: 'auto',
-        minHeight: '120px',
+        width: options.dialogWidth,
+        height: options.dialogHeight,
+        minHeight: options.dialogMinHeight,
         data: {
-          title: 'title',
-          message: 'message',
-          primaryButtonText: 'primaryButtonText',
-          secondaryButtonText: 'secondaryButtonText',
-          isCloseButtonDisabled: false,
+          title: options.title,
+          message: options.message,
+          primaryButtonText: options.primaryButtonText,
+          secondaryButtonText: options.secondaryButtonText,
+          isCloseButtonDisabled: options.isCloseDisabled,
         },
       });
     });
@@ -76,17 +83,18 @@ describe('MepDialogService', () => {
 
       mepDialogService.okConfirmation();
 
+      const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
-        width: '307px',
-        height: 'auto',
-        minHeight: '120px',
+        width: defaultOkConfirmationDialog.dialogWidth,
+        height: defaultOkConfirmationDialog.dialogHeight,
+        minHeight: defaultOkConfirmationDialog.dialogMinHeight,
         data: {
-          title: null,
-          message: undefined,
-          primaryButtonText: 'ok',
-          secondaryButtonText: null,
-          isCloseButtonDisabled: false,
+          title: defaultOkConfirmationDialog.title,
+          message: defaultOkConfirmationDialog.message,
+          primaryButtonText: translationKey + defaultOkConfirmationDialog.primaryButtonText,
+          secondaryButtonText: defaultOkConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultOkConfirmationDialog.isCloseDisabled,
         },
       });
     });
@@ -98,17 +106,18 @@ describe('MepDialogService', () => {
 
       mepDialogService.deleteConfirmation();
 
+      const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
-        width: '307px',
-        height: 'auto',
-        minHeight: '120px',
+        width: defaultDeleteConfirmationDialog.dialogWidth,
+        height: defaultDeleteConfirmationDialog.dialogHeight,
+        minHeight: defaultDeleteConfirmationDialog.dialogMinHeight,
         data: {
-          title: 'permanentlyDeleteItem',
-          message: undefined,
-          primaryButtonText: 'yesDelete',
-          secondaryButtonText: 'cancelButton',
-          isCloseButtonDisabled: false,
+          title: translationKey + defaultDeleteConfirmationDialog.title,
+          message: defaultDeleteConfirmationDialog.message,
+          primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
         },
       });
     });
@@ -120,17 +129,18 @@ describe('MepDialogService', () => {
 
       mepDialogService.quitEditingConfirmation();
 
+      const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
-        width: '307px',
-        height: '162px',
-        minHeight: '162px',
+        width: defaultQuitEditingConfirmationDialog.dialogWidth,
+        height: defaultQuitEditingConfirmationDialog.dialogHeight,
+        minHeight: defaultQuitEditingConfirmationDialog.dialogMinHeight,
         data: {
-          title: 'quitEdit',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepEditing',
-          isCloseButtonDisabled: false,
+          title: translationKey + defaultQuitEditingConfirmationDialog.title,
+          message: translationKey + defaultQuitEditingConfirmationDialog.message,
+          primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
         },
       });
     });
@@ -142,17 +152,18 @@ describe('MepDialogService', () => {
 
       mepDialogService.quitCreatingConfirmation();
 
+      const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
         enableClose: false,
-        width: '307px',
-        height: '162px',
-        minHeight: '162px',
+        width: defaultQuitCreatingConfirmationDialog.dialogWidth,
+        height: defaultQuitCreatingConfirmationDialog.dialogHeight,
+        minHeight: defaultQuitCreatingConfirmationDialog.dialogMinHeight,
         data: {
-          title: 'quitCreate',
-          message: 'warningQuit',
-          primaryButtonText: 'yesQuit',
-          secondaryButtonText: 'keepCreating',
-          isCloseButtonDisabled: false,
+          title: translationKey + defaultQuitCreatingConfirmationDialog.title,
+          message: translationKey + defaultQuitCreatingConfirmationDialog.message,
+          primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
         },
       });
     });

@@ -9,6 +9,8 @@ import {
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
 } from '../components/custom-dialog/models/dialog-options';
+import { featureScopeName } from '../transloco.scope';
+import * as cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
   providedIn: 'root',
@@ -21,22 +23,22 @@ export class MepDialogService {
   }
 
   okConfirmation() {
-    const mepDialogOptions = this.translateDefaults(defaultOkConfirmationDialog);
+    const mepDialogOptions = this.translateDialogOptions(defaultOkConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 
   deleteConfirmation() {
-    const mepDialogOptions = this.translateDefaults(defaultDeleteConfirmationDialog);
+    const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 
   quitEditingConfirmation() {
-    const mepDialogOptions = this.translateDefaults(defaultQuitEditingConfirmationDialog);
+    const mepDialogOptions = this.translateDialogOptions(defaultQuitEditingConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 
   quitCreatingConfirmation() {
-    const mepDialogOptions = this.translateDefaults(defaultQuitCreatingConfirmationDialog);
+    const mepDialogOptions = this.translateDialogOptions(defaultQuitCreatingConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 
@@ -58,12 +60,21 @@ export class MepDialogService {
     return dialogRef;
   }
 
-  private translateDefaults(options: MEPDialogOptions): MEPDialogOptions {
-    options.title = this.translocoService.translate(options.title);
-    options.message = this.translocoService.translate(options.message);
-    options.primaryButtonText = this.translocoService.translate(options.primaryButtonText);
-    options.secondaryButtonText = this.translocoService.translate(options.secondaryButtonText);
+  private translateDialogOptions(options: MEPDialogOptions): MEPDialogOptions {
+    const translatedDialogOptions = cloneDeep(options);
+    translatedDialogOptions.title = !!options.title
+      ? this.translocoService.translate(`${featureScopeName}.${options.title}`)
+      : null;
+    translatedDialogOptions.message = !!options.message
+      ? this.translocoService.translate(`${featureScopeName}.${options.message}`)
+      : null;
+    translatedDialogOptions.primaryButtonText = this.translocoService.translate(
+      `${featureScopeName}.${options.primaryButtonText}`
+    );
+    translatedDialogOptions.secondaryButtonText = !!options.secondaryButtonText
+      ? this.translocoService.translate(`${featureScopeName}.${options.secondaryButtonText}`)
+      : null;
 
-    return options;
+    return translatedDialogOptions;
   }
 }

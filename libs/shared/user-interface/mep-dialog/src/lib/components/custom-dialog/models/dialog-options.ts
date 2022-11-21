@@ -1,3 +1,5 @@
+import cloneDeep from 'lodash/cloneDeep';
+
 export interface MEPDialogOptions {
   title?: string;
   message?: string;
@@ -9,7 +11,7 @@ export interface MEPDialogOptions {
   dialogWidth: string;
 }
 
-const defaultDialogOptions: MEPDialogOptions = {
+export const defaultDialogOptions: MEPDialogOptions = {
   isCloseDisabled: false,
   dialogHeight: 'auto',
   dialogMinHeight: '120px',
@@ -17,17 +19,20 @@ const defaultDialogOptions: MEPDialogOptions = {
 };
 
 export const createDialogOptions = (item?: Partial<MEPDialogOptions>): MEPDialogOptions => {
-  return { ...defaultDialogOptions, ...item };
+  const newDefaultDialogOptions = cloneDeep(defaultDialogOptions);
+  return { ...newDefaultDialogOptions, ...item };
 };
 
 export const defaultOkConfirmationDialog: MEPDialogOptions = createDialogOptions({
   title: null,
+  message: null,
   primaryButtonText: 'ok',
   secondaryButtonText: null,
 });
 
 export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOptions({
   title: 'permanentlyDeleteItem',
+  message: null,
   primaryButtonText: 'yesDelete',
   secondaryButtonText: 'cancelButton',
 });
