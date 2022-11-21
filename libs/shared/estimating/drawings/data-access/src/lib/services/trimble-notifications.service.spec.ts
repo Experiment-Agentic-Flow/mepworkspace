@@ -23,6 +23,7 @@ describe('TrimbleNotificationsService', () => {
     stateService = {
       currentUserId$: of('current-user-id'),
       authToken$: of('current-auth-token'),
+      validAuthentication$: of(true),
     } as StateService;
 
     TestBed.configureTestingModule({
@@ -34,6 +35,10 @@ describe('TrimbleNotificationsService', () => {
       ],
     });
     trimbleNotificationsService = TestBed.inject(TrimbleNotificationsService);
+
+    spyOn(trimbleNotificationsService.retryRunner, 'retry').and.callFake((cb) => {
+      cb();
+    });
 
     hubConnection = {
       start: jasmine.createSpy('start').and.callFake(function () {
@@ -92,9 +97,10 @@ describe('TrimbleNotificationsService', () => {
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not build a new connection until current user id and auth token are defined', () => {
+    it('should not build a new connection until current user id and a valid auth token are defined', () => {
       stateService.currentUserId$ = new BehaviorSubject<string>(undefined);
       stateService.authToken$ = new BehaviorSubject<string>(undefined);
+      stateService.validAuthentication$ = new BehaviorSubject<boolean>(false);
 
       trimbleNotificationsService.startConnection();
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
@@ -103,6 +109,9 @@ describe('TrimbleNotificationsService', () => {
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
 
       (stateService.authToken$ as BehaviorSubject<string>).next('valid-auth-token');
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.validAuthentication$ as BehaviorSubject<boolean>).next(true);
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
         'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token'
       );
@@ -116,7 +125,7 @@ describe('TrimbleNotificationsService', () => {
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(2);
     });
 
-    it('should log a connection start error', (done) => {
+    it('should log a connection start error and attempt to reconnect', (done) => {
       (hubConnection.start as jasmine.Spy).and.callFake(() => {
         return Promise.reject('😢');
       });
@@ -124,9 +133,11 @@ describe('TrimbleNotificationsService', () => {
 
       trimbleNotificationsService.startConnection();
 
+      spyOn(trimbleNotificationsService, 'startConnection');
       // queue microtask to assert only after start rejects
       queueMicrotask(() => {
-        expect(console.error).toHaveBeenCalledWith('😢');
+        expect(console.error).toHaveBeenCalledWith('Trimble.Notifications connection failed to start', '😢');
+        expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
         done();
       });
     });

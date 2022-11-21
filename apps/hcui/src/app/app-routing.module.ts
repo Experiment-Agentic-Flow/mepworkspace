@@ -11,11 +11,13 @@ import {
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
+  BreadcrumbTakeoffRoutingResolverService,
   estimateTakeoffRoutes,
   EstimateV2Guard,
   WbsNodesResolverService,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
+  BreadcrumbEstimatesRoutingResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -66,7 +68,6 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-import { BreadcrumbRoutingResolverService } from 'libs/hcui/estimates/feature/src/lib/services/breadcrumb-resolver.service';
 import {
   AssembliesComponent,
   AssembliesGuard,
@@ -223,7 +224,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbEstimatesRoutingResolverService,
     },
   },
   {
@@ -364,7 +365,11 @@ const appRoutes: Routes = [
       import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -377,7 +382,7 @@ const appRoutes: Routes = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
     },
   },
   {

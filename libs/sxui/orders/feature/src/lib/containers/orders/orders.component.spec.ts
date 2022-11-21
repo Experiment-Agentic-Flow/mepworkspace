@@ -41,7 +41,7 @@ describe('OrdersComponent', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       activeOrderLines$: EMPTY,
       order$: EMPTY,
-      orders$: EMPTY,
+      orderSummaries$: EMPTY,
       orderLines$: EMPTY,
       isLoadOrder$: EMPTY,
       orderIds$: EMPTY,
@@ -1164,7 +1164,7 @@ describe('OrdersComponent', () => {
               let emit: boolean;
               const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancel-order-button');
               cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-              
+
               expect(emit).toBeFalsy();
             });
           });
