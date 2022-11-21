@@ -77,5 +77,6 @@
   "internalProjectId": "Interne Projekt-ID",
   "accountProjectId": "Buchhaltung Projekt-ID",
   "editProjectTooltip": "Projekt bearbeiten",
-  "orders":"Bestellungen"
+  "orders":"Bestellungen",
+  "order":"Bestellung"
 }
