@@ -5,17 +5,12 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/application/shell/model');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-navigation-model',
-      outputFile: 'shared-navigation-model.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-navigation-model/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-application-shell-model/coverage'),
       check: {
         emitWarning: false,
         global: {
