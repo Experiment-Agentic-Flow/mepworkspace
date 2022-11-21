@@ -62,7 +62,7 @@ const appRoutes: Routes = [
     },
   },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
-  { path: '', redirectTo: ROUTE_PATHS.LIBRARIES, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
   { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },

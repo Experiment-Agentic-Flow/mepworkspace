@@ -14,6 +14,7 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
+import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -46,6 +47,7 @@ describe('OrchestrationEffects', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
+        { provide: UserAppSettingManager, useFactory: () => {} },
         provideMockActions(() => actions$),
       ],
     });
@@ -67,7 +69,7 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
-      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
   });
 
