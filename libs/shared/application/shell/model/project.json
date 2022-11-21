@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/application/shell/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application/shell/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-navigation-model"]
+      "outputs": ["testreports/shared-application-shell-model"]
     }
   },
   "generators": {

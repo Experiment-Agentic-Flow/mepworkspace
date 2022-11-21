@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/application/shell/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application/shell/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-navigation-data-access"]
+      "outputs": ["testreports/shared-application-shell-data-access"]
     }
   },
   "generators": {
