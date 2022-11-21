@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void RightClickXyCoordClickContextMenuOption(int xCoord, int yCoord, string menuOption)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
+      _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
 
       switch (menuOption)
       {
