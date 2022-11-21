@@ -17,7 +17,7 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   drawingRoutes,
