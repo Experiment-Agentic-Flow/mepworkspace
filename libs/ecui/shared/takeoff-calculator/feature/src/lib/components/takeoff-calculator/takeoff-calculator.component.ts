@@ -167,7 +167,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() onVariableLink = new EventEmitter();
-  @Output() onInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<boolean>();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -697,42 +697,43 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         if (variableUnit) {
           const variableUnitTypeId = variableUnit.unitTypeId;
           variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
-        } 
-        
-        if(variable.variable.name == "Number") {
-          variableUnitTypeName = "Count";
         }
 
-        let annotationValue = this.getAnnotationValue(variableUnitTypeName)
+        if (variable.variable.name == 'Number') {
+          variableUnitTypeName = 'Count';
+        }
+
+        let annotationValue = this.getAnnotationValue(variableUnitTypeName);
 
         if (annotationValue) {
           variable.textInputLogic.setValueDirect(annotationValue);
-
-          // to calculate quantity result
-          this.onChangeVariableValue(variable);
         } else {
+          variable.textInputLogic.setValueDirect('');
           variable.linked = false;
-          this.onInvalidLink.emit(true);
+          this.isInvalidLink.emit(true);
         }
+
+        // to calculate quantity result
+        this.onChangeVariableValue(variable);
       }
     });
   }
 
-  getAnnotationValue(variableUnitTypeName: string): number { 
-    if (variableUnitTypeName === "Length") {
+  getAnnotationValue(variableUnitTypeName: string): number {
+    if (variableUnitTypeName === 'Length') {
       if (this.annotationLength) {
         return this.annotationLength;
-      } else if (this.selectedAnnotationGroup?.annotations[0].length) {
+      } else if (this.selectedAnnotationGroup?.annotations[0].length && !this.annotationCount) {
         return Number(this.selectedAnnotationGroup.annotations[0].length.toFixed(2));
       }
     }
 
-    if (this.annotationCount && variableUnitTypeName === "Count") {
+    if (this.annotationCount && variableUnitTypeName === 'Count') {
       return this.annotationCount.counted;
     }
 
-    if(variableUnitTypeName === "Area") {
-      if (this.selectedAnnotationGroup?.annotations[0].area) {
+    if (variableUnitTypeName === 'Area') {
+      if (this.selectedAnnotationGroup?.annotations[0].area && !this.annotationCount) {
         return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
       }
     }
