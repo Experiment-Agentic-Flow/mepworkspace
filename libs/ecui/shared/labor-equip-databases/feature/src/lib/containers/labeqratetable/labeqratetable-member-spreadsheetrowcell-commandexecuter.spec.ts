@@ -48,6 +48,46 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         expect(subject.queryFilldown(state, 2)).toBeFalsy();
     });
 
+    it("should query and execute refresh", () => {
+      expect(subject.executeRefresh()).toBeTruthy();
+
+      let state = new CommandState(true);
+      expect(subject.queryRefresh(state, 2)).toBeTruthy();
+    });
+
+    it("should canPasteEntity", () => {
+      const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+      expect(subject.canPasteEntity(row, row.typeId)).toBeTruthy();
+      expect(subject.canPasteEntity(row, "")).toBeFalsy();
+    });
+
+
+    it("should canPasteRawTextClipboardValue", () => {
+      const row = new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+      const viewRow = new ViewRow();
+      const columnInfo = new ViewColumnInfo("dummy", "dummy", DataType.String);
+      viewRow.dataItem = row;
+      let result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      expect(result).toBe(true);
+      columnInfo.dataType = DataType.Number;
+      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      expect(result).toBe(false);
+      result = subject.canPasteRawTextClipboardValue("1", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      expect(result).toBe(true);
+      columnInfo.dataType = DataType.Boolean;
+      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      expect(result).toBe(false);      
+      result = subject.canPasteRawTextClipboardValue("true", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      expect(result).toBe(true);      
+    });
+
+    it("should query and execute paste Insert", () => {
+      expect(subject.executeClipboardPasteInsert()).toBeFalsy();
+
+      let state = new CommandState(true);
+      expect(subject.queryClipboardPasteInsert(state, 2)).toBeFalsy();
+    });
+
     it("should query and execute executeExpandAllRows", () => {
       let state = new CommandState(true);
       expect(subject.queryExpandAllRows(state)).toBeFalsy();
@@ -88,21 +128,35 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
 
     // });
 
-    it("should query and execute Delete", () => {
+    it("should query and execute Delete Row", () => {
         let state = new CommandState(true);
-
-        spyOn(subject.viewState, "getSelection").and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+        const selection = { isSingleRowSelection: false, isRowSelection: true, isSingleCell: false } as any;
+        spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        
         subject.queryDelete(state, 1);
 
         spyOn(subject, "queryDelete").and.returnValue(false);
         expect(subject.executeDelete(2)).toBeTruthy();
     });
 
-    it("should query and execute ClipboardCut", () => {
+    it("should query and execute Delete Cell", () => {
+      let state = new CommandState(true);
+      const selection = { isSingleRowSelection: false, isRowSelection: false, isSingleCell: true } as any;
+      spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+      spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+      subject.queryDelete(state, 1);
+
+      spyOn(subject, "queryDelete").and.returnValue(false);
+      expect(subject.executeDelete(2)).toBeTruthy();
+  });
+
+    it("should query and execute ClipboardCut Row", () => {
         let row = new ViewRow();
+        const selection = { isSingleRowSelection: true, isRowSelection: true, isSingleCell: false } as any;
         row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
         //const selectedRowsSpy = spyOn(subject.viewState, "getSelectedRows").and.returnValue([row]);
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         let state = new CommandState(true);
         subject.queryClipboardCut(state, 2);
@@ -110,25 +164,36 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         //spyOn(subject, "doClipboardCopyRows").and.returnValue(false);
         expect(subject.executeClipboardCut()).toBeFalsy();
 
-        viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
+        selection.isSingleCell = true;
+        selection.isRowSelection = false;
+        subject.queryClipboardCut(state, 2);
         expect(subject.executeClipboardCut()).toBeFalsy();
 
-        viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+        selection.isSingleCell = false;
+        selection.isRowSelection = false;
+        subject.queryClipboardCut(state, 2);
         expect(subject.executeClipboardCut()).toBeFalsy();
 
     });
 
     it("should query and execute ClipboardCopy", () => {
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+        const selection = { isSingleCell: false, isRowSelection: false } as any;
+        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
+        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+
         expect(subject.executeClipboardCopy()).toBeFalsy();
 
         let state = new CommandState(true);
-        viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
+        selection.isSingleCell = false;
+        selection.isRowSelection = true;
         subject.queryClipboardCopy(state, 2);
+    });
 
-        viewStateSpy.and.returnValue(throwError("error") as any);
-        expect(subject.executeClipboardCopy()).toBeFalsy();
+    it("should query and execute ClipboardCopy", () => {
+      let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(throwError("error") as any);
+      spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
 
+      expect(subject.executeClipboardCopy()).toBeFalsy();
     });
 
     it("Clipboard Copy Rows and Clipboard Copy cells", () => {
@@ -141,13 +206,18 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     it("should execute Clipboard Paste", () => {
         subject.clipboard = new SpreadsheetClipboard();
         subject.clipboard.clipboardRawTextEntry = "test";
-        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
+        const selection = { isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any;
+        let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue(selection);
         let viewRow = new ViewRow();
+        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
+
 
         expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
         expect(subject.executeClipboardPaste()).toBeFalsy();
 
-        viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+        selection.isSingleCell = false;
+        selection.ranges = [{ row1: 1, column1: 1 }];
+        expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
         expect(subject.executeClipboardPaste()).toBeFalsy();
 
 
@@ -159,6 +229,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         row.dataItem = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
         let spy = spyOn(viewState, "getRowAtIndex").and.returnValue(row);
         let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
+        spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
 
         let rateTable = new LabEqRateTable (new LabEqRateTableDto());
         expect(subject.checkAndPasteValueToCell(rateTable, "true")).toBeFalsy();
