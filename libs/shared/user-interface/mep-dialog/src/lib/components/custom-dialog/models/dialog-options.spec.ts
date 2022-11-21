@@ -1,4 +1,10 @@
-import { createDialogOptions, defaultDeleteConfirmationDialog, defaultOkConfirmationDialog, defaultQuitCreatingConfirmationDialog, defaultQuitEditingConfirmationDialog } from './dialog-options';
+import {
+  createDialogOptions,
+  defaultDeleteConfirmationDialog,
+  defaultOkConfirmationDialog,
+  defaultQuitCreatingConfirmationDialog,
+  defaultQuitEditingConfirmationDialog,
+} from './dialog-options';
 
 describe('MEPDialogOptions', () => {
   it('should provide default configuration for dialog options', () => {
@@ -14,6 +20,7 @@ describe('MEPDialogOptions', () => {
     const item = defaultOkConfirmationDialog;
 
     expect(item.title).toBeNull();
+    expect(item.message).toBeNull();
     expect(item.primaryButtonText).toEqual('ok');
     expect(item.secondaryButtonText).toBeNull();
     expect(item.isCloseDisabled).toBeFalsy();
@@ -26,6 +33,7 @@ describe('MEPDialogOptions', () => {
     const item = defaultDeleteConfirmationDialog;
 
     expect(item.title).toEqual('permanentlyDeleteItem');
+    expect(item.message).toBeNull();
     expect(item.primaryButtonText).toEqual('yesDelete');
     expect(item.secondaryButtonText).toEqual('cancelButton');
     expect(item.isCloseDisabled).toBeFalsy();

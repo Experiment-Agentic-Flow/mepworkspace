@@ -17,7 +17,11 @@ import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspac
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -255,10 +259,10 @@ describe('OrdersComponent', () => {
           message: 'en.orders.deleteOrderConfirmation.message',
           primaryButtonText: 'en.orders.deleteOrderConfirmation.continue',
           secondaryButtonText: 'en.orders.deleteOrderConfirmation.cancel',
-          isCloseDisabled: false,
-          dialogHeight: 'auto',
-          dialogMinHeight: '120px',
-          dialogWidth: '307px',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
         } as MEPDialogOptions);
       });
 
@@ -486,7 +490,7 @@ describe('OrdersComponent', () => {
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
         saveOrderToolbarItem.itemClicked(null);
         fixture.detectChanges();
-        
+
         // Assert
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
@@ -571,10 +575,10 @@ describe('OrdersComponent', () => {
           title: translationKey + 'title',
           message: translationKey + 'message',
           primaryButtonText: translationKey + 'ok',
-          isCloseDisabled: false,
-          dialogHeight: 'auto',
-          dialogMinHeight: '120px',
-          dialogWidth: '307px',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
         } as MEPDialogOptions);
       });
 
@@ -1568,10 +1572,10 @@ describe('OrdersComponent', () => {
         message: translationKey + 'message',
         primaryButtonText: translationKey + 'continue',
         secondaryButtonText: translationKey + 'cancel',
-        isCloseDisabled: false,
-          dialogHeight: 'auto',
-          dialogMinHeight: '120px',
-          dialogWidth: '307px',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
     });
 
@@ -1594,10 +1598,10 @@ describe('OrdersComponent', () => {
         message: translationKey + 'message',
         primaryButtonText: translationKey + 'continue',
         secondaryButtonText: translationKey + 'cancel',
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        dialogWidth: '307px',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
     });
 
@@ -1620,10 +1624,10 @@ describe('OrdersComponent', () => {
         message: translationKey + 'message',
         primaryButtonText: translationKey + 'continue',
         secondaryButtonText: translationKey + 'cancel',
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        dialogWidth: '307px',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
     });
 
