@@ -12,7 +12,7 @@ describe('HcuiEstimateTakeoffFeatureModule', () => {
     expect(HcuiEstimateTakeoffFeatureModule).toBeDefined();
   });
 
-  it('each route from estimateTakeoffRoutes.children should have a breadcrumb label', () => {
+  it('each route from estimateTakeoffRoutes.children should have a breadcrumb label or skip set to true', () => {
     const activatedRouteSnapshot = {
       data: {
         breadcrumbData: 'breadcrumbData',
@@ -23,9 +23,14 @@ describe('HcuiEstimateTakeoffFeatureModule', () => {
     };
     const routes = estimateTakeoffRoutes(menuType)[0].children;
     routes.forEach((route) => {
-      expect(route.data.breadcrumb.label({}, activatedRouteSnapshot)).toEqual(
-        activatedRouteSnapshot.data.breadcrumbData
-      );
+      const shouldHideBreadcrumb = route.data.breadcrumb.skip;
+      if (!shouldHideBreadcrumb) {
+        const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
+        expect(label).toEqual(activatedRouteSnapshot.data.breadcrumbData);
+      }
+      else {
+        expect(shouldHideBreadcrumb).toEqual(true);
+      }
     });
   });
 });
