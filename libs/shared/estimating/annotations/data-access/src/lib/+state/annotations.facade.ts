@@ -354,7 +354,7 @@ export class AnnotationsFacade {
     }
   }
 
-  getMeasurementReportData(estimateId: string) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId));
+  getMeasurementReportData(estimateId: string, estimateName: string) {
+    this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName));
   }
 }

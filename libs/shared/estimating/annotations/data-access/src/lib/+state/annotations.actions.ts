@@ -378,7 +378,7 @@ export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Ali
 
 export const getMeasurementReportData = createAction(
   '[Annotations] Measurement Report Data',
-  (estimateId: string) => ({ estimateId })
+  (estimateId: string, estimateName: string) => ({ estimateId, estimateName })
 );
 
 export const getMeasurementReportDataSuccess = createAction(
