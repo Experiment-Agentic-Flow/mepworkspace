@@ -409,7 +409,6 @@
 
   <ItemGroup>
     <Folder Include="Features\Annotations\Dimension\Modify\" />
-    <Folder Include="Features\Annotations\Polygon\CopyPaste\" />
   </ItemGroup>
 
 </Project>

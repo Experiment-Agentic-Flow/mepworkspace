@@ -20,7 +20,6 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
   {
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
@@ -67,25 +66,23 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void WhenTheEstimatorDrawsAPolygonAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
+        //xy coordonates
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.yCoord,
         xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.yCoord,
       };
 
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
-  }
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
 
     [Then(@"the estimator validates the polygon annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesThePolygonAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
@@ -101,6 +98,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
           Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
           Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
           Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
           Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
           Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
           break;
@@ -114,6 +112,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
           Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
           Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
           Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
           Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
           Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
           break;
@@ -128,18 +127,15 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void WhenTheEstimatorDrawsAPolygonAnnotationOnCustomLayerWithCustomStyle()
     {
       int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
+        //xy coordonates
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.yCoord,
         xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.yCoord,
       };
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
@@ -153,6 +149,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _canvasLayerHelper.SelectLayerByNameFromDropdown();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     [Then(@"the estimator validates the polygon annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -165,6 +162,8 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(annotationPropertiesImperialCustomLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(annotationPropertiesImperialCustomLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
           Assert.Equal(annotationPropertiesImperialCustomLayerStyle.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
@@ -177,6 +176,8 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(annotationPropertiesMetricCustomLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(annotationPropertiesMetricCustomLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
           Assert.Equal(annotationPropertiesMetricCustomLayerStyle.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
