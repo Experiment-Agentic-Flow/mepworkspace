@@ -135,7 +135,7 @@ describe('AnnotationEffects', () => {
 
   const measurementReportServiceStub = {
     getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {}, 
-  }
+  };
 
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
@@ -165,7 +165,7 @@ describe('AnnotationEffects', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub},
+        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
