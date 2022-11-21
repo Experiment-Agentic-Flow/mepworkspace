@@ -167,6 +167,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
+  private selectedEstimateName: string;
 
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
@@ -661,6 +662,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
+
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      this.selectedEstimateName = selectedEstimate.name;
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -816,7 +821,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId);
+      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName);
       return;
     }
 

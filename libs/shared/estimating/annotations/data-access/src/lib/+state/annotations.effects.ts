@@ -888,7 +888,7 @@ export class AnnotationsEffects {
       concatMap((action) => {
         return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
           map((data: any) => {
-            this.downloadBlob(data, action.estimateId),
+            this.downloadBlob(data, action.estimateName),
             this.toastService.success(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
               'success'
