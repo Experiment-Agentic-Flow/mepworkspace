@@ -777,7 +777,7 @@ describe('SharedAnnotationStateService', () => {
       name: 'name',
     };
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(estimate)
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
     const subject = TestBed.inject(SharedAnnotationStateService);
 
