@@ -309,19 +309,19 @@ describe('CostTypeTableComponent', () => {
     expect(component.allCostTypes.length).toBe(3);
     expect(nonDeleted.length).toBe(3);
 
-    expect(component.allCostTypes[0].costType.name).toBe('Labor');
+    expect(component.allCostTypes[0].costType.name).toBe("Labor");
     expect(component.allCostTypes[0].costType.order).toBe(1);
-    expect(component.allCostTypes[1].costType.name).toBe('Equipment');
+    expect(component.allCostTypes[1].costType.name).toBe("Equipment");
     expect(component.allCostTypes[1].costType.order).toBe(2);
-    expect(component.allCostTypes[2].costType.name).toBe('Material');
+    expect(component.allCostTypes[2].costType.name).toBe("Material");
     expect(component.allCostTypes[2].costType.order).toBe(3);
 
     // move Labor down from top
-    component.dropRow({ currentIndex: 1, previousIndex: 0 } as CdkDragDrop<any[]>);
-    expect(component.allCostTypes[0].costType.name).toBe('Equipment');
-    expect(component.allCostTypes[1].costType.name).toBe('Labor');
+    component.dropRow({currentIndex: 1, previousIndex: 0} as CdkDragDrop<any[]>);
+    expect(component.allCostTypes[0].costType.name).toBe("Equipment");
+    expect(component.allCostTypes[1].costType.name).toBe("Labor");
     expect(component.allCostTypes[1].costType.order).toBe(2);
-    expect(component.allCostTypes[2].costType.name).toBe('Material');
+    expect(component.allCostTypes[2].costType.name).toBe("Material");
 
     // TODO: fix these tests:
 
@@ -629,15 +629,15 @@ describe('CostTypeTableComponent', () => {
     expect(component.showSpace).toBeFalsy();
   });
 
-  it('on draging a row item, the preview width should be appropriate', () => {
+  it("on draging a row item, the preview width should be appropriate",()=>{
     const elem = document.createElement('div');
     document.querySelector = jasmine.createSpy('cdk-elemspy').and.returnValue(elem);
     component.isLeftMenuExpand = false;
     component.cdkDragStarted(null);
-    expect(elem.classList.contains('side-panel-collapse')).toBeTruthy();
+    expect(elem.classList.contains("side-panel-collapse")).toBeTruthy();
 
     component.isLeftMenuExpand = true;
     component.cdkDragStarted(null);
-    expect(elem.classList.contains('side-panel-open')).toBeTruthy();
-  });
+    expect(elem.classList.contains("side-panel-open")).toBeTruthy();
+  })
 });
