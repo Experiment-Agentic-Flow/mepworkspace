@@ -364,6 +364,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   variableKey = 'variable';
   variablesLink: CanvasLink;
   linkVariablePending: boolean;
+  emptyRowSelected: boolean;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -758,7 +759,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
           this.estimateItemFacade.clearEstimateItemsState(); 
-
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           this.sendMessage('estimateItemSelected', estimateItem);
         }
@@ -1904,6 +1904,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
           }
           this.linkVariablePending = false;
+          this.emptyRowSelected = false;
           this.sendMessage("estimateAddedSuccessfully");
         }
       }, 1000);
@@ -2803,19 +2804,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-   
     if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
       localStorage.setItem("emptyItemSelected", "false");
+      this.emptyRowSelected = false;
     }
-    else{
+    else if(!this.emptyRowSelected){
       this.sendMessage('emptyItemSelected', this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
       localStorage.setItem("estimate", JSON.stringify(this.estimate));
       localStorage.setItem("parentTabId", this.multiWindowService.id);
-      });
+      this.emptyRowSelected = true;
     }
-
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
