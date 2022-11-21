@@ -2,7 +2,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/da
 
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';

@@ -1,6 +1,7 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -38,6 +39,14 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(Text);
     }
 
+    // experimental code to possibly help with stale element exception
+    public void ClearAndSendKeys(Func<IWebElement> elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName(), maxWaitMs);
+      elementName().Clear();
+      elementName().SendKeys(Text);
+    }
+
     public void ClearAndSendKeys(By locator, IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Clear(locator, elementName, maxWaitMs);
@@ -60,7 +69,14 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
-    }   
+    }
+
+    // experimental code to possibly help with stale element exception
+    public void Click(Func<IWebElement> elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementName(), maxWaitMs);
+      elementName().Click();
+    }
 
     public void ClickByIndex(IReadOnlyCollection<IWebElement> elementNames, int index, double maxWaitMs = Times.MINUTE)
     {
@@ -99,6 +115,15 @@ namespace MEP.automation.core.Helpers
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
     }
+
+    // experimental code to possibly help with stale element exception
+    public void DoubleClick(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(elementName()).DoubleClick(elementName()).Perform();
+    }
+
     public IWebElement GetElement(By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
@@ -113,6 +138,13 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       return elementName.Displayed;
+    }
+
+    // experimental code to possibly help with stale element exception
+    public bool IsElementDisplayed(Func<IWebElement> elementName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementName(), maxWaitMs);
+      return elementName().Displayed;
     }
 
     public bool IsElementEnabled(IWebElement elementName)
@@ -174,6 +206,14 @@ namespace MEP.automation.core.Helpers
       actions.MoveToElement(elementName).Perform();
     }
 
+    // experimental code to possibly help with stale element exception
+    public void MoveToElement(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      actions.MoveToElement(elementName()).Perform();
+    }
+
     public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
@@ -188,6 +228,13 @@ namespace MEP.automation.core.Helpers
       return elementName.GetAttribute(attributeName);
     }
 
+    // experimental code to possibly help with stale element exception
+    public string ReturnAttributeValue(Func<IWebElement> elementName, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName().GetAttribute(attributeName);
+    }
+
     //Is this method needed? Not used? Also, By locator and maxWaitMs not used in method
     public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
@@ -197,7 +244,7 @@ namespace MEP.automation.core.Helpers
         result.Add(element.GetAttribute(attributeName));
       }
       return result;
-    }   
+    }
 
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -205,6 +252,20 @@ namespace MEP.automation.core.Helpers
       {
         _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
         return elementNames.Count;
+      }
+      catch (System.Exception)
+      {
+        return 0;
+      }
+    }
+
+    // experimental code to possibly help with stale element exception
+    public int ReturnCount(Func<IReadOnlyCollection<IWebElement>> elementNames, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return elementNames().Count;
       }
       catch (System.Exception)
       {
@@ -243,6 +304,13 @@ namespace MEP.automation.core.Helpers
       return elementName.Text;
     }
 
+    // experimental code to possibly help with stale element exception
+    public string ReturnText(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName().Text;
+    }
+
     //Is this method needed? Not used? Also, By locator and maxWaitMs not used in method
     public List<string> ReturnTexts(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -258,8 +326,15 @@ namespace MEP.automation.core.Helpers
     {
       Click(elementName, maxWaitMs);
       elementName.SendKeys(Text);
-    }       
-    
+    }
+
+    // experimental code to possibly help with stale element exception
+    public void SendKeys(Func<IWebElement> elementName, string Text, double maxWaitMs = Times.MINUTE)
+    {
+      Click(elementName(), maxWaitMs);
+      elementName().SendKeys(Text);
+    }
+
     public void UploadFile(IWebElement elementName, string filePath)
     {
       var absolutePath = Path.GetFullPath(filePath);

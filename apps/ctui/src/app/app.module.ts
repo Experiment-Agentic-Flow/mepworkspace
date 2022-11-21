@@ -22,7 +22,7 @@ import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -73,7 +73,7 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
@@ -104,7 +104,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),

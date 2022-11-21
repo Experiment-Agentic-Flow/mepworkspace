@@ -149,7 +149,7 @@ export class ElementSelectorShellComponent implements OnInit {
       this.parsedValue = JSON.stringify({
         // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
-        ...parsingObject,
+        dimensions: parsingObject,
       });
     });
   }

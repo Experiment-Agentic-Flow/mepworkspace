@@ -1,7 +1,7 @@
 import { ContentSearchScopedState, getFeatureState } from '../content-search.reducer';
 import { initialFilterState } from '../filters/search-filter.reducer';
 import { initialSearchProviderState } from '../providers/search-provider.reducer';
-import { initialResultsFilterState } from '../results-filter/results-filter.reducer';
+import { initialResultFilterState } from '../result-filter/result-filter.reducer';
 import { initialSearchState } from '../search/search.reducer';
 import * as ScopeQuery from './scope.selectors';
 
@@ -14,13 +14,13 @@ describe('scope selectors', () => {
           filters: undefined,
           providers: undefined,
           search: undefined,
-          resultsFilter: undefined,
+          resultFilter: undefined,
         },
         ['scopeB']: {
           filters: initialFilterState,
           providers: initialSearchProviderState,
           search: initialSearchState,
-          resultsFilter: initialResultsFilterState,
+          resultFilter: initialResultFilterState,
         },
       },
     };
