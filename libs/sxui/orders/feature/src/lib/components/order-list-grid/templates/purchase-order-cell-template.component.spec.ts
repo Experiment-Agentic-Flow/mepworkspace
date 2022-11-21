@@ -6,7 +6,7 @@ import { PurchaseOrderCellTemplateComponent } from './purchase-order-cell-templa
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ class WrapperComponent {
   dataSource = [
     {
       id: '1',
-      purchaseOrderNo: 'test',
+      number: 'test',
     },
   ];
 }
@@ -107,5 +107,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
         ],
       },
     });
+
+    flush();
   }));
 });

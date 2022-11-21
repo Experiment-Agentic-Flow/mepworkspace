@@ -1,15 +1,15 @@
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { BreadcrumbData } from '../models/breadcrumb-data';
+import { StateService } from '../application-services/state.service';
+import { BreadcrumbData } from '@hcworkspace/hcui/estimates/feature';
 
 @Injectable({
   providedIn: 'root',
 })
-export class BreadcrumbRoutingResolverService implements Resolve<any> {
+export class BreadcrumbTakeoffRoutingResolverService implements Resolve<any> {
   breadcrumbsData: BreadcrumbData[] = [];
   resolve(route: ActivatedRouteSnapshot): any {
     combineLatest([this.estimateStateService.selectedProject$, this.estimatesFacade.selectedEstimate$])
@@ -17,14 +17,20 @@ export class BreadcrumbRoutingResolverService implements Resolve<any> {
       .subscribe(([selectedProject, selectedEstimate]) => {
         this.breadcrumbsData = [];
         const projectBreadCrumb = {
-          name: 'Projects',
           path: '/projects',
+          routeTranslationKey: 'projects',
         };
         const projectNameBreadCrumb = {
           name: selectedProject.name,
           path: `${selectedProject.id}/estimates`,
         };
-        this.breadcrumbsData.push(projectBreadCrumb, projectNameBreadCrumb);
+        const estimatesBreadCrumb = {
+          name: `${selectedEstimate.name}`,
+        };
+        const takeoffBreadCrumb = {
+          routeTranslationKey: 'takeoff',
+        };
+        this.breadcrumbsData.push(projectBreadCrumb, projectNameBreadCrumb, estimatesBreadCrumb, takeoffBreadCrumb);
       });
 
     return this.breadcrumbsData;
