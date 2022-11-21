@@ -21,6 +21,26 @@
           >
           </bs-combo-box>
         </div>
+        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="+ {{ tl('labeqratetable.addBaseRateColumnButton') }}"
+            title="{{ tl('labeqratetable.addBaseRateColumnButton') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="addBaseRateColumn()"
+          ></primary-button>
+        </div>
+        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="+ {{ tl('labeqratetable.addCustomRateColumnButton') }}"
+            title="{{ tl('labeqratetable.addCustomRateColumnButton') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="addUserRateColumn()"
+            ></primary-button>
+        </div>        
         <icon-button *ngFor="let item of toolbarHelper.items" 
             [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
@@ -64,26 +84,7 @@
               (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
           </icon-button>
         </div>
-        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="+ {{ tl('labeqratetable.addBaseRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addBaseRateColumnButton') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="addBaseRateColumn()"
-          ></primary-button>
-        </div>
-        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="+ {{ tl('labeqratetable.addCustomRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addCustomRateColumnButton') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="addUserRateColumn()"
-            ></primary-button>
-        </div>
+
   </div>
 
         <!-- calculateHeight sets grid height -->

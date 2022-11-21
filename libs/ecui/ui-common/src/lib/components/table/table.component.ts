@@ -371,13 +371,10 @@ export class TableComponent implements OnInit {
   onMoreMenu(menuItem: string, row: ({id: string} | undefined)) {
     if (this.moreMenuItemIsDisabled(menuItem))
       return;
-    
 
-    if (menuItem === MoreKeys.Delete) {
+    if (menuItem === MoreKeys.Delete || menuItem === MoreKeys.Edit) {
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
-    }
-
-    else if (menuItem === MoreKeys.Duplicate) {
+    } else if (menuItem === MoreKeys.Duplicate) {
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
 
       // propagating row click event when duplicating item from more menu

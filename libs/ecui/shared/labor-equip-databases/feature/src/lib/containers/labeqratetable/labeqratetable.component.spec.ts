@@ -15,7 +15,7 @@ import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRat
 LabEqTradesFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ChangeDetectorRef, ElementRef } from "@angular/core";
+import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {
   SnackbarService,
@@ -38,7 +38,6 @@ import {
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
-import { MockMatIconComponent } from "../../components/labeqdbrow/labeqdb-row.component.spec";
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
@@ -48,6 +47,9 @@ import { StateService } from "libs/ecui/shared/components/src/application-servic
 import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
 import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
 import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+
+@Component({    selector: 'mat-icon',    template: '<span></span>'})
+class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
@@ -69,6 +71,9 @@ describe(LabEqRateTableComponent.name, () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqRateTable$() {
         return of(undefined);
       },
@@ -115,6 +120,9 @@ describe(LabEqRateTableComponent.name, () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqTrade$() {
         return of(undefined);
       },
