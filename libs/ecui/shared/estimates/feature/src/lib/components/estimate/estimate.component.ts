@@ -2869,16 +2869,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
-      localStorage.setItem('emptyItemSelected', 'false');
-    } else {
+      localStorage.setItem("emptyItemSelected", false.toString());
+    } else if (this.estimate) {
       let knownWindowsList: KnownAppWindow[] = this.multiWindowService
         .getKnownWindows()
         .filter((window) => window.name === this.estimate.id);
       knownWindowsList.forEach((tab) => {
-        this.multiWindowService.sendMessage(tab.id, 'emptyItemSelected', this.estimate);
-        localStorage.setItem('emptyItemSelected', 'true');
-        localStorage.setItem('estimate', JSON.stringify(this.estimate));
-        localStorage.setItem('parentTabId', tab.id);
+        this.multiWindowService.sendMessage(tab.id, "emptyItemSelected", this.estimate);
+        localStorage.setItem("emptyItemSelected", true.toString());
+  
+        // TODO: Fix - you canot just pass around a whole estimate as JSON!
+        localStorage.setItem("estimate", JSON.stringify(this.estimate));
+  
+        localStorage.setItem("parentTabId", tab.id);
       });
     }
 
