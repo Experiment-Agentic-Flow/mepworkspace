@@ -3,7 +3,7 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -22,7 +22,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade,
-    private logRocketService: LogRocketService,
+    private logRocketService: LogRocketService
   ) {}
 
   ngOnInit(): void {
@@ -39,7 +39,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.translocoService.events$
+    this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe$)
@@ -56,7 +56,7 @@ export class AppComponent implements OnInit, OnDestroy {
       });
   }
 
-  logout(){
+  logout() {
     this.mepAuthenticateFacade.logout();
   }
 
