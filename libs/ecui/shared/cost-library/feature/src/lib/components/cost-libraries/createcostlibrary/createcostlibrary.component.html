@@ -20,7 +20,7 @@
       <!-- 2-Screen
       <div>
         <div class="cost-step-indicator">
-          <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
+          <img id="wizard1-step-indicator" src="assets/images/est-wizard-steps-1-complete.svg"/>
         </div>
       </div>
       -->
@@ -76,7 +76,7 @@
       </div>
       <div>
         <div class="cost-step-indicator">
-          <mat-icon id="wizard2-step-indicator" svgIcon="wizard:eststep20f2complete" inline="true"></mat-icon>
+          <img id="wizard2-step-indicator" src="assets/images/est-wizard-steps-2-complete.svg"/>
         </div>
       </div>
 
@@ -99,24 +99,22 @@
         <div class="col-md border form-view">
           <div id="form-view-radio-button" class="row float-right">
             <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
-              <mat-icon
+              <img
                 id="form-view-radio-on"
-                inline="true"
                 *ngIf="!enableOrDisableRadioButton"
-                svgIcon="wizard:radiochecked"
+                src="radio-button-checked.svg"
                 (click)="setSwitchRadioOn()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOn($event)"
-              ></mat-icon>
-              <mat-icon
+              />
+              <img
                 id="form-view-radio-off"
-                inline="true"
                 *ngIf="enableOrDisableRadioButton"
-                svgIcon="wizard:radiounchecked"
+                src="radio-button-checked.svg"
                 (click)="setSwitchRadioOn()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOn($event)"
-              ></mat-icon>
+              />
             </span>
           </div>
           <div
@@ -143,24 +141,22 @@
         <div class="col-md border grid-view">
           <div id="grid-view-radio-button" class="row float-right">
             <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
-              <mat-icon
+              <img
                 id="grid-view-radio-on"
-                inline="true"
                 *ngIf="enableOrDisableRadioButton"
-                svgIcon="wizard:radiochecked"
+                src="radio-button-checked.svg"
                 (click)="setSwitchRadioOff()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOff($event)"
-              ></mat-icon>
-              <mat-icon
+              />
+              <img
                 id="grid-view-radio-off"
-                inline="true"
                 *ngIf="!enableOrDisableRadioButton"
-                svgIcon="wizard:radiounchecked"
+                src="radio-button-checked.svg"
                 (click)="setSwitchRadioOff()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOff($event)"
-              ></mat-icon>
+              />
             </span>
           </div>
           <div
@@ -200,7 +196,7 @@
           i18n-text="Previous Button label@@CostLibraryCreationComponent_PreviousButtonLabel"
           title="Previous"
           i18n-title="Previous Button hint@@CostLibraryCreationComponent_PreviousArrowAriaLabel"
-          [svgIcon]="'wizard:leftarrow'"
+          [svgIcon]="'wizard-button-left-arrow.svg'"
           [rightIcon]="false"
           (onButton)="previous()"
         >
@@ -218,7 +214,7 @@
           i18n-text="Next page button label@@CostLibraryCreationComponent_NextButton"
           title="Next"
           i18n-title="Next page aria label for arrow@@CostLibraryCreationComponent_NextArrowAriaLabel"
-          [svgIcon]="'wizard:rightarrow'"
+          [svgIcon]="'wizard-button-right-arrow.svg'"
           [disabled]="nextDisabled"
           (onButton)="next()"
         >
@@ -227,7 +223,7 @@
       <div id="create-button">
         <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
         <primary-button width="180px" height="44px" id="create" text="{{tl('createButton')}}" title="{{tl('createButton')}}"
-          [svgIcon]="'wizard:rightarrow'" [disabled]="createButtonDisabled" (onButton)="createCostLibrary()">
+          [svgIcon]="'wizard-button-right-arrow.svg'" [disabled]="createButtonDisabled" (onButton)="createCostLibrary()">
           <!-- 2-Screen: Put next back to onButton -->
         </primary-button>
       </div>

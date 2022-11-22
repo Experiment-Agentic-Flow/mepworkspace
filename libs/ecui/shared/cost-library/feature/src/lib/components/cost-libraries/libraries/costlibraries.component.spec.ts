@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 
 //TODO: Import should start with @hcworkspace/ecui/
 
@@ -19,7 +18,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { costLibrariesFacadeStub, systemWbsesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {
   ItemFormItemRowComponent,
   ItemFormGrandRowComponent,
@@ -45,7 +44,6 @@ describe(CostLibrariesComponent.name, () => {
       ],
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries/costs/create', component: CostLibrariesComponent }]),
-        MatIconModule,
         UiCommonModule,
         FormsModule,
         BrowserModule,
@@ -58,18 +56,7 @@ describe(CostLibrariesComponent.name, () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
       ],
-    })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
