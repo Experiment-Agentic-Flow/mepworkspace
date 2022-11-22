@@ -64,7 +64,6 @@ export const environment = {
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
-  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',
