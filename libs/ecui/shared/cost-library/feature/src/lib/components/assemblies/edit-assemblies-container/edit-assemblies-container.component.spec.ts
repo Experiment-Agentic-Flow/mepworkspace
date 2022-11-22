@@ -242,13 +242,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('On Row click', () => {
-    component.onMemberRowClick(new AssemblyMember());
+    component.onMemberRowClick({ row: new AssemblyMember()});
     expect(component.showEditMemberPanel).toBeTruthy();
     expect(component.noAssembliesSelected).toBeFalsy();
     expect(component.showEditvariablePanel).toBeFalsy();
     expect(component.isVariableAddDisabled).toBeFalsy();
 
-    component.onVariableRowClick(new Variable());
+    component.onVariableRowClick({row: new Variable()});
     expect(component.showEditMemberPanel).toBeFalsy();
     expect(component.noAssembliesSelected).toBeFalsy();
     expect(component.showEditvariablePanel).toBeTruthy();
@@ -256,7 +256,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     const variable = new Variable();
     //variable.isRowSelected = false;
     component.assemblyVariables = [variable];
-    component.onMemberRowClick(new AssemblyMember());
+    component.onMemberRowClick({row: new AssemblyMember()});
     expect(component.assemblyVariables.length).toBe(1);
   });
 
