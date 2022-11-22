@@ -235,6 +235,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         pointSize: 10,
       });
+
+      annotationsFacade.selectedAnnotationIds$ = of(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -266,6 +268,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         pointLabel: 'Texty',
       });
+
+      annotationsFacade.selectedAnnotationIds$ = of(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -297,6 +301,7 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         linePattern: 1,
       });
+      annotationsFacade.selectedAnnotationIds$ = of(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -329,6 +334,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         strokeWidth: 15,
       });
+
+      annotationsFacade.selectedAnnotationIds$ = of(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -360,6 +367,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         transparency: 80,
       });
+
+      annotationsFacade.selectedAnnotationIds$ = of(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
