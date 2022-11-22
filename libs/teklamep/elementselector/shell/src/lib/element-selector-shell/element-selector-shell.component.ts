@@ -144,7 +144,11 @@ export class ElementSelectorShellComponent implements OnInit {
             item['type'] ===
             this.selectedProperties.find((selectedItem) => selectedItem.property === 'type').selectedValue.value
         );
-      const parsingObject = { ...connectionTypes, ...categoryData };
+      const parsingObject = {
+        ...connectionTypes,
+        ...categoryData,
+        isGenericElement: this.utilsService.getIsComponentGeneric(),
+      };
       this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
       this.parsedValue = JSON.stringify({
         // eslint-disable-next-line
