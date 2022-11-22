@@ -2201,52 +2201,6 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('setSelectedAnnotation$', () => {
-    it('should dispatch loadMultiPageRunProperties action when an annotation is multipagerun', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{
-        id: 'group-id',
-        estimateId: 'estimate-id',
-        multiPageId: 'multi-page-id',
-      });
-      annotationFacade.isMultiPageRunAnnotationSelected$ = of(true);
-
-      actions$ = hot('a', { a: AnnotationsActions.setSelectedAnnotation('annotation-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.setSelectedAnnotation$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') })
-      );
-    });
-  });
-
-  describe('loadMultiPageRunAnnotationProperties$', () => {
-    it('should dispatch loadMultiPageRunPropertiesSuccess action on getMultiPageRunProperties success', () => {
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(of(<any>{}));
-
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesSuccess(<any>{}) })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch loadMultiPageRunPropertiesError action on getMultiPageRunProperties failure', () => {
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(
-        throwError('Get MultiPageRunProperties error')
-      );
-
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('setAnnotationsVisibilityByTakeoffId$', () => {
     it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
