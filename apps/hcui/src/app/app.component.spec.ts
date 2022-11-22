@@ -21,9 +21,9 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { LayoutComponent } from '@hcworkspace/shared/application/shell/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 import { AppComponent } from './app.component';
