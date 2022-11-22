@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -78,6 +78,7 @@ export class AppComponent implements OnInit {
   }
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
+  browserRefresh = "browserRefresh";
 
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
@@ -146,17 +147,27 @@ export class AppComponent implements OnInit {
       }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage', function (event: { key: string; newValue: string }): void {
-      if (event.key == 'closeTabs' && event.newValue == 'true') {
+    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
+      if(event.key == "closeTabs" && event.newValue == "true" && !this.localStorage.getItem("browserRefresh")){
         window.close();
       }
     });
-    window.addEventListener('beforeunload', () => {
-      /** Setting to close all opened tabs when closing the window */
-      localStorage.setItem(this.closeTabs, 'true');
+    window.addEventListener('beforeunload', ()=>{
+        localStorage.setItem(this.closeTabs,"true");
+        if(this.location.path().match(this.drawingsURL)){
+          let parentTabId = localStorage.getItem("parentTabId");
+          this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
+        }
     });
-    window.addEventListener('unload', () => {
+    window.addEventListener('unload', ()=>{
       localStorage.removeItem(this.closeTabs);
+      localStorage.removeItem(this.browserRefresh);
+    });
+
+    router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        localStorage.setItem(this.browserRefresh,"true");
+      }
     });
   }
 
