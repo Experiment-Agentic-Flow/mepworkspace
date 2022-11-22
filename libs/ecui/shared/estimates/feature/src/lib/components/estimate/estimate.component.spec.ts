@@ -1530,8 +1530,10 @@ describe('EstimateComponent', () => {
       data: 'test',
     };
     messageSpy.and.returnValue(of(message));
+    component.sendMessage('tabClosed','test');
     component.ngOnInit();
-    
+    expect(component.closedDrawingsTabId).toEqual('test');
+
     component.getKnownWindowsList('new');
     expect(component.closedDrawingsTabId).toBeUndefined();
 
