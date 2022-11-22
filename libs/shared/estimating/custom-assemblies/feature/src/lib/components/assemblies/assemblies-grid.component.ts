@@ -5,12 +5,7 @@ import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  createToolbarItem,
-  defaultCreateToolbarItem,
-  defaultDeleteToolbarItem,
-  MEPToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { createToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -24,6 +19,10 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
 
+  displayFolderNameToolbarItem: MEPToolbarItem = {
+    location: 'before',
+  };
+
   hasNoFolders: boolean;
   hasAssemblies = false;
   isSpinnerVisible = false;
@@ -32,9 +31,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
   draggedRowIndex = -1;
+  folderNameItem: MEPToolbarItem;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
+
+  createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
+    return { ...this.displayFolderNameToolbarItem, ...item };
+  };
 
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -104,6 +108,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setupDataSource(folderId) {
+    this.setFolderName();
+
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
@@ -160,6 +166,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         },
       },
       this.createAssemblyButton(),
+      this.folderNameItem,
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.rowDragging = {
@@ -173,7 +180,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setToolbarItems() {
-    this.toolbarItems = [this.createAssemblyButton()] as MEPToolbarItem[];
+    this.displayFolderName()
+    this.toolbarItems = [this.createAssemblyButton(),this.folderNameItem] as MEPToolbarItem[];
   }
 
   onRowDblClick = (e) => {
@@ -216,5 +224,20 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.createAssembly();
       },
     });
+  }
+
+  displayFolderName() {
+    this.folderNameItem = this.createDisplayFolderNameToolbarItem({
+      cssClass: "displayFolderName",
+    });
+    this.setFolderName();
+  }
+
+  setFolderName(){
+    let currentFolder: string;
+    this.assembliesFacade.selectedFolder$.subscribe((folder) => {currentFolder = folder.folderName});
+    this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', { folder: currentFolder });
+    // `Viewing Assemblies in "${currentFolder}" Folder`;
+ 
   }
 }
