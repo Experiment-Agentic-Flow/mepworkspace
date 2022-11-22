@@ -60,7 +60,7 @@
     "@materia/materia-client-sdk": "file:trimble-creator/materia-client-sdk-2.5.7.tgz",
     "@materia/materia-graph-plugin-creator": "file:trimble-creator/materia-graph-plugin-creator-2.2.0-dev.1.tgz",
     "@materia/materia-graph-plugin-engine": "file:trimble-creator/materia-graph-plugin-engine-2.2.0-dev.1.tgz",
-    "@mep/web-browser-bridge": "file:web-browser-bridge",
+    "@mep/web-browser-bridge": "1.0.0",
     "@microsoft/signalr": "6.0.6",
     "@ng-bootstrap/ng-bootstrap": "5.3.0",
     "@ng-dl/numeric-input": "2.0.0",

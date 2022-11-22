@@ -6,7 +6,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, concatMap } from 'rxjs/operators';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable()
