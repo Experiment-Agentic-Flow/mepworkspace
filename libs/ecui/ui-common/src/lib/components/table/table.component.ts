@@ -107,7 +107,6 @@ export class TableComponent implements OnInit {
   @Input('selectedRow') set setSelectedRow(row: {id: string}) {
     this.selectedRow = row;
     if (row) {
-        console.log("@Input('selectedRow'):" + row["tableId"] + " " + row.id);
         this.scrollSelectedTableRowIntoView(row);
     }
   }
