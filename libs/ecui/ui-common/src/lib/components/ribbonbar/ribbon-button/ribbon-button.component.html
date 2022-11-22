@@ -5,11 +5,11 @@
                 (click)="onClick()" [disabled]="command.disabled" (mouseover)="onMouseOver($event)" (mouseout)="onMouseOut($event)">
             <div *ngIf="command.icon !== undefined; else caption">
                 <div *ngIf="command.iconIsMaterial; else svg" class="centerVertical">
-                    <mat-icon [innerHtml]="command.icon"></mat-icon>
+                    <img [src]="command.icon"/>
                 </div>
                 <ng-template #svg>
                     <div style="width: 32px; height: 32px">
-                        <mat-icon [svgIcon]="command.icon"></mat-icon>
+                        <img [src]="command.icon"/>
                     </div>
                 </ng-template>
             </div>

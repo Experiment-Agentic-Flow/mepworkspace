@@ -3,7 +3,8 @@ import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
-  ResultsFilterFacade,
+  ResultFilterEffects,
+  ResultFilterFacade,
   ScopedStore,
   ScopeService,
   SearchEffects,
@@ -30,7 +31,8 @@ import { ContentSearchEventKeys } from '../../models/events/content-search-event
     SearchProviderFacade,
     SearchFilterEffects,
     SearchEffects,
-    ResultsFilterFacade,
+    ResultFilterFacade,
+    ResultFilterEffects
   ],
 })
 export class ContentSearchComponent implements OnInit {
@@ -40,8 +42,7 @@ export class ContentSearchComponent implements OnInit {
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
-  showResultsFilterPanel$: Observable<boolean>;
-  isResultsFilterPanelOpen$: Observable<boolean>;
+  isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
 
   constructor(
@@ -53,7 +54,8 @@ export class ContentSearchComponent implements OnInit {
     private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
-    private resultsFilterFacade: ResultsFilterFacade
+    private resultFilterFacade: ResultFilterFacade,
+    private resultFilterEffects: ResultFilterEffects
   ) {
     this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
@@ -71,11 +73,11 @@ export class ContentSearchComponent implements OnInit {
       )
     );
 
-    this.isResultsFilterPanelOpen$ = this.resultsFilterFacade.isPanelOpen$;
+    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
   }
 
   ngOnInit() {
-    this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
+    this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
   }
