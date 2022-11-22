@@ -382,7 +382,8 @@ export const getMeasurementReportData = createAction(
 );
 
 export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Measurement Report Data Success'
+  '[Annotations] Measurement Report Data Success',
+  (filename: string) => ({ filename })
 );
 
 export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');

@@ -2761,6 +2761,9 @@ describe('AnnotationEffects', () => {
       const estimateName = "estimateName";
       const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
+      jasmine.clock().mockDate(new Date('2022-01-01'));
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
+
       actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName) });
       
       measurementReportService = TestBed.inject(MeasurementReportService);
@@ -2769,15 +2772,19 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
-        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess() })
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
       );
       expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(estimateId);
     });
 
     it('should display a successful toast message when service result is valid', () => {
       const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const estimateName = "estimateName";
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName") });
+      jasmine.clock().mockDate(new Date('2022-01-01'));
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
+
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", estimateName) });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -2790,7 +2797,7 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
-        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess() })
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
       );
       expect(toastSpy).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
