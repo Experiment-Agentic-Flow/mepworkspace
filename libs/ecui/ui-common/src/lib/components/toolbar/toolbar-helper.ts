@@ -256,8 +256,8 @@ export class FindToolbarHelper {
     this._findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
-      new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
+      new ToolbarItem('findMatchCase', 'matchcase.svg', FindCommandNames.FindMatchCase, true),
+      new ToolbarItem('findWholeWord', 'matchwholeword.svg', FindCommandNames.FindMatchWholeWord, true),
     ];
 
     this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
@@ -280,8 +280,8 @@ export class FindToolbarHelper extends ToolbarHelper {
   protected _findItems = [
     new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
     new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-    new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.MatchCase, true),
-    new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.MatchWholeWord, true),
+    new ToolbarItem('findMatchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
+    new ToolbarItem('findWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
   ];
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {

@@ -1,5 +1,5 @@
 <div class="chip-lite" [ngStyle]= "{'background-color' : customized? '#009ad9' : ''}" [id]="id">
-    <mat-icon *ngIf="isSvgIcon" id="grouping-mat-icon" svgIcon="common:grouping" inline="true" style="height: 26px; width: 26px;" class="icon"></mat-icon>
+    <img *ngIf="isSvgIcon" id="grouping-img" src="assets/images/grouping.svg" style="height: 26px; width: 26px;" class="icon"/>
     <div id="{{id}}-label" class="chip-lite-label" [ngStyle]= "{'color' : customized? 'white' : ''}" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
     <i class="ticons ticons-content_close chip-close-button"  [ngStyle]= "{'color' : customized? (focused? 'orange' : 'white') : (focused? '#009ad9' : '')}" 
         (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0" (focus)="focused=true" (focusout)="focused=false">
