@@ -1,7 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from "@angular/material/icon";
-import { MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -14,13 +12,9 @@ describe(MoreMenuComponent.name, () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule],
       declarations: [MoreMenuComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    })
-    .overrideModule(MatIconModule, {
-      remove: { declarations: [MatIcon], exports: [MatIcon] },
-      add: { declarations: [MockMatIconComponent], exports: [MockMatIconComponent] }
     })
     .compileComponents();
   }));

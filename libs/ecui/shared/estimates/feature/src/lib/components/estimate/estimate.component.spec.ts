@@ -2,7 +2,6 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -54,7 +53,7 @@ import {
   WbsTypeClients,
   WbsDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -236,7 +235,6 @@ export function estCompBeforeEachAsync() {
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
-      MatIconModule,
       FormsModule,
       HttpClientModule,
       UiCommonModule,
@@ -298,19 +296,8 @@ export function estCompBeforeEachAsync() {
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
       WbsServiceStub.provide(),
-    ],
-  })
-    .overrideModule(MatIconModule, {
-      remove: {
-        declarations: [MatIcon],
-        exports: [MatIcon],
-      },
-      add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent],
-      },
-    })
-    .compileComponents();
+    ]
+  }).compileComponents();
 }
 
 export function setupGrid(component: EstimateComponent) {

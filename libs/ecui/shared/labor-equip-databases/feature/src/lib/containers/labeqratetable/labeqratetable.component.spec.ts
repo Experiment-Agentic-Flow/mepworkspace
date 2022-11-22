@@ -47,7 +47,6 @@ import {
   UtilsCommonModule,
 } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   TradePieceListCheckBoxChange,
@@ -206,7 +205,6 @@ describe(LabEqRateTableComponent.name, () => {
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TwineSpreadsheetModule,
@@ -226,16 +224,6 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
       .compileComponents();
   }));
 
