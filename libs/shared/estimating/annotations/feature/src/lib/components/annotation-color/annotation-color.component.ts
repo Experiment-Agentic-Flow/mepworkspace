@@ -1,7 +1,8 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { combineLatest, Subject } from 'rxjs';
-import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-color',
@@ -15,6 +16,9 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   colorPickerOpen = false;
   annotationColor = '#009AD9';
   newColor = '#009AD9';
+
+  selectedAnnotationIds: string[];
+  groupId: string;
 
   private readonly unsubscribe$ = new Subject();
   private readonly colorChanged$ = new Subject<string>();
@@ -48,6 +52,8 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     combineLatest([this.annotationFacade.selectedAnnotationGroup$, this.annotationFacade.selectedAnnotationIds$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([annotationGroup, selectedAnnotationIds]) => {
+        this.groupId = annotationGroup?.id;
+        this.selectedAnnotationIds = selectedAnnotationIds;
         const selectedAnnotations = annotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
 
         if (selectedAnnotations && selectedAnnotations.length > 0) {
@@ -60,12 +66,21 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
       });
 
     this.colorChanged$
-      .pipe(takeUntil(this.unsubscribe$), debounceTime(1500), distinctUntilChanged())
-      .subscribe((newColor) => {
-        if (newColor.toLowerCase() !== this.annotationColor.toLowerCase()) {
-          this.colorPickerOpen = false;
-          this.annotationFacade.selectedAnnotationColorChanged(this.annotationProperty, newColor);
-        }
+      .pipe(
+        distinctUntilChanged(),
+        map((newColor) => {
+          const props: AnnotationPropertiesToUpdate = {
+            groupId: this.groupId,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
+            [this.annotationProperty]: newColor,
+          };
+          return props;
+        }),
+        takeUntil(this.unsubscribe$),
+      )
+      .subscribe((props) => {
+        this.colorPickerOpen = false;
+        this.annotationFacade.updateAnnotationProperties(props);
       });
   }
 
