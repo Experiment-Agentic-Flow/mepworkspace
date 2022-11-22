@@ -314,7 +314,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         map((radius) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
-            selectedAnnotationIds: this.selectedAnnotationIds,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
             radius,
           };
           return props;
@@ -338,7 +338,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         map((linePattern) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
-            selectedAnnotationIds: this.selectedAnnotationIds,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
             linePattern: linePatternMap[linePattern],
             baseStrokeDashArray: linePatternMap[linePattern].strokeDashArray,
           };
@@ -362,7 +362,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         map((strokeWidth: number) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
-            selectedAnnotationIds: this.selectedAnnotationIds,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
             strokeWidth,
           };
           return props;
@@ -386,7 +386,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         map((transparency: number) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
-            selectedAnnotationIds: this.selectedAnnotationIds,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
             opacity: transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1,
           };
           return props;
@@ -410,7 +410,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         map((pointLabel: string) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
-            selectedAnnotationIds: this.selectedAnnotationIds,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
             pointText: pointLabel,
           };
           return props;
