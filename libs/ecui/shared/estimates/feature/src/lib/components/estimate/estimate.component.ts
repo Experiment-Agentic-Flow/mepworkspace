@@ -395,6 +395,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   variableKey = 'variable';
   variablesLink: CanvasLink;
   linkVariablePending: boolean;
+  emptyRowSelected: boolean;
 
   readonly fieldNameForAlternateIds = Estimate.nameof('info') + '.' + EstInfo.nameof('alternateWbsTypeIds');
 
@@ -797,16 +798,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
-          this.estimateItemFacade.clearEstimateItemsState();
-
+          this.estimateItemFacade.clearEstimateItemsState(); 
           this.setTakeoffCalculatorEstimateItem(estimateItem);
-          let knownWindowsList: KnownAppWindow[] = this.multiWindowService
-            .getKnownWindows()
-            .filter((window) => window.name === this.estimate.id);
-
-          knownWindowsList.forEach((tab) => {
-            this.multiWindowService.sendMessage(tab.id, 'estimateItemSelected', estimateItem);
-          });
+          this.sendMessage('estimateItemSelected', estimateItem);
         }
       }
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -1956,6 +1950,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
           }
           this.linkVariablePending = false;
+          this.emptyRowSelected = false;
+          this.sendMessage("estimateAddedSuccessfully");
         }
       }, 1000);
     }
@@ -2869,22 +2865,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
-      localStorage.setItem("emptyItemSelected", false.toString());
-    } else if (this.estimate) {
-      let knownWindowsList: KnownAppWindow[] = this.multiWindowService
-        .getKnownWindows()
-        .filter((window) => window.name === this.estimate.id);
-      knownWindowsList.forEach((tab) => {
-        this.multiWindowService.sendMessage(tab.id, "emptyItemSelected", this.estimate);
-        localStorage.setItem("emptyItemSelected", true.toString());
-  
-        // TODO: Fix - you canot just pass around a whole estimate as JSON!
-        localStorage.setItem("estimate", JSON.stringify(this.estimate));
-  
-        localStorage.setItem("parentTabId", tab.id);
-      });
+      localStorage.setItem("emptyItemSelected", "false");
+      this.emptyRowSelected = false;
     }
-
+    else if(!this.emptyRowSelected){
+      this.sendMessage('emptyItemSelected', this.estimate);
+      localStorage.setItem("emptyItemSelected", "true");
+      localStorage.setItem("estimate", JSON.stringify(this.estimate));
+      localStorage.setItem("parentTabId", this.multiWindowService.id);
+      this.emptyRowSelected = true;
+    }
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
@@ -3582,5 +3572,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
+  }
+
+  sendMessage(event: string, data?: any){
+    let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
+
+    knownWindowsList.forEach( tab =>{
+      this.multiWindowService.sendMessage(tab.id , event, data);
+    });
   }
 }
