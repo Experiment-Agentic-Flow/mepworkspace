@@ -1,7 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -69,7 +68,6 @@ describe(ItemsContainerComponent.name, () => {
       imports: [
         FormsModule,
         HttpClientModule,
-        MatIconModule,
         ScrollingModule,
         UiCommonModule,
         UtilsCommonModule,

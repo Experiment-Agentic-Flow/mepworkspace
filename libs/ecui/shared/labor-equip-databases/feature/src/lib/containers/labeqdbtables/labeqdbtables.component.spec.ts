@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabEqDbTablesComponent, TableDefinition, TableId } from './labeqdbtables.component';
 import { LabEqDbRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -34,7 +33,6 @@ import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/e
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
@@ -124,7 +122,6 @@ describe('LabEqDbTablesComponent', () => {
       imports: [
         UtilsCommonModule,
         RouterTestingModule.withRoutes([{ path: 'labor/ratetable/1', component: LabEqRateTableComponent }]),
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -138,20 +135,9 @@ describe('LabEqDbTablesComponent', () => {
         { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrades' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-      ],
-    })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
-      .compileComponents();
+        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

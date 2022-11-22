@@ -71,9 +71,9 @@ export class ActionChipConfig extends BaseChipConfig {
 
 // Chip item for WBS (EstimateWbs?), cost center and the likes
 export class ChipItem {
-  static inputRightIcon = 'common:chipremove';
-  static actionRightIcon = 'common:chipdown';
-  static checkLeftIcon = 'wizard:tickmark';
+  static inputRightIcon = 'chip-remove.svg';
+  static actionRightIcon = 'chip-down-arrow.svg';
+  static checkLeftIcon = 'wizard-tick-icon.svg';
 
   // Inputs
   // Could be that of WBS if unique, or prefix w/ panel's

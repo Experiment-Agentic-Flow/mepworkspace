@@ -6,8 +6,6 @@ import { TakeoffVariable } from './takeoffVariable';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { ElementRef, SimpleChange } from '@angular/core';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
@@ -62,7 +60,6 @@ describe('TakeoffCalculatorComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -79,17 +76,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: UnitsFacade, useFactory: () => unitsFacade },
         AssemblyFormulaRepositoryStub.provide(),
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

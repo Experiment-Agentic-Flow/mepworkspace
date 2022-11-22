@@ -341,6 +341,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
 
     component.addEstimateItem();
     expect(component.showItemPicker).toBeFalsy();
-
+    expect(component.showLoader).toBeTruthy();
   });
 });
