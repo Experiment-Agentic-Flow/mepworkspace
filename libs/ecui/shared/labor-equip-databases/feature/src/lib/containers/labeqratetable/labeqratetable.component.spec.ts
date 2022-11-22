@@ -51,9 +51,6 @@ import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewre
 import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
-
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
   let fixture: ComponentFixture<LabEqRateTableComponent>;
