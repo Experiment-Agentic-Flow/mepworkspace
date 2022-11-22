@@ -86,7 +86,8 @@
       "quote": "Offre",
       "material": "Matériel",
       "workBreakdown": "Subdivision",
-      "noDrawing": "Aucun dessin"
+      "noDrawing": "Aucun dessin",
+      "noSupplier": "Aucun fournisseur"
     },
     "grid": {
       "search": "Rechercher...",

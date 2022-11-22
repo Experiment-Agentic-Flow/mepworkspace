@@ -6,5 +6,6 @@ export abstract class StateService {
   abstract authToken$: Observable<string>;
   abstract isometricScale$: Observable<boolean>;
   abstract isNoDrawingRequired$: Observable<boolean>;
+  abstract validAuthentication$: Observable<boolean>;
   abstract loadAnnotationsForDrawing(drawingId: string): Observable<Object>;
 }
