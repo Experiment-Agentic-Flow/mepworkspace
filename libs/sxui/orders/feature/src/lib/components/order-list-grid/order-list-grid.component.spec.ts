@@ -122,6 +122,18 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
     });
+
+    it('should exclude projectName column from grid when it is configured not to show it', () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.isProjectNameVisible = false;
+      fixture.detectChanges();
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(8);
+    });
   });
 
   describe('ngOnChanges', () => {

@@ -116,10 +116,10 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(13);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(13);
           break;
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");

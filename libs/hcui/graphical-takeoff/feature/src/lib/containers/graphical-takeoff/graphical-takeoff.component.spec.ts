@@ -12,7 +12,7 @@ import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/anno
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -1225,7 +1225,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       component.isBottomPanelOpen = true;
 
-      component.onDeactivateDrawingCompareMode({success: true,message:'woohoo!'});
+      component.onDeactivateDrawingCompareMode({ success: true, message: 'woohoo!' });
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
       expect(component.isBottomPanelOpen).toBe(false);
@@ -1238,7 +1238,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       component.isBottomPanelOpen = true;
 
-      component.onDeactivateDrawingCompareMode({success: false,message:'failed!'});
+      component.onDeactivateDrawingCompareMode({ success: false, message: 'failed!' });
 
       expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
       expect(component.isBottomPanelOpen).toBe(false);
@@ -1247,7 +1247,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should not show a success message or hide the bottom panel if drawing compare is (cancelled)', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
-      
+
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       spyOn(component, 'onToggleSpinner');

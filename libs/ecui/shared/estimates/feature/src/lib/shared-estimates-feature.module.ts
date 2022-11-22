@@ -3,7 +3,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { RowHeight, TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
 
@@ -27,7 +26,7 @@ import { ImportEstimateComponent } from './components/import-estimate/import-est
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
@@ -102,7 +101,6 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     CommonModule,
     RouterModule,
     FormsModule,
-    MatIconModule,
     DragDropModule,
     UiCommonModule,
     UtilsCommonModule,
@@ -113,7 +111,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     TwineSpreadsheetModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
-    SharedNavigationFeatureModule,
+    SharedApplicationShellFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
   ],
   declarations: [

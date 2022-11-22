@@ -15,6 +15,8 @@ import {
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { delay } from 'rxjs/operators';
 
+const defaultVersion = "v1";
+
 @Injectable({
   providedIn: 'root',
 })
@@ -22,15 +24,15 @@ export class OrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest): Observable<string[]> {
-    return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/order/createorders`, createOrdersRequest);
+    return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/${defaultVersion}/order/createorders`, createOrdersRequest);
   }
 
   deleteOrder(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/order/${id}`);
+    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
   }
 
   getOrderById(id: string): Observable<OrderViewModel> {
-    return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
+    return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
   }
 
   getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<Paginated<OrderSummary>> {
@@ -45,7 +47,7 @@ export class OrderService {
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
     return this.httpClient.get<OrderLineViewModel[]>(
-      `${this.config.procurementOrderURI}/orderline/getorderlinesbyorderid/${orderId}`
+      `${this.config.procurementOrderURI}/${defaultVersion}/orderline/getorderlinesbyorderid/${orderId}`
     );
   }
 
@@ -54,7 +56,7 @@ export class OrderService {
       order,
       orderLines,
     } as SaveOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/saveorder`, saveOrderRequest);
   }
 
   sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: OrderEmailRequestModel) {
@@ -63,7 +65,7 @@ export class OrderService {
       orderLines,
       emailRequest
     } as SendOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, sendOrderRequest);
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/sendorder`, sendOrderRequest);
   }
 
   sendDigitalOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
@@ -76,6 +78,6 @@ export class OrderService {
       uom: uom,
       quantity: newQuantity,
     };
-    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculatetotalprice`, request);
+    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`, request);
   }
 }

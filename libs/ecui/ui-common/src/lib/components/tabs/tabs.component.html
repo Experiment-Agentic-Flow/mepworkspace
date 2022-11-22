@@ -5,7 +5,7 @@
         [ngClass]="tab.disabled? 'tab-header-disabled' : (tab.active? 'tab-header-active' : 'tab-header')" [style.width]="width"
         (focus)="selectTab(tab)" (focusout)="tab.hilite=false" (mouseenter)="tab.hilite=true" (mouseleave)="tab.hilite=false" (keydown)="onKeyDownTab($event)">
         <div class="centerVertical" style="justify-content: center;">
-          <mat-icon *ngIf="!tab.isTrimbleIcon && tab.icon" [svgIcon]="tab.icon" inline="true" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'"></mat-icon>
+          <img *ngIf="!tab.isTrimbleIcon && tab.icon" src="{{'../assets/images/' + tab.icon}}" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'"/>
           <div *ngIf="tab.isTrimbleIcon && tab.icon" [style.font-size]="tab.iconSize" class="centerVertical" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'">
             <i [ngClass]="'ticons ticons-' + tab.icon"></i>
           </div>

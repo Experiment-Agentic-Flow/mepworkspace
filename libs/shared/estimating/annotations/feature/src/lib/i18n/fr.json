@@ -140,7 +140,7 @@
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
-    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations. L'échelle du dessin sélectionné sera définie pour correspondre à l'échelle du dessin original lorsque les annotations seront copiées dans le dessin sélectionné.",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations.",
     "name": "Nom",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
