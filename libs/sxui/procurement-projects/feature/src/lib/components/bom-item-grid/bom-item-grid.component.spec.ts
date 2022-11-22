@@ -672,7 +672,7 @@ describe('BomGridComponent', () => {
     const pricingStatusComponent = fixture.debugElement
       .query(By.directive(PricingStatusComponent))
       .injector.get(PricingStatusComponent);
-    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+    pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
     expect(component.isGridLoadPanelDisabled).toEqual(false);
   });
@@ -694,7 +694,7 @@ describe('BomGridComponent', () => {
     const pricingStatusComponent = fixture.debugElement
       .query(By.directive(PricingStatusComponent))
       .injector.get(PricingStatusComponent);
-    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: false });
+    pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: false });
 
     expect(toastService.success).not.toHaveBeenCalled();
     expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
