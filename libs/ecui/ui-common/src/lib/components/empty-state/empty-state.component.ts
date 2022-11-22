@@ -10,7 +10,6 @@ export class EmptyStateComponent {
     @Input() iconWidth: string = '120px'
     // For different icon (like empty-wbs.svg)
     @Input() icon: string = 'common-empty-state-item.svg';
-        //'common:emptystateitem';
     @Input() isHorizontal: boolean = true;
     @Input() title: string;
     @Input() maxTextWidth: string;

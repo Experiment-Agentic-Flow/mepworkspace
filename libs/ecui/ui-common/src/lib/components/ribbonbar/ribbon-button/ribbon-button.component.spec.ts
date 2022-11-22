@@ -1,11 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { UiCommonModule } from '../../../ui-common.module';
 import { RibbonButtonComponent } from './ribbon-button.component';
 import { Tooltip } from '@grapecity/wijmo';
 import { RibbonButtonCommand } from '../ribbon-commands';
 import { CommandRouter } from '../../ui-commands/services/command-router';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(RibbonButtonComponent.name, () => {
   let component: RibbonButtonComponent;
@@ -18,20 +16,11 @@ describe(RibbonButtonComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+      imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: [],
       providers: [{ provide: Tooltip, useFactory: () => toolTipStub }]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

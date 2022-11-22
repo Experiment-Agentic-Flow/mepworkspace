@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LabEqDbRowComponent } from './labeqdb-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -16,9 +15,6 @@ import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInpu
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe('LabEqDbRowComponent', () => {
   let component: LabEqDbRowComponent;
@@ -62,7 +58,6 @@ describe('LabEqDbRowComponent', () => {
       declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -77,17 +72,7 @@ describe('LabEqDbRowComponent', () => {
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

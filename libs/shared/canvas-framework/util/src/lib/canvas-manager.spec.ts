@@ -1437,6 +1437,29 @@ describe('CanvasManager', () => {
 
       canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
+
+    it('should not call fitToViewport id the background was already set', (done) => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as fabric.Image;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).toHaveBeenCalled();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+
+      (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+        done();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+    });
   });
 
   describe('cancelRun()', () => {
