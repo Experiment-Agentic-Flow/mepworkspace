@@ -312,6 +312,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimatesUrl = '/estimates';
   formulaEngineManager: FormulaEngineManager;
 
+  readonly value = 'value';
+  readonly settings = 'settings';
+  readonly settingsSection = 'Views';
+  readonly settingsKey = 'PinnedViews';
+
   takeoffCalculatorEstimateItem: EstimateItem;
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
   assemblyMemberCalculationResults: FormulaResult[] = [];
@@ -2245,9 +2250,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onViewMenu(op: string) {
     const view = this.viewState.getViewInfo();
 
-    let pinned = {};
-    pinned['type'] = view.type;
-    pinned['name'] = view.name;
+    let pinned = {type: view.type, name: view.name};
 
     switch (op) {
       case ViewInfoOperations.Save:
@@ -2256,23 +2259,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case ViewInfoOperations.Default:
         this.viewInfoLoader.setDefaultViewId(view.id);
         break;
-        case MoreKeys.Pin:
-          if(this.userAppData['value']['settings']['Views']['PinnedViews']) {
-            this.userAppData['value']['settings']['Views']['PinnedViews'].push(pinned);
-          } else {
-            this.userAppData['value']['settings']['Views']['PinnedViews'] = [];
-            this.userAppData['value']['settings']['Views']['PinnedViews'].push(pinned)
-          }
-          this.stateService.saveUserSettings(this.userAppData.toDto());
+      case MoreKeys.Pin:
+        if (this.userAppData.value.settings.Views.PinnedViews) {
+          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned);
+        } else {
+          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey] = [];
+          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned)
+        }
+        this.stateService.saveUserSettings(this.userAppData.toDto());
         break;
-        case MoreKeys.UnPin:
-          if(this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
-            let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type );
-            this.userAppData.value.settings.Views.PinnedViews.remove(pinnedView);
-          } 
-          this.stateService.saveUserSettings(this.userAppData.toDto());
+      case MoreKeys.UnPin:
+        if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
+          let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
+          this.userAppData.value.settings.Views.PinnedViews.remove(pinnedView);
+        }
+        this.stateService.saveUserSettings(this.userAppData.toDto());
         break;
-        case ViewInfoOperations.Default:
+      case ViewInfoOperations.Default:
         this.viewInfoLoader.setDefaultViewId(view.id);
         break;
       default:
