@@ -1676,7 +1676,9 @@
       "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
-      "delete": "Delete View"
+      "delete": "Delete View",
+      "pin": "Pin this view",
+      "unPin": "Unpin this view"
     },
 
     "snackbar": {
