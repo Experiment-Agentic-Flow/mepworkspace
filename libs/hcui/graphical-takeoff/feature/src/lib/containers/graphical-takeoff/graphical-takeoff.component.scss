@@ -57,13 +57,14 @@
 
 .bottom-open {
   height: 344px;
-  bottom: 296px !important;
+ // bottom: 296px !important;
 }
 
 #takeoffBottom {
   transition: 0.3s;
   position: relative;
-  height: 46px !important;
+  //height: 80px !important ;
+
   bottom: 0px;
   z-index: 1501;
 }
