@@ -1,17 +1,16 @@
-import { createAction, union } from '@ngrx/store';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
-  MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { createAction, union } from '@ngrx/store';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,
@@ -204,7 +203,7 @@ export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save L
 
 export const updateLinkedViewAnnotation = createAction(
   '[Annotations] Update Linked View Annotation',
-  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
+  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView, viewport })
 );
 
 export const updateLinkedViewAnnotationSuccess = createAction(
@@ -233,20 +232,6 @@ export const annotationLayerChanged = createAction('[Annotations] Layers Changed
 export const annotationAdderElevationValueChanged = createAction(
   '[Annotations] Adder/Elevation value Changed',
   (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
-);
-
-export const loadMultiPageRunProperties = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties',
-  (estimateId: string, multiPageId: string) => ({ estimateId, multiPageId })
-);
-
-export const loadMultiPageRunPropertiesSuccess = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties Success',
-  (multiPageRunProperties: MultiPageRunProperties) => ({ multiPageRunProperties })
-);
-
-export const loadMultiPageRunPropertiesError = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties Error'
 );
 
 export const setAnnotationsVisibilityByTakeoffId = createAction(
@@ -424,9 +409,6 @@ const allAnnotationActions = union({
   mergeSaveAnnotationGroupsSuccess,
   annotationLayerChanged,
   annotationAdderElevationValueChanged,
-  loadMultiPageRunProperties,
-  loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
@@ -463,7 +445,7 @@ const allAnnotationActions = union({
   updateLinkedViewAnnotationSuccess,
   updateLinkedViewAnnotation,
   updateLinkedViewAnnotationError,
-  toggleEstimatingFilters
+  toggleEstimatingFilters,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
