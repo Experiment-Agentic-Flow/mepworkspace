@@ -27,12 +27,12 @@ import {
   TextInputErrorComponent,
   MoreMenuComponent,
   BsComponentModalComponent,
-  IconButtonComponent
+  IconButtonComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
@@ -86,12 +86,12 @@ describe('LabEqDbTablesComponent', () => {
       duplicateLabEqDb: () => {},
       restoreLabEqDb: () => {},
       clearDuplicatedLabEqDb: () => {},
-      clearCreatedLabEqDb: () => {}
+      clearCreatedLabEqDb: () => {},
     };
 
     const snackBarServiceStub = <any>{
       show() {},
-      clearEntry() {}
+      clearEntry() {},
     };
 
     const navigationFacadeStub = {
@@ -101,24 +101,32 @@ describe('LabEqDbTablesComponent', () => {
     };
 
     const licenseFacadeStub = {
-      get featureFlagData$() { return of({ Twine_LaborRate: true }) },
-      get flagsLoaded$() { return of(true) }
+      get featureFlagData$() {
+        return of({ Twine_LaborRate: true });
+      },
+      get flagsLoaded$() {
+        return of(true);
+      },
     };
-    
+
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTablesComponent, LabEqTableRowComponent, 
-        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
-        BsComponentModalComponent ],
+      declarations: [
+        LabEqDbTablesComponent,
+        LabEqTableRowComponent,
+        TextInputComponent,
+        IconButtonComponent,
+        SpinnerComponent,
+        PrimaryButtonComponent,
+        BsComponentModalComponent,
+      ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule.withRoutes([
-          { path: 'labor/ratetable/1', component: LabEqRateTableComponent }
-        ]),
+        RouterTestingModule.withRoutes([{ path: 'labor/ratetable/1', component: LabEqRateTableComponent }]),
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -161,8 +169,8 @@ describe('LabEqDbTablesComponent', () => {
   });
 
   it('should onSelectRow', () => {
-    component.onSelectRow(TableId.trades, "1");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.onSelectRow(TableId.trades, '1');
+    expect(component.tables[0].selectedId).toBe('1');
   });
 
   it('should createOrEditRecord trades', () => {
@@ -170,36 +178,40 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[0].items.length).toBe(2);
 
-    let error = component.createOrEditRecord(TableId.trades, "", "", true);
+    let error = component.createOrEditRecord(TableId.trades, '', '', true);
     expect(error).toBeFalsy();
-    error = component.createOrEditRecord(TableId.trades, "", "", false);
+    error = component.createOrEditRecord(TableId.trades, '', '', false);
     expect(error).toBeTruthy();
 
-    error = component.createOrEditRecord(TableId.trades, "carp", "Carpenter");
+    error = component.createOrEditRecord(TableId.trades, 'carp', 'Carpenter');
     expect(component.tables[0].items.length).toBe(3);
     expect(error).toBeFalsy();
 
     //duplicate should be error
-    error = component.createOrEditRecord(TableId.trades, "carp", "Carpenter");
+    error = component.createOrEditRecord(TableId.trades, 'carp', 'Carpenter');
     expect(component.tables[0].items.length).toBe(3);
     expect(error).toBeTruthy();
 
     //update
-    component.dialogMode = "edit";
-    component.tables[0].selectedId = "1";
-    error = component.createOrEditRecord(TableId.trades, "carp", "Carpenter"); //dupe of second record
+    component.dialogMode = 'edit';
+    component.tables[0].selectedId = '1';
+    error = component.createOrEditRecord(TableId.trades, 'carp', 'Carpenter'); //dupe of second record
     expect(error).toBeTruthy();
     expect(component.tables[0].items.length).toBe(3);
-    expect(component.tables[0].items[0]["code"]).toBe("test");
-    expect(component.tables[0].items[0]["name"]).toBe("Tester");
+    expect(component.tables[0].items[0]['code']).toBe('test');
+    expect(component.tables[0].items[0]['name']).toBe('Tester');
 
-    error = component.createOrEditRecord(TableId.trades, "carp2", "Carpenter"); //unique code
+    error = component.createOrEditRecord(TableId.trades, 'carp2', 'Carpenter'); //unique code
     expect(error).toBeFalsy();
     expect(component.tables[0].items.length).toBe(3);
-    expect(component.tables[0].items[0]["code"]).toBe("carp2");
-    expect(component.tables[0].items[0]["name"]).toBe("Carpenter");
+    expect(component.tables[0].items[0]['code']).toBe('carp2');
+    expect(component.tables[0].items[0]['name']).toBe('Carpenter');
 
-    error = component.createOrEditRecord(TableId.trades, "12345678901234567890123456789012345678901234567890", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    error = component.createOrEditRecord(
+      TableId.trades,
+      '12345678901234567890123456789012345678901234567890',
+      '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890'
+    ); //exceed maxLengths
     expect(error).toBeTruthy();
     expect(component.tables[0].items.length).toBe(3);
   });
@@ -209,38 +221,42 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[2].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.crews, "", "", true);
+    let error = component.createOrEditRecord(TableId.crews, '', '', true);
     expect(error).toBeFalsy();
-    error = component.createOrEditRecord(TableId.crews, "", "", false);
+    error = component.createOrEditRecord(TableId.crews, '', '', false);
     expect(error).toBeTruthy();
 
-    error = component.createOrEditRecord(TableId.crews, "carp", "Carpentry");
+    error = component.createOrEditRecord(TableId.crews, 'carp', 'Carpentry');
     expect(component.tables[2].items.length).toBe(1);
     expect(error).toBeFalsy();
 
-    error = component.createOrEditRecord(TableId.crews, "labor", "Labor");
+    error = component.createOrEditRecord(TableId.crews, 'labor', 'Labor');
     expect(component.tables[2].items.length).toBe(2);
     expect(error).toBeFalsy();
 
     //duplicate should be error
-    error = component.createOrEditRecord(TableId.crews, "carp", "Anything");
+    error = component.createOrEditRecord(TableId.crews, 'carp', 'Anything');
     expect(component.tables[2].items.length).toBe(2);
     expect(error).toBeTruthy();
 
     //update
-    component.dialogMode = "edit";
-    component.tables[2].selectedId = component.tables[2].items[1]["id"]; // select labor crew
-    error = component.createOrEditRecord(TableId.crews, "carp", "Whatever"); //dupe of existing code
+    component.dialogMode = 'edit';
+    component.tables[2].selectedId = component.tables[2].items[1]['id']; // select labor crew
+    error = component.createOrEditRecord(TableId.crews, 'carp', 'Whatever'); //dupe of existing code
     expect(error).toBeTruthy();
     expect(component.tables[2].items.length).toBe(2);
 
-    error = component.createOrEditRecord(TableId.crews, "carp2", "Carpenter"); //unique code
+    error = component.createOrEditRecord(TableId.crews, 'carp2', 'Carpenter'); //unique code
     expect(error).toBeFalsy();
     expect(component.tables[2].items.length).toBe(2);
-    expect(component.tables[2].items[1]["code"]).toBe("carp2");
-    expect(component.tables[2].items[1]["name"]).toBe("Carpenter");
+    expect(component.tables[2].items[1]['code']).toBe('carp2');
+    expect(component.tables[2].items[1]['name']).toBe('Carpenter');
 
-    error = component.createOrEditRecord(TableId.crews, "12345678901234567890123456789012345678901234567890", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    error = component.createOrEditRecord(
+      TableId.crews,
+      '12345678901234567890123456789012345678901234567890',
+      '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890'
+    ); //exceed maxLengths
     expect(error).toBeTruthy();
     expect(component.tables[0].items.length).toBe(2);
   });
@@ -250,38 +266,42 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[1].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.ratetables, "", "", true);
+    let error = component.createOrEditRecord(TableId.ratetables, '', '', true);
     expect(error).toBeFalsy();
-    error = component.createOrEditRecord(TableId.ratetables, "", "", false);
+    error = component.createOrEditRecord(TableId.ratetables, '', '', false);
     expect(error).toBeTruthy();
 
-    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates");
+    error = component.createOrEditRecord(TableId.ratetables, '', '2022 RS Means Standard Labor Rates');
     expect(component.tables[1].items.length).toBe(1);
     expect(error).toBeFalsy();
 
-    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates with O&P");
+    error = component.createOrEditRecord(TableId.ratetables, '', '2022 RS Means Standard Labor Rates with O&P');
     expect(component.tables[1].items.length).toBe(2);
     expect(error).toBeFalsy();
 
     //duplicate should be error
-    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates");
+    error = component.createOrEditRecord(TableId.ratetables, '', '2022 RS Means Standard Labor Rates');
     expect(component.tables[1].items.length).toBe(2);
     expect(error).toBeTruthy();
 
     //update
-    component.dialogMode = "edit";
-    component.tables[1].selectedId = component.tables[1].items[1]["id"]; // select O&P rate table
-    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates"); //dupe of existing name
+    component.dialogMode = 'edit';
+    component.tables[1].selectedId = component.tables[1].items[1]['id']; // select O&P rate table
+    error = component.createOrEditRecord(TableId.ratetables, '', '2022 RS Means Standard Labor Rates'); //dupe of existing name
     expect(error).toBeTruthy();
     expect(component.tables[1].items.length).toBe(2);
-    expect(component.tables[1].items[1]["name"]).toBe("2022 RS Means Standard Labor Rates with O&P"); //so didn't change
+    expect(component.tables[1].items[1]['name']).toBe('2022 RS Means Standard Labor Rates with O&P'); //so didn't change
 
-    error = component.createOrEditRecord(TableId.ratetables, "", "2022 RS Means Standard Labor Rates - In House"); //unique
+    error = component.createOrEditRecord(TableId.ratetables, '', '2022 RS Means Standard Labor Rates - In House'); //unique
     expect(error).toBeFalsy();
     expect(component.tables[1].items.length).toBe(2);
-    expect(component.tables[1].items[1]["name"]).toBe("2022 RS Means Standard Labor Rates - In House");
+    expect(component.tables[1].items[1]['name']).toBe('2022 RS Means Standard Labor Rates - In House');
 
-    error = component.createOrEditRecord(TableId.ratetables, "", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    error = component.createOrEditRecord(
+      TableId.ratetables,
+      '',
+      '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890'
+    ); //exceed maxLengths
     expect(error).toBeTruthy();
     expect(component.tables[0].items.length).toBe(2);
   });
@@ -291,49 +311,53 @@ describe('LabEqDbTablesComponent', () => {
 
     expect(component.tables[3].items.length).toBe(0);
 
-    let error = component.createOrEditRecord(TableId.blends, "", "", true);
+    let error = component.createOrEditRecord(TableId.blends, '', '', true);
     expect(error).toBeFalsy();
-    error = component.createOrEditRecord(TableId.blends, "", "", false);
+    error = component.createOrEditRecord(TableId.blends, '', '', false);
     expect(error).toBeTruthy();
 
-    error = component.createOrEditRecord(TableId.blends, "", "10 Hours");
+    error = component.createOrEditRecord(TableId.blends, '', '10 Hours');
     expect(component.tables[3].items.length).toBe(1);
     expect(error).toBeFalsy();
 
-    error = component.createOrEditRecord(TableId.blends, "", "Holiday");
+    error = component.createOrEditRecord(TableId.blends, '', 'Holiday');
     expect(component.tables[3].items.length).toBe(2);
     expect(error).toBeFalsy();
 
     //duplicate should be error
-    error = component.createOrEditRecord(TableId.blends, "", "10 Hours");
+    error = component.createOrEditRecord(TableId.blends, '', '10 Hours');
     expect(component.tables[3].items.length).toBe(2);
     expect(error).toBeTruthy();
 
     //update
-    component.dialogMode = "edit";
-    component.tables[3].selectedId = component.tables[3].items[1]["id"]; // select Holiday
-    error = component.createOrEditRecord(TableId.blends, "", "10 Hours"); //dupe of existing name
+    component.dialogMode = 'edit';
+    component.tables[3].selectedId = component.tables[3].items[1]['id']; // select Holiday
+    error = component.createOrEditRecord(TableId.blends, '', '10 Hours'); //dupe of existing name
     expect(error).toBeTruthy();
     expect(component.tables[3].items.length).toBe(2);
-    expect(component.tables[3].items[1]["name"]).toBe("Holiday");
+    expect(component.tables[3].items[1]['name']).toBe('Holiday');
 
-    error = component.createOrEditRecord(TableId.blends, "", "Holiday Pay"); //unique
+    error = component.createOrEditRecord(TableId.blends, '', 'Holiday Pay'); //unique
     expect(error).toBeFalsy();
     expect(component.tables[3].items.length).toBe(2);
-    expect(component.tables[3].items[1]["name"]).toBe("Holiday Pay");
+    expect(component.tables[3].items[1]['name']).toBe('Holiday Pay');
 
-    error = component.createOrEditRecord(TableId.blends, "", "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"); //exceed maxLengths
+    error = component.createOrEditRecord(
+      TableId.blends,
+      '',
+      '123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890'
+    ); //exceed maxLengths
     expect(error).toBeTruthy();
     expect(component.tables[0].items.length).toBe(2);
   });
 
   it('should editSelectedRecord', () => {
-    component.tables[0].selectedId = "1";
+    component.tables[0].selectedId = '1';
     component.editSelectedRecord(TableId.trades);
   });
 
   it('should deleteSelectedRecord from the top', () => {
-    component.tables[0].selectedId = "1";
+    component.tables[0].selectedId = '1';
     component.deleteSelectedRecord(TableId.trades);
     expect(component.tables[0].items.length).toBe(1);
     component.deleteSelectedRecord(TableId.trades);
@@ -341,7 +365,7 @@ describe('LabEqDbTablesComponent', () => {
   });
 
   it('should deleteSelectedRecord from the bottom', () => {
-    component.tables[0].selectedId = "2";
+    component.tables[0].selectedId = '2';
     component.deleteSelectedRecord(TableId.trades);
     expect(component.tables[0].items.length).toBe(1);
     component.deleteSelectedRecord(TableId.trades);
@@ -352,8 +376,8 @@ describe('LabEqDbTablesComponent', () => {
     component.tableIdForCreateOrEditDialog = TableId.trades;
     component.onNewRecordOK();
     expect(component.tables[0].items.length).toBe(2);
-    const input = document.getElementById("new-record-code-input") as HTMLInputElement;
-    input.value = "carp";
+    const input = document.getElementById('new-record-code-input') as HTMLInputElement;
+    input.value = 'carp';
     component.onNewRecordOK();
     expect(component.tables[0].items.length).toBe(3);
   });
@@ -370,194 +394,194 @@ describe('LabEqDbTablesComponent', () => {
   });
 
   it('should onNewRecordCancel', () => {
-    const onNewRecordCancel = spyOn(component, "onNewRecordCancel");
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const onNewRecordCancel = spyOn(component, 'onNewRecordCancel');
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onNewRecordCloseKeyDown(event);
     expect(onNewRecordCancel).toHaveBeenCalled();
   });
 
   it('should onNewRecordCodeKeyDown Enter', () => {
-    const onNewRecordOK = spyOn(component, "onNewRecordOK");
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const onNewRecordOK = spyOn(component, 'onNewRecordOK');
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onNewRecordCodeKeyDown(event);
     expect(onNewRecordOK).toHaveBeenCalled();
   });
 
   it('should onNewLabEqCodeKeyDown Escape', () => {
-    const onNewLabEqDbCancel = spyOn(component, "onNewRecordCancel");
-    const event = new KeyboardEvent("keydown", {key: "Escape"});
+    const onNewLabEqDbCancel = spyOn(component, 'onNewRecordCancel');
+    const event = new KeyboardEvent('keydown', { key: 'Escape' });
     component.onNewRecordCodeKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 
   it('should onNewRecordNameKeyDown Enter', () => {
-    const onNewRecordOK = spyOn(component, "onNewRecordOK");
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const onNewRecordOK = spyOn(component, 'onNewRecordOK');
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onNewRecordNameKeyDown(event);
     expect(onNewRecordOK).toHaveBeenCalled();
   });
 
   it('should onNewLabEqNameKeyDown Escape', () => {
-    const onNewLabEqDbCancel = spyOn(component, "onNewRecordCancel");
-    const event = new KeyboardEvent("keydown", {key: "Escape"});
+    const onNewLabEqDbCancel = spyOn(component, 'onNewRecordCancel');
+    const event = new KeyboardEvent('keydown', { key: 'Escape' });
     component.onNewRecordNameKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 
   it('should onClickOutside', () => {
-    component.tables[0].selectedId = "1";
+    component.tables[0].selectedId = '1';
     component.onClickOutside(TableId.trades);
     expect(component.tables[0].selectedId).toBeUndefined();
   });
 
   it('should doFindNext', () => {
-    component.tables[0].selectedId = "1";
-    component.doFindNext(TableId.trades, "e");
-    expect(component.tables[0].selectedId).toBe("2"); //name: Programmer
-    component.doFindNext(TableId.trades, "e");
-    expect(component.tables[0].selectedId).toBe("1"); //code: test
+    component.tables[0].selectedId = '1';
+    component.doFindNext(TableId.trades, 'e');
+    expect(component.tables[0].selectedId).toBe('2'); //name: Programmer
+    component.doFindNext(TableId.trades, 'e');
+    expect(component.tables[0].selectedId).toBe('1'); //code: test
 
     component.tables[0].matchWholeWord = true;
-    component.doFindNext(TableId.trades, "Programmer");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindNext(TableId.trades, 'Programmer');
+    expect(component.tables[0].selectedId).toBe('2');
 
-    component.doFindNext(TableId.trades, "Test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, 'Test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = true;
     component.tables[0].matchCase = true;
-    component.doFindNext(TableId.trades, "test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, 'test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = false;
     component.tables[0].matchCase = true;
-    component.doFindNext(TableId.trades, "prog");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindNext(TableId.trades, 'prog');
+    expect(component.tables[0].selectedId).toBe('2');
 
     component.tables[0].matchWholeWord = false;
     component.tables[0].matchCase = false;
-    component.doFindNext(TableId.trades, "test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, 'test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = true;
     component.tables[0].matchCase = false;
-    component.doFindNext(TableId.trades, "pr");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, 'pr');
+    expect(component.tables[0].selectedId).toBe('1');
 
-    component.doFindNext(TableId.trades, "");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, '');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].selectedId = undefined;
-    component.doFindNext(TableId.trades, "Test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindNext(TableId.trades, 'Test');
+    expect(component.tables[0].selectedId).toBe('1');
   });
 
   it('should doFindPrevious', () => {
-    component.tables[0].selectedId = "2";
-    component.doFindPrevious(TableId.trades, "tes");
-    expect(component.tables[0].selectedId).toBe("1");
-    component.doFindPrevious(TableId.trades, "pro");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.tables[0].selectedId = '2';
+    component.doFindPrevious(TableId.trades, 'tes');
+    expect(component.tables[0].selectedId).toBe('1');
+    component.doFindPrevious(TableId.trades, 'pro');
+    expect(component.tables[0].selectedId).toBe('2');
 
     component.tables[0].matchWholeWord = true;
-    component.doFindPrevious(TableId.trades, "tes");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindPrevious(TableId.trades, 'tes');
+    expect(component.tables[0].selectedId).toBe('2');
 
-    component.doFindPrevious(TableId.trades, "test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindPrevious(TableId.trades, 'test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = true;
     component.tables[0].matchCase = true;
-    component.doFindPrevious(TableId.trades, "test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindPrevious(TableId.trades, 'test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = false;
     component.tables[0].matchCase = true;
-    component.doFindPrevious(TableId.trades, "test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindPrevious(TableId.trades, 'test');
+    expect(component.tables[0].selectedId).toBe('1');
 
     component.tables[0].matchWholeWord = false;
     component.tables[0].matchCase = false;
-    component.doFindPrevious(TableId.trades, "prog");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindPrevious(TableId.trades, 'prog');
+    expect(component.tables[0].selectedId).toBe('2');
 
     component.tables[0].matchWholeWord = true;
     component.tables[0].matchCase = false;
-    component.doFindPrevious(TableId.trades, "z");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindPrevious(TableId.trades, 'z');
+    expect(component.tables[0].selectedId).toBe('2');
 
-    component.doFindPrevious(TableId.trades, "");
-    expect(component.tables[0].selectedId).toBe("2");
+    component.doFindPrevious(TableId.trades, '');
+    expect(component.tables[0].selectedId).toBe('2');
 
     component.tables[0].selectedId = undefined;
-    component.doFindPrevious(TableId.trades, "Test");
-    expect(component.tables[0].selectedId).toBe("1");
+    component.doFindPrevious(TableId.trades, 'Test');
+    expect(component.tables[0].selectedId).toBe('1');
   });
 
   it('should findTextOnKeyDown Enter', () => {
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    const doFindNext = spyOn(component, "doFindNext").and.callThrough();
-    component.tables[0].findLogic.value = "prog";
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const doFindNext = spyOn(component, 'doFindNext').and.callThrough();
+    component.tables[0].findLogic.value = 'prog';
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.findTextOnKeyDown(TableId.trades, event);
     expect(doFindNext).toHaveBeenCalled();
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
   });
 
   it('should findTextOnKeyDown F3', () => {
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    const doFindNext = spyOn(component, "doFindNext").and.callThrough();
-    component.tables[0].findLogic.value = "prog";
-    const event = new KeyboardEvent("keydown", {key: "F3"});
+    const doFindNext = spyOn(component, 'doFindNext').and.callThrough();
+    component.tables[0].findLogic.value = 'prog';
+    const event = new KeyboardEvent('keydown', { key: 'F3' });
     component.findTextOnKeyDown(TableId.trades, event);
     expect(doFindNext).toHaveBeenCalled();
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
   });
 
   it('should findTextOnKeyDown shift+Enter', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
+    const doFindPrevious = spyOn(component, 'doFindPrevious');
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    component.tables[0].findLogic.value = "Test";
-    const event = new KeyboardEvent("keydown", {key: "Enter", shiftKey: true});
+    component.tables[0].findLogic.value = 'Test';
+    const event = new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true });
     component.findTextOnKeyDown(TableId.trades, event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
   it('should findTextOnKeyDown shift+F3', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
+    const doFindPrevious = spyOn(component, 'doFindPrevious');
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    component.tables[0].findLogic.value = "Test";
-    const event = new KeyboardEvent("keydown", {key: "F3", shiftKey: true});
+    component.tables[0].findLogic.value = 'Test';
+    const event = new KeyboardEvent('keydown', { key: 'F3', shiftKey: true });
     component.findTextOnKeyDown(TableId.trades, event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
   it('should onFindNext', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
+    const findTextIn = spyOn(component, 'findTextIn').and.callThrough();
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    component.tables[0].selectedId = "1";
-    component.tables[0].findLogic.value = "e";
+    component.tables[0].selectedId = '1';
+    component.tables[0].findLogic.value = 'e';
     component.onFindNext(TableId.trades);
-    expect(component.tables[0].findLogic.value).toBe("e");
+    expect(component.tables[0].findLogic.value).toBe('e');
     expect(findTextIn).toHaveBeenCalled();
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
   });
 
   it('should onFindPrevious', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
+    const findTextIn = spyOn(component, 'findTextIn').and.callThrough();
     component.tables[0].showFind = true;
     fixture.detectChanges();
-    component.tables[0].selectedId = "1";
-    component.tables[0].findLogic.value = "e";
+    component.tables[0].selectedId = '1';
+    component.tables[0].findLogic.value = 'e';
     component.onFindPrevious(TableId.trades);
-    expect(component.tables[0].findLogic.value).toBe("e");
+    expect(component.tables[0].findLogic.value).toBe('e');
     expect(findTextIn).toHaveBeenCalled();
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
   });
 
   it('should onmatchcaseClick', () => {
@@ -575,77 +599,77 @@ describe('LabEqDbTablesComponent', () => {
   });
 
   it('should onShowCreateModal create', () => {
-    component.onShowCreateModal(TableId.trades, "create");
+    component.onShowCreateModal(TableId.trades, 'create');
     fixture.detectChanges();
-    const input = document.getElementById("new-record-name-input") as HTMLInputElement;
+    const input = document.getElementById('new-record-name-input') as HTMLInputElement;
     expect(input).toBeTruthy();
   });
 
   it('should onShowCreateModal edit', () => {
-    component.onShowCreateModal(TableId.trades, "edit");
-    const input = document.getElementById("new-record-code-input") as HTMLInputElement;
+    component.onShowCreateModal(TableId.trades, 'edit');
+    const input = document.getElementById('new-record-code-input') as HTMLInputElement;
     expect(input).toBeTruthy();
   });
 
   it('should onChangeNewRecordCode', () => {
-    component.onShowCreateModal(TableId.trades, "create");
-    const input = document.getElementById("new-record-code-input") as HTMLInputElement;
-    const errordiv = document.getElementById("new-record-code-error") as HTMLElement;
+    component.onShowCreateModal(TableId.trades, 'create');
+    const input = document.getElementById('new-record-code-input') as HTMLInputElement;
+    const errordiv = document.getElementById('new-record-code-error') as HTMLElement;
 
-    input.value = "test";
+    input.value = 'test';
     component.onChangeNewRecordCode();
     let error = errordiv.innerText;
     expect(error.length > 0).toBe(true);
 
-    input.value = "unique";
+    input.value = 'unique';
     component.onChangeNewRecordCode();
     error = errordiv.innerText;
     expect(error.length > 0).toBe(false);
   });
 
   it('should onChangeNewRecordName', () => {
-    component.onShowCreateModal(TableId.trades, "create");
-    const input = document.getElementById("new-record-name-input") as HTMLInputElement;
-    const errordiv = document.getElementById("new-record-name-error") as HTMLElement;
+    component.onShowCreateModal(TableId.trades, 'create');
+    const input = document.getElementById('new-record-name-input') as HTMLInputElement;
+    const errordiv = document.getElementById('new-record-name-error') as HTMLElement;
 
-    input.value = "tester";
+    input.value = 'tester';
     component.onChangeNewRecordName();
     let error = errordiv.innerText;
     expect(error.length > 0).toBe(false);
 
-    input.value = "test";
+    input.value = 'test';
     component.onChangeNewRecordName();
     error = errordiv.innerText;
     expect(error.length > 0).toBe(false);
   });
 
   it('should onDoubleClickRow', () => {
-    const edit = spyOn(component, "editSelectedRecord").and.callThrough();
-    component.onDoubleClickRow(TableId.trades, "1");
-    expect(component.tables[0].selectedId).toBe("1");
+    const edit = spyOn(component, 'editSelectedRecord').and.callThrough();
+    component.onDoubleClickRow(TableId.trades, '1');
+    expect(component.tables[0].selectedId).toBe('1');
     expect(edit).toHaveBeenCalled();
   });
 
   it('should onKeyDownTable', () => {
-    const edit = spyOn(component, "editSelectedRecord").and.callThrough();
-    let event = new KeyboardEvent("keydown", {key: "ArrowDown"});
-    component.tables[0].selectedId = "1";
+    const edit = spyOn(component, 'editSelectedRecord').and.callThrough();
+    let event = new KeyboardEvent('keydown', { key: 'ArrowDown' });
+    component.tables[0].selectedId = '1';
     component.onKeyDownTable(TableId.trades, event);
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
     component.onKeyDownTable(TableId.trades, event);
-    expect(component.tables[0].selectedId).toBe("2");
+    expect(component.tables[0].selectedId).toBe('2');
 
-    event = new KeyboardEvent("keydown", {key: "ArrowUp"});
+    event = new KeyboardEvent('keydown', { key: 'ArrowUp' });
     component.onKeyDownTable(TableId.trades, event);
-    expect(component.tables[0].selectedId).toBe("1");
+    expect(component.tables[0].selectedId).toBe('1');
     component.onKeyDownTable(TableId.trades, event);
-    expect(component.tables[0].selectedId).toBe("1");
+    expect(component.tables[0].selectedId).toBe('1');
 
-    event = new KeyboardEvent("keydown", {key: "f", ctrlKey: true});
+    event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true });
     component.onKeyDownTable(TableId.trades, event);
     expect(component.tables[0].showFind).toBe(true);
 
-    event = new KeyboardEvent("keydown", {key: "Enter"});
+    event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onKeyDownTable(TableId.trades, event);
     expect(edit).toHaveBeenCalled();
   });
