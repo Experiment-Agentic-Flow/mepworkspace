@@ -626,8 +626,8 @@ describe(ItemFormItemRowComponent.name, () => {
     const costItem = new CostItem();
     costItem.unit = 'sqft';
     costItem.costType = new CostType();
+    costItem.unitCost = 0;
 
-    component.itemRow.item.costItemsByCode = {"labor": costItem}
     component['valueChanged']('1', 'costItemsByCode.labor.unit', DataType.String, 'cm');
 
   });
