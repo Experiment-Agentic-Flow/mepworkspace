@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { MenuDefinition } from './menu-definition';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 

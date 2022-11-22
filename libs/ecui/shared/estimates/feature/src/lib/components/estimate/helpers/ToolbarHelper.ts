@@ -35,7 +35,7 @@ export class ToolbarHelper {
       new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
       new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
       new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
-      new ToolbarItem('reprice', 'common:reprice', EstimateItemCommandNames.RepriceEstimateItem, true),
+      new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
       new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
       new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     ];
@@ -45,8 +45,8 @@ export class ToolbarHelper {
     this._findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('matchCase', 'common:matchcase', FindCommandNames.MatchCase, true),
-      new ToolbarItem('matchWholeWord', 'common:matchwholeword', FindCommandNames.MatchWholeWord, true),
+      new ToolbarItem('matchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
+      new ToolbarItem('matchWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
     ];
 
   }

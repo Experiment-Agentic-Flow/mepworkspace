@@ -1,5 +1,4 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -21,7 +20,7 @@ describe(RibbonBarComponent.name, () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+      imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: []
     }).compileComponents();

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu } from '@hcworkspace/shared/application/shell/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   jobs(): Menu {
     return {

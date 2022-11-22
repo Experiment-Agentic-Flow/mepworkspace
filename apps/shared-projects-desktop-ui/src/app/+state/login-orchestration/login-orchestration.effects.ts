@@ -12,7 +12,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
       tap(() => {
-          this.router.navigate(['']) //TODO - We need this effect for sure, but not sure this is the right approach
+          this.router.navigate([''])
         })
       ),
     { dispatch: false }
