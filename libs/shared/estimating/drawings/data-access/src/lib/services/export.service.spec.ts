@@ -95,7 +95,7 @@ describe('ExportService', () => {
       spyOn(exportProcessor, 'exportCanvasToPdf').and.returnValue(mockPDFDoc);
       spyOn(exportProcessor, 'createCanvasForExport');
       const service: ExportService = TestBed.inject(ExportService);
-      service.exportActiveDrawing('drawing-1', [{id: 'annotation-group-id'} as AnnotationGroup]).subscribe((_) => {
+      service.exportDrawingWithAnnotations('drawing-1', [{id: 'annotation-group-id'} as AnnotationGroup]).subscribe((_) => {
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith({id: 'drawing-1', name: 'drawing-1'} as Drawing, [{id: 'annotation-group-id'} as AnnotationGroup]);
         done();
       });

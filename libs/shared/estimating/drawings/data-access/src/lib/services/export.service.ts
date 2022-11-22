@@ -53,7 +53,7 @@ export class ExportService {
     return this.exportDrawing(drawingIds[0]);
   }
 
-  exportActiveDrawing(drawingId: string, annotations: AnnotationGroup[]): Observable<any> {
+  exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]): Observable<any> {
     return this.getDrawing(drawingId).pipe(
       map(drawing => {
         return from(
@@ -78,10 +78,6 @@ export class ExportService {
   }
 
   private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
-    /* zipFile is required because if window.alert is available, then if the call output() method results in an error,
-        the error is displayed in an window.alert() which blocks the UI
-    */
-
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
     const doc = this.exportProcessor.exportCanvasToPdf(canvas);
     this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);

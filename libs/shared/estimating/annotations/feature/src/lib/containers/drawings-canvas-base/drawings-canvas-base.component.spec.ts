@@ -1431,11 +1431,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.activeDrawing = { id:'active-drawing-id'} as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
         component.filteredAnnotationGroups = [];
-        spyOn(drawingsFacade, 'downloadActiveDrawing');
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadActiveDrawing).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1446,11 +1446,11 @@ describe('DrawingsCanvasBaseComponent', () => {
         };
         component.activeDrawing = { id:'active-drawing-id'} as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
-        spyOn(drawingsFacade, 'downloadActiveDrawing');
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadActiveDrawing).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 

@@ -822,7 +822,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       var annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
         ? undefined
         : this.filteredAnnotationGroups;
-      this.drawingsFacade.downloadActiveDrawing(this.activeDrawing.id, annotationsInActiveDrawing);
+      this.drawingsFacade.downloadDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing);
       return;
     }
 

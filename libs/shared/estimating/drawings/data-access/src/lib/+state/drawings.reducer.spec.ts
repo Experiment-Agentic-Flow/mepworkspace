@@ -57,9 +57,9 @@ import {
   NextDrawingSuccess,
   SelectPreviouslySelectedDrawing,
   SelectNextSelectedDrawing,
-  DownloadActiveDrawing,
-  DownloadActiveDrawingSuccess,
-  DownloadActiveDrawingError,
+  DownloadDrawingWithAnnotations,
+  DownloadDrawingWithAnnotationsSuccess,
+  DownloadDrawingWithAnnotationsError,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -1304,27 +1304,27 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('downloadActiveDrawing', () => {
+  describe('downloadDrawingWithAnnotations', () => {
     it('should set busy to true', () => {
-      const action = new DownloadActiveDrawing('drawing-id', [{id:'annotation-group-id'} as AnnotationGroup]);
+      const action = new DownloadDrawingWithAnnotations('drawing-id', [{id:'annotation-group-id'} as AnnotationGroup]);
       const state: DrawingsState = <DrawingsState>{ busy: false };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(true);
     });
   });
 
-  describe('downloadActiveDrawingSuccess', () => {
+  describe('downloadDrawingWithAnnotationsSuccess', () => {
     it('should set busy to false', () => {
-      const action = new DownloadActiveDrawingSuccess();
+      const action = new DownloadDrawingWithAnnotationsSuccess();
       const state: DrawingsState = <DrawingsState>{ busy: true };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(false);
     });
   });
 
-  describe('downloadActiveDrawingError', () => {
+  describe('downloadDrawingWithAnnotationsError', () => {
     it('should set busy to false', () => {
-      const action = new DownloadActiveDrawingError();
+      const action = new DownloadDrawingWithAnnotationsError();
       const state: DrawingsState = <DrawingsState>{ busy: true };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(false);

@@ -40,7 +40,7 @@ import {
   SelectNextSelectedDrawing,
   SwapDrawings,
   SortDrawings,
-  DownloadActiveDrawing,
+  DownloadDrawingWithAnnotations,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -619,8 +619,8 @@ describe('DrawingsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      subject.downloadActiveDrawing('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadActiveDrawing('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]));
+      subject.downloadDrawingWithAnnotations('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawingWithAnnotations('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]));
     });
   });
 
