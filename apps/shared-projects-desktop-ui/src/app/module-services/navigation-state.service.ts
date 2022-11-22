@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '@hcworkspace/shared/navigation/feature';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { StateService } from '@hcworkspace/shared/application/shell/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -15,9 +15,7 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
-  constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-  ) {
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
 

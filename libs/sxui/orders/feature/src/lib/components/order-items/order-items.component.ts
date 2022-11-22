@@ -24,6 +24,7 @@ import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -73,7 +74,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private dialogService: MepDialogService,
     private toastService: MepToastService,
-    private stateService: StateService
+    private stateService: StateService,
+    private location: Location
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -92,7 +94,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isDigitalAndChangesPending = order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+      this.isDigitalAndChangesPending =
+        order?.isDigital &&
+        (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
@@ -292,11 +296,19 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderLine(orderLineId: string) {
+    const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
+    const confirmationDialogMessage =
+      this.selectedOrderLines.length > 1
+        ? `${this.translationBaseSelector}.deleteConfirmation.message`
+        : `${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`;
+    const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
+    const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
+
     const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`),
-      message: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`),
-      primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`),
-      secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.cancel`),
+      title: confirmationDialogTitle,
+      message: confirmationDialogMessage,
+      primaryButtonText: confirmationDialogContinue,
+      secondaryButtonText: confirmationDialogCancel,
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
@@ -307,11 +319,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.ordersFacade.deleteOrderLine(orderLineId);
-        this.orderLineDeleted.emit(orderLineId);
-        this.toastService.success(
-          this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
-        );
+        if (this.selectedOrderLines.length > 1) {
+          this.deleteOrderItem(orderLineId);
+        } else {
+          this.deleteLastOrderItem(orderLineId);
+        }
       });
   }
 
@@ -363,6 +375,43 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private deleteOrderItem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.orderLineDeleted.emit(orderLineId);
+
+    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`));
+  }
+
+  private deleteLastOrderItem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.ordersFacade.saveOrder(this.order);
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteOrder(this.order.id);
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+    });
+  }
+
+  private deleteOrder(selectedOrderId: string) {
+    this.ordersFacade.deleteOrder(selectedOrderId);
+
+    this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.navigateToPreviousPage();
+    });
+
+    this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+    });
+  }
+
+  private navigateToPreviousPage() {
+    this.location.back();
+  }
+
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
@@ -409,9 +458,18 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         )
       ),
       this.ordersFacade.order$.pipe(
-        map((order) => order?.isDigital && (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted))
+        map(
+          (order) =>
+            order?.isDigital &&
+            (order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted)
+        )
       ),
-    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPendingOrResubmitted]) => isResolutionUnset && isDigitalAndChangesPendingOrResubmitted));
+    ]).pipe(
+      map(
+        ([isResolutionUnset, isDigitalAndChangesPendingOrResubmitted]) =>
+          isResolutionUnset && isDigitalAndChangesPendingOrResubmitted
+      )
+    );
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
@@ -435,7 +493,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setGridColumnEditing(order: OrderViewModel) {
     const isEditable = !(
       order.isDigital &&
-      (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted)
+      (order.status === OrderStatusEnum.Submitted ||
+        order.status === OrderStatusEnum.ChangesPending ||
+        order.status === OrderStatusEnum.Resubmitted)
     );
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
@@ -451,7 +511,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnVisibility(order: OrderViewModel) {
-    const isVisible = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+    const isVisible =
+      order.isDigital &&
+      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
 
     columnsToBeVisible.forEach((columnName) => {
@@ -460,7 +522,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setGridColumnCaption(order: OrderViewModel) {
-    const isRenamed = order.isDigital && (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
+    const isRenamed =
+      order.isDigital &&
+      (order.status === OrderStatusEnum.ChangesPending || order.status === OrderStatusEnum.Resubmitted);
     const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
