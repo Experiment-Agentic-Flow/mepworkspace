@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { KeyQuantityTypeTableComponent } from './keyquantitytype-table.component';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -77,7 +76,6 @@ describe('KeyQuantityTypeTableComponent', () => {
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -93,13 +91,6 @@ describe('KeyQuantityTypeTableComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {},
-      })
       .compileComponents();
   }));
 

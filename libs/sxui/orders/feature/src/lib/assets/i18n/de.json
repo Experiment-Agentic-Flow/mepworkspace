@@ -88,6 +88,7 @@
     "deleteConfirmation": {
       "title": "Artikel entfernen?",
       "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },

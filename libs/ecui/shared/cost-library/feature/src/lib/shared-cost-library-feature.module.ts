@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CreateCostlibraryComponent } from './components/cost-libraries/createcostlibrary/createcostlibrary.component';
@@ -46,7 +45,6 @@ export const librariesRoutes: Route[] = [
     CommonModule,
     RouterModule,
     FormsModule,
-    MatIconModule,
     ScrollingModule,
     DragDropModule,
     TranslocoModule,
