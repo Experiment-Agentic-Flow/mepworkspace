@@ -1,44 +1,41 @@
-// import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-// import { LabEqDbTableComponent } from './labeqdb.component';
-// import { LabEqDbRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
-// import { MatIcon, MatIconModule } from '@angular/material/icon';
-// import { RouterTestingModule } from '@angular/router/testing';
-// import { FormsModule } from '@angular/forms';
-// import { HttpClientModule } from '@angular/common/http';
-// import { StoreModule } from '@ngrx/store';
-// import { Store } from '@ngrx/store';
-// import { of } from 'rxjs';
-// // tslint:disable-next-line: nx-enforce-module-boundaries
-// import { LabEqDbDto, LabEqDbService, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-// import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-// import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-// import { ChangeDetectorRef } from '@angular/core';
-// import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-// import {
-//   SnackbarService,
-//   TextInputComponent,
-//   SnackbarEntryMessageType,
-//   SnackbarEntryActionType,
-//   SnackbarEntry,
-//   PrimaryButtonComponent,
-//   BreadcrumbComponent,
-//   ComboTitleComponent,
-//   SpinnerComponent,
-//   BsSimpleModalComponent,
-//   TextInputErrorComponent,
-//   MoreMenuComponent,
-//   BsComponentModalComponent,
-//   IconButtonComponent,
-//   KeyboardEventKey
-// } from '@hcworkspace/ecui/ui-common';
-// import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-// import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-// import { MockComponent } from 'ng-mocks';
-// import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-// import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
-// import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
-// import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-// import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { LabEqDbTableComponent } from './labeqdb.component';
+import { LabEqDbRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ChangeDetectorRef } from '@angular/core';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  SnackbarService,
+  TextInputComponent,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  SnackbarEntry,
+  PrimaryButtonComponent,
+  BreadcrumbComponent,
+  ComboTitleComponent,
+  SpinnerComponent,
+  BsSimpleModalComponent,
+  TextInputErrorComponent,
+  MoreMenuComponent,
+  BsComponentModalComponent,
+  IconButtonComponent,
+} from '@hcworkspace/ecui/ui-common';
+import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { MockComponent } from 'ng-mocks';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
 
 // describe('LabEqDbTableComponent', () => {
 //   let component: LabEqDbTableComponent;
@@ -144,9 +141,36 @@
 //      }).compileComponents();
 //   }));
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(LabEqDbTableComponent);
-//     component = fixture.componentInstance;
+    TestBed.configureTestingModule({
+      declarations: [
+        LabEqDbTableComponent,
+        LabEqDbRowComponent,
+        TextInputComponent,
+        IconButtonComponent,
+        SpinnerComponent,
+        PrimaryButtonComponent,
+        BsComponentModalComponent,
+      ],
+      imports: [
+        UtilsCommonModule,
+        RouterTestingModule.withRoutes([{ path: 'labor/tables/1', component: LabEqDbTableComponent }]),
+        FormsModule,
+        HttpClientModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({}),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Store },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
+      ]
+    }).compileComponents();
+  }));
 
 //     fixture.detectChanges();
 

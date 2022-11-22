@@ -1069,7 +1069,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     item = new PanelToolbarItem();
     item.name = PtbItemNames.BaseRate;
     item.caption = "Base Rate";
-    item.icon = "common:takeoffcalculator";
+    item.icon = "takeoff-calculator.svg";
     item.isSvgIcon = true;
     items.push(item);
 

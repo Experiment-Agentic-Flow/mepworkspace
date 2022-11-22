@@ -58,8 +58,8 @@ export class FindState {
     this.toolbarItems = [
       new FindToolbarItem("findNext", "chevron_down", FindCommandNames.FindNext),
       new FindToolbarItem("findPrevious", "chevron_up", FindCommandNames.FindPrevious),
-      new FindToolbarItem("matchCase", "common:matchcase", FindCommandNames.MatchCase, true),
-      new FindToolbarItem("matchWholeWord", "common:matchwholeword", FindCommandNames.MatchWholeWord, true),
+      new FindToolbarItem("matchCase", "matchcase.svg", FindCommandNames.MatchCase, true),
+      new FindToolbarItem("matchWholeWord", "matchwholeword.svg", FindCommandNames.MatchWholeWord, true),
     ];
 
     this.languageChanged();

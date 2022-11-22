@@ -19,9 +19,8 @@
     [style.width]="divWidth"
   >
     <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
-      <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">
-        {{iconIsMaterial ? icon : ''}}</mat-icon
-      >
+      <img [src]="iconIsMaterial ? null : icon" attr.aria-label="Icon"/>
+        {{iconIsMaterial ? icon : ''}}
     </div>
     <ng-container *ngIf="!icon">
       <div
@@ -79,13 +78,13 @@
       click-on-enter-or-space
       [tabindex]="rightIconTabIndex"
     >
-      <mat-icon
+      <img
         *ngIf="!rightIconIsMaterial"
         inline="true"
-        [svgIcon]="rightIcon"
+        [src]="rightIcon"
         [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'"
         attr.aria-label="Icon"
-      ></mat-icon>
+      />
       <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" class="centerVertical" style="padding-right: 3px; color: #6A6976">
         <i [ngClass]="'ticons ticons-' + rightIcon"></i>
       </div>

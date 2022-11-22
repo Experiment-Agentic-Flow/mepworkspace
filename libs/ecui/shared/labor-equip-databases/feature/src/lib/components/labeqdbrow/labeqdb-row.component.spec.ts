@@ -1,28 +1,44 @@
 // import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-// import { LabEqDbRowComponent } from './labeqdb-row.component';
-// import { RouterTestingModule } from '@angular/router/testing';
-// import { MatIcon, MatIconModule } from '@angular/material/icon';
-// import { FormsModule } from '@angular/forms';
-// import { HttpClientModule } from '@angular/common/http';
-// import { of, throwError } from 'rxjs';
-// import { Store, StoreModule } from '@ngrx/store';
-// import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-// import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-// import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-// import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-// import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-// import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-// import { Component, ElementRef, Input } from '@angular/core';
-// import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { LabEqDbRowComponent } from './labeqdb-row.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { LabEqDbTableComponent } from '../../containers/labeqdb/labeqdb.component';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { Component, ElementRef, Input } from '@angular/core';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { LabEqDbRowComponent } from './labeqdb-row.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { LabEqDbTableComponent } from '../../containers/labeqdb/labeqdb.component';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { Component, ElementRef, Input } from '@angular/core';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
-// @Component({    selector: 'mat-icon',    template: '<span></span>'})
-// export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
-
-// describe('LabEqDbRowComponent', () => {
-//   let component: LabEqDbRowComponent;
-//   let fixture: ComponentFixture<LabEqDbRowComponent>;
+describe('LabEqDbRowComponent', () => {
+  let component: LabEqDbRowComponent;
+  let fixture: ComponentFixture<LabEqDbRowComponent>;
 //   let LabEqDbService: LabEqDbService;
+describe('LabEqDbRowComponent', () => {
+  let component: LabEqDbRowComponent;
+  let fixture: ComponentFixture<LabEqDbRowComponent>;
+  let LabEqDbService: LabEqDbService;
 
 //   beforeEach(async(() => {
 //     const labEqDbFacadeStub = <any>{
@@ -57,37 +73,26 @@
 //       }
 //     };
 
-//     TestBed.configureTestingModule({
-//       declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
-//       imports: [
-//         RouterTestingModule,
-//         MatIconModule,
-//         FormsModule,
-//         HttpClientModule,
-//         UiCommonModule,
-//         TranslocoTestingModule,
-//         TranslocoLocaleModule.init(),
-//         StoreModule.forRoot({})
-//       ],
-//       providers: [
-//         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-//         { provide: Store },
-//         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
-//         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
-//         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
-//       ]
-//     }).overrideModule(MatIconModule, {
-//       remove: {
-//          declarations: [MatIcon],
-//          exports: [MatIcon]
-//       },
-//       add: {
-//           declarations: [MockMatIconComponent],
-//           exports: [MockMatIconComponent]
-//      }
-//      })
-//     .compileComponents();
-//   }));
+    TestBed.configureTestingModule({
+      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        HttpClientModule,
+        UiCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({})
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Store },
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+        { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
+      ]
+    }).compileComponents();
+  }));
 
 //   beforeEach(() => {
 //     fixture = TestBed.createComponent(LabEqDbRowComponent);

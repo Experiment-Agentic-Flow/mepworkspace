@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -67,7 +66,6 @@ describe('ProjectComponent', () => {
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          MatIconModule,
           UiCommonModule,
           TranslocoTestingModule,
           TranslocoLocaleModule.init(),

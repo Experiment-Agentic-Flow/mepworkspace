@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { MoreComponent } from './more.Component';
@@ -13,7 +12,7 @@ describe(MoreComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+      imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: []
     }).compileComponents();
