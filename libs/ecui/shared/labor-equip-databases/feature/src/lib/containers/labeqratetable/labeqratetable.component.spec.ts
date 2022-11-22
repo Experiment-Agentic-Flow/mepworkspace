@@ -37,7 +37,7 @@ import {
   CommandInfo
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
