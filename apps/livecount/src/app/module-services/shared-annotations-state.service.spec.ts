@@ -14,7 +14,7 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -690,5 +690,21 @@ describe('SharedAnnotationStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+  
+  it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
+    const estimate: Estimate = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
   });
 });
