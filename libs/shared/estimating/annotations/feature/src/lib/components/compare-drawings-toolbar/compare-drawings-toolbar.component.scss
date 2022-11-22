@@ -18,12 +18,18 @@
 
   & .left-division {
     display: flex;
+    flex-direction: column;
     width: 33%;
-    padding: 4px;
+    padding: 20px 4px 20px 4px;
 
-    & .drawing-names {
-      display: flex;
-      flex-direction: column;
+    .drawing-name-row {
+      display: grid;
+      justify-content: left;
+      grid-auto-flow: column;
+
+      & .drawing-name-label {
+        font-weight: $font-weight-regular;
+      }
     }
   }
 
@@ -61,19 +67,4 @@
       margin-left: 20px;
     }
   }
-}
-
-.drawing-name-row {
-  display: grid;
-  justify-content: left;
-  grid-auto-flow: column;
-}
-
-.drawing-vs-row {
-  margin-top: -4px;
-  margin-bottom: -4px;
-}
-
-.drawing-name-label {
-  font-weight: $font-weight-regular;
 }

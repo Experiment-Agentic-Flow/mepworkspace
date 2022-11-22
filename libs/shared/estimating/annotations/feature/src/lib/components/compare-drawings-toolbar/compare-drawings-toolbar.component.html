@@ -1,19 +1,13 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
 
-  <div id="leftDivPlaceholder" class="left-division" *ngIf="!isInManualAlignMode"></div>
-  <div id="leftDiv" class="left-division" *ngIf="isInManualAlignMode">
-    <div class="drawing-names">
-      <div class="drawing-name-row">
-        <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
-        <div class="drawing-name">{{ originalDrawingName }}</div>
-      </div>
-      <div class="drawing-vs-row">
-        <div class="drawing-name-label">vs.</div>
-      </div>
-      <div class="drawing-name-row">
-        <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
-        <div class="drawing-name">{{ revisedDrawingName }}</div>
-      </div>
+  <div id="leftDiv" class="left-division">
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step1'">
+      <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
+      <div class="drawing-name">{{ originalDrawingName }}</div>
+    </div>
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step2'">
+      <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
+      <div class="drawing-name">{{ revisedDrawingName }}</div>
     </div>
   </div>
 
