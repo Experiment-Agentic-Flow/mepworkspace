@@ -24,6 +24,7 @@ import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -73,7 +74,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService
+    private stateService: StateService,
+    private location: Location,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -293,7 +295,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
-    const confirmationDialogMessage = `${this.translationBaseSelector}.deleteConfirmation.message`;
+    const confirmationDialogMessage = this.selectedOrderLines.length > 1 ? `${this.translationBaseSelector}.deleteConfirmation.message`
+      : `${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`;
     const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
     const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
 
@@ -310,12 +313,27 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
+
+      if(this.selectedOrderLines.length > 1) {
         this.ordersFacade.deleteOrderLine(orderLineId);
         this.orderLineDeleted.emit(orderLineId);
+
         this.toastService.success(
           this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
         );
-      });
+      } else {
+        this.ordersFacade.deleteOrderLine(orderLineId);
+        this.ordersFacade.saveOrder(this.order);
+
+        this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.deleteOrder(this.order.id);
+        });
+
+        this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+        });
+      }
+    });
   }
 
   syncOrderEvent = (event: boolean) => {
@@ -369,6 +387,23 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           });
         });
     }
+  }
+
+  private deleteOrder(selectedOrderId: string) {
+    this.ordersFacade.deleteOrder(selectedOrderId);
+
+    this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.navigateToPreviousPage();
+    });
+
+    this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+    });
+  }
+
+  private navigateToPreviousPage() {
+    this.location.back();
   }
 
   private validateOrderItems(): boolean {
