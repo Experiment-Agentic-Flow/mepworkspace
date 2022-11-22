@@ -455,20 +455,20 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
         this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
 
-      if (!this.isPinned(this._selectedItem)) {
-        let pinnedViews = this.userAppData?.value?.settings?.Views?.PinnedViews;
-        let isPinnedView;
-        if (pinnedViews) {
-          isPinnedView = pinnedViews.find((p) => p.name === this._selectedItem.text);
-        }
-        if (isPinnedView) {
-          this.findsubMenu(MoreKeys.UnPin).visible = true;
-          this.findsubMenu(MoreKeys.Pin).visible = false;
-        } else {
-          this.findsubMenu(MoreKeys.Pin).visible = true;
-          this.findsubMenu(MoreKeys.UnPin).visible = false;
-        }
+      let pinnedViews = this.userAppData?.value?.settings?.Views?.PinnedViews;
+      let isPinnedView;
+      if (pinnedViews) {
+        isPinnedView = pinnedViews.find((p) => p.name === this._selectedItem.text);
+      }
+      if (isPinnedView) {
+        this.findsubMenu(MoreKeys.UnPin).visible = true;
+        this.findsubMenu(MoreKeys.Pin).visible = false;
       } else {
+        this.findsubMenu(MoreKeys.Pin).visible = true;
+        this.findsubMenu(MoreKeys.UnPin).visible = false;
+      }
+
+      if (this.showPinUnpin(this._selectedItem)) {
         this.findsubMenu(MoreKeys.Pin).visible = false;
         this.findsubMenu(MoreKeys.UnPin).visible = false;
       }
@@ -487,6 +487,13 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   private doToggleSubMenu() {
     $('#subMenu').toggle();
+  }
+
+  showPinUnpin(item: ViewItem) {
+    if((item?.viewInfoKey === ViewInfoKeys.Takeoff || item?.viewInfoKey === ViewInfoKeys.TotalsPage) && item.viewInfoType === ViewInfoType.TrimbleSupplied) {
+      return true;
+    }
+    return  false;
   }
 
   /* Required to close sub-menu when clicking its button then main
