@@ -86,6 +86,26 @@ export class AssembliesEffects {
     )
   );
 
+  moveFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveFolder),
+      concatMap((action) =>{
+         return this.assembliesService.moveFolder(action.folderId, action.destinationFolderId).pipe(
+          map((movedFolder) => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.folderMovedSuccess')
+            );
+            return AssembliesActions.moveFolderSuccess({movedFolder});
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.folderMovedFailure'));
+            return of(AssembliesActions.moveFolderFailure());
+          })
+        )
+        })
+    )
+  );
+
   createFolderStructure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderStructure),

@@ -47,6 +47,7 @@ const assembliesReducer = createReducer(
       folders: action.folders,
     };
   }),
+
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -96,6 +97,27 @@ const assembliesReducer = createReducer(
     ...state,
     error: action.error,
     saveFolderStatus: FolderStatusMode.Pending,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.moveFolder, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+    //selectedFolder: null,
+  })),
+  on(AssembliesActions.moveFolderSuccess, (state, action) => {
+    const updatedFolders = state.folders.map((folder) =>
+      folder.id === action.movedFolder.id ? { ...folder, parentId: action.movedFolder.parentId } : folder
+    );
+    const parentFolder = state.folders.find((folder) => folder.id === action.movedFolder.parentId)
+    return {
+      ...state,
+      folders: updatedFolders,
+     // selectedFolder: action.movedFolder,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.moveFolderFailure, (state, action) => ({
+    ...state,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.resetError, (state) => ({

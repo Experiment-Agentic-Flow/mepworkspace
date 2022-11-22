@@ -23,7 +23,9 @@
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
-    "closeButton": "Schliessen"
+    "closeButton": "Schliessen",
+    "folderMovedSuccess": "Ordner wurde erfolgreich verschoben",
+    "folderMovedFailure": "Ordner wurde nicht verschoben. Zwei übergeordnete Ordner und Geschwisterordner unter demselben übergeordneten Ordner dürfen nicht denselben Namen haben."
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",
