@@ -317,7 +317,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       if(this.selectedOrderLines.length > 1) {
         this.deleteOrderItem(orderLineId);
       } else {
-        this.deleteLastOrderitem(orderLineId);
+        this.deleteLastOrderItem(orderLineId);
       }
     });
   }
@@ -384,7 +384,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
-  private deleteLastOrderitem(orderLineId: string) {
+  private deleteLastOrderItem(orderLineId: string) {
     this.ordersFacade.deleteOrderLine(orderLineId);
     this.ordersFacade.saveOrder(this.order);
 
