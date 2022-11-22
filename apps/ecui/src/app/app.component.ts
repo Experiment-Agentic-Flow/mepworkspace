@@ -4,12 +4,17 @@ import { NavigationEnd, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { FormatParse, ModalUrlService, TranslationUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import {
+  FormatParse,
+  ModalUrlService,
+  TranslationUtils,
+  TranslationLanguageChanged,
+} from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
@@ -55,7 +60,7 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
-  twine_2DTO = "Twine_2DTO";
+  twine_2DTO = 'Twine_2DTO';
   twine_Estimate = 'Twine_Estimate';
 
   alive = true;
@@ -64,7 +69,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
-  closeTabs: string = "closeTabs";
+  closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -112,7 +117,9 @@ export class AppComponent implements OnInit {
     this.eulaURL = '/eula';
     let drawingsMenu;
 
-    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) => this.languageChanged(event));
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) =>
+      this.languageChanged(event)
+    );
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -121,12 +128,12 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if((event.url === this.graphicalTakeoffURL) || (event.url === this.settingsURL) || (event.url === this.drawingsURL)) {
-        this.showRightNavMenu = false;        
+      if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL || event.url === this.drawingsURL) {
+        this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
       }
-      drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
+      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.twine_2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
           let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
@@ -139,18 +146,18 @@ export class AppComponent implements OnInit {
       }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
-      if(event.key == "closeTabs" && event.newValue == "true"){
+    window.addEventListener('storage', function (event: { key: string; newValue: string }): void {
+      if (event.key == 'closeTabs' && event.newValue == 'true') {
         window.close();
       }
     });
-    window.addEventListener('beforeunload', ()=>{
+    window.addEventListener('beforeunload', () => {
       /** Setting to close all opened tabs when closing the window */
-       localStorage.setItem(this.closeTabs,"true");
-      });
-    window.addEventListener('unload', ()=>{
+      localStorage.setItem(this.closeTabs, 'true');
+    });
+    window.addEventListener('unload', () => {
       localStorage.removeItem(this.closeTabs);
-      });
+    });
   }
 
   ngOnInit() {
@@ -173,7 +180,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-
         this.userName = x.name;
         this.userEmail = x.email;
         localStorage.setItem('userName', this.userName);
@@ -280,9 +286,9 @@ export class AppComponent implements OnInit {
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       this.showEstimateHeader(estimate);
     });
-    
+
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
-      if(this.location.path().match(this.drawingsURL)){
+      if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
       }
     });
@@ -432,9 +438,9 @@ export class AppComponent implements OnInit {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
-      if(this.showRightNavMenu && match.featureName === this.twine_2DTO) {
+      if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
         match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
-        if(match) {
+        if (match) {
           match.selected = true;
         }
       } else {
@@ -443,7 +449,6 @@ export class AppComponent implements OnInit {
       }
     }
 
-    
     this.navigateTo(menuLink);
   }
 
@@ -460,12 +465,12 @@ export class AppComponent implements OnInit {
 
   onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenu(menuText,menuLink);      
+      this.clickMenu(menuText, menuLink);
     }
   }
 
   navigateTo(menuLink: string) {
-    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && (menuLink === this.drawingsURL)) {
+    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, '_blank');
     } else {
@@ -483,30 +488,33 @@ export class AppComponent implements OnInit {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
   }
-  
+
   languageChanged(event: TranslocoEvents) {
     if (event) {
-        let langNames = this.translation.getAvailableLangs();
-        let otherNameLang = event.payload.langName;
-        let baseLangName: string = "";
-        if (typeof langNames[0] == "string") {
-          baseLangName = langNames[0];
-        } else {
-          baseLangName = langNames[0].id;
-        }
+      let langNames = this.translation.getAvailableLangs();
+      let otherNameLang = event.payload.langName;
+      let baseLangName: string = '';
+      if (typeof langNames[0] == 'string') {
+        baseLangName = langNames[0];
+      } else {
+        baseLangName = langNames[0].id;
+      }
 
-        if (otherNameLang != baseLangName) {
-          try {
-            let translations = this.translation["translations"] as Map<string, object>;        
-            let baseLang = translations.get(baseLangName);
-            let otherLang = translations.get(otherNameLang);
-            if (otherLang) {
-                TranslationUtils.compareLanguages({key: baseLangName, value: baseLang}, {key: otherNameLang, value: otherLang});
-            }
-          } catch {
-            // carry on, this is just code for QA
+      if (otherNameLang != baseLangName) {
+        try {
+          let translations = this.translation['translations'] as Map<string, object>;
+          let baseLang = translations.get(baseLangName);
+          let otherLang = translations.get(otherNameLang);
+          if (otherLang) {
+            TranslationUtils.compareLanguages(
+              { key: baseLangName, value: baseLang },
+              { key: otherNameLang, value: otherLang }
+            );
           }
+        } catch {
+          // carry on, this is just code for QA
         }
+      }
     }
   }
 }
