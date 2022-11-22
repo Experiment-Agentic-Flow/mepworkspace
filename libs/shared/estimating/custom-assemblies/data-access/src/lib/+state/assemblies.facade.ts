@@ -7,6 +7,7 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
+
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -37,6 +38,10 @@ export class AssembliesFacade {
 
   editFolder(selectedFolder, newFolderName) {
     this.store.dispatch(AssembliesActions.editFolder({ selectedFolder, newFolderName }));
+  }
+
+  moveFolder(folderId: string, destinationFolderId: string) {
+    this.store.dispatch(AssembliesActions.moveFolder({ folderId, destinationFolderId }));
   }
 
   unloadFolders(parentFolderId: string) {
