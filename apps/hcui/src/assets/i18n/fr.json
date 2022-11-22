@@ -116,6 +116,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdatePartialSuccessMessage": "Failed to apply some pricing updates, please check and try again",
       "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
