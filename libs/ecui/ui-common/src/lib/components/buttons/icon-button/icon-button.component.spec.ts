@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material/icon";
-import { TestHelper, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { IconButtonComponent } from "./icon-button.component"
 import { BaseButton } from "../base-button";
 import { KeyboardEventKey } from '../../common/keyboard';
@@ -14,18 +13,8 @@ describe(IconButtonComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
+      imports: [RouterTestingModule],
       declarations: [IconButtonComponent]
-    })
-    .overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
     })
     .compileComponents();
   }));

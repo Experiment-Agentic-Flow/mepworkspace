@@ -24,8 +24,8 @@ export const environment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
-  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable/db',
-  laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable/trade',
+  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable',
+  laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
   unitURI: 'https://services.trimbleplatform.com/units',
   wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
@@ -61,6 +61,7 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
+  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },

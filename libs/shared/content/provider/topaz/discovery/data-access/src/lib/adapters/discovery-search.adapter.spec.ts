@@ -11,8 +11,9 @@ import {
   DiscoveryItemResponse,
   DiscoveryItem,
   DiscoverySearchFilter,
+  DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { PagedSearchParams } from '@hcworkspace/shared/content-search/data-access';
+import { PagedSearchParams, ResultFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
@@ -22,6 +23,9 @@ describe('DiscoverySearchAdapter', () => {
     const config: DiscoveryDataAccessConfig = <any>{ topazURI: 'testTopaz' };
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
+        return EMPTY;
+      },
+      getResultFilters(fields, searchOptions) {
         return EMPTY;
       },
     });
@@ -130,7 +134,7 @@ describe('DiscoverySearchAdapter', () => {
           priceLaborUnit: 100,
           priceQuantity: 0,
           unitPrice: 1000,
-          modelSources: []
+          modelSources: [],
         });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -305,6 +309,221 @@ describe('DiscoverySearchAdapter', () => {
     it('should be configured to support results filtering', () => {
       const subject = TestBed.inject(DiscoverySearchAdapter);
       expect(subject.resultsFilteringSupported).toEqual(true);
+    });
+
+    describe('loadResultFilters', () => {
+      it('should load result filters', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+        const searchOptions = {
+          filters: [
+            {
+              property: 'ContinentCode',
+              values: ['NA'],
+            },
+            {
+              property: 'TradeDisciplines',
+              values: ['electrical'],
+            },
+          ],
+          search: {
+            mode: 'end',
+            text: 'steel',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'manufacturerName',
+              item: { valueCounts: [{ value: 'manufacturer1' }, { value: 'manufacturer2' }] },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        spyOn(discoverySearchService, 'getResultFilters')
+          .withArgs(['manufacturerName'], searchOptions)
+          .and.returnValue(of(resultFilterResponse));
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          { filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+        ] as Array<ResultFilterCategory>);
+      });
+
+      it('should handle the size returned result filter items', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilterFields = [{ fieldKey: 'componentName', fieldDescription: 'Size' }];
+        const searchOptions = {
+          filters: [
+            {
+              property: 'ContinentCode',
+              values: ['NA'],
+            },
+            {
+              property: 'TradeDisciplines',
+              values: ['electrical'],
+            },
+          ],
+          search: {
+            mode: 'end',
+            text: 'steel',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'componentName',
+              item: { valueCounts: [{ value: 'size-1' }, { value: 'NULL' }] },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        spyOn(discoverySearchService, 'getResultFilters')
+          .withArgs(['componentName'], searchOptions)
+          .and.returnValue(of(resultFilterResponse));
+        spyOn(discoveryItemMapper, 'componentSize')
+          .withArgs({ componentName: 'size-1' } as DiscoveryItemResponse)
+          .and.returnValue('size-1')
+          .withArgs({ componentName: 'NULL' } as DiscoveryItemResponse)
+          .and.returnValue('No Size');
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          { filterTitle: 'Size', filterItems: ['No Size', 'size-1'] },
+        ] as Array<ResultFilterCategory>);
+      });
+
+      it('should sort returned result filter items result filters', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+        const searchOptions = {
+          filters: [
+            {
+              property: 'ContinentCode',
+              values: ['NA'],
+            },
+            {
+              property: 'TradeDisciplines',
+              values: ['electrical'],
+            },
+          ],
+          search: {
+            mode: 'end',
+            text: 'steel',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'manufacturerName',
+              item: { valueCounts: [{ value: 'manufacturer2' }, { value: 'manufacturer1' }] },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        spyOn(discoverySearchService, 'getResultFilters')
+          .withArgs(['manufacturerName'], searchOptions)
+          .and.returnValue(of(resultFilterResponse));
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          { filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+        ] as Array<ResultFilterCategory>);
+      });
+
+      it('should throw error if result filter fields are empty', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe(
+          () => {},
+          (error) => emits.push(error)
+        );
+
+        expect(emits[0]).toEqual('Result filter fields are required.');
+      });
+
+      describe('Catch Error', () => {
+        it('should show error toast when error status code is 400', () => {
+          const toastService = TestBed.inject(MepToastService);
+          const errorToastSpyOn = spyOn(toastService, 'error');
+          const error = { status: 400, error: { errors: { '': ['error'] } } };
+          const subject = TestBed.inject(DiscoverySearchAdapter);
+          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          const searchOptions = {
+            filters: [
+              {
+                property: 'ContinentCode',
+                values: ['NA'],
+              },
+              {
+                property: 'TradeDisciplines',
+                values: ['electrical'],
+              },
+            ],
+            search: {
+              mode: 'end',
+              text: 'steel',
+            },
+          } as DiscoverySearchFilter;
+          const discoverySearchService = TestBed.inject(DiscoverySearchService);
+          spyOn(discoverySearchService, 'getResultFilters')
+            .withArgs(['manufacturerName'], searchOptions)
+            .and.returnValue(throwError(error));
+
+          const emits = [];
+          subject.loadResultFilters('steel').subscribe(
+            () => {},
+            (error) => emits.push(error)
+          );
+
+          expect(errorToastSpyOn.calls.all()[0].args[0]).toEqual('error');
+          expect(emits[0]).toEqual(error);
+        });
+
+        it('should not show error toast when error status code is not 400', () => {
+          const toastService = TestBed.inject(MepToastService);
+          const errorToastSpyOn = spyOn(toastService, 'error');
+          const error = { status: 500 };
+          const subject = TestBed.inject(DiscoverySearchAdapter);
+          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          const searchOptions = {
+            filters: [
+              {
+                property: 'ContinentCode',
+                values: ['NA'],
+              },
+              {
+                property: 'TradeDisciplines',
+                values: ['electrical'],
+              },
+            ],
+            search: {
+              mode: 'end',
+              text: 'steel',
+            },
+          } as DiscoverySearchFilter;
+          const discoverySearchService = TestBed.inject(DiscoverySearchService);
+          spyOn(discoverySearchService, 'getResultFilters')
+            .withArgs(['manufacturerName'], searchOptions)
+            .and.returnValue(throwError(error));
+
+          const emits = [];
+          subject.loadResultFilters('steel').subscribe(
+            () => {},
+            (error) => emits.push(error)
+          );
+
+          expect(errorToastSpyOn.calls.count()).toEqual(0);
+          expect(emits[0]).toEqual(error);
+        });
+      });
     });
   });
 });

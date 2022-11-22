@@ -572,6 +572,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.transition.ngOnDestroy();
       this.transition = undefined;
     } */
+    
+    this.unsubscribeAndClearSubscriptions();
+  }
+
+  unsubscribeAndClearSubscriptions() {
+    // Make sure this code can be caled twice, for Units test code coverage.
+    // That is to say, every thing here needs to follow the pattern
+    // of if-test, unsubscribe, clear
 
     if (this._selectionChangedSubscription) {
       this._selectionChangedSubscription.unsubscribe();
@@ -1058,7 +1066,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     item = new PanelToolbarItem();
     item.name = PtbItemNames.BaseRate;
     item.caption = "Base Rate";
-    item.icon = "common:takeoffcalculator";
+    item.icon = "takeoff-calculator.svg";
     item.isSvgIcon = true;
     items.push(item);
 
@@ -1628,7 +1636,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return executed;
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 

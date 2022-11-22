@@ -22,7 +22,7 @@ import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-ac
 import { SimpleChange } from '@angular/core';
 import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {
   UiCommonModule,
   BsSimpleModalComponent,
@@ -32,7 +32,6 @@ import {
   KeyboardEventKey
 } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
@@ -60,7 +59,6 @@ describe(CostLibrarySettingsComponent.name, () => {
         HttpClientTestingModule,
         RouterTestingModule,
         UiCommonModule,
-        MatIconModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ],
@@ -71,16 +69,7 @@ describe(CostLibrarySettingsComponent.name, () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

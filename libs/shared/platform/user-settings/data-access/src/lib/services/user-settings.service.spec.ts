@@ -8,10 +8,12 @@ import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { UserSettingsService } from './user-settings.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
-const config: UserSettingsConfig = <any>{
+const config: UserSettingsConfig = <UserSettingsConfig>{
   applicationSettingsURI: 'https://applicationsettingsTest',
   symbolPointsURI: 'https://symbolpointsTest',
   applicationId: 'mock-app-id',
+  hideSucessToast: false,
+  hideFailureToast: false,
 };
 
 let logsFacade: LogsFacade = <any>{
@@ -195,4 +197,9 @@ describe('UserSettingsService', () => {
     });
 
   });
+
+  it('should return default toast config', () =>{
+    expect(config.hideFailureToast).toBeFalse();
+    expect(config.hideSucessToast).toBeFalse();
+  })
 });

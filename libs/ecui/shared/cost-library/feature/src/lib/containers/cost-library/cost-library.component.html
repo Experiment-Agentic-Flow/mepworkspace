@@ -23,7 +23,7 @@
                     <div class="mr-5">
                       <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
                         [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-                        [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
+                        [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
                         [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
                         [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
                     </div>
@@ -35,12 +35,12 @@
                       [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [iconColor]="'#0063A3'"
                       [pressedColor]="'#0063A3'">
                     </icon-button>
-                    <icon-button [isSvgIcon]="true" [icon]="'common:matchcase'" [id]="'matchcase'"
+                    <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
                       [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [iconColor]="'#0063A3'" [pressed]="findMatchCase"
                       [pressedColor]="'#0063A3'">
                     </icon-button>
                     <div class="mr-5">
-                      <icon-button [isSvgIcon]="true" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
+                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
                         [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [iconColor]="'#0063A3'"
                         [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'">
                       </icon-button>
@@ -122,7 +122,7 @@
                 
                 <secondary-button id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
                   title="{{tl('costLibrary.mergeLibrary.merge')}}" [rightIcon]="false" [darkGreyBgColor]="true"
-                  height="2.5em" style="margin-left: 10px;" [disabled]="!itemSelected" (onButton)="onMerge()">
+                  height="2.5em" style="margin-left: 10px;" (onButton)="onMerge()">
                 </secondary-button>
                 
                 <tertiary-button id="import" text="{{tl('importButton')}}"
