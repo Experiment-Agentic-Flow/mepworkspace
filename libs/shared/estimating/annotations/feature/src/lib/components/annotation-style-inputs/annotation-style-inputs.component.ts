@@ -311,7 +311,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.pointSize.valueChanges
       .pipe(
         distinctUntilChanged(),
-        map((radius) => {
+        map((radius: number) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
@@ -335,12 +335,12 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.linePattern.valueChanges
       .pipe(
         distinctUntilChanged(),
-        map((linePattern) => {
+        map((linePatternType: LinePatternType) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
-            linePattern: linePatternMap[linePattern],
-            baseStrokeDashArray: linePatternMap[linePattern].strokeDashArray,
+            linePattern: linePatternMap[linePatternType],
+            baseStrokeDashArray: linePatternMap[linePatternType].strokeDashArray,
           };
           return props;
         }),
