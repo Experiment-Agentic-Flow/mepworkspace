@@ -16,6 +16,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 import { ResultsFilterPanelComponent } from './components/content-panels/results-filter-panel/results-filter-panel.component';
 
+import { AngularSplitModule } from 'angular-split';
+
 @NgModule({
   imports: [
     SharedContentSearchDataAccessModule,
@@ -25,7 +27,8 @@ import { ResultsFilterPanelComponent } from './components/content-panels/results
     SharedContentSearchUiModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
-    DxTooltipModule
+    DxTooltipModule,
+    AngularSplitModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [

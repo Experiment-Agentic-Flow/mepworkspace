@@ -4,6 +4,8 @@
 
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container *ngIf="!isDrawingCompareMode">
+    <as-split direction="vertical">
+     <as-split-area [size]="75" maxSize="75">
     <mep-drawings-canvas-base
       [selectedItemId]="estimateLineItemId"
       [hasBottomPanel]="true"
@@ -17,7 +19,8 @@
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
     >
     </mep-drawings-canvas-base>
-
+ </as-split-area>
+  <as-split-area [size]="25" maxSize="50">
     <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
       <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
         <mep-takeoff-toolbar
@@ -54,6 +57,8 @@
       >
       </mep-takeoff-bottom-panel>
     </div>
+  </as-split-area>
+  </as-split>
   </ng-container>
 
   <ng-container *ngIf="isDrawingCompareMode">
