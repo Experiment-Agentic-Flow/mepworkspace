@@ -315,23 +315,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(() => {
 
       if(this.selectedOrderLines.length > 1) {
-        this.ordersFacade.deleteOrderLine(orderLineId);
-        this.orderLineDeleted.emit(orderLineId);
-
-        this.toastService.success(
-          this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
-        );
+        this.deleteOrderItem(orderLineId);
       } else {
-        this.ordersFacade.deleteOrderLine(orderLineId);
-        this.ordersFacade.saveOrder(this.order);
-
-        this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.deleteOrder(this.order.id);
-        });
-
-        this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
-        });
+        this.deleteLastOrderitem(orderLineId);
       }
     });
   }
@@ -387,6 +373,28 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           });
         });
     }
+  }
+
+  private deleteOrderItem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.orderLineDeleted.emit(orderLineId);
+
+    this.toastService.success(
+      this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
+    );
+  }
+
+  private deleteLastOrderitem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.ordersFacade.saveOrder(this.order);
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteOrder(this.order.id);
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+    });
   }
 
   private deleteOrder(selectedOrderId: string) {
