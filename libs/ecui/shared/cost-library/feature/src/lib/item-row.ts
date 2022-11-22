@@ -263,6 +263,7 @@ export class ItemRow {
             if (!costCenter) {
               gci.totalUnitCost += costItem.unitCost;
             } else if (this.getCostCenterFromCostItem(costItem) === costCenter) {
+              if(costItem.unitCost != undefined)
               gci.totalUnitCost += costItem.unitCost;
             }
           }
