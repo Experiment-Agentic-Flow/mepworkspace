@@ -286,7 +286,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
     let estimate = new Estimate('1');
     localStorage.setItem("estimate", JSON.stringify(estimate));
-    localStorage.setItem("parentTabId",JSON.stringify('parent Id 1'));
+    localStorage.setItem("parentTabId",'parent Id 1');
     component.onEmptyEstimateItemSelected();
 
     expect(component.parentTabId).toEqual('parent Id 1');
@@ -341,6 +341,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
 
     component.addEstimateItem();
     expect(component.showItemPicker).toBeFalsy();
-
+    expect(component.showLoader).toBeTruthy();
   });
 });

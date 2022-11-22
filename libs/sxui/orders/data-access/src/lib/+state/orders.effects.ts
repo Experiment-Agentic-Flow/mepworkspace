@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -115,14 +115,14 @@ export class OrdersEffects {
     )
   );
 
-  loadOrders$ = createEffect(() =>
+  loadOrderSummaries$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OrdersActions.loadOrders),
-      switchMap((_) =>
-        this.orderService.getOrders().pipe(
-          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersSuccess({ orderViews })),
+      ofType(OrdersActions.loadOrderSummaries),
+      switchMap((action) =>
+        this.orderService.getOrderSummaries(action.pageNumber, action.pageSize).pipe(
+          map((orderSummaries: Paginated<OrderSummary>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
-            return of(OrdersActions.loadOrdersFailure());
+            return of(OrdersActions.loadOrderSummariesFailure());
           })
         )
       )
@@ -177,14 +177,14 @@ export class OrdersEffects {
     )
   );
 
-  loadOrdersByProjectId$ = createEffect(() =>
+  loadOrderSummariesByProjectId$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OrdersActions.loadOrdersByProjectId),
+      ofType(OrdersActions.loadOrderSummariesByProjectId),
       switchMap((action) => {
-        return this.orderService.getOrders(action.projectId).pipe(
-          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })),
+        return this.orderService.getOrderSummaries(action.pageNumber, action.pageSize, action.projectId).pipe(
+          map((orderSummaries: Paginated<OrderSummary>) => OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })),
           catchError(() => {
-            return of(OrdersActions.loadOrdersByProjectIdFailure());
+            return of(OrdersActions.loadOrderSummariesByProjectIdFailure());
           })
         );
       })

@@ -73,7 +73,7 @@ describe('UtilsService', () => {
         {
           provide: 'predefinedServiceUrl',
           useValue: '',
-      },
+       },
       ],
     });
 
@@ -135,29 +135,52 @@ describe('UtilsService', () => {
   });
 
   [
-    { components : [{ component: 'component' }], expectedComponets:[{ component: 'component' }], dimensions: { connectionTypes : { connectionType1: '' },categoryData : [{ angle: '15' }]}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
-    { components : [], expectedComponets:[], dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Round', getCollectionListCalls:0, getDimensionForUP:0},
-    { components : null, expectedComponets:[],dimensions:{ connectionTypes : {},categoryData : []}, category:'elbow' , shape:'Rectangular', getCollectionListCalls:1, getDimensionForUP:1},
+    {
+      components: [{ component: 'component' }],
+      expectedComponets: [{ component: 'component' }],
+      dimensions: { connectionTypes: { connectionType1: 0 }, categoryData: [{ angle: '15' }] },
+      category: 'elbow',
+      shape: 'Rectangular',
+      getCollectionListCalls: 1,
+      getDimensionForUP: 1,
+    },
+    {
+      components: [],
+      expectedComponets: [],
+      dimensions: { connectionTypes: {}, categoryData: [] },
+      category: 'elbow',
+      shape: 'Round',
+      getCollectionListCalls: 0,
+      getDimensionForUP: 0,
+    },
+    {
+      components: null,
+      expectedComponets: [],
+      dimensions: { connectionTypes: {}, categoryData: [] },
+      category: 'elbow',
+      shape: 'Rectangular',
+      getCollectionListCalls: 1,
+      getDimensionForUP: 1,
+    },
   ].forEach((args) => {
-  it('getSelectableProperties unspecified pls', async () => {
+    it('getSelectableProperties unspecified pls', async () => {
+      spyOn(utilService as any, 'addSelectableItemsForUnspecifiedPLS');
+      spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(args.components));
+      spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs').and.returnValue(of(args.dimensions));
 
-    spyOn(utilService as any, 'addSelectableItemsForUnspecifiedPLS');
-    spyOn((utilService as any).contentService, 'getCollectionList').and.returnValue(of(args.components));
-    spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs').and.returnValue(
-      of(args.dimensions)
-    );
+      const result = await utilService
+        .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories)
+        .toPromise();
 
-    const result = await utilService
-      .getSelectableProperties('discipline', args.shape, args.category, 'unspecifiedpls', pipeFittingsCategories)
-      .toPromise();
-
-    expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(args.getCollectionListCalls);
-    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(args.getDimensionForUP);
-    expect(result.components).toEqual(args.expectedComponets);
-    expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(args.dimensions.connectionTypes);
-    expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(args.dimensions.categoryData);
+      expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(args.getCollectionListCalls);
+      expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(
+        args.getDimensionForUP
+      );
+      expect(result.components).toEqual(args.expectedComponets);
+      expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(args.dimensions.connectionTypes);
+      expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(args.dimensions.categoryData);
+    });
   });
-});
   using
     .cases(
       ['DN80', MeasureUnit.DN],
@@ -239,7 +262,7 @@ describe('UtilsService', () => {
     const value = 'value';
     const spy = spyOn(utilService as any, 'determineMeasureUnit');
 
-    const result = (utilService as any).transformToSelectableItem(value);
+    const result = (utilService as any).transformToSelectableItem(value, value);
 
     expect(result.displayValue).toEqual(value);
     expect(result.value).toEqual(value);
@@ -253,15 +276,16 @@ describe('UtilsService', () => {
     const dimensions: Dimension = {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
-      openings: { width: ['15', '30'] },
+      openingsValues: { width: [15, 30] },
+      openingsDescriptions: { widthDescription: ['DN15', '30'] },
     };
-    const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'width' }];
+    const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.width[0].value).toEqual('15');
-    expect(selectableItems.width[1].value).toEqual('30');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
   });
 
   it('addSelectableItemsForUnspecifiedPLS no generatedArrays', () => {
@@ -269,14 +293,15 @@ describe('UtilsService', () => {
     const dimensions: Dimension = {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
-      openings: { width: ['15', '30'] },
+      openingsValues: { width: [15, 30] },
+      openingsDescriptions: { widthDescription: ['DN15', '30'] },
     };
-    const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'width' }];
+    const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.width[0].value).toEqual('15');
-    expect(selectableItems.width[1].value).toEqual('30');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
   });
 });

@@ -462,9 +462,11 @@ describe('ElementSelectorShellComponent', () => {
         expect(component.parsedValue).toEqual(
           JSON.stringify({
             trimble_id: returnedTrimbleId,
-            ...getUnspecifiedConnectionTypesReturnValue,
-            ...expectedTypeReturnValue,
-            someProperty: 'value',
+            dimensions: {
+              ...getUnspecifiedConnectionTypesReturnValue,
+              ...expectedTypeReturnValue,
+              someProperty: 'value',
+            }
           })
         );
       }

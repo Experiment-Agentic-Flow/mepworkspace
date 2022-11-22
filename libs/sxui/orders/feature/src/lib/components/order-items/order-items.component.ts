@@ -24,6 +24,7 @@ import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -38,6 +39,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridInitialized$.next(true);
     }
   }
+
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -72,7 +74,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService
+    private stateService: StateService,
+    private location: Location,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -133,6 +136,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   setupDatasource(): void {
@@ -240,11 +244,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   };
 
+  private onCellClick(event: any) {
+    if (!!event && event.rowIndex !== -1 && event.column.allowEditing) {
+      const cell = this.mepGrid.dxGrid?.instance.getCellElement(event.rowIndex, event.columnIndex);
+      if (!!cell) {
+        this.mepGrid.dxGrid?.instance.focus(cell);
+      }
+    }
+  }
+
   private onRowPrepared(event: RowPreparedEvent) {
     if (
       !!event.data &&
       this.order.isDigital &&
-      this.order.status === OrderStatusEnum.ChangesPending &&
+      (this.order.status === OrderStatusEnum.ChangesPending || this.order.status === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -282,7 +295,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private deleteOrderLine(orderLineId: string) {
     const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
-    const confirmationDialogMessage = `${this.translationBaseSelector}.deleteConfirmation.message`;
+    const confirmationDialogMessage = this.selectedOrderLines.length > 1 ? `${this.translationBaseSelector}.deleteConfirmation.message`
+      : `${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`;
     const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
     const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
 
@@ -299,12 +313,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.ordersFacade.deleteOrderLine(orderLineId);
-        this.orderLineDeleted.emit(orderLineId);
-        this.toastService.success(
-          this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
-        );
-      });
+
+      if(this.selectedOrderLines.length > 1) {
+        this.deleteOrderItem(orderLineId);
+      } else {
+        this.deleteLastOrderItem(orderLineId);
+      }
+    });
   }
 
   syncOrderEvent = (event: boolean) => {
@@ -315,7 +330,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const orderLinesIds = this.selectedOrderLines
       .filter((orderLine) => this.isOrderLineWithChangesNeeded(orderLine))
       .map((orderLine) => orderLine.id);
-      
+
     if (orderLinesIds.length > 0) {
       this.ordersFacade.setOrderLinesResolution(orderLinesIds, ResolutionEnum.Accepted);
     }
@@ -360,23 +375,70 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private deleteOrderItem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.orderLineDeleted.emit(orderLineId);
+
+    this.toastService.success(
+      this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`)
+    );
+  }
+
+  private deleteLastOrderItem(orderLineId: string) {
+    this.ordersFacade.deleteOrderLine(orderLineId);
+    this.ordersFacade.saveOrder(this.order);
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteOrder(this.order.id);
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+    });
+  }
+
+  private deleteOrder(selectedOrderId: string) {
+    this.ordersFacade.deleteOrder(selectedOrderId);
+
+    this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.navigateToPreviousPage();
+    });
+
+    this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+    });
+  }
+
+  private navigateToPreviousPage() {
+    this.location.back();
+  }
+
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter((orderLine) => orderLine.totalPrice === 0).length;
+    const orderLinesCountWithWrongPrice = this.selectedOrderLines.filter(
+      (orderLine) => orderLine.totalPrice === 0
+    ).length;
     const orderLinesValidCostCode = this.selectedOrderLines.every((orderLine) => orderLine.costCode);
 
-    if(orderLinesCountWithWrongPrice !== 0) {
-      wrongPriceMessage = orderLinesCountWithWrongPrice > 1 ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
-      : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
+    if (orderLinesCountWithWrongPrice !== 0) {
+      wrongPriceMessage =
+        orderLinesCountWithWrongPrice > 1
+          ? this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemsWarning`)
+          : this.translocoService.translate(`${this.translationBaseSelector}.priceOfItemWarning`);
 
       this.toastService.error(wrongPriceMessage, null, 3000);
 
       return false;
     }
 
-    if(!orderLinesValidCostCode) {
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    if (!orderLinesValidCostCode) {
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`),
+        null,
+        3000
+      );
       return false;
     }
 

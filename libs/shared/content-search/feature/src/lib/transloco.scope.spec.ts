@@ -30,7 +30,7 @@ describe('Content search transloco scope', () => {
                 message: 'Use a keyword to begin searching',
               },
             },
-            resultsFilterPanel: {
+            resultFilterPanel: {
               applyFilters: 'Apply Filters',
               apply: 'Apply',
               cancel: 'Cancel',
@@ -64,7 +64,7 @@ describe('Content search transloco scope', () => {
                 message: 'Use category drilldowns or a keyword to begin searching',
               },
             },
-            resultsFilterPanel: {
+            resultFilterPanel: {
               applyFilters: 'Apply Filters',
               apply: 'Apply',
               cancel: 'Cancel',
@@ -98,7 +98,7 @@ describe('Content search transloco scope', () => {
                 message: 'Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben',
               },
             },
-            resultsFilterPanel: {
+            resultFilterPanel: {
               applyFilters: 'Filter anwenden',
               apply: 'Übernehmen',
               cancel: 'Abbrechen',
@@ -132,7 +132,7 @@ describe('Content search transloco scope', () => {
                 message: 'Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche',
               },
             },
-            resultsFilterPanel: {
+            resultFilterPanel: {
               applyFilters: 'Appliquer les filtres',
               apply: 'Appliquer',
               cancel: 'Annuler',
