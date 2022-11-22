@@ -86,7 +86,8 @@
       "quote": "Quote",
       "material": "Material",
       "workBreakdown": "Work Breakdown",
-      "noDrawing": "No drawing"
+      "noDrawing": "No drawing",
+      "noSupplier": "No supplier"
     },
     "grid": {
       "search": "Search...",
