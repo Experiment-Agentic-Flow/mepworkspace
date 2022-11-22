@@ -31,6 +31,7 @@ export class UtilsService {
 
   unspecifiedPlsConnectionTypes: Record<string, number> = {};
   unspecifiedPlsCategoryData: Record<string, any>[] = [];
+  isGenericComponent: boolean = false;
   constructor(private readonly contentService: ContentService) {}
 
   /**
@@ -46,6 +47,7 @@ export class UtilsService {
     productLine: string,
     fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
+    this.isGenericComponent = false;
     let mapKey = [...fittingsMap.keys()].find((key) => fitting.toLocaleLowerCase() === key.toLocaleLowerCase());
     const properties = fittingsMap.get(mapKey);
     let components = [];
@@ -61,6 +63,7 @@ export class UtilsService {
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
+      this.isGenericComponent = true;
       let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
       let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
       if (!unspecifiedCategory) {
@@ -108,6 +111,9 @@ export class UtilsService {
   }
   getUnspecifiedPlsCategoryData() {
     return this.unspecifiedPlsCategoryData;
+  }
+  getIsComponentGeneric() {
+    return this.isGenericComponent;
   }
 
   /**
