@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabEqDbTableComponent } from './labeqdb.component';
 import { LabEqDbRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -28,13 +27,12 @@ import {
   TextInputErrorComponent,
   MoreMenuComponent,
   BsComponentModalComponent,
-  IconButtonComponent
+  IconButtonComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
@@ -87,12 +85,12 @@ describe('LabEqDbTableComponent', () => {
       duplicateLabEqDb: () => {},
       restoreLabEqDb: () => {},
       clearDuplicatedLabEqDb: () => {},
-      clearCreatedLabEqDb: () => {}
+      clearCreatedLabEqDb: () => {},
     };
 
     const snackBarServiceStub = <any>{
       show() {},
-      clearEntry() {}
+      clearEntry() {},
     };
 
     const navigationFacadeStub = {
@@ -102,25 +100,32 @@ describe('LabEqDbTableComponent', () => {
     };
 
     const licenseFacadeStub = {
-      get featureFlagData$() { return of({ Twine_LaborRate: true }) },
-      get flagsLoaded$() { return of(true) }
+      get featureFlagData$() {
+        return of({ Twine_LaborRate: true });
+      },
+      get flagsLoaded$() {
+        return of(true);
+      },
     };
-    
+
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, 
-        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
-        BsComponentModalComponent ],
+      declarations: [
+        LabEqDbTableComponent,
+        LabEqDbRowComponent,
+        TextInputComponent,
+        IconButtonComponent,
+        SpinnerComponent,
+        PrimaryButtonComponent,
+        BsComponentModalComponent,
+      ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule.withRoutes([
-          { path: 'labor/tables/1', component: LabEqDbTableComponent }
-        ]),
-        MatIconModule,
+        RouterTestingModule.withRoutes([{ path: 'labor/tables/1', component: LabEqDbTableComponent }]),
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -131,16 +136,7 @@ describe('LabEqDbTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -175,32 +171,39 @@ describe('LabEqDbTableComponent', () => {
   });
 
   it('should onSelectRow', () => {
-    component.onSelectRow("1");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.onSelectRow('1');
+    expect(component.selectedLabEqDbId).toBe('1');
   });
 
   it('should addLabEqDb', () => {
     expect(component.allLabEqDbs.length).toBe(2);
-    component.addLabEqDb("");
+    component.addLabEqDb('');
     expect(component.allLabEqDbs.length).toBe(2);
-    component.addLabEqDb("Test 1");
+    component.addLabEqDb('Test 1');
     expect(component.allLabEqDbs.length).toBe(2);
-    component.addLabEqDb("Test 3");
+    component.addLabEqDb('Test 3');
     expect(component.allLabEqDbs.length).toBe(3);
   });
 
   it('should onChanged', () => {
-    const change = new TrackableChangeUpdate("1", "1", TypeId.LabEqDatabase, nameof<LabEqDbDto>("name"), component.allLabEqDbs[0].name, "Different");
+    const change = new TrackableChangeUpdate(
+      '1',
+      '1',
+      TypeId.LabEqDatabase,
+      nameof<LabEqDbDto>('name'),
+      component.allLabEqDbs[0].name,
+      'Different'
+    );
     component.onRenameLabEq(change);
   });
 
   it('should editSelectedLabEqDb', () => {
-    component.selectedLabEqDbId = "1";
+    component.selectedLabEqDbId = '1';
     component.editSelectedLabEqDb();
   });
 
   it('should deleteSelectedLabEqDb from the top', () => {
-    component.selectedLabEqDbId = "1";
+    component.selectedLabEqDbId = '1';
     component.deleteSelectedLabEqDb();
     expect(component.allLabEqDbs.length).toBe(1);
     component.deleteSelectedLabEqDb();
@@ -208,7 +211,7 @@ describe('LabEqDbTableComponent', () => {
   });
 
   it('should deleteSelectedLabEqDb from the bottom', () => {
-    component.selectedLabEqDbId = "2";
+    component.selectedLabEqDbId = '2';
     component.deleteSelectedLabEqDb();
     expect(component.allLabEqDbs.length).toBe(1);
     component.deleteSelectedLabEqDb();
@@ -216,15 +219,15 @@ describe('LabEqDbTableComponent', () => {
   });
 
   it('should duplicateSelectedLabEqDb', () => {
-    component.selectedLabEqDbId = "1";
+    component.selectedLabEqDbId = '1';
     component.duplicateSelectedLabEqDb();
   });
 
   it('should onNewLabEqDbOK', () => {
     component.onNewLabEqDbOK();
     expect(component.allLabEqDbs.length).toBe(2);
-    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
-    input.value = "New Db";
+    const input = document.getElementById('new-labeqdb-name-input') as HTMLInputElement;
+    input.value = 'New Db';
     component.onNewLabEqDbOK();
     expect(component.allLabEqDbs.length).toBe(3);
   });
@@ -241,133 +244,133 @@ describe('LabEqDbTableComponent', () => {
   });
 
   it('should onCloseKeyDown', () => {
-    const onNewLabEqDbCancel = spyOn(component, "onNewLabEqDbCancel");
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const onNewLabEqDbCancel = spyOn(component, 'onNewLabEqDbCancel');
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onNewLabEqCloseKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 
   it('should onNewLabEqNameKeyDown Enter', () => {
-    const onNewLabEqDbOK = spyOn(component, "onNewLabEqDbOK");
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const onNewLabEqDbOK = spyOn(component, 'onNewLabEqDbOK');
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
     component.onNewLabEqNameKeyDown(event);
     expect(onNewLabEqDbOK).toHaveBeenCalled();
   });
 
   it('should onNewLabEqNameKeyDown Escape', () => {
-    const onNewLabEqDbCancel = spyOn(component, "onNewLabEqDbCancel");
-    const event = new KeyboardEvent("keydown", {key: "Escape"});
+    const onNewLabEqDbCancel = spyOn(component, 'onNewLabEqDbCancel');
+    const event = new KeyboardEvent('keydown', { key: 'Escape' });
     component.onNewLabEqNameKeyDown(event);
     expect(onNewLabEqDbCancel).toHaveBeenCalled();
   });
 
   it('should onClick', () => {
-    component.selectedLabEqDbId = "1";
+    component.selectedLabEqDbId = '1';
     component.onClick();
     expect(component.selectedLabEqDbId).toBeUndefined();
   });
 
   it('should doFindNext', () => {
-    component.selectedLabEqDbId = "1";
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqDbId).toBe("2");
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.selectedLabEqDbId = '1';
+    component.doFindNext('Tes');
+    expect(component.selectedLabEqDbId).toBe('2');
+    component.doFindNext('Tes');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.matchWholeWord = true;
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindNext('Tes');
+    expect(component.selectedLabEqDbId).toBe('1');
 
-    component.doFindNext("Test");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('Test');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.matchWholeWord = true;
     component.matchCase = true;
-    component.doFindNext("test");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('test');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.matchWholeWord = false;
     component.matchCase = true;
-    component.doFindNext("test");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('test');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.matchWholeWord = false;
     component.matchCase = false;
-    component.doFindNext("test");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindNext('test');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.matchWholeWord = true;
     component.matchCase = false;
-    component.doFindNext("2");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('2');
+    expect(component.selectedLabEqDbId).toBe('2');
 
-    component.doFindNext("");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.selectedLabEqDbId = undefined;
-    component.doFindNext("Test");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindNext('Test');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.selectedLabEqDbId = undefined;
     component.allLabEqDbs = undefined;
-    component.doFindNext("Test");
+    component.doFindNext('Test');
     expect(component.selectedLabEqDbId).toBe(undefined);
 
     component.selectedLabEqDbId = undefined;
     component.allLabEqDbs = undefined;
-    component.doFindNext("Test");
+    component.doFindNext('Test');
     expect(component.selectedLabEqDbId).toBe(undefined);
   });
 
   it('should doFindPrevious', () => {
-    component.selectedLabEqDbId = "2";
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqDbId).toBe("1");
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.selectedLabEqDbId = '2';
+    component.doFindPrevious('Tes');
+    expect(component.selectedLabEqDbId).toBe('1');
+    component.doFindPrevious('Tes');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.matchWholeWord = true;
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindPrevious('Tes');
+    expect(component.selectedLabEqDbId).toBe('2');
 
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('Test');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.matchWholeWord = true;
     component.matchCase = true;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('test');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.matchWholeWord = false;
     component.matchCase = true;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('test');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.matchWholeWord = false;
     component.matchCase = false;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqDbId).toBe("2");
+    component.doFindPrevious('test');
+    expect(component.selectedLabEqDbId).toBe('2');
 
     component.matchWholeWord = true;
     component.matchCase = false;
-    component.doFindPrevious("1");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('1');
+    expect(component.selectedLabEqDbId).toBe('1');
 
-    component.doFindPrevious("");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.selectedLabEqDbId = undefined;
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqDbId).toBe("1");
+    component.doFindPrevious('Test');
+    expect(component.selectedLabEqDbId).toBe('1');
 
     component.selectedLabEqDbId = undefined;
     component.allLabEqDbs = undefined;
-    component.doFindPrevious("Test");
+    component.doFindPrevious('Test');
     expect(component.selectedLabEqDbId).toBe(undefined);
 
     component.selectedLabEqDbId = undefined;
     component.allLabEqDbs = undefined;
-    component.doFindPrevious("Test");
+    component.doFindPrevious('Test');
     expect(component.selectedLabEqDbId).toBe(undefined);
   });
 
@@ -375,68 +378,68 @@ describe('LabEqDbTableComponent', () => {
     component.showFind = true;
     fixture.detectChanges();
     expect(component.findTextInput).toBeTruthy();
-    const doFindNext = spyOn(component, "doFindNext").and.callThrough();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "Enter"});
+    const doFindNext = spyOn(component, 'doFindNext').and.callThrough();
+    component.findLogic.value = 'Test';
+    const event = new KeyboardEvent('keyup', { key: 'Enter' });
     component.findTextOnKeyDown(event);
     expect(doFindNext).toHaveBeenCalled();
-    expect(component.selectedLabEqDbId).toBe("2");
+    expect(component.selectedLabEqDbId).toBe('2');
   });
 
   it('should findTextOnKeyDown F3', () => {
-    const doFindNext = spyOn(component, "doFindNext");
+    const doFindNext = spyOn(component, 'doFindNext');
     component.showFind = true;
     fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "F3"});
+    component.findLogic.value = 'Test';
+    const event = new KeyboardEvent('keyup', { key: 'F3' });
     component.findTextOnKeyDown(event);
     expect(doFindNext).toHaveBeenCalled();
   });
 
   it('should findTextOnKeyDown shift+F3', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
+    const doFindPrevious = spyOn(component, 'doFindPrevious');
     component.showFind = true;
     fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "Enter", shiftKey: true});
+    component.findLogic.value = 'Test';
+    const event = new KeyboardEvent('keyup', { key: 'Enter', shiftKey: true });
     component.findTextOnKeyDown(event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
   it('should findTextOnKeyDown shift+F3', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
+    const doFindPrevious = spyOn(component, 'doFindPrevious');
     component.showFind = true;
     fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "F3", shiftKey: true});
+    component.findLogic.value = 'Test';
+    const event = new KeyboardEvent('keyup', { key: 'F3', shiftKey: true });
     component.findTextOnKeyDown(event);
     expect(doFindPrevious).toHaveBeenCalled();
   });
 
   it('should onFindNext', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
+    const findTextIn = spyOn(component, 'findTextIn').and.callThrough();
     component.showFind = true;
     fixture.detectChanges();
-    component.selectedLabEqDbId = "1";
-    component.findLogic.value = "Test";
+    component.selectedLabEqDbId = '1';
+    component.findLogic.value = 'Test';
     component.onFindNext();
     expect(component.findTextInput).toBeTruthy();
-    expect(component.findLogic.value).toBe("Test");
+    expect(component.findLogic.value).toBe('Test');
     expect(findTextIn).toHaveBeenCalled();
-    expect(component.selectedLabEqDbId).toBe("2");
+    expect(component.selectedLabEqDbId).toBe('2');
   });
 
   it('should onFindPrevious', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
+    const findTextIn = spyOn(component, 'findTextIn').and.callThrough();
     component.showFind = true;
     fixture.detectChanges();
-    component.selectedLabEqDbId = "1";
-    component.findLogic.value = "Test";
+    component.selectedLabEqDbId = '1';
+    component.findLogic.value = 'Test';
     component.onFindPrevious();
     expect(component.findTextInput).toBeTruthy();
-    expect(component.findLogic.value).toBe("Test");
+    expect(component.findLogic.value).toBe('Test');
     expect(findTextIn).toHaveBeenCalled();
-    expect(component.selectedLabEqDbId).toBe("2");
+    expect(component.selectedLabEqDbId).toBe('2');
   });
 
   it('should onmatchcaseClick', () => {
@@ -455,22 +458,22 @@ describe('LabEqDbTableComponent', () => {
 
   it('should onShowCreateModal', () => {
     component.onShowCreateModal();
-    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
+    const input = document.getElementById('new-labeqdb-name-input') as HTMLInputElement;
     const focused = document.activeElement;
     expect(input.id === focused.id).toBe(true);
   });
 
   it('should onChangeNewLabEqDbName', () => {
     component.onShowCreateModal();
-    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
-    const errordiv = document.getElementById("new-labeqdb-name-input-error") as HTMLElement;
+    const input = document.getElementById('new-labeqdb-name-input') as HTMLInputElement;
+    const errordiv = document.getElementById('new-labeqdb-name-input-error') as HTMLElement;
 
-    input.value = "Test 1";
+    input.value = 'Test 1';
     component.onChangeNewLabEqDbName();
     let error = errordiv.innerText;
     expect(error.length > 0).toBe(true);
 
-    input.value = "Test 3";
+    input.value = 'Test 3';
     component.onChangeNewLabEqDbName();
     error = errordiv.innerText;
     expect(error.length > 0).toBe(false);

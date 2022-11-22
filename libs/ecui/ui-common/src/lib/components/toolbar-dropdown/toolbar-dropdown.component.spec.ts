@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -9,7 +8,6 @@ import { ToolBarDropdownComponent } from './toolbar-dropdown.component';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UiCommonModule } from '../../ui-common.module';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 
 describe(ToolBarDropdownComponent.name, () => {
@@ -21,7 +19,6 @@ describe(ToolBarDropdownComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        MatIconModule,
         TranslocoLocaleModule.init(),
         TranslocoTestingModule,
         UiCommonModule
@@ -29,16 +26,6 @@ describe(ToolBarDropdownComponent.name, () => {
       declarations: [ToolBarDropdownComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
   }));
 

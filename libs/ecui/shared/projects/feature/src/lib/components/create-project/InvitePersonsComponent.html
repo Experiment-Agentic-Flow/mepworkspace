@@ -18,7 +18,7 @@
                         <ng-template let-item="item">
                             <div class="flexColumnContainer">
                                 <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                                    <mat-icon [hidden]="item != personCombo.selectedItem" svgIcon="wizard:tickmark" style="height: 20px; width: 25px;"></mat-icon>
+                                    <img [hidden]="item != personCombo.selectedItem" src="assets/images/wizard-tick-icon.svg" style="height: 20px; width: 25px;"/>
                                 </span>
                                 <!-- Have to call click/keyup to complete events -->
                                 <a class="dropdown-item useEllipses flexColumnFill" href="javascript:void(0)" [style.text-align]="personCombo.itemTextAlign" [title]="item.text"
@@ -29,7 +29,7 @@
                         </ng-template>
                     </bs-combo-box>
                     <!-- Uncomment when needed
-                    <combo-box *ngIf="!useBsCombo" [id]="'pi'+pi.id" icon="wizard:chevrondown" [userOption]="true"
+                    <combo-box *ngIf="!useBsCombo" [id]="'pi'+pi.id" icon="wizard-chevron-down.svg" [userOption]="true"
                                [source]="roles" [selectedValue]="pi.role.id" (onSelected)="onRoleSelected($event, pi)">
                     </combo-box>
                     -->
