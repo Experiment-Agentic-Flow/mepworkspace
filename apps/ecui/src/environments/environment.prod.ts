@@ -73,7 +73,6 @@ export const environment = {
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   autocountURI: 'https://services.trimbleplatform.com/autocount',
-  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
