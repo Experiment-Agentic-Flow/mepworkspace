@@ -14,7 +14,8 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
-import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
+import { StateService, UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -40,14 +41,27 @@ describe('OrchestrationEffects', () => {
       },
     };
 
+    const stateServiceStub = <any>{
+      userSettings$ : of({
+          id:'1',
+          value: {
+              addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+              settings: { dontAskClipboardFF: false, Views: {} },
+              itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+          }
+      }),
+      saveUserSettings: () => { },
+      updateUserSettings: () => { },
+  };
+
     TestBed.configureTestingModule({
       providers: [
-        OrchestrationEffects,
+        OrchestrationEffects, UserAppSettingManager,
         { provide: Router, useFactory: () => router },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
-        { provide: UserAppSettingManager, useFactory: () => {} },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -70,6 +84,15 @@ describe('OrchestrationEffects', () => {
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
+
+      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const vm = {} as UserDataModelValue;
+      vm.selectedNavMenu = ROUTE_PATHS.LIBRARIES
+      service.setSettingByKeys(vm.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
+      subject.navigateToLandingPage$.subscribe();
+      getTestScheduler().flush();
+      //TODO
+      //expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
     });
   });
 
