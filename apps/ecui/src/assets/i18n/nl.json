@@ -1635,7 +1635,9 @@
       "default": "nl - Set As Default View",
       "rename": "nl - Change View Name",
       "duplicate": "nl - Duplicate View",
-      "delete": "nl - Delete View"
+      "delete": "nl - Delete View",
+      "pin": "nl - Pin this view",
+      "unPin": "nl - Unpin this view"
     },
 
     "viewPopup": {
