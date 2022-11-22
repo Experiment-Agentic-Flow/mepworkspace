@@ -1,5 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.RectangularWorkspace.CustomScaledWorkspaceWithAnnotations;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -8,7 +10,6 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-
 
 namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorkspaceWithAnnotations
 {
@@ -32,23 +33,31 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     Metric metricCalibratedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[1];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private WaitHelper _waitHelper;
 
     public CustomScaledRectangularWorkspaceWithAnnotationsFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
-    
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the draws a dimension annotation in the custom scaled rectangular workspace")]
@@ -85,6 +94,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheDrawsALinkedLengthAnnotationInTheCustomScaledRectangularWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -93,11 +107,14 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheDrawsALinkedLengthAnnotationInTheCalibratedRectangularWorkspace()
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
-
-
 
     [Then(@"the estimator validates the dimension annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the unlinked length annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for (.*)")]
@@ -148,9 +165,5 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
           break;
       }
     }
-
-
-
-
   }
 }
