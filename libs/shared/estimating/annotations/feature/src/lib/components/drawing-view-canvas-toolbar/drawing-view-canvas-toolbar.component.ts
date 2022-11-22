@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Observable, Subject } from 'rxjs';
@@ -17,6 +17,7 @@ export class DrawingViewCanvasToolbarComponent implements OnDestroy {
   modeTools: CanvasCommand[];
   shortcutTools: CanvasCommand[];
 
+  @Input() disableScaledTools = false;
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
   readonly unsubscribe = new Subject();

@@ -6,7 +6,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -54,6 +54,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   ];
   readonly unsubscribe = new Subject();
   displayCanvasToolbar = false;
+  isScaleNotSetOrIso = true;
   activeStyle: any;
 
   constructor(
@@ -104,6 +105,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
+
+        const scaleType = this.activeDrawing?.scale?.scaleType;
+        this.isScaleNotSetOrIso = scaleType != null ? scaleType == ScaleType.NoScale : true;
 
         if (this.drawingChanged) {
           this.resetAnnotations(drawing.id, this.drawingChanged);
