@@ -1,12 +1,11 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { ComboBoxComponent, BaseComboComponent } from "./combobox.component";
 import { EventEmitter, SimpleChange } from "@angular/core";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ComboHelper } from "./base-combo.component";
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -16,18 +15,9 @@ describe(ComboBoxComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule],
       declarations: [ComboBoxComponent]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
