@@ -23,7 +23,8 @@
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
-    "closeButton": "Schliessen"
+    "closeButton": "Schliessen",
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",
