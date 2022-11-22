@@ -3,7 +3,6 @@ import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angul
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -63,7 +62,6 @@ describe('ProjectsComponent', () => {
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          MatIconModule,
           TranslocoTestingModule,
           TranslocoLocaleModule.init(),
         ],

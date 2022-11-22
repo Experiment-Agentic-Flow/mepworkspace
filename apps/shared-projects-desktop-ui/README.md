@@ -124,9 +124,9 @@ Valid values are:
 | Environment | URL |
 | :---- | :---- |
 | localhost | http://localhost:4200 (development only) |
-| dev | https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/ |
-| stg | https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/ |
-| prod | https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/ |
+| dev | https://dev-shared-projects-desktop-ui.trimbleplatform.ninja |
+| stg | https://stg-shared-projects-desktop-ui.trimbleplatform.ninja |
+| prod | https://shared-projects-desktop-ui.trimbleplatform.com |
 | | |
 
 Paste in a valid access token into the **Access Token** field.
@@ -160,7 +160,7 @@ the SPDU.
 
 | Event          | Data Sent to SPDU  | Data Returned from SPDU  | Notes |
 | :---- | :---- | :---- | :---- |
-| OnProjectSelected | None (string) | Project ID  | You may choose to close the SPDU window upon receiving this event. This event is triggered by a double click on one of the projects in the project list, or when the user clicks on the Select Project button. |
+| OnProjectSelected | None | Project ID (string) | You may choose to close the SPDU window upon receiving this event. This event is triggered by a double click on one of the projects in the project list, or when the user clicks on the Select Project button. |
 | OnStartProjectCreate | Access Token (string) | None | The objective with this event is to make sure the SPDU has an active token to send to the backend service if the user decides to create a project. Since tokens expire, it is important to send a current token. |
 | OnProjectCreated | None | Project ID (string) | You may opt to use the Project ID as the user's selection if you choose. You can close the window upon receiving the event. |
 | OnStartProjectEdit | Access Token (string) | None | The objective with this event is to make sure the SPDU has an active token  to send to thebackend service if theuser decides to commit editing       changes to a  project. Sincetokens expire, it is important to send a current token. |

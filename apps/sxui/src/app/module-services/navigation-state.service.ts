@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { StateService } from '@hcworkspace/shared/navigation/feature';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { StateService } from '@hcworkspace/shared/application/shell/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';

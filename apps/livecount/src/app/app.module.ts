@@ -52,8 +52,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -194,8 +194,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
-    SharedNavigationFeatureModule,
+    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationShellFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,

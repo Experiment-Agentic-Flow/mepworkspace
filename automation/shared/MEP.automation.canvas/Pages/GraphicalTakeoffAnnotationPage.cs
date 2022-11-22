@@ -20,6 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
+    private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
@@ -35,6 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
     private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
     private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
+    private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
     private IWebElement RectangleAnnotationButton => WebDriver.FindElement(_byRectangleAnnotationButton);
     private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
     private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_byVerticalLengthCommitButton);
@@ -56,6 +58,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "Dimension":
           ActionsHelper.Click(DimensionAnnotationButton);
+          break;
+
+        case "Polygon":
+          ActionsHelper.Click(PolygonAnnotationButton);
           break;
 
         case "Rectangle":

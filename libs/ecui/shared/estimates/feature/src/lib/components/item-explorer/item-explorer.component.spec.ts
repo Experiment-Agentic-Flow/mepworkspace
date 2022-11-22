@@ -9,7 +9,6 @@ import { Formula, TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui
 import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
@@ -32,7 +31,6 @@ import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/featu
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 describe('ItemExplorerComponent', () => {
@@ -96,7 +94,6 @@ describe('ItemExplorerComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        MatIconModule,
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
@@ -134,16 +131,7 @@ describe('ItemExplorerComponent', () => {
         },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

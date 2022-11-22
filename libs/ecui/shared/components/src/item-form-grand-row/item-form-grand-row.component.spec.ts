@@ -5,7 +5,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ng
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
 //TODO: Import should start with @hcworkspace/ecui/
@@ -32,7 +31,7 @@ describe(ItemFormGrandRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();

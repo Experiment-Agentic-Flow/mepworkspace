@@ -14,7 +14,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
-import { ResultsFilterPanelComponent } from './components/content-panels/results-filter-panel/results-filter-panel.component';
+import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
 
 import { AngularSplitModule } from 'angular-split';
 
@@ -39,7 +39,7 @@ import { AngularSplitModule } from 'angular-split';
     ResultsPanelComponent,
     ActionPanelComponent,
     ContentHostDirective,
-    ResultsFilterPanelComponent
+    ResultFilterPanelComponent
   ],
   providers: [
     {
