@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StateService } from '@hcworkspace/shared/navigation/feature';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { StateService } from '@hcworkspace/shared/application/shell/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 

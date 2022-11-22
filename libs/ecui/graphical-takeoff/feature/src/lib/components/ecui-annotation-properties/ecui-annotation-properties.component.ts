@@ -252,6 +252,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       this.parentTabId = value.senderId;
     }
     else{
+      // TODO: Fix - you canot just pass around a whole estimate as JSON!
       this.estimate = JSON.parse(localStorage.getItem("estimate"));
       this.parentTabId = localStorage.getItem("parentTabId");
     }
