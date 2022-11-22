@@ -345,7 +345,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should return selected annotation length when variable unit type is Length using variable unit name', () => {
-  const variable = new Variable();
+    const variable = new Variable();
     variable.id = '1';
     variable.name = 'sqft';
     variable.minimum = 0;
@@ -365,15 +365,153 @@ describe('TakeoffCalculatorComponent', () => {
 
     const unitType = new UnitTypeDto('12', 'Length');
     component.allUnitTypes = [unitType];
-    
+
     const annotationLength = 10.32;
     component.selectedAnnotationGroup = {} as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [ { length: annotationLength } as Annotation ] as Annotation[];
+    component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
     component.annotationLength = undefined;
     component.annotationCount = undefined;
 
     component.updateLinkedVariableValues('a1');
 
     expect(component.variablesList[0].textInputLogic.integerValue).toBe(10);
-  })
+  });
+
+  it('should return selected annotation count when variable unit type is Count using variable unit name', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.unit = 'floor';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.name = 'Number';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'f';
+    unit.aliasCodes = 'floor, FLR';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    const annotationCount = 10;
+    component.annotationLength = undefined;
+    component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.integerValue).toBe(annotationCount);
+  });
+
+  it('should return selected annotation area when variable unit type is Area using variable unit name', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'acre';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.unit = 'acre';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'acre';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Area');
+    component.allUnitTypes = [unitType];
+
+    const annotationArea = 10.34;
+    component.selectedAnnotationGroup = {} as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ area: annotationArea } as Annotation] as Annotation[];
+    component.annotationCount = undefined;
+    component.annotationLength = undefined;
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.integerValue).toBe(10);
+  });
+
+  it('should not link when selected annotation and variable unit type is not valid', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'acre';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.unit = 'acre';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'acre';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Area');
+    component.allUnitTypes = [unitType];
+
+    component.selectedAnnotationGroup = undefined;
+    component.annotationCount = undefined;
+    component.annotationLength = undefined;
+
+    const emitSpy = spyOn(component.isInvalidLink, 'emit');
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.value).toBe('');
+    expect(component.variablesList[0].linked).toBeFalsy();
+    expect(emitSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should not link when selected annotation length is undefined', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'sqft';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    takeoffVariable.linked = true;
+    component.variablesList = [takeoffVariable];
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    component.selectedAnnotationGroup = undefined;
+    component.annotationLength = undefined;
+    component.annotationCount = undefined;
+
+    const emitSpy = spyOn(component.isInvalidLink, 'emit');
+
+    component.updateLinkedVariableValues('a1');
+
+    expect(component.variablesList[0].textInputLogic.value).toBe('');
+    expect(component.variablesList[0].linked).toBeFalsy();
+    expect(emitSpy).toHaveBeenCalledWith(true);
+  });
 });
