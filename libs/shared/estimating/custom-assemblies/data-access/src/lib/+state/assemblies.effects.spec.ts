@@ -894,4 +894,56 @@ describe('AssembliesEffects', () => {
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
     });
   });
+
+  describe('moveFolder', () => {
+    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const returnedFolder = {
+        id: '1',
+        parentId: 'parentId'
+      } as AssemblyFolder;
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.moveFolderSuccess({movedFolder: returnedFolder}),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+    });
+
+    it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+    });
+  });
 });

@@ -23,7 +23,9 @@
     "assemblyMovedFailure": "Assembly was not moved successfully",
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
     "saveButton": "Save",
-    "closeButton": "Close"
+    "closeButton": "Close",
+    "folderMovedSuccess": "Folder was successfully moved",
+    "folderMovedFailure": "Folder was not moved. Two top level folders and sibling folders under the same parent folder are not allowed to have the same name."
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",

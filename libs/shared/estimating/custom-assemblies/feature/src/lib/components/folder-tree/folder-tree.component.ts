@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
@@ -51,6 +51,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     private confirmationDialog: ConfirmationDialog
   ) {
     this.onAdd = this.onAdd.bind(this);
+    this.onDragStart = this.onDragStart.bind(this);
   }
 
   ngOnInit() {
@@ -85,9 +86,9 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         filter(([selectedFolder, folders]) => Boolean(folders) && Boolean(selectedFolder))
       )
       .subscribe(([selectedFolder, folders]) => {
-        if (this.selectedFolder.value?.id !== selectedFolder.id) {
-          this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
-        }
+        // if (this.selectedFolder.value?.id !== selectedFolder.id) {
+        //   this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
+        // }
         this.selectedFolderId = selectedFolder.id;
       });
   }
@@ -96,15 +97,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.configureTree();
   }
 
-  private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
-    const result: string[] = [];
-    let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
-    while (parentFolder) {
-      result.splice(0, 0, parentFolder.id);
-      parentFolder = folders.find((folder) => folder.id === parentFolder.parentId);
-    }
-    return result;
-  }
+  // private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
+  //   const result: string[] = [];
+  //   let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
+  //   while (parentFolder) {
+  //     result.splice(0, 0, parentFolder.id);
+  //     parentFolder = folders.find((folder) => folder.id === parentFolder.parentId);
+  //   }
+  //   return result;
+  // }
 
   onContentReady() {
     this.isSpinnerVisible = false;
@@ -244,26 +245,43 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onDragChange(e) {
-    if (!e.dropInsideItem) {
+    const sourceComponent = e.fromComponent;
+    if (!e.dropInsideItem && sourceComponent.NAME==='dxDataGrid') {
       e.cancel = true;
     }
   }
 
   onDragStart(e) {
-    e.cancel = true;
+    this.assembliesFacade.selectedFolderChanged(e.itemData);
   }
 
   onAdd(e) {
     const destinationComponent = e.toComponent;
+    const sourceComponent = e.fromComponent;
+
     const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
       ?.data as AssemblyFolder;
-    const assemblyItem = e.itemData as Assembly;
 
-    if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(assemblyItem)) {
-      e.cancel = true;
-      return;
+    switch (sourceComponent.NAME) {
+      case 'dxDataGrid':
+        if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(e.itemData)) {
+          e.cancel = true;
+          return;
+        }
+        this.assembliesFacade.moveAssembly(e.itemData.id, destinationFolder.id);
+        break;
+      case 'dxTreeList':
+        if ((Boolean(destinationFolder) && destinationFolder.id === e.itemData.id) || !Boolean(e.itemData)) {
+          e.cancel = true;
+          return;
+        }
+        if (!e.dropInsideItem) {
+          this.assembliesFacade.moveFolder(e.itemData.id, this.rootValue);
+          return;
+        }
+        this.assembliesFacade.moveFolder(e.itemData.id, destinationFolder.id);
+        break;
     }
-    this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
   }
 
   onFolderEdited(newFolderName) {
