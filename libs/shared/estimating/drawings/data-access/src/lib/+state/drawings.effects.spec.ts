@@ -34,9 +34,9 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadActiveDrawing,
-  DownloadActiveDrawingError,
-  DownloadActiveDrawingSuccess,
+  DownloadDrawingWithAnnotations,
+  DownloadDrawingWithAnnotationsError,
+  DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
@@ -1392,10 +1392,10 @@ describe('DrawingsEffects', () => {
       const exportServiceStub = TestBed.inject(ExportService);
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
-      actions$ = hot('-a', { a: new DownloadActiveDrawing('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
-      spyOn(exportServiceStub, 'exportActiveDrawing').and.returnValue(of({} as any));
+      actions$ = hot('-a', { a: new DownloadDrawingWithAnnotations('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(of({} as any));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadActiveDrawing$).toBeObservable(hot('-a', { a: new DownloadActiveDrawingSuccess() }));
+      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(hot('-a', { a: new DownloadDrawingWithAnnotationsSuccess() }));
       expect(toastSpy).toHaveBeenCalled();
     });
 
@@ -1403,10 +1403,10 @@ describe('DrawingsEffects', () => {
       const exportServiceStub = TestBed.inject(ExportService);
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-      actions$ = hot('-a', { a: new DownloadActiveDrawing('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
-      spyOn(exportServiceStub, 'exportActiveDrawing').and.returnValue(throwError(''));
+      actions$ = hot('-a', { a: new DownloadDrawingWithAnnotations('drawing-id',[{id:'annotation-group-id'} as AnnotationGroup]) });
+      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(throwError(''));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadActiveDrawing$).toBeObservable(hot('-a', { a: new DownloadActiveDrawingError() }));
+      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(hot('-a', { a: new DownloadDrawingWithAnnotationsError() }));
       expect(toastSpy).toHaveBeenCalled();
     });
   });

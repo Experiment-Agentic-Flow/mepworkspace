@@ -120,9 +120,9 @@ export enum DrawingsActionTypes {
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
   SortDrawings = '[Drawings] Sort Drawings',
 
-  DownloadActiveDrawing = '[Drawings] Download Active Drawing',
-  DownloadActiveDrawingSuccess = '[Drawings] Download Active Drawing Success',
-  DownloadActiveDrawingError = '[Drawings] Download Active Drawing Error',
+  DownloadDrawingWithAnnotations = '[Drawings] Download Drawing With Annotations',
+  DownloadDrawingWithAnnotationsSuccess = '[Drawings] Download Drawing With Annotations Success',
+  DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -545,16 +545,16 @@ export class DownloadDrawingsError implements Action {
   readonly type = DrawingsActionTypes.DownloadDrawingsError;
 }
 
-export class DownloadActiveDrawing implements Action {
-  readonly type = DrawingsActionTypes.DownloadActiveDrawing;
+export class DownloadDrawingWithAnnotations implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotations;
   constructor(public drawingId: string, public annotationGroups: AnnotationGroup[]) {}
 }
 
-export class DownloadActiveDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.DownloadActiveDrawingSuccess;
+export class DownloadDrawingWithAnnotationsSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess;
 }
 
-export class DownloadActiveDrawingError implements Action {
+export class DownloadDrawingWithAnnotationsError implements Action {
   readonly type = DrawingsActionTypes.DownloadActiveDrawingError;
 }
 
@@ -649,9 +649,9 @@ export type DrawingsAction =
   | DownloadDrawings
   | DownloadDrawingsSuccess
   | DownloadDrawingsError
-  | DownloadActiveDrawing
-  | DownloadActiveDrawingSuccess
-  | DownloadActiveDrawingError;
+  | DownloadDrawingWithAnnotations
+  | DownloadDrawingWithAnnotationsSuccess
+  | DownloadDrawingWithAnnotationsError;
 
 export const fromDrawingsActions = {
   LoadDrawings,

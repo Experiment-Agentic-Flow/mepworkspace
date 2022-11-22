@@ -38,7 +38,7 @@ import {
   SelectNextSelectedDrawing,
   SortDrawings,
   SwapDrawings,
-  DownloadActiveDrawing,
+  DownloadDrawingWithAnnotations,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -231,8 +231,8 @@ export class DrawingsFacade {
     this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
   }
 
-  downloadActiveDrawing(drawingId: string, annotations: AnnotationGroup[]) {
-    this.store.dispatch(new DownloadActiveDrawing(drawingId, annotations));
+  downloadDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
+    this.store.dispatch(new DownloadDrawingWithAnnotations(drawingId, annotations));
   }
 
   restoreDrawing(drawingId: string) {

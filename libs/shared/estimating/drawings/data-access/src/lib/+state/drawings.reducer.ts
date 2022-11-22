@@ -410,7 +410,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditMultipleDrawingsScaleError:
     case DrawingsActionTypes.DownloadDrawingsSuccess:
     case DrawingsActionTypes.DownloadDrawingsError:
-    case DrawingsActionTypes.DownloadActiveDrawingSuccess:
+    case DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess:
     case DrawingsActionTypes.DownloadActiveDrawingError: {
       state = {
         ...state,
@@ -607,7 +607,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.DownloadDrawings:
-    case DrawingsActionTypes.DownloadActiveDrawing: {
+    case DrawingsActionTypes.DownloadDrawingWithAnnotations: {
       state = {
         ...state,
         busy: true,
