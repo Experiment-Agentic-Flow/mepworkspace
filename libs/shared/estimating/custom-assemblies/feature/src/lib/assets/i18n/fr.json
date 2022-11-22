@@ -23,7 +23,8 @@
     "assemblyMovedFailure": "L'assemblage n'a pas été déplacé",
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
-    "closeButton": "Fermer"
+    "closeButton": "Fermer",
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",

@@ -36,10 +36,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
 
-  createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
-    return { ...this.displayFolderNameToolbarItem, ...item };
-  };
-
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
@@ -184,6 +180,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.toolbarItems = [this.createAssemblyButton(),this.folderNameItem] as MEPToolbarItem[];
   }
 
+  createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
+    return { ...this.displayFolderNameToolbarItem, ...item };
+  };
+
   onRowDblClick = (e) => {
     this.assembliesFacade.selectAssembly(e.data);
     this.router.navigate(['/assembly-builder', e.data.id]);
@@ -235,9 +235,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setFolderName(){
     let currentFolder: string;
-    this.assembliesFacade.selectedFolder$.subscribe((folder) => {currentFolder = folder.folderName});
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {currentFolder = folder.folderName});
     this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', { folder: currentFolder });
-    // `Viewing Assemblies in "${currentFolder}" Folder`;
- 
   }
 }
