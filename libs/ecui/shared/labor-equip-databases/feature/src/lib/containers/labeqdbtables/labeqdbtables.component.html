@@ -1,7 +1,6 @@
 <div *ngIf="featureRateTablesAndCrews" style="padding-bottom:16px">
   <div id="div-header" class="box-system" tabindex="-1" *transloco="let tl;">
-
-    <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
+    <div *ngIf="showHeaderCard" class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
           <!-- check boxes starts -->
         <div class="row" style="padding-top: 12px">
           <div style.width="300px">
@@ -30,7 +29,7 @@
               {{ tl('labeqdbtables.toggleCards') }}:
             </span>
           </div>
-          <div class="col-auto pt-2" style="padding-right: 8px" *ngFor="let table of tables">
+          <div class="col-auto pt-2" style="padding-right: 8px" *ngFor="let table of displayedTables">
             <custom-checkbox
               id="checkbox-input-{{ table.id }}"
               [value]="table.id"
@@ -51,15 +50,15 @@
           </div>
           </div>
       <!-- check boxes ends -->
-          </div>
-          </div>
+    </div>
+  </div>
 
 
 
-<div *ngFor="let table of tables">
-  <div [ngClass]="table.isVisible ? 'showComponent' : 'hideComponent'">
+<div *ngFor="let table of displayedTables">
+  <div *transloco="let tl;" [ngClass]="table.isVisible ? 'showComponent' : 'hideComponent'">
     <div class="container-fluid w-100s m-0 p-0 table" (click)="onClickOutside(table.id)"  (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event, table)">
-      <div   *transloco="let tl;"  [id]="table.id + '-div-table'" class="box-system" tabindex="-1">
+      <div  class="box-system" tabindex="-1">
         <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
           <!-- <div [id]="table.id + '-title'" class="title">
             {{table.title}}
@@ -123,7 +122,7 @@
         {{ 'lastModified' | transloco }}
       </div>
         </div> -->
-        <div class="container table-card" [style.height]="table.resizableDivHeight" [id]="table.resizableDivId"  *ngIf="! table.isLoading">
+        <div *ngIf="! table.isLoading" [id]="table.containerDivId" [ngClass]="['container', table.isResizable ? 'table-card' : 'table-card-fullscreen' ]" [style.height]="table.containerDivHeight">
 
         <twineworkspace-table
           [id]="'table-' + table.id"
@@ -168,7 +167,7 @@
 </div>
 
 <twineworkspace-spinner [loading]="dataIsLoading"></twineworkspace-spinner>
-<twineworkspace-bs-component-modal 
+<!-- <twineworkspace-bs-component-modal 
   [id]="'new-record-modal'" 
   #newRecordModal
   [style]="newRecordModalStyle"
@@ -199,5 +198,5 @@
       <button id="new-record-ok-button" class="dialog-ok-button" (click)="onNewRecordOK()">Create</button>
     </div>
   </div>
-</twineworkspace-bs-component-modal>
+</twineworkspace-bs-component-modal> -->
 </div>

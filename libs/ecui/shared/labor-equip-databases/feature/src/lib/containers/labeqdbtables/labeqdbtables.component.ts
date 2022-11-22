@@ -33,18 +33,16 @@ import { BreadcrumbAction } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 @Component({
-  selector: 'twineworkspace-labeqdb-tables',
-  templateUrl: './labeqdbtables.component.html',
-  styleUrls: ['./labeqdbtables.component.scss']
+  selector: "twineworkspace-labeqdb-tables",
+  templateUrl: "./labeqdbtables.component.html",
+  styleUrls: ["./labeqdbtables.component.scss"]
 })
 export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewChecked {
-  @ViewChild('newRecordModal') newRecordModal: BsComponentModalComponent;
+  @ViewChild("newRecordModal") newRecordModal: BsComponentModalComponent;
   
   unsubscribe? = new Subject<void>();
   featureRateTablesAndCrews = false;
   databaseId: string; //the labor "database" all these tables live in
-  tablesLoaded = false;
-  databaseIsLoading = false;
   tableIdForCreateOrEditDialog: string;
   dialogMode: "create" | "edit" = "create";
   showCodeFieldForNew = true;
@@ -60,6 +58,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   private userSettingsKey = FieldPath.nameof<UserDataModelValue>("labEqDbTables");
   private ngUnsubscrbe = new Subject();
   public tables: LabEqDbTableDefinition[] = [];
+  public displayedTables: LabEqDbTableDefinition[] = [];
   // public tableRateTables: LabEqDbTableDefinition;
   // public tableTrades: LabEqDbTableDefinition;
   // public tableCrews: LabEqDbTableDefinition;
@@ -68,17 +67,20 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   public databaseNameLogic = new TextInputLogic();
   public existingOtherLabEqDbNames: string[] = ["hello"];
   public isNewLabEqDb = false;
-
+  public isDatabaseTable = false;
+  public showHeaderCard = false;
+  
   public labEqType = LabEqType.Labor;
   public labEqDbDto: LabEqDbDto = { } as LabEqDbDto;
   public tableDivObserver;
   
-  // The tables that are displayed in this page
+  // The tables that can be displayed in this page
   initTables() {
     this.tables.push(new LabEqDbTableDefinition(TableId.trades, this.createTableColumnInfos(TableId.trades), this.translation, this._snackbarService));
     this.tables.push(new LabEqDbTableDefinition(TableId.rateTables, this.createTableColumnInfos(TableId.rateTables), this.translation, this._snackbarService));
     this.tables.push(new LabEqDbTableDefinition(TableId.crews, this.createTableColumnInfos(TableId.crews), this.translation, this._snackbarService));
     this.tables.push(new LabEqDbTableDefinition(TableId.blends, this.createTableColumnInfos(TableId.blends), this.translation, this._snackbarService));
+    this.tables.push(new LabEqDbTableDefinition(TableId.databases, this.createTableColumnInfos(TableId.databases), this.translation, this._snackbarService));
   }
 
   constructor(
@@ -120,10 +122,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   
     this.tables.forEach(table => {
       if (table.isVisible) {
-        table.resizableDiv = document.getElementById(table.resizableDivId);
-        if (table.resizableDiv) {
-          const height = table.resizableDiv.style.height;
-          this.tableDivObserver.observe(table.resizableDiv);
+        table.containerDiv = document.getElementById(table.containerDivId);
+        if (table.containerDiv) {
+          const height = table.containerDiv.style.height;
+          this.tableDivObserver.observe(table.containerDiv);
         }
       }
       });
@@ -135,36 +137,61 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     this.labEqDbsFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
         if (createdId) {
             let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
-            this.labEqDbCreationSuccess(id); 
+            this.labEqItemCreationSuccess(TableId.databases, id); 
         }
       });
 
-    this.labEqDbsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      // just curious
-      if (result) {
-      }
-    });
+    // this.labEqDbsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+    //   // just curious
+    //   if (result) {
+    //     let breakpoint = 0;
+    //   }
+    // });
 
     this.labEqDbsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
-          this.labEqDbCreationFailure(error); 
+          this.labEqDbItemCreationFailure(TableId.databases, error); 
       }
     });
 
+    // this.labEqDbsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe((dto) => {
+    //   if (dto) {
+    //     const item = this.getTableItem(TableId.databases, dto.id);
+    //     if (item) {
+    //       //this.updateSucceeded(item); 
+    //     }
+    //   }
+    // });
 
-    this.labEqTradesFacade.deletedLabEqTrade$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
+    this.labEqDbsFacade.deletedLabEqDb$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
       if (deletedId) {
-        const item = this.getTableItem(TableId.trades, deletedId);
+        const item = this.getTableItem(TableId.databases, deletedId);
         if (item)
           this.deleteSucceeded(item); 
-  }
+      }
     });
+
 
     this.labEqTradesFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
       if (createdId) {
         let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
       }
     });
+
+    this.labEqTradesFacade.deletedLabEqTrade$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
+      if (deletedId) {
+        const item = this.getTableItem(TableId.trades, deletedId);
+        if (item)
+          this.deleteSucceeded(item); 
+      }
+    });
+
+    this.labEqTradesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+      if (error) {
+          this.labEqDbItemCreationFailure(TableId.trades, error); 
+      }
+    });
+
 
     /* TODO
 
@@ -179,11 +206,11 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     
     if (this.route?.routeConfig?.path) {
       this.parseRoutePath(this.route?.routeConfig?.path);
-        }
+    }
 
     if (this.route?.params) {
       this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-        this.databaseId = params['labeqdbId'];
+        this.databaseId = params["databaseId"];
         if (this.databaseId == undefined)
             this.databaseId = "";
 
@@ -198,13 +225,25 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       this.labEqType = LabEqType.Labor;
     else if (parts[0].startsWith("equip"))
       this.labEqType = LabEqType.Equipment;
+
+    this.isDatabaseTable = (parts[1] == "databases");
+    this.showHeaderCard = ! this.isDatabaseTable;
+    if (this.isDatabaseTable)
+      this.displayedTables = this.tables.filter(table => table.id === TableId.databases);
+    else
+      this.displayedTables = this.tables.filter(table => table.id !== TableId.databases);
   }
 
-
   init(databaseId: string) {
-    this.databaseIsLoading = true;
+    const databaseTable = this.getTable(TableId.databases);
+    databaseTable.isLoading = true;
     this.labEqDbsFacade.loadAllLabEqDbs(this.labEqType);
     this.labEqDbsFacade.allLabEqDbs$.subscribe((allLabEqDbs) => {
+        allLabEqDbs.forEach(labEqDbDto => {
+          let newLabEqItem = new LabEqItemRow(TableId.databases, labEqDbDto);
+          databaseTable.items.push(newLabEqItem);
+        });
+      
         let labEqDbDto = allLabEqDbs.firstOrDefault(dto => dto.id == databaseId);
         if (labEqDbDto) {
           this.labEqDbDto = labEqDbDto;
@@ -217,8 +256,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
         this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
         this.existingOtherLabEqDbNames = allLabEqDbs.filter(dto => dto.id !== databaseId).map(rec => rec.name ?? "");
-        this.databaseIsLoading = false;
-    });
+        databaseTable.isLoading = false;
+      });
 
     const tradesTable = this.getTable(TableId.trades);
     if (tradesTable) {
@@ -254,7 +293,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   get dataIsLoading(): boolean {
-    return this.databaseIsLoading || this.tables.any(table => table.isLoading);
+    return this.tables.any(table => table.isLoading);
   }
 /*
   onSelectRow(tableId: string, id: string) {
@@ -844,7 +883,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         }
       }, 1);
     } else if (tableId == TableId.rateTables) {
-      this.router.navigate(['labor/ratetable', this.tables[1].selectedId]);
+      this.router.navigate(["labor/ratetable", this.tables[1].selectedId]);
     }
   }
 
@@ -1027,10 +1066,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     let width = 600;
     let height = 300;
     return {
-      width: width + 'px',
-      left: 'calc(50% - ' + width / 2 + 'px)',
-      height: height + 'px',
-      top: 'calc(50% - ' + height / 2 + 'px)',
+      width: width + "px",
+      left: "calc(50% - " + width / 2 + "px)",
+      height: height + "px",
+      top: "calc(50% - " + height / 2 + "px)",
     };
   }
 */
@@ -1044,9 +1083,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     action?: any
   ) {
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show('labeqdbs', messageType, message, actionType, (data) => action(data), data);
+      this._snackbarService.show("labeqdbs", messageType, message, actionType, (data) => action(data), data);
     } else {
-      this._snackbarService.show('labeqdbs', messageType, message, actionType);
+      this._snackbarService.show("labeqdbs", messageType, message, actionType);
     }
   }
 
@@ -1076,13 +1115,13 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   resizeObserverCallback(entries: ResizeObserverEntry[]) {
       entries.forEach(entry => {
-        let table = this.tables.firstOrDefault(table => table.resizableDivId == entry.target.id);
+        let table = this.tables.firstOrDefault(table => table.containerDivId == entry.target.id);
         if (table && table.isVisible) {
-          const element = table.resizableDiv;
+          const element = table.containerDiv;
           if (element && element.style) {
             const height = element.style.height;
-            if (table.resizableDivHeight != height) {
-                table.resizableDivHeight = height;
+            if (table.containerDivHeight != height) {
+                table.containerDivHeight = height;
             }
           }
         }
@@ -1107,14 +1146,14 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         if (this.userSettings.page?.tableHeights) {
           let height = this.userSettings.page.tableHeights[table.id];
           if (height)
-            table.resizableDivHeight = height;
+            table.containerDivHeight = height;
         }
       });
     });
   }
 
   saveUserSettings() {
-    let anyNonDefaults = this.tables.any(table => (! table.isVisible || table.resizableDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
+    let anyNonDefaults = this.tables.any(table => (! table.isVisible || (table.isResizable && table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault)));
 
     if (anyNonDefaults) {
         if ( ! this.userSettings.page)
@@ -1128,8 +1167,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         }
         
         this.tables.forEach(table => {
-            this.userSettings.page.closedTables[table.id] = ! table.isVisible;
-            this.userSettings.page.tableHeights[table.id] = table.resizableDivHeight;
+            if (table.isResizable) {
+              this.userSettings.page.closedTables[table.id] = ! table.isVisible;
+              this.userSettings.page.tableHeights[table.id] = table.containerDivHeight;
+            }
         });
 
         this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
@@ -1148,6 +1189,45 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       this.loadMemberMoreMenuItems(table);
     });   
   }
+
+  createTableColumnInfos(tableId: TableId): SimpleColumnInfo[] {
+    const codeFieldName = FieldPath.nameof<LabEqItemRow>("code")
+    const nameFieldName = FieldPath.nameof<LabEqItemRow>("name");
+    const lastModifiedFieldName = FieldPath.nameof<LabEqItemRow>("lastModified");
+
+    const labEqItemColumnInfos: SimpleColumnInfo[] = [];
+    if (tableId == TableId.trades) {
+        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqTradeDto.constraints.code.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqTradeDto.constraints.name.maxLength));
+    } else if (tableId == TableId.crews) {
+        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength));
+    } else if (tableId == TableId.rateTables) {
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength));
+    } else if (tableId == TableId.blends) {
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength));
+    }else if (tableId == TableId.databases) {
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength));
+    }
+
+    labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, this.lastModifiedLabel, 30, DataType.Date));
+    return labEqItemColumnInfos;
+  }
+
+  private createColumnInfo(
+    fieldName: string,
+    label: string,
+    width: number,
+    dataType: DataType,
+    maxLength?: number): SimpleColumnInfo {
+    const align = dataType === DataType.Number ? "right" : "left";
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
+
+    columnInfo.label = label;
+    columnInfo.maxLengthOrValue = maxLength;
+    return columnInfo;
+  }
+
 
   loadMemberMoreMenuItems(table: LabEqDbTableDefinition) {
       table.moreMenuItems.clear();
@@ -1171,11 +1251,14 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         moreMenuItem.isSvgIcon = false;
         table.moreMenuItems.push(moreMenuItem);
       }
-    }  
+  }  
 
-  // selectedRow(table: TableDefinition) {
-  //   return table.items.firstOrDefault(item => item.id == table.selectedId);
-  // }
+  refreshMoreMenuItems(tableId: TableId) {
+    const table = this.getTable(tableId);
+    if (table)
+      table.refreshMoreMenuItems();
+  }
+  
 
   invokeCommandOnRow(event: { row: LabEqItemRow, menuItem: string }) {
       if ( ! event)
@@ -1184,7 +1267,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       if (event.menuItem === MoreKeys.Delete) {
           this.deleteItemFromService(event.row)
       } else if (event.menuItem === MoreKeys.Duplicate) {
-          this.duplicateLabEqItem(event.row)
+          this.duplicateLabEqItemRow(event.row)
+      } else if (event.menuItem === MoreKeys.Edit) {
+          this.editLabEqItemRow(event.row)
       } else if (event.menuItem === MoreKeys.Up || event && event.menuItem === MoreKeys.Down) {
           const table = this.getTable(event.row.tableId);
           let index = table.items.indexOf(event.row);
@@ -1195,7 +1280,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       }
   }
 
-  duplicateLabEqItem(rowToDuplicate: LabEqItemRow) {
+  duplicateLabEqItemRow(rowToDuplicate: LabEqItemRow) {
     this.createLabEqItemRow(rowToDuplicate.tableId, rowToDuplicate);     
   }
 
@@ -1205,6 +1290,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
           this.deleteSucceeded(row);
       } else {      
           row.isNewItem = false;
+          this.refreshMoreMenuItems(row.tableId);
+
           if (row.tableId == TableId.trades) {
               this.labEqTradesFacade.deleteLabEqTrade(row.labEqItem.id);
           } else if (row.tableId == TableId.crews) {
@@ -1213,6 +1300,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
               //this.labeqRateTablesFacade.deleteLabEqRateTable(row.labeqItem.id);
           } else if (row.tableId == TableId.blends) {
               //this.labeqBlendedRateTablesFacade.deleteLabEqBlendedRateTable(row.labeqItem.id);
+          } else if (row.tableId == TableId.databases) {
+              this.labEqDbsFacade.deleteLabEqDb(row.labEqItem.id);
           }
 
           this.deleteSucceeded(row); // TODO remove this here when the facades code above works
@@ -1241,47 +1330,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       console.log("delete failed on " + item.id + ":  " + JSON.stringify(error));
   }
 
-  createTableColumnInfos(tableId: TableId): SimpleColumnInfo[] {
-      const codeFieldName = FieldPath.nameof<LabEqItemRow>("code")
-      const nameFieldName = FieldPath.nameof<LabEqItemRow>("name");
-      const lastModifiedFieldName = FieldPath.nameof<LabEqItemRow>("lastModified");
-
-      const labEqItemColumnInfos: SimpleColumnInfo[] = [];
-      if (tableId == TableId.trades) {
-          labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqTradeDto.constraints.code.maxLength));
-          labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqTradeDto.constraints.name.maxLength));
-      } else if (tableId == TableId.crews) {
-          labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength));
-          labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength));
-      } else if (tableId == TableId.rateTables) {
-          labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength));
-      } else if (tableId == TableId.blends) {
-          labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength));
-      }
-
-      labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, this.lastModifiedLabel, 30, DataType.Date));
-      return labEqItemColumnInfos;
-  }
-
-  private createColumnInfo(
-      fieldName: string,
-      label: string,
-      width: number,
-      dataType: DataType,
-      maxLength?: number
-  ): SimpleColumnInfo {
-      const align = dataType === DataType.Number ? "right" : "left";
-      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
-
-      columnInfo.label = label;
-      columnInfo.maxLengthOrValue = maxLength;
-      return columnInfo;
-  }
-
-
   onRowClick(event: {row: LabEqItemRow, textInputFieldName: string} ) {
     const table = this.getTable(event.row.tableId);
     table.selectedRow = event.row;
+    table.refreshMoreMenuItems();
   }
 
   onRowDoubleClick(event: {row: LabEqItemRow} ) {
@@ -1293,6 +1345,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   onNonRowClick(tableId: TableId) {
     const table = this.getTable(tableId);
     table.selectedId = undefined;
+    table.refreshMoreMenuItems();
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
@@ -1301,11 +1354,13 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       const codeElementId = TableComponent.getTextInputId(row.id, 0);
       this.focusHelper.requestFocusOnId(codeElementId);      
     } else if (row.tableId == TableId.rateTables) {
-      this.router.navigate(['labor/ratetable', row.tableId]);
+      this.router.navigate(["labor/ratetable/" + row.id]);
     } else if (row.tableId == TableId.crews) {
-      this.router.navigate(['labor/crew', row.tableId]);
+      this.router.navigate(["labor/crew/" + row.id]);
     } else if (row.tableId == TableId.blends) {
-      this.router.navigate(['labor/blendedratetable', row.tableId]);
+      this.router.navigate(["labor/blendedratetable/" + row.id]);
+    } else if (row.tableId == TableId.databases) {
+      this.router.navigate(["labor/tables/" + row.id]);
     }    
   }
 
@@ -1319,6 +1374,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       item = new LabEqRateTableDto();
     else  if (tableId === TableId.blends)
       item = new LabEqBlendedRateTableDto();
+    else  if (tableId === TableId.databases)
+      item = new LabEqDbDto();
    
     return item;
   }
@@ -1342,8 +1399,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   createLabEqItemRow(tableId: TableId, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
-      if (this.isNewLabEqDb) {
-        const message = this.translation.translate('labeqdbs.nameRequiredMessage');
+      if (tableId !== TableId.databases && this.isNewLabEqDb) {
+        const message = this.translation.translate("labeqdbs.nameRequiredMessage");
         this.focusHelper.requestFocusOnId("databaseName");
         this.showSnackbar(message, SnackbarEntryMessageType.Error);
         return undefined;
@@ -1373,9 +1430,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
           this.focusHelper.requestFocusOnId(codeElementId);
       // } else {
       //   if (tableId === TableId.rateTables)
-      //     this.router.navigate(['labor/ratetable', item.id]);
+      //     this.router.navigate(["labor/ratetable", item.id]);
       //   else if (tableId === TableId.blends)
-      //     this.router.navigate(['labor/blendedratetable', item.id]);
+      //     this.router.navigate(["labor/blendedratetable", item.id]);
       // }
 
       table.setEmptyState();  
@@ -1448,12 +1505,16 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       // TODO: this.labeqRateTableFacade.updateLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {
       // TODO: this.labeqBlendedRateTableFacade.updateLabEqBlendedRateTable(labEqItem as LabEqBlendedRateTableDto, patch);
+    } else if (tableId == TableId.databases) {
+      this.labEqDbsFacade.updateLabEqDb(labEqItem as LabEqDbDto, patch);
     }
   }
 
   addItemToService(row: LabEqItemRow) {
     row.labEqItem.lastModified = new Date();
     row.isNewItem = false;
+    this.refreshMoreMenuItems(row.tableId);
+    
     if ( ! row.id)
       row.id = FieldUtils.createGuidString();
 
@@ -1469,8 +1530,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     // TODO: this.labeqRateTableFacade.createLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {
     // TODO: this.labeqBlendedRateTableFacade.createLabEqBlendedRateTable(labEqItem as LabEqBlendedRateTableDto, patch);
-    }
-  }
+    } else if (tableId == TableId.databases) {
+      this.labEqDbsFacade.createLabEqDb(labEqItem as LabEqDbDto);
+    } 
+  }  
 
   databaseNameEditingComplete() {
     if (this.databaseNameLogic.hasChanges) {
@@ -1494,8 +1557,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
             this.labEqDbsFacade.createLabEqDb(this.labEqDbDto);
           } else {
             const patch = new JsonPatch();
-            patch.replace('/name', newName);
-            //patch.replace('/lastModified', this.labEqDbDto.lastModified);
+            patch.replace("/name", newName);
+            //patch.replace("/lastModified", this.labEqDbDto.lastModified);
             this.labEqDbsFacade.updateLabEqDb(this.labEqDbDto, patch);
             this.databaseNameLogic.value = newName;
           }
@@ -1504,20 +1567,22 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     }
   }
 
-  labEqDbCreationSuccess(createId: string) {
-    if (createId) {
-      const message = this.translation.translate('labeqdbs.createSuccessMessage');
-      this.showSnackbar(message, SnackbarEntryMessageType.Success);
+  labEqItemCreationSuccess(tableId: TableId, createId: string) {
+    let message = "";
+    if (createId && tableId === TableId.databases) {
+      message = this.translation.translate("labeqdbs.createSuccessMessage");
       this.labEqDbsFacade.clearCreatedLabEqDb();
-      if (createId != this.labEqDbDto.id) {
-        console.log("labEqDbCreationSuccess: ids don't match!")
-      }
+    } else if (createId && tableId === TableId.trades) {
+        this.labEqTradesFacade.clearCreatedLabEqTrade();
     }
+
+    if (message)
+      this.showSnackbar(message, SnackbarEntryMessageType.Success);
   }
 
-  labEqDbCreationFailure(error: any) {
+  labEqDbItemCreationFailure(tableId: TableId, error: any) {
     if (error) {
-      console.log("labEqDbCreationFailure: " + JSON.stringify(error));
+      console.log("labEqCreationFailure: " + JSON.stringify(error));
     }
   }
 
@@ -1555,6 +1620,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 }
 
 export enum TableId {
+  databases = "databases",
   trades = "trades",
   rateTables = "rateTables",
   crews = "crews",
@@ -1577,9 +1643,10 @@ export class LabEqDbTableDefinition {
   initialSortFieldName: string;
   hasCodeField: boolean;
   isVisible = true;
-  resizableDivHeight = LabEqDbTableDefinition.resizableDivHeightDefault;
-  resizableDivId: string;
-  resizableDiv: HTMLElement;
+  isResizable: boolean;
+  containerDivHeight: string;
+  containerDivId: string;
+  containerDiv: HTMLElement;
 
   selectedId?: string;
   isLoading = false;
@@ -1595,7 +1662,9 @@ export class LabEqDbTableDefinition {
 
   constructor (tableId: TableId, columnInfos: SimpleColumnInfo[], private translation: TranslocoService, snackbarService: SnackbarService) {
     this.id = tableId;
-    this.resizableDivId = tableId + "-div-resizable";
+    this.isResizable = tableId !== TableId.databases;
+    this.containerDivId = tableId + "-table-div-container";
+    this.containerDivHeight = this.isResizable ? LabEqDbTableDefinition.resizableDivHeightDefault : "900px";
     this.items = [];
     this.title = translation.translate("labeq." + tableId + ".title");
     this.titleForCreate = translation.translate("labeq." + tableId + ".titleForCreate");
@@ -1620,6 +1689,16 @@ export class LabEqDbTableDefinition {
         this.emptyStateData = undefined;
     }
   }
+
+  refreshMoreMenuItems() {
+    const row = this.selectedRow;
+    this.moreMenuItems.forEach(item => {
+    if (item.key === MoreKeys.Edit || item.key === MoreKeys.Duplicate)
+      item.disabled = ! row || row.isNewItem;
+    else if (item.key === MoreKeys.Delete)
+      item.disabled = ! row;
+    });
+  }  
 
   initializeFindState(findState: FindState) {
     findState.getRowCount = () => { 
@@ -1649,6 +1728,7 @@ export class LabEqDbTableDefinition {
 
     findState.textWasFound = (rowIndex: number, columnIndex: number) => { 
         this.selectedRow = this.items[rowIndex]; 
+        this.refreshMoreMenuItems();
     };
   }
 }

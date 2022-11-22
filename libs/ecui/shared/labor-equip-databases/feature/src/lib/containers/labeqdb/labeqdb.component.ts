@@ -204,6 +204,10 @@
 //     };
 //   }
 
+  //   if (found) {
+  //     this.selectedLabEqDbId = this.allLabEqDbs[index].id;
+  //   }
+  // }
 
 //   get haveAnyDatabases() {
 //     return this.allLabEqDbs && this.allLabEqDbs.length;
