@@ -390,7 +390,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
-        icon: 'drawings',
+        icon: 'icon-drawings.svg',
         isMatIcon: true,
         selected: false,
         featureName: this.twine_2DTO,
@@ -399,7 +399,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('takeoff.title'),
         link: this.graphicalTakeoffURL,
-        icon: 'takeoff',
+        icon: 'icon-takeoff.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
@@ -407,7 +407,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('settings'),
         link: this.settingsURL,
-        icon: 'settings',
+        icon: 'icon-settings.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',

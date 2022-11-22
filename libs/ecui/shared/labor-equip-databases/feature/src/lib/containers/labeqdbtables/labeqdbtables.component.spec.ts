@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabEqDbTablesComponent, LabEqDbTableDefinition, TableId } from './labeqdbtables.component';
 import { LabEqDbRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -24,6 +23,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
@@ -176,10 +176,7 @@ describe(LabEqDbTablesComponent.name, () => {
         BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
-        RouterTestingModule.withRoutes([
-          { path: 'labor/ratetable/1', component: LabEqRateTableComponent }
-        ]),
-        MatIconModule,
+        RouterTestingModule.withRoutes([{ path: 'labor/ratetable/1', component: LabEqRateTableComponent }]),
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -197,16 +194,7 @@ describe(LabEqDbTablesComponent.name, () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -38,15 +38,18 @@ import {
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
-import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
-import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from "@grapecity/wijmo.angular2.grid";
-import { FormatDatePipe } from "libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe";
-import { StateService } from "libs/ecui/shared/components/src/application-services/state.service";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
-import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
-import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  TradePieceListCheckBoxChange,
+  TradePieceListSidePanelComponent,
+} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
+import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 
 @Component({    selector: 'mat-icon',    template: '<span></span>'})
 class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
@@ -197,7 +200,6 @@ describe(LabEqRateTableComponent.name, () => {
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TwineSpreadsheetModule,
@@ -214,18 +216,10 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
-      ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+      ],
+    })
+      .compileComponents();
   }));
 
   beforeEach(() => {
