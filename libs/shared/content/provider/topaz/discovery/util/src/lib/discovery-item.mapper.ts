@@ -42,43 +42,45 @@ const determinePriceLaborDetail = (
   laborQuantity: number;
   priceLaborUnit: number;
 } => {
-  let unitPrice = 0;
-  let laborHours = 0;
-  let priceQuantity = 0;
-  let laborQuantity = 0;
-  let priceLaborUnit = 0;
+  let unitPrice: number;
+  let laborHours: number;
+  let priceQuantity: number;
+  let laborQuantity: number;
+  let priceLaborUnit: number;
 
-  const traserData = response.contributors.find((contributor) => contributor.provider === 'traser')?.data as TraserData;
+  if (response.contributors) {
+    const traserData = response.contributors?.find((contributor) => contributor.provider === 'traser')
+      ?.data as TraserData;
 
-  if (traserData) {
-    unitPrice = traserData.column3Price as number;
-    priceQuantity = traserData.uomQuantity as number;
-  }
+    if (traserData) {
+      unitPrice = traserData.column3Price as number;
+      priceQuantity = traserData.uomQuantity as number;
+    }
 
-  const accubidData = response.contributors.find((contributor) => contributor.provider === 'accubid')
-    ?.data as AccubidData;
+    const accubidData = response?.contributors?.find((contributor) => contributor.provider === 'accubid')
+      ?.data as AccubidData;
 
-  if (accubidData) {
-    laborHours = accubidData.accubidLabor as number;
-    laborQuantity = accubidData.uomQuantity as number;
-  }
+    if (accubidData) {
+      laborHours = accubidData.accubidLabor as number;
+      laborQuantity = accubidData.uomQuantity as number;
+    }
 
-  if (!isSplitPriceLaborEnabled) {
-    if (priceQuantity > 0 && laborQuantity > 0) {
-      if (priceQuantity > laborQuantity) {
-        laborHours = laborHours * (priceQuantity / laborQuantity);
+    if (!isSplitPriceLaborEnabled) {
+      if (priceQuantity > 0 && laborQuantity > 0) {
+        if (priceQuantity > laborQuantity) {
+          laborHours = laborHours * (priceQuantity / laborQuantity);
+          priceLaborUnit = priceQuantity;
+        } else {
+          unitPrice = unitPrice * (laborQuantity / priceQuantity);
+          priceLaborUnit = laborQuantity;
+        }
+      } else if (priceQuantity > 0) {
         priceLaborUnit = priceQuantity;
       } else {
-        unitPrice = unitPrice * (laborQuantity / priceQuantity);
         priceLaborUnit = laborQuantity;
       }
-    } else if (priceQuantity > 0) {
-      priceLaborUnit = priceQuantity;
-    } else {
-      priceLaborUnit = laborQuantity;
     }
   }
-
   return {
     unitPrice,
     laborHours,
@@ -90,13 +92,13 @@ const determinePriceLaborDetail = (
 
 const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   const sources = [];
-  if(response.references.internalSources?.find(src => src === "BuildingData") != undefined) {
-    sources.push("buildingData");
+  if (response.references.internalSources?.find((src) => src === 'BuildingData') != undefined) {
+    sources.push('buildingData');
   }
-  if(response.contributors?.find(cont => cont.provider === "materia") != undefined) {
-    sources.push("materia");
+  if (response.contributors?.find((cont) => cont.provider === 'materia') != undefined) {
+    sources.push('materia');
   }
   return sources;
-}
+};
 
 export const discoveryItemMapper = { mapToDiscoveryItem, determinePriceLaborDetail, componentSize };
