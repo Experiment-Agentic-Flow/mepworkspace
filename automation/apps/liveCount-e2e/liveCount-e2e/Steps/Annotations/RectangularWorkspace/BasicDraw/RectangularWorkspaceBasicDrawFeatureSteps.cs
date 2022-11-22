@@ -212,7 +212,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       }
       else
       {
-        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1 : 1000");
+        DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters("Custom Rect WS", "1 : 2500");
       }
     }
 

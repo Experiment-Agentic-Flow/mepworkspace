@@ -28,12 +28,12 @@ import {
   SpinnerComponent,
   BsSimpleModalComponent,
   TextInputErrorComponent,
-  MoreMenuComponent
+  MoreMenuComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { MockMatIconComponent } from '../../components/cost-type-row/cost-type-row.component.spec';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 
@@ -89,12 +89,12 @@ describe('CostTypeTableComponent', () => {
       duplicateCostType: () => {},
       restoreCostType: () => {},
       clearDuplicatedCostType: () => {},
-      clearCreatedCostType: () => {}
+      clearCreatedCostType: () => {},
     };
 
     const snackBarServiceStub = <any>{
       show() {},
-      clearEntry() {}
+      clearEntry() {},
     };
 
     const navigationFacadeStub = {
@@ -104,7 +104,18 @@ describe('CostTypeTableComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [CostTypeTableComponent, CostTypeRowComponent, PrimaryButtonComponent, BreadcrumbComponent, ComboTitleComponent, SpinnerComponent, BsSimpleModalComponent, TextInputComponent, TextInputErrorComponent, MockComponent(MoreMenuComponent) ],
+      declarations: [
+        CostTypeTableComponent,
+        CostTypeRowComponent,
+        PrimaryButtonComponent,
+        BreadcrumbComponent,
+        ComboTitleComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        MockComponent(MoreMenuComponent),
+      ],
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
@@ -113,7 +124,7 @@ describe('CostTypeTableComponent', () => {
         HttpClientModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -121,18 +132,20 @@ describe('CostTypeTableComponent', () => {
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
-      ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+      ],
+    })
+      .overrideModule(MatIconModule, {
+        remove: {
+          declarations: [MatIcon],
+          exports: [MatIcon],
+        },
+        add: {
           declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+          exports: [MockMatIconComponent],
+        },
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -240,7 +253,7 @@ describe('CostTypeTableComponent', () => {
     costType.displayNameGrossTotal = 'Gross Total';
     allCostTypeDtos.push(costType);
 
-    allCostTypes = allCostTypeDtos.map(costTypeDto => {
+    allCostTypes = allCostTypeDtos.map((costTypeDto) => {
       const costTypeVM = new CostTypeVM();
       costTypeVM.isDeleted = false;
       costTypeVM.loadFromDto(costTypeDto);
@@ -248,7 +261,7 @@ describe('CostTypeTableComponent', () => {
     });
 
     component.allCostTypes = [];
-    allCostTypeDtos.forEach(dto=>{
+    allCostTypeDtos.forEach((dto) => {
       const costTypeVM = new CostTypeVM();
       costTypeVM.isDeleted = false;
       costTypeVM.loadFromDto(dto);
@@ -259,8 +272,8 @@ describe('CostTypeTableComponent', () => {
     allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     allCostTypes[0].nameInput.input = {
       nativeElement: {
-        focus: () => {}
-      }
+        focus: () => {},
+      },
     };
 
     // const newCostType = new EditingCostTypeRow();
@@ -280,8 +293,8 @@ describe('CostTypeTableComponent', () => {
   });
 
   it('else part for saveCostTypeOrder', () => {
-    component.saveCostTypeOrder = undefined
-    component.dropRow({currentIndex: 1, previousIndex: 0} as CdkDragDrop<any[]>);
+    component.saveCostTypeOrder = undefined;
+    component.dropRow({ currentIndex: 1, previousIndex: 0 } as CdkDragDrop<any[]>);
     expect(component.allCostTypes.length).toBe(0);
   });
 
@@ -290,26 +303,25 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes = allCostTypesOverride;
 
     let savesave = component.saveCostTypeOrder;
-    
 
-    let nonDeleted = allCostTypes.filter(row => !row.costType.isDeleted);
-    component.saveCostTypeOrder(nonDeleted[0],1) ;
+    let nonDeleted = allCostTypes.filter((row) => !row.costType.isDeleted);
+    component.saveCostTypeOrder(nonDeleted[0], 1);
     expect(component.allCostTypes.length).toBe(3);
     expect(nonDeleted.length).toBe(3);
 
-    expect(component.allCostTypes[0].costType.name).toBe("Labor");
+    expect(component.allCostTypes[0].costType.name).toBe('Labor');
     expect(component.allCostTypes[0].costType.order).toBe(1);
-    expect(component.allCostTypes[1].costType.name).toBe("Equipment");
+    expect(component.allCostTypes[1].costType.name).toBe('Equipment');
     expect(component.allCostTypes[1].costType.order).toBe(2);
-    expect(component.allCostTypes[2].costType.name).toBe("Material");
+    expect(component.allCostTypes[2].costType.name).toBe('Material');
     expect(component.allCostTypes[2].costType.order).toBe(3);
 
     // move Labor down from top
-    component.dropRow({currentIndex: 1, previousIndex: 0} as CdkDragDrop<any[]>);
-    expect(component.allCostTypes[0].costType.name).toBe("Equipment");
-    expect(component.allCostTypes[1].costType.name).toBe("Labor");
+    component.dropRow({ currentIndex: 1, previousIndex: 0 } as CdkDragDrop<any[]>);
+    expect(component.allCostTypes[0].costType.name).toBe('Equipment');
+    expect(component.allCostTypes[1].costType.name).toBe('Labor');
     expect(component.allCostTypes[1].costType.order).toBe(2);
-    expect(component.allCostTypes[2].costType.name).toBe("Material");
+    expect(component.allCostTypes[2].costType.name).toBe('Material');
 
     // TODO: fix these tests:
 
@@ -338,9 +350,8 @@ describe('CostTypeTableComponent', () => {
 
     component.allCostTypes = saveall;
     component.saveCostTypeOrder = savesave;
-    component.dropRow({currentIndex: 1, previousIndex: 1} as CdkDragDrop<any[]>);
+    component.dropRow({ currentIndex: 1, previousIndex: 1 } as CdkDragDrop<any[]>);
     expect(component.allCostTypes.length).toBe(0);
-    
   });
 
   it('should show the snackbar', () => {
@@ -352,7 +363,7 @@ describe('CostTypeTableComponent', () => {
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
 
-    const data = allCostTypes.find(ct => ct.costType.id === '1');
+    const data = allCostTypes.find((ct) => ct.costType.id === '1');
     component.showSnackbar(
       'CostTypeComponent_CostTypeDeleted',
       SnackbarEntryMessageType.Success,
@@ -365,7 +376,7 @@ describe('CostTypeTableComponent', () => {
 
   it('disableRowsExceptEditRow', () => {
     component.allCostTypes = allCostTypes;
-    const newData = allCostTypes.find(ct => ct.costType.id === '2');
+    const newData = allCostTypes.find((ct) => ct.costType.id === '2');
     component.disableRowsExceptEditRow(newData.costType);
     fixture.detectChanges();
     expect(newData).toBeTruthy();
@@ -373,7 +384,7 @@ describe('CostTypeTableComponent', () => {
 
   it('should restore cost type row on undo in the snackbar', () => {
     component.allCostTypes = allCostTypes;
-    const newData = allCostTypes.find(ct => ct.costType.id === '3');
+    const newData = allCostTypes.find((ct) => ct.costType.id === '3');
 
     const costTypeFacade = TestBed.inject(CosttypesFacade);
     const spy = spyOn(costTypeFacade, 'restoreCostType');
@@ -391,7 +402,7 @@ describe('CostTypeTableComponent', () => {
   });
 
   it('onNewRowDelete', () => {
-    const data = allCostTypes.find(ct => ct.costType.id === '2');
+    const data = allCostTypes.find((ct) => ct.costType.id === '2');
     component.onNewRowDelete(data);
     expect(allCostTypes).toBeTruthy();
   });
@@ -488,7 +499,9 @@ describe('CostTypeTableComponent', () => {
   it('should check ngOnInit calls - getUpdated$', () => {
     component.allCostTypes = allCostTypes;
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOnProperty(costTypesFacade, 'getUpdated$', 'get').and.returnValue(of(component.allCostTypes[0]) as any);
+    const spy = spyOnProperty(costTypesFacade, 'getUpdated$', 'get').and.returnValue(
+      of(component.allCostTypes[0]) as any
+    );
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -519,15 +532,15 @@ describe('CostTypeTableComponent', () => {
     const costTypesFacade = TestBed.inject(CosttypesFacade);
     const deletedCostType = spyOnProperty(costTypesFacade, 'deletedCostType$', 'get');
     deletedCostType.and.returnValue(of('1') as any);
-    const costType = component.allCostTypes.find(costType => costType.costType.id === '1');
+    const costType = component.allCostTypes.find((costType) => costType.costType.id === '1');
     costType.isMoreClicked = true;
     const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
-    const spy = spyOn(component,'showSnackbar');
+    const spy = spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
     expect(spy).toHaveBeenCalled();
-    expect(component.costTypeIndex).toBe(0)
+    expect(component.costTypeIndex).toBe(0);
 
     costType.isMoreClicked = false;
     component.ngOnInit();
@@ -559,7 +572,9 @@ describe('CostTypeTableComponent', () => {
   it('else part - should check ngOnInit calls - restoredCostType$', () => {
     component.allCostTypes = [];
     const costTypesFacade = TestBed.inject(CosttypesFacade);
-    const spy = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(of(allCostTypeDtos[0]) as any);
+    const spy = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(
+      of(allCostTypeDtos[0]) as any
+    );
     component.ngOnInit();
     expect(component.allCostTypes.length).toBe(1);
 
@@ -590,14 +605,14 @@ describe('CostTypeTableComponent', () => {
     const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     allCostTypes[0].nameInput.input = {
-      nativeElement: {}
+      nativeElement: {},
     };
     allCostTypeService.and.returnValue(of(allCostTypes) as any);
     component.ngOnInit();
     expect(component.duplicatedCostTypeId).toBe('2');
   });
 
-  it('should cover showSpaceOnNewRowError',()=>{
+  it('should cover showSpaceOnNewRowError', () => {
     component.showSpace = false;
     component.allCostTypes = allCostTypes;
     component.allCostTypes[component.allCostTypes.length - 1].divCostTypeRow = undefined;
@@ -608,21 +623,21 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes[component.allCostTypes.length - 1].divCostTypeRow = {} as HTMLElement;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
-  })
-  it('should cover else part for showSpaceOnNewRowError',()=>{
+  });
+  it('should cover else part for showSpaceOnNewRowError', () => {
     component.showSpaceOnNewRowError(false);
     expect(component.showSpace).toBeFalsy();
   });
 
-  it("on draging a row item, the preview width should be appropriate",()=>{
+  it('on draging a row item, the preview width should be appropriate', () => {
     const elem = document.createElement('div');
     document.querySelector = jasmine.createSpy('cdk-elemspy').and.returnValue(elem);
     component.isLeftMenuExpand = false;
     component.cdkDragStarted(null);
-    expect(elem.classList.contains("side-panel-collapse")).toBeTruthy();
+    expect(elem.classList.contains('side-panel-collapse')).toBeTruthy();
 
     component.isLeftMenuExpand = true;
     component.cdkDragStarted(null);
-    expect(elem.classList.contains("side-panel-open")).toBeTruthy();
-  })
+    expect(elem.classList.contains('side-panel-open')).toBeTruthy();
+  });
 });
