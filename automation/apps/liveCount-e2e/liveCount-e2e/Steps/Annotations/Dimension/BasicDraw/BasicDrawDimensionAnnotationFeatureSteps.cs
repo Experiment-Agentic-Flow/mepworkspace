@@ -185,8 +185,8 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"the estimator validates the dimension annotation drawn wit hpolar mode on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWitHpolarModeOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());

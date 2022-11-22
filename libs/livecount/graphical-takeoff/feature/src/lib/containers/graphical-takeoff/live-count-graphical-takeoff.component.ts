@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -65,14 +65,16 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.navigationFacade.setIsSidebarShown(false);
   }
 
-  onDeactivateDrawingCompareMode(event : {success?: boolean,message: string}): void {
+  onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
-    
+
     //If message is null then the user pressed cancel, so no error required
     if (event?.message) {
-      event.success ? this.toastService.success(event.message, null, 5000) : this.toastService.error(event.message, null, 5000);
+      event.success
+        ? this.toastService.success(event.message, null, 5000)
+        : this.toastService.error(event.message, null, 5000);
     }
     this.onToggleSpinner(false);
   }

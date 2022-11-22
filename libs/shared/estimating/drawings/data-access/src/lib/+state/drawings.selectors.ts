@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
@@ -86,7 +86,19 @@ const getActiveDrawingScale = createSelector(getSelectedDrawings, getAllScales, 
   return result ? Object.assign({}, result) : undefined;
 });
 
-const getAllCalibratedDrawingScales = createSelector(getAllScales, (state) => state.filter((x) => x.scaleType === 0));
+const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
+  const calibratedScales = [];
+  state.drawingsList.forEach((drawing) => {
+    if (
+      drawing.scale?.scaleType === ScaleType.Calibrated &&
+      !calibratedScales.some((cs) => cs.id === drawing.scaleId)
+    ) {
+      calibratedScales.push(drawing.scale);
+    }
+  });
+
+  return [...calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)];
+});
 
 const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {
   const result = scales.find((it) => it['id'] === id);

@@ -9,6 +9,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-landing-page',
@@ -26,7 +27,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
@@ -56,6 +58,20 @@ export class LandingPageComponent implements OnInit, OnDestroy {
           count === 1
             ? `${count} ${this.transloco.translate('procurementProjects.bom')}`
             : `${count} ${this.transloco.translate('procurementProjects.boms')}`;
+      });
+
+      this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+        this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
+      });
+
+      this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
+        if(orderSummaries?.totalItems === undefined){
+          this.ordersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.orders')}`
+        } else {
+          this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
+          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.order')}`
+          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.orders')}`;
+        }
       });
   }
 

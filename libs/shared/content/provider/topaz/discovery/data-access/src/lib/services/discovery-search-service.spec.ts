@@ -4,6 +4,7 @@ import {
   DiscoveryItemViewModel,
   DiscoveryItemResponse,
   DiscoverySearchFilter,
+  DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
@@ -19,7 +20,7 @@ describe('DiscoverySearchService', () => {
     mockDiscoveryItemResponse = {
       componentId: 'foo1',
       componentName: 'big hammer',
-      references: { upcCode: '', catalogNumber: 'abc1',  internalSources:['BuildingData']},
+      references: { upcCode: '', catalogNumber: 'abc1', internalSources: ['BuildingData'] },
       attributes: { material: 'spam spam bacon eggs', measureType: 'spam spam bacon eggs and spam', units: '' },
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       contributors: [
@@ -85,7 +86,7 @@ describe('DiscoverySearchService', () => {
       materialName: 'spam spam bacon eggs',
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       currency: 'USD',
-      modelSources:[]
+      modelSources: [],
     };
 
     TestBed.configureTestingModule({
@@ -162,6 +163,31 @@ describe('DiscoverySearchService', () => {
       const expectedURL = `${config.topazDiscoveryURI}/componentSearches?pageNumber=1&pageSize=100`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
+      testRequest.flush(expectedResult);
+
+      expect(emits[0]).toEqual(expectedResult);
+      expect(testRequest.request.url).toEqual(expectedURL);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(searchOptions);
+    });
+  });
+
+  describe('getResultFilters()', () => {
+    it('should send request to get item details', () => {
+      const config = TestBed.inject(DiscoveryDataAccessConfig);
+      config.topazDiscoveryURI = 'https://discoveryURI';
+      const subject = TestBed.inject(DiscoverySearchService);
+      const emits = [];
+      const searchOptions = {
+        filters: [{ property: 'itemType', values: ['cable'] }],
+        search: { mode: 'end', text: 'steel' },
+      };
+      subject.getResultFilters(['itemType'], searchOptions).subscribe((details) => emits.push(details));
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const expectedURL = `${config.topazDiscoveryURI}/componentFilters?fields=${['itemType']}`;
+      const testRequest = httpTestingController.expectOne(expectedURL);
+      const expectedResult = {} as DiscoveryResultFilterResponse;
       testRequest.flush(expectedResult);
 
       expect(emits[0]).toEqual(expectedResult);

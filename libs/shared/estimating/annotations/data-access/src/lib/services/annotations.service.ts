@@ -32,12 +32,17 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
 
-  updateLinkedViewAnnotation(annotationGroup: AnnotationGroup,viewport: TransformMatrix): Observable<AnnotationGroup[]> {
+  updateLinkedViewAnnotation(
+    annotationGroup: AnnotationGroup,
+    viewport: TransformMatrix
+  ): Observable<AnnotationGroup[]> {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));
-    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update', {annotationGroup,viewport});
+    return this.httpClient.post<AnnotationGroup[]>(
+      this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update',
+      { annotationGroup, viewport }
+    );
   }
-
 
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
@@ -150,8 +155,21 @@ export class AnnotationsService {
       params = params.append('GroupTypes', groupType);
     });
 
-    return this.httpClient.get<AnnotationGroup[]>(`${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`, {
-      params,
+    return this.httpClient.get<AnnotationGroup[]>(
+      `${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`,
+      {
+        params,
+      }
+    );
+  }
+
+  getMeasurementReportData(drawingId: string) {
+    const body = {
+      drawingId: drawingId,
+    };
+
+    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
+      responseType: 'blob',
     });
   }
 }

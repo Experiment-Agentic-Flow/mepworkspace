@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterState,
@@ -73,7 +73,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -120,6 +120,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
+  let annotationsService: AnnotationsService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -357,6 +358,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
+    annotationsService = <any>{
+      getMeasurementReportData() {}
+    }
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -409,6 +414,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationsService, useFactory: () => annotationsService }
       ],
     }).compileComponents();
 
@@ -1417,8 +1423,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should call console.log when the command is measurementSummary`, () => {
-        const consoleSpy = spyOn(console, 'log');
+      it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+        const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        fakeBlob['lastModifiedDate'] = '';
+        fakeBlob['name'] = 'filename';
+
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
@@ -1426,8 +1436,42 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(consoleSpy).toHaveBeenCalledTimes(1);
-        expect(consoleSpy).toHaveBeenCalledWith('Measurement summary launched');
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('fileName');
+      });
+
+      it('should show success toaster when requesting the measurement summary and there are no errors', () => {
+        const fakeBlob = new Blob(['TestData'], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+        fakeBlob['lastModifiedDate'] = '';
+        fakeBlob['name'] = 'filename';
+
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(
+          of(<Blob>fakeBlob)
+        );
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.completeMsg');
+      });
+
+      it('should show error toast when requesting measurement summary and service throws an error', () => {
+        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(throwError(null));
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.measurementSummary,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
+        expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.errorNotification');
       });
 
       describe('toggleAddersAndElevations command', () => {
