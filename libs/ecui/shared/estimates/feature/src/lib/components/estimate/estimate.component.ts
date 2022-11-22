@@ -2275,9 +2275,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
         this.stateService.saveUserSettings(this.userAppData.toDto());
         break;
-      case ViewInfoOperations.Default:
-        this.viewInfoLoader.setDefaultViewId(view.id);
-        break;
       default:
         this.viewPopup.init(op, view, this.views);
         this.viewModal.show();
