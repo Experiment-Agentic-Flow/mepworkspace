@@ -201,7 +201,7 @@ describe('EditFormulaComponent', () => {
     expect(component.formula.variables.length).toBe(2);
 
     //select variable1
-    component.onVariableRowClick(component.formula.variables[0]);
+    component.onVariableRowClick({row: component.formula.variables[0]});
     expect(component.formula.variables[0] === component.selectedVariable).toBeTruthy();
 
     //change variable1 name
@@ -210,7 +210,7 @@ describe('EditFormulaComponent', () => {
     expect(component.formula.variables[0].name).toBe("test");
 
     //select variable2
-    component.onVariableRowClick(component.formula.variables[1]);
+    component.onVariableRowClick({row: component.formula.variables[1]});
     expect(component.formula.variables[1] === component.selectedVariable).toBeTruthy();
 
     //change variable2 name
@@ -219,7 +219,7 @@ describe('EditFormulaComponent', () => {
     expect(component.formula.variables[1].name).toBe("test2");
 
     //select variable1
-    component.onVariableRowClick(component.formula.variables[0]);
+    component.onVariableRowClick({row: component.formula.variables[0]});
     expect(component.formula.variables[0] === component.selectedVariable).toBeTruthy();
 
     //change variable1 unit
