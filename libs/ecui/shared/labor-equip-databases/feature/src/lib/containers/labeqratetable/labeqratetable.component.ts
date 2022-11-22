@@ -61,7 +61,7 @@ import { SelectionCellRange, ViewSelection } from "libs/ecui/ui-common/src/lib/c
 import { ModalAdapter } from "libs/ecui/ui-common/src/lib/components/modals/modal-adapter";
 import { HostListener } from "@angular/core";
 import { SelectDialogComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component";
-//import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { TablePopupComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component";
 import { StateService } from "libs/ecui/shared/estimates/feature/src/lib/application-services/state.service";

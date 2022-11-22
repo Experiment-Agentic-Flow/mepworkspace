@@ -24,7 +24,6 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
@@ -102,7 +101,7 @@ describe(LabEqDbTablesComponent.name, () => {
       duplicateLabEqTrade: () => {},
       restoreLabEqTrade: () => {},
       clearDuplicatedLabEqTrade: () => {},
-      clearCreatedLabEqTrades: () => {}
+      clearCreatedLabEqTrade: () => {}
     };
 
     const labEqDbsFacadeStub = <any>{
@@ -790,11 +789,11 @@ describe(LabEqDbTablesComponent.name, () => {
       component.invokeCommandOnRow({row: row1, menuItem: ""});
       });
   
-      it('should duplicateLabEqItem', () => {
+      it('should duplicateLabEqItemRow', () => {
         const table = component.getTable(TableId.rateTables);
         table.items = rateTables.map(rt => new LabEqItemRow(TableId.rateTables, rt, true));
         let row0 = table.items[0];
-        component.duplicateLabEqItem(row0);
+        component.duplicateLabEqItemRow(row0);
       });
   
       it('should createColumnInfos', () => {
@@ -1009,7 +1008,7 @@ describe(LabEqDbTablesComponent.name, () => {
     it("resizeObserverCallback", () => {
       let tableTrades = component.getTable(TableId.trades);      
       if ( ! tableTrades.containerDiv) {
-        tableTrades.containerDiv = new HTMLElement();
+        tableTrades.containerDiv = document.createElement("div");
         tableTrades.containerDiv.id = tableTrades.containerDivId;
       }
 
@@ -1034,8 +1033,8 @@ describe(LabEqDbTablesComponent.name, () => {
     });    
 
     it("labEqDbCreationSuccess", () => {
-      component.labEqDbCreationSuccess("");
-      component.labEqDbCreationSuccess("1");
+      component.labEqItemCreationSuccess(TableId.trades, "");
+      component.labEqItemCreationSuccess(TableId.trades, "1");
     });    
 
     it("cardCheckBoxClicked", () => {
