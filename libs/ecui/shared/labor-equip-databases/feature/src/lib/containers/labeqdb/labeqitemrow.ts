@@ -20,9 +20,6 @@ export class LabEqItemRow {
     
     if (this.isNewItem && ! labeqItem.id)
       labeqItem.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
- 
-    if (labeqItem.code == undefined)
-      labeqItem.code = "";
 
     if (labeqItem.name == undefined)
       labeqItem.name = "";

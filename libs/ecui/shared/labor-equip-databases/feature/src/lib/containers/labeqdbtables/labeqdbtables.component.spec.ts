@@ -31,8 +31,13 @@ import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.compon
 import { LabEqItemRow } from "../labeqdb/labeqitemrow";
 import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
+import { Component, Input } from "@angular/core";
 
-fdescribe(LabEqDbTablesComponent.name, () => {
+@Component({    selector: 'mat-icon',    template: '<span></span>'})
+class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
+
+
+describe(LabEqDbTablesComponent.name, () => {
   let component: LabEqDbTablesComponent;
   let fixture: ComponentFixture<LabEqDbTablesComponent>;
   let rateTables: LabEqRateTableDto[];
@@ -57,13 +62,16 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       get loaded$() {
         return of(true);
       },
-      get restoredLabEqTrades$() {
+      get error$() {
+        return of({});
+      },      
+      get restoredLabEqTrade$() {
         return of(undefined);
       },
-      get deletedLabEqTrades$() {
+      get deletedLabEqTrade$() {
         return of(undefined);
       },
-      get duplicatedLabEqTradesId$() {
+      get duplicatedLabEqTradeId$() {
         return of("");
       },
       get updateError$() {
@@ -78,7 +86,7 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       get getUpdated$() {
         return of(undefined);
       },
-      get getDuplicatedLabEqTrades$() {
+      get getDuplicatedLabEqTrade$() {
         return of(undefined);
       },
       get restoredLabEqTradeId$() {
@@ -103,6 +111,9 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       },
       get loaded$() {
         return of(true);
+      },
+      get error$() {
+        return of({});
       },
       get restoredLabEqDb$() {
         return of(undefined);
@@ -722,13 +733,13 @@ fdescribe(LabEqDbTablesComponent.name, () => {
   */
 
   
-    it('should create', () => {
+    it('should create tables', () => {
       expect(component).toBeTruthy();
   
       const rateTable = rateTables[0];
       let row = new LabEqItemRow(TableId.rateTables, rateTable, true);
       expect(row.id).toBe(rateTable.id);
-      expect(row.code).toBe("");
+      expect(row.code).toBeFalsy();
       expect(row.name).toBe(rateTable.name);
       expect(row.lastModified).toBe(rateTable.lastModified);
   
@@ -772,6 +783,7 @@ fdescribe(LabEqDbTablesComponent.name, () => {
   
       // coverage
       component.invokeCommandOnRow(undefined);
+      component.invokeCommandOnRow({row: row1, menuItem: MoreKeys.Duplicate});
       component.invokeCommandOnRow({row: row1, menuItem: MoreKeys.Delete});
       component.invokeCommandOnRow({row: row1, menuItem: MoreKeys.Up});
       component.invokeCommandOnRow({row: row1, menuItem: MoreKeys.Down});
@@ -844,6 +856,13 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       component.patchToFacade(row0.labEqItem, row0.tableId, new JsonPatch());
     });
 
+    it('should patchToFacade', () => {
+      component.tables.forEach(table => {
+        table.items = rateTables.map(item => new LabEqItemRow(table.id, item, true));
+        const row0 = table.items[0];
+        component.patchToFacade(row0.labEqItem, row0.tableId, new JsonPatch());
+      });
+    });
 
     it('should onTextEditChanged - name but no code', () => {
       let table = component.getTable(TableId.trades);      
@@ -915,6 +934,8 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       component.editLabEqItemRow(row0);
       row0 = new LabEqItemRow(TableId.blends, component.createLabEqItemDto(TableId.blends));
       component.editLabEqItemRow(row0);
+      row0 = new LabEqItemRow(TableId.databases, component.createLabEqItemDto(TableId.databases));
+      component.editLabEqItemRow(row0);
     });
   
     it("should setEmptyState", () => {
@@ -961,7 +982,7 @@ fdescribe(LabEqDbTablesComponent.name, () => {
       component.loadUserSettings();
       settings.page.tableHeights[TableId.trades] = "1px";
       component.loadUserSettings();
-      expect(tableTrades.resizableDivHeight).toBe("1px");
+      expect(tableTrades.containerDivHeight).toBe("1px");
 
       expect(tableTrades.isVisible).toBe(false);
     });
@@ -987,15 +1008,15 @@ fdescribe(LabEqDbTablesComponent.name, () => {
 
     it("resizeObserverCallback", () => {
       let tableTrades = component.getTable(TableId.trades);      
-      if ( ! tableTrades.resizableDiv) {
-        tableTrades.resizableDiv = new HTMLElement();
-        tableTrades.resizableDiv.id = tableTrades.resizableDivId;
+      if ( ! tableTrades.containerDiv) {
+        tableTrades.containerDiv = new HTMLElement();
+        tableTrades.containerDiv.id = tableTrades.containerDivId;
       }
 
-      let entry = {target: tableTrades.resizableDiv } as unknown as ResizeObserverEntry;
+      let entry = {target: tableTrades.containerDiv } as unknown as ResizeObserverEntry;
       let entries: ResizeObserverEntry[] = [entry];
       component.resizeObserverCallback(entries);
-      tableTrades.resizableDiv.style.height = "1000px"; 
+      tableTrades.containerDiv.style.height = "1000px"; 
       component.resizeObserverCallback(entries);
     });    
 
@@ -1020,6 +1041,9 @@ fdescribe(LabEqDbTablesComponent.name, () => {
     it("cardCheckBoxClicked", () => {
       component.cardCheckBoxClicked(TableId.rateTables);
       component.cardCheckBoxClicked("");
+      component.isCardChecked(TableId.rateTables);
+      component.isCardChecked("");
+      
     });    
     
     it("onTableKey", () => {

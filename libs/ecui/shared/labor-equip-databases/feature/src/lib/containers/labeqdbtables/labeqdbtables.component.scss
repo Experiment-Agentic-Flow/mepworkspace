@@ -13,6 +13,12 @@
   font-weight: 600;
 }
 
+.table-card-fullscreen {
+  overflow: hidden;
+  min-height: 900px;
+}
+
+
 .table-card {
   resize: vertical;
   overflow: hidden;
