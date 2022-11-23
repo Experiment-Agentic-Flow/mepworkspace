@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

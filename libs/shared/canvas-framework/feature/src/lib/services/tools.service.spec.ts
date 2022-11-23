@@ -593,6 +593,11 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.measurementSummary);
     });
+
+    it('should include drawing compare tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
+    });
   });
 
   describe('getTextEditableObjectTypes()', () => {

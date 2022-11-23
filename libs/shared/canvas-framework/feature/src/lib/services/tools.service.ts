@@ -610,6 +610,7 @@ export class ToolsService implements OnDestroy {
     if (this.isMeasurementSummary) {
       tools.push(this.toolsProvider.measurementSummary);
     }
+    tools.push(this.toolsProvider.downloadActiveDrawing);
     return tools;
   }
 

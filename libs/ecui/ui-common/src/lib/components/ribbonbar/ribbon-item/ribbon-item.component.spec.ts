@@ -1,6 +1,5 @@
 import { Type } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { UiCommonModule } from '../../../ui-common.module';
 import { EsRibbonCommandTypes, RibbonButtonCommand } from '../ribbon-commands';
 import { RibbonItemComponent } from './ribbon-item.component';
@@ -11,7 +10,7 @@ describe(RibbonItemComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+      imports: [UiCommonModule],
       declarations: []
     }).compileComponents();
   }));

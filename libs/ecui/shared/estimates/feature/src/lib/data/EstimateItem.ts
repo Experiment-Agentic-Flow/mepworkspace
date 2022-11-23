@@ -2430,6 +2430,8 @@ export class EstimateItem extends EstimateItemBase {
 
         if (this.costItemsByCode || newItem.costItemsByCode) {
             const costItemCodes = {};
+            const defaultCostItem = CostItem.defaultRecord();
+
             Object.assign(costItemCodes, this.costItemsByCode ?? {});
             Object.assign(costItemCodes, newItem.costItemsByCode ?? {});
             
@@ -2443,8 +2445,8 @@ export class EstimateItem extends EstimateItemBase {
                   propNames.forEach(propName => {
                       if (propName != CostItem.nameof("id") && propName != CostItem.nameof("grossTotal") && propName != CostItem.nameof("grossUnitCost")) {
                         const fieldNameCostItem = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), costTypeCode, propName);
-                        const oldValue = oldCostItem ? oldCostItem.getFieldValue(propName) : undefined;
-                        const newValue = newCostItem ? newCostItem.getFieldValue(propName) : undefined;
+                        const oldValue = oldCostItem ? oldCostItem.getFieldValue(propName) : defaultCostItem[propName];
+                        const newValue = newCostItem ? newCostItem.getFieldValue(propName) : defaultCostItem[propName];
                         if (this.valuesDifferDefaultUndefined(oldValue, newValue)) {
                             trackableChangeUpdate.addFieldChange(fieldNameCostItem, oldValue, newValue);
                         }

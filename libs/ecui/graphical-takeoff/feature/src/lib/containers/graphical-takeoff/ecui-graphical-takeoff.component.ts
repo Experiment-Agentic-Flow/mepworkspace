@@ -12,6 +12,8 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -22,6 +24,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
+  @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
 
   selectedEstimateItem: EstimateItem;
@@ -31,7 +34,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
     private canvasManager: CanvasManager,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private translation: TranslocoService,
   ) {}
 
   ngOnInit(): void {
@@ -95,5 +99,27 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  isInvalidLink(isInvalid: boolean) {
+    if (isInvalid) {
+      this.showOkModal(this.annotationCantLinkModal)
+    }
+  }
+
+  showOkModal(modal: BsSimpleModalComponent) {
+    if (modal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = this.translation.translate("canvasSidePanel.cantLinkAnnotationTitle");
+      data.paragraphs = [this.translation.translate("canvasSidePanel.cantLinkAnnotationDescription")];
+
+      data.okText = this.translation.translate('ok');
+
+      modal.init(data);
+      modal.show();
+    }
   }
 }

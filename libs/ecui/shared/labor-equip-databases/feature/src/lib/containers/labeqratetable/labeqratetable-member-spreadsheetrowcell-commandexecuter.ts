@@ -55,8 +55,8 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     if (!this.queryFilldown(undefined)) {
       return false;
     }
-
-    // TODO
+    
+    this.viewState.filldown();
 
     return true;
   }
@@ -76,9 +76,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     if (this.queryDelete(undefined, arg)) {
       const selection = this.viewState.getSelection();
 
-      if (selection.isRowSelection) {
-        // NOPE
-      } else {
+      if (selection.isSingleCell) {
         // TODO
       }
     }
@@ -89,9 +87,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   public queryDelete(state: CommandState | undefined, arg?: any): boolean {
     let canDelete = false;
     const selection = this.viewState.getSelection();
-    if (selection.isRowSelection) {
-      canDelete = false
-    } else if (selection.isSingleCell) {
+    if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
       if (!cells || !cells.length || !cells[0]) {
@@ -116,9 +112,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     let canCut = false;
     const selection = this.viewState.getSelection();
 
-    if (selection.isRowSelection) {
-      canCut = false;
-    } else if (selection.isSingleCell) {
+    if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
       if (!cells || !cells.length || !cells[0]) return canCut;
@@ -144,8 +138,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     let actionCompleted = false;
     const selection = this.viewState.getSelection();
 
-    if (selection.isRowSelection) {
-    } else if (selection.isSingleCell) {
+    if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       if (this.doClipboardCopyCells(this.clipboard, this.viewState, cells)) {
         actionCompleted = true;
@@ -166,8 +159,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     try {
       const selection = this.viewState.getSelection();
 
-      if (selection.isRowSelection) {
-      } else if (selection.isSingleCell) {
+      if (selection.isSingleCell) {
         const cells = this.viewState.getSelectedCellIndexes();
         actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
       }
@@ -227,9 +219,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   public queryClipboardCopy(state: CommandState, arg?: any): boolean {
     let canCopy = false;
     const selection = this.viewState.getSelection();
-    if (selection.isRowSelection) {
-      canCopy = false;
-    } else if (selection.isSingleCell) {
+    if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
       if (!cells || !cells.length || !cells[0]) return canCopy;
@@ -253,8 +243,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as LabEqRateTableViewRecManager;
     let pasteCompleted = false;
-    let calculateTotalsPage = false;
-    let firstId: string;
     let laborRateTable: LabEqRateTable;
     //let clipboardEntryValue : any;//can be a string or an object at times
 
@@ -271,14 +259,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     //    estimate = estimateSource;
     // }
 
-    if (this.clipboard.containsRowData) {
-      let itemsWereAdded = false;
-      const clipRows = this.clipboard.getRows();
-
-      if (clipRows[0].entity instanceof LabEqRateTableMemberRow) {
-        const clipboardMmeberRows = clipRows.map((row) => row.entity as LabEqRateTableMemberRow);
-      }
-    } else if (this.clipboard.containsCellData) {
+    if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       if (cells.length === 1) {
         const entry = cells[0];
@@ -410,21 +391,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
     const laEqRateTable = vrm.viewRecParent as LabEqRateTable;
 
-    if (this.clipboard.containsRowData) {
-      const rows = this.clipboard.getRows();
-      if (state) {
-        //ToolbarHelper.updateRowOverrides(this.translation, state, rows.length <= 1);
-      }
-
-      // pasting rows
-
-      // TODO: for now, we cannot copy row between estimates
-      //if (estimateDest.id !== estimateSource.id)
-      //    return false;
-
-      const entity = rows[0].entity as LabEqRateTableMemberRow;
-      canPaste = this.canPasteEntity(entity, vrm.viewRecTypeId);
-    } else if (this.clipboard.containsCellData) {
+    if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       // Select a cell and double click a row header then cells will be undef
       if (!cells) return canPaste;
@@ -457,7 +424,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       if (
         selection.isSingleCell &&
         ViewRow.isDataItemRow(row)) {
-        canPaste = this.canPasteRawTextClipboardValue(col, row, laEqRateTable);
+        canPaste = this.canPasteRawTextClipboardValue(this.clipboard.clipboardRawTextEntry, col, row, laEqRateTable);
       }
     }
 
@@ -467,15 +434,13 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return canPaste;
   }
 
-  public canPasteRawTextClipboardValue(column: ColumnInfo, row: ViewRow, laborRateTable: LabEqRateTable): boolean {
-    const text = this.clipboard.clipboardRawTextEntry;
+  public canPasteRawTextClipboardValue(text: string, column: ColumnInfo, row: ViewRow, laborRateTable: LabEqRateTable): boolean {
+    let canPaste = false;
 
     if (row.dataItem instanceof LabEqRateTableMemberRow) {
       const item = row.dataItem as LabEqRateTableMemberRow;
       // TODO
     }
-
-    let canPaste = false;
 
     if (column.dataType === DataType.Number) {
       const parsedValue = FormatParse.parseFloatFromFormat(text, column.format, true);
