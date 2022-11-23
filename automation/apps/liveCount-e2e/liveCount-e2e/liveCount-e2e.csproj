@@ -126,6 +126,12 @@
     <Compile Update="TestData\RectangularWorkspace\CalibrateScale\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\UnlinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -319,6 +325,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\RectangularWorkspace\CalibrateScale\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\AddToRun\Imperial.json">

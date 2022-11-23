@@ -19,7 +19,11 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -165,8 +169,8 @@ describe('OrderItemsComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
-    const confirmationDialogStub = MockService(MepConfirmationDialogService, {
-      customOkConfirmation: () => ({ afterClosed$: EMPTY }),
+    const dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -193,7 +197,7 @@ describe('OrderItemsComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -512,7 +516,7 @@ describe('OrderItemsComponent', () => {
       let ordersFacade: OrdersFacade;
       let toastService: MepToastService;
       let dialogConfirmation: Subject<boolean>;
-      let confirmationDialog: MepConfirmationDialogService;
+      let dialogService: MepDialogService;
       let translocoService: TranslocoService;
       let isDeleteOrderSuccess: Subject<any>;
       let isDeleteOrderFailure: Subject<any>;
@@ -545,8 +549,8 @@ describe('OrderItemsComponent', () => {
         ordersFacade.isSaveOrderFailure$ = isSaveOrderFailure.asObservable();
 
         dialogConfirmation = new Subject<boolean>();
-        confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+        dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({
           afterClosed$: dialogConfirmation.asObservable(),
         });
 
@@ -560,23 +564,32 @@ describe('OrderItemsComponent', () => {
       });
 
       it('should display a delete confirmation dialog', () => {
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          `${component.translationBaseSelector}.deleteConfirmation.title`,
-          `${component.translationBaseSelector}.deleteConfirmation.message`,
-          `${component.translationBaseSelector}.deleteConfirmation.continue`,
-          `${component.translationBaseSelector}.deleteConfirmation.cancel`
-        );
+        const translationKey = `en.${component.translationBaseSelector}.deleteConfirmation.`;
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: translationKey + 'title',
+          message: translationKey + 'message',
+          primaryButtonText: translationKey + 'continue',
+          secondaryButtonText: translationKey + 'cancel',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
       });
 
       it('should display a delete confirmation dialog which contains a custom warning message', () => {
         component.selectedOrderLines = mockOrderLine;
         deleteButton.itemClicked({});
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          `${component.translationBaseSelector}.deleteConfirmation.title`,
-          `${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
-          `${component.translationBaseSelector}.deleteConfirmation.continue`,
-          `${component.translationBaseSelector}.deleteConfirmation.cancel`
-        );
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: `en.${component.translationBaseSelector}.deleteConfirmation.title`,
+          message: `en.${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
+          primaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.continue`,
+          secondaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.cancel`,
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
       });
 
       describe('Delete confirmation when order has multiple line items', () => {
@@ -620,8 +633,8 @@ describe('OrderItemsComponent', () => {
 
         it('should display a success toast message when order was successfully saved and deleted', () => {
           translocoService.translateObject = jasmine
-          .createSpy('translateObject')
-          .and.returnValue(<any>'The order was successfully deleted');
+            .createSpy('translateObject')
+            .and.returnValue(<any>'The order was successfully deleted');
 
           isSaveOrderSuccess.next(true);
           isDeleteOrderSuccess.next(true);
@@ -1246,7 +1259,7 @@ describe('OrderItemsComponent', () => {
     let ordersFacade: OrdersFacade;
     let toastService: MepToastService;
     let dialogConfirmation: Subject<boolean>;
-    let confirmationDialog: MepConfirmationDialogService;
+    let dialogService: MepDialogService;
     let mepAuthenticate: MepAuthenticateFacade;
     let stateService: StateService;
     let isSyncOrderSuccessSubject: Subject<any>;
@@ -1285,8 +1298,8 @@ describe('OrderItemsComponent', () => {
       ordersFacade.isSyncOrderFailure$ = isSyncOrderFailureSubject.asObservable();
 
       dialogConfirmation = new Subject<boolean>();
-      confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+      dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({
         afterClosed$: dialogConfirmation.asObservable(),
       });
 
@@ -1299,14 +1312,17 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should display a delete confirmation dialog', () => {
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        `${component.translationBaseSelector}.syncConfirmation.title`,
-        `${component.translationBaseSelector}.syncConfirmation.message`,
-        `${component.translationBaseSelector}.syncConfirmation.continue`,
-        `${component.translationBaseSelector}.syncConfirmation.cancel`,
-        false,
-        '400px'
-      );
+      const translationKey = `en.${component.translationBaseSelector}.syncConfirmation.`;
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: translationKey + 'title',
+        message: translationKey + 'message',
+        primaryButtonText: translationKey + 'continue',
+        secondaryButtonText: translationKey + 'cancel',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
 
     describe('sync confirmed dialog', () => {

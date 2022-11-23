@@ -54,7 +54,7 @@ import { AssemblyLengthCountDetailsComponent } from './components/assembly-lengt
 import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
 import { BreadcrumbTakeoffRoutingResolverService } from './services/breadcrumb-takeoff-resolver.service';
 
@@ -221,7 +221,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     AngularSvgIconModule,
     NgbTooltipModule,
     HcuiSharedFeatureModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
   ],
   declarations: [

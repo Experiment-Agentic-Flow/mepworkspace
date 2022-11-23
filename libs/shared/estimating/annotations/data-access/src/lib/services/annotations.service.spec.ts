@@ -9,7 +9,6 @@ import {
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { HttpParams } from '@angular/common/http';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -386,28 +385,6 @@ describe('AnnotationsService', () => {
           `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
       );
       expect(req.request.method).toEqual('GET');
-    });
-  });
-
-  describe('getMeasurementReportData', () => {
-    it('should call the measurement report service to get the measurement report', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      const uri = 'http://measurement.report.service/measurementreport';
-      config.measurementReportURI = uri;
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const drawingId = 'estimateId';
-      const body = {
-        drawingId: drawingId,
-      };
-
-      subject.getMeasurementReportData(drawingId).subscribe();
-
-      const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(body);
     });
   });
 });
