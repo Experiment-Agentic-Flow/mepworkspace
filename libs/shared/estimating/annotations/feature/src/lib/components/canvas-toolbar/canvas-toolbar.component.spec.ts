@@ -1,25 +1,19 @@
-import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import {
-  SharedCanvasFrameworkFeatureModule,
-  ToolbarComponent,
-  ToolsService,
-} from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -77,28 +71,23 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(waitForAsync(() => {
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    toolsService.getNavigationTools = () => [];
-    toolsService.getWorkspaceTools = () => [];
-    toolsService.getTakeoffTools = () => [];
-    toolsService.getNonTakeoffTools = () => [];
-    toolsService.getModeTools = () => [];
-    toolsService.getDrawingTools = () => [];
-    toolsService.getDebugTools = () => [];
-    toolsService.getLinkedTakeoffTools = () => [];
+    (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([{ id: 'workspace-tool' } as CanvasCommand]);
+    (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
+    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
+    (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
+    (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
+    (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
+    (toolsService.getLinkedTakeoffTools as jasmine.Spy).and.returnValue([
+      { id: 'linked-takeoff-tool' } as CanvasCommand,
+    ]);
+    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     TestBed.configureTestingModule({
-      imports: [
-        SharedCanvasFrameworkFeatureModule,
-        FormsModule,
-        NgSelectModule,
-        SharedLegacyUiCommonModule,
-        TranslocoLocaleModule,
-        TranslocoTestingModule,
-      ],
+      imports: [FormsModule, NgSelectModule],
       declarations: [
         CanvasToolbarComponent,
-        ToolbarComponent,
-        DrawingRotationComponent,
+        MockComponent(ToolbarComponent),
+        MockComponent(DrawingRotationComponent),
         MockComponent(LayerSelectorComponent),
       ],
       providers: [
@@ -118,8 +107,15 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should initialize tools', () => {
+    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool' } as CanvasCommand]);
+    expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
+    expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
+    expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
+    expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
+    expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
+    expect(component.linkedTakeoffTools).toEqual([{ id: 'linked-takeoff-tool' } as CanvasCommand]);
+    expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
   });
 
   it('should set _selectedScale for the input selectedScale', () => {
