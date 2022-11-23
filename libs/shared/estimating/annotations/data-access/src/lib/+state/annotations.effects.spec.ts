@@ -134,7 +134,7 @@ describe('AnnotationEffects', () => {
   };
 
   const measurementReportServiceStub = {
-    getMeasurementReportData(estimateId: string) {}, 
+    getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {}, 
   };
 
   beforeEach(() => {
@@ -2759,12 +2759,13 @@ describe('AnnotationEffects', () => {
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
       const estimateId = "1234";
       const estimateName = "estimateName";
+      const drawingsIds = ['1','2'];
       const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName) });
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName, drawingsIds) });
       
       measurementReportService = TestBed.inject(MeasurementReportService);
       const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
@@ -2774,17 +2775,18 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
       );
-      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(estimateId);
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(estimateId, drawingsIds);
     });
 
     it('should display a successful toast message when service result is valid', () => {
       const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const drawingsIds = ['1','2'];
       const estimateName = "estimateName";
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", estimateName) });
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", estimateName, drawingsIds) });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -2806,7 +2808,8 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName") });
+      const drawingsIds = ['1','2'];
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName", drawingsIds) });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -2819,7 +2822,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
       );
-      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith("estimateId");
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith("estimateId", drawingsIds);
       expect(toastSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')

@@ -1268,9 +1268,10 @@ describe('AnnotationsFacade', () => {
 
       const estimateId = "1234";
       const estimateName = "estimateName";
+      const drawingsIds = ['1','2'];
 
-      subject.getMeasurementReportData(estimateId, estimateName);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(estimateId, estimateName));
+      subject.getMeasurementReportData(estimateId, estimateName,drawingsIds);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(estimateId, estimateName,drawingsIds));
     });
   });
 });
