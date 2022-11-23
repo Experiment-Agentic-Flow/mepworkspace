@@ -1196,18 +1196,20 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     const lastModifiedFieldName = FieldPath.nameof<LabEqItemRow>("lastModified");
 
     const labEqItemColumnInfos: SimpleColumnInfo[] = [];
+
+    // make all maxLengths +1 so we can validate and show error when exceeded
     if (tableId == TableId.trades) {
-        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqTradeDto.constraints.code.maxLength));
-        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqTradeDto.constraints.name.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqTradeDto.constraints.code.maxLength+1));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqTradeDto.constraints.name.maxLength+1));
     } else if (tableId == TableId.crews) {
-        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength));
-        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, this.codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength+1));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength+1));
     } else if (tableId == TableId.rateTables) {
-        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength+1));
     } else if (tableId == TableId.blends) {
-        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength+1));
     }else if (tableId == TableId.databases) {
-        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength));
+        labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, this.nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength+1));
     }
 
     labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, this.lastModifiedLabel, 30, DataType.Date));
