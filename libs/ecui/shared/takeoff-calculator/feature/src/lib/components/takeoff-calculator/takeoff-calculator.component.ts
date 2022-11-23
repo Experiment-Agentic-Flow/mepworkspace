@@ -167,6 +167,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() onVariableLink = new EventEmitter();
+  @Output() isInvalidLink = new EventEmitter<boolean>();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -637,18 +638,46 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
-      variable.linked = !variable.linked;
+      if (!variable.linked) {
+        let variableUnitTypeName: string;
+        const variableUnit = this.allUnits.find(
+          (unit) =>
+            unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
+            unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
+            Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
+        );
 
-      if (variable.linked) {
-        variable.annotationId = this.selectedAnnotationGroup.id;
-        variable.drawingId = this.selectedAnnotationGroup.drawingId;
-        this.annotationsFacade.linkAnnotationGroup(this.selectedAnnotationGroup.id, this.takeoffCalculatorEstimateItem.id);
-        this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-        this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-        if(this.itemPickerVisible){
-          this.onVariableLink.emit();
+        if (variableUnit) {
+          const variableUnitTypeId = variableUnit.unitTypeId;
+          variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
+        }
+
+        if (variable.variable.name == 'Number') {
+          variableUnitTypeName = 'Count';
+        }
+
+        let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+
+        if (annotationValue) {
+          variable.textInputLogic.setValueDirect(annotationValue);
+          variable.linked = true;
+          variable.annotationId = this.selectedAnnotationGroup.id;
+          variable.drawingId = this.selectedAnnotationGroup.drawingId;
+          this.annotationsFacade.linkAnnotationGroup(
+            this.selectedAnnotationGroup.id,
+            this.takeoffCalculatorEstimateItem.id
+          );
+          this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
+          this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+          if (this.itemPickerVisible) {
+            this.onVariableLink.emit();
+          }
+        } else {
+          this.isInvalidLink.emit(true);
+          return;
         }
       } else {
+        variable.linked = false;
         variable.textInputLogic.setValueDirect('');
         variable.annotationId = null;
         variable.drawingId = null;
@@ -658,14 +687,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
             value.value = 0;
           }
         });
+        this.doCheckUnlinkedVariables();
       }
 
-      this.takeoffCalculatorService.clear(this.variableKey);  
+      this.takeoffCalculatorService.clear(this.variableKey);
 
       let value = JSON.stringify({ variable });
       this.takeoffCalculatorService.store(this.variableKey, { value });
-
-      this.doCheckUnlinkedVariables();
     }
   }
 
@@ -684,52 +712,28 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   updateLinkedVariableValues(annotationGroupId: string) {
     this.variablesList.forEach((variable) => {
       if (variable.annotationId === annotationGroupId && variable.linked) {
-        let variableUnitTypeName: string;
-
-        const variableUnit = this.allUnits.find(
-          (unit) =>
-            unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
-            unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
-            Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
-        );
-
-        if (variableUnit) {
-          const variableUnitTypeId = variableUnit.unitTypeId;
-          variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
-        } 
-        
-        if(variable.variable.name == "Number") {
-          variableUnitTypeName = "Count";
-        }
-
-        variable.textInputLogic.setValueDirect(this.getAnnotationValue(variableUnitTypeName) ?? '');
-
         // to calculate quantity result
         this.onChangeVariableValue(variable);
       }
     });
   }
 
-  getAnnotationValue(variableUnitTypeName: string): number { 
-    if (variableUnitTypeName === "Length") {
+  getAnnotationValue(variableUnitTypeName: string): number {
+    if (variableUnitTypeName === 'Length') {
       if (this.annotationLength) {
         return this.annotationLength;
-      } else if (this.selectedAnnotationGroup?.annotations[0].area) {
-        return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+      } else if (this.selectedAnnotationGroup?.annotations[0].length && !this.annotationCount) {
+        return Number(this.selectedAnnotationGroup.annotations[0].length.toFixed(2));
       }
     }
 
-    if (this.annotationCount && variableUnitTypeName === "Count") {
+    if (this.annotationCount && variableUnitTypeName === 'Count') {
       return this.annotationCount.counted;
-    } else if (this.selectedAnnotationGroup?.annotations[0].groupType === "pointGroup"){
-      return this.selectedAnnotationGroup?.annotations.length;
     }
 
-    if(variableUnitTypeName === "Area") {
-      if (this.selectedAnnotationGroup?.annotations[0].area) {
+    if (variableUnitTypeName === 'Area') {
+      if (this.selectedAnnotationGroup?.annotations[0].area && !this.annotationCount) {
         return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
-      } else {
-        return this.annotationLength;
       }
     }
 
