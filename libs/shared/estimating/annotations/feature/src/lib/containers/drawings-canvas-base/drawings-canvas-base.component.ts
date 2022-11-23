@@ -164,6 +164,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
+  showMeasurementReportData = false;
+
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
@@ -663,6 +665,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
+    this.annotationsFacade.showMeasurementReportData$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((showMeasurementReportData) => {
+        this.showMeasurementReportData = showMeasurementReportData;
+      });
+
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
@@ -821,6 +829,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
+      this.annotationsFacade.toggleMeasurementReportData(!this.showMeasurementReportData);
       this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName);
       return;
     }

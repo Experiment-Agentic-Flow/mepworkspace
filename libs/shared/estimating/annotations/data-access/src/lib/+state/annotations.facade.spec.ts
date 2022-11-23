@@ -1259,4 +1259,15 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
     });
   });
+
+  describe('toggleMeasurementReportData', () => {
+    it('should dispatch action to toggle  Measurement Report Data', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleMeasurementReportData(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleMeasurementReportData(true));
+    });
+  });
 });

@@ -127,6 +127,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
+  showMeasurementReportData$ = this.store.select(annotationsQuery.getShowMeasurementReportData);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -316,7 +317,7 @@ export class AnnotationsFacade {
   }
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix) {
-    this.store.dispatch(AnnotationActions.updateLinkedViewAnnotation(linkedViewAnnotationGroup,viewport));
+    this.store.dispatch(AnnotationActions.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport));
   }
 
   deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
@@ -356,5 +357,9 @@ export class AnnotationsFacade {
 
   getMeasurementReportData(estimateId: string, estimateName: string) {
     this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName));
+  }
+
+  toggleMeasurementReportData(showMeasurementReportData: boolean) {
+    this.store.dispatch(AnnotationActions.toggleMeasurementReportData(showMeasurementReportData));
   }
 }
