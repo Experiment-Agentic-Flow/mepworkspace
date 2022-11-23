@@ -24,7 +24,7 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
-    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
+    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\""
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",

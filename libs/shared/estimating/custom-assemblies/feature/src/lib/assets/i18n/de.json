@@ -24,7 +24,7 @@
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
-    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
+    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\""
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",

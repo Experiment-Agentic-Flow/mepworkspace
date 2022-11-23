@@ -176,7 +176,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setToolbarItems() {
-    this.displayFolderName()
+    this.displayFolderName();
     this.toolbarItems = [this.createAssemblyButton(),this.folderNameItem] as MEPToolbarItem[];
   }
 
@@ -235,7 +235,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setFolderName(){
     let currentFolder: string;
-    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {currentFolder = folder.folderName});
+    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      folder==null? currentFolder="" : currentFolder = folder.folderName;
+    });
     this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', { folder: currentFolder });
   }
 }
