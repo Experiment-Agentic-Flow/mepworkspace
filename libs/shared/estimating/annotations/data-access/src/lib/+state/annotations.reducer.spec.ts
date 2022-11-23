@@ -1591,7 +1591,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
-      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);    
+      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);
     });
 
     it('should replace the existing linked view but not its partner if partner is not on teh same drawing', () => {
@@ -1638,7 +1638,7 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
-      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);  
+      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
     });
   });
 
@@ -2262,5 +2262,11 @@ describe('Annotations Reducer', () => {
     const action = annotationsActions.toggleEstimatingFilters(false);
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isEstimatingFilteringEnabled).toBe(false);
+  });
+
+  it('toggleMeasurementReportData should set showMeasurementReportData to true', () => {
+    const action = annotationsActions.toggleMeasurementReportData(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.showMeasurementReportData).toBe(true);
   });
 });

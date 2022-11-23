@@ -236,6 +236,8 @@ const getIsEstimatingFilteringEnabled = createSelector(
   (state) => state.isEstimatingFilteringEnabled
 );
 
+const getShowMeasurementReportData = createSelector(getAnnotationsState, (state) => state.showMeasurementReportData);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -277,4 +279,5 @@ export const annotationsQuery = {
   getIsAnnotationDetailsPanelPinned,
   getShowAnnotationDetailsPanel,
   getIsEstimatingFilteringEnabled,
+  getShowMeasurementReportData,
 };

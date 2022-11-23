@@ -387,6 +387,11 @@ export const getMeasurementReportDataSuccess = createAction(
 
 export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
+export const toggleMeasurementReportData = createAction(
+  '[Annotations] Toggle Measurement Report Data',
+  (showMeasurementReportData: boolean) => ({ showMeasurementReportData })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -477,7 +482,8 @@ const allAnnotationActions = union({
   toggleEstimatingFilters,
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
-  getMeasurementReportDataError
+  getMeasurementReportDataError,
+  toggleMeasurementReportData
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
