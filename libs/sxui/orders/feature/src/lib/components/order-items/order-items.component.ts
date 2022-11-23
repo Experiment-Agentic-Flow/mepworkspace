@@ -42,6 +42,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
+  @Input() isOrderSaved: boolean;
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
@@ -383,16 +384,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteLastOrderItem(orderLineId: string) {
-    this.ordersFacade.deleteOrderLine(orderLineId);
-    this.ordersFacade.saveOrder(this.order);
+    if(this.isOrderSaved === true) {
+      this.ordersFacade.deleteOrderLine(orderLineId);
+      this.ordersFacade.saveOrder(this.order);
 
-    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.deleteOrder(this.order.id);
-    });
+      this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.deleteOrder(this.order.id);
+      });
 
-    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
-    });
+      this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+      });
+    } else {
+      this.toastService.error(this.translocoService.translateObject('orders.orderNotSaved'));
+    }
   }
 
   private deleteOrder(selectedOrderId: string) {

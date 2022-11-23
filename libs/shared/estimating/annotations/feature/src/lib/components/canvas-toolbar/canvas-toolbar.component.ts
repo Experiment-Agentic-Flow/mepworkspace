@@ -50,6 +50,7 @@ export class CanvasToolbarComponent implements OnInit {
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
+  shortcutTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
   enableLayersFeature$: Observable<boolean>;
 
@@ -61,6 +62,7 @@ export class CanvasToolbarComponent implements OnInit {
     this.drawingTools = toolsService.getDrawingTools();
     this.debugTools = toolsService.getDebugTools();
     this.linkedTakeoffTools = toolsService.getLinkedTakeoffTools();
+    this.shortcutTools = toolsService.getShortcutTools();
     this.enableStylesFeature$ = stateService.featureStyles$;
     this.enableLayersFeature$ = stateService.featureLayers$;
   }

@@ -1,8 +1,8 @@
-import { AnnotationGroup, Annotation, MultiPageRunProperties } from '@hcworkspace/shared/estimating/annotations/model';
-import { annotationsQuery } from './annotations.selectors';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationsState } from './annotations.reducer';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { annotationsQuery } from './annotations.selectors';
 
 describe('Annotations Selectors', () => {
   let storeState: { annotations: AnnotationsState };
@@ -18,8 +18,6 @@ describe('Annotations Selectors', () => {
           annotationGroupIds: [],
           correlationId: '',
         },
-        multiPageRunProperties: null,
-        isMultiPageRunPropertiesLoading: false,
         isCloneAndUnlinkAnnotationsComplete: true,
         isCloneAndUnlinkAnnotationsError: false,
         showRenameCurrentDrawingForm: true,
@@ -312,199 +310,6 @@ describe('Annotations Selectors', () => {
 
     const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
     expect(result).toEqual(undefined);
-  });
-
-  describe('multi page run', () => {
-    it('should return multirunproperties of current annotation group', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: null,
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: '123',
-              user: { id: 'id', name: 'test' },
-              annotations: [],
-            },
-          ],
-          multiPageRunProperties: <MultiPageRunProperties>{
-            multiPageId: 'test-multi-page-id-2',
-            segmentDetail: {
-              counted: 10,
-              totalCount: 15,
-            },
-          },
-        },
-      };
-
-      const expected = <MultiPageRunProperties>{
-        multiPageId: 'test-multi-page-id-2',
-        segmentDetail: {
-          counted: 10,
-          totalCount: 15,
-        },
-      };
-
-      const result = annotationsQuery.getActiveMultiRunProperties(storeState);
-      expect(result).toEqual(expected);
-    });
-
-    it('should return true when current annotation group is a multirun annotation', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: '123',
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: '123',
-              user: { id: 'id', name: 'test' },
-              annotations: [],
-              multiPageId: 'test-multi-page-id-2',
-            },
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getIsMultiPageRunAnnotationSelected(storeState);
-      expect(result).toEqual(true);
-    });
-
-    it('should return false when current annotation group is not a multirun annotation', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: '123',
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: '123',
-              user: { id: 'id', name: 'test' },
-              annotations: [],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getIsMultiPageRunAnnotationSelected(storeState);
-      expect(result).toEqual(false);
-    });
-
-    it('should return false when current annotation group is falsy', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: '456',
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: '123',
-              user: { id: 'id', name: 'test' },
-              annotations: [],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getIsMultiPageRunAnnotationSelected(storeState);
-      expect(result).toEqual(false);
-    });
-
-    it('should return selected annotation group and multirunproperties', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: 'id-2',
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-1',
-              multiPageId: 'test-multi-page-id-1',
-            },
-            {
-              id: 'id-2',
-              multiPageId: 'test-multi-page-id-2',
-            },
-          ],
-          multiPageRunProperties: <MultiPageRunProperties>{
-            multiPageId: 'test-multi-page-id-2',
-            segmentDetail: {
-              counted: 10,
-              totalCount: 15,
-            },
-          },
-        },
-      };
-
-      const expected = <any>{
-        group: <any>{
-          id: 'id-2',
-          multiPageId: 'test-multi-page-id-2',
-        },
-        properties: <any>{
-          multiPageId: 'test-multi-page-id-2',
-          segmentDetail: {
-            counted: 10,
-            totalCount: 15,
-          },
-        },
-      };
-
-      const result = annotationsQuery.getSelectedAnnotationGroupWithProperties(storeState);
-      expect(result).toEqual(expected);
-    });
-
-    it('should return selected annotation group and null for multirunproperties when no results available', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: 'id-2',
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-1',
-              multiPageId: 'test-multi-page-id-1',
-            },
-            {
-              id: 'id-2',
-              multiPageId: 'test-multi-page-id-2',
-            },
-          ],
-          multiPageRunProperties: <MultiPageRunProperties>{
-            multiPageId: 'test-multi-page-id-3',
-            segmentDetail: {
-              counted: 10,
-              totalCount: 15,
-            },
-          },
-        },
-      };
-
-      const expected = <any>{
-        group: <any>{
-          id: 'id-2',
-          multiPageId: 'test-multi-page-id-2',
-        },
-        properties: null,
-      };
-
-      const result = annotationsQuery.getSelectedAnnotationGroupWithProperties(storeState);
-      expect(result).toEqual(expected);
-    });
-
-    it('should return null when no annotation is selected', () => {
-      storeState = {
-        annotations: {
-          ...storeState.annotations,
-          selectedAnnotationGroupId: null,
-          annotationGroups: null,
-          multiPageRunProperties: null,
-        },
-      };
-
-      const expected = <any>{
-        group: undefined,
-        properties: null,
-      };
-
-      const result = annotationsQuery.getSelectedAnnotationGroupWithProperties(storeState);
-      expect(result).toEqual(expected);
-    });
   });
 
   it('should return the selected annotation layer id', () => {
@@ -1209,7 +1014,7 @@ describe('Annotations Selectors', () => {
     });
   });
 
-  describe('getselectedAnnotationSegmentDetails', () => {
+  describe('getSelectedAnnotationSegmentDetails', () => {
     it('should return details if selected annotation is defined and counted value is true', () => {
       storeState = {
         annotations: {
@@ -1232,7 +1037,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
       expect(result.annotation).toBeDefined();
       expect(result.includeInLength).toBeFalsy();
     });
@@ -1259,7 +1064,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
       expect(result.annotation).toBeUndefined();
       expect(result.includeInLength).toBeTruthy();
     });
@@ -1279,7 +1084,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getselectedAnnotationSegmentDetails(storeState);
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
       expect(result).toBeUndefined();
     });
   });

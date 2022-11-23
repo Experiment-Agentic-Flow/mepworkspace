@@ -1,71 +1,63 @@
-import {
-  Annotation,
-  AnnotationGroup,
-  CrudOperation,
-  MultiPageRunProperties,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Guid } from 'guid-typescript';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   AnnotationActionsUnion,
-  cancelTakeoff,
-  cancelRun,
-  createAnnotationGroup,
-  resetCurrentTakeoff,
-  saveAnnotationGroupSuccess,
-  updateCurrentAnnotationGroup,
-  loadDrawingAnnotationsSuccess,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdError,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  updateAnnotationGroupSuccess,
-  saveNonTakeoffAnnotationsSuccess,
-  saveAnnotationGroupsSuccess,
-  splitSaveAnnotationGroupsSuccess,
-  mergeSaveAnnotationGroupsSuccess,
   annotationsError,
-  updateAnnotationGroup,
-  deleteAnnotationGroupById,
-  deleteAnnotationGroupByIdError,
-  deleteAnnotationGroupByIdSuccess,
-  setActiveCanvasCommand,
-  clearActiveCanvasCommand,
-  updateAnnotationScaleSuccess,
-  updateAnnotationScaleFailure,
-  updateAnnotationScale,
-  clearSelectedAnnotation,
-  setSelectedAnnotation,
-  setSelectedAnnotationIds,
-  clearSelectedAnnotationIds,
-  loadMultiPageRunProperties,
-  loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError,
-  setAnnotationsVisibilityByTakeoffIdSuccess,
-  setAnnotationsVisibilityByGroupIdsSuccess,
-  manuallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsError,
   automaticallyAlignDrawingsSuccess,
-  resetDrawingCompareMatrix,
+  cancelRun,
+  cancelTakeoff,
+  clearActiveCanvasCommand,
+  clearSelectedAnnotation,
+  clearSelectedAnnotationIds,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
-  unlinkTakeoffsSuccess,
-  automaticallyAlignDrawingsError,
-  manuallyAlignDrawingsError,
-  saveLinkedViewAnnotationsSuccess,
+  createAnnotationGroup,
+  deleteAnnotationGroupByEstimateLineItemId,
+  deleteAnnotationGroupByEstimateLineItemIdError,
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  deleteAnnotationGroupById,
+  deleteAnnotationGroupByIdError,
+  deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  updateDescriptionsByTakeoffIdsSuccess,
-  saveAnnotationGroupBySagaSuccess,
-  toggleRenameCurrentDrawingForm,
+  loadDrawingAnnotationsSuccess,
+  manuallyAlignDrawingsError,
+  manuallyAlignDrawingsSuccess,
+  mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
+  resetCurrentTakeoff,
+  resetDrawingCompareMatrix,
+  saveAnnotationGroupBySagaSuccess,
+  saveAnnotationGroupsSuccess,
+  saveAnnotationGroupSuccess,
+  saveLinkedViewAnnotationsSuccess,
+  saveNonTakeoffAnnotationsSuccess,
+  setActiveCanvasCommand,
+  setAnnotationsVisibilityByGroupIdsSuccess,
+  setAnnotationsVisibilityByTakeoffIdSuccess,
+  setSelectedAnnotation,
+  setSelectedAnnotationIds,
+  splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
-  updateLinkedViewAnnotationSuccess,
   toggleEstimatingFilters,
+  toggleRenameCurrentDrawingForm,
+  unlinkTakeoffsSuccess,
+  updateAnnotationGroup,
+  updateAnnotationGroupSuccess,
+  updateAnnotationScale,
+  updateAnnotationScaleFailure,
+  updateAnnotationScaleSuccess,
+  updateCurrentAnnotationGroup,
+  updateDescriptionsByTakeoffIdsSuccess,
+  updateLinkedViewAnnotationSuccess,
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
 } from './annotations.actions';
-import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -78,8 +70,6 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
-  multiPageRunProperties: MultiPageRunProperties;
-  isMultiPageRunPropertiesLoading: boolean;
   annotationsSaved: {
     annotationGroupIds: string[];
     correlationId: string;
@@ -104,8 +94,6 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
-  multiPageRunProperties: null,
-  isMultiPageRunPropertiesLoading: false,
   annotationsSaved: {
     annotationGroupIds: [],
     correlationId: '',
@@ -412,7 +400,6 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationGroupId: null,
-        multiPageRunProperties: null,
       };
       break;
     }
@@ -427,30 +414,6 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationIds: [],
-      };
-      break;
-    }
-    case loadMultiPageRunProperties.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: null,
-        isMultiPageRunPropertiesLoading: true,
-      };
-      break;
-    }
-    case loadMultiPageRunPropertiesSuccess.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: action.multiPageRunProperties,
-        isMultiPageRunPropertiesLoading: false,
-      };
-      break;
-    }
-    case loadMultiPageRunPropertiesError.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: null,
-        isMultiPageRunPropertiesLoading: false,
       };
       break;
     }
