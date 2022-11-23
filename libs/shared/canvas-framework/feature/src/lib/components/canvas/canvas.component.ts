@@ -7,7 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  SimpleChange
+  SimpleChange,
 } from '@angular/core';
 import {
   CanvasCallback,
@@ -15,7 +15,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -24,9 +24,10 @@ import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings
 import {
   PointTexts,
   PolarSettings,
-  VerticalLengths
+  VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -83,7 +84,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
-  @Input() isDisabled = false;
 
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
@@ -164,16 +164,19 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.isCrosshairEnabled = status;
     });
 
-    this.activeCanvasService.nextTakeoff$.pipe(takeWhile(() => this.isAlive)).subscribe((nextTakeOff) => {
-      if (this.detachedMode) {
-        return;
-      }
-      if (nextTakeOff && nextTakeOff.isLinkToEstimatingStep) {
-        this.canvasManager.disableAllTakeoff(false);
-      } else {
-        this.canvasManager.enableAllTakeoff();
-      }
-    });
+    combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
+        if (this.detachedMode) {
+          return;
+        }
+
+        if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
+          this.canvasManager.disableAllTakeoff();
+        } else {
+          this.canvasManager.enableAllTakeoff();
+        }
+      });
   }
 
   private getSnapAngles(interval) {
@@ -260,7 +263,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
             this.canvasManager.loadAnnotations(changedProp.currentValue);
             this.refreshLegend();
-            
+
             if (this.activeCanvasService.hideAnnotations) {
               this.canvasManager.hideAnnotations();
             }
@@ -436,7 +439,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   };
 
   private addToRun() {
-    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObject();
+    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObjects()[0];
     if (!activeObject) {
       return;
     }

@@ -51,8 +51,9 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
-import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -99,8 +100,8 @@ export const summaryRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
-    SharedProjectsFeatureModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedPlatformProjectsFeatureModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     SummaryComponent,
@@ -120,6 +121,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -131,6 +133,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

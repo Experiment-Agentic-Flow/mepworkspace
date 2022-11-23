@@ -33,6 +33,7 @@ import {
   selectRegionForApplicationSettings,
   saveApplicationSettingsSuccess,
   loadApplicationSettings,
+  loadApplicationSettingsSuccess,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -62,6 +63,8 @@ import {
   saveApplicationWbsForest,
   saveApplicationWbsForestSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -319,20 +322,96 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
-  it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('fetchFlagsByRegion', () => {
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on saveApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
 
-    const payload = 'UK';
-    // actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ region: payload }) });
-    actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ applicationSettings: { region: payload } }) });
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
-    expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', {
-        a: OrchestrationActions.sendGainsightInfo(),
-        b: new LoadFeatureFlagsByGroup(payload),
-        c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-      })
-    );
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abcd)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+          d: AssembliesActions.createFolderStructure(),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on saveApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abc)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on loadApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abcd)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+          d: AssembliesActions.createFolderStructure(),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on loadApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abc)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        })
+      );
+    });
   });
 
   it('should navigate to the correct home path on navigateToHome action', () => {

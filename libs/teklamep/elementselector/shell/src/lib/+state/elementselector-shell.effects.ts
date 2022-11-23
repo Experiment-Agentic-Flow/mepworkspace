@@ -10,7 +10,7 @@ import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { switchMap, map, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
@@ -114,8 +114,14 @@ export class ElementSelectorEffects {
               newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
                 ? action.editComponent.product.type.toLocaleLowerCase()
                 : action.editComponent.product.class.toLocaleLowerCase();
-            } else if (action.commonProperties && action.commonProperties.productType) {
+            } else if (
+              action.commonProperties &&
+              action.commonProperties.productType &&
+              action.commonProperties.productType.toLocaleLowerCase().includes('saddle')
+            ) {
               newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productClass) {
+              newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -172,17 +178,17 @@ export class ElementSelectorEffects {
           .getManufacturersAndProductLines(
             storeFilters.discipline,
             storeFilters.fitting,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+            storeFilters.shape.name
           )
           .pipe(
-            map((manufacturerQueryResult) =>
-              manufacturerQueryResult.length !== 0
+            map((manufacturerQueryResult) => {
+              return manufacturerQueryResult && manufacturerQueryResult.length !== 0
                 ? actions.loadManufacturersSuccess({
                     manufacturers: manufacturerQueryResult,
                     noContent: false,
                   })
-                : noContentAction
-            )
+                : noContentAction;
+            })
           );
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
@@ -257,18 +263,16 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.changeProductLine),
       withLatestFrom(
-        this.store$.select((store) => store.filters),
-        this.store$.select((store) => store.editComponent)
+        this.store$.select((store) => store.filters)
       ),
-      switchMap(([_, storeFilters, storeEdit]) =>
-        this.utilService
+      switchMap(([_, storeFilters]) =>
+         this.utilService
           .getSelectableProperties(
             storeFilters.discipline,
             storeFilters.shape.name,
             storeFilters.fitting,
             storeFilters.selectedProductLine,
-            storeFilters.fittingsMap,
-            storeEdit.commonProperties && Object.keys(storeEdit.commonProperties).length != 0
+            storeFilters.fittingsMap
           )
           .pipe(
             map((selectablePropertiesResult) =>
@@ -292,7 +296,7 @@ export class ElementSelectorEffects {
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getFittings)),
       map(([action, store]) => {
-        let mapKey = [...store.fittingsMap.keys()].find((key) => action.newFitting.includes(key));
+        let mapKey = [...store.fittingsMap.keys()].find((key) => action.newFitting.toLocaleLowerCase()===key.toLocaleLowerCase());
         return actions.loadSelectablePropertiesHeaderSuccess({
           selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });

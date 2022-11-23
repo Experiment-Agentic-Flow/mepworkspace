@@ -77,5 +77,6 @@
   "internalProjectId": "ID de projet interne",
   "accountProjectId": "ID de projet de comptabilité",
   "editProjectTooltip": "Modifier le projet",
-  "orders":"Commandes"
+  "orders":"Commandes",
+  "order":"Commande"
 }

@@ -22,9 +22,9 @@ import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 @Component({
@@ -71,7 +71,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: MepConfirmationDialogService,
+    private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService
   ) {
     this.projectsFacade.selectedBom$
@@ -352,17 +352,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
-    const orderDialogMessage = `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
-    const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
-    const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`),
+      message: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
+      primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+    });
 
-    const result = this.confrimationDialog.customOkConfirmation(
-      orderDialogTitle,
-      orderDialogMessage,
-      orderDialogContinueButtonText,
-      orderDialogCancelButtonText
-    );
+    const result = this.dialogService.customDialog(dialogOptions);
 
     result.afterClosed$.subscribe((result: boolean) => {
       if (result) {

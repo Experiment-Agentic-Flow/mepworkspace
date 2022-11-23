@@ -38,6 +38,7 @@ export class EntityListComponent implements OnInit {
   customStore: CustomStore;
   selectedRowItem: any;
   properties: any;
+  isContentAvailable = true;
 
   private validationLoadData: {
     firstTimeEdit: boolean;
@@ -236,9 +237,11 @@ export class EntityListComponent implements OnInit {
           validationLoadData.isNextPage = result?.isNextPage;
           resetPage = false;
         }
-        if (entities.length !== 0) {
-          loadingScreenSubject.next(false);
-        }
+
+        this.isContentAvailable = entities.length !== 0;
+        
+        loadingScreenSubject.next(false);
+
         return entities;
       },
     });

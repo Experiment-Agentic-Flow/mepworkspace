@@ -64,6 +64,14 @@ export class ServiceHelper {
     return `${this.viewServiceBaseUrl}ProductClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
   }
 
+    /**
+   * Get the component classification Url
+   * @param classifyBy
+   */
+  getComponentClassificationUrl(viewId:string, classifyBy: string) {
+    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}/ComponentClassifications?ClassifyBy=${classifyBy}&pagination.pageSize=1000`;
+  }
+  
   /**
    * Get the view creation url
    * @param viewName

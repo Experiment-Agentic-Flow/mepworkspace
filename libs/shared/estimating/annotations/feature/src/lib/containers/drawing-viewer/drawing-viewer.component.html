@@ -10,7 +10,11 @@
   >
   </mep-drawing-tab>
 
-  <mep-drawing-view-canvas-toolbar (toolSelected)="onToolSelected($event)"> </mep-drawing-view-canvas-toolbar>
+  <mep-drawing-view-canvas-toolbar
+    [disableScaledTools]="isScaleNotSetOrIso"
+    (toolSelected)="onToolSelected($event)"
+  >
+  </mep-drawing-view-canvas-toolbar>
 
   <mep-filters-and-views-panel
     [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"

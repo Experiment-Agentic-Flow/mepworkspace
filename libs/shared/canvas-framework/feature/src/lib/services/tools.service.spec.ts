@@ -9,57 +9,60 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
-  const translocoServiceStub: TranslocoService = <any>{
-    translate: (key) => `[${key}]`,
-  };
-
-  const stateService = {
-    enableCopyPasteAnnotations$: of(true),
-    enableMergeSplitAnnotations$: of(true),
-    enableDimensionTool$: of(true),
-    enableArrowTool$: of(true),
-    enableAreaTool$: of(true),
-    enableDrawingCompare$: of(true),
-    enableHighlighterTool$: of(true),
-    enableRectangularWorkspaceTool$: of(true),
-    enablePolygonWorkspaceTool$: of(true),
-    enableManualCountTool$: of(true),
-    enableLengthTool$: of(true),
-    enableAutoCountTool$: of(true),
-    enableAddersElevation$: of(true),
-    enableMultiPageRuns$: of(true),
-    enableManualLinkedCountTool$: of(true),
-    enableManualLinkedLengthTool$: of(true),
-    canvasSettings$: of(),
-    polarSettings$: of(),
-    enableLegend$: of(false),
-    enablePolarModeTool$: of(true),
-    enableStyles$: of(),
-    enableLayers$: of(),
-    selectedOrDefaultStyle$: of(),
-    showSegmentLength$: of(),
-    showVerticalLength$: of(),
-    showPointText$: of(),
-    enableDebugTool$: of(),
-    selectedDrawing$: of(),
-    keyboardShortcuts$: of(),
-    enableLinkedViewTool$: of(),
-    featureMeasurementSummary$: of(),
-  } as StateService;
-
+  let stateService: StateService;
   let toolsProvider: ToolsProvider;
+  let translocoService: TranslocoService;
+
   beforeEach(() => {
+    stateService = {
+      enableCopyPasteAnnotations$: of(true),
+      enableMergeSplitAnnotations$: of(true),
+      enableDimensionTool$: of(true),
+      enableArrowTool$: of(true),
+      enableAreaTool$: of(true),
+      enableDrawingCompare$: of(true),
+      enableHighlighterTool$: of(true),
+      enableRectangularWorkspaceTool$: of(true),
+      enablePolygonWorkspaceTool$: of(true),
+      enableManualCountTool$: of(true),
+      enableLengthTool$: of(true),
+      enableAutoCountTool$: of(true),
+      enableAddersElevation$: of(true),
+      enableMultiPageRuns$: of(true),
+      enableManualLinkedCountTool$: of(true),
+      enableManualLinkedLengthTool$: of(true),
+      canvasSettings$: of(),
+      polarSettings$: of(),
+      enableLegend$: of(false),
+      enablePolarModeTool$: of(true),
+      enableStyles$: of(),
+      enableLayers$: of(),
+      selectedOrDefaultStyle$: of(),
+      showSegmentLength$: of(),
+      showVerticalLength$: of(),
+      showPointText$: of(),
+      enableDebugTool$: of(),
+      selectedDrawing$: of(),
+      keyboardShortcuts$: of(),
+      enableLinkedViewTool$: of(),
+      featureMeasurementSummary$: of(),
+    } as StateService;
+
+    translocoService = {
+      translate: (key) => `[${key}]`,
+    } as TranslocoService;
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ToolsService,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoService },
         { provide: StateService, useValue: stateService },
       ],
     });
@@ -270,6 +273,25 @@ describe('ToolsService', () => {
       ]);
     });
 
+    it('should only include tools that work on detached if requested', () => {
+      stateService.enableDimensionTool$ = of(true);
+      stateService.enableHighlighterTool$ = of(true);
+      stateService.enableArrowTool$ = of(true);
+      stateService.enableLinkedViewTool$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
+
+      expect(tools).toEqual([
+        toolsProvider.polygon,
+        toolsProvider.rectangle,
+        toolsProvider.circle,
+        toolsProvider.stickyNote,
+        toolsProvider.arrow,
+        toolsProvider.highlighterLine,
+        toolsProvider.highlighter,
+      ]);
+    });
+
     it('should not include dimension if not enabled', () => {
       stateService.enableDimensionTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
@@ -349,6 +371,21 @@ describe('ToolsService', () => {
       ]);
     });
 
+    it('should only include tools that work on detached if requested', () => {
+      stateService.enableManualCountTool$ = of(true);
+      stateService.enableLengthTool$ = of(true);
+      stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAreaTool$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
+
+      expect(tools).toEqual([
+        toolsProvider.area,
+        toolsProvider.pointGroup,
+        toolsProvider.connectedLine,
+      ]);
+    });
+
     it('should not include manual count if not enabled', () => {
       stateService.enableManualCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
@@ -382,9 +419,11 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
         fill: 'fill',
+        baseFill: 'base-fill',
         stroke: 'stroke',
+        baseStroke: 'base-stroke',
         strokeWidth: 2,
-        linePattern: 'linePattern',
+        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -400,10 +439,10 @@ describe('ToolsService', () => {
           isAddition: true,
           groupId: 'gid',
           style: {
-            fill: 'fill',
-            stroke: 'stroke',
+            baseFill: 'base-fill',
+            baseStroke: 'base-stroke',
             strokeWidth: 2,
-            linePattern: 'linePattern',
+            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
             circleStyle: 'circle',
             radius: 2,
             layerId: 'default',
@@ -422,9 +461,11 @@ describe('ToolsService', () => {
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
         fill: 'fill',
+        baseFill: 'base-fill',
         stroke: 'stroke',
+        baseStroke: 'base-stroke',
         strokeWidth: 2,
-        linePattern: 'linePattern',
+        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
         circleStyle: 'circle',
         radius: 2,
         pointText: 'point-text',
@@ -440,10 +481,10 @@ describe('ToolsService', () => {
           isAddition: true,
           groupId: 'gid',
           style: {
-            fill: 'fill',
-            stroke: 'stroke',
+            baseFill: 'base-fill',
+            baseStroke: 'base-stroke',
             strokeWidth: 2,
-            linePattern: 'linePattern',
+            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
             circleStyle: 'circle',
             radius: 2,
             layerId: 'default',
@@ -464,9 +505,11 @@ describe('ToolsService', () => {
           groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
           groupId: 'gid',
           fill: 'fill',
+          baseFill: 'base-fill',
           stroke: 'stroke',
+          baseStroke: 'base-stroke',
           strokeWidth: 2,
-          linePattern: 'linePattern',
+          linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
           circleStyle: 'circle',
           radius: 2,
           pointText: 'point-text',
@@ -482,10 +525,10 @@ describe('ToolsService', () => {
             isAddition: true,
             groupId: 'gid',
             style: {
-              fill: 'fill',
-              stroke: 'stroke',
+              baseFill: 'base-fill',
+              baseStroke: 'base-stroke',
               strokeWidth: 2,
-              linePattern: 'linePattern',
+              linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
               circleStyle: 'circle',
               radius: 2,
               layerId: 'default',
@@ -512,22 +555,22 @@ describe('ToolsService', () => {
         toolsProvider.toggleAnnotations,
         toolsProvider.pointText,
         toolsProvider.crosshair,
-        toolsProvider.copy,
-        toolsProvider.paste,
-        toolsProvider.uncount,
-        toolsProvider.undo,
-        toolsProvider.disconnect,
-        toolsProvider.autoCountSearchTool,
-        toolsProvider.addToRun,
         toolsProvider.polar,
-        toolsProvider.togglePolarOverride,
-        toolsProvider.nextDrawing,
-        toolsProvider.previousDrawing,
-        toolsProvider.previouslySelectedDrawing,
-        toolsProvider.nextSelectedDrawing,
-        toolsProvider.openLayerSelector,
-        toolsProvider.openStyleSelector,
-        toolsProvider.toggleAddersAndElevations,
+      ]);
+    });
+
+    it('should only include tools that work on detached if requested', () => {
+      stateService.enableLegend$ = of(true);
+      stateService.enablePolarModeTool$ = of(true);
+      stateService.enableAddersElevation$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getModeTools(true);
+
+      expect(tools).toEqual([
+        toolsProvider.toggleAnnotations,
+        toolsProvider.pointText,
+        toolsProvider.crosshair,
+        toolsProvider.polar,
       ]);
     });
 
@@ -552,6 +595,79 @@ describe('ToolsService', () => {
       stateService.enableAddersElevation$ = of(false);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
+
+      expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
+    });
+  });
+
+  describe('getShortcutTools()', () => {
+    it('should return all mode tools if all features are enabled', () => {
+      stateService.enableLegend$ = of(true);
+      stateService.enablePolarModeTool$ = of(true);
+      stateService.enableAddersElevation$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getShortcutTools();
+
+      expect(tools).toEqual([
+        toolsProvider.cancelRun,
+        toolsProvider.copy,
+        toolsProvider.paste,
+        toolsProvider.uncount,
+        toolsProvider.undo,
+        toolsProvider.disconnect,
+        toolsProvider.autoCountSearchTool,
+        toolsProvider.addToRun,
+        toolsProvider.togglePolarOverride,
+        toolsProvider.nextDrawing,
+        toolsProvider.previousDrawing,
+        toolsProvider.previouslySelectedDrawing,
+        toolsProvider.nextSelectedDrawing,
+        toolsProvider.openLayerSelector,
+        toolsProvider.openStyleSelector,
+        toolsProvider.toggleAddersAndElevations,
+      ]);
+    });
+
+    it('should only include tools that work on detached if requested', () => {
+      stateService.enableLegend$ = of(true);
+      stateService.enablePolarModeTool$ = of(true);
+      stateService.enableAddersElevation$ = of(true);
+
+      const tools = TestBed.inject(ToolsService).getShortcutTools(true);
+
+      expect(tools).toEqual([
+        toolsProvider.cancelRun,
+        toolsProvider.copy,
+        toolsProvider.paste,
+        toolsProvider.uncount,
+        toolsProvider.undo,
+        toolsProvider.disconnect,
+        toolsProvider.addToRun,
+        toolsProvider.togglePolarOverride,
+      ]);
+    });
+
+    it('should not include legend if not enabled', () => {
+      stateService.enableLegend$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getShortcutTools();
+
+      expect(tools).not.toContain(toolsProvider.legend);
+    });
+
+    it('should not include polar tool if not enabled', () => {
+      stateService.enablePolarModeTool$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getShortcutTools();
+
+      expect(tools).not.toContain(toolsProvider.polar);
+      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
+    });
+
+    it('should not include toggle Adders/Elevations if not enabled', () => {
+      stateService.enableAddersElevation$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getShortcutTools();
 
       expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
     });
@@ -585,6 +701,11 @@ describe('ToolsService', () => {
       stateService.featureMeasurementSummary$ = of(false);
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.measurementSummary);
+    });
+
+    it('should include drawing compare tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
     });
   });
 

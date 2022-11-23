@@ -42,4 +42,29 @@ export class TranslationLanguageChanged {
       this.unsubscribe = undefined;
     }
   }
+
+}
+
+export class TranslationUtils {
+   static compareLanguages(lang1: {key: string, value: object}, lang2: {key: string, value: object}) {
+    let lang1Keys = Object.keys(lang1.value).sort((a,b) => a < b ? -1 : (a > b ? 1 : 0));
+    const lang1Name = lang1.key
+    const lang2Name = lang2.key
+    const prefix = lang2Name + " - ";
+
+    lang1Keys.forEach(key => {
+        const lang1Value = lang1.value[key];
+        const lang2Value = lang2.value[key];
+        const outNames = "<" + lang1Name + ">/<" + lang2Name + ">";
+        if (lang1Value && !lang2Value) {
+          console.log(  "Translation file error: " + outNames + " - transloco key '" + key + "' is not in other language");
+        } else if (lang1Value == lang2Value) {
+          console.log("Translation file warning: " + outNames + " transloco key '" + key + "' has identical value ('" + lang2Value + "'). This might be OK");
+        } else if (lang2Value.startsWith(prefix)) {
+          let clipped = lang2Value.substr(prefix.length);
+          if (clipped != lang1Value)
+            console.log("Translation file warning: " + outNames + " transloco key '" + key + "' has diff lang-dash-prefixed value ('" + lang2Value + "'). This might be OK");
+        }
+    });
+  }
 }

@@ -5,15 +5,55 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
 
 describe('Service: ProjectsSharedStateService', () => {
+
+  const mockOrderSummary1 = {
+    id: 'id-1',
+    number: 'number-1',
+    supplier: 'supplier-1',
+    projectId: 'projectId-1',
+    projectName: 'projectName-1',
+    bomId: 'bomId-1',
+    bomName: 'bomName-1',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 1,
+    totalQuantity: 1,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummary2 = {
+    id: 'id-2',
+    number: 'number-2',
+    supplier: 'supplier-2',
+    projectId: 'projectId-2',
+    projectName: 'projectName-2',
+    bomId: 'bomId-2',
+    bomName: 'bomName-2',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 2,
+    totalQuantity: 2,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummaries = {
+    items: [mockOrderSummary1, mockOrderSummary2],
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 2
+  } as Paginated<OrderSummary>
+
   beforeEach(() => {
     const LicenseFacadeStub = <any>{
       license$: of({
@@ -21,7 +61,7 @@ describe('Service: ProjectsSharedStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
-      featureFlagData$: EMPTY
+      featureFlagData$: EMPTY,
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
       loadMyDistributors() {},
@@ -36,7 +76,9 @@ describe('Service: ProjectsSharedStateService', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       isCreateOrdersSuccess$: EMPTY,
       isCreateOrdersFailure$: EMPTY,
+      orderSummaries$: EMPTY,
       createOrders: () => {},
+      loadOrdersByOrderIds: () => {}
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -197,7 +239,7 @@ describe('Service: ProjectsSharedStateService', () => {
             supplierName: 'supplier-name-1',
             unitPrice: 10,
             uom: 1,
-            isDigital: false
+            isDigital: false,
           },
         ],
       };
@@ -217,4 +259,42 @@ describe('Service: ProjectsSharedStateService', () => {
       })
     );
   });
+
+  describe('orderSummareis$', () => {
+    it('should provide the orderSummaries$', () => {
+      const ordersFacadeStub = TestBed.inject(OrdersFacade);
+      ordersFacadeStub.orderSummaries$ = of(mockOrderSummaries);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.orderSummaries$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(mockOrderSummaries);
+    });
+
+    it('should provide undefined orderSummaries$ when orderSummaries is undefined', () => {
+      const ordersFacadeStub = TestBed.inject(OrdersFacade);
+      ordersFacadeStub.orderSummaries$ = of(undefined);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.orderSummaries$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(undefined);
+    });
+  });
+
+  describe('loadOrderSummariesByProjectId', () => {
+    it('should load order summaries by projectId', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.loadOrderSummariesByProjectId('1');
+
+      expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
+    });
+  })
 });

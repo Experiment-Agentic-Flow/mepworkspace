@@ -44,7 +44,9 @@ export class UserConfig {
   private static preselectedDiscipline = UserConfig.stringEmpty;
   private static clearCache = false;
   private static possibleCommonProperties = [
+    'shape',
     'productType',
+    'productClass',
     'type',
     'productLine',
     'manufacturerName',

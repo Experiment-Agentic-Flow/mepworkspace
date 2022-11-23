@@ -31,6 +31,7 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
+  measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',

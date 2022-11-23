@@ -102,15 +102,15 @@ import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } fro
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import {
   SharedContentProvidersLuckinsDataAccessModule,
   StateService as LuckinsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import {
-  SharedContentProvidersTopazDataAccessModule,
+  HcuiContentProvidersTopazComponentDataAccessModule,
   StateService as TopazDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/content-providers/topaz/data-access';
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
@@ -144,19 +144,19 @@ import {
   SharedLayersDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HcuiLicenseDataAccessModule } from '@hcworkspace/hcui/hcui-license/data-access';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import {
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/projects/data-access';
-import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/data-access';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
@@ -299,7 +299,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -308,6 +308,20 @@ import { AutomaticFittingsDataAccessStateService } from './module-services/autom
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import {
+  AssetManagerConfig,
+  SharedAssembliesDataAccessModule,
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { assembliesConfig } from './module-configs/assemblies.config';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesStateService } from './module-services/assemblies-state.service';
+import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
+import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
+import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -447,6 +461,13 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    {
+      provide: AssetManagerConfig,
+      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+    },
+    { provide: CtuiContentProvidersStateServiceInterface, useExisting: CtuiContentProvidersStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
@@ -465,7 +486,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     HcuiItemManagerFeatureModule,
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
-    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
@@ -531,9 +552,9 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedLegacyUiModule,
-    SharedLoginOrchestrationDataAccessModule,
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
-    SharedNavigationFeatureModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
+    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationShellFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
@@ -550,6 +571,9 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedAssembliesFeatureModule,
+    SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
+    CtuiContentProvidersFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

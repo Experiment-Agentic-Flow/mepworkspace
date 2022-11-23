@@ -86,7 +86,8 @@
       "quote": "Offre",
       "material": "Matériel",
       "workBreakdown": "Subdivision",
-      "noDrawing": "Aucun dessin"
+      "noDrawing": "Aucun dessin",
+      "noSupplier": "Aucun fournisseur"
     },
     "grid": {
       "search": "Rechercher...",
@@ -116,6 +117,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdatePartialSuccessMessage": "Failed to apply some pricing updates, please check and try again",
       "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
@@ -279,7 +281,8 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer."
+    "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
+    "drawingExportSuccess": "Le dessin a été téléchargé avec succès."
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -535,7 +538,8 @@
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
-    "customItemText": "Articles personnalisés"
+    "customItemText": "Articles personnalisés",
+    "ductwork": "Conduits"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -981,7 +985,8 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "favoriteLists": "Listes préférées"
+    "favoriteLists": "Listes préférées",
+    "assemblyLibrary": "Bibliothèque des assemblages"
   },
   "eula": {
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
@@ -1013,6 +1018,7 @@
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
     "measurementSummary":"Aperçu des mesures",
+    "downloadActiveDrawing":"Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

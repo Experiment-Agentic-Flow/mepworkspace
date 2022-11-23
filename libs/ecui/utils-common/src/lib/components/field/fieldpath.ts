@@ -239,6 +239,15 @@ export class FieldPath {
       return fieldNames;
     }
 
+    // this is for property names and such, not translated text!
+    static downCaseIdentifierFirstCharacter(text: string) {
+      if (text && text.length && text[0] >= "A" && text[0] <= "Z") {
+        text = text[0].toLowerCase() + text.substring(1);
+      }
+
+      return text;
+    }
+
     // this is a little trick to allow you to write something like
     //    if (fieldName == FieldPath.nameof<SomeClass>("total"))
     // rather than

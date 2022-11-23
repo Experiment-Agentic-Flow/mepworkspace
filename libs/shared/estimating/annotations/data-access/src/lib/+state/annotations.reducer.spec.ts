@@ -1552,7 +1552,7 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             top: 25,
             left: 274,
-            linkedView: {viewport: {a: 1.5, b: 0,c: 0, d: 1.5, tx: 259.43, ty: -1456.78}},
+            linkedView: { viewport: { a: 1.5, b: 0, c: 0, d: 1.5, tx: 259.43, ty: -1456.78 } },
           },
         ],
         drawingId: '222',
@@ -1578,20 +1578,20 @@ describe('Annotations Reducer', () => {
                 groupId: 'g1',
                 top: 967,
                 left: 412,
-                linkedView: {viewport: {a: 1,b: 0,c: 0,d: 1,tx: 100,ty: -75}},
+                linkedView: { viewport: { a: 1, b: 0, c: 0, d: 1, tx: 100, ty: -75 } },
               },
             ],
           },
         ],
       };
 
-      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView,mockedLinkedViewPartner]);
+      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView, mockedLinkedViewPartner]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
-      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);    
+      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);
     });
 
     it('should replace the existing linked view but not its partner if partner is not on teh same drawing', () => {
@@ -1614,7 +1614,7 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             top: 25,
             left: 274,
-            linkedView: {viewport: {a: 1.5, b: 0,c: 0, d: 1.5, tx: 259.43, ty: -1456.78}},
+            linkedView: { viewport: { a: 1.5, b: 0, c: 0, d: 1.5, tx: 259.43, ty: -1456.78 } },
           },
         ],
         drawingId: '222',
@@ -1633,12 +1633,12 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView,mockedLinkedViewPartner]);
+      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView, mockedLinkedViewPartner]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
-      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);  
+      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
     });
   });
 
@@ -1744,28 +1744,6 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.selectedAnnotationIds).toEqual([]);
-    });
-  });
-
-  describe('multiPageRunProperties', () => {
-    it('loadMultiPageRunProperties should set isMultiPageRunPropertiesLoading as true', () => {
-      const action = annotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id-1');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isMultiPageRunPropertiesLoading).toBeTruthy();
-    });
-
-    it('loadMultiPageRunPropertiesSuccess should set multiPageRunProperties & isMultiPageRunPropertiesLoading as false', () => {
-      const action = annotationsActions.loadMultiPageRunPropertiesSuccess(<any>{ multiPageId: 'multi-page-id-1' });
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.multiPageRunProperties).toEqual(<any>{ multiPageId: 'multi-page-id-1' });
-      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
-    });
-
-    it('loadMultiPageRunPropertiesError should set multiPageRunProperties as null & isMultiPageRunPropertiesLoading as false', () => {
-      const action = annotationsActions.loadMultiPageRunPropertiesError();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.multiPageRunProperties).toBeNull();
-      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
     });
   });
 

@@ -1,104 +1,104 @@
 <div class="modus-content-rows">
   <div class="modus-content">
     <div class="cards-container">
+      <!--Manufacturer user guide -->
       <div
         class="card border-dark shadow"
         *ngIf="showManfUserGuide"
-        id="manfGuideCard"
-      >
+        id="help-card-manufguide">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">
+          <h3 class="card-title-3" id="help-title-manufguide">
             User Guide<span *ngIf="isInternal"> - Manufacturer</span>
           </h3>
-          <p class="card-text">Learn about our reports page by page!</p>
+          <p class="card-text" id="help-para-manufguide">
+            Learn about our reports page by page!
+          </p>
         </div>
         <div class="card-footer text-right">
           <a
             href="../../assets/pdf/need-help/Construction Analytics User Guide for Manufacturers July 2021 v2.pdf"
-            id="userGuideLinkManufacturer"
+            id="help-button-manufguide"
             rel="noopener noreferrer"
             target="_blank"
-            class="card-link btn btn-primary"
-            >Open User Guide PDF</a
-          >
+            class="card-link btn btn-primary">
+            Open User Guide PDF
+          </a>
         </div>
       </div>
+      <!--Contractor User Guide -->
       <div
         class="card border-dark shadow"
         *ngIf="showContUserGuide"
-        id="contGuideCard"
-      >
+        id="help-card-contractorguide">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="contractorGuideTitle">
-            Construction Analytics Overview<span *ngIf="isInternal">
-              - Contractor</span
-            >
+          <h3 class="card-title-3" id="help-title-contractorguide">
+            Construction Analytics Overview<span *ngIf="isInternal">  - Contractor</span>
           </h3>
-          <p class="card-text">Learn about our reports page by page!</p>
+          <p class="card-text" id="help-para-contractorguide">
+            Learn about our reports page by page!
+          </p>
         </div>
         <div class="card-footer text-right">
           <a
             href="../../assets/pdf/need-help/Construction-Analytics-Contractors-OVERVIEW.pdf"
-            id="userGuideLinkContractor"
+            id="help-button-contractorguide"
             rel="noopener noreferrer"
             target="_blank"
-            class="card-link btn btn-primary"
-            >Open Overview PDF</a
-          >
+            class="card-link btn btn-primary">
+            Open Overview PDF
+          </a>
         </div>
       </div>
-
+      <!-- Distributor User Guide -->
       <div
         class="card border-dark shadow"
         *ngIf="showDistUserGuide"
-        id="distGuideCard"
-      >
+        id="help-card-distributorguide">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
           alt="Card image cap"
         />
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">
+          <h3 class="card-title-3" id="help-title-distributorguide">
             User Guide<span *ngIf="isInternal"> - Distributor</span>
           </h3>
-          <p class="card-text">Learn about our reports page by page!</p>
+          <p class="card-text" id="help-para-distributorguide">
+            Learn about our reports page by page!
+          </p>
         </div>
         <div class="card-footer text-right">
           <a
             href="../../../../assets/pdf/need-help/TrimbleConstructionAnalyticsUserGuide.pdf"
-            id="userGuideLink"
+            id="help-button-distributorguide"
             rel="noopener noreferrer"
             target="_blank"
             class="card-link btn btn-primary"
-            >Open User Guide PDF</a
-          >
+            >Open User Guide PDF</a>
         </div>
       </div>
-
+      <!-- Analytics Score Overview -->
       <div
         class="card border-dark shadow"
         *ngIf="showScoreOverview"
-        id="scoreCard"
-      >
+        id="help-card-score">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">Analytics Score Overview</h3>
-          <p class="card-text">
+          <h3 class="card-title-3" id="help-title-score">
+           Analytics Score Overview
+          </h3>
+          <p class="card-text" id="help-para-score">
             Deep dive guide explaining exactly what is in our Trimble Analytics
             Score.
           </p>
@@ -106,30 +106,28 @@
         <div class="card-footer text-right">
           <a
             href="../../../../assets/pdf/need-help/OverviewOfConstructionAnalyticsScore.pdf"
-            id="overviewLink"
+            id="help-button-score"
             rel="noopener noreferrer"
             target="_blank"
-            class="card-link btn btn-primary"
-            >Open Overview PDF</a
-          >
+            class="card-link btn btn-primary">
+            Open Overview PDF
+          </a>
         </div>
       </div>
-
+      <!-- Manufacturer Release Notes -->
       <div
         class="card border-dark shadow"
         *ngIf="showManfReleaseNotes"
-        id="manfReleaseCard"
-      >
+        id="help-card-manufrelease">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">
+          <h3 class="card-title-3" id="help-title-manufrelease">
             Release Notes<span *ngIf="isInternal"> - Manufacturer</span>
           </h3>
-          <p class="card-text">
+          <p class="card-text" id="help-para-manufrelease">
             See our recent and historical release notes. We are releasing new
             insights every 2 weeks.
           </p>
@@ -137,29 +135,27 @@
         <div class="card-footer text-right">
           <a
             (click)="openModalReleaseNotes('Manufacturer')"
-            id="releaseNotesLink"
+            id="help-button-manufrelease"
             rel="noopener noreferrer"
-            class="card-link btn btn-primary"
-            >Open Release Notes</a
-          >
+            class="card-link btn btn-primary">
+            Open Release Notes
+            </a>
         </div>
       </div>
-
+      <!-- Contractor Release Notes -->
       <div
         class="card border-dark shadow"
         *ngIf="showContReleaseNotes"
-        id="contReleaseCard"
-      >
+        id="help-card-contractorrelease">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">
+          <h3 class="card-title-3" id="help-title-contractorrelease">
             Release Notes<span *ngIf="isInternal"> - Contractor</span>
           </h3>
-          <p class="card-text">
+          <p class="card-text" id="help-para-contractorrelease">
             See our recent and historical release notes. We are releasing new
             insights every 2 weeks.
           </p>
@@ -167,29 +163,27 @@
         <div class="card-footer text-right">
           <a
             (click)="openModalReleaseNotes('Contractor')"
-            id="releaseNotesLink"
+            id="help-button-contractorrelease"
             rel="noopener noreferrer"
-            class="card-link btn btn-primary"
-            >Open Release Notes</a
-          >
+            class="card-link btn btn-primary">
+            Open Release Notes
+          </a>
         </div>
       </div>
-
+      <!-- Distributor Release Notes -->
       <div
         class="card border-dark shadow"
         *ngIf="showDistReleaseNotes"
-        id="distReleaseCard"
-      >
+        id="help-card-distributorrelease">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">
+          <h3 class="card-title-3" id="help-title-distributorrelease">
             Release Notes<span *ngIf="isInternal"> - Distributor</span>
           </h3>
-          <p class="card-text">
+          <p class="card-text" id="help-para-distributorrelease">
             See our recent and historical release notes. We are releasing new
             insights every 2 weeks.
           </p>
@@ -197,148 +191,187 @@
         <div class="card-footer text-right">
           <a
             (click)="openModalReleaseNotes('Distributor')"
-            id="releaseNotesLink"
+            id="help-button-distributorrelease"
             rel="noopener noreferrer"
-            class="card-link btn btn-primary"
-            >Open Release Notes</a
-          >
+            class="card-link btn btn-primary">
+            Open Release Notes
+          </a>
         </div>
       </div>
-
-      <div class="card border-dark shadow" id="contactCard">
+      <!-- Contacts  -->
+      <div class="card border-dark shadow"
+      id="help-card-contact">
         <img
           class="card-img-top"
           src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="card-title-3">Contact Information</h3>
-          <p class="card-text">
+          <h3 class="card-title-3" id="help-title-contact">
+            Contact Information
+          </h3>
+          <p class="card-text" id="help-para-contact">
             Reach out to our team if you have any questions or new requests.
           </p>
         </div>
         <div class="card-footer text-right">
           <a
             (click)="openModalContactInfo()"
+            id="help-button-contact"
             rel="noopener noreferrer"
             target="_blank"
-            class="card-link btn btn-primary"
-            >Open Contact Information</a
-          >
+            class="card-link btn btn-primary">
+              Open Contact Information
+          </a>
         </div>
       </div>
-
-      <div class="card border-dark shadow" *ngIf="showProfile">
+      <!-- Profile -->
+      <div class="card border-dark shadow"
+      *ngIf="showProfile"
+      id="help-card-profile">
         <img
           class="card-img-top"
           src="../../assets/images/CardProfile.svg"
-          alt="My Profile"
-        />
+          alt="My Profile"/>
         <div class="card-body">
-          <h3 class="card-title">My Profile</h3>
-          <p class="card-text">My user information</p>
+          <h3 class="card-title-3" id="help-title-profile">
+            My Profile
+          </h3>
+          <p class="card-text" id="help-para-profile">
+            My user information
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalProfile()"
-            >Show My Profile</a
-          >
+          <a class="card-link btn btn-primary"
+          (click)="openModalProfile()"
+          id="help-button-profile">
+            Show My Profile
+          </a>
         </div>
       </div>
-      <div class="card border-dark shadow" *ngIf="showSubscriptions">
+      <!-- Subscriptions  -->
+      <div class="card border-dark shadow"
+      *ngIf="showSubscriptions"
+      id="help-card-subscriptions">
         <img
           class="card-img-top"
           src="../../assets/images/CardSubscriptions.svg"
-          alt="Subscriptions"
-        />
+          alt="Subscriptions"/>
         <div class="card-body">
-          <h3 class="card-title">Subscriptions</h3>
-          <p class="card-text">
+          <h3 class="card-title-3" id="help-title-subscriptions">
+            Subscriptions
+          </h3>
+          <p class="card-text" id="help-para-subscriptions">
             Select your user notification subscriptions here
           </p>
         </div>
         <div class="card-footer text-right">
           <a
             class="card-link btn btn-primary"
-            (click)="openModalSubscriptions()"
-            >Show Subscriptions</a
-          >
+            id="help-button-subscriptions"
+            (click)="openModalSubscriptions()">
+              Show Subscriptions
+            </a>
         </div>
       </div>
-      <div class="card border-dark shadow" *ngIf="showAbout">
+      <!-- About  -->
+      <div class="card border-dark shadow"
+      *ngIf="showAbout"
+      id="help-card-about">
         <img
           class="card-img-top"
           src="../../assets/images/CardAbout.svg"
-          alt="About"
-        />
+          alt="About"/>
         <div class="card-body">
-          <h3 class="card-title">About</h3>
-          <p class="card-text">
+          <h3 class="card-title-3" id="help-title-about">
+            About
+          </h3>
+          <p class="card-text" id="help-para-about">
             Version information about Construction Analytics
           </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalAbout()"
-            >Show About Info</a
-          >
+          <a class="card-link btn btn-primary"
+          (click)="openModalAbout()"
+          id="help-button-about">
+            Show About Info
+          </a>
         </div>
       </div>
-      <div class="card border-dark shadow" *ngIf="showTerms">
+      <!-- Terms of Service -->
+      <div class="card border-dark shadow"
+      *ngIf="showTerms"
+      id="help-card-tos">
         <img
           class="card-img-top"
           src="../../assets/images/CardTerms.svg"
-          alt="Terms of Service"
-        />
+          alt="Terms of Service"/>
         <div class="card-body">
-          <h3 class="card-title">Terms of Service</h3>
-          <p class="card-text">Terms of Service for Construction Analytics</p>
+          <h3 class="card-title-3" id="help-title-tos">
+            Terms of Service
+          </h3>
+          <p class="card-text" id="help-para-tos">
+            Terms of Service for Construction Analytics
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" (click)="openModalTerms()"
-            >Show Terms</a
-          >
+          <a class="card-link btn btn-primary"
+          (click)="openModalTerms()"
+          id="help-button-tos">
+            Show Terms
+          </a>
         </div>
       </div>
-      <div class="card border-dark shadow">
+      <!-- Licensing -->
+      <div
+      class="card border-dark shadow"
+      id="help-card-licensing">
         <img
           class="card-img-top"
           src="../../assets/images/CardProfile.svg"
-          alt="Terms of Service"
-        />
+          alt="Terms of Service"/>
         <div class="card-body">
-          <h3 class="card-title">Licensing</h3>
-          <p class="card-text">Manage your product licensing</p>
+          <h3 class="card-title-3" id="help-title-licensing">
+            Licensing
+          </h3>
+          <p class="card-text" id="help-para-licensing">
+            Manage your product licensing
+          </p>
         </div>
         <div class="card-footer text-right">
-          <a class="card-link btn btn-primary" href="https://meplicensing.trimble.com" target="_blank"
-            >Go to Portal</a
-          >
+          <a class="card-link btn btn-primary"
+          href="https://meplicensing.trimble.com" target="_blank"
+          id="help-button-licensing">
+            Go to Portal
+          </a>
         </div>
       </div>
+      <!-- Data Sharing -->
       <div
         class="card border-dark shadow"
         *ngIf="showDataSharing"
-        id="contGuideCard"
-      >
+        id="help-card-datasharing">
         <img
           class="card-img-top"
           src="../../assets/images/CardDataSharing.svg"
-          alt="Card image cap"
-        />
+          alt="Card image cap"/>
         <div class="card-body">
-          <h3 class="card-title" id="contractorGuideTitle">
+          <h3 class="card-title-3" id="contractorGuideTitle">
             Data Sharing
           </h3>
-          <p class="card-text">Review and modify data sharing preferences.</p>
+          <p class="card-text"
+          id="help-para-datasharing">
+            Review and modify data sharing preferences.
+          </p>
         </div>
         <div class="card-footer text-right">
           <a
             (click)="openModalDataSharing()"
-            id="userGuideLinkContractor"
+            id="help-button-datasharing"
             rel="noopener noreferrer"
             target="_blank"
-            class="card-link btn btn-primary"
-            >Review</a
-          >
+            class="card-link btn btn-primary">
+            Review
+          </a>
         </div>
       </div>
     </div>
