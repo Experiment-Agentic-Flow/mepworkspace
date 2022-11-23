@@ -89,7 +89,7 @@ export interface AnnotationsState {
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
-  showMeasurementReportData: boolean;
+  showMeasurementReportSpinner: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -115,7 +115,7 @@ export const initialState: AnnotationsState = {
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
-  showMeasurementReportData: false,
+  showMeasurementReportSpinner: false,
 };
 
 export interface AnnotationsPartialState {
@@ -677,7 +677,7 @@ export function annotationsReducer(
     case toggleMeasurementReportData.type: {
       state = {
         ...state,
-        showMeasurementReportData: action.showMeasurementReportData,
+        showMeasurementReportSpinner: action.showMeasurementReportSpinner,
       };
       break;
     }

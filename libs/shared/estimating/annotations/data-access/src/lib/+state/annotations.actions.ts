@@ -389,7 +389,7 @@ export const getMeasurementReportDataError = createAction('[Annotations] Measure
 
 export const toggleMeasurementReportData = createAction(
   '[Annotations] Toggle Measurement Report Data',
-  (showMeasurementReportData: boolean) => ({ showMeasurementReportData })
+  (showMeasurementReportSpinner: boolean) => ({ showMeasurementReportSpinner })
 );
 
 const allAnnotationActions = union({

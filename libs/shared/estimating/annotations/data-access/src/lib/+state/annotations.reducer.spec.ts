@@ -2264,9 +2264,9 @@ describe('Annotations Reducer', () => {
     expect(result.isEstimatingFilteringEnabled).toBe(false);
   });
 
-  it('toggleMeasurementReportData should set showMeasurementReportData to true', () => {
+  it('toggleMeasurementReportData should set showMeasurementReportSpinner to true', () => {
     const action = annotationsActions.toggleMeasurementReportData(true);
     const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showMeasurementReportData).toBe(true);
+    expect(result.showMeasurementReportSpinner).toBe(true);
   });
 });
