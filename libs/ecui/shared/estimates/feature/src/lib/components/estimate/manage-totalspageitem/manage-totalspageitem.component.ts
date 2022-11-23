@@ -25,6 +25,7 @@ export enum BreadcrumbAction {
 // for displaying data in the Table component.  We have these properties because
 // we want a very specific display for the different types of table rows
 export class TotalsPageEditItem {
+  get id(): string { return this.totalsPageItem ? this.totalsPageItem.id : ""; };
   public totalsPageItem: TotalsPageItem;
   public typeDisplay: string;
 
@@ -482,16 +483,19 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     ];
   }
 
-  onRowClick(event: TotalsPageEditItem ) {
-    if (event.totalsPageItem.isSubtotal) {
+  onRowClick(event: {row: TotalsPageEditItem} ) {
+    let totalsPageEditItem = event.row;
+    let totalsPageItem = totalsPageEditItem?.totalsPageItem;
+
+    if (totalsPageItem.isSubtotal) {
       this.focusByFieldName  = "";//selectedSubtotalIsNew = false;
-      this.totalsPageItem = event;
-    } else if (event.totalsPageItem.isMarkup) {
+      this.totalsPageItem = totalsPageEditItem;
+    } else if (totalsPageItem.isMarkup) {
       this.focusByFieldName  = "";//selectedMarkupIsNew = false;
-      this.totalsPageItem = event;
-    } else if (event.totalsPageItem.isSpacer) {
+      this.totalsPageItem = totalsPageEditItem;
+    } else if (totalsPageEditItem.totalsPageItem.isSpacer) {
       this.focusByFieldName  = "";//selectedSpacerIsNew = false;
-      this.totalsPageItem = event;
+      this.totalsPageItem = totalsPageEditItem;
     }
   }
 

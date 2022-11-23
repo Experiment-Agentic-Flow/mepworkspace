@@ -7,7 +7,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 
@@ -42,7 +41,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, UiCommonModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, FormsModule, UiCommonModule, HttpClientTestingModule],
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
@@ -108,6 +107,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
+      crews: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };
@@ -302,6 +302,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
+      crews: [],
       formulas: [],
       units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
     };
@@ -342,6 +343,7 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
       keyQuantityTypes: [],
+      crews: [],      
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
     };

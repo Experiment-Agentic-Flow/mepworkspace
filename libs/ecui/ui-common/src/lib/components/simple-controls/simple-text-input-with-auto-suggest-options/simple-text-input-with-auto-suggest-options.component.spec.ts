@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -20,7 +19,7 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
         SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
-      imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     });
   }));
 

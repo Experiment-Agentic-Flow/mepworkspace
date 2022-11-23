@@ -3,9 +3,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
@@ -15,6 +15,7 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 @Component({
   selector: 'mep-app',
@@ -23,6 +24,7 @@ import { menuType } from './menu/menu-type';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+  featureDevBreadcrumbs: boolean;
   constructor(
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
@@ -34,7 +36,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
-    private logRocketService: LogRocketService
+    private logRocketService: LogRocketService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -108,10 +111,12 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.logRocketService.initLogRocket();
+    this.licenseFacade.featureDevBreadcrumbs$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 }
- 

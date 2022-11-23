@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
@@ -155,7 +155,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       );
       const selectedIdExists = action.payload.find((d) => d.id === state.selectedId);
       const noDrawingId = action.payload.find((drawing) => drawing.order === 1000000)?.id;
-
       const drawingIds = action.payload.map((x) => x.id);
       const selectedId =
         noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
@@ -409,7 +408,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditMultipleDrawingsScaleSuccess:
     case DrawingsActionTypes.EditMultipleDrawingsScaleError:
     case DrawingsActionTypes.DownloadDrawingsSuccess:
-    case DrawingsActionTypes.DownloadDrawingsError: {
+    case DrawingsActionTypes.DownloadDrawingsError:
+    case DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess:
+    case DrawingsActionTypes.DownloadActiveDrawingError: {
       state = {
         ...state,
         busy: false,
@@ -603,7 +604,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DownloadDrawings: {
+
+    case DrawingsActionTypes.DownloadDrawings:
+    case DrawingsActionTypes.DownloadDrawingWithAnnotations: {
       state = {
         ...state,
         busy: true,

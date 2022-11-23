@@ -15,7 +15,7 @@ export class MemberUserRate {
 export class LabEqRateTableMemberDto {
     static constraints = {name: {minLength: 1, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     rateTableId: string;
     tradeId: string;
     hidden: boolean;

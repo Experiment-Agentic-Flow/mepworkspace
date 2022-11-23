@@ -1,0 +1,15 @@
+<div class="assemblies-container grid-container">
+  <as-split direction="horizontal">
+    <as-split-area [size]="25" minSize="25">
+      <as-split direction="vertical">
+        <as-split-area>
+          <mep-folder-tree [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-folder-tree>
+        </as-split-area>
+      </as-split>
+    </as-split-area>
+
+    <as-split-area [size]="75" minSize="25">
+      <mep-assemblies-grid [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-assemblies-grid>
+    </as-split-area>
+  </as-split>
+</div>

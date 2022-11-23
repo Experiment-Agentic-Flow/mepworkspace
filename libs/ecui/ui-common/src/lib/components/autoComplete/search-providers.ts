@@ -312,10 +312,19 @@ export class UnitSearchProvider extends SearchProvider {
 
         input = FieldUtils.toLocaleLowerCase(input);
         for (let i = 0; i < this.items.length; i++) {
-            if (!input || FieldUtils.toLocaleLowerCase(this.items[i].toString()).indexOf(input) > -1) {
+            if (!input || this.matchItemText(this.items[i], input)) {
                 this.suggestions.push(this.items[i]);
             }
         }
+    }
+
+    matchItemText(item: UnitSearchType, input: string) {
+      if ( ! item)
+        return false;
+      
+      let text = item.toString();
+      text = FieldUtils.toLocaleLowerCase(text);
+      return text.includes(input);
     }
 }
 

@@ -5,7 +5,7 @@ import { scopeName } from '../../transloco.scope';
 import {
   BuildingDataSearchAdapter,
   BuildingDataSearchService,
-} from '@hcworkspace/shared/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-providers/building-data/data-access';
 import { BuildingDataContentProvider } from './building-data-content-provider';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
@@ -174,15 +174,12 @@ describe('BuildingDataContentProvider', () => {
     });
 
     describe('content mapping', () => {
-    
       it('should map catalog always to BuildingData', () => {
         const stateService = TestBed.inject(StateService);
         const searchService = TestBed.inject(BuildingDataSearchService);
 
         stateService.selectedEstimate$ = of({});
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of({ sizes: [] })
-        );
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({ sizes: [] }));
 
         const subject = TestBed.inject(BuildingDataContentProvider);
 
@@ -292,9 +289,7 @@ describe('BuildingDataContentProvider', () => {
         const searchService = TestBed.inject(BuildingDataSearchService);
 
         stateService.selectedEstimate$ = of({});
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of({ sizes: [] })
-        );
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({ sizes: [] }));
 
         const subject = TestBed.inject(BuildingDataContentProvider);
 
@@ -311,7 +306,7 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to "E" when the item is count based', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
@@ -319,22 +314,22 @@ describe('BuildingDataContentProvider', () => {
               sizes: [],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.priceLaborUnitMeasure).toEqual('E');
         });
 
         it('should be mapped to "Ft" when the item is length based', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
@@ -342,15 +337,15 @@ describe('BuildingDataContentProvider', () => {
               sizes: [],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.priceLaborUnitMeasure).toEqual('Ft');
         });
       });
@@ -359,7 +354,7 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to "Count" when the item type is not a pipe', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
@@ -367,22 +362,22 @@ describe('BuildingDataContentProvider', () => {
               sizes: [],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.measureType).toEqual(ItemMeasureType.Count);
         });
 
         it('should be mapped to "Length" when the item type is "pipe"', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
@@ -390,15 +385,15 @@ describe('BuildingDataContentProvider', () => {
               sizes: [],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.measureType).toEqual(ItemMeasureType.Length);
         });
       });
@@ -407,44 +402,44 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to the first sizes order number when there is one or more sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ orderNumber: 'order-number-001'}, { orderNumber: 'order-number-002'}],
+              sizes: [{ orderNumber: 'order-number-001' }, { orderNumber: 'order-number-002' }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.catalogNumber).toEqual('order-number-001');
         });
 
         it('should be empty when there are no sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
               sizes: [],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.catalogNumber).toEqual('');
         });
       });
@@ -453,66 +448,66 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to the first size when there is only one size', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ nominalSize: 'size-1'}],
+              sizes: [{ nominalSize: 'size-1' }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.size).toEqual('size-1');
         });
 
         it('should be empty when there are multiple sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ nominalSize: 'size-1'}, { nominalSize: 'size-2'}],
+              sizes: [{ nominalSize: 'size-1' }, { nominalSize: 'size-2' }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.size).toBeUndefined();
         });
 
         it('should be empty when there are no sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ nominalSize: 'size-1'}, { nominalSize: 'size-2'}],
+              sizes: [{ nominalSize: 'size-1' }, { nominalSize: 'size-2' }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.size).toBeUndefined();
         });
       });
@@ -521,44 +516,44 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to the first sizes labor value when there is a single size', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ laborHours: 123}],
+              sizes: [{ laborHours: 123 }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.laborHours).toEqual(123);
         });
 
         it('should be mapped to 0 when there are multiple sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ laborHours: 123}, { laborHours: 234}],
+              sizes: [{ laborHours: 123 }, { laborHours: 234 }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.laborHours).toEqual(0);
         });
       });
@@ -567,44 +562,44 @@ describe('BuildingDataContentProvider', () => {
         it('should be mapped to the first sizes price value when there is a single size', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ unitPrice: 123}],
+              sizes: [{ unitPrice: 123 }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.unitPrice).toEqual(123);
         });
 
         it('should be mapped to 0 when there are multiple sizes', () => {
           const stateService = TestBed.inject(StateService);
           const searchService = TestBed.inject(BuildingDataSearchService);
-  
+
           stateService.selectedEstimate$ = of({});
           searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
             of({
-              sizes: [{ unitPrice: 123}, { unitPrice: 234}],
+              sizes: [{ unitPrice: 123 }, { unitPrice: 234 }],
             })
           );
-  
+
           const subject = TestBed.inject(BuildingDataContentProvider);
-  
+
           let itemDetails;
           subject.getContentDetails('item-id').subscribe(
             (details) => (itemDetails = details),
             () => {}
           );
-  
+
           expect(itemDetails.unitPrice).toEqual(0);
         });
       });

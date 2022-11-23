@@ -9,7 +9,7 @@ export class BsBaseItem {
   disabled = false;
   visible = true;
   icon: string;
-  isSvgIcon: boolean;
+  isSvgIcon: boolean = false;
   childList: BsBaseItem[];
   
   constructor(text: string) {
@@ -172,7 +172,7 @@ export class BaseDropdown {
 
   // Items of default type
   @Input() items: BsBaseItem[];
-  @Input() costCenters: BsBaseItem[];
+  //@Input() costCenters: BsBaseItem[];
   // Alternative to items, set this for built-in types or objects with text/key properties
   // Elements must be same (base) type
   @Input() itemsSource: any[];
@@ -226,6 +226,15 @@ export class BaseDropdown {
       // TODO: This is for pressing Esc again on button after closing menu, to focus out
       // Close dropdown
       //$('.show').removeClass('show');
+    }
+  }
+
+  onInputKeyDown(event: KeyboardEvent) {
+    if(event.key === KeyboardEventKey.Escape) {
+        const dropdown = document.getElementById(this.id + "List");
+        if (dropdown && !dropdown.classList.contains('show')) {
+            event.stopPropagation();
+        }
     }
   }
 

@@ -14,33 +14,54 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // By Elements
     private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byPolarModeButton = By.Id("canvasToolPolar");
+    private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
-    private By _byVerticalLengthTextField = By.Id("adderElevationInput");
-    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
+    private By _byVerticalLengthTextField = By.Id("adderElevationInput");
+    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+
 
     // IWebElement elements
     public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
+    public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
     private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
+    private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
+    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
+    private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
+    private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
     private IWebElement RectangleAnnotationButton => WebDriver.FindElement(_byRectangleAnnotationButton);
     private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
     private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_byVerticalLengthCommitButton);
     private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
     private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
-    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
-    
+
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
       switch (annotationType)
       {
+        case "Arrow":
+          ActionsHelper.Click(ArrowAnnotationButton);
+          break;
+
         case "AutoCount":
           ActionsHelper.Click(AutoCountAnnotationButton);
+          break;
+
+        case "Dimension":
+          ActionsHelper.Click(DimensionAnnotationButton);
+          break;
+
+        case "Polygon":
+          ActionsHelper.Click(PolygonAnnotationButton);
           break;
 
         case "Rectangle":
@@ -62,6 +83,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
         break;
+      }
+    }
+
+    public void ClickAnnotationDrawTool(string annotationTool)
+    {
+      switch (annotationTool)
+      {
+        case "Polar":
+          ActionsHelper.Click(PolarModeButton);
+          break;
+        default:
+          Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
+          break;
       }
     }
 

@@ -172,7 +172,7 @@ export class ContentBrowserShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         const additionalParameters = this.getAdditionalParametersForNewRelic();
-        window['newrelic'].noticeError(warning, additionalParameters);
+        window['newrelic']?.noticeError(warning, additionalParameters);
         this.handlerService.toggleWarning(warning);
       } else if (!!this.currentWarning) {
         this.handlerService.toggleWarning(this.currentWarning, true);

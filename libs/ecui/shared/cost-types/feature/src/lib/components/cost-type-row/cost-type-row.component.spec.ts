@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CostTypeRowComponent } from './cost-type-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -21,9 +20,6 @@ import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/
 import { MockComponent } from 'ng-mocks';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostTypeTemplates } from '../../cost-type-templates';
-
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
@@ -71,7 +67,6 @@ describe('CostTypeRowComponent', () => {
       declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -85,17 +80,7 @@ describe('CostTypeRowComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -147,7 +132,7 @@ describe('CostTypeRowComponent', () => {
     costType.quantityAdjustmentMethod = 1;
     costType.costAdjustmentMethod = 1;
     costType.conversionFlags = 0;
-    costType.displayNameCode = 'Fleet';
+    costType.displayNameCode = 'Piece';
     costType.displayNameConversion = 'Productivity';
     costType.displayNameConversionAdjusted = 'Productivity - Factored';
     costType.displayNameConversionUnit = 'Productivity Unit';

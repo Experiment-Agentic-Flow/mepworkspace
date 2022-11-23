@@ -1,11 +1,16 @@
+.resizable {
+  resize: vertical;
+  overflow: hidden;
+}
+
 .section-header {
   margin: 16px 16px 0px 16px;
 }
 
 .section-title {
   color: #007bff;
-  font-size: 16px;
-  font-weight: 300;
+  font-size: 24px;
+  font-weight: 400;
   cursor: default;
 }
 

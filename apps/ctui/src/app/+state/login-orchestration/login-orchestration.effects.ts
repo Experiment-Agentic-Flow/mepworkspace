@@ -5,8 +5,8 @@ import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
@@ -99,7 +99,7 @@ export class LoginOrchestrationEffects {
     )
   );
 
-    loadLicense$ = createEffect(() =>
+  loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
@@ -116,5 +116,4 @@ export class LoginOrchestrationEffects {
       map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
-
 }

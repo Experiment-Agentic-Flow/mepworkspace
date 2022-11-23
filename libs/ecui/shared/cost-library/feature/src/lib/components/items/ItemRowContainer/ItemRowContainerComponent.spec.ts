@@ -2,12 +2,10 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
-//import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
@@ -31,7 +29,7 @@ import {
   TrackableChangeUpdate,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
@@ -72,7 +70,7 @@ describe(ItemRowContainerComponent.name, () => {
         ItemFormCostRowComponent
       ],
       imports: [
-        FormsModule, HttpClientModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), 
+        FormsModule, HttpClientModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), 
         UtilsCommonModule, UiCommonModule
       ],
       providers: [
@@ -80,31 +78,10 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
-    // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
-    // loader to get the SVG, but that doesn't run in karma so the icons are empty.
-    // This results in some logged errors getting an icon by name.  Not sure how
-    // to fix, but it doesn't break the test so ignoring it for now.
-    // WizardSvgIconCollection.register(
-    //   TestBed.inject(MatIconRegistry) as MatIconRegistry,
-    //   TestBed.inject(DomSanitizer) as DomSanitizer
-    // );
-    /*iconRegistry = TestBed.get(MatIconRegistry);
-    sanitizer = TestBed.get(DomSanitizer);
-    iconRegistry.addSvgIcon('common:emptystateitem', sanitizer.bypassSecurityTrustResourceUrl('apps\twineui\src\assets\images\common-empty-state-item.svg'));*/
-
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
 
@@ -184,6 +161,7 @@ describe(ItemRowContainerComponent.name, () => {
       systemCostTypes: systemCostTypes,
       //wbses: wbses,
       keyQuantityTypes: [],
+      crews: [],            
       formulas: formulas,
       units: units
     };

@@ -1,8 +1,8 @@
-import { takeUntil } from 'rxjs/operators';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, AfterContentChecked } from '@angular/core';
-import { Subject } from 'rxjs';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { map, takeUntil } from 'rxjs/operators';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Observable, of, Subject } from 'rxjs';
+import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './my-orders.component.html',
@@ -11,10 +11,12 @@ import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 export class MyOrdersComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject();
-  public orders: OrderViewModel[];
+
+  orderSummaries$: Observable<OrderSummary[]>;
 
   constructor(
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private orderSerice: OrderService
     ) { }
 
   ngOnInit(): void {
@@ -22,10 +24,33 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   private getOrders() {
-    this.ordersFacade.loadOrders();
+    let results: OrderSummary[] = [];
 
-    this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe)).subscribe((orders) => {
-      this.orders = [...orders];
+    this.ordersFacade.loadOrderSummaries();
+    this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
+      if(orderSummaries !== undefined) {
+        results = [...orderSummaries?.items]
+      }
+
+      for(let index = 2; index <= orderSummaries?.totalPages; index++)
+      {
+        this.orderSerice.getOrderSummaries(index).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<OrderSummary>>{
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                ),
+              }
+          )).subscribe((order) => {
+            order.items.forEach((item) => {
+              results.push(item);
+            });
+          });
+      }
+
+      this.orderSummaries$ = of(results);
     });
   }
 

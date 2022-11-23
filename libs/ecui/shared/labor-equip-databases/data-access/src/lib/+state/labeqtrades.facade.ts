@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { LabEqTradesPartialState } from './labeqtrades.reducer';
 import { LabEqTradesQuery } from './labeqtrades.selectors';
-import { LoadLabEqTrades, CreateLabEqTrade, LabEqTradeEdit, LabEqTradeDelete, DuplicateLabEqTrade, RestoreLabEqTrade, ClearLabEqTradeEditError, LabEqTradeHardDelete, ClearRestoredLabEqTrade, ClearDeletedLabEqTrade, ClearLabEqTrade, ClearDuplicatedLabEqTrade, ClearCreatedLabEqTrade, ClearUpdatedLabEqTrade } from './labeqtrades.actions';
+import { LoadLabEqTrades, CreateLabEqTrade, LabEqTradeUpdate, LabEqTradeDelete, DuplicateLabEqTrade, RestoreLabEqTrade, ClearLabEqTradeUpdateError, LabEqTradeHardDelete, ClearRestoredLabEqTrade, ClearDeletedLabEqTrade, ClearLabEqTrade, ClearDuplicatedLabEqTrade, ClearCreatedLabEqTrade, ClearUpdatedLabEqTrade } from './labeqtrades.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { of } from "rxjs";
 
 @Injectable()
 export class LabEqTradesFacade {
@@ -24,8 +25,8 @@ export class LabEqTradesFacade {
 
   constructor(private store: Store<LabEqTradesPartialState>) { }
 
-  loadAllLabEqTrades(dbId: string) {
-    this.store.dispatch(new LoadLabEqTrades(dbId));
+  loadAllLabEqTrades(databaseId: string) {
+    this.store.dispatch(new LoadLabEqTrades(databaseId));
   }
 
   createLabEqTrade(LabEqTrade: LabEqTradeDto) {
@@ -33,8 +34,8 @@ export class LabEqTradesFacade {
   }
 
   // Reducer needs dto to merge updated w/ existing ones
-  editLabEqTrade(dto: LabEqTradeDto, patch: JsonPatch) {
-    this.store.dispatch(new LabEqTradeEdit(dto, patch));
+  updateLabEqTrade(dto: LabEqTradeDto, patch: JsonPatch) {
+    this.store.dispatch(new LabEqTradeUpdate(dto, patch));
   }
 
   deleteLabEqTrade(id: string) {
@@ -49,8 +50,8 @@ export class LabEqTradesFacade {
     this.store.dispatch(new RestoreLabEqTrade(id));
   }
 
-  clearLabEqTradeEditError() {
-    this.store.dispatch(new ClearLabEqTradeEditError());
+  clearLabEqTradeUpdateError() {
+    this.store.dispatch(new ClearLabEqTradeUpdateError());
   }
 
   hardDeleteLabEqTrade(id: string) {
@@ -82,3 +83,56 @@ export class LabEqTradesFacade {
   }
 
 }
+
+// export class stub {
+
+//   allLabEqTrades$() {
+//       return of([]);
+//   }
+//   loaded$() {
+//       return of(true);
+//   }
+//     get error$() {
+//       return of({});
+//     },      
+//     get restoredLabEqTrades$() {
+//       return of(undefined);
+//     },
+//     get deletedLabEqTrade$() {
+//       return of(undefined);
+//     },
+//     get duplicatedLabEqTradesId$() {
+//       return of("");
+//     },
+//     get updateError$() {
+//       return of(undefined);
+//     },
+//     get createdId$() {
+//       return of(undefined);
+//     },
+//     get getCreated$() {
+//       return of(undefined);
+//     },
+//     get getUpdated$() {
+//       return of(undefined);
+//     },
+//     get getDuplicatedLabEqTrades$() {
+//       return of(undefined);
+//     },
+//     get restoredLabEqTradeId$() {
+//       return of(undefined);
+//     },
+//     createLabEqTrade: (LabEqTrade: LabEqTradeDto) => {},
+//     updateLabEqTrade: () => {},
+//     loadAllLabEqTrades: () => {},
+//     clearDeletedLabEqTrade: () => {},
+//     clearRestoredLabEqTrade: () => {},
+//     clearLabEqTrade: () => {},
+//     deleteLabEqTrade: () => {},
+//     duplicateLabEqTrade: () => {},
+//     restoreLabEqTrade: () => {},
+//     clearDuplicatedLabEqTrade: () => {},
+//     clearCreatedLabEqTrades: () => {}
+//   };
+
+// }

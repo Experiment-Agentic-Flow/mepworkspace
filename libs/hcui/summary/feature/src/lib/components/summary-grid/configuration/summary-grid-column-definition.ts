@@ -9,6 +9,7 @@ import { StateService } from '../../../application-services/state.service';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
+import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -130,6 +131,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowGrouping: true,
       allowFiltering: true,
+      customGroupCellTemplate: {
+        templateName: 'customSupplierGroupCellTemplate',
+        component: SummarySupplierGroupingTemplateComponent,
+      }
     });
   }
 
