@@ -638,55 +638,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
-      variable.linked = !variable.linked;
-
-      if (variable.linked) {
-        variable.annotationId = this.selectedAnnotationGroup.id;
-        variable.drawingId = this.selectedAnnotationGroup.drawingId;
-        this.annotationsFacade.linkAnnotationGroup(this.selectedAnnotationGroup.id, this.takeoffCalculatorEstimateItem.id);
-        this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-        this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-        if(this.itemPickerVisible){
-          this.onVariableLink.emit();
-        }
-      } else {
-        variable.textInputLogic.setValueDirect('');
-        variable.annotationId = null;
-        variable.drawingId = null;
-        this.quantityResult.setValueDirect(0);
-        this.takeoffCalculatorValues.forEach((value) => {
-          if (value.name == variable.variable.name) {
-            value.value = 0;
-          }
-        });
-      }
-
-      this.takeoffCalculatorService.clear(this.variableKey);  
-
-      let value = JSON.stringify({ variable });
-      this.takeoffCalculatorService.store(this.variableKey, { value });
-
-      this.doCheckUnlinkedVariables();
-    }
-  }
-
-  /**
-   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
-   */
-  private doCheckUnlinkedVariables() {
-    let linkedVariables = this.variablesList.filter((variable) => variable.linked);
-
-    if (linkedVariables.length <= 0) {
-      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.id };
-      this.annotationsFacade.unlinkTakeoffs([unlinkTakeoffId]);
-    }
-  }
-
-  updateLinkedVariableValues(annotationGroupId: string) {
-    this.variablesList.forEach((variable) => {
-      if (variable.annotationId === annotationGroupId && variable.linked) {
+      if (!variable.linked) {
         let variableUnitTypeName: string;
-
         const variableUnit = this.allUnits.find(
           (unit) =>
             unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
@@ -707,12 +660,58 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
         if (annotationValue) {
           variable.textInputLogic.setValueDirect(annotationValue);
+          variable.linked = true;
+          variable.annotationId = this.selectedAnnotationGroup.id;
+          variable.drawingId = this.selectedAnnotationGroup.drawingId;
+          this.annotationsFacade.linkAnnotationGroup(
+            this.selectedAnnotationGroup.id,
+            this.takeoffCalculatorEstimateItem.id
+          );
+          this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
+          this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+          if (this.itemPickerVisible) {
+            this.onVariableLink.emit();
+          }
         } else {
-          variable.textInputLogic.setValueDirect('');
-          variable.linked = false;
           this.isInvalidLink.emit(true);
+          return;
         }
+      } else {
+        variable.linked = false;
+        variable.textInputLogic.setValueDirect('');
+        variable.annotationId = null;
+        variable.drawingId = null;
+        this.quantityResult.setValueDirect(0);
+        this.takeoffCalculatorValues.forEach((value) => {
+          if (value.name == variable.variable.name) {
+            value.value = 0;
+          }
+        });
+        this.doCheckUnlinkedVariables();
+      }
 
+      this.takeoffCalculatorService.clear(this.variableKey);
+
+      let value = JSON.stringify({ variable });
+      this.takeoffCalculatorService.store(this.variableKey, { value });
+    }
+  }
+
+  /**
+   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
+   */
+  private doCheckUnlinkedVariables() {
+    let linkedVariables = this.variablesList.filter((variable) => variable.linked);
+
+    if (linkedVariables.length <= 0) {
+      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.id };
+      this.annotationsFacade.unlinkTakeoffs([unlinkTakeoffId]);
+    }
+  }
+
+  updateLinkedVariableValues(annotationGroupId: string) {
+    this.variablesList.forEach((variable) => {
+      if (variable.annotationId === annotationGroupId && variable.linked) {
         // to calculate quantity result
         this.onChangeVariableValue(variable);
       }
