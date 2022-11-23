@@ -564,7 +564,7 @@ describe('OrderItemsComponent', () => {
       });
 
       it('should display a delete confirmation dialog', () => {
-        const translationKey = `${component.translationBaseSelector}.deleteConfirmation.`;
+        const translationKey = `en.${component.translationBaseSelector}.deleteConfirmation.`;
         expect(dialogService.customDialog).toHaveBeenCalledWith({
           title: translationKey + 'title',
           message: translationKey + 'message',
@@ -581,10 +581,10 @@ describe('OrderItemsComponent', () => {
         component.selectedOrderLines = mockOrderLine;
         deleteButton.itemClicked({});
         expect(dialogService.customDialog).toHaveBeenCalledWith({
-          title: `${component.translationBaseSelector}.deleteConfirmation.title`,
-          message: `${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
-          primaryButtonText: `${component.translationBaseSelector}.deleteConfirmation.continue`,
-          secondaryButtonText: `${component.translationBaseSelector}.deleteConfirmation.cancel`,
+          title: `en.${component.translationBaseSelector}.deleteConfirmation.title`,
+          message: `en.${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
+          primaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.continue`,
+          secondaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.cancel`,
           isCloseDisabled: defaultDialogOptions.isCloseDisabled,
           dialogHeight: defaultDialogOptions.dialogHeight,
           dialogMinHeight: defaultDialogOptions.dialogMinHeight,
