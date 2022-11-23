@@ -568,6 +568,7 @@ describe('ElementSelectorShellComponent', () => {
           measureUnit: undefined,
           value: 'someType',
           softSelected: false,
+          sortingValue: 'someTyp',
         },
       },
       {
@@ -596,7 +597,7 @@ describe('ElementSelectorShellComponent', () => {
           ...expectedTypeReturnValue,
           isGenericElement: isElementGenericValue,
           discipline: 'test_discipline',
-          typ: 'someType',
+          typ: 'someTyp',
           someProperty: 'value',
         },
       })
