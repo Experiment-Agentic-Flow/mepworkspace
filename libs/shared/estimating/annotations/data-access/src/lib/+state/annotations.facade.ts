@@ -127,7 +127,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
-  showMeasurementReportSpinner$ = this.store.select(annotationsQuery.getShowMeasurementReportData);
+  isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -356,7 +356,6 @@ export class AnnotationsFacade {
   }
 
   getMeasurementReportData(estimateId: string, estimateName: string) {
-    this.store.dispatch(AnnotationActions.toggleMeasurementReportData(true));
     this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName));
   }
 }

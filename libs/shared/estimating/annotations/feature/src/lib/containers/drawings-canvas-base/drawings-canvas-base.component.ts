@@ -164,9 +164,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
-  showMeasurementReportSpinner = false;
-  isShowMeasurementReportSpinner$: Observable<boolean> = this.annotationsFacade.showMeasurementReportSpinner$;
-
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
@@ -229,6 +226,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   defaultUserSettings;
+  isMeasurementReportInProgress$: Observable<boolean>;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -666,11 +664,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
-    this.annotationsFacade.showMeasurementReportSpinner$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((showMeasurementReportSpinner) => {
-        this.showMeasurementReportSpinner = showMeasurementReportSpinner;
-      });
+    this.isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;

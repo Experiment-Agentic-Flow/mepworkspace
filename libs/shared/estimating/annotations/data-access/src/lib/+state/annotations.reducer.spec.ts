@@ -2267,6 +2267,6 @@ describe('Annotations Reducer', () => {
   it('toggleMeasurementReportData should set showMeasurementReportSpinner to true', () => {
     const action = annotationsActions.toggleMeasurementReportData(true);
     const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showMeasurementReportSpinner).toBe(true);
+    expect(result.isMeasurementReportInProgress).toBe(true);
   });
 });
