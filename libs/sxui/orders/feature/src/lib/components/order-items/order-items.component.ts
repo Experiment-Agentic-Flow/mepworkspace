@@ -296,13 +296,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderLine(orderLineId: string) {
-    const confirmationDialogTitle = `${this.translationBaseSelector}.deleteConfirmation.title`;
+    const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
     const confirmationDialogMessage =
       this.selectedOrderLines.length > 1
-        ? `${this.translationBaseSelector}.deleteConfirmation.message`
-        : `${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`;
-    const confirmationDialogContinue = `${this.translationBaseSelector}.deleteConfirmation.continue`;
-    const confirmationDialogCancel = `${this.translationBaseSelector}.deleteConfirmation.cancel`;
+        ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
+        : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
+    const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
+    const confirmationDialogCancel = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.cancel`);
 
     const dialogOptions = createDialogOptions({
       title: confirmationDialogTitle,
