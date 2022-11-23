@@ -27,7 +27,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
-import moment from 'moment';
+import { format } from 'date-fns';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -888,12 +888,13 @@ export class AnnotationsEffects {
       concatMap((action) => {
         return this.measurementReportService.getMeasurementReportData(action.estimateId, action.allDrawingsIds).pipe(
           map((data: Blob) => {
-            this.downloadBlob(data, action.estimateName),
+            var filename = this.buildExcelFileName(action.estimateName);
+            this.downloadExcelBlob(data, filename);
             this.toastService.success(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
               'success'
             );
-            return AnnotationActions.getMeasurementReportDataSuccess();
+            return AnnotationActions.getMeasurementReportDataSuccess(filename);
           }),
           catchError((_) => {
             this.toastService.error(
@@ -906,10 +907,13 @@ export class AnnotationsEffects {
     )
   );
 
-  private downloadBlob(response, estimateName) {
-    var currentDate = moment().format('YYYYMMDD');
-    var fileName = estimateName + '_' + currentDate;
+  private buildExcelFileName(estimateName: string) {
+    var currentDate = format(new Date(), 'yyyyMMdd');
+    var fileName = estimateName + '_' + currentDate + '.xlsx';
+    return fileName;
+  }
 
+  private downloadExcelBlob(response, fileName) {
     // Doing it this way allows you to name the file
     var link = document.createElement('a');
     link.href = window.URL.createObjectURL(response);

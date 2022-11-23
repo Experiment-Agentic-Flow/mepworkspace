@@ -9,6 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -109,6 +110,10 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           allowEditing: true,
           allowFiltering: true,
+          customGroupCellTemplate: {
+            templateName: 'customSupplierGroupCellTemplate',
+            component: SummarySupplierGroupingTemplateComponent,
+          },
         },
       },
       {

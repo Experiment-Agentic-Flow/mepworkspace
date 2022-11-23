@@ -140,7 +140,7 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
-    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten. Der Massstab der ausgewählten Zeichnung wird so eingestellt, dass er dem Massstab der Originalzeichnung entspricht, wenn die Anmerkungen in die ausgewählte Zeichnung kopiert werden.",
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll. Die ausgewählte Zeichnung darf keine Anmerkungen enthalten.",
     "name": "Name",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
@@ -161,7 +161,8 @@
     },
     "errorNotification": {
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
-    }
+    },
+    "drawing": "Zeichnung"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

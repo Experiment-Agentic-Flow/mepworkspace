@@ -19,7 +19,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqUserRateColumnType } from "./labeqratetable.component";
+import { LabEqRateTableComponent, LabEqUserRateColumnType } from "./labeqratetable.component";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",
@@ -117,6 +117,14 @@ export class LabEqRateTableMemberRow {
     this.tradeDto = tradeDto;
   }
 
+  static isBaseRateColumnFieldName(fieldName: string): boolean {
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("baseRate"));
+  }
+
+  static isTotalsRateColumnFieldName(fieldName: string): boolean {
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
+  }
+
   public setFieldValue(fieldName: string, value: any): any {
     return LabEqRateTableMemberRow.setFieldValueTo(this, fieldName, value);
   }
@@ -153,7 +161,7 @@ export class LabEqRateTableMemberRow {
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
     let allowed = false;
 
-    if (fieldName.startsWith("base"))
+    if (LabEqRateTableMemberRow.isBaseRateColumnFieldName(fieldName))
       allowed = true;
 
     return allowed;

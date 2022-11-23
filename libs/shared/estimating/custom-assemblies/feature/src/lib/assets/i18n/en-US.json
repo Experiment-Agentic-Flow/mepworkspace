@@ -23,7 +23,8 @@
     "assemblyMovedFailure": "Assembly was not moved successfully",
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
     "saveButton": "Save",
-    "closeButton": "Close"
+    "closeButton": "Close",
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",
