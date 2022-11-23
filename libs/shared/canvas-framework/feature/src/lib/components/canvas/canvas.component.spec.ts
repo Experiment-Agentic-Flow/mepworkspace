@@ -1039,7 +1039,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       const commandTool = { tool: { name: 'groupType' } };
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
       const mockModeCommand: CanvasCommand = {
@@ -1067,7 +1067,7 @@ describe('CanvasComponent', () => {
     it('should not change tool on add to run if there is no selected annotation', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(undefined);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,
         command: COMMAND.addToRun,
@@ -1082,7 +1082,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,

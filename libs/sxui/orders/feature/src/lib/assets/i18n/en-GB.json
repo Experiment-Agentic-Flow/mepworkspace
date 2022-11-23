@@ -45,6 +45,7 @@
   },
   "saveOrderSuccess": "The order was successfully saved",
   "saveOrderFailure": "Failed to save the order",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",

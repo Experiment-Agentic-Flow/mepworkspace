@@ -37,6 +37,7 @@
   "deleteOrderTooltip": "Delete Order",
   "deleteOrderSuccess": "The order was successfully deleted",
   "deleteOrderFailure": "Failed to delete the order",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "deleteOrderConfirmation": {
     "title": "Delete Order?",
     "message": "This will permanently delete this order",

@@ -651,6 +651,22 @@ describe('OrdersComponent', () => {
 
         expect(toastService.success).toHaveBeenCalledWith('Save Order Success');
       });
+
+      it('should set isOrderSaved to true when order was successfully saved', () => {
+        initComponent();
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        saveSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        expect(component.isOrderSaved).toBe(true);
+      });
     });
 
     describe('Failure', () => {
@@ -1776,5 +1792,16 @@ describe('OrdersComponent', () => {
 
       expect(emits).toEqual([true]);
     });
+  });
+
+  describe('onOrderLineDeleted', () => {
+    it('should set isOrderSaved to false when the onOrderLineDeleted was called', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      component.onOrderLineDeleted();
+      fixture.detectChanges();
+
+      expect(component.isOrderSaved).toEqual(false);
+    })
   });
 });

@@ -24,6 +24,7 @@
       <mep-sxui-order-items
         [order]="order"
         [syncToERPButtonEnabled]="isOrdered"
+        [isOrderSaved] = "isOrderSaved"
         (synOrderButtonClicked)="onSynOrderButtonClicked()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"

@@ -9,12 +9,13 @@ import {
   CanvasCommand,
   CanvasStyle,
   CANVAS_CALLBACK_NAME,
-  TOOL_CATEGORY,
+  TOOL_CATEGORY
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -303,6 +304,42 @@ describe('DrawingViewerComponent', () => {
       component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
 
       expect(component.drawingAndScale$).toBeObservable(hot('a', { a: drawings }));
+    });
+  });
+
+  describe('isScaleNotSetOrIso', () => {
+    it('should be false if selected drawing scale is metric', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: {
+          scaleType: ScaleType.Metric,
+        } as Scale,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.isScaleNotSetOrIso).toBe(false);
+    });
+
+    it('should be true if selected drawing scale is not set', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: null,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.isScaleNotSetOrIso).toBe(true);
+    });
+
+    it('should be true if selected drawing scale is isometric', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: {
+          scaleType: ScaleType.NoScale,
+        } as Scale,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.isScaleNotSetOrIso).toBe(true);
     });
   });
 
