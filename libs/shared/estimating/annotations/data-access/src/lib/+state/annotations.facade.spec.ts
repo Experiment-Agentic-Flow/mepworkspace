@@ -1259,4 +1259,18 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
     });
   });
+
+  describe('getMeasurementReportData', () => {
+    it('should dispatch action to get measurement report data', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const estimateId = "1234";
+      const estimateName = "estimateName";
+
+      subject.getMeasurementReportData(estimateId, estimateName);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(estimateId, estimateName));
+    });
+  });
 });
