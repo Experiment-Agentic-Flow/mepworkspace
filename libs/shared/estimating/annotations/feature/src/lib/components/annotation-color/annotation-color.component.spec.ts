@@ -107,6 +107,37 @@ describe('AnnotationColorComponent', () => {
   });
 
   describe('colorChanged$', () => {
+    it('should not call annotationsFacade.updateAnnotationProperties when baseFill color is the same', fakeAsync(() => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 1,
+            strokeWidth: 8,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+            groupId: 'gid1',
+            baseFill: '#009AD9',
+          },
+        ],
+        id: 'gid1'
+      } as AnnotationGroup);
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+
+      createComponent();
+      component.annotationProperty = 'baseFill';
+
+      component.onColorPickerChanged('#009AD9');
+
+      selectedAnnotationIdsSubject.next(['other_id']);
+      tick(1000);
+      flush();
+
+      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalled();
+    }));
+
     it('should call annotationsFacade.updateAnnotationProperties when baseFill color value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
@@ -132,7 +163,7 @@ describe('AnnotationColorComponent', () => {
       component.onColorPickerChanged('test-color');
 
       selectedAnnotationIdsSubject.next(['other_id']);
-      tick(1);
+      tick(1000);
       flush();
 
       expect(component.newColor).toEqual('test-color');
