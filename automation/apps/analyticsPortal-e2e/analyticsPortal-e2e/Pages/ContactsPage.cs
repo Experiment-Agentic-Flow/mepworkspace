@@ -23,10 +23,10 @@ namespace analyticsPortal_e2e.Pages
 
     private IWebElement ContactsPageDefaultText => WebDriver.FindElement(_byContactsPageDefaultText);
     private IWebElement ContactsPageTitleText => WebDriver.FindElement(_byContactsPageTitleText);
+    private IWebElement GettingContactInformationModal => WebDriver.FindElement(_pCardCaption);
 
 
     // Methods to access Elements
-    private IWebElement GettingContactInformationModal => WebDriver.FindElement(_pCardCaption);
     public void WaitForGettingContactsModalToBeVisible() => ActionsHelper.IsElementTextPresent(GettingContactInformationModal, "Getting contact information...");
     public bool WaitForGettingContactsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingContactsModal, 5000);
     public bool IsContactsPageDisplayed()
@@ -35,7 +35,6 @@ namespace analyticsPortal_e2e.Pages
       try
       {
         isDisplayed = ActionsHelper.IsElementTextPresent(ContactsPageTitleText, "Contacts");
-        //var textDisplayed = ActionsHelper.ReturnText(analytcisScoreTitleCSS, ContactsPageTitleText);
       }
       catch
       {

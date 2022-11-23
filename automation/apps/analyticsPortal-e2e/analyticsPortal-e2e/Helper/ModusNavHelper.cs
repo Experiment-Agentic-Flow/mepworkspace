@@ -2,9 +2,6 @@ using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using Xunit.Abstractions;
@@ -14,7 +11,6 @@ namespace analyticsPortal_e2e.Helper
   [ExcludeFromCodeCoverage]
   class ModusNavHelper
   {
-    private WebDriverWait _webDriverWait;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private readonly UICommonPage _uICommonPage;
@@ -40,19 +36,8 @@ namespace analyticsPortal_e2e.Helper
       _helpPage = new HelpPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
       _output = output;
-      _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    public void gotoPage(string viewPage)
-    {
-      IWebElement link = WaitAndFindElement(By.LinkText(viewPage));
-      link.Click();
-    }
-
-    private IWebElement WaitAndFindElement(By locator)
-    {
-      return _webDriverWait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
-    }
 
     public void NavigateToPage(string nextPage)
     {
@@ -169,7 +154,6 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
     }
-
 
   }
 }

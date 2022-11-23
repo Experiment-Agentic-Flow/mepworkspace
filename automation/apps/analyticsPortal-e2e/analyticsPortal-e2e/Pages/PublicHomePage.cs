@@ -47,7 +47,6 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_pCardCaption);
     private IWebElement caLogin => WebDriver.FindElement(_bySigninLink);
     private IWebElement topBannerPageTitle => WebDriver.FindElement(_byTopBannerPageTitle);
-
     private IWebElement learnAboutContractorsLink => WebDriver.FindElement(_byLearnAboutContractors);
     private IWebElement learnAboutManufacturersLink => WebDriver.FindElement(_byLearnAboutManufacturers);
 
@@ -55,16 +54,16 @@ namespace analyticsPortal_e2e.Pages
     public void WaitForSignInLogoToBeVisible() => ActionsHelper.IsElementTextPresent(signinLoadingAnimationLogo, "Acquiring User Information...");
     public void WaitForSignInLogoToBeInvisible() => ActionsHelper.IsElementInvisible(_bySigninLoadingAnimationLogo);
     public void WaitForSignInLinkToBeVisible() => ActionsHelper.IsElementTextPresent(caLogin, "Sign In", 8000);
+    public void ClickSigninButton() => ActionsHelper.Click(caLogin);
+    public void ClickLearnAboutContractorsLink() => ActionsHelper.Click(learnAboutContractorsLink);
+    public void ClickLearnAboutManufacturersLink() => ActionsHelper.Click(learnAboutManufacturersLink);
+    public string getPageTitle => WebDriver.Title;
+
     public void SignInLinkClickableWait()
     {
       var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
       wait.Until(ExpectedConditions.ElementToBeClickable(caLogin));
     }
-    public void ClickSigninButton() => caLogin.Click();
-
-    public void ClickLearnAboutContractorsLink() => learnAboutContractorsLink.Click();
-    public void ClickLearnAboutManufacturersLink() => learnAboutManufacturersLink.Click();
-    public string getPageTitle => WebDriver.Title;
 
     public bool WaitForAuthenticatedLoginToFinish()      
     {
@@ -91,24 +90,6 @@ namespace analyticsPortal_e2e.Pages
 
       combinedResult = (isDisplayed && isLoadingDataModalClosed);
       return combinedResult;
-    }
-
-
-
-    public string GetUrl()
-    {
-      return WebDriver.Url;
-    }
-
-    public void gotoPage(string viewPage)
-    {
-      IWebElement link = WaitAndFindElement(By.LinkText(viewPage));
-      link.Click();
-    }
-
-    private IWebElement WaitAndFindElement(By locator)
-    {
-      return _webDriverWait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
     }
 
   }

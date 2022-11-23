@@ -52,18 +52,12 @@ namespace analyticsPortal_e2e.Pages
 
 
     // Methods to access elements
-    public void ClickHomeButton() => homeButton.Click();
-    public void ClickReportsButton() => reportsButton.Click();
-    public void ClickContactsButton() => contactsButton.Click();
-    public void ClickAlertsButton() => alertsButton.Click();
-    public void ClickHelpButton() => helpButton.Click();
-    public void ClickLogoutButton() => logoutButton.Click();
-
-    public void clickHomeButton() => homeButton.Click();
-    public void clickReportsButton() => reportsButton.Click();
-    public void clickContactsButton() => contactsButton.Click();
-    public void clickAlertsButton() => alertsButton.Click();
-    public void clickHelpButton() => helpButton.Click();
+    public void ClickHomeButton() => ActionsHelper.Click(homeButton);
+    public void ClickReportsButton() => ActionsHelper.Click(reportsButton);
+    public void ClickContactsButton() => ActionsHelper.Click(contactsButton);
+    public void ClickAlertsButton() => ActionsHelper.Click(alertsButton);
+    public void ClickHelpButton() => ActionsHelper.Click(helpButton);
+    public void ClickLogoutButton() => ActionsHelper.Click(logoutButton);
 
     public bool IsHomeButtonDisplayed()
     {
@@ -79,10 +73,10 @@ namespace analyticsPortal_e2e.Pages
       return isDisplayed;
     }
 
-    public void ClickMyProfile() => profileButton.Click();
-    public void PressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
+    public void ClickMyProfile() => ActionsHelper.Click(profileButton);
+    public void PressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(profileButton, Keys.Escape);
     public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(emailAddress, _byProfileEmailAddress);
-    public void ClickMyProfileCancelButton() => myProfileCancelButton.Click();
+    public void ClickMyProfileCancelButton() => ActionsHelper.Click(myProfileCancelButton);
 
 
     public void MenuBtnClickableWait()
@@ -92,12 +86,12 @@ namespace analyticsPortal_e2e.Pages
     }
 
     public void MenuBtnClickableWait2()
-      {
+    {
       _waitHelper.WaitUntilElementToBeClickable(menuButton);
     }
 
-    public void clickTileMyProfile() => profileButton.Click();
-    private void pressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
+    public void clickTileMyProfile() => ActionsHelper.Click(profileButton);
+    private void pressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(profileButton, Keys.Escape);
 
   }
 }

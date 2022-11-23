@@ -1,4 +1,4 @@
-Feature: HelpPageButtons
+Feature: HelpPageTiles
 	Click the button on each HELP page tile and verify the expected results for each User role
 
 

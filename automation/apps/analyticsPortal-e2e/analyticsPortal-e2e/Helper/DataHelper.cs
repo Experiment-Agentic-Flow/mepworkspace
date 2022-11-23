@@ -1,7 +1,6 @@
 using analyticsPortal_e2e.TestData;
 using Newtonsoft.Json;
 using System.IO;
-using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
