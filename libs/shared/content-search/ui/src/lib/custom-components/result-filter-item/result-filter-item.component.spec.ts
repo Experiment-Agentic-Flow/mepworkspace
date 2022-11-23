@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
 import { ResultFilterCategory } from '../../interfaces/result-filter-category';
+import { FormsModule } from '@angular/forms';
 
 describe('ResultFilterItemComponent', () => {
   let component: ResultFilterItemComponent;
@@ -10,6 +10,7 @@ describe('ResultFilterItemComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
+      imports: [FormsModule],
       declarations: [ResultFilterItemComponent],
     }).compileComponents();
   }));
@@ -20,12 +21,17 @@ describe('ResultFilterItemComponent', () => {
     component.filterCategory = {
       filterTitle: 'Manufacturer',
       filterItems: [
-        'manufacturer-1',
-        'manufacturer-2',
-        'manufacturer-3',
-        'manufacturer-4',
-        'manufacturer-5',
-        'manufacturer-6',
+        { description: 'manufacturer-1', isSelected: false },
+        { description: 'manufacturer-2', isSelected: false },
+        { description: 'manufacturer-3', isSelected: false },
+        { description: 'manufacturer-4', isSelected: false },
+        { description: 'manufacturer-5', isSelected: false },
+        { description: 'manufacturer-6', isSelected: false },
+        { description: 'manufacturer-7', isSelected: false },
+        { description: 'manufacturer-8', isSelected: false },
+        { description: 'manufacturer-9', isSelected: false },
+        { description: 'manufacturer-10', isSelected: false },
+        { description: 'manufacturer-11', isSelected: false },
       ],
     } as ResultFilterCategory;
     fixture.detectChanges();
@@ -42,12 +48,17 @@ describe('ResultFilterItemComponent', () => {
           currentValue: {
             filterTitle: 'Manufacturer',
             filterItems: [
-              'manufacturer-1',
-              'manufacturer-2',
-              'manufacturer-3',
-              'manufacturer-4',
-              'manufacturer-5',
-              'manufacturer-6',
+              { description: 'manufacturer-1', isSelected: false },
+              { description: 'manufacturer-2', isSelected: false },
+              { description: 'manufacturer-3', isSelected: false },
+              { description: 'manufacturer-4', isSelected: false },
+              { description: 'manufacturer-5', isSelected: false },
+              { description: 'manufacturer-6', isSelected: false },
+              { description: 'manufacturer-7', isSelected: false },
+              { description: 'manufacturer-8', isSelected: false },
+              { description: 'manufacturer-9', isSelected: false },
+              { description: 'manufacturer-10', isSelected: false },
+              { description: 'manufacturer-11', isSelected: false },
             ],
           } as ResultFilterCategory,
         } as any,
@@ -55,7 +66,41 @@ describe('ResultFilterItemComponent', () => {
       fixture.detectChanges();
 
       const filterItems = fixture.debugElement.queryAll(By.css('.filter-item'));
-      expect(filterItems.length).toEqual(5);
+      expect(filterItems.length).toEqual(10);
+    });
+  });
+
+  describe('onFilterItemSelectionChanged', () => {
+    it('should emit action when filter item checkbox click', () => {
+      component.ngOnChanges({
+        filterCategory: {
+          currentValue: {
+            filterTitle: 'Manufacturer',
+            filterItems: [
+              { description: 'manufacturer-1', isSelected: false },
+              { description: 'manufacturer-2', isSelected: false },
+              { description: 'manufacturer-3', isSelected: false },
+              { description: 'manufacturer-4', isSelected: false },
+              { description: 'manufacturer-5', isSelected: false },
+              { description: 'manufacturer-6', isSelected: false },
+              { description: 'manufacturer-7', isSelected: false },
+              { description: 'manufacturer-8', isSelected: false },
+              { description: 'manufacturer-9', isSelected: false },
+              { description: 'manufacturer-10', isSelected: false },
+              { description: 'manufacturer-11', isSelected: false },
+            ],
+          } as ResultFilterCategory,
+        } as any,
+      });
+      fixture.detectChanges();
+      spyOn(component.filterItemSelectionChanged, 'emit');
+
+      let inputs = fixture.debugElement
+        .queryAll(By.css('.filter-item .filter-item-checkbox'))
+        .map((item) => item.nativeElement as HTMLInputElement);
+      inputs[0].click();
+
+      expect(component.filterItemSelectionChanged.emit).toHaveBeenCalled();
     });
   });
 });

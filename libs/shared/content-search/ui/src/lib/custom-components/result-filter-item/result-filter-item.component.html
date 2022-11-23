@@ -2,6 +2,6 @@
   <label class="filter-title-label"> {{ filterCategory.filterTitle }}</label>
 </div>
 <div class="filter-item" *ngFor="let filterItem of filterCategoryItems">
-  <input type="checkbox" class="filter-item-checkbox" />
-  <label class="filter-item-description"> {{ filterItem }}</label>
+  <input type="checkbox" class="filter-item-checkbox" (change)="onFilterItemSelectionChanged()" [(ngModel)]="filterItem.isSelected" />
+  <label class="filter-item-description"> {{ filterItem.description }}</label>
 </div>

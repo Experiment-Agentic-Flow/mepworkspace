@@ -8,16 +8,25 @@ export interface ResultFilterState {
   isPanelOpen: boolean;
   isResultFiltersLoading: boolean;
   filterCategories: Array<ResultFilterCategory>;
+  selectedFilterCategories: Array<ResultFilterCategory>;
 }
 
 export const initialResultFilterState: ResultFilterState = {
   isPanelOpen: false,
   isResultFiltersLoading: false,
   filterCategories: [],
+  selectedFilterCategories: [],
 };
 
 const reducer = createReducer<ResultFilterState>(
   initialResultFilterState,
+  on(ResultFilterActions.applyResultFilters, (state, { filterCategories }) => {
+    return {
+      ...state,
+      selectedFilterCategories: filterCategories,
+      isPanelOpen: false,
+    };
+  }),
   on(ResultFilterActions.openResultFilterPanel, (state) => {
     return {
       ...state,
@@ -29,20 +38,8 @@ const reducer = createReducer<ResultFilterState>(
       ...state,
       filterCategories: [],
       isResultFiltersLoading: true,
+      selectedFilterCategories: [],
     };
-  }),
-  on(SearchActions.searchTermUpdated, (state, { searchTerm }) => {
-    if (!!searchTerm) {
-      return {
-        ...state,
-        filterCategories: [],
-        isResultFiltersLoading: true,
-      };
-    } else {
-      return {
-        ...initialResultFilterState,
-      };
-    }
   }),
   on(ResultFilterActions.loadResultFiltersSuccess, (state, { filterCategories }) => {
     return {
@@ -59,6 +56,21 @@ const reducer = createReducer<ResultFilterState>(
     };
   }),
 
+  //Non result filter actions
+  on(SearchActions.searchTermUpdated, (state, { searchTerm }) => {
+    if (!!searchTerm) {
+      return {
+        ...state,
+        filterCategories: [],
+        isResultFiltersLoading: true,
+        selectedFilterCategories: [],
+      };
+    } else {
+      return {
+        ...initialResultFilterState,
+      };
+    }
+  }),
   on(
     SearchProviderActions.searchProviderSelected,
     SearchActions.cancelSearch,
