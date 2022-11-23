@@ -6,6 +6,7 @@ import { LoadLabEqTrades, CreateLabEqTrade, LabEqTradeUpdate, LabEqTradeDelete, 
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { of } from "rxjs";
 
 @Injectable()
 export class LabEqTradesFacade {
@@ -82,3 +83,56 @@ export class LabEqTradesFacade {
   }
 
 }
+
+// export class stub {
+
+//   allLabEqTrades$() {
+//       return of([]);
+//   }
+//   loaded$() {
+//       return of(true);
+//   }
+//     get error$() {
+//       return of({});
+//     },      
+//     get restoredLabEqTrades$() {
+//       return of(undefined);
+//     },
+//     get deletedLabEqTrade$() {
+//       return of(undefined);
+//     },
+//     get duplicatedLabEqTradesId$() {
+//       return of("");
+//     },
+//     get updateError$() {
+//       return of(undefined);
+//     },
+//     get createdId$() {
+//       return of(undefined);
+//     },
+//     get getCreated$() {
+//       return of(undefined);
+//     },
+//     get getUpdated$() {
+//       return of(undefined);
+//     },
+//     get getDuplicatedLabEqTrades$() {
+//       return of(undefined);
+//     },
+//     get restoredLabEqTradeId$() {
+//       return of(undefined);
+//     },
+//     createLabEqTrade: (LabEqTrade: LabEqTradeDto) => {},
+//     updateLabEqTrade: () => {},
+//     loadAllLabEqTrades: () => {},
+//     clearDeletedLabEqTrade: () => {},
+//     clearRestoredLabEqTrade: () => {},
+//     clearLabEqTrade: () => {},
+//     deleteLabEqTrade: () => {},
+//     duplicateLabEqTrade: () => {},
+//     restoreLabEqTrade: () => {},
+//     clearDuplicatedLabEqTrade: () => {},
+//     clearCreatedLabEqTrades: () => {}
+//   };
+
+// }
