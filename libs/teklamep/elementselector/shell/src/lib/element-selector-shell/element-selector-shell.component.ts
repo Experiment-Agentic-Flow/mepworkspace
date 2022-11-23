@@ -167,7 +167,7 @@ export class ElementSelectorShellComponent implements OnInit {
         parsingObject[prop.property] = prop.selectedValue.value;
         const openingValue = openingValuesKeys.find((value) => prop.property.includes(value));
         if (openingValue) {
-          parsingObject[openingValue] = prop.selectedValue.value;
+          parsingObject[openingValue] = prop.selectedValue.sortingValue;
         }
       });
       this.parsedValue = JSON.stringify({
