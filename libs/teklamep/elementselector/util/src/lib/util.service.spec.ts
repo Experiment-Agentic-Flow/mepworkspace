@@ -73,7 +73,7 @@ describe('UtilsService', () => {
         {
           provide: 'predefinedServiceUrl',
           useValue: '',
-       },
+        },
       ],
     });
 
@@ -119,7 +119,7 @@ describe('UtilsService', () => {
   [
     { productLine: null, fitting: 'fitting' },
     { productLine: 'productLine', fitting: '' },
-    { productLine: 'productLine', fitting: ''},
+    { productLine: 'productLine', fitting: '' },
   ].forEach((args) => {
     it('getSelectableProperties null productLine or fitting', async () => {
       spyOn((utilService as any).contentService, 'getCollectionList');
@@ -138,20 +138,26 @@ describe('UtilsService', () => {
     {
       components: [{ component: 'component' }],
       expectedComponets: [{ component: 'component' }],
-      dimensions: { connectionTypes: { connectionType1: 0 }, categoryData: [{ angle: '15' }] },
+      dimensions: {
+        connectionTypes: { connectionType1: 0 },
+        categoryData: [{ angle: '15' }],
+        openingsValues: [{ width1: 10 }],
+      },
       category: 'elbow',
       shape: 'Rectangular',
       getCollectionListCalls: 1,
       getDimensionForUP: 1,
+      stabiCategory: 'BENDRECT',
     },
     {
       components: [],
       expectedComponets: [],
-      dimensions: { connectionTypes: {}, categoryData: [] },
+      dimensions: { connectionTypes: {}, categoryData: [], openingsValues: [] },
       category: 'elbow',
       shape: 'Round',
       getCollectionListCalls: 0,
       getDimensionForUP: 0,
+      stabiCategory: 'BEND',
     },
     {
       components: null,
@@ -161,6 +167,7 @@ describe('UtilsService', () => {
       shape: 'Rectangular',
       getCollectionListCalls: 1,
       getDimensionForUP: 1,
+      stabiCategory: 'BENDRECT',
     },
   ].forEach((args) => {
     it('getSelectableProperties unspecified pls', async () => {
@@ -179,6 +186,11 @@ describe('UtilsService', () => {
       expect(result.components).toEqual(args.expectedComponets);
       expect(utilService.getUnspecifiedPlsConnectionTypes()).toEqual(args.dimensions.connectionTypes);
       expect(utilService.getUnspecifiedPlsCategoryData()).toEqual(args.dimensions.categoryData);
+      expect(utilService.getStabiCategory()).toEqual(args.stabiCategory);
+      expect(utilService.getUnspecifiedOpeningValuesKeys()).toEqual(
+        args.dimensions.openingsValues ? Object.keys(args.dimensions.openingsValues) : []
+      );
+      expect(utilService.getIsElementGeneric()).toEqual(true);
     });
   });
   using
