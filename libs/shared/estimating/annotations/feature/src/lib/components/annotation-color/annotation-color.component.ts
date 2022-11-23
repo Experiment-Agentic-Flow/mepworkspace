@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-color',
@@ -68,6 +68,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     this.colorChanged$
       .pipe(
         distinctUntilChanged(),
+        filter((newColor) => newColor.toLowerCase() !== this.annotationColor.toLowerCase()),
         map((newColor) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
@@ -77,6 +78,7 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
           return props;
         }),
         takeUntil(this.unsubscribe$),
+        debounceTime(1000)
       )
       .subscribe((props) => {
         this.colorPickerOpen = false;
