@@ -7,14 +7,12 @@ import { SectionHeaderComponent } from '../section-header/section-header.compone
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { FindState, TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -32,23 +30,14 @@ describe('TableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), MatIconModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Event, useFactory: () => eventStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

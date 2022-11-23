@@ -113,6 +113,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     const environmentFeatures = environment.features;

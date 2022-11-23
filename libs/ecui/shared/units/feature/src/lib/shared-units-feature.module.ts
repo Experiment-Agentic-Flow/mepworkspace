@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UnitComponent } from './containers/unit.component';
@@ -16,7 +15,6 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     CommonModule,
     RouterModule,
     FormsModule,
-    MatIconModule,
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
