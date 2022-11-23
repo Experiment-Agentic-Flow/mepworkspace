@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material/icon";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
 
@@ -18,19 +17,9 @@ describe(BsComboBoxComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
+      imports: [RouterTestingModule],
       declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
   }));
 
@@ -378,6 +367,13 @@ describe(BsComboBoxComponent.name, () => {
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, item);
     expect(component.visibleItems.length).toBe(2);
   })
+
+  it('should close dropdown while pressing esc',()=>{
+    const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    const spy = spyOn(event, 'stopPropagation');
+    component.onInputKeyDown(event);
+    expect(spy).toHaveBeenCalled();
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

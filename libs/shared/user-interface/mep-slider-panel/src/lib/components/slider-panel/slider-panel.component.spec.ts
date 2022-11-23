@@ -1,7 +1,8 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DxTooltipModule } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
@@ -14,13 +15,12 @@ describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
   let fixture: ComponentFixture<SliderPanelComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxTooltipModule],
+      declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SliderPanelComponent);
@@ -253,7 +253,7 @@ describe('SliderPanelComponent', () => {
 
     const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
       .nativeElement as HTMLElement;
-      
+
     expect(additionalButton.style.left).toBe('unset');
     expect(additionalButton.style.right).toBe('300px');
   });

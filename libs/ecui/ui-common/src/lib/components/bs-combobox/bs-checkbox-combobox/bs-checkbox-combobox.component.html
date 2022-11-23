@@ -6,7 +6,7 @@
         class="dropdown-toggle bs-combo" [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="liveBorderBottom" [style.background-color]="backgroundColor" [style.color]="color"
         [style.width]="width" [style.height]="height" [disabled]="disabled" data-toggle="dropdown"
-        (focus)="focused=true" (click)="onClick()">
+        (focus)="focused=true" (click)="onClick()" (keydown)="onInputKeyDown($event)">
         <div class="centerVertical">
             <!-- Text -->
             <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0" [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
@@ -16,7 +16,7 @@
 
             <!-- Right icon -->
             <div [style.color]="disabled? '#9d9ca7' : iconColor" [style.cursor]="!disabled? 'pointer' : ''">
-                <mat-icon *ngIf="isSvgIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
+                <img *ngIf="isSvgIcon" src="{{'../assets/images/' + icon}}" [style.width]="iconSize" [style.height]="iconSize"/>
                 <div *ngIf="!isSvgIcon" [style.font-size]="iconSize" class="centerVertical">
                     <i [ngClass]="'ticons ticons-' + icon"></i>
                 </div>

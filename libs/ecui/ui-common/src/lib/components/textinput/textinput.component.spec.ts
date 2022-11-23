@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,17 +20,8 @@ describe(TextInputComponent.name, () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();;
+      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    }).compileComponents();;
   }));
 
   beforeEach(() => {

@@ -1,19 +1,20 @@
-import { ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
-import { PanelToolbarHelper, PtbItemNames } from './panel-toolbar-helper';
+import { PanelToolbarItem  } from '@hcworkspace/ecui/ui-common';
+import { PanelToolbarHelper } from './panel-toolbar-helper';
 
 describe('PanelToolbarHelper', () => {
     it('should work', () => {
-        const subject = new PanelToolbarHelper();
+        let item1 = new PanelToolbarItem();
+        let item2 = new PanelToolbarItem();
+        item1.name = "hello";
+        item1.name = "goodbye";
+
+        const subject = new PanelToolbarHelper([item1]);
         expect(subject).toBeDefined();
 
         subject.updateItemTexts('prefix.', <any>{translate: (key: string) => key});
-        subject.changeView(false, false);
-        subject.changeView(true, true);
         
-        subject.selectItem(PtbItemNames.estimateWbs);
-        subject.selectItem(PtbItemNames.takeoffCalculator);
-        expect(subject.activeTakeoffPanel).toBeTruthy();
-
+        subject.selectItem("hello");
+        subject.selectItem("goodbye");
         subject.deselectSelected();
         subject.findAndEnableItem();
     })

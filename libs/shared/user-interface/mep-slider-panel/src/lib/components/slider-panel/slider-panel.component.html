@@ -22,6 +22,7 @@
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
       <button
+        #closePanelButton
         id="closePanel"
         type="button"
         class="btn close-icon-holder"

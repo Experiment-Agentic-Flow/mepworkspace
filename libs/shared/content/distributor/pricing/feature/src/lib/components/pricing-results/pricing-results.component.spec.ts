@@ -30,7 +30,7 @@ describe('PriceResultsComponent', () => {
   beforeEach(async () => {
     dataSourceMock = {
       reload() {},
-      on() { }
+      on() {},
     };
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
@@ -177,20 +177,22 @@ describe('PriceResultsComponent', () => {
       let changedCallback;
       const dataSourceMock = {
         reload() {},
-        on: jasmine.createSpy('on').withArgs('changed', jasmine.anything()).and.callFake((_, callback) => {
-          changedCallback = callback;
-        })
+        on: jasmine
+          .createSpy('on')
+          .withArgs('changed', jasmine.anything())
+          .and.callFake((_, callback) => {
+            changedCallback = callback;
+          }),
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
         return <any>dataSourceMock;
       };
-      
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
-      
+
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
 
@@ -207,7 +209,7 @@ describe('PriceResultsComponent', () => {
     beforeEach(() => {
       dataSource = {
         reload: jasmine.createSpy('reload'),
-        on() { }
+        on() {},
       };
 
       fixture = TestBed.createComponent(PricingResultsComponent);
@@ -228,14 +230,14 @@ describe('PriceResultsComponent', () => {
     });
 
     it('should NOT refresh the grid when the pricing status closes with failure', () => {
-      pricingStatusComponent.hidden.emit({ isSuccess: false, isFinal: true });
+      pricingStatusComponent.hidden.emit({ isSuccess: false, isPartialSuccess: false, isFinal: true });
       fixture.detectChanges();
 
       expect(dataSource.reload).not.toHaveBeenCalled();
     });
 
     it('should refresh grid when the pricing status closes with success', () => {
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
       fixture.detectChanges();
 
       expect(dataSource.reload).toHaveBeenCalled();
@@ -245,7 +247,7 @@ describe('PriceResultsComponent', () => {
     it('should reactivate the grid spinner when status closes with success', () => {
       component.isGridLoadPanelDisabled = true;
 
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
       fixture.detectChanges();
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
@@ -263,7 +265,9 @@ describe('PriceResultsComponent', () => {
       stateService.sessionToken$ = of(<any>{});
 
       const pricingService = TestBed.inject(DistributorPricingService);
-      pricingService.getPricingResultsDataSource = jasmine.createSpy('getPricingResultsDataSource').and.returnValue(dataSourceMock);
+      pricingService.getPricingResultsDataSource = jasmine
+        .createSpy('getPricingResultsDataSource')
+        .and.returnValue(dataSourceMock);
 
       fixture.detectChanges();
       component.mepGrid = <any>{
@@ -285,26 +289,27 @@ describe('PriceResultsComponent', () => {
     });
 
     it('should set selected distributor price as accepted price and refresh the grid', () => {
-      
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
 
       const dataSourceMock = {
         reload: jasmine.createSpy('reload'),
-        on() {}
+        on() {},
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = (x) => {
         return <any>dataSourceMock;
       };
-      pricingServiceStub.clearAcceptedDistributorPrice = jasmine.createSpy('clearAcceptedDistributorPrice').and.callFake(() => {
-        return of(true);
-      })
+      pricingServiceStub.clearAcceptedDistributorPrice = jasmine
+        .createSpy('clearAcceptedDistributorPrice')
+        .and.callFake(() => {
+          return of(true);
+        });
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
-      
+
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { beginUpdate: jasmine.createSpy('beginUpdate') } };
 
@@ -371,20 +376,22 @@ describe('PriceResultsComponent', () => {
 
       const dataSourceMock = {
         reload: jasmine.createSpy('reload'),
-        on() {}
+        on() {},
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = (x) => {
         return <any>dataSourceMock;
       };
-      pricingServiceStub.clearAcceptedDistributorPrice = jasmine.createSpy('clearAcceptedDistributorPrice').and.callFake(() => {
-        return of(true);
-      })
+      pricingServiceStub.clearAcceptedDistributorPrice = jasmine
+        .createSpy('clearAcceptedDistributorPrice')
+        .and.callFake(() => {
+          return of(true);
+        });
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
-      
+
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { beginUpdate: jasmine.createSpy('beginUpdate') } };
 
@@ -427,7 +434,7 @@ describe('PriceResultsComponent', () => {
     let fixture: ComponentFixture<PricingResultsComponent>;
     let component: PricingResultsComponent;
     let mepGrid: MEPGridComponent;
-    
+
     beforeEach(() => {
       isSelectLowestPriceSuccessSubject = new ReplaySubject();
       const stateService = TestBed.inject(StateService);
@@ -435,7 +442,7 @@ describe('PriceResultsComponent', () => {
 
       const dataSourceMock = {
         reload: jasmine.createSpy('reload'),
-        on() { }
+        on() {},
       };
       const pricingService = TestBed.inject(DistributorPricingService);
       pricingService.getPricingResultsDataSource = () => {
@@ -481,15 +488,17 @@ describe('PriceResultsComponent', () => {
 
       const dataSourceMock = {
         reload: jasmine.createSpy('reload'),
-        on() { }
+        on() {},
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
         return <any>dataSourceMock;
       };
-      pricingServiceStub.clearAcceptedDistributorPrice = jasmine.createSpy('clearAcceptedDistributorPrice').and.callFake(() => {
-        return of(true);
-      })
+      pricingServiceStub.clearAcceptedDistributorPrice = jasmine
+        .createSpy('clearAcceptedDistributorPrice')
+        .and.callFake(() => {
+          return of(true);
+        });
 
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
@@ -535,7 +544,7 @@ describe('PriceResultsComponent', () => {
         spyOn(translocoService, 'translate').and.returnValue('translation');
         const distributorPricingService = TestBed.inject(DistributorPricingService);
         spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.callFake(() => {
-          return of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 })
+          return of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
         });
         mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
         fixture.detectChanges();

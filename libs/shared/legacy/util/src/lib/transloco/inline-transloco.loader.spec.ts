@@ -9,7 +9,7 @@ describe('Inline Transloco Loader', () => {
     const loader = inlineTranslocoLoader(importer);
 
     const languages = Object.keys(loader);
-    expect(languages.length).toEqual(4);
+    expect(languages.length).toEqual(5);
     languages.forEach(async (lang) => {
       const result = await loader[lang]();
       expect(result).toEqual(`${lang} i18n`);

@@ -80,12 +80,12 @@
           class="centerVertical"
           (click)="onMoreClicked($event)"
         ><!--(mouseleave)="onContextMenu(i)"-->
-          <mat-icon
+          <img
             *ngIf="isHovering(column.fieldName)"
             style="font-size: 15px; color: #6A6976; cursor:pointer;"
-            [svgIcon]="'common:moreicon'"
+            src="assets/images/common-more-icon.svg"
             class="more-icon"
-          ></mat-icon>
+          />
         </div>
         <div
           *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"

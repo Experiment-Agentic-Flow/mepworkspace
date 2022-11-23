@@ -17,6 +17,12 @@
                 "title": "Lancer votre recherche",
                 "message": "Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche"
             }
+        },
+        "resultFilterPanel": {
+            "applyFilters": "Appliquer les filtres",
+            "apply": "Appliquer",
+            "cancel": "Annuler",
+            "close": "Fermer"
         }
     }
 }

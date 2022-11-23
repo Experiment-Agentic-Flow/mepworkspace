@@ -321,6 +321,24 @@ describe('ContextProcessor', () => {
       expect(result).toBe(true);
     });
 
+    it('should return false for a point group with no points', () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroup,
+        runLength: 0,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true for a point group with at least 1 object', () => {
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: GROUP_TYPE.pointGroup,
+        runLength: 1,
+      } as ContextInfo);
+      expect(result).toBe(true);
+    });
+
     [
       GROUP_TYPE.areaAnnotation,
       GROUP_TYPE.arrow,
@@ -335,7 +353,6 @@ describe('ContextProcessor', () => {
       GROUP_TYPE.rectangleWorkspace,
       GROUP_TYPE.stickyNote,
       GROUP_TYPE.searchResults,
-      GROUP_TYPE.pointGroup,
       GROUP_TYPE.polygonWorkspace,
     ].forEach((groupType) =>
       it(`should return false if run type is ${groupType}`, () => {

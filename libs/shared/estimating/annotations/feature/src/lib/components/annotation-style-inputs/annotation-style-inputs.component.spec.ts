@@ -12,7 +12,7 @@ import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { hot } from 'jasmine-marbles';
 import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -227,7 +227,9 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
       component.ngAfterViewInit();
@@ -235,6 +237,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         pointSize: 10,
       });
+
+      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -258,7 +262,8 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
       component.ngAfterViewInit();
@@ -266,6 +271,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         pointLabel: 'Texty',
       });
+
+      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -289,7 +296,8 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
       component.ngAfterViewInit();
@@ -297,6 +305,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         linePattern: 1,
       });
+
+      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -321,7 +331,8 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
       component.ngAfterViewInit();
@@ -329,6 +340,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         strokeWidth: 15,
       });
+
+      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -352,7 +365,8 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
       component.ngAfterViewInit();
@@ -360,6 +374,8 @@ describe('AnnotationStyleInputsComponent', () => {
       component.updateAnnotationStyleForm.patchValue({
         transparency: 80,
       });
+
+      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({

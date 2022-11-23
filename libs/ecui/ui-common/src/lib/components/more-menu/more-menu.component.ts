@@ -51,5 +51,11 @@ export enum MoreKeys {
     Delete = "delete",
     Edit = "edit",
     TurnOn = "turnon",
-    TurnOff = "turnoff"
+    TurnOff = "turnoff",
+    MoveUp = "moveup",
+    MoveDown = "movedown",
+    Up = "up",
+    Down = "down",
+    Pin = "Pin this view",
+    UnPin = "Unpin  this view"
 }

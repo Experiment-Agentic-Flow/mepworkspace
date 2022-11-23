@@ -27,8 +27,6 @@ describe(ProjectMemberComponent.name, () => {
             ],
             declarations: [
                 ProjectMemberComponent, 
-                // Using MockMatIconComponent doesn't solve the problems like moreicon not found, but mocking them does
-                // Must make sure no breaking changes though
                 MockComponent(TextInputComponent), MockComponent(PrimaryButtonComponent), 
                 MockComponent(MoreMenuComponent), MockComponent(BsConfirmModalComponent)
             ],

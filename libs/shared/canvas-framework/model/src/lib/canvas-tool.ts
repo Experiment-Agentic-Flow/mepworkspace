@@ -23,4 +23,5 @@ export interface CanvasTool {
   step?: number;
   scalePage?: boolean;
   scaleFull?: boolean;
+  hoverCursor?: string;
 }

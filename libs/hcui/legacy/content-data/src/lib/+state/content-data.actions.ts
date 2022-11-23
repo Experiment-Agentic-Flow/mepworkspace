@@ -5,7 +5,7 @@ import {
   LuckinsSearchResultsViewModel,
   LuckinsFittingViewModel,
   LuckinsItemPriceViewModel,
-} from '@hcworkspace/shared/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-providers/luckins/data-access';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',

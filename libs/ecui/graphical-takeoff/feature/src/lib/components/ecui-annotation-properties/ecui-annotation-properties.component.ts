@@ -1,7 +1,9 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
@@ -10,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -17,7 +20,9 @@ const { GROUP_TYPE } = AnnotationsConstants;
   templateUrl: './ecui-annotation-properties.component.html',
   styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
-export class EcuiAnnotationPropertiesComponent implements OnInit {
+export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit {
+  @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
+
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
@@ -26,18 +31,29 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
+  @Output() isInvalidLink = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject();
   isOpen = false;
 
+  estimate: Estimate;
   canApplyFillColor$: Observable<boolean>;
   canApplyOutlineColor$: Observable<boolean>;
   canApplyLineColor$: Observable<boolean>;
   getLineLabel$: Observable<string>;
   showOnlyTakeoffCalc = false;
+  showItemPicker = false;
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  itemLogic: TextInputLogic = new TextInputLogic();
+  showAddItemScreen: boolean;
+  parentTabId: string;
+  estimateItemsList: EstimateItem[];
+  addEstimateTakeoffItem: AddEstimateTakeoffItem;
+  showLoader = false;
+
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
+  showAnnotationDetails = false;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -57,7 +73,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
         if(this.ecuiAnnotationPropertiesTab){
           this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
         }
-        this.showOnlyTakeoffCalc = false;
+         
+        this.showAnnotationDetails = !!annotationGroup;
       });
     
 
@@ -132,9 +149,29 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
           this.ecuiAnnotationPropertiesTab.isOpen = true;
         }
         this.showOnlyTakeoffCalc = true;
+        this.showItemPicker = false;
+        this.parentTabId = value.senderId;
+      }
+      if(value.event === "emptyItemSelected"){
+        this.onEmptyEstimateItemSelected(value);
+      }
+      if(value.event === "estimateAddedSuccessfully"){
+        this.showLoader = false;
       }
     });
+    
+    let isEmptyEstimateItemSelected = JSON.parse(localStorage.getItem("emptyItemSelected"));
+    if(isEmptyEstimateItemSelected){
+      this.onEmptyEstimateItemSelected();
+    }
   }
+
+  ngAfterViewInit(): void {
+    if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+      this.isOpen = true;
+      this.ecuiAnnotationPropertiesTab.isOpen = true;
+    }
+  } 
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -160,6 +197,69 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
     this.annotationsFacade.clearSelectedAnnotationIds();
     this.ecuiAnnotationPropertiesTab.isOpen = false;
     this.isOpen = false;
-    this.showOnlyTakeoffCalc = false;
+  }
+
+  showAddItemPopup() {
+    if (this.estimateAddItemPopup) {
+      this.showAddItemScreen = true;
+
+      this.estimateAddItemPopup.show();
+      if (!this.itemLogic.focused) {
+          this.itemLogic.focused = true;
+      }
+      
+    }
+  }
+
+  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+    if (this.estimateAddItemPopup) {
+      // Hide it first or it'll cover busy spinner
+      this.estimateAddItemPopup.hide();
+    }
+
+    if (type === "ok") {
+      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
+      this.addEstimateTakeoffItem = addEstimateTakeoffItems[0];
+      this.itemLogic.value = this.addEstimateTakeoffItem.description;
+      this.itemLogic.focused = false;
+      this.selectedEstimateItem = this.addEstimateTakeoffItem.toEstimateItem(this.estimate);
+    }
+    else {
+      this.itemLogic.focused = false;
+    }
+  }
+
+  get toolTipItem() {
+    return this.itemLogic.hasValue ? this.itemLogic.value : "";
+  }
+
+  addEstimateItem() {
+    this.showItemPicker = false;
+    this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
+    this.showLoader = true;
+  }
+
+  onEmptyEstimateItemSelected(value?: Message){
+    if(this.ecuiAnnotationPropertiesTab && !this.ecuiAnnotationPropertiesTab.isOpen) {
+      this.isOpen = true;
+      this.ecuiAnnotationPropertiesTab.isOpen = true;
+    }
+    this.selectedEstimateItem = undefined;
+    this.showItemPicker = true;
+   
+    this.itemLogic = new TextInputLogic();
+    if(value){
+      this.estimate = value.data;
+      this.parentTabId = value.senderId;
+    }
+    else{
+      // TODO: Fix - you canot just pass around a whole estimate as JSON!
+      this.estimate = JSON.parse(localStorage.getItem("estimate"));
+      this.parentTabId = localStorage.getItem("parentTabId");
+    }
+  }
+
+  setInvalidLink(isInvalid: boolean) {
+    this.isInvalidLink.emit(isInvalid);
   }
 }

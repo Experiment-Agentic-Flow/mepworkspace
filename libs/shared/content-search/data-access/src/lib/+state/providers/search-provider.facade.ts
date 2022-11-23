@@ -1,14 +1,11 @@
 import { Injectable } from '@angular/core';
-import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import * as SearchProviderQuery from './search-provider.selectors';
 import * as SearchProviderActions from './search-provider.actions';
 import { ContentSearchAdapter } from '../../models/content-search-adapter';
 import { ContentSearchProvider } from '../../models/content-search-provider';
 import { ScopedStore } from '../scope/scoped.store';
-import { SearchProviderState } from './search-provider.reducer';
-import { of } from 'rxjs';
-import { ContentSearchState } from '../content-search.reducer';
 
 @Injectable()
 export class SearchProviderFacade {

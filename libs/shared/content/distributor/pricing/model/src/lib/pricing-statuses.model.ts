@@ -3,6 +3,7 @@ export enum PricingStatuses {
   DistributorPricesReceived = 'DistributorPricesReceived',
   AcceptedItemPricesPublished = 'AcceptedItemPricesPublished',
   ItemPriceUpdatesApplied = 'ItemPriceUpdatesApplied',
+  ItemPriceUpdatesPartiallyApplied = 'ItemPriceUpdatesPartiallyApplied',
   ItemPriceUpdatesExpired = 'ItemPriceUpdatesExpired',
   ItemPriceUpdatesFailed = 'ItemPriceUpdatesFailed'
 }

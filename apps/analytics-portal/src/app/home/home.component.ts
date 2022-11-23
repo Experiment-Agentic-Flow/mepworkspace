@@ -22,7 +22,6 @@ import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { StateService } from '../services/state.service';
 import { ToastService } from '../services/toast.service';
-import { LogoutReasons } from './models/logout-reasons';
 
 @Component({
   selector: 'app-home-component',

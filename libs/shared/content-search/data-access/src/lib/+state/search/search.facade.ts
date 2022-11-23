@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { ScopedStore } from '../scope/scoped.store';
 import * as SearchActions from './search.actions';
 import * as SearchQuery from './search.selectors';
-import { SearchState } from './search.reducer';
-import { ContentSearchState } from '../content-search.reducer';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class SearchFacade {
@@ -14,16 +13,15 @@ export class SearchFacade {
   selectedSearchResults$ = this.store.select(SearchQuery.getSelectedSearchResults);
   totalResultsCount$ = this.store.select(SearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(SearchQuery.getPageNumber);
- 
-  constructor(private store: ScopedStore) { 
-  }
+
+  constructor(private store: ScopedStore) {}
 
   updateSearchTerm(searchTerm: string) {
-    this.store.dispatch(SearchActions.searchTermUpdated({searchTerm}));
+    this.store.dispatch(SearchActions.searchTermUpdated({ searchTerm }));
   }
 
   updatePageSize(pageSize: number) {
-    this.store.dispatch(SearchActions.pageSizeUpdated({pageSize}));
+    this.store.dispatch(SearchActions.pageSizeUpdated({ pageSize }));
   }
 
   updatePageNumber(pageNumber: number, pageSize: number) {

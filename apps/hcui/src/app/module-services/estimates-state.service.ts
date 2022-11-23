@@ -10,7 +10,7 @@ import {
   MeasurementUnits,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
-import { Tier, WbsTreeFilter } from  '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -19,10 +19,11 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -46,6 +47,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   featureCreateJobs$: Observable<boolean> = of(false);
+  selectedProject$: Observable<ProjectResponse>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -73,6 +75,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+    this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
