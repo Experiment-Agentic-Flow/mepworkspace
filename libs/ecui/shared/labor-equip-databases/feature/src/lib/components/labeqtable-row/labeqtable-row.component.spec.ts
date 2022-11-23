@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabEqTableRowComponent } from './labeqtable-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -10,13 +9,10 @@ import { LabEqDbTablesComponent } from '../../containers/labeqdbtables/labeqdbta
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbsFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe('LabEqTableRowComponent', () => {
   let component: LabEqTableRowComponent;
@@ -24,7 +20,58 @@ describe('LabEqTableRowComponent', () => {
   let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
-    const LabEqDbFacadeStub = <any>{
+
+    const labEqTradesFacadeStub = <any>{
+      get allLabEqTrades$() {
+        return of([]);
+      },
+      get loaded$() {
+        return of(true);
+      },
+      get error$() {
+        return of({});
+      },           
+      get restoredLabEqTrades$() {
+        return of(undefined);
+      },
+      get deletedLabEqTrades$() {
+        return of(undefined);
+      },
+      get duplicatedLabEqTradesId$() {
+        return of(undefined);
+      },
+      get updateError$() {
+        return of(undefined);
+      },
+      get createdId$() {
+        return of(undefined);
+      },
+      get getCreated$() {
+        return of(undefined);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get getDuplicatedLabEqTrades$() {
+        return of(undefined);
+      },
+      get restoredLabEqTradeId$() {
+        return of(undefined);
+      },
+      createLabEqTrade: (LabEqTrade: LabEqTradeDto) => {},      
+      updateLabEqTrade: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
+      clearDeletedLabEqTrade: () => {},
+      clearRestoredLabEqTrade: () => {},
+      clearLabEqTrade: () => {},
+      deleteLabEqTrade: () => {},
+      duplicateLabEqTrade: () => {},
+      restoreLabEqTrade: () => {},
+      clearDuplicatedLabEqTrade: () => {},
+      clearCreatedLabEqTrades: () => {}
+    };
+
+    const labEqDbFacadeStub = <any>{
       get allLabEqDbs$() {
         return of([]);
       },
@@ -40,10 +87,10 @@ describe('LabEqTableRowComponent', () => {
       get duplicatedLabEqDbId$() {
         return of([]);
       },
-      loadAllLabEqDbs() {},
+      loadAllLabEqDbs(labEqType: LabEqType) {},
       createLabEqDb: () => {},
-      editLabEqDb: () => {},
-      clearLabEqDbEditError: () => {},
+      updateLabEqDb: () => {},
+      clearLabEqDbUpdateError: () => {},
       deleteLabEqDb: () => {},
       duplicateLabEqDb: () => {},
       restoreLabEqDb: () => {},
@@ -60,7 +107,6 @@ describe('LabEqTableRowComponent', () => {
       declarations: [LabEqTableRowComponent, LabEqDbTablesComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -71,21 +117,12 @@ describe('LabEqTableRowComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
+        { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrade' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

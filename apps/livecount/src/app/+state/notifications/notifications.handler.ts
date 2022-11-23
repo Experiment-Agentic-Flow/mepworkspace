@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { ActiveCanvasService, CanvasManager, CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -24,10 +24,12 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
   providedIn: 'root',
 })
 export class NotificationsHandler {
+  
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
+    private canvasStyleMapper: CanvasStyleMapper,
     private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -74,11 +76,11 @@ export class NotificationsHandler {
         break;
       }
       case NOTIFICATION_COMMANDS.enableTakeoffEditing: {
-        this.activeCanvasService.enableCanvas();
+        this.activeCanvasService.enableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.disableTakeoffEditing: {
-        this.activeCanvasService.disableCanvas();
+        this.activeCanvasService.disableTakeoffEditing();
         return;
       }
       case NOTIFICATION_COMMANDS.updateAccessToken: {
@@ -361,7 +363,19 @@ export class NotificationsHandler {
     this.layersFacade.setActiveLayer(layer.id);
 
     if (layer.metadata?.styleReferenceId) {
-      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
+      this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((activeStyleId) => {
+        const forceChangeStyle = activeStyleId === layer.metadata.styleReferenceId;
+
+        this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
+
+        // it is possible that properties from ActiveTool.properties to be changed by properties of 'Add to Run' action
+        if (forceChangeStyle) {
+          this.stylesFacade.activeStyle$.pipe(take(1)).subscribe((currentStyle) => {
+            const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(currentStyle);
+            this.canvasManager.changeToolProperties(canvasStyle);
+          });
+        }
+      });
     }
   }
 

@@ -6,12 +6,12 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
-    EstimateLineItemSummaryService,
-    MantaEmailRequestModel,
-    ProcurementService,
-    QuoteCreateRequestModel,
-    SummaryDataAccessConfig,
-    SummaryFacade
+  EstimateLineItemSummaryService,
+  MantaEmailRequestModel,
+  ProcurementService,
+  QuoteCreateRequestModel,
+  SummaryDataAccessConfig,
+  SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -20,11 +20,11 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import {
-    CustomizeExcelCellOptions,
-    MEPGridComponent,
-    MEPToolbarOptions
+  CustomizeExcelCellOptions,
+  MEPGridComponent,
+  MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogService } from '@ngneat/dialog';
@@ -68,110 +68,108 @@ describe('SummaryGridComponent', () => {
     };
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const notificationServiceStub = {
-        priceUpdateNotification$: new Subject().asObservable(),
-        missingPriceNotification$: new Subject().asObservable(),
-        missingLaborNotification$: new Subject().asObservable(),
-        notifications$: new Subject().asObservable(),
-      };
+  beforeEach(waitForAsync(() => {
+    const notificationServiceStub = {
+      priceUpdateNotification$: new Subject().asObservable(),
+      missingPriceNotification$: new Subject().asObservable(),
+      missingLaborNotification$: new Subject().asObservable(),
+      notifications$: new Subject().asObservable(),
+    };
 
-      const stateServiceStub = MockService(StateService, {
-        contentViewType$: of(ContentViewType.NAMechanical),
-        selectedCustomer$: EMPTY,
-        selectedEstimateId$: EMPTY,
-        selectedEstimate$: EMPTY,
-        sessionToken$: EMPTY,
-        allDrawings$: EMPTY,
-        estimatePhysicalDrawings$: EMPTY,
-        currencySymbol$: of('US'),
-        estimateWbsTrees$: EMPTY,
-        userId$: EMPTY,
-        isProcurementEnabled$: EMPTY,
-        isSupplierPricingEnabled$: EMPTY,
-        isPublishItemsForDistributorPricingSuccess$: EMPTY,
-        isPublishItemsForDistributorPricingFailure$: EMPTY,
-        isTrialCustomer$: EMPTY,
-        isSplitPriceLabourUnitEnabled$: EMPTY,
-        getWorkBreakdownTreeIdColors() {
-          return of([]);
-        },
-        publishItemsForDistributorPricing() {},
-      });
+    const stateServiceStub = MockService(StateService, {
+      contentViewType$: of(ContentViewType.NAMechanical),
+      selectedCustomer$: EMPTY,
+      selectedEstimateId$: EMPTY,
+      selectedEstimate$: EMPTY,
+      sessionToken$: EMPTY,
+      allDrawings$: EMPTY,
+      estimatePhysicalDrawings$: EMPTY,
+      currencySymbol$: of('US'),
+      estimateWbsTrees$: EMPTY,
+      userId$: EMPTY,
+      isProcurementEnabled$: EMPTY,
+      isSupplierPricingEnabled$: EMPTY,
+      isPublishItemsForDistributorPricingSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingFailure$: EMPTY,
+      isTrialCustomer$: EMPTY,
+      isSplitPriceLabourUnitEnabled$: EMPTY,
+      getWorkBreakdownTreeIdColors() {
+        return of([]);
+      },
+      publishItemsForDistributorPricing() {},
+    });
 
-      const summaryFacadeStub = MockService(SummaryFacade, {
-        priceUpdateEstimateLineItemsLoaded$: EMPTY,
-        priceUpdateEstimateLineItems$: EMPTY,
-        summaryGridLoaded$: of(),
+    const summaryFacadeStub = MockService(SummaryFacade, {
+      priceUpdateEstimateLineItemsLoaded$: EMPTY,
+      priceUpdateEstimateLineItems$: EMPTY,
+      summaryGridLoaded$: of(),
 
-        areMissingLaborItemsFiltered$: EMPTY,
-        areMissingPriceItemsFiltered$: EMPTY,
-        arePricingUpdateItemsFiltered$: EMPTY,
-        clearNotificationsFilter() {},
-      });
+      areMissingLaborItemsFiltered$: EMPTY,
+      areMissingPriceItemsFiltered$: EMPTY,
+      arePricingUpdateItemsFiltered$: EMPTY,
+      clearNotificationsFilter() {},
+    });
 
-      const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
-        getDataSourceConfiguration: () => <any>{},
-        createAndSendQuote: () => EMPTY,
-      });
+    const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
+      getDataSourceConfiguration: () => <any>{},
+      createAndSendQuote: () => EMPTY,
+    });
 
-      const routerStub = MockService(Router);
+    const routerStub = MockService(Router);
 
-      const columnDefinitionsStub = MockService(SummaryGridColumnDefinition, {
-        priceTotal: {},
-        laborTotal: {},
-        unitPrice: {},
-        labor: {},
-        netPrice: {},
-        workBreakdownExtendedColumns: [],
-      });
+    const columnDefinitionsStub = MockService(SummaryGridColumnDefinition, {
+      priceTotal: {},
+      laborTotal: {},
+      unitPrice: {},
+      labor: {},
+      netPrice: {},
+      workBreakdownExtendedColumns: [],
+    });
 
-      const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
-        getGridOptions: () => mockGridOptions(),
-      });
+    const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
+      getGridOptions: () => mockGridOptions(),
+    });
 
-      const filteringServiceStub = MockService(FilteringService, {
-        filter$: of(),
-      });
+    const filteringServiceStub = MockService(FilteringService, {
+      filter$: of(),
+    });
 
-      const toastServiceStub = MockService(ToastService);
+    const toastServiceStub = MockService(ToastService);
 
-      const dialogServiceStub = <any>{ open() {} };
-      const procurementServiceStub = { publishItemsForContentProcurement() {} };
+    const dialogServiceStub = <any>{ open() {} };
+    const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [
-          SummaryGridComponent,
-          MockDirective(SpinnerDirective),
-          MockComponent(MEPGridComponent),
-          MockComponent(PricingStatusComponent),
-          MockComponent(SendQuoteComponent),
-          MockComponent(SelectProjectComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-          { provide: Router, useFactory: () => routerStub },
-          { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-          { provide: SummaryDataAccessConfig, useValue: {} },
-          { provide: FilteringService, useFactory: () => filteringServiceStub },
-          { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: NotificationService, useFactory: () => notificationServiceStub },
-          { provide: DialogService, useFactory: () => dialogServiceStub },
-          { provide: ProcurementService, useFactory: () => procurementServiceStub },
-        ],
-      })
-        .overrideComponent(SummaryGridComponent, {
-          set: { providers: [{ provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }] },
-        })
-        .compileComponents();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [
+        SummaryGridComponent,
+        MockDirective(SpinnerDirective),
+        MockComponent(MEPGridComponent),
+        MockComponent(PricingStatusComponent),
+        MockComponent(SendQuoteComponent),
+        MockComponent(SelectProjectComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SummaryGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SummaryGridConfigFactory, useFactory: () => gridConfigFactoryStub },
+        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        { provide: Router, useFactory: () => routerStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: SummaryDataAccessConfig, useValue: {} },
+        { provide: FilteringService, useFactory: () => filteringServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: NotificationService, useFactory: () => notificationServiceStub },
+        { provide: DialogService, useFactory: () => dialogServiceStub },
+        { provide: ProcurementService, useFactory: () => procurementServiceStub },
+      ],
     })
-  );
+      .overrideComponent(SummaryGridComponent, {
+        set: { providers: [{ provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }] },
+      })
+      .compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -1470,18 +1468,23 @@ describe('SummaryGridComponent', () => {
       expect(pricingStatus).toBeNull();
     });
 
-    it('should refresh the grid with changes only when the pricing request completes successfully', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+    [
+      { isSuccess: true, isPartialSuccess: false, isFinal: true },
+      { isSuccess: false, isPartialSuccess: true, isFinal: true },
+    ].forEach((status) => {
+      it('should refresh the grid with changes when pricing request completes with both success or partial success', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid.dxGrid = <any>{
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
+        component.onPricingStatusHidden(status);
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
+      });
     });
 
     it('should show a success message when the pricing request completes successfully', () => {
@@ -1503,7 +1506,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -1522,7 +1525,7 @@ describe('SummaryGridComponent', () => {
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
@@ -1536,7 +1539,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: false, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
@@ -1562,9 +1565,33 @@ describe('SummaryGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: false, isFinal: true });
 
       expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
+    });
+
+    it('should show a partial success message when the pricing request contains some failures', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('summary.grid.priceUpdatePartialSuccessMessage')
+        .and.returnValue('translated-partial-success-message');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: true, isFinal: true });
+
+      expect(toastService.error).toHaveBeenCalledWith('translated-partial-success-message');
     });
   });
 

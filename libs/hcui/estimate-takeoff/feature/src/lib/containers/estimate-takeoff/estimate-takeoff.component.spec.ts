@@ -3,10 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  TakeoffToolbarComponent,
-  ToolbarOptions
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -57,6 +54,7 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/search');
     });
+
     it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
@@ -64,6 +62,7 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
     });
+
     it('should navigate to /estimate-takeoff/audit-trail on onTakeoffToolbarAuditTrail call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
@@ -72,6 +71,7 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
+
     it('should navigate to /estimate-takeoff/favorites on onTakeOffToolbarFavoritesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
@@ -80,6 +80,16 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
+
+    it('should navigate to /estimate-takeoff/hvac on onTakeoffToolbarHvac call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeoffToolbarHvac();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac');
+    });
+
     it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');

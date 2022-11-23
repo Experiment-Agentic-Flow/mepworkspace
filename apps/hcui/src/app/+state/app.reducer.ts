@@ -22,9 +22,12 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcu
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+
+
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -48,31 +51,33 @@ export class Storage implements Action {
   readonly type = STORAGE;
   constructor(readonly payload: string) {}
 }
+
+const keys = [
+  MEP_AUTHENTICATE_FEATURE_KEY,
+  MCAA_FEATURE_KEY,
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  ESTIMATES_FEATURE_KEY,
+  DRAWINGS_FEATURE_KEY,
+  TAKEOFF_FEATURE_KEY,
+  CUSTOMER_FEATURE_KEY,
+  LICENSE_FEATURE_KEY,
+  IPADDRESS_FEATURE_KEY,
+  TERMS_FEATURE_KEY,
+  ITEMMANAGER_FEATURE_KEY,
+  WBS_FEATURE_KEY,
+  ORCHESTRATION_FEATURE_KEY,
+  ESTIMATETAKEOFF_FEATURE_KEY,
+  SCALES_FEATURE_KEY,
+  SYMBOL_POINTS_FEATURE_KEY,
+  USER_SETTINGS_FEATURE_KEY,
+  STYLES_FEATURE_KEY,
+  PROJECTS_FEATURE_KEY,
+  LAYERS_FEATURE_KEY,
+  ASSEMBLIES_FEATURE_KEY,
+];
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      MCAA_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
-      ESTIMATES_FEATURE_KEY,
-      DRAWINGS_FEATURE_KEY,
-      TAKEOFF_FEATURE_KEY,
-      CUSTOMER_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,
-      IPADDRESS_FEATURE_KEY,
-      TERMS_FEATURE_KEY,
-      ITEMMANAGER_FEATURE_KEY,
-      WBS_FEATURE_KEY,
-      ORCHESTRATION_FEATURE_KEY,
-      ESTIMATETAKEOFF_FEATURE_KEY,
-      SCALES_FEATURE_KEY,
-      SYMBOL_POINTS_FEATURE_KEY,
-      USER_SETTINGS_FEATURE_KEY,
-      STYLES_FEATURE_KEY,
-      PROJECTS_FEATURE_KEY,
-      LAYERS_FEATURE_KEY,
-    ];
-
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
@@ -99,8 +104,12 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
-    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      state = undefined;
+    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN_FF) {
+      if (action.isClearLocalStorageEnabled) {
+        keys.forEach((key) => (state[key] = undefined));
+      } else {
+        state = undefined;
+      }
     }
     return reducer(state, action);
   };

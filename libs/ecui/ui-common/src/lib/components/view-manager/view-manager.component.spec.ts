@@ -2,14 +2,14 @@ import { SimpleChange } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ViewManagerComponent, ViewSection } from './view-manager.component';
-import { UiCommonModule, MoreKeys, BsBaseItem, KeyboardEventKey, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { UiCommonModule, MoreKeys, BsBaseItem, KeyboardEventKey, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData, StateService } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ViewItem } from './view-manager.component';
 import { of } from 'rxjs';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 // import { FeatureFacade/*, FormulaDto*/ } from '@hcworkspace/ecui/twine-persist';
 // TODO: Uncomment if really used
 //import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -21,6 +21,13 @@ describe(ViewManagerComponent.name, () => {
   const featureToggleData: any = {
     Twine_Estimate: true,
     Twine_WIP: true
+  };
+
+  const stateServiceStub = <any>{
+    get userSettings$() {
+      return of({ value: {} });
+    },
+    saveUserSettings: (value: any) => {},
   };
 
   /*const formulaRepositoryStub = <any>{
@@ -47,7 +54,6 @@ describe(ViewManagerComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        MatIconModule,
         TranslocoLocaleModule.init(),
         TranslocoTestingModule,
         UiCommonModule,
@@ -56,21 +62,12 @@ describe(ViewManagerComponent.name, () => {
       declarations: [ViewManagerComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub }
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
   }));
 
@@ -86,6 +83,18 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('ngOnInit', () => {
+
+    const PinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
+    const userAppData = new UserAppDataViewModel();
+    userAppData.value = {
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+      itemsOrAssembliesSelections: [],
+    };
+    component.userAppData = userAppData;
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+
     component.ngOnInit();
     testNgOnChange();
 
@@ -95,6 +104,7 @@ describe(ViewManagerComponent.name, () => {
 
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
+    expect(spy).toHaveBeenCalled();
 
     const section = new ViewSection();
     section.focused = true;
@@ -187,14 +197,15 @@ describe(ViewManagerComponent.name, () => {
     component.selectedValue = extra.id;
     component.toggleSubMenu();
 
-    expect(component.visibleSubItems.length).toBe(4);
+    expect(component.visibleSubItems.length).toBe(5);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
     expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.Rename);
     expect(component.visibleSubItems[2].key).toBe(MoreKeys.Duplicate);
     expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
+    expect(component.visibleSubItems[4].key).toBe(MoreKeys.Pin);
 
     component.edited = true;
-    expect(component.visibleSubItems.length).toBe(4);
+    expect(component.visibleSubItems.length).toBe(5);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Save);
     expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.SaveAs);
   });
@@ -395,6 +406,15 @@ describe(ViewManagerComponent.name, () => {
   });*/
 
   function testNgOnChange(extraItems?: any[]) {
+    const PinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
+    const userAppData = new UserAppDataViewModel();
+    userAppData.value = {
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+      itemsOrAssembliesSelections: [],
+    };
+    component.userAppData = userAppData;
+
     component.itemsSource = [
       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
       ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')

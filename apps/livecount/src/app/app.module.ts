@@ -45,15 +45,15 @@ import {
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -142,7 +142,7 @@ import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import { SetJobComponent } from './set-job/set-job.component';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -194,10 +194,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
-    SharedNavigationFeatureModule,
+    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationShellFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     NgxResizeObserverModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

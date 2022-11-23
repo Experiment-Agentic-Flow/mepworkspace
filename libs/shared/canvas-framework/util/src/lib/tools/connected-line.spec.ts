@@ -4,7 +4,7 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -731,6 +731,7 @@ describe('ConnectedLineTool', () => {
           opacity: 1,
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           drawingCounts: mockDrawingCounts,
           description: 'description',
           takeoffId: 'takeoffId',
@@ -1023,6 +1024,7 @@ describe('ConnectedLineTool', () => {
           description: 'description',
           drawingCounts: [],
           groupId: 'test-group-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
           takeoffId: 'test-takeoffId',
         };
@@ -1076,6 +1078,7 @@ describe('ConnectedLineTool', () => {
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           layerId: 'layerId',
           linkPointId: 'circle-id-0',
           revisionId: undefined,
@@ -1161,6 +1164,7 @@ describe('ConnectedLineTool', () => {
           drawingCounts: previousDrawingCounts,
           description: 'description',
           groupId: 'test-group-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
           takeoffId: '',
         };

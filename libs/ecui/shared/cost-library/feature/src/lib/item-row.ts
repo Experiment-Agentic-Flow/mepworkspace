@@ -11,6 +11,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { LabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 //import { EstimateItem } from '@hcworkspace/ecui/twineui/estimates/feature';
 //import { Item as CostLibraryItem } from "@hcworkspace/ecui/twineui/cost-library/data-access";
 //import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -43,7 +44,8 @@ export interface ItemRowCollections {
   wbsTypes: WbsType[];
   costCenters: CostCenter[];
   systemCostTypes: CostType[];
-  keyQuantityTypes: KeyQuantityType[];  
+  keyQuantityTypes: KeyQuantityType[];
+  crews: LabEqCrewDto[];  
   formulas: Formula[];
   units: UnitWithCode[];
 }
@@ -87,7 +89,7 @@ export class ItemRow {
   public typeId = TypeId.CostLibraryItem;
 
   public jobCostCategoryWbsItems: WbsItem[];
-  public keyQuantityTypes: KeyQuantityType[];
+  //public keyQuantityTypes: KeyQuantityType[];
   //public wbsTypes: WbsType[];
   //public costTypes: CostType[];
   //public formulas: FormulaDto[];
@@ -121,7 +123,7 @@ export class ItemRow {
 
     // TODO: rather then pass these separately as @Inputs, easier to just pu them here
     this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
-    this.keyQuantityTypes = collections ? collections.keyQuantityTypes : [];
+    //this.keyQuantityTypes = collections ? collections.keyQuantityTypes : [];
     //this.formulas = collections.formulas;
     //this.costCenters = costCenters;
     this.memo = item.memo;
@@ -261,6 +263,7 @@ export class ItemRow {
             if (!costCenter) {
               gci.totalUnitCost += costItem.unitCost;
             } else if (this.getCostCenterFromCostItem(costItem) === costCenter) {
+              if(costItem.unitCost != undefined)
               gci.totalUnitCost += costItem.unitCost;
             }
           }

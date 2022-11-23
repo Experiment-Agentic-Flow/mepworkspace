@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -9,8 +9,8 @@ import { EMPTY, of } from 'rxjs';
 import { OrderListComponent } from './order-list.component';
 import { By } from '@angular/platform-browser';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
@@ -18,13 +18,65 @@ describe('OrderListComponent', () => {
   let component: OrderListComponent;
   let fixture: ComponentFixture<OrderListComponent>;
 
+  const mockOrderSummary1 = {
+    id: 'id-1',
+    number: 'number-1',
+    supplier: 'supplier-1',
+    projectId: 'projectId-1',
+    projectName: 'projectName-1',
+    bomId: 'bomId-1',
+    bomName: 'bomName-1',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 1,
+    totalQuantity: 1,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummary2 = {
+    id: 'id-2',
+    number: 'number-2',
+    supplier: 'supplier-2',
+    projectId: 'projectId-1',
+    projectName: 'projectName-2',
+    bomId: 'bomId-2',
+    bomName: 'bomName-2',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 2,
+    totalQuantity: 2,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummaries1 = {
+    items: [mockOrderSummary1, mockOrderSummary2],
+    itemCount: 2,
+    totalPages: 2,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 2
+  } as Paginated<OrderSummary>
+
+  const mockOrderSummaries2 = {
+    items: [mockOrderSummary1],
+    itemCount: 1,
+    totalPages: 2,
+    totalItems: 1,
+    pageNumber: 2,
+    pageSize: 2
+  } as Paginated<OrderSummary>
+
+  const mockOrderSummaries3 = {
+    items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
+  } as Paginated<OrderSummary>
+
   const stateServiceStub = {
-    selectedProject$: of({})
-  }
+    selectedProject$: of({}),
+  };
 
   const ordersFacadeStub = MockService(OrdersFacade, {
     order$: EMPTY,
-    orders$: EMPTY,
+    orderSummaries$: EMPTY,
     orderLines$: EMPTY,
     isLoadOrder$: EMPTY,
     orderIds$: EMPTY,
@@ -32,15 +84,16 @@ describe('OrderListComponent', () => {
     orderSelected: () => {},
     deleteOrder: () => {},
     isDeleteOrderSuccess$: EMPTY,
-    isDeleteOrderFailure$: EMPTY
+    isDeleteOrderFailure$: EMPTY,
+  });
+
+  const orderServiceStub = MockService(OrderService, {
+    getOrderSummaries: () => EMPTY
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
@@ -50,8 +103,9 @@ describe('OrderListComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: OrderService, useFactory: () => orderServiceStub }
+      ],
     }).compileComponents();
   });
 
@@ -83,103 +137,57 @@ describe('OrderListComponent', () => {
   });
 
   it('should set this.breadCrumbs$ without projects link, when project is not selected', async () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedProject$ = of(undefined);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedProject$ = of(undefined);
 
-      fixture = TestBed.createComponent(OrderListComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.ngOnInit();
+    fixture = TestBed.createComponent(OrderListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.ngOnInit();
 
-      const breadCrumbComponent = fixture.debugElement
-        .query(By.directive(MepBreadcrumbComponent))
-        .injector.get(MepBreadcrumbComponent);
+    const breadCrumbComponent = fixture.debugElement
+      .query(By.directive(MepBreadcrumbComponent))
+      .injector.get(MepBreadcrumbComponent);
 
-      expect(breadCrumbComponent.breadcrumbList.length).toEqual(3);
-      expect(breadCrumbComponent.breadcrumbList[1].name).toEqual(undefined);
+    expect(breadCrumbComponent.breadcrumbList.length).toEqual(3);
+    expect(breadCrumbComponent.breadcrumbList[1].name).toEqual(undefined);
   });
 
-  describe('GetOrders', () => {
-    it('should get orders from server', () => {
-      const orderViews: OrderViewModel[] = [
-        {
-          accountNo: 'account-no-1',
-          billingAddress: 'billing-address-1',
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          hasSynced: true,
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: false,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          projectId: 'project-id-1',
-          purchaseOrderNo: 'purchase-order-no-1',
-          requiredByDate: new Date(),
-          syncDateTime: new Date(),
-          shippingAddress: 'shipping-address-1',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-1',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-          erpJobCode: 'erpJobCode-test',
-          glCode: 'glCode-test',
-          vendorCode: 'vendorCode-test'
-        },
-        {
-          accountNo: 'account-no-2',
-          billingAddress: 'billing-address-2',
-          bomName: 'bom-name-2',
-          contactEmails: ['contact-email-2'],
-          hasSynced: true,
-          id: 'id-2',
-          internalNotes: 'internal-notes-2',
-          isDigital: false,
-          isEmailToSupplier: false,
-          projectName: 'project-name-2',
-          projectId: 'project-id-1',
-          purchaseOrderNo: 'purchase-order-no-2',
-          requiredByDate: new Date(),
-          syncDateTime: new Date(),
-          shippingAddress: 'shipping-address-2',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-2',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-          erpJobCode: 'erpJobCode-test',
-          glCode: 'glCode-test',
-          vendorCode: 'vendorCode-test'
-        }
-      ];
-
+  describe('GetOrderSummaries', () => {
+    it('should get order summaries from server', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFcade = TestBed.inject(OrdersFacade);
+      const orderService = TestBed.inject(OrderService);
 
-      stateService.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
-      ordersFcade.orders$ = of(orderViews);
+      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries2));
+      ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
+      stateService.selectedProject$ = of({ id: 'projectId-1', name: 'test-project' } as ProjectResponse);
 
       fixture = TestBed.createComponent(OrderListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.orders$.subscribe(orders => {
-        expect(orders).toEqual(orderViews);
+      component.orderSummaries$.subscribe((orderSummaries) => {
+        expect(orderSummaries).toEqual(mockOrderSummaries3.items);
       });
     });
 
-    it('should orderFacade.loadOrdersByProjectId called with the expected value', () => {
+    it('should orderFacade.loadOrderSummariesByProjectId called with the expected value', () => {
       const ordersFcade = TestBed.inject(OrdersFacade);
       const stateService = TestBed.inject(StateService);
+      const orderService = TestBed.inject(OrderService);
 
+      spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries1));
+      ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
       stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
-      spyOn(ordersFcade, 'loadOrdersByProjectId');
+      spyOn(ordersFcade, 'loadOrderSummariesByProjectId');
 
       fixture = TestBed.createComponent(OrderListComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(ordersFcade.loadOrdersByProjectId).toHaveBeenCalledWith('1');
+      expect(ordersFcade.loadOrderSummariesByProjectId).toHaveBeenCalledWith('1');
     });
   });
 });

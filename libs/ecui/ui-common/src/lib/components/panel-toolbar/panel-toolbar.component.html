@@ -8,15 +8,15 @@
         (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
         
         <icon-button *ngIf="item.icon.indexOf(':') < 0" [id]="'ptb-' + item.name" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [title]="item.caption"></icon-button>
-        <div *ngIf="item.icon === 'common:takeoffcalculator'" id="takeoffcalculator" class="takeoff-button"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled===true ? '0.15':''}" [tabindex]="!item.disabled ? 0 : -1">
-            <mat-icon id="takeoff-calculator-mat-icon" svgIcon="common:takeoffcalculator" inline="true" style="height: 26px; width: 26px; opacity: 0.50"></mat-icon>
+        <!-- <div *ngIf="item.icon === 'takeoff-calculator.svg'" id="takeoffcalculator" class="takeoff-button"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled===true ? '0.15':''}" [tabindex]="!item.disabled ? 0 : -1">
+            <img id="takeoff-calculator-img" src="assets/images/takeoff-calculator.svg" style="height: 26px; width: 26px; opacity: 0.50"/>
         </div>
-        <div *ngIf="item.icon === 'common:grouping'" id="grouping" [ngClass]="!item.disabled ? 'grouping-button' : ''"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled ? '0.35':''}" [tabindex]="!item.disabled ? 0 : -1">
-            <mat-icon id="grouping-mat-icon" svgIcon="common:grouping" inline="true" style="height: 36px; width: 36px;"></mat-icon>
+        <div *ngIf="item.icon === 'grouping.svg'" id="grouping" [ngClass]="!item.disabled ? 'grouping-button' : ''"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled ? '0.35':''}" [tabindex]="!item.disabled ? 0 : -1">
+            <img id="grouping-img" src="assets/images/grouping.svg" inline="true" style="height: 36px; width: 36px;"/>
         </div>
-        <div *ngIf="item.icon === 'common:alternate'" id="alternate" class="takeoff-button"  [title]="item.caption" [tabindex]="!item.disabled ? 0 : -1">
-            <mat-icon id="alternate-mat-icon" svgIcon="common:alternate" inline="true" style="height: 26px; width: 26px;"></mat-icon>
-        </div>
+        <div *ngIf="item.icon === 'alternate.svg'" id="alternate" class="takeoff-button"  [title]="item.caption" [tabindex]="!item.disabled ? 0 : -1">
+            <img id="alternate-img" src="assets/images/alternate.svg" inline="true" style="height: 26px; width: 26px;"/>
+        </div> -->
         <div *ngIf="expanded" [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
     </div>
 </div>

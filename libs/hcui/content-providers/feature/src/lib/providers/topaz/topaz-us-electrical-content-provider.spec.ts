@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazSearchAdapter,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -159,7 +162,7 @@ describe('Topaz US Electrical Content Provider', () => {
         );
       });
 
-      it('should display the pricePerUnit column with caption as Price Unit when Price Labor Unit feature enabled', () => {
+      it('should display the priceQuantity column with caption as Price Unit when Price Labor Unit feature enabled', () => {
         const stateService: StateService = TestBed.inject(StateService);
         stateService.featureFlagData$ = of({
           TruEst_DEV_PriceLabourUnit: true,
@@ -169,7 +172,7 @@ describe('Topaz US Electrical Content Provider', () => {
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
             {
-              dataField: 'pricePerUnit',
+              dataField: 'priceQuantity',
               caption: 'contentProviders.topaz.priceUnit',
               cellTextAlign: 'left',
               allowSorting: true,

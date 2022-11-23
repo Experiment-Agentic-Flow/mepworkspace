@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -40,6 +41,7 @@ namespace hcui_e2e.Pages.CustomItem
     private IWebElement _priceLaborUnitInputBox => _laborGrid.FindElement(By.CssSelector("#tbPriceLaborUnit > div > div.dx-texteditor-input-container > input"));
     private IWebElement _createAndCommitButton => WebDriver.FindElement(By.Id("submitButton"));
     private IWebElement _cancelButton => WebDriver.FindElement(By.Id("cancelButton"));
+    private By _selectWBSComboBox = By.CssSelector("#wbsSelectionExtended > dx-drop-down-box > div.dx-dropdowneditor-input-wrapper > div > div.dx-texteditor-input-container > input");
     public IWebElement _wbsTagRow;
     public IWebElement GetWBSTagRow(string wbsTag)
     {
@@ -128,5 +130,37 @@ namespace hcui_e2e.Pages.CustomItem
     }
     public void ClickCreateAndCommitButton() => ActionsHelper.Click(_createAndCommitButton);
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
+    public bool IsWBSTagDisplayedInCombo(string tagName)
+    {
+      bool isDisplayed;
+      try
+      {
+        if (IsAddWBSIconDisplayed() == true)
+        {
+          isDisplayed = false;
+        }
+        else
+        {
+          ClickWbsDropDownList();
+          IWebElement TagName = WebDriver.FindElement(By.CssSelector("div[title='" + tagName + "']"));
+          isDisplayed = ActionsHelper.IsElementDisplayed(TagName);
+          ClickWbsDropDownList();
+        }
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
+      return isDisplayed;
+    }
+    public void WaitForWBSComboToBeVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_selectWBSComboBox);
+    }
+
+    public void WaitForItemDescriptionToBeVisible(string itemDescription)
+    {
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+    }
   }
 }

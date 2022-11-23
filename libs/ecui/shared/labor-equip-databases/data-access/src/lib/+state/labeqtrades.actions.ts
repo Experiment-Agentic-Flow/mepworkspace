@@ -12,9 +12,9 @@ export enum LabEqTradesActionTypes {
   CreateLabEqTrade = '[LabEqTrades] LabEqTrades Create',
   LabEqTradeCreated = "[LabEqTrades] LabEqTrades Created",
 
-  LabEqTradeEdited = "[LabEqTrades] LabEqTrades Edited",
-  LabEqTradeEdit = "[LabEqTrades] LabEqTrades Edit",
-  LabEqTradeEditError = "[LabEqTrades] LabEqTrades Edit Error",
+  LabEqTradeUpdated = "[LabEqTrades] LabEqTrades Updated",
+  LabEqTradeUpdate = "[LabEqTrades] LabEqTrades Update",
+  LabEqTradeUpdateError = "[LabEqTrades] LabEqTrades Update Error",
 
   LabEqTradeDelete = '[LabEqTrade] LabEqTrade Delete',
   LabEqTradeDeleted = '[LabEqTrade] LabEqTrade Deleted',
@@ -30,7 +30,7 @@ export enum LabEqTradesActionTypes {
 
   ClearRestoredLabEqTrade = '[LabEqTrade] Clear Restored LabEqTrade',
   ClearDeletedLabEqTrade = '[LabEqTrade] Clear Deleted LabEqTrade',
-  ClearLabEqTradeEditError = '[LabEqTrade] Clear LabEqTrade Edit Error',
+  ClearLabEqTradeUpdateError = '[LabEqTrade] Clear LabEqTrade Update Error',
   ClearLabEqTrade = '[LabEqTrade] Clear LabEqTrade',
   ClearLabEqTradeError = '[LabEqTrade] Clear LabEqTrade Error',
   ClearDuplicatedLabEqTrade = '[LabEqTrade] Clear Duplicated LabEqTrade',
@@ -45,7 +45,7 @@ export enum LabEqTradesActionTypes {
 //Load all LabEqTrades
 export class LoadLabEqTrades implements Action {
   readonly type = LabEqTradesActionTypes.LoadLabEqTrades;
-  constructor(public dbId: string) { }
+  constructor(public databaseId: string) { }
 }
 
 export class LabEqTradesLoadError implements Action {
@@ -68,19 +68,19 @@ export class LabEqTradeCreated implements Action {
   readonly type = LabEqTradesActionTypes.LabEqTradeCreated;
   constructor(public payload: LabEqTradeDto) { }
 }
-//Edit LabEqTrade
-export class LabEqTradeEdit implements Action {
-  readonly type = LabEqTradesActionTypes.LabEqTradeEdit;
+//Update LabEqTrade
+export class LabEqTradeUpdate implements Action {
+  readonly type = LabEqTradesActionTypes.LabEqTradeUpdate;
   constructor(public payload: LabEqTradeDto, public patch: JsonPatch) { }
 }
 
-export class LabEqTradeEdited implements Action {
-  readonly type = LabEqTradesActionTypes.LabEqTradeEdited;
+export class LabEqTradeUpdated implements Action {
+  readonly type = LabEqTradesActionTypes.LabEqTradeUpdated;
   constructor(public payload: LabEqTradeDto) { }
 }
 
-export class LabEqTradeEditError implements Action {
-  readonly type = LabEqTradesActionTypes.LabEqTradeEditError;
+export class LabEqTradeUpdateError implements Action {
+  readonly type = LabEqTradesActionTypes.LabEqTradeUpdateError;
   constructor(public payload: { id: string, error: HttpErrorResponse }) { }
 }
 
@@ -144,8 +144,8 @@ export class ClearDeletedLabEqTrade implements Action {
   readonly type = LabEqTradesActionTypes.ClearDeletedLabEqTrade;
 }
 
-export class ClearLabEqTradeEditError implements Action {
-  readonly type = LabEqTradesActionTypes.ClearLabEqTradeEditError;
+export class ClearLabEqTradeUpdateError implements Action {
+  readonly type = LabEqTradesActionTypes.ClearLabEqTradeUpdateError;
 }
 
 export class ClearLabEqTrade implements Action {
@@ -175,8 +175,8 @@ export class ClearUpdatedLabEqTrade implements Action {
   readonly type = LabEqTradesActionTypes.ClearUpdatedLabEqTrade;
 }
 
-export type LabEqTradesAction = LoadLabEqTrades | LabEqTradesLoaded | LabEqTradesLoadError | CreateLabEqTrade | LabEqTradeCreated | LabEqTradeEdit | LabEqTradeEdited | LabEqTradeEditError
-  | LabEqTradeDelete | LabEqTradeDeleted | LabEqTradeDeleteError | DuplicateLabEqTrade | LabEqTradeDuplicated | LabEqTradeDuplicateError | ClearLabEqTradeEditError | ClearCreatedLabEqTrade |
+export type LabEqTradesAction = LoadLabEqTrades | LabEqTradesLoaded | LabEqTradesLoadError | CreateLabEqTrade | LabEqTradeCreated | LabEqTradeUpdate | LabEqTradeUpdated | LabEqTradeUpdateError
+  | LabEqTradeDelete | LabEqTradeDeleted | LabEqTradeDeleteError | DuplicateLabEqTrade | LabEqTradeDuplicated | LabEqTradeDuplicateError | ClearLabEqTradeUpdateError | ClearCreatedLabEqTrade |
   RestoreLabEqTrade | LabEqTradeRestored | LabEqTradeRestoreError | LabEqTradeHardDelete | LabEqTradeHardDeleted | LabEqTradeHardDeleteError | ClearRestoredLabEqTrade | ClearDeletedLabEqTrade | ClearLabEqTrade | ClearDuplicatedLabEqTrade | ClearUpdatedLabEqTrade;
 
 export const fromLabEqTradesActions = {
@@ -185,9 +185,9 @@ export const fromLabEqTradesActions = {
   LabEqTradesLoadError,
   CreateLabEqTrade,
   LabEqTradeCreated,
-  LabEqTradeEdit,
-  LabEqTradeEdited,
-  LabEqTradeEditError,
+  LabEqTradeUpdate: LabEqTradeUpdate,
+  LabEqTradeUpdated: LabEqTradeUpdated,
+  LabEqTradeUpdateError: LabEqTradeUpdateError,
   LabEqTradeDelete,
   LabEqTradeDeleted,
   LabEqTradeDeleteError,
@@ -198,7 +198,7 @@ export const fromLabEqTradesActions = {
   LabEqTradeRestored,
   LabEqTradeRestoreError,
   ClearUpdatedLabEqTrade,
-  ClearLabEqTradeEditError,
+  ClearLabEqTradeUpdateError: ClearLabEqTradeUpdateError,
   LabEqTradeHardDelete,
   LabEqTradeHardDeleted,
   LabEqTradeHardDeleteError,

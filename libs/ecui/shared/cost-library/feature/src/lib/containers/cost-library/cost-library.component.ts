@@ -9,6 +9,8 @@ import {
   Assembly,
   CostCenterService,
   WbsTypesSelected,
+  CostLibrariesFacade,
+  CostLibraryDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -32,11 +34,11 @@ import {
   WbsTypeClients,
   WbsDto,
   WbsHierarchy,
-  WbsType
+  WbsType,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
-import { forkJoin, throwError } from 'rxjs';
+import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -71,18 +73,27 @@ import {
   SnackbarService,
   TrackableChangeUpdate,
   BsComponentModalComponent,
+  DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UserAppSettingsCostLibraryItemsOrAssemblies, UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { EstimateFieldsLoader } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader";
-import { EstimateFieldInfoTemplates } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
-import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
+import {
+  UserAppSettingsCostLibraryItemsOrAssemblies,
+  UserAppDataViewModel,
+  UserDataModelValue,
+} from '@hcworkspace/ecui/shared/components';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
+import { EstimateFieldInfoTemplates } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates';
+import {
+  ImportOptions,
+  ImportPopupComponent,
+} from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
-import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
+import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 import { StateService } from '../../application-services/state.service';
+import { LabEqCrewDto, MockLabEqCrewDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -102,6 +113,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
   @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
   @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
+  @ViewChild('mergeModal') mergeModal: BsComponentModalComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -160,6 +172,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
   isLeftMenuExpand = false;
 
+  mergeClLists: DropdownItem[] = [];
+  costLibraries: CostLibraryDto[] = [];
+  loadLibraries = true;
+  selectedItem;
+
+  private unsubscribe = new Subject<void>();
+
   costLibraryItemsImportOptions: ImportOptions = new ImportOptions();
 
   private static filterByProp(
@@ -170,8 +189,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   ): boolean {
     // ItemVM.columnName is string, so check item id; can't do so if code isn't unique
     let result: boolean;
-    if (item['id']) {
-      result = filterColumnValues.includes(item['id'].toString());
+    if (item.id) {
+      result = filterColumnValues.includes(item.id.toString());
     } else {
       const prop = item[columnName];
       result = filterColumnValues.includes(prop.toString());
@@ -245,6 +264,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService,
+    private costLibraryFacade: CostLibrariesFacade
   ) {
     this.library = new LibraryDataVM();
 
@@ -265,7 +285,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryItemsImportOptions.availableListLabel = this.translation.translate("costLibrary.importItems.fieldLabelOptions");
 
     this.sub = this.route.params.subscribe((params) => {
-      this.costLibraryId = params['costLibraryId'];
+      this.costLibraryId = params["costLibraryId"];
       this.loadLibrary();
     });
 
@@ -283,10 +303,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             (i) => i.selectedCostLibraryId === this.costLibraryId
           );
           this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies && !itemsOrAssemblies.itemsSelected) {
-            this.itemSelected = false;
-          } else {
-            this.itemSelected = true;
+          if (itemsOrAssemblies) {
+            this.itemSelected = itemsOrAssemblies.itemsSelected;
           }
         } else {
           this.itemSelected = true;
@@ -294,9 +312,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
+    this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
+      this.loadLibraries = false;
+      this.costLibraries = costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      this.initMergeDropdown();
+    });
+
+    this.navigationFacade.isSidebarExpanded$.subscribe((isMenuExpand) => {
       this.isLeftMenuExpand = isMenuExpand;
     });
+
+    if (!this.loadLibraries) {
+      this.costLibraryFacade.loadAll();
+    }
   }
 
   private loadLibrary() {
@@ -315,10 +343,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .pipe(
         catchError((error) => {
           this.busy = false;
-          console.log('Error getting library', error);
-          this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
+          console.log("Error getting library", error);
+          this.router.navigate([localStorage.getItem("selectedFeature")], { queryParams: { isNotFound: true } });
           this.showSnackbar(
-            this.translation.translate('errorMessageForServiceFailures.loadingData'),
+            this.translation.translate("errorMessageForServiceFailures.loadingData"),
             SnackbarEntryActionType.None,
             SnackbarEntryMessageType.Error
           );
@@ -336,6 +364,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           formulas,
           assemblies,
         }) => {
+          const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
           const systemWbsTypes = allWbsTypes
             .filter((wt) => wt.wbsTypeClient === WbsTypeClients.system)
             .map((wbsTypeDto) => WbsTypeVM.fromDto(wbsTypeDto));
@@ -344,13 +373,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           let costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
-          const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
-          
+          const keyQuantityTypes = keyQuantityTypeDtos
+            .filter((dto) => !dto.isDeleted)
+            .map((dto) => KeyQuantityType.fromDto(dto));
+
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
-          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, formulas, uom);
-          this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();//.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
+          this.library = LibraryDataVM.fromDto(
+            library,
+            systemWbsTypes,
+            systemWbses,
+            costTypes,
+            keyQuantityTypes,
+            crews,
+            formulas,
+            uom
+          );
+          this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.assemblies = assemblies;
 
@@ -361,32 +401,41 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.busy = false;
 
           const wbsTypesForImport: WbsTypeVM[] = [];
-          systemWbsTypes.forEach(syswt => {
-            if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
-            wbsTypesForImport.push(syswt);
+          systemWbsTypes.forEach((syswt) => {
+            if (this.library.wbsTypes.firstOrDefault((lwt) => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
+              wbsTypesForImport.push(syswt);
           });
 
           // remove deleted costTypes for fieldname list
-          costTypes = costTypes.filter(ct => ! ct.isDeleted);
+          costTypes = costTypes.filter((ct) => !ct.isDeleted);
 
-          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
+          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(
+            this.translation,
+            EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
+            costTypes,
+            wbsTypesForImport
+          );
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
-          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, wbsTypesForImport, wbsLabel);
-          
+          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(
+            fieldInfos,
+            costTypes,
+            wbsTypesForImport,
+            wbsLabel
+          );
+
           // build a list in the order the DisplayCats are, but just a fieldInfos
           let orderedFieldInfos: FieldInfo[] = [];
           costItemDisplayCategories.forEach((dc, index) => {
-            dc.members.forEach(mem => {
-              let match = fieldInfos.firstOrDefault(fi => fi.fieldName == mem[dc.memberKeyProperty]);
-              if (match)
-                orderedFieldInfos.push(match);
+            dc.members.forEach((mem) => {
+              let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
+              if (match) orderedFieldInfos.push(match);
             });
           });
 
-          const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryItemsImportOptions.availableFieldNames = [];
+          const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
+          const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
 
-          orderedFieldInfos.forEach(ofi => {
+          orderedFieldInfos.forEach((ofi) => {
             af.push(ofi.fieldDisplayName);
             afi.push(ofi.fieldName);
           });
@@ -399,59 +448,59 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costTypes: CostTypeVM[],
     wbsTypes: WbsType[],
     wbsCategoryLabel: string
-): DisplayCategory[] {
+  ): DisplayCategory[] {
     const displayCategories: DisplayCategory[] = [];
     let category: DisplayCategory;
     let match: string;
     let members: FieldInfo[];
 
-    members = fields.filter(f => (Item.importableFieldNames.indexOf(f.fieldName) >= 0));
+    members = fields.filter((f) => Item.importableFieldNames.indexOf(f.fieldName) >= 0);
 
-    members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-    
+    members = members.filter((f) => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+
     members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
     // no category name will result in a flat list with no header
-        
-    category = new DisplayCategory("", "", members);         
+
+    category = new DisplayCategory("", "", members);
 
     displayCategories.push(category);
 
     // the costType fields after the item fields, one section per type
     const costItemFieldName = FieldPath.nameof<Item>("costItemsByCode");
 
-    costTypes.forEach(ct => {
-        let importableFieldNames: string[];
-        if (ct.costCategory === CostCategory.Material) {
-          importableFieldNames = Cost.importableFieldNamesForMaterial;
-        } else {
-          importableFieldNames = Cost.importableFieldNames;
+    costTypes.forEach((ct) => {
+      let importableFieldNames: string[];
+      if (ct.costCategory === CostCategory.Material) {
+        importableFieldNames = Cost.importableFieldNamesForMaterial;
+      } else {
+        importableFieldNames = Cost.importableFieldNames;
+      }
+
+      members = [];
+      importableFieldNames.forEach((fn) => {
+        match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
+        const matchField = fields.firstOrDefault((fi) => fi.fieldName === match);
+        if (matchField) {
+          members.push(matchField);
         }
+      });
 
-        members = [];
-        importableFieldNames.forEach(fn => {
-          match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
-          const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
-          if (matchField) {
-              members.push(matchField);
-          }
-        });
-        
-        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+      members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
 
-        category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+      category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 
-        displayCategories.push(category);
+      displayCategories.push(category);
     });
 
     // the wbsType fields (code and name only) after the costType fields
     const wbsItemFieldName = FieldPath.nameof<Item>("wbsItemsByCode");
 
     // just lowest wbsTypes (e.g. BNi Minor Section)
-    wbsTypes = wbsTypes.filter(wt => (wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt));
+    wbsTypes = wbsTypes.filter((wt) => wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt);
 
     members = [];
-    fields.forEach(fieldInfo => {
-      wbsTypes.forEach(wt => {
+    fields.forEach((fieldInfo) => {
+      wbsTypes.forEach((wt) => {
         const codeField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("code"));
         const nameField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("name"));
         if (fieldInfo.fieldName === codeField || fieldInfo.fieldName === nameField) {
@@ -466,55 +515,57 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     displayCategories.push(category);
 
 
-    displayCategories.forEach(dc => {
-        dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-        dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+    displayCategories.forEach((dc) => {
+      dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+      dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
     });
 
     return displayCategories;
-  }   
+  }
 
   ngOnDestroy() {
     if (this.sub) {
       this.sub.unsubscribe();
       this.sub = undefined;
     }
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   // Snackbar stuff
   public showSnackbar(
     message: string,
     actionType: SnackbarEntryActionType,
-    messageType : SnackbarEntryMessageType,
-    itemsImport?: boolean
+    messageType: SnackbarEntryMessageType,
+    reloadItems?: boolean
   ) {
-    this._snackbarService.show('Cost Library', messageType, message, actionType);
-    if(itemsImport) {
-      this.itemsImportOk();
+    this._snackbarService.show("Cost Library", messageType, message, actionType);
+    if (reloadItems) {
+      this.reloadItems();
     }
   }
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('costLibrary.title'), '/libraries')
+      BreadcrumbItem.createRouteItem(this.translation.translate("costLibrary.title"), "/libraries")
     );
     if (!this.addAssembly) {
-      this.breadcrumbItems.push(BreadcrumbItem.createClickItem(libName, ''));
+      this.breadcrumbItems.push(BreadcrumbItem.createClickItem(libName, ""));
     } else {
       this.breadcrumbItems.push(BreadcrumbItem.createClickItem(this.library.name, this.library.id));
       this.breadcrumbItems.push(
         BreadcrumbItem.createClickItem(
           this.translation.translate(
-            this.isEditAssembly ? 'costLibrary.editAssembly' : 'costLibrary.createAssembly.createAssemblyButtonText'
+            this.isEditAssembly ? "costLibrary.editAssembly" : "costLibrary.createAssembly.createAssemblyButtonText"
           ),
-          ''
+          ""
         )
       );
     }
 
     this.setFilterSource();
-    const element = document.getElementById('add-itemButton');
+    const element = document.getElementById("add-itemButton");
     if (element) {
       element.focus();
     }
@@ -594,16 +645,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   private getLastModified() {
-    this.costLibraryService.getById(this.library.id).subscribe((data: LibraryDataDto) => {
-      this.library.lastModified = data.lastModified;
-      this.library.lastModifiedBy = data.lastModifiedBy;
-    },
-    (error)=> {
-      if(error) {
-        this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+    this.costLibraryService.getById(this.library.id).subscribe(
+      (data: LibraryDataDto) => {
+        this.library.lastModified = data.lastModified;
+        this.library.lastModifiedBy = data.lastModifiedBy;
+      },
+      (error) => {
+        if (error) {
+          this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.loadingData'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error
+          );
+        }
       }
-    });
+    );
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -657,16 +714,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       const mf = options.mappedFieldNames[ix];
       let ixdisplay = -1;
       if (mf) {
-        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+        ixdisplay = options.availableFieldDisplayNames.findIndex((fdn) => fdn === mf);
       }
 
       if (ixdisplay >= 0) {
         mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
+      } else {
+        mappedFieldnames.push(''); // to maintain column order - this means don't import this column
       }
-      else {
-        mappedFieldnames.push(""); // to maintain column order - this means don't import this column
-      }
-    };
+    }
 
     const formData: FormData = new FormData();
     formData.append('file', options.file, options.file.name);
@@ -681,7 +737,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
           this.showSnackbar(
-           this.translate('modalPopup.importConfirmationMessage'),
+            this.translate('modalPopup.importConfirmationMessage'),
             SnackbarEntryActionType.None,
             SnackbarEntryMessageType.Success,
             isItemsImport
@@ -706,9 +762,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             SnackbarEntryMessageType.Success,
             isItemsImport
           );
-        } else  {
+        } else {
           this.showSnackbar(
-           this.translate('modalPopup.importErrorMessage'),
+            this.translate('modalPopup.importErrorMessage'),
             SnackbarEntryActionType.None,
             SnackbarEntryMessageType.Error,
             isItemsImport
@@ -737,10 +793,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //.filter((swt) => swt.wbsTypes && swt.wbsTypes[0] && swt.wbsTypes[0].isJobCostCategory)
       // Filter out offline types
       .filter((swt) => swt.isOnline);
-      // Filter out children of hierarchical types
-      //.filter((swt) => !swt.parent);
+    // Filter out children of hierarchical types
+    //.filter((swt) => !swt.parent);
 
-    suggestions = suggestions.filter((i,index) => suggestions.findIndex(item => item.id === i.id) === index);
+    suggestions = suggestions.filter((i, index) => suggestions.findIndex((item) => item.id === i.id) === index);
     if (suggestions.length > 0) {
       return suggestions.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     }
@@ -822,7 +878,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.chipPanelService.doneAdding.emit('panelWbsTypes');
         console.log(err); // TODO: Handle error correctly.
         this.pendingAddWbsHierarchyIds.remove(addMe.id);
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingLibrary'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.updatingLibrary'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       }
     );
     this.tabResize = false;
@@ -833,23 +893,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     const wbsHierarchies: WbsHierarchy[] = [];
     let wbsTypes: WbsTypeVM[] = [];
 
-    const seletedWbsToRemove = this.library.wbsHierarchies.find(i => i.id === id);
+    const seletedWbsToRemove = this.library.wbsHierarchies.find((i) => i.id === id);
 
     this.library.wbsHierarchies.forEach((wh) => {
       if (wh.id !== id) {
-        wh.wbsTypes.forEach(wt => {
-            wbsTypes.push(wt);
+        wh.wbsTypes.forEach((wt) => {
+          wbsTypes.push(wt);
         });
 
         wbsHierarchies.push(wh);
-      }
-      else{
+      } else {
         ids.push(wh.id);
       }
     });
 
-    if (ids.length == 0)
-        ids.push(id);
+    if (ids.length == 0) ids.push(id);
 
     this.library.wbsHierarchies = wbsHierarchies;
     this.library.wbsTypes = wbsTypes;
@@ -868,13 +926,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.selectedChipWbsHierarchies.findAndRemove((wh) => wh.id === id);
         this.chipPanelService.chipRemoved.emit({ panelId: 'panelWbsTypes', dataId: id });
         if (data) {
-            this.library.lastModified = data.lastModified;
-            this.library.lastModifiedBy = data.lastModifiedBy;
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
         }
         this._chipWbsHierarchies = undefined;
         this.busy = false;
 
-        this.library?.items?.forEach(item => {
+        this.library?.items?.forEach((item) => {
           const bottomType = seletedWbsToRemove.wbsTypes.last(); // the bottom level of the hierarchy
           if (item && bottomType && item.hasWbsItemByWbsTypeCode(bottomType.code)) {
             const itemWbs = item.getWbsItemByWbsTypeCode(bottomType.code); // items are only attached to the bottom level of a hierarchy
@@ -882,13 +940,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               delete item.wbses[bottomType.code];
             }
           }
-        })
-
+        });
       },
       (err) => {
         this.busy = false;
-        console.log(err) // TODO: Handle error correctly.
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingLibrary'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        console.log(err); // TODO: Handle error correctly.
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.updatingLibrary'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       }
     );
   }
@@ -910,7 +971,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.tabResize = true;
   }
 
-  wbsTypeToStringFormatter(wbsTypeOrHierarchy: {name: string}): string {
+  wbsTypeToStringFormatter(wbsTypeOrHierarchy: { name: string }): string {
     return (wbsTypeOrHierarchy && wbsTypeOrHierarchy.name) || '';
   }
 
@@ -1283,7 +1344,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemFieldChanged(changes: {item: ItemVM, trackableChangeUpdate: TrackableChangeUpdate}) {
+  onItemFieldChanged(changes: { item: ItemVM; trackableChangeUpdate: TrackableChangeUpdate }) {
     this.getLastModified();
     const values = changes.trackableChangeUpdate.toValues;
     const fieldName = changes.trackableChangeUpdate.baseChangeFieldName;
@@ -1291,7 +1352,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     switch (fieldName) {
       case 'id':
-
         // Since dataItemCode uses library.items as its source, add the item to recordSrc backup
         [this.dataItemCode, this.dataDescription].forEach((fs) => {
           fs.addItem(item);
@@ -1380,12 +1440,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   saveUserAppData() {
-    let selection : UserAppSettingsCostLibraryItemsOrAssemblies;
+    let selection: UserAppSettingsCostLibraryItemsOrAssemblies;
     if (this.itemsOrAssembliesSelections && this.itemsOrAssembliesSelections.length > 0) {
       selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
     if (!this.userAppData.value) {
-      this.userAppData.value = { } as any;
+      this.userAppData.value = {} as any;
     }
 
     if (selection) {
@@ -1427,7 +1487,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   wbsLoaded(event: boolean) {
-    if(event) {
+    if (event) {
       this.removeWbsHierarchyIds = [];
     }
   }
@@ -1466,10 +1526,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   get textInputPositionTop() {
     const topPosition = this.panelCostCentersEditor?.input?.nativeElement?.getBoundingClientRect().top - 156;
     return topPosition.toString() + 'px';
-  
   }
 
   itemsImportOk() {
+    this.reloadItems();
+  }
+
+  reloadItems() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
     setTimeout(() => {
@@ -1480,7 +1543,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
       case KeyboardEventKey.Enter:
-        const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
+        const ops = (this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions);
         this.importItems(ops);
         this.costLibraryItemsImportModal.hide();
         break;
@@ -1512,12 +1575,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
-  
-  
-  findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean): boolean {
 
+  findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean): boolean {
     return FieldUtils.findTextIn(findIn, textToFind, findMatchCase, findMatchWholeWord);
-/*
+    /*
     if (!findMatchCase) {
       findIn = findIn.toLowerCase();
     }
@@ -1540,7 +1601,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   */
   }
 
-  findTextOnKeyUp(event: KeyboardEvent) {
+  findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 
@@ -1552,16 +1613,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           let data: any[] = [];
           Object.assign(data, this.existingItems);
           this.findResultsIndex = [];
-          data.forEach((item,i) => {
-            if(this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-            this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-            this.findTextIn(this.getFormulaName(item.formulaId), this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
+          data.forEach((item, i) => {
+            if (
+              this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+              this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+              this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+              this.findTextIn(
+                this.getFormulaName(item.formulaId),
+                this.findLogic.value,
+                this.findMatchCase,
+                this.findMatchWholeWord
+              )
+            ) {
               this.findResultsIndex.push(i);
             }
-            if(this.findResultsIndex.length > 0) {
+            if (this.findResultsIndex.length > 0) {
               this.currentSelectionIndex = 0;
-              this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];   
+              this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
               this.highlightRow = this.existingItems[this.scrollTo];
             }
           });
@@ -1573,10 +1641,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   getFormulaName(formulaID): string {
-    let formula = this.library.formulas.find(f=> f.id === formulaID);
+    let formula = this.library.formulas.find((f) => f.id === formulaID);
     return formula.name;
   }
-  
+
   toggleFind() {
     this.showFind = !this.showFind;
   }
@@ -1589,30 +1657,114 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onmatchwholewordClick() {
     this.findMatchWholeWord = true;
     this.findMatchCase = false;
-  }  
+  }
 
   onFindNext() {
-    if(this.findResultsIndex.length >= this.currentSelectionIndex) {
-      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex+1];
-      this.currentSelectionIndex = this.currentSelectionIndex+1;   
+    if (this.findResultsIndex.length >= this.currentSelectionIndex) {
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex + 1];
+      this.currentSelectionIndex = this.currentSelectionIndex + 1;
     } else {
-      this.currentSelectionIndex = 0;  
+      this.currentSelectionIndex = 0;
       this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
     }
     this.highlightRow = this.existingItems[this.scrollTo];
   }
 
   onFindPrevious() {
-    if(this.findResultsIndex.length >= this.currentSelectionIndex && this.currentSelectionIndex > 0) {      
-      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex-1];
-      this.currentSelectionIndex = this.currentSelectionIndex-1;   
+    if (this.findResultsIndex.length >= this.currentSelectionIndex && this.currentSelectionIndex > 0) {
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex - 1];
+      this.currentSelectionIndex = this.currentSelectionIndex - 1;
     } else {
-      this.currentSelectionIndex = this.findResultsIndex.length - 1;  
+      this.currentSelectionIndex = this.findResultsIndex.length - 1;
       this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
     }
     this.highlightRow = this.existingItems[this.scrollTo];
   }
 
+  get mergeModalStyle(): { [key: string]: string } {
+    return {
+      width: '400px',
+      left: 'calc(50% - 200px)',
+      height: '232px',
+      top: `calc(50% - ${232 / 2}px)`,
+    };
+  }
+
+  onMerge() {
+    this.mergeModal.show();
+  }
+
+  onMergeCancel() {
+    this.mergeModal.hide();
+    this.clearSelectedCL();
+  }
+
+  onMergeConfirm() {
+    const reloadData = true;
+    this.busy = true;
+    this.costLibraryService.mergeCostLibrary(this.selectedItem, this.costLibraryId).subscribe(
+      (data: LibraryDataDto) => {
+        this.busy = false;
+        if (data) {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      },
+      (err) => {
+        this.busy = false;
+        if (err.status === 504) {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeConfirmationMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Success,
+            reloadData
+          );
+        } else {
+          this.showSnackbar(
+            this.translate('modalPopup.mergeErrorMessage'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error,
+            reloadData
+          );
+        }
+      }
+    );
+
+    this.mergeModal.hide();
+    this.clearSelectedCL();
+  }
+
+  clearSelectedCL() {
+    this.selectedItem = undefined;
+  }
+
+  onSelectedLibrary(selectedLibrary) {
+    this.selectedItem = selectedLibrary;
+  }
+
+  initMergeDropdown() {
+    this.mergeClLists = [];
+    this.costLibraries.forEach((costLibrary) => {
+      if (costLibrary.id !== this.costLibraryId) {
+        const item = new DropdownItem(costLibrary.name);
+        item.key = costLibrary.id;
+        this.mergeClLists.push(item);
+      }
+    });
+  }
 }
 
 export enum importStatus {

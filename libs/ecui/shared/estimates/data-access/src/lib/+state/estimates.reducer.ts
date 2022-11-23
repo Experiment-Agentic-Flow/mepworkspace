@@ -178,6 +178,14 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
       };
       break;
     }
+    case EstimatesActionTypes.ClearUpdatedEstimate: {
+      state = {
+        ...state,
+        updated: undefined,
+        error: undefined
+      };
+      break;
+    }
   }
   return state;
 }

@@ -91,6 +91,9 @@ import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
 import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component';
 import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
+import { ForecastComponent } from './forecast/forecast.component';
+import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
+import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 
 @NgModule({
   declarations: [
@@ -135,7 +138,10 @@ import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-
     DataSharingWrapperComponent,
     AlertsComponent,
     AlertSetupComponent,
-    AlertsReportComponent
+    AlertsReportComponent,
+    ForecastComponent,
+    ForecastSelectionComponent,
+    ForecastReportComponent
   ],
   imports: [
     AccordionModule.forRoot(),

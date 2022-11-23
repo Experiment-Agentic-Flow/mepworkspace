@@ -35,18 +35,18 @@ export class ToolbarHelper {
       new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
       new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
       new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
-      new ToolbarItem('reprice', 'common:reprice', EstimateItemCommandNames.RepriceEstimateItem, true),
+      new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
       new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
       new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     ];
 
-    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.Find);
+    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
 
     this._findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
-      new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
+      new ToolbarItem('matchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
+      new ToolbarItem('matchWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
     ];
 
   }
