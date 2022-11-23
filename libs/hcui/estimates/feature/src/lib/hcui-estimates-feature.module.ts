@@ -7,7 +7,7 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -34,7 +34,7 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { BreadcrumbRoutingResolverService } from './services/breadcrumb-resolver.service';
+import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb-estimates-resolver.service';
 
 @NgModule({
   imports: [
@@ -63,12 +63,12 @@ import { BreadcrumbRoutingResolverService } from './services/breadcrumb-resolver
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedUserInterfaceMepDialogModule,
     FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [EstimatesResolverService, UserResolverService, BreadcrumbRoutingResolverService, EstimatesProjectGuard],
+  providers: [EstimatesResolverService, UserResolverService, BreadcrumbEstimatesRoutingResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {

@@ -19,7 +19,11 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { OrderItemsComponent } from './order-items.component';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -51,7 +55,7 @@ describe('OrderItemsComponent', () => {
     totalOrderQuantity: 10,
   } as OrderViewModel;
 
-  const mockoOrderLines = [
+  const mockOrderLines = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -82,6 +86,25 @@ describe('OrderItemsComponent', () => {
       unitPrice: 10,
       uom: 1,
       isDeleted: true,
+    },
+  ] as OrderLineViewModel[];
+
+  const mockOrderLine = [
+    {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      description: 'description-1',
+      id: 'id-1',
+      manufacturer: 'manufacturer-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+      costCode: 'cost-code-test',
     },
   ] as OrderLineViewModel[];
 
@@ -146,8 +169,8 @@ describe('OrderItemsComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
-    const confirmationDialogStub = MockService(MepConfirmationDialogService, {
-      customOkConfirmation: () => ({ afterClosed$: EMPTY }),
+    const dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -174,7 +197,7 @@ describe('OrderItemsComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -258,7 +281,7 @@ describe('OrderItemsComponent', () => {
         stateService.isSendToERPEnabled$ = of(true);
 
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.orderLines$ = of(mockoOrderLines);
+        ordersFacade.orderLines$ = of(mockOrderLines);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
@@ -286,7 +309,7 @@ describe('OrderItemsComponent', () => {
       stateService.isSendToERPEnabled$ = of(true);
 
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(mockoOrderLines);
+      ordersFacade.orderLines$ = of(mockOrderLines);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
@@ -312,7 +335,7 @@ describe('OrderItemsComponent', () => {
       stateService.isSendToERPEnabled$ = of(false);
 
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(mockoOrderLines);
+      ordersFacade.orderLines$ = of(mockOrderLines);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
@@ -433,7 +456,7 @@ describe('OrderItemsComponent', () => {
   describe('Datasource', () => {
     it('should show order lines which are not deleted', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(mockoOrderLines);
+      ordersFacade.orderLines$ = of(mockOrderLines);
 
       fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
@@ -441,7 +464,7 @@ describe('OrderItemsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       fixture.componentInstance.ngOnChanges();
 
-      expect(mepGrid.gridOptions.dataSource).toEqual([mockoOrderLines[0]]);
+      expect(mepGrid.gridOptions.dataSource).toEqual([mockOrderLines[0]]);
     });
   });
 
@@ -493,37 +516,83 @@ describe('OrderItemsComponent', () => {
       let ordersFacade: OrdersFacade;
       let toastService: MepToastService;
       let dialogConfirmation: Subject<boolean>;
-      let confirmationDialog: MepConfirmationDialogService;
+      let dialogService: MepDialogService;
+      let translocoService: TranslocoService;
+      let isDeleteOrderSuccess: Subject<any>;
+      let isDeleteOrderFailure: Subject<any>;
+      let isSaveOrderSuccess: Subject<any>;
+      let isSaveOrderFailure: Subject<any>;
+
       beforeEach(() => {
-        const translocoService = TestBed.inject(TranslocoService);
+        translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translateObject')
           .withArgs('orders.orderItems.deleteSuccess' as any)
-          .and.returnValue(<any>'deleteSuccess');
+          .and.returnValue(<any>'Successfully removed the item from the order');
+
+        isDeleteOrderSuccess = new Subject();
+        isDeleteOrderFailure = new Subject();
+        isSaveOrderSuccess = new Subject();
+        isSaveOrderFailure = new Subject();
+
         toastService = TestBed.inject(MepToastService);
         spyOn(toastService, 'success');
+        spyOn(toastService, 'error');
+
         ordersFacade = TestBed.inject(OrdersFacade);
         spyOn(ordersFacade, 'deleteOrderLine');
+        spyOn(ordersFacade, 'saveOrder');
+        spyOn(ordersFacade, 'deleteOrder');
+
+        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+        ordersFacade.isSaveOrderSuccess$ = isSaveOrderSuccess.asObservable();
+        ordersFacade.isSaveOrderFailure$ = isSaveOrderFailure.asObservable();
+
         dialogConfirmation = new Subject<boolean>();
-        confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+        dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({
           afterClosed$: dialogConfirmation.asObservable(),
         });
+
         spyOn(component.orderLineDeleted, 'emit');
+
+        component.order = mockOrder;
+        component.selectedOrderLines = mockOrderLines;
 
         component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
         deleteButton.itemClicked({});
       });
 
       it('should display a delete confirmation dialog', () => {
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          `${component.translationBaseSelector}.deleteConfirmation.title`,
-          `${component.translationBaseSelector}.deleteConfirmation.message`,
-          `${component.translationBaseSelector}.deleteConfirmation.continue`,
-          `${component.translationBaseSelector}.deleteConfirmation.cancel`
-        );
+        const translationKey = `${component.translationBaseSelector}.deleteConfirmation.`;
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: translationKey + 'title',
+          message: translationKey + 'message',
+          primaryButtonText: translationKey + 'continue',
+          secondaryButtonText: translationKey + 'cancel',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
       });
 
-      describe('delete confirmed', () => {
+      it('should display a delete confirmation dialog which contains a custom warning message', () => {
+        component.selectedOrderLines = mockOrderLine;
+        deleteButton.itemClicked({});
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: `${component.translationBaseSelector}.deleteConfirmation.title`,
+          message: `${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
+          primaryButtonText: `${component.translationBaseSelector}.deleteConfirmation.continue`,
+          secondaryButtonText: `${component.translationBaseSelector}.deleteConfirmation.cancel`,
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
+      });
+
+      describe('Delete confirmation when order has multiple line items', () => {
         beforeEach(() => {
           dialogConfirmation.next(true);
         });
@@ -533,11 +602,55 @@ describe('OrderItemsComponent', () => {
         });
 
         it('should display a success toast message', () => {
-          expect(toastService.success).toHaveBeenCalledWith('deleteSuccess');
+          expect(toastService.success).toHaveBeenCalledWith('Successfully removed the item from the order');
         });
 
         it('should notify a line has been deleted', () => {
           expect(component.orderLineDeleted.emit).toHaveBeenCalledWith('1');
+        });
+      });
+
+      describe('Delete confirmation when order has one item remaining', () => {
+        beforeEach(() => {
+          component.selectedOrderLines = mockOrderLine;
+          dialogConfirmation.next(true);
+        });
+
+        it('should delete the last item of order and save the change', () => {
+          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+          expect(ordersFacade.saveOrder).toHaveBeenCalledWith(mockOrder);
+        });
+
+        it('should display an error toast message when order wasn`t successfully saved', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue(<any>'Failed to save the order');
+
+          isSaveOrderFailure.next(true);
+
+          expect(toastService.error).toHaveBeenCalledWith('Failed to save the order');
+        });
+
+        it('should display a success toast message when order was successfully saved and deleted', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue(<any>'The order was successfully deleted');
+
+          isSaveOrderSuccess.next(true);
+          isDeleteOrderSuccess.next(true);
+
+          expect(toastService.success).toHaveBeenCalledWith('The order was successfully deleted');
+        });
+
+        it('should display an error toast message when order was successfully saved but wasn`t successfully deleted', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue('Failed to delete the order');
+
+          isSaveOrderSuccess.next(true);
+          isDeleteOrderFailure.next(true);
+
+          expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order');
         });
       });
 
@@ -1146,7 +1259,7 @@ describe('OrderItemsComponent', () => {
     let ordersFacade: OrdersFacade;
     let toastService: MepToastService;
     let dialogConfirmation: Subject<boolean>;
-    let confirmationDialog: MepConfirmationDialogService;
+    let dialogService: MepDialogService;
     let mepAuthenticate: MepAuthenticateFacade;
     let stateService: StateService;
     let isSyncOrderSuccessSubject: Subject<any>;
@@ -1185,47 +1298,31 @@ describe('OrderItemsComponent', () => {
       ordersFacade.isSyncOrderFailure$ = isSyncOrderFailureSubject.asObservable();
 
       dialogConfirmation = new Subject<boolean>();
-      confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
+      dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({
         afterClosed$: dialogConfirmation.asObservable(),
       });
 
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-          costCode: 'cost-code-test',
-        },
-      ] as OrderLineViewModel[];
-
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
-      component.selectedOrderLines = orderLineViews;
+      component.selectedOrderLines = mockOrderLine;
       component.syncDateTime = undefined;
 
       component.syncOrder();
     });
 
     it('should display a delete confirmation dialog', () => {
-      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-        `${component.translationBaseSelector}.syncConfirmation.title`,
-        `${component.translationBaseSelector}.syncConfirmation.message`,
-        `${component.translationBaseSelector}.syncConfirmation.continue`,
-        `${component.translationBaseSelector}.syncConfirmation.cancel`,
-        false,
-        '400px'
-      );
+      const translationKey = `en.${component.translationBaseSelector}.syncConfirmation.`;
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: translationKey + 'title',
+        message: translationKey + 'message',
+        primaryButtonText: translationKey + 'continue',
+        secondaryButtonText: translationKey + 'cancel',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
 
     describe('sync confirmed dialog', () => {

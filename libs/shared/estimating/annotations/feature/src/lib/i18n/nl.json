@@ -139,7 +139,7 @@
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
     "copyAllAnnotationsButton": "Copy All Annotations",
-    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations. The selected drawing's scale will be set to match the scale of the original drawing when the annotations are copied to the selected drawing.",
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
     "name": "Name",
     "scale": "Scale",
     "uploaded": "Uploaded",
@@ -177,6 +177,12 @@
       "cancelButton": "Cancel",
       "noScale": "The scale has not been set for this drawing. Please select a scale",
       "deleteWarning": "You cannot delete a linked point to a run on another drawing"
+    }
+  },
+  "measurementSummary": {
+    "toast": {
+      "completeMsg": "[The measurement summary has successfully been downloaded]",
+      "errorNotification": "[Failed to download the measurement summary]"
     }
   }
 }

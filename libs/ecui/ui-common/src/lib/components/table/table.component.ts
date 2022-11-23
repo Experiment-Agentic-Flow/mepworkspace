@@ -50,7 +50,7 @@ export class TableComponent implements OnInit {
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
   @Input() moreMenuAsToolbarButtons = false;
-  @Input() leftIcon: string;
+  @Input() leftIcon: string; // svg file name
   @Input() emptyTableTitle: string;
   @Input() emptyTableMessage: string;
   @Input() rightIconIsMaterial: boolean;
@@ -107,7 +107,6 @@ export class TableComponent implements OnInit {
   @Input('selectedRow') set setSelectedRow(row: {id: string}) {
     this.selectedRow = row;
     if (row) {
-        console.log("@Input('selectedRow'):" + row["tableId"] + " " + row.id);
         this.scrollSelectedTableRowIntoView(row);
     }
   }

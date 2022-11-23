@@ -9,7 +9,7 @@
             <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
             <span *ngIf="text" class="flex-grow-1" id="{{id}}Text">{{text}}</span>
             <span *ngIf="isSvgIcon" id="{{id}}SvgIcon">
-                <mat-icon [svgIcon]="icon" [ngClass]="iconClass"></mat-icon>
+                <img src="{{'../assets/images/' + icon}}" [ngClass]="iconClass"/>
             </span>
             <span *ngIf="!isSvgIcon" id="{{id}}FontIcon" [ngClass]="iconClass" class="centerVertical" style="font-size: 24px;">
                 <i [ngClass]="'ticons ticons-' + icon"></i>
