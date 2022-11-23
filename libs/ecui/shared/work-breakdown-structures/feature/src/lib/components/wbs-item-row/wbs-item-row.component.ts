@@ -35,7 +35,6 @@ import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
-import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
@@ -91,6 +90,11 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
   }  
 
+  @Input("units") set setUnits(value: {code: string, name: string}[]) {
+    this.unitSearchProvider.setItems(value); 
+  } 
+
+
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
 
   @ViewChild('textCode')
@@ -145,7 +149,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     //private costLibraryItemService: CostLibraryItemService,
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
-    private unitRepository: UnitRepository,
+    //private unitRepository: UnitRepository,
     private changeHelper: EstimateChangeHelper,
     private wbsItemNotifier: WbsItemNotifier,
     private sharedEstimateService: SharedEstimateService,
@@ -179,7 +183,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   ngOnInit() {
-    this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
+    //this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
 
     //this.keyQuantityTypeSearchProvider.setItems([new KeyQuantityType("KQT test 1"), new KeyQuantityType("KQT test 2")]);
     //this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
