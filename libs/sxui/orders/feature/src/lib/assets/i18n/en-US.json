@@ -88,6 +88,7 @@
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
