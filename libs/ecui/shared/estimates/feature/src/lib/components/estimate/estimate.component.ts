@@ -396,6 +396,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   variablesLink: CanvasLink;
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
+  closedDrawingsTabId: string;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -792,7 +793,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let estimateItem = entity;
       typeId = estimateItem.typeId;
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
-      if (this.activeTakeoffPanel) {
+      //if the application refresh, Takeoff calculator will not be visible. But drawings tab might be open.
+      //if (this.activeTakeoffPanel) {
         if (
           !this.takeoffCalculatorEstimateItem ||
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
@@ -802,7 +804,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.setTakeoffCalculatorEstimateItem(estimateItem);
           this.sendMessage('estimateItemSelected', estimateItem);
         }
-      }
+      //}
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
     } else if (entity instanceof TotalsPageRowItem) {
       let tpri = entity;
@@ -1118,6 +1120,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.linkVariablePending = true;
           this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
         });
+      }
+      if(value.event === 'tabClosed'){
+        this.closedDrawingsTabId = value.data;
       }
     });
   }
@@ -2887,7 +2892,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.sendMessage('emptyItemSelected', this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
       localStorage.setItem("estimate", JSON.stringify(this.estimate));
-      localStorage.setItem("parentTabId", this.multiWindowService.id);
       this.emptyRowSelected = true;
     }
     this.takeoffCalculatorEstimateItem = estimateItem;
@@ -3487,11 +3491,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree(["/drawings"], {}));
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+    localStorage.setItem("parentTabId", this.multiWindowService.id);
     let currentWindowId = this.multiWindowService.id;
-    let knownWindowsList: KnownAppWindow[] = this.multiWindowService
-      .getKnownWindows()
-      .filter((window) => window.id !== currentWindowId);
+    let knownWindowsList = this.getKnownWindowsList(currentWindowId);
     let tabPresentForCurrentEstimate = knownWindowsList.filter((tab) => tab.name === this.estimate.id);
     let newWindowAdded;
 
@@ -3506,6 +3509,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       window.open(url, "_blank");
     }
+  }
+
+  getKnownWindowsList(currentWindowId: string): KnownAppWindow[]{
+    let knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== currentWindowId);
+    if(this.closedDrawingsTabId){
+      knownWindowsList = knownWindowsList.filter((window) => window.id !== this.closedDrawingsTabId);
+      this.closedDrawingsTabId = undefined;
+    }
+    return knownWindowsList;
   }
 
   get selectModalStyle(): { [key: string]: string } {
