@@ -1,8 +1,8 @@
-import { AnnotationGroup, Annotation, MultiPageRunProperties } from '@hcworkspace/shared/estimating/annotations/model';
-import { annotationsQuery } from './annotations.selectors';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationsState } from './annotations.reducer';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { annotationsQuery } from './annotations.selectors';
 
 describe('Annotations Selectors', () => {
   let storeState: { annotations: AnnotationsState };
@@ -1005,6 +1005,81 @@ describe('Annotations Selectors', () => {
       };
 
       expect(annotationsQuery.getSelectedAnnotationsAdderElevation(storeState)).toEqual([]);
+    });
+  });
+
+  describe('getSelectedAnnotationSegmentDetails', () => {
+    it('should return details if selected annotation is defined and counted value is true', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.line,
+                  counted: true,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
+      expect(result.annotation).toBeDefined();
+      expect(result.includeInLength).toBeFalsy();
+    });
+
+    it('should return true if selected annotation is defined but not line type', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                <Annotation>{
+                  id: 'test-1',
+                  type: AnnotationsConstants.TYPE.circle,
+                  counted: true,
+                  groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
+      expect(result.annotation).toBeUndefined();
+      expect(result.includeInLength).toBeTruthy();
+    });
+
+    it('should return undefined if selected annotation is undefined', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationIds: ['test-1'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-2',
+              annotations: [],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
+      expect(result).toBeUndefined();
     });
   });
 });
