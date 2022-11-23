@@ -26,6 +26,7 @@ export interface UserDataModelValue {
   repriceEstimateItemsSelections: string[];
   gridSettings: UserAppSettingsGridSettings;
   labEqDbTables: UserAppSettingsLabEqDb;
+  selectedNavMenu: string;
   //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
 }
 
