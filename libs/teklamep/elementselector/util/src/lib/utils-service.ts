@@ -31,6 +31,9 @@ export class UtilsService {
 
   unspecifiedPlsConnectionTypes: Record<string, number> = {};
   unspecifiedPlsCategoryData: Record<string, any>[] = [];
+  unspecifiedOpeningValuesKeys: string[] = [];
+  stabiCategory: string;
+  isGenericElement = false;
   constructor(private readonly contentService: ContentService) {}
 
   /**
@@ -46,6 +49,7 @@ export class UtilsService {
     productLine: string,
     fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
+    this.isGenericElement = false;
     let mapKey = [...fittingsMap.keys()].find((key) => fitting.toLocaleLowerCase() === key.toLocaleLowerCase());
     const properties = fittingsMap.get(mapKey);
     let components = [];
@@ -54,20 +58,21 @@ export class UtilsService {
       return of({ components, selectableItems: {} });
     }
 
-    let stabiCategory =
+    this.stabiCategory =
       discipline === Discipline.Piping
         ? shapesStabiCatgoeriesPiping.get(shape)?.get(fitting.toLocaleLowerCase())
         : shapesStabiCatgoeriesDucts.get(shape)?.get(fitting.toLocaleLowerCase());
     const selectableItems: SelectableProperties = {};
 
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
+      this.isGenericElement = true;
       let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
       let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
       if (!unspecifiedCategory) {
         return of({ selectableItems: {}, components });
       }
       return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, stabiCategory, productLine),
+        this.contentService.getCollectionList(fitting, discipline, this.stabiCategory, productLine),
         this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
       ]).pipe(
         map(([componentsData, dimensions]) => {
@@ -76,6 +81,9 @@ export class UtilsService {
           }
           this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
           this.unspecifiedPlsCategoryData = dimensions.categoryData;
+          if (dimensions.openingsValues) {
+            this.unspecifiedOpeningValuesKeys = Object.keys(dimensions.openingsValues);
+          }
           components = componentsData;
           this.addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
           return { selectableItems, components };
@@ -83,7 +91,7 @@ export class UtilsService {
       );
     }
 
-    return this.contentService.getCollectionList(fitting, discipline, stabiCategory, productLine).pipe(
+    return this.contentService.getCollectionList(fitting, discipline, this.stabiCategory, productLine).pipe(
       map((data) => {
         components = data;
 
@@ -108,6 +116,15 @@ export class UtilsService {
   }
   getUnspecifiedPlsCategoryData() {
     return this.unspecifiedPlsCategoryData;
+  }
+  getUnspecifiedOpeningValuesKeys() {
+    return this.unspecifiedOpeningValuesKeys;
+  }
+  getStabiCategory() {
+    return this.stabiCategory;
+  }
+  getIsElementGeneric() {
+    return this.isGenericElement;
   }
 
   /**

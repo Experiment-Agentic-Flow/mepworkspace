@@ -393,84 +393,215 @@ describe('ElementSelectorShellComponent', () => {
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
-  using
-    .cases(
-      ['', null, {}, [], { type: 'someType' }, false],
-      [
-        'generic unspecified',
-        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-        { someOtherProperty: 'someOtherValue' },
-        [{ type: 'someType' }],
-        { type: 'someType' },
-        true,
-      ]
-    )
-    .it(
-      'setTrimbleId',
-      (
-        selectedPLs,
-        returnedTrimbleId,
-        getUnspecifiedConnectionTypesReturnValue,
-        getUnspecifiedCategoryDataReturnValue,
-        expectedTypeReturnValue,
-        buttonEnableState
-      ) => {
-        store.setState({
-          ...mockedState,
-          selectedItem: {
-            ...mockedState.selectedItem,
-            productLineName: selectedPLs,
-            trimbleId: returnedTrimbleId,
-          },
-        });
-        spyOn((component as any).utilsService, 'getUnspecifiedPlsConnectionTypes').and.returnValue(
-          getUnspecifiedConnectionTypesReturnValue
-        );
-        spyOn((component as any).utilsService, 'getUnspecifiedPlsCategoryData').and.returnValue(
-          getUnspecifiedCategoryDataReturnValue
-        );
-        component.currentError = undefined;
-        (component.selectedProperties = [
-          {
-            property: 'type',
-            selectedValue: {
-              disabled: false,
-              displayValue: '',
-              measureUnit: undefined,
-              value: 'someType',
-              softSelected: false,
-            },
-          },
-          {
-            property: 'someProperty',
-            selectedValue: {
-              disabled: false,
-              displayValue: '',
-              measureUnit: undefined,
-              value: 'value',
-              softSelected: false,
-            },
-          },
-        ]),
-          (component as any).setTrimbleId();
+  it('setTrimbleId null', () => {
+    const selectedPLs = '';
+    const returnedTrimbleId = null;
+    const getUnspecifiedConnectionTypesReturnValue = {};
+    const getUnspecifiedCategoryDataReturnValue = [];
+    const expectedTypeReturnValue = { type: 'someType' };
+    const buttonEnableState = false;
+    const isElementGenericValue = true;
 
-        expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
-        expect(component.enablePrimaryButton).toEqual(buttonEnableState);
-        expect((component as any).utilsService.getUnspecifiedPlsConnectionTypes).toHaveBeenCalledTimes(1);
-        expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
-        // eslint-disable-next-line
-        expect(component.parsedValue).toEqual(
-          JSON.stringify({
-            trimble_id: returnedTrimbleId,
-            dimensions: {
-              ...getUnspecifiedConnectionTypesReturnValue,
-              ...expectedTypeReturnValue,
-              someProperty: 'value',
-            }
-          })
-        );
-      }
+    store.setState({
+      ...mockedState,
+      selectedItem: {
+        ...mockedState.selectedItem,
+        productLineName: selectedPLs,
+        trimbleId: returnedTrimbleId,
+      },
+    });
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsConnectionTypes').and.returnValue(
+      getUnspecifiedConnectionTypesReturnValue
     );
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsCategoryData').and.returnValue(
+      getUnspecifiedCategoryDataReturnValue
+    );
+    spyOn((component as any).utilsService, 'getIsElementGeneric').and.returnValue(isElementGenericValue);
+    component.currentError = undefined;
+    (component.selectedProperties = [
+      {
+        property: 'type',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'someType',
+          softSelected: false,
+        },
+      },
+      {
+        property: 'someProperty',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'value',
+          softSelected: false,
+        },
+      },
+    ]),
+      (component as any).setTrimbleId();
+
+    expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+    expect(component.enablePrimaryButton).toEqual(buttonEnableState);
+    expect((component as any).utilsService.getUnspecifiedPlsConnectionTypes).toHaveBeenCalledTimes(1);
+    expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
+    // eslint-disable-next-line
+    expect(component.parsedValue).toEqual(
+      JSON.stringify({
+        trimble_id: returnedTrimbleId,
+        dimensions: {
+          ...getUnspecifiedConnectionTypesReturnValue,
+          isGenericElement: isElementGenericValue,
+          discipline: 'test_discipline',
+          ...expectedTypeReturnValue,
+          someProperty: 'value',
+        },
+      })
+    );
+  });
+
+  it('setTrimbleId', () => {
+    const selectedPLs = 'generic unspecified';
+    const returnedTrimbleId = '46365c0c-9c48-49c4-a3d2-6db6165399a9';
+    const getUnspecifiedConnectionTypesReturnValue = { someOtherProperty: 'someOtherValue' };
+    const getUnspecifiedCategoryDataReturnValue = [{ type: 'someType' }];
+    const expectedTypeReturnValue = { type: 'someType' };
+    const buttonEnableState = true;
+    const isElementGenericValue = false;
+    const stabiCategoryValue = 'BENDRECT';
+    store.setState({
+      ...mockedState,
+      selectedItem: {
+        ...mockedState.selectedItem,
+        productLineName: selectedPLs,
+        trimbleId: returnedTrimbleId,
+      },
+    });
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsConnectionTypes').and.returnValue(
+      getUnspecifiedConnectionTypesReturnValue
+    );
+    spyOn((component as any).utilsService, 'getStabiCategory').and.returnValue(stabiCategoryValue);
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsCategoryData').and.returnValue(
+      getUnspecifiedCategoryDataReturnValue
+    );
+    spyOn((component as any).utilsService, 'getIsElementGeneric').and.returnValue(isElementGenericValue);
+    component.currentError = undefined;
+    (component.selectedProperties = [
+      {
+        property: 'type',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'someType',
+          softSelected: false,
+        },
+      },
+      {
+        property: 'someProperty',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'value',
+          softSelected: false,
+        },
+      },
+    ]),
+      (component as any).setTrimbleId();
+
+    expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+    expect(component.enablePrimaryButton).toEqual(buttonEnableState);
+    expect((component as any).utilsService.getUnspecifiedPlsConnectionTypes).toHaveBeenCalledTimes(1);
+    expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
+    // eslint-disable-next-line
+    expect(component.parsedValue).toEqual(
+      JSON.stringify({
+        trimble_id: returnedTrimbleId,
+        dimensions: {
+          ...getUnspecifiedConnectionTypesReturnValue,
+          ...expectedTypeReturnValue,
+          isGenericElement: isElementGenericValue,
+          category: stabiCategoryValue,
+          discipline: 'test_discipline',
+          someProperty: 'value',
+        },
+      })
+    );
+  });
+
+  it('setTrimbleId openingValues', () => {
+    const selectedPLs = 'generic unspecified';
+    const returnedTrimbleId = '46365c0c-9c48-49c4-a3d2-6db6165399a9';
+    const getUnspecifiedConnectionTypesReturnValue = { someOtherProperty: 'someOtherValue' };
+    const getUnspecifiedOpeningValuesKeysReturnValue = ['typ', 'notFoundProperty'];
+    const getUnspecifiedCategoryDataReturnValue = [{ type: 'someType' }];
+    const expectedTypeReturnValue = { type: 'someType' };
+    const buttonEnableState = true;
+    const isElementGenericValue = false;
+    store.setState({
+      ...mockedState,
+      selectedItem: {
+        ...mockedState.selectedItem,
+        productLineName: selectedPLs,
+        trimbleId: returnedTrimbleId,
+      },
+    });
+    spyOn((component as any).utilsService, 'getUnspecifiedOpeningValuesKeys').and.returnValue(
+      getUnspecifiedOpeningValuesKeysReturnValue
+    );
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsConnectionTypes').and.returnValue(
+      getUnspecifiedConnectionTypesReturnValue
+    );
+    spyOn((component as any).utilsService, 'getUnspecifiedPlsCategoryData').and.returnValue(
+      getUnspecifiedCategoryDataReturnValue
+    );
+    spyOn((component as any).utilsService, 'getIsElementGeneric').and.returnValue(isElementGenericValue);
+    component.currentError = undefined;
+    (component.selectedProperties = [
+      {
+        property: 'type',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'someType',
+          softSelected: false,
+        },
+      },
+      {
+        property: 'someProperty',
+        selectedValue: {
+          disabled: false,
+          displayValue: '',
+          measureUnit: undefined,
+          value: 'value',
+          softSelected: false,
+        },
+      },
+    ]),
+      (component as any).setTrimbleId();
+
+    expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+    expect(component.enablePrimaryButton).toEqual(buttonEnableState);
+    expect((component as any).utilsService.getUnspecifiedPlsConnectionTypes).toHaveBeenCalledTimes(1);
+    expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
+    // eslint-disable-next-line
+    expect(component.parsedValue).toEqual(
+      JSON.stringify({
+        trimble_id: returnedTrimbleId,
+        dimensions: {
+          ...getUnspecifiedConnectionTypesReturnValue,
+          ...expectedTypeReturnValue,
+          isGenericElement: isElementGenericValue,
+          discipline: 'test_discipline',
+          typ: 'someType',
+          someProperty: 'value',
+        },
+      })
+    );
+  });
 
   using
     .cases(
