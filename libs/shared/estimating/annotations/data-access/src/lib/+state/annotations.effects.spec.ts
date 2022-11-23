@@ -134,7 +134,7 @@ describe('AnnotationEffects', () => {
   };
 
   const measurementReportServiceStub = {
-    getMeasurementReportData(estimateId: string) {}, 
+    getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {}, 
   };
 
   beforeEach(() => {
