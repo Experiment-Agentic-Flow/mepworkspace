@@ -1189,19 +1189,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationColorChanged', () => {
-    it('should dispatch action to update color on selected annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      const annotationProperty = 'baseFill';
-      const color = 'test-color';
-
-      subject.selectedAnnotationColorChanged(annotationProperty, color);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.annotationColorChanged(annotationProperty, color));
-    });
-  });
-
   describe('updateAnnotationProperties', () => {
     it('should dispatch updateAnnotationProperties', () => {
       const storeStub = TestBed.inject(Store);

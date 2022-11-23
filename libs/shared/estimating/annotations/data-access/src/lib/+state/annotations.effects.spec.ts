@@ -2714,36 +2714,4 @@ describe('AnnotationEffects', () => {
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledWith(descriptionsByTakeoffIds);
     });
   });
-
-  describe('annotationColorChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const annotationProperty = 'baseFill';
-      const color = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = {
-        command: 'updateObjectColor',
-        commandArgs: {
-          groupId: 'group-id',
-          color,
-          annotationProperty,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      } as CanvasCommand;
-
-      annotationFacade.selectedAnnotationGroup$ = of({ id: 'group-id' } as AnnotationGroup);
-      annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationColorChanged(annotationProperty, color) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationColorChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
 });

@@ -257,10 +257,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  selectedAnnotationColorChanged(annotationProperty: string, color: string) {
-    this.store.dispatch(AnnotationActions.annotationColorChanged(annotationProperty, color));
-  }
-
   updateAnnotationProperties(annotationPropertiesToUpdate: AnnotationPropertiesToUpdate) {
     this.store.dispatch(AnnotationActions.updateAnnotationProperties(annotationPropertiesToUpdate));
   }
