@@ -4,8 +4,7 @@
      (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">
 
     <div class="chip-icon">
-        <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [svgIcon]="leftIcon" class="chip-left-icon"></mat-icon>
-        <!-- <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [fontIcon]="leftIcon" class="chip-left-icon"></mat-icon> -->
+        <img *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" src="{{'../assets/images/' + leftIcon}}" class="chip-left-icon"/>
     </div>
 
     <div id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor">{{item.text}}</div>
@@ -13,12 +12,12 @@
     <div class="chip-icon centerVertical" style="justify-content: center">
         <button *ngIf="useBsDropdown; else noBsDropdown" type="button" class="dropdown-toggle chip-btn" data-toggle="dropdown"
                 (focus)="rbtnFocus=true" (focusout)="rbtnFocus=false">
-            <mat-icon id="{{id}}-chip-right-button" [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor"></mat-icon>
+            <img id="{{id}}-chip-right-button" src="{{'../assets/images/' + rightIcon}}" class="chip-right-icon" [style.color]="rightBtnColor"/>
         </button>
         <ng-template #noBsDropdown>
-            <mat-icon *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Input? 0 : -1"
-                [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
-                (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"></mat-icon>
+            <img *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Input? 0 : -1"
+            src="{{'../assets/images/' + rightIcon}}" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
+                (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"/>
         </ng-template>
     </div>
 

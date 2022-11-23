@@ -25,6 +25,8 @@ export interface UserDataModelValue {
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
   repriceEstimateItemsSelections: string[];
   gridSettings: UserAppSettingsGridSettings;
+  labEqDbTables: UserAppSettingsLabEqDb;
+  selectedNavMenu: string;
   //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
 }
 
@@ -55,4 +57,18 @@ export interface UserAppSettingsCostLibraryItemsOrAssemblies {
 
 export interface UserAppSettingsGridSettings {
   gridOptions: GridOptions;
+}
+
+export interface UserAppSettingsLabEqDb {
+  page: {
+    closedTables: { [tableId: string] : boolean; };  
+    tableHeights: { [tableId: string] : string; };
+  }  
+}
+
+export interface UserAppSettingsAssemblies {
+  page: {
+    closedTables: { [tableId: string] : boolean; };  
+    tableHeights: { [tableId: string] : string; };
+  }  
 }

@@ -86,7 +86,8 @@
       "quote": "Angebot",
       "material": "Material",
       "workBreakdown": "Gliederung",
-      "noDrawing": "Keine Zeichnung"
+      "noDrawing": "Keine Zeichnung",
+      "noSupplier": "Kein Lieferant"
     },
     "grid": {
       "search": "Suche...",
@@ -116,6 +117,7 @@
       "priceQuantity": "Preis Einheit",
       "laborQuantity": "Arbeit Einheit",
       "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
+      "priceUpdatePartialSuccessMessage": "Failed to apply some pricing updates, please check and try again",
       "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
@@ -279,7 +281,8 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "drawingExportError": "Die Zeichnung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
+    "drawingExportError": "Die Zeichnung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
+    "drawingExportSuccess": "Die Zeichnung wurde erfolgreich heruntergeladen."
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -1013,6 +1016,7 @@
     "drawingCompare": "Zeichnung vergleichen",
     "renameDrawing":"Zeichnung umbenennen",
     "measurementSummary":"Zusammenfassung der Messung",
+    "downloadActiveDrawing":"Aktive Zeichnung herunterladen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"

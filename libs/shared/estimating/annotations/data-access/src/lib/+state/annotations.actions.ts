@@ -260,18 +260,6 @@ export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
 
 export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
 
-export const manuallyAlignDrawings = createAction(
-  '[Annotations] Manual Align Drawings',
-  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
-);
-
-export const manuallyAlignDrawingsSuccess = createAction(
-  '[Annotations] Manual Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
-);
-
-export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
-
 export const automaticallyAlignDrawings = createAction(
   '[Annotations] Automatic Align Drawings',
   (
@@ -361,6 +349,30 @@ export const toggleEstimatingFilters = createAction(
   (isEstimatingFilteringEnabled: boolean) => ({ isEstimatingFilteringEnabled })
 );
 
+export const manuallyAlignDrawings = createAction(
+  '[Annotations] Manual Align Drawings',
+  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
+);
+
+export const manuallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Manual Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
+
+export const getMeasurementReportData = createAction(
+  '[Annotations] Measurement Report Data',
+  (estimateId: string, estimateName: string) => ({ estimateId, estimateName })
+);
+
+export const getMeasurementReportDataSuccess = createAction(
+  '[Annotations] Measurement Report Data Success',
+  (filename: string) => ({ filename })
+);
+
+export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -446,6 +458,9 @@ const allAnnotationActions = union({
   updateLinkedViewAnnotation,
   updateLinkedViewAnnotationError,
   toggleEstimatingFilters,
+  getMeasurementReportData,
+  getMeasurementReportDataSuccess,
+  getMeasurementReportDataError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

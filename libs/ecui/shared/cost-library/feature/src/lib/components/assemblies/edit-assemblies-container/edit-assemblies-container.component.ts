@@ -343,10 +343,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.onFormulaChanged(this.formulaDefinitionChanges, true);
   }
 
-  onMemberRowClick(event: AssemblyMember) {
+  onMemberRowClick(event: { row: AssemblyMember}) {
     this.isVariableAddDisabled = false;
     this.selectedMemberIsNew = false;
-    this.selectMember(event);
+    this.selectMember(event.row);
   }
 
   selectMember(member: AssemblyMember) {
@@ -358,9 +358,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.selectedVariableRow = undefined;
   }
 
-  onVariableRowClick(event: Variable) {
+  onVariableRowClick(event: {row: Variable}) {
     this.selectedVariableIsNew = false;
-    this.selectVariable(event);
+    this.selectVariable(event.row);
   }
 
   selectVariable(variable: Variable) {

@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RibbonDropDownComponent } from './ribbon-dropdown.component';
-import { MatIconModule } from '@angular/material/icon';
 import { UiCommonModule } from '../../../ui-common.module';
 import { EsRibbonCommandTypes, RibbonDropDownCommand } from '../ribbon-commands';
 import * as $ from 'jquery';
@@ -12,7 +11,7 @@ describe(RibbonDropDownComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+      imports: [UiCommonModule],
       declarations: []
     }).compileComponents();
   }));
@@ -50,7 +49,7 @@ describe(RibbonDropDownComponent.name, () => {
     expect(component.command.selectedItem).toBe(component.command.items[component.command.selectedIndex]);    
   });
 
-  it('to get icon and matIcon', () => {
+  it('to get icon', () => {
     let item1 = {name:'test',icon: 'check'};
     component.command.items = [];
     component.command.items.push(item1);
