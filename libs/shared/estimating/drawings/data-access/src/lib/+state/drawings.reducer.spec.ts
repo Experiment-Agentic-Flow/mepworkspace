@@ -71,10 +71,12 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  function createDrawings(id: string, name = '') {
+  function createDrawings(id: string, name = '', scale = undefined) {
     return {
       id: id,
       name: name,
+      scale: scale,
+      scaleId: scale?.id,
     } as Drawing;
   }
 

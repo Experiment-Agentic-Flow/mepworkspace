@@ -33,7 +33,7 @@ import { CommodityList } from "./temp-commodity-list";
 })
 
 export class ForecastSelectionComponent implements OnInit, OnDestroy {
-    @Output() embedReport: EventEmitter<EmbedReportViewModel> = new EventEmitter();
+    @Output() embedReport: EventEmitter<ForecastRequestModel> = new EventEmitter();
 
     public forecastReq: ForecastRequestModel = new ForecastRequestModel();
     public forecastForm: FormGroup;
@@ -68,11 +68,9 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
-        this.forecastReq.predictionRange = Number(this.forecastForm.value.forecastPredictionRange);
+        this.forecastReq.predictionRange = this.forecastForm.value.forecastPredictionRange;
 
-        this.reportService.getCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
-            this.embedReport.emit(res);
-        });
+        this.embedReport.emit(this.forecastReq);
     }
 
     validateDateRange(event: Date[]): void {
