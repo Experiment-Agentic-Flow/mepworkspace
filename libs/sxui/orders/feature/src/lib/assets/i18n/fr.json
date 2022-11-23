@@ -37,6 +37,7 @@
   "deleteOrderTooltip": "Supprimer la commande",
   "deleteOrderSuccess": "La commande a bien été supprimée.",
   "deleteOrderFailure": "Erreur lors de la suppression de l'ordre",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "deleteOrderConfirmation": {
     "title": "Supprimer la commande ?",
     "message": "Cette action supprimera définitivement cette commande",
