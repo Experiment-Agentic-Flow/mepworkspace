@@ -70,7 +70,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isChangePendingOrder = false;
   isConfirmOrderEnabled$: Observable<boolean>;
   confirmOrderButtonDisabledStatus$: Observable<any>;
-  orderWasSaved: boolean;
+  isOrderSaved: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -180,7 +180,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderLineDeleted() {
-    this.orderWasSaved = false;
+    this.isOrderSaved = false;
     this.hasUnsavedChanges$.next(true);
   }
 
@@ -481,7 +481,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.orderWasSaved = true;
+      this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
       this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
     });

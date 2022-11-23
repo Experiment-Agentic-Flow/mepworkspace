@@ -558,7 +558,7 @@ describe('OrderItemsComponent', () => {
 
         component.order = mockOrder;
         component.selectedOrderLines = mockOrderLines;
-        component.orderWasSaved = true;
+        component.isOrderSaved = true;
 
         component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
         deleteButton.itemClicked({});
@@ -659,7 +659,7 @@ describe('OrderItemsComponent', () => {
             .createSpy('translateObject')
             .and.returnValue('There are unsaved changes to the purchase order.');
 
-          component.orderWasSaved = false
+          component.isOrderSaved = false
           component['deleteLastOrderItem']('1');
 
           expect(toastService.error).toHaveBeenCalledWith('There are unsaved changes to the purchase order.');
