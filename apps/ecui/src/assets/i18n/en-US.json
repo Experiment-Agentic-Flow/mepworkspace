@@ -1178,7 +1178,7 @@
 
   "fieldDisplayNames": {
     "labEqRateTable": {
-      "totalRate": "Total Rate [[index]]",
+      "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
       "userRate": "User Rate [[index]]"
     },
@@ -1676,7 +1676,9 @@
       "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
-      "delete": "Delete View"
+      "delete": "Delete View",
+      "pin": "Pin this view",
+      "unPin": "Unpin this view"
     },
 
     "snackbar": {
@@ -1857,6 +1859,11 @@
     }
   },
   "labeq": {
+    "databases": {
+      "title": "Databases",
+      "titleForCreate": "Create New Database",
+      "titleForEdit": "Edit Database"
+    },
     "rateTables": {
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
@@ -1937,6 +1944,8 @@
     "itemDetails": "Item Details",
     "item": "Item",
     "itemPlaceholder": "Choose",
-    "itemPickerMessage": "No Estimate Item chosen !"
+    "itemPickerMessage": "No Estimate Item chosen !",
+    "cantLinkAnnotationTitle": "Cannot link an annotation",
+    "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
   }
 }

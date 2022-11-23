@@ -24,8 +24,10 @@ import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, wit
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { format } from 'date-fns';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -40,6 +42,7 @@ export class AnnotationsEffects {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
+    private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade
   ) {
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
@@ -860,4 +863,43 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  getMeasurementReportData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.getMeasurementReportData),
+      concatMap((action) => {
+        return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
+          map((data: Blob) => {
+            var filename = this.buildExcelFileName(action.estimateName);
+            this.downloadExcelBlob(data, filename);
+            this.toastService.success(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
+              'success'
+            );
+            return AnnotationActions.getMeasurementReportDataSuccess(filename);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+            );
+            return of(AnnotationActions.getMeasurementReportDataError());
+          })
+        );
+      })
+    )
+  );
+
+  private buildExcelFileName(estimateName: string) {
+    var currentDate = format(new Date(), 'yyyyMMdd');
+    var fileName = estimateName + '_' + currentDate + '.xlsx';
+    return fileName;
+  }
+
+  private downloadExcelBlob(response, fileName) {
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
+  }
 }

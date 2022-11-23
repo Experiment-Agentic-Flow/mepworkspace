@@ -15,6 +15,8 @@ import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/u
 import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -84,13 +86,16 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     };
 
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
         MockComponent(EcuiAnnotationPropertiesComponent),
         MockDirective(SpinnerDirective),
+        MockComponent(BsSimpleModalComponent)
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -229,5 +234,30 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
       expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['estimate-item-id'], true);
     });
+  });
+  
+  it('should show modal if link is invalid and modal defined', () => {
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    const mockModal = new BsSimpleModalComponent(); 
+    component.annotationCantLinkModal = mockModal;
+    const showOkModalSpy = spyOn(component, 'showOkModal');
+    component.isInvalidLink(true);
+
+    expect(showOkModalSpy).toHaveBeenCalledWith(mockModal);
+  });
+
+  it('should init and show OK modal', () => {
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    const mockModal = new BsSimpleModalComponent(); 
+    const initSpy = spyOn(mockModal, 'init');
+    const showSpy = spyOn(mockModal, 'show');
+    component.showOkModal(mockModal);
+
+    expect(initSpy).toHaveBeenCalled();
+    expect(showSpy).toHaveBeenCalled();
   });
 });

@@ -35,6 +35,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
@@ -46,6 +47,7 @@ describe('AnnotationEffects', () => {
   let stateService: StateService;
   let toolsService: ToolsService;
   let logsFacade: LogsFacade;
+  let measurementReportService: MeasurementReportService;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -131,8 +133,13 @@ describe('AnnotationEffects', () => {
     }),
   };
 
+  const measurementReportServiceStub = {
+    getMeasurementReportData(estimateId: string) {}, 
+  };
+
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
+    measurementReportService = MockService(MeasurementReportService);
 
     logsFacade = MockService(LogsFacade);
     spyOnAllFunctions(logsFacade);
@@ -158,6 +165,7 @@ describe('AnnotationEffects', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
