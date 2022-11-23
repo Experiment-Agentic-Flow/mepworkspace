@@ -281,7 +281,8 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "drawingExportError": "The drawing could not be downloaded. Please try again."
+    "drawingExportError": "The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -1017,6 +1018,7 @@
     "drawingCompare": "Drawing Compare",
     "renameDrawing":"Rename Drawing",
     "measurementSummary":"Measurement Summary",
+    "downloadActiveDrawing":"Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
