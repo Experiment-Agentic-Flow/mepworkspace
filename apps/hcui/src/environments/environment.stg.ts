@@ -134,6 +134,7 @@ export const environment: IEnvironment = {
   luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
+  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
@@ -158,7 +159,7 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja//contentprocurementmanager',
+  contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
 

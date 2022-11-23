@@ -107,10 +107,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(imperialScales.oneEighthToOne);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(metricScales.oneTo500);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(13);
           break;
         default:
           break;

@@ -73,6 +73,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @Input() projectId: string;
   @Input() singleSelectFromItemsOnly = false;
   @Input() libraryId: string;
+  @Input() hideTakeoffSection = false;
   @Output() cancelClicked = new EventEmitter<[AddEstimateTakeoffItem[], string[]]>();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeoffItem[], string[]]>();
   @Output() selectedTakeoffItemEvent = new EventEmitter<AddEstimateTakeoffItem>();
@@ -160,7 +161,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsService: WbsService,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
-    //private applicationSettingsFacade: ApplicationSettingsFacade,
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private assembliesFacade: AssembliesFacade,
@@ -275,6 +275,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     this.browsingForItemsOrAssemblies = AddEstimateBrowseType.Item;
+    const allCostlibraries$ = this.costLibraryService.getCostLibraries();
     const allWbsTypes$ = this.wbsTypeService.getWbsTypes();
     const allWbsDtos$ = this.wbsService.getWbses();
     const allCostTypes$ = this.costTypeService.getAllCostTypes();
@@ -282,7 +283,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.costLibrariesWithCostCenters();
 
     combineLatest([
-      this.costLibraryFacade.allCostlibraries$,
+      allCostlibraries$,
       allWbsTypes$,
       allWbsDtos$,
       allCostTypes$,
@@ -385,6 +386,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   initializeFromDtos(costLibraries: CostLibrary[], allWbsTypeDtos: WbsTypeDto[], allWbsDtos: WbsDto[], allCostTypeDtos: CostTypeDto[], userDataModelValue: UserDataModelValue) {
+   
     this.costLibraries = this.singleSelectFromItemsOnly
       ? costLibraries
           .filter((oc) => oc.id === this.libraryId)
@@ -651,6 +653,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     loadCostLibraryItemsFromServiceFailed (error) {
+
       this.loading = false;
       // handle errors - show snackbar
       if (error) {
@@ -1129,7 +1132,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //-----------for Multiselect------------
   onRowSelection(item, event) {
     this.clearTakeoffSelection();
-    if (this.singleSelectFromItemsOnly) {
+    if (this.singleSelectFromItemsOnly || this.hideTakeoffSection) {
       this.selectedBrowserListItems = [];
       this.takeoffList = [];
       this.selectedBrowserListItems = [item];

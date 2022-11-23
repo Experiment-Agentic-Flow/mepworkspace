@@ -6,57 +6,45 @@ import { PurchaseOrderCellTemplateComponent } from './purchase-order-cell-templa
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
-      dataField="purchaseOrderNo"
-      caption="PO"
-      cellTemplate="purchaseOrderTemplate"
-    ></dxi-column>
+    <dxi-column dataField="purchaseOrderNo" caption="PO" cellTemplate="purchaseOrderTemplate"></dxi-column>
     <mep-purchase-order-cell-template></mep-purchase-order-cell-template>
   </dx-data-grid>`,
 })
-
-class WrapperComponent{
-
+class WrapperComponent {
   dataSource = [
     {
       id: '1',
-      purchaseOrderNo: 'test'
-    }
-  ]
-
+      number: 'test',
+    },
+  ];
 }
 
 describe('PurchaseOrderCellTemplateComponent', () => {
-
   const stateServiceStub = MockService(StateService, {
     selectedProject$: EMPTY,
-  })
+  });
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, TranslocoTestingModule],
-        declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub},
-        ]
-      }).compileComponents()
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, TranslocoTestingModule],
+      declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
-  })
+  });
 
   it('should display purchase order number value', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -69,7 +57,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     expect(cellTemplate.innerText).toBe('test');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toBe('purchaseOrderNo');
-  }))
+  }));
 
   it('should display purchasOrderNo value from anchor tag', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -80,22 +68,22 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
     expect(projectElement.innerText.trim()).toEqual('test');
-  }))
+  }));
 
   it('should navigate to orders page with orderId when clicking on PO', fakeAsync(() => {
     const router = TestBed.inject(Router);
 
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of(<ProjectResponse>{id: "1", name: "test"});
+    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
 
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
-      if(key === 'orders.projects') {
+      if (key === 'orders.projects') {
         return 'projects';
-      } else if (key === 'orders.orders'){
+      } else if (key === 'orders.orders') {
         return 'orders';
       }
-      return '' as any
+      return '' as any;
     });
 
     const navigateSpyOn = spyOn(router, 'navigate');
@@ -113,12 +101,13 @@ describe('PurchaseOrderCellTemplateComponent', () => {
       queryParams: { orderIds: ['1'] },
       state: {
         breadCrumbs: [
-          {name: 'projects', path: '/projects'},
-          {name: 'test', path: '/projects/1'},
-          {name: 'orders', path: '/orders/orderlist'}
-        ]
-      }
+          { name: 'projects', path: '/projects' },
+          { name: 'test', path: '/projects/1' },
+          { name: 'orders', path: '/orders/orderlist' },
+        ],
+      },
     });
-  }));
 
-})
+    flush();
+  }));
+});

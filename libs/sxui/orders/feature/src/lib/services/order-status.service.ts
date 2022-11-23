@@ -29,10 +29,16 @@ export class OrderStatusService {
     ];
 
     if (isDigital) {
-      orderStatuses.push({
-        key: OrderStatusEnum.ChangesPending,
-        translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
-      });
+      orderStatuses.push(
+        {
+          key: OrderStatusEnum.ChangesPending,
+          translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
+        },
+        {
+          key: OrderStatusEnum.Resubmitted,
+          translation: this.translocoService.translateObject('orders.orderStatuses.resubmitted'),
+        }
+      );
     }
 
     return orderStatuses;

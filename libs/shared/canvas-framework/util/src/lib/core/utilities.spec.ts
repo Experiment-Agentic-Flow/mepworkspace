@@ -145,18 +145,6 @@ describe('Utilities', () => {
     });
   });
 
-  describe('convertHexToRGBA', () => {
-    [
-      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
-      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
-      ['#ffffff', 1, 'rgba(255,255,255,1)'],
-    ].forEach(([hex, opacity, rgba]) => {
-      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
-        const result = Utilities.convertHexToRGBA(hex as string, opacity as number);
-        expect(result).toBe(rgba as string);
-      });
-    });
-  });
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
@@ -833,6 +821,37 @@ describe('Utilities', () => {
       annotations.forEach((annotation) => {
         expect(annotation.set).toHaveBeenCalledWith({ visible: false });
         expect(annotation.showDecorations).not.toHaveBeenCalled();
+      });
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('disableAll()', () => {
+    it('should disable all annotations on canvas', () => {
+      const annotations = [
+        {
+          groupType: 'groupType1',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+        {
+          groupType: 'groupType2',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+      ];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      Utilities.disableAll();
+
+      annotations.forEach((annotation) => {
+        expect(annotation.set).toHaveBeenCalledWith({ selectable: false, hasControls: false, hasBorders: false });
       });
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

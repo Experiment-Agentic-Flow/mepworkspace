@@ -18,7 +18,7 @@
 
 import { Injectable } from '@angular/core';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { Observable, of } from 'rxjs';
 
 @Injectable({

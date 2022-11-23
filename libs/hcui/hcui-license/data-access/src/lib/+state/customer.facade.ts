@@ -17,6 +17,7 @@ export class CustomerFacade {
   customer$ = this.store.select(customerQuery.getCustomer);
   sku$ = this.store.select(customerQuery.getSku);
   showCustomerSelection$ = this.store.select(customerQuery.getShowCustomerSelection);
+  selectedCustomerId$ = this.store.select(customerQuery.getSelectedId);
 
   constructor(private store: Store<CustomerPartialState>) {}
 

@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -16,7 +15,6 @@ describe(ChangeHistoryRowComponent.name, () => {
         TestBed.configureTestingModule({ 
             imports: [ 
               FormsModule, 
-              MatIconModule, 
               RouterTestingModule, 
               TranslocoTestingModule, 
               UtilsCommonModule 

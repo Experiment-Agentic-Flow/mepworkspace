@@ -1,48 +1,69 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { LabEqRateTableComponent } from './labeqratetable.component';
-//import { LabEqRateTableRowComponent } from '../../components/labeqdbrow/labeqdb-row.component';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { StoreModule } from '@ngrx/store';
-import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { CellType } from "@grapecity/wijmo.grid";
+import { Menu } from "@grapecity/wijmo.input";
+import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { LabEqRateTableComponent, PtbItemNames } from "./labeqratetable.component";
+//import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
+import { RouterTestingModule } from "@angular/router/testing";
+import { FormsModule } from "@angular/forms";
+import { HttpClientModule } from "@angular/common/http";
+import { StoreModule } from "@ngrx/store";
+import { Store } from "@ngrx/store";
+import { of } from "rxjs";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqRateTableDto /*, LabEqRateTableService, LabEqRateTablesFacade*/ } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ChangeDetectorRef } from '@angular/core';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRateTableService, LabEqRateTablesFacade*/ 
+LabEqTradesFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
+import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {
   SnackbarService,
   TextInputComponent,
-  SnackbarEntryMessageType,
-  SnackbarEntryActionType,
-  SnackbarEntry,
   PrimaryButtonComponent,
-  BreadcrumbComponent,
-  ComboTitleComponent,
   SpinnerComponent,
-  BsSimpleModalComponent,
-  TextInputErrorComponent,
-  MoreMenuComponent,
   BsComponentModalComponent,
-  IconButtonComponent
-} from '@hcworkspace/ecui/ui-common';
-import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { MockComponent } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
-import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+  IconButtonComponent,
+  KeyboardEventKey,
+  CustomCheckBoxComponent,
+  TwineSpreadsheetModule,
+  ViewSettingsDto,
+  SidePanelComponent,
+  ContextMenuCommand,
+  CommandRouter,
+  SnackbarEntryActionType,
+  SpreadsheetRowCellCommandNames,
+  SpreadsheetComponent,
+  CommandInfo
+} from "@hcworkspace/ecui/ui-common";
+import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  TradePieceListCheckBoxChange,
+  TradePieceListSidePanelComponent,
+} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
+import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 
-xdescribe('LabEqRateTableComponent', () => {
+describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
   let fixture: ComponentFixture<LabEqRateTableComponent>;
 
   beforeEach(waitForAsync(() => {
+    const stateServiceStub = <any>{
+      get userSettings$() {
+        return of({ value: { } });
+      },
+      saveUserSettings: (settings: any) => {},
+      updateUserSettings: (propertyPath: string, data: any) => {}
+    };
+
     const LabEqRateTableFacadeStub = <any>{
       get allLabEqRateTables$() {
         return of([]);
@@ -50,6 +71,9 @@ xdescribe('LabEqRateTableComponent', () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqRateTable$() {
         return of(undefined);
       },
@@ -77,7 +101,7 @@ xdescribe('LabEqRateTableComponent', () => {
       get restoredLabEqRateTableId$() {
         return of(undefined);
       },
-      editLabEqRateTable: () => {},
+      updateLabEqRateTable: () => {},
       loadAllLabEqRateTables: () => {},
       clearDeletedLabEqRateTable: () => {},
       clearRestoredLabEqRateTable: () => {},
@@ -88,6 +112,55 @@ xdescribe('LabEqRateTableComponent', () => {
       clearDuplicatedLabEqRateTable: () => {},
       clearCreatedLabEqRateTable: () => {}
     };
+
+    const LabEqTradesFacadeStub = <any>{
+      get allLabEqTrades$() {
+        return of([]);
+      },
+      get loaded$() {
+        return of(true);
+      },
+      get error$() {
+        return of({});
+      },           
+      get restoredLabEqTrade$() {
+        return of(undefined);
+      },
+      get deletedLabEqTrade$() {
+        return of(undefined);
+      },
+      get duplicatedLabEqTradeId$() {
+        return of(undefined);
+      },
+      get updateError$() {
+        return of(undefined);
+      },
+      get createdId$() {
+        return of(undefined);
+      },
+      get getCreated$() {
+        return of(undefined);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get getDuplicatedLabEqTrade$() {
+        return of(undefined);
+      },
+      get restoredLabEqTradeId$() {
+        return of(undefined);
+      },
+      updateLabEqTrade: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
+      clearDeletedLabEqTrade: () => {},
+      clearRestoredLabEqTrade: () => {},
+      clearLabEqTrade: () => {},
+      deleteLabEqTrade: () => {},
+      duplicateLabEqTrade: () => {},
+      restoreLabEqTrade: () => {},
+      clearDuplicatedLabEqTrade: () => {},
+      clearCreatedLabEqTrade: () => {}
+    };    
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -106,15 +179,27 @@ xdescribe('LabEqRateTableComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      declarations: [LabEqRateTableComponent, /*LabEqRateTableRowComponent*/, 
-        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
+      declarations: [
+        LabEqRateTableComponent, 
+        TradePieceListSidePanelComponent, 
+        CustomCheckBoxComponent,
+        TextInputComponent, 
+        FormatDatePipe,        
+        WjMenu,
+        WjContextMenu,
+        WjFlexGrid,
+        WjFlexGridColumn,
+        WjFlexGridCellTemplate,
+        IconButtonComponent, 
+        SpinnerComponent, 
+        PrimaryButtonComponent, 
         BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
+        TwineSpreadsheetModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
@@ -123,298 +208,249 @@ xdescribe('LabEqRateTableComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         //{ provide: LabEqRateTablesFacade, useFactory: () => LabEqRateTableFacadeStub },
-        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+        { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
-      ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+      ],
+    })
+      .compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LabEqRateTableComponent);
     component = fixture.componentInstance;
+    component.viewState.noWaitForGrid = true;
 
     fixture.detectChanges();
 
-    let allLabEqRateTableDtos = [];
+    let allLabEqRateTableDtos: LabEqRateTableDto[] = [];
 
     // tslint:disable: no-bitwise
     //All LabEqRateTable
-    let labEqDb = new LabEqRateTableDto();
-    labEqDb.id = '1';
-    labEqDb.name = 'Test 1';
-    allLabEqRateTableDtos.push(labEqDb);
+    let labEqRateTableDto = new LabEqRateTableDto();
+    labEqRateTableDto.id = "1";
+    labEqRateTableDto.name = "Test 1";
+    allLabEqRateTableDtos.push(labEqRateTableDto);
 
-    labEqDb = new LabEqRateTableDto();
-    labEqDb.id = '2';
-    labEqDb.name = 'Test 2';
-    allLabEqRateTableDtos.push(labEqDb);
+    labEqRateTableDto = new LabEqRateTableDto();
+    labEqRateTableDto.id = "2";
+    labEqRateTableDto.name = "Test 2";
+    allLabEqRateTableDtos.push(labEqRateTableDto);
 
     component.allLabEqRateTables = allLabEqRateTableDtos;
     // component.matchcase = false;
     // component.matchwholeword = false;
 
+    component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0]);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it("should create", () => {
     expect(component).toBeTruthy();
   });
-
-  /*
-  it('should onSelectRow', () => {
-    component.onSelectRow("1");
-    expect(component.selectedLabEqRateTableId).toBe("1");
+  
+  it("should parseRateTableIdFromRouter", () => {
+    const id = component.parseRateTableIdFromUrl("/labor/ratetable/123")
+    expect(id).toBe("123");
   });
 
-  it('should addLabEqRateTable', () => {
-    expect(component.allLabEqRateTables.length).toBe(2);
-    component.addLabEqRateTable("");
-    expect(component.allLabEqRateTables.length).toBe(2);
-    component.addLabEqRateTable("Test 1");
-    expect(component.allLabEqRateTables.length).toBe(2);
-    component.addLabEqRateTable("Test 3");
-    expect(component.allLabEqRateTables.length).toBe(3);
+  it("should SidePanel", () => {
+    // sidepanel does not always get created in time for these tests
+    if ( ! component.sidePanel)
+      component.sidePanel = new SidePanelComponent();
+
+    component.onOpenSidePanel();
+    expect(component.sidePanel.isVisible).toBe(true);
+    component.onCloseSidePanel();
+    expect(component.sidePanel.isVisible).toBe(false);
   });
 
-  it('should onChanged', () => {
-    const change = new TrackableChangeUpdate("1", "1", TypeId.LabEqDatabase, nameof<LabEqRateTableDto>("name"), component.allLabEqRateTables[0].name, "Different");
-    component.onRenameLabEq(change);
+  it("should createPanelToolbarItems", () => {
+    const items = component.createPanelToolbarItems();
+    expect(items.length).toBe(3);
+    expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
-  it('should editSelectedLabEqRateTable', () => {
-    component.selectedLabEqRateTableId = "1";
-    component.editSelectedLabEqRateTable();
+  it("should ngAfterViewChecked", () => {
+    // const divElem = new HTMLElement();
+    // const divref = new ElementRef(divElem);
+    // component.gridDiv = divref;
+    // component.ngAfterViewChecked();
+    component.gridDiv = undefined;
+    component.ngAfterViewChecked();
   });
 
-  it('should deleteSelectedLabEqRateTable from the top', () => {
-    component.selectedLabEqRateTableId = "1";
-    component.deleteSelectedLabEqRateTable();
-    expect(component.allLabEqRateTables.length).toBe(1);
-    component.deleteSelectedLabEqRateTable();
-    expect(component.allLabEqRateTables.length).toBe(0);
+  it("should ngOnDestroy", () => {
+    component.ngOnDestroy();
+
+    // additional coverage (else coverage)
+    component.unsubscribeAndClearSubscriptions();
   });
 
-  it('should deleteSelectedLabEqRateTable from the bottom', () => {
-    component.selectedLabEqRateTableId = "2";
-    component.deleteSelectedLabEqRateTable();
-    expect(component.allLabEqRateTables.length).toBe(1);
-    component.deleteSelectedLabEqRateTable();
-    expect(component.allLabEqRateTables.length).toBe(0);
+  it("should spreadSheetSelectionChanged, spreadSheetClipboardChanged", () => {
+    component.spreadSheetSelectionChanged();
+    component.spreadSheetClipboardChanged();
   });
 
-  it('should duplicateSelectedLabEqRateTable', () => {
-    component.selectedLabEqRateTableId = "1";
-    component.duplicateSelectedLabEqRateTable();
+  it("should gridCellClicked, gridCellDblClicked, gridRowHeaderDblClicked", () => {
+    const event = { event: new MouseEvent("click"), rowIndex: 0,  columnIndex: 0 };
+    component.gridCellClicked(event);
+    component.gridCellDblClicked(event);
+    component.gridRowHeaderDblClicked(event);
   });
 
-  it('should showFind', () => {
-    component.toggleFind();
+  it("should gridCommandKeyPressed, onToolbarButton", () => {
+    // spreadsheet might not exist yet due to angular setup delays
+    if ( ! component.spreadsheet)
+      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+
+    component.queryClipboardCut();
+    const kbo = {key: "X", preventDefault: () => {}};
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+
+    component.queryClipboardCopy();
+    kbo.key = "C";
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+
+    kbo.key = "V";
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+
+    component.queryDelete();
+    kbo.key = KeyboardEventKey.Delete;
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+
+    kbo.key = "D";
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+    kbo.key = "Z";
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+    kbo.key = "Y";
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+    kbo.key = KeyboardEventKey.F2;
+    component.gridCommandKeyPressed(kbo as KeyboardEvent);
+
+    component.gridClipboardChanged();    
+    
+    component.onToolbarButton("refresh");
+    component.onToolbarButton("delete");
+    component.onToolbarButton("cut");
+    component.onToolbarButton("copy");
+    component.onToolbarButton("paste");
+    component.onToolbarButton("undo");
+    component.onToolbarButton("redo");
+    component.onToolbarButton("print");
+    component.onToolbarButton("export");
+
+  });
+
+  it("should coverage", () => {
+    const labEqRateTableMemberRow  = new LabEqRateTableMemberRow (new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
+    labEqRateTableMemberRow.code = "dummy";
+    labEqRateTableMemberRow.name = "dummy";    
+    let count = labEqRateTableMemberRow.userRates.length;
+
+    labEqRateTableMemberRow.getUserRate("test");
+
+    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto());
+    count = labEqRateTable.memberCount;
+
+    labEqRateTableMemberRow.fieldChangeAllowed("name", ChangeMethod.Edit);
+
+    const menu = {selectedItem: new ContextMenuCommand("spreadsheetRowCell.ClipboardCopy", "Copy", new CommandRouter(), CellType.ColumnHeader)} as Menu;
+    component.menuItemClicked(menu);
+    menu.selectedItem.name = "spreadsheetRowCell.ClipboardCut";
+    menu.selectedItem.caption = "Cut";
+    component.menuItemClicked(menu);    
+
+    component.writeUserSettings();
+    expect(component.displayingDeletedRateTablePanel).toBeFalsy();
+    
+    component.trackableChangeHappened(undefined);
+    component.trackableChangeHappened({} as TrackableChange);
+    
+    expect(component.uiContext).toBeTruthy();
+    expect(component.gridOptionsModalStyle).toBeTruthy();
+    component.itemFieldChanged("1", "hello", ChangeMethod.Edit);
+    component.updateToolbarButtonTooltips(new ViewSelection(0, 0));
+
+    component.canDeactivate();
+    component.onFocus(new FocusEvent("focus"));
+
+    component.changeHistorySelectionChanged(undefined);
+
+    component.showSnackbar("hello", SnackbarEntryActionType.None)
+
+    expect(component.showSidePanel).toBeTruthy();
+
+    component.gridRowHeaderClicked(false);
+    const functors = component.printExportFunctors;
+    expect(functors).toBeFalsy();
+  });
+
+  it('should findTextOnKeyDown', () => {
+    component.findState.findIsExpanded = true;
     fixture.detectChanges();
-    component.ngOnInit();
-    expect(component.findTextInput).toBeTruthy();
+    //expect(component.findTextInput).toBeTruthy();
+    let event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter});
+    component.findTextOnKeyDown(event);
+    event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter, shiftKey: true});
+    component.findTextOnKeyDown(event);
+    event = new KeyboardEvent("keyup", {key: KeyboardEventKey.F3, shiftKey: true});
+    component.findTextOnKeyDown(event);
+
+    component.findTextInputEscaped();
+
+    component.executeCommand(SpreadsheetRowCellCommandNames.ClipboardCopy);
   });
 
-  it('should onClick', () => {
-    component.selectedLabEqRateTableId = "1";
-    component.onClick();
-    expect(component.selectedLabEqRateTableId).toBeUndefined();
+  it("should selectPanelTooblarItem", () => {
+    
+    // side panel might not exist yet due to angular setup delays
+    if ( ! component.sidePanel)
+      component.sidePanel = new SidePanelComponent();
+
+    component.sidePanel.isVisible = true;
+
+    component.selectPanelTooblarItem(PtbItemNames.Info);
+    expect(component.selectedPanelToolbarName).toBe(PtbItemNames.Info);
+    expect(component.activeSidePanelIsInfo).toBe(true);
+    expect(component.activeSidePanelIsTradePieceList).toBe(false);
+    component.onPanelTooblarItem(PtbItemNames.TradePieceList);
+    component.selectPanelTooblarItem(PtbItemNames.TradePieceList);
+    expect(component.activeSidePanelIsTradePieceList).toBe(true);
+    component.showInfoPanel();
+    expect(component.activeSidePanelIsInfo).toBe(true);
+    component.updatePanelToolbarTexts();
   });
 
-  it('should doFindNext', () => {
-    component.selectedLabEqRateTableId = "1";
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("1");
+  it("should changeRateTableName", () => {
+    component.rateTableNameLogic.value = "  new name";
+    component.changeRateTableName();
+    expect(component.labEqRateTable.name).toBe("new name");
+    component.allLabEqRateTables = [new LabEqRateTableDto(), new LabEqRateTableDto()];
+    component.allLabEqRateTables[0].name = "new name";
+    component.allLabEqRateTables[0].id = component.labEqRateTable.id;
+    component.allLabEqRateTables[1].name = "1st";
+    component.allLabEqRateTables[1].id = "12345";
 
-    component.matchwholeword = true;
-    component.doFindNext("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("1");
+    component.rateTableNameLogic.value = "1st";
+    component.changeRateTableName();
+    component.beginEditRateTableName();
 
-    component.doFindNext("Test");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.matchwholeword = true;
-    component.matchcase = true;
-    component.doFindNext("test");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.matchwholeword = false;
-    component.matchcase = true;
-    component.doFindNext("test");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.matchwholeword = false;
-    component.matchcase = false;
-    component.doFindNext("test");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.matchwholeword = true;
-    component.matchcase = false;
-    component.doFindNext("2");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.doFindNext("");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.selectedLabEqRateTableId = undefined;
-    component.doFindNext("Test");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.selectedLabEqRateTableId = undefined;
-    component.allLabEqRateTables = undefined;
-    component.doFindNext("Test");
-    expect(component.selectedLabEqRateTableId).toBe(undefined);
-
-    component.selectedLabEqRateTableId = undefined;
-    component.allLabEqRateTables = undefined;
-    component.doFindNext("Test");
-    expect(component.selectedLabEqRateTableId).toBe(undefined);
   });
 
-  it('should doFindPrevious', () => {
-    component.selectedLabEqRateTableId = "2";
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("2");
+  it("should onTradeChecked", () => {
+    const check = new TradePieceListCheckBoxChange("2", true);
+    
+    component.onTradeChecked(check);
+    
+    check.id = "-1";
+    component.onTradeChecked(check);
 
-    component.matchwholeword = true;
-    component.doFindPrevious("Tes");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.matchwholeword = true;
-    component.matchcase = true;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.matchwholeword = false;
-    component.matchcase = true;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.matchwholeword = false;
-    component.matchcase = false;
-    component.doFindPrevious("test");
-    expect(component.selectedLabEqRateTableId).toBe("2");
-
-    component.matchwholeword = true;
-    component.matchcase = false;
-    component.doFindPrevious("1");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.doFindPrevious("");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.selectedLabEqRateTableId = undefined;
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqRateTableId).toBe("1");
-
-    component.selectedLabEqRateTableId = undefined;
-    component.allLabEqRateTables = undefined;
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqRateTableId).toBe(undefined);
-
-    component.selectedLabEqRateTableId = undefined;
-    component.allLabEqRateTables = undefined;
-    component.doFindPrevious("Test");
-    expect(component.selectedLabEqRateTableId).toBe(undefined);
-  });
-
-  it('should findTextOnKeyUp Enter', () => {
-    component.showFind = true;
-    fixture.detectChanges();
-    expect(component.findTextInput).toBeTruthy();
-    const doFindNext = spyOn(component, "doFindNext").and.callThrough();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "Enter"});
-    component.findTextOnKeyUp(event);
-    expect(doFindNext).toHaveBeenCalled();
-    expect(component.selectedLabEqRateTableId).toBe("2");
-  });
-
-  it('should findTextOnKeyUp F3', () => {
-    const doFindNext = spyOn(component, "doFindNext");
-    component.showFind = true;
-    fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "F3"});
-    component.findTextOnKeyUp(event);
-    expect(doFindNext).toHaveBeenCalled();
-  });
-
-  it('should findTextOnKeyUp shift+F3', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
-    component.showFind = true;
-    fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "Enter", shiftKey: true});
-    component.findTextOnKeyUp(event);
-    expect(doFindPrevious).toHaveBeenCalled();
-  });
-
-  it('should findTextOnKeyUp shift+F3', () => {
-    const doFindPrevious = spyOn(component, "doFindPrevious");
-    component.showFind = true;
-    fixture.detectChanges();
-    component.findLogic.value = "Test";
-    const event = new KeyboardEvent("keyup", {key: "F3", shiftKey: true});
-    component.findTextOnKeyUp(event);
-    expect(doFindPrevious).toHaveBeenCalled();
-  });
-
-  it('should onFindNext', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
-    component.showFind = true;
-    fixture.detectChanges();
-    component.selectedLabEqRateTableId = "1";
-    component.findLogic.value = "Test";
-    component.onFindNext();
-    expect(component.findTextInput).toBeTruthy();
-    expect(component.findLogic.value).toBe("Test");
-    expect(findTextIn).toHaveBeenCalled();
-    expect(component.selectedLabEqRateTableId).toBe("2");
-  });
-
-  it('should onFindPrevious', () => {
-    const findTextIn = spyOn(component, "findTextIn").and.callThrough();
-    component.showFind = true;
-    fixture.detectChanges();
-    component.selectedLabEqRateTableId = "1";
-    component.findLogic.value = "Test";
-    component.onFindPrevious();
-    expect(component.findTextInput).toBeTruthy();
-    expect(component.findLogic.value).toBe("Test");
-    expect(findTextIn).toHaveBeenCalled();
-    expect(component.selectedLabEqRateTableId).toBe("2");
-  });
-
-  it('should onmatchcaseClick', () => {
-    component.onmatchcaseClick();
-    expect(component.matchcase).toBe(true);
-    component.onmatchcaseClick();
-    expect(component.matchcase).toBe(false);
-  });
-
-  it('should onmatchwholewordClick', () => {
-    component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(true);
-    component.onmatchwholewordClick();
-    expect(component.matchwholeword).toBe(false);
-  });
-  */
+    check.id = TradePieceListSidePanelComponent.allCheckBoxId;
+    component.onTradeChecked(check);
+  });  
 });

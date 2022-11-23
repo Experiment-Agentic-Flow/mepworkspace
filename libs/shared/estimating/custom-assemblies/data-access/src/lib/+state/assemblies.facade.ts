@@ -1,0 +1,117 @@
+import { Injectable } from '@angular/core';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  MeasureType,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Store } from '@ngrx/store';
+import * as AssembliesActions from './assemblies.actions';
+import { AssembliesPartialState } from './assemblies.reducer';
+import { assembliesQuery } from './assemblies.selectors';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AssembliesFacade {
+  constructor(protected store: Store<AssembliesPartialState>) {}
+
+  folders$ = this.store.select(assembliesQuery.getAllFolders);
+  assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
+  selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
+  error$ = this.store.select(assembliesQuery.getError);
+  saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
+  topazItems$ = this.store.select(assembliesQuery.getTopazItems);
+  isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
+  isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
+
+  loadFolders(parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
+  }
+
+  createFolder(newFolderName: string, parentFolderId: string, addToState = true) {
+    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
+  }
+
+  editFolder(selectedFolder, newFolderName) {
+    this.store.dispatch(AssembliesActions.editFolder({ selectedFolder, newFolderName }));
+  }
+
+  unloadFolders(parentFolderId: string) {
+    this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
+  }
+
+  addAssemblyItemIn3D(item: TopazItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
+  }
+
+  deleteAssemblyItem(id: string) {
+    this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
+  }
+
+  deleteAssemblyItemSuccess(id: string) {
+    this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
+  }
+
+  loadAssemblyItems(selectedAssemblyId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
+  }
+
+  getAssembly(name: string) {
+    this.store.dispatch(AssembliesActions.getAssembly({ name }));
+  }
+
+  deleteFolder(folderId: string) {
+    this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  }
+
+  selectedFolderChanged(selectedFolder: AssemblyFolder) {
+    this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  }
+
+  resetError() {
+    this.store.dispatch(AssembliesActions.resetError());
+  }
+
+  createAssembly() {
+    this.store.dispatch(AssembliesActions.createAssembly());
+  }
+
+  saveAssembly(name: string) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ name }));
+  }
+
+  selectAssembly(selectedAssembly: Assembly) {
+    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
+  }
+
+  addTopazItem(topazItems: TopazItem[]) {
+    this.store.dispatch(AssembliesActions.addTopazItem({ topazItems }));
+  }
+
+  addAssemblyItem(assemblyItem: AssemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
+  }
+
+  updateAssemblyItems(assemblyItems: AssemblyItem[]) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
+  }
+
+  updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItemIn3D({ id, measureType, quantity }));
+  }
+
+  updateAssemblyItem(id: string, quantity: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
+  }
+
+  searchForTopazItems(topazIds: string[]) {
+    this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
+  }
+
+  moveAssembly(assemblyId: string, destinationFolderId: string) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId }));
+  }
+}

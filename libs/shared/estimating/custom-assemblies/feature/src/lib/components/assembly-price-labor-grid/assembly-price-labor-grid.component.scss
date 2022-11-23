@@ -1,0 +1,15 @@
+#assemblyPriceLaborGridContainer {
+  height: 100%;
+}
+
+:host ::ng-deep #assemblyPriceLaborGridContainer {
+  .dx-datagrid {
+    .dx-datagrid-rowsview {
+      border: none;
+    }
+
+    .dx-empty {
+      height: 0px;
+    }
+  }
+}

@@ -7,10 +7,71 @@ export class CrewMember {
 export class LabEqCrewDto {
     static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     id: string;
-    labeqdbId: string;
+    databaseId: string;
     code: string;
     name: string;
     crewMembers: CrewMember[];
     isDeleted: boolean;
     lastModified: Date;
+}
+
+export class MockLabEqCrewDto {
+  static getMockCrews(): LabEqCrewDto[] {
+    //TODO: replace these mock crews with real data when ready
+    const crews: LabEqCrewDto[] = [];
+
+    let crew = new LabEqCrewDto();
+    crew.id = "c1";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "CARP";
+    crew.name = "Carpentry";
+    let member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "t1"
+    crew.crewMembers.push(member);
+    member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "t3"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c2";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "CLAB";
+    crew.name = "Common Laborer";
+    member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "t3"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c3";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "ELEC";
+    crew.name = "Electricians";
+    member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "t2"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c4";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "ROOF";
+    crew.name = "Roofer";
+    member = new CrewMember();
+    member.quantity = 1;
+    member.tradeId = "t6"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    return crews;
+  }
 }

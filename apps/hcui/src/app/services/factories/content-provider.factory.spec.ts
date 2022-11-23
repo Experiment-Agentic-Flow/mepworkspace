@@ -14,6 +14,8 @@ import {
   AssemblyFavoritesContentProvider,
   AssemblyLibraryContentProvider,
   BuildingDataContentProvider,
+  DiscoveryHvacRectangularProvider,
+  DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
@@ -33,6 +35,7 @@ describe('ContentProviderFactory ', () => {
     const licenseFacadeStub = {
       featureItemManager$: of(true),
       featureCraftTableAssembly$: of(false),
+      featureHvacIndustry$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -44,6 +47,8 @@ describe('ContentProviderFactory ', () => {
     const topazCaEleContentProvider = {};
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
+    const hvacRectangularProvider = {};
+    const hvacRoundProvider = {};
     const assembliesContentProvider = {};
     const assemblyLibraryContentProvider = {};
     const estimateFacade = {
@@ -73,6 +78,8 @@ describe('ContentProviderFactory ', () => {
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
+        { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
+        { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
       ],
     });
 
@@ -117,7 +124,7 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('assembliesContentProviders$', () => {
-    it('should return both the assemblies content providers if craft table assemblies is enabled ', () => {
+    it('should return both of the assemblies content providers if craft table assemblies is enabled ', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = 'assemblies';
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
@@ -147,6 +154,40 @@ describe('ContentProviderFactory ', () => {
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
       expect(assembliesProviders).toEqual([assembliesContentProvider]);
+    });
+  });
+
+  describe('hvacContentProviders$', () => {
+    it('should return both HVAC content providers if the HVAC Industry feature is enabled ', () => {
+      const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
+      hvacRectangularProvider.providerKey = 'rectangular';
+      const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
+      hvacRoundProvider.providerKey = 'round';
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureHvacIndustry$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let hvacroviders;
+      subject.hvacContentProviders$.subscribe((providers) => (hvacroviders = providers));
+
+      expect(hvacroviders).toEqual([hvacRectangularProvider, hvacRoundProvider]);
+    });
+
+    it('should return no HVAC content providers if the HVAC Industry feature is NOT enabled ', () => {
+      const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
+      hvacRectangularProvider.providerKey = 'rectangular';
+      const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
+      hvacRoundProvider.providerKey = 'round';
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureHvacIndustry$ = of(false);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let hvacroviders;
+      subject.hvacContentProviders$.subscribe((providers) => (hvacroviders = providers));
+
+      expect(hvacroviders).toEqual([]);
     });
   });
 
@@ -344,7 +385,7 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([luckinsIghContentProvider, mockItemLibraryContentProvider]);
     });
 
-    it(`should return the Topaz Electrical (CA) provider, Assembly provider, Assembly library provider and Item Library 
+    it(`should return the Topaz Electrical (CA) provider, Assembly provider, Assembly library provider and Item Library
       Provider when the when the license is non-eu and the selected Favorite industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
@@ -415,7 +456,7 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it('should return the Discovery NA Electrical provider,Assembly Provider, Assembly library provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
+    it('should return the Discovery NA Electrical provider, Assembly Provider, Assembly library provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -450,7 +491,7 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it(`should return the Discovery NA Electrical provider,Assembly Provider, and Item Library Provider but not the Assembly library provider 
+    it(`should return the Discovery NA Electrical provider, Assembly Provider, and Item Library Provider but not the Assembly library provider 
     when the license is non-eu and the selected Favorite industry is Electrical but featureCraftTableAssembly is not enabled`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);

@@ -1,7 +1,10 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxDataGridTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
@@ -69,26 +72,24 @@ describe('MEPGridComponent', () => {
       .injector.get(DxDataGridTestDoubleComponent);
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [CommonModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-        declarations: [
-          MEPGridComponent,
-          GridWrapperComponent,
-          ContentHostDirective,
-          MockComponent(CommonHeaderCellTemplatesComponent),
-          MockComponent(CommonCellTemplatesComponent),
-          MockComponent(MepToolbarComponent),
-          MockDirective(MEPGridOptionsDirective),
-          MockDirective(MEPTemplateDirective),
-          MockComponent(ToolbarTemplatesComponent),
-          MockComponent(MepInfographicComponent),
-        ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [CommonModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [
+        MEPGridComponent,
+        GridWrapperComponent,
+        ContentHostDirective,
+        MockComponent(CommonHeaderCellTemplatesComponent),
+        MockComponent(CommonCellTemplatesComponent),
+        MockComponent(MepToolbarComponent),
+        MockDirective(MEPGridOptionsDirective),
+        MockDirective(MEPTemplateDirective),
+        MockComponent(ToolbarTemplatesComponent),
+        MockComponent(MepInfographicComponent),
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
@@ -1782,6 +1783,12 @@ describe('MEPGridComponent', () => {
             caption: 'Area',
             allowGrouping: true,
           },
+          {
+            dataField: 'manufacturer',
+            name: 'manufacturer',
+            caption: 'Manufacturer',
+            allowGrouping: false,
+          }
         ],
         dataSource: [],
       });
@@ -1920,6 +1927,9 @@ describe('MEPGridComponent', () => {
           expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[0]).toEqual('area');
           expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[1]).toEqual('groupIndex');
           expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[2]).toEqual(undefined);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[0]).toEqual(undefined);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[1]).toEqual(undefined);
+          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[2]).toEqual(undefined);
 
           expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
@@ -2045,9 +2055,7 @@ describe('MEPGridComponent', () => {
     });
 
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
-      component.allGroups = [
-        { id: 'supplier', name: 'supplier' },
-      ];
+      component.allGroups = [{ id: 'supplier', name: 'supplier' }];
       component.dxGrid = <any>{
         instance: {
           on: jasmine.createSpy('on'),

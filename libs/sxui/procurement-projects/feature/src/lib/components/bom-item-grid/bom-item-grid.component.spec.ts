@@ -18,14 +18,14 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { BomLineModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 
 describe('BomGridComponent', () => {
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
-  let mockConfirmationDialog: MepConfirmationDialogService;
+  let dialogServiceStub: MepDialogService;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => {
@@ -56,8 +56,8 @@ describe('BomGridComponent', () => {
       publishItemsForDistributorPricing: () => {},
     });
 
-    mockConfirmationDialog = MockService(MepConfirmationDialogService, {
-      customOkConfirmation: () => ({
+    dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
         afterClosed$: EMPTY,
       }),
     });
@@ -110,7 +110,7 @@ describe('BomGridComponent', () => {
         { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
         { provide: BomItemGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: MepConfirmationDialogService, useFactory: () => mockConfirmationDialog },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
       ],
     }).compileComponents();
@@ -672,7 +672,7 @@ describe('BomGridComponent', () => {
     const pricingStatusComponent = fixture.debugElement
       .query(By.directive(PricingStatusComponent))
       .injector.get(PricingStatusComponent);
-    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+    pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
     expect(component.isGridLoadPanelDisabled).toEqual(false);
   });
@@ -694,7 +694,7 @@ describe('BomGridComponent', () => {
     const pricingStatusComponent = fixture.debugElement
       .query(By.directive(PricingStatusComponent))
       .injector.get(PricingStatusComponent);
-    pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: false });
+    pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: false });
 
     expect(toastService.success).not.toHaveBeenCalled();
     expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
@@ -813,7 +813,7 @@ describe('BomGridComponent', () => {
 
     [true, false].forEach((dialogReturnValue) => {
       it(`should show dialog if there are selected rows without supplier name with dialog return ${dialogReturnValue}`, fakeAsync(() => {
-        spyOn(mockConfirmationDialog, 'customOkConfirmation').and.returnValue({
+        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
           afterClosed$: of(dialogReturnValue),
         });
 

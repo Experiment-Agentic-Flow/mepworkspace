@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UnitComponent } from './unit.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitSystemDto, EditingUnitRow, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -164,7 +163,6 @@ describe('UnitComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UtilsCommonModule,

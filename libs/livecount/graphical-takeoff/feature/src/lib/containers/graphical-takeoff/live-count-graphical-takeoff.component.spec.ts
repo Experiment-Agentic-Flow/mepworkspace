@@ -4,7 +4,7 @@ import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/anno
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -159,12 +159,24 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
-      component.onDeactivateDrawingCompareMode('woohoo!');
+      component.onDeactivateDrawingCompareMode({ success: true, message: 'woohoo!' });
 
       expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
     });
 
-    it('should not show a success message if drawing compare is not complete (canceled)', () => {
+    it('should show an error message if drawing compare fails', () => {
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.onDeactivateDrawingCompareMode({ success: false, message: 'failed!' });
+
+      expect(toastService.error).toHaveBeenCalledWith('failed!', null, 5000);
+    });
+
+    it('should not show a success message if drawing compare is (canceled)', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
 
