@@ -58,7 +58,9 @@ import {
   toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,
   toggleEstimatingFilters,
-  toggleMeasurementReportData,
+  getMeasurementReportData,
+  getMeasurementReportDataSuccess,
+  getMeasurementReportDataError,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -89,7 +91,7 @@ export interface AnnotationsState {
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
-  showMeasurementReportSpinner: boolean;
+  isMeasurementReportInProgress: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -115,7 +117,7 @@ export const initialState: AnnotationsState = {
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
-  showMeasurementReportSpinner: false,
+  isMeasurementReportInProgress: false,
 };
 
 export interface AnnotationsPartialState {
@@ -674,10 +676,18 @@ export function annotationsReducer(
       };
       break;
     }
-    case toggleMeasurementReportData.type: {
+    case getMeasurementReportData.type: {
       state = {
         ...state,
-        showMeasurementReportSpinner: action.showMeasurementReportSpinner,
+        isMeasurementReportInProgress: true,
+      };
+      break;
+    }
+    case getMeasurementReportDataError.type:
+    case getMeasurementReportDataSuccess.type: {
+      state = {
+        ...state,
+        isMeasurementReportInProgress: false,
       };
       break;
     }

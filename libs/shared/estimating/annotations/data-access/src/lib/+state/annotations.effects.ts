@@ -894,14 +894,12 @@ export class AnnotationsEffects {
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
               'success'
             );
-            AnnotationActions.toggleMeasurementReportData(false);
             return AnnotationActions.getMeasurementReportDataSuccess();
           }),
           catchError((_) => {
             this.toastService.error(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
             );
-            AnnotationActions.toggleMeasurementReportData(false);
             return of(AnnotationActions.getMeasurementReportDataError());
           })
         );
