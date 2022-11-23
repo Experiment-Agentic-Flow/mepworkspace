@@ -24,7 +24,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isProjectNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  isBusy: boolean;
+
+  isDataLoaded = false;
+  initialLoadDone = false;
+  hasOrder: boolean;
 
   constructor(
     private gridConfig: OrderListGridConfig,
@@ -34,7 +37,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-        this.isBusy = true;
         this.setupGridOptions();
         this.removeProjectNameColumn();
     });
@@ -48,8 +50,19 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
+
+  setLoadingDone = () => {
+    if (!this.initialLoadDone) {
+      this.isDataLoaded = true;
+    } else {
+      this.isDataLoaded = false;
+    }
+
+    this.initialLoadDone = true;
+  };
 
   removeProjectNameColumn(): void {
     if(!this.isProjectNameVisible) {
@@ -59,8 +72,12 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnChanges(): void {
-      this.isBusy = false;
-      this.gridOptions.dataSource = this.orderSummaries;
+    this.hasOrder = this.orderSummaries?.length > 0;
+    if (!this.hasOrder) {
+      this.setLoadingDone();
+    }
+
+    this.gridOptions.dataSource = this.orderSummaries;
   }
 
   ngOnDestroy(): void {
