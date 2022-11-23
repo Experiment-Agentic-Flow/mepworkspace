@@ -69,7 +69,7 @@
                   <twineworkspace-takeoff-calculator [canLinkVariable]="showAnnotationDetails"
                     [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
                     [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" (onAdd)="onAdd($event)"
-                    (onSubtract)="onSubtract($event)" (onVariableLink)="addEstimateItem()"></twineworkspace-takeoff-calculator>
+                    (onSubtract)="onSubtract($event)" (isInvalidLink)="setInvalidLink($event)" (onVariableLink)="addEstimateItem()"></twineworkspace-takeoff-calculator>
                 </div>
               </div>
             </ng-template>

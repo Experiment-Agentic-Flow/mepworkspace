@@ -88,6 +88,7 @@
     "deleteConfirmation": {
       "title": "Supprimer l'article ?",
       "message": "Cette action supprimera l'article du bon de commande.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Oui, supprimer",
       "cancel": "Annuler"
     },
