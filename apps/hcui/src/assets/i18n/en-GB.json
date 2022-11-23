@@ -117,6 +117,7 @@
       "priceQuantity": "Price Unit",
       "laborQuantity": "Labour Unit",
       "priceUpdateSuccessMessage": "Prices have been updated",
+      "priceUpdatePartialSuccessMessage": "Failed to apply some pricing updates, please check and try again",
       "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
