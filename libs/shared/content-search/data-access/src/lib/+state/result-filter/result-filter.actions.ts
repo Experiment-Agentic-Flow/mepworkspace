@@ -1,9 +1,17 @@
 import { createAction, props } from '@ngrx/store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
 
+export const applyResultFilters = createAction(
+  '[Content Search] APPLY_RESULT_FILTERS',
+  props<{ filterCategories: Array<ResultFilterCategory> }>()
+);
+
 export const closeResultFilterPanel = createAction('[Content Search] CLOSE_RESULT_FILTER_PANEL');
 
-export const loadResultFilters = createAction('[Content Search] LOAD_RESULT_FILTERS');
+export const loadResultFilters = createAction(
+  '[Content Search] LOAD_RESULT_FILTERS',
+  props<{ isResultFiltersApplied: boolean }>()
+);
 
 export const loadResultFiltersSuccess = createAction(
   '[Content Search] LOAD_RESULT_FILTERS_SUCCESS',

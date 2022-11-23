@@ -17,14 +17,12 @@
     </dx-tooltip>
   </div>
 
-  <div
-    class="result-filter-panel-content"
-    [mepSpinner]="isLoading"
-    mepSpinnerSize="medium"
-    mepSpinnerPosition="centre"
-  >
+  <div class="result-filter-panel-content" [mepSpinner]="isLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre">
     <div class="result-filter-item" *ngFor="let filterCategory of filterCategories; let i = index">
-      <mep-result-filter-item [filterCategory]="filterCategory"></mep-result-filter-item>
+      <mep-result-filter-item
+        [filterCategory]="filterCategory"
+        (filterItemSelectionChanged)="onFilterItemSelectionChanged()"
+      ></mep-result-filter-item>
       <hr *ngIf="i < filterCategories.length - 1" />
     </div>
   </div>
@@ -33,7 +31,13 @@
     <button type="button" id="close-button" class="theme-button-secondary action-item" (click)="onPanelClose()">
       {{ t('cancel') }}
     </button>
-    <button type="button" id="apply-button" class="theme-button-primary action-item" [disabled]="true">
+    <button
+      type="button"
+      id="apply-button"
+      class="theme-button-primary action-item"
+      [disabled]="!isFilterItemsSelected"
+      (click)="applyResultFiltersClicked()"
+    >
       {{ t('apply') }}
     </button>
   </div>

@@ -2,7 +2,6 @@ import { ReplaySubject, of, throwError, EMPTY, BehaviorSubject } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { SearchEffects } from './search.effects';
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { SearchProviderFacade } from '../providers/search-provider.facade';
 import { SearchFacade } from './search.facade';
@@ -13,6 +12,8 @@ import * as SearchProviderActions from '../providers/search-provider.actions';
 import { MockService } from 'ng-mocks';
 import { ScopeService } from '../scope/scope.service';
 import { createActionWithScope } from '../scope/scope.actions';
+import * as ResultFilterActions from '../result-filter/result-filter.actions';
+import { ResultFilterFacade } from '../result-filter/result-filter.facade';
 
 describe('Search Effects:', () => {
   let actions$: ReplaySubject<any>;
@@ -26,6 +27,9 @@ describe('Search Effects:', () => {
     const scopeService = MockService(ScopeService, {
       registeredScope$: of(scopeKey),
     });
+    const resultFilterFacade = MockService(ResultFilterFacade, {
+      selectedFilterCategories$: of([]),
+    });
 
     TestBed.configureTestingModule({
       imports: [],
@@ -34,6 +38,7 @@ describe('Search Effects:', () => {
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacade },
         { provide: SearchFacade, useFactory: () => searchFacade },
         { provide: ScopeService, useFactory: () => scopeService },
+        { provide: ResultFilterFacade, useFactory: () => resultFilterFacade },
         SearchEffects,
         provideMockActions(() =>
           actions$.asObservable().pipe(map((action) => createActionWithScope(scopeKey, action)))
@@ -48,6 +53,7 @@ describe('Search Effects:', () => {
       filterFacade: TestBed.inject(SearchFilterFacade),
       searchFacade: TestBed.inject(SearchFacade),
       scopeService: TestBed.inject(ScopeService),
+      resultFilterFacade: TestBed.inject(ResultFilterFacade),
     };
   };
 
@@ -62,10 +68,6 @@ describe('Search Effects:', () => {
 
       return { ...mockProvider };
     };
-
-    it('should ignore action for other scopes', () => {
-      
-    });
 
     it('should NOT perform a search when the selected provider is configured for server paging', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
@@ -205,7 +207,63 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       // Assert
-      expect(emits[0]).toEqual({ scopeKey, ...SearchActions.loadSearchResultsFailed()});
+      expect(emits[0]).toEqual({ scopeKey, ...SearchActions.loadSearchResultsFailed() });
+    });
+
+    it('should perform searches when result filters are applied', () => {
+      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
+      const mockProvider = getMockProvider();
+      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of([]);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ]);
+      searchFacade.searchTerm$ = of('search-term');
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.pageSize$ = of(25);
+
+      const subject = <SearchEffects>TestBed.inject(SearchEffects);
+      subject.search$.subscribe();
+
+      // Act
+      actions$.next(
+        ResultFilterActions.applyResultFilters({
+          filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        })
+      );
+
+      expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          resultFilters: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        })
+      );
+    });
+
+    it('should perform searches when loading result filters only if result filters are applied', () => {
+      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
+      const mockProvider = getMockProvider();
+      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of([]);
+      resultFilterFacade.selectedFilterCategories$ = of([]);
+      searchFacade.searchTerm$ = of('search-term');
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.pageSize$ = of(25);
+
+      const subject = <SearchEffects>TestBed.inject(SearchEffects);
+      subject.search$.subscribe();
+
+      // Act
+      actions$.next(
+        ResultFilterActions.loadResultFilters({
+          isResultFiltersApplied: true,
+        })
+      );
+
+      expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalled();
     });
 
     describe('Running Search:', () => {
@@ -387,7 +445,7 @@ describe('Search Effects:', () => {
     });
 
     it('should perform searches using the currently selected filters', () => {
-      const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
+      const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
 
@@ -470,6 +528,58 @@ describe('Search Effects:', () => {
 
       // Assert
       expect(emits[0]).toEqual({ scopeKey, ...SearchActions.loadPagedSearchResultsFailed() });
+    });
+
+    it('should perform searches when result filters are applied', () => {
+      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
+      const mockProvider = getMockPagedProvider();
+      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of([]);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ]);
+      searchFacade.searchTerm$ = of('search-term');
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.pageSize$ = of(25);
+
+      const subject = <SearchEffects>TestBed.inject(SearchEffects);
+      subject.pagedSearch$.subscribe();
+
+      // Act
+      actions$.next(
+        ResultFilterActions.applyResultFilters({
+          filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        })
+      );
+
+      expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          resultFilters: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        })
+      );
+    });
+
+    it('should perform searches when loading result filters only if result filters are applied', () => {
+      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
+      const mockProvider = getMockPagedProvider();
+      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of([]);
+      resultFilterFacade.selectedFilterCategories$ = of([]);
+      searchFacade.searchTerm$ = of('search-term');
+      searchFacade.pageNumber$ = of(1);
+      searchFacade.pageSize$ = of(25);
+
+      const subject = <SearchEffects>TestBed.inject(SearchEffects);
+      subject.pagedSearch$.subscribe();
+
+      // Act
+      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: true }));
+
+      expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalled();
     });
 
     describe('Running Paged Search', () => {

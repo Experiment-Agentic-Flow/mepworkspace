@@ -10,7 +10,33 @@ import { IResultFilterPanelComponent } from '../../interfaces/result-filter-pane
 export class ResultFilterPanelComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];
   @Input() isLoading = false;
-  @Output() close = new EventEmitter<any>();
+
+  @Output() applyResultFilters = new EventEmitter<Array<ResultFilterCategory>>();
+  @Output() close = new EventEmitter<void>();
+
+  isFilterItemsSelected = false;
+
+  applyResultFiltersClicked() {
+    const filterCategories: Array<ResultFilterCategory> = [];
+    this.filterCategories.forEach((filterCategory) => {
+      const filterItems = filterCategory.filterItems
+        .filter((filterItem) => filterItem.isSelected);
+      if (filterItems.length > 0) {
+        filterCategories.push({
+          filterKey: filterCategory.filterKey,
+          filterTitle: filterCategory.filterTitle,
+          filterItems,
+        });
+      }
+    });
+    this.applyResultFilters.emit(filterCategories);
+  }
+
+  onFilterItemSelectionChanged() {
+    this.isFilterItemsSelected = this.filterCategories.some((filterCategory) =>
+      filterCategory.filterItems.some((filterItem) => filterItem.isSelected)
+    );
+  }
 
   onPanelClose() {
     this.close.emit();

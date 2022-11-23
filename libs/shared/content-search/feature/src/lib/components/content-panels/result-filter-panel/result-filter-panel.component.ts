@@ -3,9 +3,13 @@ import { map, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import {
+  ResultFilterCategory,
+  ResultFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content-search/data-access';
 import { IResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-result-filter-panel',
@@ -45,9 +49,14 @@ export class ResultFilterPanelComponent
   }
 
   bindComponentInputs = (component: IResultFilterPanelComponent) => {
-    this.resultFilterFacade.filterCategories$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((filterCategories) => (component.filterCategories = filterCategories));
+    this.resultFilterFacade.filterCategories$.pipe(takeUntil(this.unsubscribe)).subscribe(
+      (filterCategories) =>
+        (component.filterCategories = filterCategories.map((filterCategory) => ({
+          filterKey: filterCategory.filterKey,
+          filterTitle: filterCategory.filterTitle,
+          filterItems: filterCategory.filterItems.map((filterItem) => ({ description: filterItem, isSelected: false })),
+        })))
+    );
 
     this.resultFilterFacade.isResultFiltersLoading$
       .pipe(takeUntil(this.unsubscribe))
@@ -55,6 +64,16 @@ export class ResultFilterPanelComponent
   };
 
   bindComponentOutputs = (component: IResultFilterPanelComponent) => {
+    component.applyResultFilters.subscribe((filterCategories) => {
+      this.resultFilterFacade.applyResultFilters(
+        filterCategories.map((filterCategory) => ({
+          filterKey: filterCategory.filterKey,
+          filterTitle: filterCategory.filterTitle,
+          filterItems: filterCategory.filterItems.map((filterItem) => filterItem.description),
+        }))
+      );
+    });
+
     component.close.subscribe(() => {
       this.resultFilterFacade.closeResultFilterPanel();
     });

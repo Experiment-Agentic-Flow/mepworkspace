@@ -67,7 +67,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters());
+      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false }));
 
       expect(emits[0]).toEqual({
         scopeKey,
@@ -91,7 +91,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters());
+      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false }));
 
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
@@ -115,7 +115,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters());
+      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: true }));
       actions$.next(ResultFilterActions.closeResultFilterPanel());
       tick(100);
 
@@ -144,7 +144,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.reloadloadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(SearchActions.searchTermUpdated({searchTerm: 'steel'}));
+      actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'steel' }));
 
       expect(emits[0]).toEqual({
         scopeKey,
@@ -168,7 +168,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.reloadloadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(SearchActions.searchTermUpdated({searchTerm: 'steel'}));
+      actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'steel' }));
 
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
@@ -192,7 +192,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.reloadloadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(SearchActions.searchTermUpdated({searchTerm: 'steel'}));
+      actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'steel' }));
       actions$.next(ResultFilterActions.closeResultFilterPanel());
       tick(100);
 
@@ -213,15 +213,13 @@ describe('Result Filter Effects', () => {
         searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel')
-        .and.returnValue(of(resultFilters));
+      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
       subject.reloadloadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(SearchActions.searchTermUpdated({searchTerm: 'steel'}));
+      actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'steel' }));
 
       expect(provider.searchAdapter.loadResultFilters).not.toHaveBeenCalled();
     });

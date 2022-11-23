@@ -14,3 +14,4 @@ export * from './lib/interfaces/result-filter-panel-component';
 export * from './lib/interfaces/breadcrumb-panel-component';
 export * from './lib/interfaces/results-panel-component';
 export * from './lib/interfaces/search-component-config';
+export * from './lib/interfaces/result-filter-category';
