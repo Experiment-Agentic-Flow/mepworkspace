@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-dialog/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-dialog/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-dialog/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-dialog/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-dialog"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

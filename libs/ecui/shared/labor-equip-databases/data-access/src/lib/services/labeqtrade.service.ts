@@ -20,6 +20,7 @@ export class LabEqTradeService extends CrudService {
   }
 
   getAllLabEqTrades(databaseId: string): Observable<LabEqTradeDto[]> {
+    return of(MockLabEqTradeDto.getMockTrades().filter(item => item.databaseId === databaseId));    
     const requestTarget = "getByDbId/" + databaseId;
     return this.getRequest<LabEqTradeDto[]>(requestTarget);
   }

@@ -1,3 +1,40 @@
+.showComponent {
+  visibility:visible;
+}
+.hideComponent {
+  visibility:hidden;
+  display: none;   
+}
+
+.toggle-cards {
+  font-size: 14px;
+  color: #6A6976;
+  width: 100%;
+  font-weight: 600;
+}
+
+.table-card-fullscreen {
+  overflow: hidden;
+  min-height: 900px;
+}
+
+
+.table-card {
+  resize: vertical;
+  overflow: hidden;
+  min-height: 225px;
+}
+.table-card:first-child {
+  min-height: 225px;
+}
+
+.inner-ne-resize {
+  transform: rotateX(180deg);
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+}
+
 .box-system {
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
