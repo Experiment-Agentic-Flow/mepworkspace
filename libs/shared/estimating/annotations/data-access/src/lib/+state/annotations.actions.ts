@@ -153,10 +153,6 @@ export const annotationNoteTextChanged = createAction('[Annotations] Note text C
 export const annotationPointTextChanged = createAction('[Annotations] Point text Changed', (pointText: string) => ({
   pointText,
 }));
-export const annotationColorChanged = createAction(
-  '[Annotations] Color Changed',
-  (annotationProperty: string, color: string) => ({ annotationProperty, color })
-);
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
