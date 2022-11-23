@@ -1,4 +1,4 @@
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TableId } from "../labeqdbtables/labeqdbtables.component";
@@ -39,6 +39,8 @@ export class LabEqItemRow {
       this.maxLengthName = LabEqRateTableDto.constraints.name.maxLength;
     } else if (tableId === TableId.blends) {
       this.maxLengthName = LabEqBlendedRateTableDto.constraints.name.maxLength;
+    } else if (tableId === TableId.databases) {
+      this.maxLengthName = LabEqDbDto.constraints.name.maxLength;
     }
 
     this.codeLogic.validatorKey = () => this.validateCodeKey();
