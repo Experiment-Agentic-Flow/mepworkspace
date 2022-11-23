@@ -40,7 +40,6 @@ namespace analyticsPortal_e2e.Helper
       _reportsPage.WaitForLoadingDataModalToClose();
       _uICommonPage.MenuBtnClickableWait();
       _reportsPage.WaitForReportsPageTitleToDisplay();
-
     }
 
     public void WaitForLoginToFinish()
@@ -58,6 +57,5 @@ namespace analyticsPortal_e2e.Helper
         _homePage.WaitForHomePageContentToDisplay();
       }
     }
-
   }
 }

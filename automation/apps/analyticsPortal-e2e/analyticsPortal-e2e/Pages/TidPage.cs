@@ -36,15 +36,15 @@ namespace analyticsPortal_e2e.Pages
 
     // Methods to access elements on page
     public string TidUsernameText() => usernameLabel.Text.ToString();
-    public void ClickAcceptCookie() => acceptAllCookiesButton.Click();
-    public void ClickNextButton() => nextButton.Click();                                            // Next button - for standard user-logins
-    public void ClickSignInButton() => signInButton.Click();
-    public void EnterUserName(string usrName) => userNameTextbox.SendKeys(usrName);                 // Username field for standard user-logins
-    public void EnterPassword(string pwd) => passwordTextbox.SendKeys(pwd);                         // Password field for standard user-logins
+    public void ClickAcceptCookie() => ActionsHelper.Click(acceptAllCookiesButton);
+    public void ClickNextButton() => ActionsHelper.Click(nextButton);                                  // Next button - for standard user-logins
+    public void ClickSignInButton() => ActionsHelper.Click(signInButton);
+    public void EnterUserName(string usrName) => ActionsHelper.SendKeys(userNameTextbox, usrName);     // Username field for standard user-logins
+    public void EnterPassword(string pwd) => ActionsHelper.SendKeys(passwordTextbox, pwd);             // Password field for standard user-logins
 
-    public void EnterAutomationUser(string username) => usernameElement.SendKeys(username);         // Username field for test-automation user-logins
-    public void EnterAutomationPassword(string pwd) => passwordElement.SendKeys(pwd);               // Password field for test-automation user-logins
-    public void ClickAutomationSubmit() => submitBtnElement.Click();
+    public void EnterAutomationUser(string username) => ActionsHelper.SendKeys(usernameElement, username);         // Username field for test-automation user-logins
+    public void EnterAutomationPassword(string pwd) => ActionsHelper.SendKeys(passwordElement, pwd);               // Password field for test-automation user-logins
+    public void ClickAutomationSubmit() => ActionsHelper.Click(submitBtnElement);
 
   }
 }

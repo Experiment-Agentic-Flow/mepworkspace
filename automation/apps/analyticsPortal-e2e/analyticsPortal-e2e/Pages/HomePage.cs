@@ -39,13 +39,13 @@ namespace analyticsPortal_e2e.Pages
 
     // Methods to access elements
     public bool WaitForMyProfileCardToDisplay() => ActionsHelper.IsElementDisplayed(myProfileCard);
-    public void ClickGoToReportsButton() => gotoReportsButton.Click();
-    public void ClickShowAboutInfoButton() => showAboutInfoButton.Click();
-    public void ClickTileMyProfile() => showMyProfileButton.Click();
-    public void PressEscapeKeyShowMyProfile() => showMyProfileButton.SendKeys(Keys.Escape);
+    public void ClickGoToReportsButton() => ActionsHelper.Click(gotoReportsButton);
+    public void ClickShowAboutInfoButton() => ActionsHelper.Click(showAboutInfoButton);
+    public void ClickTileMyProfile() => ActionsHelper.Click(showMyProfileButton);
+    public void PressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(showMyProfileButton, Keys.Escape);
     public void WaitForPowerBILoadingImageToClose() => ActionsHelper.IsElementInvisible(_byPBILoadingImg, 10000);
-    private void PressEscapeKeyShowAboutInfoKey() => showAboutInfoButton.SendKeys(Keys.Escape);
-    private void PressCloseAboutInfoButton() => aboutInfoCloseButton.Click();
+    private void PressEscapeKeyShowAboutInfoKey() => ActionsHelper.SendKeys(showAboutInfoButton, Keys.Escape);
+    private void PressCloseAboutInfoButton() => ActionsHelper.Click(aboutInfoCloseButton);
     public void WaitForHomePageContentToDisplay() => WaitHelper.WaitUntilElementIsVisible(_byMfgModusContent, 10000);
 
     public bool IsGoToReportsButtonDisplayed()            // Contractor User
