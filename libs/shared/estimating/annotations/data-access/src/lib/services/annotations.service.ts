@@ -162,14 +162,4 @@ export class AnnotationsService {
       }
     );
   }
-
-  getMeasurementReportData(drawingId: string) {
-    const body = {
-      drawingId: drawingId,
-    };
-
-    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
-      responseType: 'blob',
-    });
-  }
 }
