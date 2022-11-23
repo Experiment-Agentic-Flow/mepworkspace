@@ -225,6 +225,7 @@ export class UtilsService {
    */
   private transformToSelectableItem(valueDescription: string, valueToAdd: number): SelectableItem {
     return {
+      sortingValue: valueToAdd,
       displayValue: valueDescription,
       value: valueToAdd.toString(),
       measureUnit: this.determineMeasureUnit(valueDescription),
