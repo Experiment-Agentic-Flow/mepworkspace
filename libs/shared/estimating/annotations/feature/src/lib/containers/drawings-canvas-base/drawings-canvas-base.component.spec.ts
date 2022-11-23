@@ -1423,6 +1423,37 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+        component.filteredAnnotationGroups = [];
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',

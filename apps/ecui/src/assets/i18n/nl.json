@@ -47,15 +47,15 @@
   "false": "nl - False",
   "emptyArray": "nl - (None)",
   "copyOf": "nl - Copy of [[name]]",
-  "copyCountOf": "nl - Copy [[count]] of [[name]]",  
+  "copyCountOf": "nl - Copy [[count]] of [[name]]",
   "loadingProgressText": "nl - Loading...",
   "deleteButton": "nl - Delete",
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "browse": "nl - Browse",
-  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to Display",
-  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",       
+  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -131,7 +131,7 @@
       "codePlaceholder": "Code opgeven",
       "descriptionPlaceholder": "Beschrijving toevoegen",
       "unitPlaceholder": "nl - Optional Unit",
-      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",      
+      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",
       "addSuccess": "WBS-object is toegevoegd.",
       "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
       "level": "NIVEAU"
@@ -215,11 +215,11 @@
       "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
-        "keyQuantityTable": "nl - Key Quantity Type Table",        
+        "keyQuantityTable": "nl - Key Quantity Type Table",
         "wbsTable": "Werkverdelingsstructuren (WBS)",
         "unitsTable": "Eenhedentabel",
         "costTypes": "Kostentypen",
-        "keyQuantityTypes": "nl - Key Quantity Types",        
+        "keyQuantityTypes": "nl - Key Quantity Types",
         "units": "Eenheden",
         "formulas": "nl - Formulas",
         "formulasTable": "nl - Formulas Table"
@@ -259,7 +259,7 @@
       "keyQuantityType": "nl - Key Quantity Type",
       "dateModified": "nl - Date Modified"
     }
-  },  
+  },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - System-Level Tables",
@@ -402,7 +402,7 @@
     "fieldMustBeCtrlCharFree": "Dit veld mag geen tekens bevatten zoals Tab, CarriageReturn, NewLine, enz.",
     "charNotAllowedUnit": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -./^*&apos;&quot;@#$%&amp;[] bevatten",
     "nameAlreadyExists": "Deze naam wordt al gebruikt door een andere {{assetType}}",
-    "nameAlreadyExists2": "Deze naam wordt al gebruikt",    
+    "nameAlreadyExists2": "Deze naam wordt al gebruikt",
     "fieldIsRequired": "Dit veld is vereist",
     "chipNameCannotBeBlank": "Naam mag niet blanco zijn",
     "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
@@ -1219,7 +1219,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
       "takeoffUnit": "nl - Takeoff Unit",
-      "keyQuantityType": "nl - Key Quantity Type",      
+      "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "description": "nl - Description",
       "code": "nl - Code",
@@ -1231,7 +1231,7 @@
       "costItem_labor_labeqDatabase": "nl - [[costTypeName]] [[displayNameLabEqDatabase]]",
       "costItem_labor_labeqRateTable": "nl - [[costTypeName]] [[displayNameLabEqRateTable]]",
       "costItem_labor_labeqRateTableColumn": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumn]]",
-      "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",      
+      "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "nl - [[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1447,7 +1447,8 @@
     "editDrawingName": "nl - Failed to update the drawing name to ",
     "physicalDrawing": "nl - Physical Drawing",
     "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
-    "drawingExportError": "nl - The drawing could not be downloaded. Please try again."
+    "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "nl - The drawing has been successfully downloaded."
   },
   "takeoff": {
     "title": "nl - Takeoff",
@@ -1762,7 +1763,7 @@
     },
     "legend": {
       "show": "nl - Activate Drawing Legend",
-      "hide": "nl - Deactivate Drawing Legend",  
+      "hide": "nl - Deactivate Drawing Legend",
       "header": {
         "style": "nl - Style",
         "quantity":"nl - Quantity",
@@ -1770,9 +1771,9 @@
         "type":"nl - Type",
         "estimator":"nl - Estimator"
       },
-      "itemCount" :"nl - Count",  
-      "itemLength":"nl - Length" 
-    }    
+      "itemCount" :"nl - Count",
+      "itemLength":"nl - Length"
+    }
   },
   "leftNavigation": {
     "drawings": "nl - Drawings",
