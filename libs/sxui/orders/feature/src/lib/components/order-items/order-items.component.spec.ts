@@ -558,6 +558,7 @@ describe('OrderItemsComponent', () => {
 
         component.order = mockOrder;
         component.selectedOrderLines = mockOrderLines;
+        component.isOrderSaved = true;
 
         component.selectedRows$.next([<OrderLineViewModel>{ id: '1' }]);
         deleteButton.itemClicked({});
@@ -651,6 +652,17 @@ describe('OrderItemsComponent', () => {
           isDeleteOrderFailure.next(true);
 
           expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order');
+        });
+
+        it('should display an error toast message when changes of order weren`t saved and user wants to delete the last item', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue('There are unsaved changes to the purchase order.');
+
+          component.isOrderSaved = false
+          component['deleteLastOrderItem']('1');
+
+          expect(toastService.error).toHaveBeenCalledWith('There are unsaved changes to the purchase order.');
         });
       });
 
