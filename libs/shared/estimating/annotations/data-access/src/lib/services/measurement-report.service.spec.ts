@@ -36,9 +36,10 @@ describe('MeasurementReportService', () => {
       const estimateId = 'estimateId';
       const body = {
         estimateId: estimateId,
+        drawingsIds: ['1','2']
       };
 
-      subject.getMeasurementReportData(estimateId).subscribe();
+      subject.getMeasurementReportData(estimateId,['1','2']).subscribe();
 
       const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
       expect(req.request.method).toEqual('POST');
