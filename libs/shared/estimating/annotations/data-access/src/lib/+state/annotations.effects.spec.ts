@@ -134,7 +134,7 @@ describe('AnnotationEffects', () => {
   };
 
   const measurementReportServiceStub = {
-    getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {}, 
+    getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {},
   };
 
   beforeEach(() => {
@@ -2677,52 +2677,24 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationColorChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const annotationProperty = 'baseFill';
-      const color = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = {
-        command: 'updateObjectColor',
-        commandArgs: {
-          groupId: 'group-id',
-          color,
-          annotationProperty,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      } as CanvasCommand;
-
-      annotationFacade.selectedAnnotationGroup$ = of({ id: 'group-id' } as AnnotationGroup);
-      annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationColorChanged(annotationProperty, color) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.annotationColorChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
-      );
-    });
-  });
-
   describe('getMeasurementReportData$', () => {
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
-      const estimateId = "1234";
-      const estimateName = "estimateName";
-      const drawingsIds = ['1','2'];
-      const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const estimateId = '1234';
+      const estimateName = 'estimateName';
+      const drawingsIds = ['1', '2'];
+      const fakeBlob = new Blob(['TestData'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
-      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
       actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName, drawingsIds) });
-      
+
       measurementReportService = TestBed.inject(MeasurementReportService);
-      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
+        of(<Blob>fakeBlob)
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -2733,14 +2705,16 @@ describe('AnnotationEffects', () => {
     });
 
     it('should display a successful toast message when service result is valid', () => {
-      const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const drawingsIds = ['1','2'];
-      const estimateName = "estimateName";
+      const fakeBlob = new Blob(['TestData'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const drawingsIds = ['1', '2'];
+      const estimateName = 'estimateName';
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
-      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx'; 
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", estimateName, drawingsIds) });
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData('estimateId', estimateName, drawingsIds) });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -2749,7 +2723,7 @@ describe('AnnotationEffects', () => {
 
       measurementReportService = TestBed.inject(MeasurementReportService);
       spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
@@ -2762,25 +2736,29 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
-      const drawingsIds = ['1','2'];
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData("estimateId", "estimateName", drawingsIds) });
+      const drawingsIds = ['1', '2'];
+      actions$ = hot('a', {
+        a: AnnotationsActions.getMeasurementReportData('estimateId', 'estimateName', drawingsIds),
+      });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastService, 'error');
 
       measurementReportService = TestBed.inject(MeasurementReportService);
-      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(throwError('error'));
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
+        throwError('error')
+      );
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
       );
-      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith("estimateId", drawingsIds);
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('estimateId', drawingsIds);
       expect(toastSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
       );
     });
-   });
+  });
 });
