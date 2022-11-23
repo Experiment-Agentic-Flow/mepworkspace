@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationGroup,
@@ -65,7 +65,6 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -94,6 +93,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing>;
   selectedEstimateId = null;
+  selectedEstimateName = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
   tabs = [
@@ -168,7 +168,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
-
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
@@ -240,7 +239,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
-    private annotationsService: AnnotationsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
@@ -663,6 +661,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
+
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      this.selectedEstimateName = selectedEstimate.name;
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -818,22 +820,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.measurementSummary) {
-      var fileName = 'fileName';
-
-      this.annotationsService.getMeasurementReportData(fileName).subscribe(
-        (data: Blob) => this.downloadExcelLink(data, fileName),
-        (error) => {
-          this.toastService.error(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-          );
-        },
-        () => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
-          );
-        }
-      );
-
+      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName);
       return;
     }
 
@@ -1720,13 +1707,5 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
-  }
-
-  downloadExcelLink(response, fileName) {
-    // Doing it this way allows you to name the file
-    var link = document.createElement('a');
-    link.href = window.URL.createObjectURL(response);
-    link.download = fileName;
-    link.click();
   }
 }

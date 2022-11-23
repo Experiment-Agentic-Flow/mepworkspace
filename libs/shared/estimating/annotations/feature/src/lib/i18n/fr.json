@@ -161,7 +161,8 @@
     },
     "errorNotification": {
       "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-    }
+    },
+    "drawing": "Dessin"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

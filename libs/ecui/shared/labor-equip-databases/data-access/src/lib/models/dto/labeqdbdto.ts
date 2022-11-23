@@ -19,14 +19,23 @@ export class MockLabEqDbDto {
     const dbs: LabEqDbDto[] = [];
 
     let db = new LabEqDbDto();
-    db.id = "db123";
-    db.name = "Db 123";
+    db.id = "db1";
+    db.name = "Labor Db 1";
+    db.type = LabEqType.Labor;
     db.lastModified = new Date();
     dbs.push(db);
 
     db = new LabEqDbDto();
-    db.id = "db456";
-    db.name = "Db 456";
+    db.id = "db2";
+    db.name = "Labor Db 2";
+    db.type = LabEqType.Labor;
+    db.lastModified = new Date();
+    dbs.push(db);
+
+    db = new LabEqDbDto();
+    db.id = "db3";
+    db.name = "Equip Db 1";
+    db.type = LabEqType.Equipment;
     db.lastModified = new Date();
     dbs.push(db);
 

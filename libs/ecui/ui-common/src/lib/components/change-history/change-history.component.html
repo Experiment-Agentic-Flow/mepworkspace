@@ -1,4 +1,4 @@
-<div> 
+<div *ngIf="changeHelper"> 
     <twn-tabs #tabsComp> 
         <ng-container *ngFor="let group of changeHelper.groups"> 
             <twn-tab [id]="group.id + '-tab'" tabTitle="{{group.displayName}}" [visible]="group.visible"> 
