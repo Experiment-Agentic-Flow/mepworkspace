@@ -5,6 +5,7 @@ import {
   IBreadcrumbPanelComponent,
   ISearchResultsPanelComponent,
   SearchComponentConfig,
+  IResultFilterPanelComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
@@ -39,6 +40,10 @@ export interface ContentSearchProviderConfig {
     filterComponent?: {
       componentOverride?: Type<ISearchFilterPanelComponent>;
     };
+
+    resultFilterComponent?: {
+      componentOverride?: Type<IResultFilterPanelComponent>;
+    }
 
     breadcrumbComponent?: {
       componentOverride?: Type<IBreadcrumbPanelComponent>;

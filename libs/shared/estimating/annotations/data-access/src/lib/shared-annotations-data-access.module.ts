@@ -8,6 +8,7 @@ import { AnnotationsEffects } from './+state/annotations.effects';
 import { AnnotationsFacade } from './+state/annotations.facade';
 import { AnnotationsService } from './services/annotations.service';
 import { DrawingCompareService } from './services/drawing-compare.service';
+import { MeasurementReportService } from './services/measurement-report.service';
 
 @NgModule({
   imports: [
@@ -15,7 +16,7 @@ import { DrawingCompareService } from './services/drawing-compare.service';
     StoreModule.forFeature(fromAnnotations.ANNOTATIONS_FEATURE_KEY, fromAnnotations.annotationsReducer),
     EffectsModule.forFeature([AnnotationsEffects]),
   ],
-  providers: [AnnotationsFacade, AnnotationsService, DrawingCompareService],
+  providers: [AnnotationsFacade, AnnotationsService, DrawingCompareService, MeasurementReportService],
 })
 export class SharedAnnotationsDataAccessModule {
   static forRoot(config: AnnotationsConfig): ModuleWithProviders<SharedAnnotationsDataAccessModule> {

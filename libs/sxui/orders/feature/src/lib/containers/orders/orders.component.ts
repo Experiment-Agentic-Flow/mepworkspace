@@ -18,8 +18,13 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import {
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+} from '@hcworkspace/sxui/orders/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
@@ -49,7 +54,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   displayBreadcrumb = true;
   order: OrderViewModel;
-  orderStatusIsOrdered: boolean;
+  isOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -62,6 +67,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
 
+  isChangePendingOrder = false;
+  isConfirmOrderEnabled$: Observable<boolean>;
+  confirmOrderButtonDisabledStatus$: Observable<any>;
+  isOrderSaved: boolean;
+
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
@@ -71,8 +81,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private location: Location,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
-    private confirmationDialog: MepConfirmationDialogService,
-    private orderTemplateService: OrderTemplateService,
+    private dialogService: MepDialogService,
+    private orderTemplateService: OrderTemplateService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -137,7 +147,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
+    this.checkConfirmOrderEnabled();
     this.setupSendButtonDisabledStream();
+    this.setupConfirmOrderButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
@@ -168,6 +180,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderLineDeleted() {
+    this.isOrderSaved = false;
     this.hasUnsavedChanges$.next(true);
   }
 
@@ -206,16 +219,32 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
   }
 
+  calculateConfirmOrderButtonStatus(isDigitalOrder: boolean, isConfirmOrderEnabled: boolean) {
+    if (isDigitalOrder && this.isChangePendingOrder && isConfirmOrderEnabled) {
+      return {
+        isDisabled: true,
+        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipConfirmOrder'),
+      };
+    } else {
+      return {
+        isDisabled: false,
+        tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
+      };
+    }
+  }
+
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
-      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-      const dialogRef = this.confirmationDialog.customOkConfirmation(
-        translationKey + 'title',
-        translationKey + 'message',
-        translationKey + 'continue',
-        translationKey + 'cancel'
-      );
-      return dialogRef.afterClosed$;
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.title`),
+        message: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.message`),
+        primaryButtonText: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.continue`),
+        secondaryButtonText: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.cancel`),
+      });
+
+      const result = this.dialogService.customDialog(dialogOptions);
+
+      return result.afterClosed$;
     }
 
     return of(true);
@@ -243,7 +272,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultCustomHtmlToolbarItem,
         id: 'back-to-previous-page',
         location: 'before',
-        htmlTemplateRef: this.backToPreviousPage
+        htmlTemplateRef: this.backToPreviousPage,
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -273,16 +302,50 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
       {
+        ...defaultCustomButtonToolbarItem,
+        templateCssClass: 'theme-button-outline',
+        id: 'cancel-order-button',
+        text: this.translocoService.translateObject('orders.cancelOrder'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              !(order.status === OrderStatusEnum.Resubmitted || order.status === OrderStatusEnum.ChangesPending)
+          )
+        ),
+      },
+      {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
-        itemClicked: () => this.saveOrder$.next(),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
+          )
+        ),
+        itemClicked: () => {
+          if (this.order.status !== OrderStatusEnum.Draft) {
+            this.orderDetailsComponent.submit();
+          }
+          this.saveOrder$.next();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'send-order-button',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status === OrderStatusEnum.Resubmitted ||
+              order.status === OrderStatusEnum.ChangesPending ||  order.status === OrderStatusEnum.Submitted))
+          )
+        ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
@@ -290,31 +353,45 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.sendOrder$.next();
         },
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'confirm-order-button',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status === OrderStatusEnum.ChangesPending))
+        ),
+        disableItem$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          this.ordersFacade.confirmOrderSuccess();
+          this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
+        },
+      },
     ] as MEPToolbarItem[];
   }
 
   private showZeroQuantityItemsErrorDialog() {
     const confirmationKey = 'orders.zeroQtyItemsDialog';
-    this.confirmationDialog.customOkConfirmation(
-      `${confirmationKey}.title`,
-      `${confirmationKey}.message`,
-      `${confirmationKey}.ok`
-    );
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${confirmationKey}.title`),
+      message: this.translocoService.translate(`${confirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${confirmationKey}.ok`),
+    });
+    this.dialogService.customDialog(dialogOptions);
   }
 
   private confirmDeleteOrder() {
     const deleteOrderConfirmationKey = 'orders.deleteOrderConfirmation';
-    const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
-    const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
-    const confirmationDialogContinue = `${deleteOrderConfirmationKey}.continue`;
-    const confirmationDialogCancel = `${deleteOrderConfirmationKey}.cancel`;
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${deleteOrderConfirmationKey}.title`),
+      message: this.translocoService.translate(`${deleteOrderConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.cancel`),
+    });
 
-    const result = this.confirmationDialog.customOkConfirmation(
-      confirmationDialogTitle,
-      confirmationDialogMessage,
-      confirmationDialogContinue,
-      confirmationDialogCancel
-    );
+    const result = this.dialogService.customDialog(dialogOptions);
 
     result.afterClosed$
       .pipe(
@@ -404,6 +481,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
+      this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
       this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
     });
@@ -418,7 +496,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
+          this.order.status !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),
@@ -464,18 +544,51 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     );
   }
 
+  private setupConfirmOrderButtonDisabledStream() {
+    this.confirmOrderButtonDisabledStatus$ = combineLatest([
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
+      this.isConfirmOrderEnabled$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isDigitalOrder, isConfirmOrderEnabled]) =>
+        this.calculateConfirmOrderButtonStatus(isDigitalOrder, isConfirmOrderEnabled)
+      )
+    );
+  }
+
   private checkOrderStatus(order: OrderViewModel) {
-    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isOrdered = order.status === OrderStatusEnum.Ordered;
+    this.isChangePendingOrder = order.status === OrderStatusEnum.ChangesPending;
   }
 
   onSyncOrderValidationChanged(event) {
-    if(event) {
+    if (event) {
       this.orderItemsComponent.syncOrder();
     }
   }
 
-  onSyncOrder() {
+  onSynOrderButtonClicked() {
     this.orderDetailsComponent.submitSyncRequest();
+  }
+
+  checkConfirmOrderEnabled() {
+    this.isConfirmOrderEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && order.status === OrderStatusEnum.ChangesPending)
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+  }
+
+  private isOrderLineWithChangesNeeded(orderLine: OrderLineViewModel): boolean {
+    return (
+      (orderLine.supplierPrice !== orderLine.totalPrice || orderLine.supplierQuantity !== orderLine.quantity) &&
+      orderLine.supplierQuantity > 0
+    );
   }
 
   ngOnDestroy(): void {

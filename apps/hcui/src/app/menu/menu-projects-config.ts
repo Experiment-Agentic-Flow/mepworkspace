@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { MenuDefinition } from './menu-definition';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 

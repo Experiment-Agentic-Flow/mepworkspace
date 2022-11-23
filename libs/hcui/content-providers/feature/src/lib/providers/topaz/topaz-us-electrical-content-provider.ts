@@ -5,7 +5,10 @@ import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import {
+  TopazSearchAdapter,
+  TopazSearchService,
+} from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
@@ -116,7 +119,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
         allowSorting: true,
       },
       {
-        dataField: 'pricePerUnit',
+        dataField: isPriceLabourUnitEnabled ? 'priceQuantity' : 'pricePerUnit',
         caption: this.translocoService.translate(
           `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
         ),

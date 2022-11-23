@@ -61,32 +61,32 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrderFailure.type).toEqual('[Orders] Load Order Failure');
   });
 
-  it('should return load orders action', () => {
-    expect(OrdersActions.loadOrders.type).toEqual('[Orders] Load Orders');
+  it('should return load order summaries action', () => {
+    expect(OrdersActions.loadOrderSummaries.type).toEqual('[Orders] Load Order Summaries');
   })
 
-  it('should return load orders success action', () => {
-    expect(OrdersActions.loadOrdersSuccess.type).toEqual('[Orders] Load Orders Success');
+  it('should return load order summaries success action', () => {
+    expect(OrdersActions.loadOrderSummariesSuccess.type).toEqual('[Orders] Load Order Summaries Success');
   });
 
-  it('should return load orders failure action', () => {
-    expect(OrdersActions.loadOrdersFailure.type).toEqual('[Orders] Load Orders Failure');
+  it('should return load order summaries failure action', () => {
+    expect(OrdersActions.loadOrderSummariesFailure.type).toEqual('[Orders] Load Order Summaries Failure');
   });
 
   it('should return load orders by order ids action', () => {
     expect(OrdersActions.loadOrdersByOrderIds.type).toEqual('[Orders] Load Orders By Order Ids');
   });
 
-  it('should return load orders by projectId action', () => {
-    expect(OrdersActions.loadOrdersByProjectId.type).toEqual('[Orders] Load Orders By ProjectId');
+  it('should return load order summaries by projectId action', () => {
+    expect(OrdersActions.loadOrderSummariesByProjectId.type).toEqual('[Orders] Load Order Summaries By ProjectId');
   });
 
-  it('should return load orders by projectId success action', () => {
-    expect(OrdersActions.loadOrdersByProjectIdSuccess.type).toEqual('[Orders] Load Orders By ProjectId Success');
+  it('should return load order summaries by projectId success action', () => {
+    expect(OrdersActions.loadOrderSummariesByProjectIdSuccess.type).toEqual('[Orders] Load Order Summaries By ProjectId Success');
   });
 
-  it('should return load orders by projectId failure action', () => {
-    expect(OrdersActions.loadOrdersByProjectIdFailure.type).toEqual('[Orders] Load Orders By ProjectId Failure');
+  it('should return load order summaries by projectId failure action', () => {
+    expect(OrdersActions.loadOrderSummariesByProjectIdFailure.type).toEqual('[Orders] Load Order Summaries By ProjectId Failure');
   });
 
   it('should return order selected action', () => {
@@ -111,5 +111,13 @@ describe('Orders Actions', () => {
 
   it('should return order line recalculation failure action', () => {
     expect(OrdersActions.orderLineRecalculateFailure.type).toEqual('[Orders] Order Line Recalculation Failure');
+  });
+
+  it('should return set order lines resolution action', () => {
+    expect(OrdersActions.setOrderLinesResolution.type).toEqual('[Orders] Set Order Lines Resolution');
+  });
+
+  it('should return Confirm Order Success action', () => {
+    expect(OrdersActions.confirmOrderSuccess.type).toEqual('[Orders] Confirm Order Success');
   });
 });

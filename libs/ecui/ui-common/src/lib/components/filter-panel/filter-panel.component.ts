@@ -113,7 +113,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => updateConditionTexts(this.translation));
 
-    // Received after language changes, # of languages, e.g. de then en-US after switching to nl from en (in AppComp)
+    // Received after language changes, # of languages, e.g. nl then en-US after switching to nl from en (in AppComp)
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))

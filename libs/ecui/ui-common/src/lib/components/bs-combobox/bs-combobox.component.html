@@ -7,11 +7,10 @@
                 [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
                 [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
                 [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
-                (focus)="onFocus($event)" (mousewheel)="$event.stopPropagation();">
+                (focus)="onFocus($event)" (mousewheel)="$event.stopPropagation();" (keydown)="onInputKeyDown($event)">
                 <div class="centerVertical">
                     <!-- Left icon if given -->
-                    <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass">
-                    </mat-icon>
+                    <img *ngIf="leftIcon" src="{{'../assets/images/' + leftIcon}}" class="svg-size" [ngClass]="leftIconClass"/>
                     <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
 
                     <!-- Text -->
@@ -47,8 +46,7 @@
 
                     <!-- Right icon -->
                     <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''" >
-                        <mat-icon *ngIf="isSvgIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
-                        </mat-icon>
+                        <img *ngIf="isSvgIcon" src="{{'../assets/images/' + icon}}" [style.width]="iconSize" [style.height]="iconSize"/>
                         <div *ngIf="!isSvgIcon" [style.font-size]="iconSize" class="centerVertical">
                             <i [ngClass]="'ticons ticons-' + icon"></i>
                         </div>
@@ -93,7 +91,7 @@
                             {{item.text}}
                             <span *ngIf="item?.childList?.length > 0">:</span>
                             <span *ngIf="isHierarchyAvailable && item?.childList?.length <= 0" class="flexColumnStatic" style="height: 20px; width: 25px;">
-                                <mat-icon [hidden]="item != selectedItem" svgIcon="wizard:tickmark" class="dropdown-selectedTick"></mat-icon>
+                                <img [hidden]="item != selectedItem" src="assets/images/wizard-tick-icon.svg" class="dropdown-selectedTick"/>
                             </span>
                         </a>
                     </ng-container>
@@ -117,8 +115,8 @@
                                         <i [ngClass]="'ticons ticons-library_books'"></i>
                                     </div>{{child.text}}
                                     <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                                        <mat-icon [hidden]="child != childSelectedItem" svgIcon="wizard:tickmark"
-                                            class="dropdown-selectedTick"></mat-icon>
+                                        <img [hidden]="child != childSelectedItem" src="assets/images/wizard-tick-icon.svg"
+                                            class="dropdown-selectedTick"/>
                                     </span>
                                 </a>
                             </ng-container>

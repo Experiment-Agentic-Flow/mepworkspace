@@ -12,7 +12,7 @@
       <!-- <div class="d-flex align-items-center" style="margin-top: 15px;">
       </div> -->
     <!-- </div> -->
-    <div *ngIf="keyQuantityTypesLoaded" class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" >
+    <div *ngIf="keyQuantityTypesLoaded" class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
       <twineworkspace-table
         id="keyquantitytype-table"
         [emptyStateData]="emptyStateData"
@@ -20,7 +20,7 @@
         buttonText="+ {{ tl('addButton') }}"
         [columnInfos]="keyQuantityTypeColumnInfos"
         [rowCollection]="allKeyQuantityTypes"
-        [textInputFieldName]="'name'"
+        [textInputFieldNames]="['name']"
         [moreMenuItems]= "moreMenuItems"        
         (onMoreMenuItem)="invokeCommandOnRow($event)"
         [moreMenuAsToolbarButtons]="true"
@@ -35,7 +35,7 @@
         (nonRowClick)="onNonRowClick()"
         (textEditChanged)="onTextEditChanged($event)"
         iconSize="120px"
-        leftIcon="common:emptystatevariableandmember"
+        leftIcon="empty-variable-member.svg"
         [validateInputField]="validateInputField"
         [initialSortFieldName]="initialSortFieldName"
         [findState]="findState"

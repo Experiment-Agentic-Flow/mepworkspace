@@ -8,7 +8,7 @@ import { CreateAlertViewModel } from '../models/create-alert-view-model';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { ResponseModel } from '../models/responses/response-model';
 
 describe('AlertsService', () => {
   @Injectable()

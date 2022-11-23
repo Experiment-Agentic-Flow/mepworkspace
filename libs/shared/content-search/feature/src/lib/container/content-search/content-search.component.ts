@@ -3,6 +3,8 @@ import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
+  ResultFilterEffects,
+  ResultFilterFacade,
   ScopedStore,
   ScopeService,
   SearchEffects,
@@ -29,16 +31,18 @@ import { ContentSearchEventKeys } from '../../models/events/content-search-event
     SearchProviderFacade,
     SearchFilterEffects,
     SearchEffects,
+    ResultFilterFacade,
+    ResultFilterEffects
   ],
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
   @Output() searchReady = new EventEmitter<any>();
-  @Input() scopeRegistrationDelay = 0;
 
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
+  isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
 
   constructor(
@@ -47,37 +51,35 @@ export class ContentSearchComponent implements OnInit {
     private scopeService: ScopeService,
     private searchEffects: SearchEffects,
     private filterEffects: SearchFilterEffects,
-    searchFilterFacade: SearchFilterFacade,
+    private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
-    private searchFacade: SearchFacade
+    private searchFacade: SearchFacade,
+    private resultFilterFacade: ResultFilterFacade,
+    private resultFilterEffects: ResultFilterEffects
   ) {
-    this.showSearchPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
+    this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
     );
 
-    this.showFilterPanel$ = searchProviderFacade.selectedSearchProvider$.pipe(
+    this.showFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showBreadcrumb$ = searchFilterFacade.selectedFilterCategories$.pipe(
+    this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
       withLatestFrom(this.showFilterPanel$),
       map(
         ([selectedFilters, showFilterPanel]) =>
           selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
       )
     );
+
+    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
   }
 
   ngOnInit() {
-    // The timeout below is to defer the registration of the effects which is a fairly expensive and therefore
-    // blocking synchronous action. By deferring it we can continue unblocked and render the view.
-    // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
-    // to be maintained. https://jira.trimble.tools/browse/HON-11344
-    setTimeout(() => {
-      this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects]);
-      this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
-      this.isFeatureScopeAdded = true;
-    }, this.scopeRegistrationDelay);
+    this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
+    this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
+    this.isFeatureScopeAdded = true;
   }
 
   ngAfterViewInit() {
@@ -85,9 +87,13 @@ export class ContentSearchComponent implements OnInit {
     this.searchReady.emit(this.options);
   }
 
-  onActionClicked = (e: { actionKey: string; args: any }) => {
-    this.eventPublisherService.publishEvent(e.actionKey, e.args);
-  };
+  onAddItem() {
+    this.publishAddSearchItem();
+  }
+
+  onCreateItem() {
+    this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.createNewItem, null);
+  }
 
   onItemSelected = (e: { actionKey: string; args: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.args);

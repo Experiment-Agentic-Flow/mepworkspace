@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
+import * as cloneDeep from 'lodash/cloneDeep';
 
 import {
   ApplicationSettingsConfig,
@@ -89,11 +90,12 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
-      this.applicationSettingsModel.industry = applicationSettings.industry;
-      this.applicationSettingsModel.region = applicationSettings.region;
-      this.applicationSettingsModel.selectedIndustries = applicationSettings.selectedIndustries || [];
-      this.isRegionSaved = !!applicationSettings.region;
-      this.isIndustrySaved = !!applicationSettings.industry;
+      const appSettings = cloneDeep(applicationSettings);
+      this.applicationSettingsModel.industry = appSettings.industry;
+      this.applicationSettingsModel.region = appSettings.region;
+      this.applicationSettingsModel.selectedIndustries = appSettings.selectedIndustries || [];
+      this.isRegionSaved = !!appSettings.region;
+      this.isIndustrySaved = !!appSettings.industry;
     });
 
     if (
