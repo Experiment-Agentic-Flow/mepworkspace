@@ -42,7 +42,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
-  @Input() orderWasSaved: boolean;
+  @Input() isOrderSaved: boolean;
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
@@ -384,7 +384,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteLastOrderItem(orderLineId: string) {
-    if(this.orderWasSaved === true) {
+    if(this.isOrderSaved === true) {
       this.ordersFacade.deleteOrderLine(orderLineId);
       this.ordersFacade.saveOrder(this.order);
 
