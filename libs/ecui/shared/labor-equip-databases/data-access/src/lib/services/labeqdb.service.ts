@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType, MockLabEqDbDto } from '../models/dto/labeqdbdto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
@@ -19,6 +19,7 @@ export class LabEqDbService extends CrudService {
   }
 
   getAllLabEqDbs(labEqType: LabEqType): Observable<LabEqDbDto[]> {
+    return of(MockLabEqDbDto.getMockDbs().filter(item => item.type === labEqType));
     const requestTarget = (labEqType == LabEqType.Labor ? "labor" : "equipment");
     return this.getRequest<LabEqDbDto[]>(requestTarget);
   }

@@ -5,7 +5,6 @@ import { Component, Input } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
-import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
 import {
   UiCommonModule,
@@ -165,7 +164,6 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         UiCommonModule,
         HttpClientModule,
         FeatureToggleModule,

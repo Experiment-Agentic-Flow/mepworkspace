@@ -47,15 +47,15 @@
   "false": "nl - False",
   "emptyArray": "nl - (None)",
   "copyOf": "nl - Copy of [[name]]",
-  "copyCountOf": "nl - Copy [[count]] of [[name]]",  
+  "copyCountOf": "nl - Copy [[count]] of [[name]]",
   "loadingProgressText": "nl - Loading...",
   "deleteButton": "nl - Delete",
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "browse": "nl - Browse",
-  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to Display",
-  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",       
+  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -131,7 +131,7 @@
       "codePlaceholder": "Code opgeven",
       "descriptionPlaceholder": "Beschrijving toevoegen",
       "unitPlaceholder": "nl - Optional Unit",
-      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",      
+      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",
       "addSuccess": "WBS-object is toegevoegd.",
       "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
       "level": "NIVEAU"
@@ -215,11 +215,11 @@
       "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
-        "keyQuantityTable": "nl - Key Quantity Type Table",        
+        "keyQuantityTable": "nl - Key Quantity Type Table",
         "wbsTable": "Werkverdelingsstructuren (WBS)",
         "unitsTable": "Eenhedentabel",
         "costTypes": "Kostentypen",
-        "keyQuantityTypes": "nl - Key Quantity Types",        
+        "keyQuantityTypes": "nl - Key Quantity Types",
         "units": "Eenheden",
         "formulas": "nl - Formulas",
         "formulasTable": "nl - Formulas Table"
@@ -259,7 +259,7 @@
       "keyQuantityType": "nl - Key Quantity Type",
       "dateModified": "nl - Date Modified"
     }
-  },  
+  },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - System-Level Tables",
@@ -402,7 +402,7 @@
     "fieldMustBeCtrlCharFree": "Dit veld mag geen tekens bevatten zoals Tab, CarriageReturn, NewLine, enz.",
     "charNotAllowedUnit": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -./^*&apos;&quot;@#$%&amp;[] bevatten",
     "nameAlreadyExists": "Deze naam wordt al gebruikt door een andere {{assetType}}",
-    "nameAlreadyExists2": "Deze naam wordt al gebruikt",    
+    "nameAlreadyExists2": "Deze naam wordt al gebruikt",
     "fieldIsRequired": "Dit veld is vereist",
     "chipNameCannotBeBlank": "Naam mag niet blanco zijn",
     "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
@@ -1219,7 +1219,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
       "takeoffUnit": "nl - Takeoff Unit",
-      "keyQuantityType": "nl - Key Quantity Type",      
+      "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "description": "nl - Description",
       "code": "nl - Code",
@@ -1231,7 +1231,7 @@
       "costItem_labor_labeqDatabase": "nl - [[costTypeName]] [[displayNameLabEqDatabase]]",
       "costItem_labor_labeqRateTable": "nl - [[costTypeName]] [[displayNameLabEqRateTable]]",
       "costItem_labor_labeqRateTableColumn": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumn]]",
-      "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",      
+      "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "nl - [[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1447,7 +1447,8 @@
     "editDrawingName": "nl - Failed to update the drawing name to ",
     "physicalDrawing": "nl - Physical Drawing",
     "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
-    "drawingExportError": "nl - The drawing could not be downloaded. Please try again."
+    "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "nl - The drawing has been successfully downloaded."
   },
   "takeoff": {
     "title": "nl - Takeoff",
@@ -1635,7 +1636,9 @@
       "default": "nl - Set As Default View",
       "rename": "nl - Change View Name",
       "duplicate": "nl - Duplicate View",
-      "delete": "nl - Delete View"
+      "delete": "nl - Delete View",
+      "pin": "nl - Pin this view",
+      "unPin": "nl - Unpin this view"
     },
 
     "viewPopup": {
@@ -1760,7 +1763,7 @@
     },
     "legend": {
       "show": "nl - Activate Drawing Legend",
-      "hide": "nl - Deactivate Drawing Legend",  
+      "hide": "nl - Deactivate Drawing Legend",
       "header": {
         "style": "nl - Style",
         "quantity":"nl - Quantity",
@@ -1768,9 +1771,9 @@
         "type":"nl - Type",
         "estimator":"nl - Estimator"
       },
-      "itemCount" :"nl - Count",  
-      "itemLength":"nl - Length" 
-    }    
+      "itemCount" :"nl - Count",
+      "itemLength":"nl - Length"
+    }
   },
   "leftNavigation": {
     "drawings": "nl - Drawings",
@@ -1814,26 +1817,83 @@
       "cancelButton": "nl - Cancel"
     }
   },
+  "labeq": {
+    "databases": {
+      "title": "nl - Databases",
+      "titleForCreate": "nl - Create New Database",
+      "titleForEdit": "nl - Edit Database"
+    },
+    "rateTables": {
+      "title": "nl - Rate Tables",
+      "titleForCreate": "nl - Create New Rate Table",
+      "titleForEdit": "nl - Edit Rate Table"
+    },
+    "blends": {
+        "title": "nl - Blends",
+        "titleForCreate": "nl - Create New Blend",
+        "titleForEdit": "nl - Edit Blend"
+    },
+    "crews": {
+        "title": "nl - Crews",
+        "titleForCreate": "nl - Create New Crew",
+        "titleForEdit": "nl - Edit Crew"
+    },
+    "trades": {
+        "title": "nl - Trades",
+        "titleForCreate": "nl - Create New Trade",
+        "titleForEdit": "nl - Edit Trade"
+    }
+  },
   "labeqdbs": {
-    "title": "nl - Labor Databases"
+    "title": "nl - Labor Databases",
+    "nameLabel": "nl - Database Name",
+    "createSuccessMessage": "nl - Labor Database successfully created",
+    "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed."
   },
   "labeqdbtables": {
-    "title": "nl - Labor Database Tables"
+    "title": "nl - Labor Database Tables",
+    "nameLabel": "nl - Name",
+    "enterNamePlaceholder": "nl - Enter a Database name",      
+    "toggleCards": "nl - Show Tables"    
   },
   "labeqratetable": {
     "panelToolbar": {
       "info": {
         "itemCaption": "nl - Rate Table Info",
         "panelTitle": "nl - Rate Table  Info"
-      }, "tradeList": {
+      }, 
+      "tradeList": {
         "itemCaption": "nl - Trades",
         "panelTitle": "nl - Trades"
-      }
+      }, 
+      "pieceList": {
+        "itemCaption": "nl - Equipment",
+        "panelTitle": "nl - Equipment"
+      }, 
+      "baseRate": {
+          "itemCaption": "nl - Base Rate",
+          "panelTitle": "nl - Base Rate"
+        }
+      },
+    "fieldNames": {
+      "tradeCode": "nl - Trade Code",
+      "tradeName": "nl - Trade Name",
+      "pieceCode": "nl - Equipment Code",
+      "pieceName": "nl - Equipment Name",
+      "totalHourly": "nl - Total Hourly",
+      "totalWeekly": "nl - Total Weekly",
+      "totalMonthly": "nl - Total Monthly"
     },
+    "addBaseRateColumnButton": "nl - Add Base Rate",
+    "addCustomRateColumnButton": "nl - Add Custom Rate",
+    "enterNamePlaceholder": "nl - Enter a Rate Table name",       
     "rateTableNameLabel": "nl - Rate Table Name",
+    "baseRateNameLabel":  "Base Rate Name",
     "allTrades": "nl - All Trades",
+    "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
   },
+
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
@@ -1844,6 +1904,8 @@
     "itemDetails": "nl - Item Details",
     "item": "nl - Item",
     "itemPlaceholder": "nl - Choose",
-    "itemPickerMessage": "nl - No Estimate Item chosen !"
+    "itemPickerMessage": "nl - No Estimate Item chosen !",
+    "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
+    "cantLinkAnnotationDescription": "nl - Invalid annotation choosen to link variable"
   }
 }

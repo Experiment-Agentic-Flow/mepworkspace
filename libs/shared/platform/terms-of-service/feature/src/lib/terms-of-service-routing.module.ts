@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { TermsOfServiceResolverService } from './services/terms-of-service-resolver.service';
@@ -22,7 +22,7 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
 ];

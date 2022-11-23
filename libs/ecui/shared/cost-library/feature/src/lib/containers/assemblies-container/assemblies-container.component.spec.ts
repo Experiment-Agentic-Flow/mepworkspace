@@ -1,7 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // tslint:disable-next-line: nx-enforce-module-boundaries
@@ -65,7 +64,6 @@ describe('AssembliesContainerComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         FormsModule,
-        MatIconModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         UiCommonModule

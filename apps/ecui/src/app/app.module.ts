@@ -12,12 +12,6 @@ import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
 import { TwinePersistModule } from '@hcworkspace/ecui/twine-persist';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
-// TODO: Add app to paths in tsconfig
-import { CommonSvgIconCollection } from '../assets/images/CommonSvgIconCollection';
-import { NavigationSvgIconCollection } from '../assets/images/NavigationSvgIconCollection';
-import { WizardSvgIconCollection } from '../assets/images/WizardSvgIconCollection';
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 import { UiCommonModule, StateService as EcuiUiCommonStateServiceInterface } from '@hcworkspace/ecui/ui-common';
@@ -122,8 +116,8 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 
@@ -312,7 +306,6 @@ const env = browserWindow['__environment'] || {};
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    MatIconModule,
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
@@ -361,8 +354,8 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
-    SharedNavigationDataAccessModule,
-    SharedNavigationFeatureModule,
+    SharedApplicationShellDataAccessModule,
+    SharedApplicationShellFeatureModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
@@ -383,10 +376,7 @@ const env = browserWindow['__environment'] || {};
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor(sanitizer: DomSanitizer, iconRegistry: MatIconRegistry, service: TranslocoService) {
-    CommonSvgIconCollection.register(iconRegistry, sanitizer);
-    NavigationSvgIconCollection.register(iconRegistry, sanitizer);
-    WizardSvgIconCollection.register(iconRegistry, sanitizer);
+  constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();
     switch (cultureLanguage) {
       case 'en-US':

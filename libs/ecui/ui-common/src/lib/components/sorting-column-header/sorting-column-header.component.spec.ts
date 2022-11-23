@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
@@ -23,7 +22,6 @@ describe('SortingColumnHeaderComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
         FormsModule,
-        MatIconModule,
         UiCommonModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
