@@ -339,4 +339,8 @@ export class AnnotationsFacade {
       this.saveAnnotationGroups(annotationGroups);
     }
   }
+
+  getMeasurementReportData(estimateId: string, estimateName: string) {
+    this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName));
+  }
 }

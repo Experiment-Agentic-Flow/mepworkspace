@@ -18,7 +18,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { UiCommonModule, TextInputComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -48,7 +47,7 @@ describe('WbsSettingsLevelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule,MatIconTestingModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
+      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,

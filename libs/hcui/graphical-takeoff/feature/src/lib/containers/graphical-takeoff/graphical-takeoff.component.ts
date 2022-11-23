@@ -7,7 +7,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import {

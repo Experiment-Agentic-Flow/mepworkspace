@@ -37,7 +37,7 @@ Scenario: Draw a dimension annotation with active polar mode using default layer
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator activates polar mode then draws a dimension annotation on default layer with default style
   And the estimator selects the dimension annotation drawn with polar active
-  Then the estimator validates the dimension annotation drawn wit hpolar mode on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure> 
+  Then the estimator validates the dimension annotation drawn with polar mode on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 

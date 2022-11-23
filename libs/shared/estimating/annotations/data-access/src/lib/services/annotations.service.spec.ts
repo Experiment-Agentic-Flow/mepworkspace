@@ -368,26 +368,4 @@ describe('AnnotationsService', () => {
       expect(req.request.method).toEqual('GET');
     });
   });
-
-  describe('getMeasurementReportData', () => {
-    it('should call the measurement report service to get the measurement report', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      const uri = 'http://measurement.report.service/measurementreport';
-      config.measurementReportURI = uri;
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const drawingId = 'estimateId';
-      const body = {
-        drawingId: drawingId,
-      };
-
-      subject.getMeasurementReportData(drawingId).subscribe();
-
-      const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(body);
-    });
-  });
 });

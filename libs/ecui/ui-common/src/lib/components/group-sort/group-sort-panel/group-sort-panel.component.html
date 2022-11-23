@@ -4,8 +4,8 @@
       <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" title="{{tl('addGroupSort')}}" tabindex="0"
         (click)="addNewSortRow()" click-on-enter-or-space>
         <div id="add-sort-group" class="row align-items-center">
-          <mat-icon id="grouping-mat-icon" svgIcon="common:grouping" class="col-auto"
-          style="line-height: inherit !important;"></mat-icon>
+          <img id="grouping-mat-icon" src="assets/images/grouping.svg" class="col-auto"
+          style="line-height: inherit !important;"/>
           <span style="font-size: 12px; padding-left: 5px;"
             class="col-auto">{{tl('addGroupSort')}}</span>
         </div>
@@ -14,8 +14,7 @@
     <ng-template #noSortGroupApplied>
       <div class="row align-items-center" style="height: 165px; border-top: 1px solid #d0cfcf; margin-top: 20px;">
         <div id="no-sort-applied-icon" class="col-auto" id="no-items-selected-icon">
-          <mat-icon svgIcon="common:emptystateitem" inline="true" style="margin-right: 5px; width: 105px; height: 80px">
-          </mat-icon>
+          <img src="assets/images/common-empty-state-item.svg" style="margin-right: 5px; width: 105px; height: 80px"/>
         </div>
         <div id="no-items-selected-text" class="col m-2">
           <div id="no-sort-applied" class="row no-group-sort mb-1" style="font-size: 16px; line-height: 20px;">

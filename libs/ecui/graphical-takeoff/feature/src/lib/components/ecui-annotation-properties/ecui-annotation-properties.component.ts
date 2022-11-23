@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
@@ -31,6 +31,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
+  @Output() isInvalidLink = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject();
   isOpen = false;
@@ -49,6 +50,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   parentTabId: string;
   estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
+  showLoader = false;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
   showAnnotationDetails = false;
@@ -153,6 +155,9 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       if(value.event === "emptyItemSelected"){
         this.onEmptyEstimateItemSelected(value);
       }
+      if(value.event === "estimateAddedSuccessfully"){
+        this.showLoader = false;
+      }
     });
     
     let isEmptyEstimateItemSelected = JSON.parse(localStorage.getItem("emptyItemSelected"));
@@ -231,6 +236,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   addEstimateItem() {
     this.showItemPicker = false;
     this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
+    this.showLoader = true;
   }
 
   onEmptyEstimateItemSelected(value?: Message){
@@ -247,8 +253,13 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       this.parentTabId = value.senderId;
     }
     else{
+      // TODO: Fix - you canot just pass around a whole estimate as JSON!
       this.estimate = JSON.parse(localStorage.getItem("estimate"));
       this.parentTabId = localStorage.getItem("parentTabId");
     }
+  }
+
+  setInvalidLink(isInvalid: boolean) {
+    this.isInvalidLink.emit(isInvalid);
   }
 }

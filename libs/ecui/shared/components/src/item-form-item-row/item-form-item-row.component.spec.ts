@@ -6,7 +6,6 @@ import { Formula } from '@hcworkspace/ecui/twine-persist';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
@@ -57,7 +56,6 @@ describe(ItemFormItemRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
       imports: [
-        MatIconModule,
         FormsModule,
         UiCommonModule,
         HttpClientTestingModule,
@@ -628,8 +626,8 @@ describe(ItemFormItemRowComponent.name, () => {
     const costItem = new CostItem();
     costItem.unit = 'sqft';
     costItem.costType = new CostType();
+    costItem.unitCost = 0;
 
-    component.itemRow.item.costItemsByCode = {"labor": costItem}
     component['valueChanged']('1', 'costItemsByCode.labor.unit', DataType.String, 'cm');
 
   });

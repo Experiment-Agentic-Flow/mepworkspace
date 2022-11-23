@@ -1,4 +1,4 @@
-import { NavigationConfig } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationConfig } from '@hcworkspace/shared/application/shell/data-access';
 import { environment } from '../../environments/environment';
 
 export const navigationConfig: NavigationConfig = {

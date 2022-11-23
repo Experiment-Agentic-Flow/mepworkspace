@@ -60,6 +60,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -273,6 +274,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       updateCounts: jasmine.createSpy('updateCounts') as any,
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
+      selectedEstimate$: of(),
     } as StateService;
 
     canvasStateService = <any>{
@@ -358,9 +360,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    annotationsService = <any>{
-      getMeasurementReportData() {}
-    }
+    annotationsService = MockService(AnnotationsService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -1423,12 +1423,38 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+        component.filteredAnnotationGroups = [];
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
-        const fakeBlob = new Blob(['TestData'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        fakeBlob['lastModifiedDate'] = '';
-        fakeBlob['name'] = 'filename';
-
-        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
@@ -1436,42 +1462,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('fileName');
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
+        expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it('should show success toaster when requesting the measurement summary and there are no errors', () => {
-        const fakeBlob = new Blob(['TestData'], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        });
-        fakeBlob['lastModifiedDate'] = '';
-        fakeBlob['name'] = 'filename';
-
-        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(
-          of(<Blob>fakeBlob)
-        );
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.measurementSummary,
+      it('should set the selected estimate on ngOnInit', () => {
+        const estimate: Estimate = <any>{
+          id: 'id',
+          name: 'estimateName',
         };
-
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.completeMsg');
-      });
-
-      it('should show error toast when requesting measurement summary and service throws an error', () => {
-        const getMeasurementReportDataSpy = spyOn(annotationsService, 'getMeasurementReportData').and.returnValue(throwError(null));
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.measurementSummary,
-        };
-
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(getMeasurementReportDataSpy).toHaveBeenCalledTimes(1);
-        expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotations.measurementSummary.toast.errorNotification');
+        
+        stateService.selectedEstimate$ = of(estimate);
+        component.selectedEstimateName = null;
+        component.ngOnInit();
+        fixture.detectChanges();
+        expect(component.selectedEstimateName).toEqual('estimateName');
       });
 
       describe('toggleAddersAndElevations command', () => {
