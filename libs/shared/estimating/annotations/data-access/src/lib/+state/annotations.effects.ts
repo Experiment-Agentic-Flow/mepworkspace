@@ -1,11 +1,4 @@
 import { Injectable } from '@angular/core';
-import {
-  AnnotationGroup,
-  AnnotationPropertiesToUpdate,
-  MultiPageRunProperties,
-  TakeOffIdsByDrawingIdAndMultiPageId,
-  UnlinkTakeoffId,
-} from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
@@ -13,14 +6,20 @@ import {
   COMMAND,
   linePatternMap,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import {
+  AnnotationGroup,
+  AnnotationPropertiesToUpdate,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -453,6 +452,7 @@ export class AnnotationsEffects {
       })
     )
   );
+
   annotationNoteTextChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.annotationNoteTextChanged),
@@ -650,41 +650,6 @@ export class AnnotationsEffects {
         const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  setSelectedAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.setSelectedAnnotation),
-      withLatestFrom(
-        this.annotationsFacade.selectedAnnotationGroup$,
-        this.annotationsFacade.isMultiPageRunAnnotationSelected$
-      ),
-      filter(([action, selectedAnnotationGroup, isMultiPageRun]) => isMultiPageRun && selectedAnnotationGroup !== null),
-      concatMap(([action, selectedAnnotationGroup, isMultiPageRun]) => {
-        return of(
-          AnnotationActions.loadMultiPageRunProperties(
-            selectedAnnotationGroup.estimateId,
-            selectedAnnotationGroup.multiPageId
-          )
-        );
-      })
-    )
-  );
-
-  loadMultiPageRunAnnotationProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.loadMultiPageRunProperties),
-      concatMap((action) => {
-        return this.annotationsService.getMultiPageRunProperties(action.estimateId, action.multiPageId).pipe(
-          map((multiPageRunProperties: MultiPageRunProperties) => {
-            return AnnotationActions.loadMultiPageRunPropertiesSuccess(multiPageRunProperties);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.loadMultiPageRunPropertiesError());
-          })
-        );
       })
     )
   );
