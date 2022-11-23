@@ -236,7 +236,7 @@ const getIsEstimatingFilteringEnabled = createSelector(
   (state) => state.isEstimatingFilteringEnabled
 );
 
-const getShowMeasurementReportData = createSelector(getAnnotationsState, (state) => state.showMeasurementReportData);
+const getShowMeasurementReportData = createSelector(getAnnotationsState, (state) => state.showMeasurementReportSpinner);
 
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (

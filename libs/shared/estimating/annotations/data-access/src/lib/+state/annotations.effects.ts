@@ -888,17 +888,20 @@ export class AnnotationsEffects {
       concatMap((action) => {
         return this.measurementReportService.getMeasurementReportData(action.estimateId).pipe(
           map((data: any) => {
-            this.downloadBlob(data, action.estimateName),
+            this.downloadBlob(data, action.estimateName);
+
             this.toastService.success(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
               'success'
             );
+            AnnotationActions.toggleMeasurementReportData(false);
             return AnnotationActions.getMeasurementReportDataSuccess();
           }),
           catchError((_) => {
             this.toastService.error(
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
             );
+            AnnotationActions.toggleMeasurementReportData(false);
             return of(AnnotationActions.getMeasurementReportDataError());
           })
         );
