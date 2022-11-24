@@ -15,7 +15,7 @@ import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
   WbsNodesResolverService,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import {
   BreadcrumbEstimatesRoutingResolverService,
   EstimatesComponent,

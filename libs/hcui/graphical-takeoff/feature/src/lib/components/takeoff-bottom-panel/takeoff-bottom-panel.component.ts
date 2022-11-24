@@ -5,7 +5,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
   TakeoffCommittedEventArgs,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({

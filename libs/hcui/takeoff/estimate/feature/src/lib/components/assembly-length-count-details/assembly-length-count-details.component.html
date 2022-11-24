@@ -1,0 +1,13 @@
+<div id="assemblyDetailsSection">
+  <mep-accordion
+    id="assemblyDetailsAccordion"
+    [heading]="assemblyDetailsHeading"
+    [storageKey]="assemblyDetailsStorageKey"
+  >
+    <ng-template #sectionContents>
+      <div class="assembly-details-container">
+        <mep-grid id="assemblyDetailsGrid" class="mep-grid mep-grid-compact" [gridOptions]="gridOptions"></mep-grid>
+      </div>
+    </ng-template>
+  </mep-accordion>
+</div>
