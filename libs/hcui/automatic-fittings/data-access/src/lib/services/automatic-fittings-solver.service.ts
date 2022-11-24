@@ -4,7 +4,7 @@ import { Guid } from 'guid-typescript';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Vector } from '@hcworkspace/hcui/graphical-takeoff/model';
+import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({ providedIn: 'root' })

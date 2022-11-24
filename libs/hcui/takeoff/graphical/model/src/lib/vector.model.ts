@@ -1,4 +1,4 @@
 export interface Vector {
-  X: number
-  Y: number
+  X: number;
+  Y: number;
 }
