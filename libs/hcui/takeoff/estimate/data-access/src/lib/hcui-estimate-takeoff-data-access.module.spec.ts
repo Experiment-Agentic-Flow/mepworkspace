@@ -1,14 +1,14 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiEstimateTakeoffDataAccessModule } from './hcui-takeoff-estimate-data-access.module';
+import { HcuiTakeoffEstimateDataAccessModule } from './hcui-takeoff-estimate-data-access.module';
 
-describe('HcuiEstimateTakeoffDataAccessModule', () => {
+describe('HcuiTakeoffEstimateDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffDataAccessModule.forRoot(<any>{})],
+      imports: [HcuiTakeoffEstimateDataAccessModule.forRoot(<any>{})],
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(HcuiEstimateTakeoffDataAccessModule).toBeDefined();
+    expect(HcuiTakeoffEstimateDataAccessModule).toBeDefined();
   });
 });

@@ -30,7 +30,7 @@ import {
   StateService as EstimateExportStateService,
 } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
-  HcuiEstimateTakeoffDataAccessModule,
+  HcuiTakeoffEstimateDataAccessModule,
   StateService as EstimateTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import {
@@ -531,7 +531,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiApplicationSettingsDataAccessModule,
-    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
+    HcuiTakeoffEstimateDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,

@@ -13,10 +13,10 @@ import { EstimateTakeoffConfig } from './config/estimate-takeoff.config';
     EffectsModule.forFeature([EstimateTakeoffEffects]),
   ],
 })
-export class HcuiEstimateTakeoffDataAccessModule {
-  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffDataAccessModule> {
+export class HcuiTakeoffEstimateDataAccessModule {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiTakeoffEstimateDataAccessModule> {
     return {
-      ngModule: HcuiEstimateTakeoffDataAccessModule,
+      ngModule: HcuiTakeoffEstimateDataAccessModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }],
     };
   }
