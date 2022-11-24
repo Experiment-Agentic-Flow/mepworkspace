@@ -74,5 +74,6 @@ namespace MEP.automation.project.Pages
       ActionsHelper.MoveToElement(() => _createProjectPopUpTitle, _byPagePopUp);
       return ActionsHelper.IsElementDisplayed(() => _createProjectPopUpTitle);
     }
+    public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
   }
 }

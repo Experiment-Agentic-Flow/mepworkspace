@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -105,6 +106,8 @@ namespace hcui_e2e.Helpers.Estimates
       }
 
       _estimatePopUpPage.ClickSaveButton();
+      _estimatesPage.WaitForSmallBlueSpinnerToBeInvisible();
+      _estimatesPage.WaitUntilPopUpInvisible();
     }
 
     public void CancelEditEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string laborUnits, string measurementUnits)

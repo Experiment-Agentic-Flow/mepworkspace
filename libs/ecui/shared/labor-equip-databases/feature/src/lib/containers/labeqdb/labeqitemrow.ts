@@ -1,4 +1,5 @@
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TableId } from "../labeqdbtables/labeqdbtables.component";
 
@@ -12,8 +13,10 @@ export interface LabEqItem {
 
 // this is a view  model for rows in the labeq tables
 export class LabEqItemRow {
-  labEqItem: LabEqItem;
-  isNewItem = false;
+  public labEqItem: LabEqItem;
+  public isNewItem = false;
+  public  maxLengthName = 0;
+  public  maxLengthCode = 0;
 
   constructor(public tableId: TableId, labeqItem: LabEqItem, isNewItem = false) {
     this.isNewItem = isNewItem;
@@ -25,7 +28,44 @@ export class LabEqItemRow {
       labeqItem.name = "";
 
     this.labEqItem = labeqItem;
+
+    if (tableId === TableId.trades) {
+      this.maxLengthCode = LabEqTradeDto.constraints.code.maxLength;
+      this.maxLengthName = LabEqTradeDto.constraints.name.maxLength;
+    } else if (tableId === TableId.crews) {
+      this.maxLengthCode = LabEqCrewDto.constraints.code.maxLength;
+      this.maxLengthName = LabEqCrewDto.constraints.name.maxLength;
+    } else if (tableId === TableId.rateTables) {
+      this.maxLengthName = LabEqRateTableDto.constraints.name.maxLength;
+    } else if (tableId === TableId.blends) {
+      this.maxLengthName = LabEqBlendedRateTableDto.constraints.name.maxLength;
+    } else if (tableId === TableId.databases) {
+      this.maxLengthName = LabEqDbDto.constraints.name.maxLength;
+    }
+
+    this.codeLogic.validatorKey = () => this.validateCodeKey();
+    this.nameLogic.validatorKey = () => this.validateNameKey();
   }
+
+  validateCodeKey(): boolean {
+    return TextInputValidator.validateMaxLength(this.codeLogic, this.maxLengthCode);
+  }
+
+  validateNameKey(): boolean {
+      return TextInputValidator.validateMaxLength(this.nameLogic, this.maxLengthName);
+  }
+
+  // validateMaxLength (logic: TextInputLogic, maxLength: number): boolean {
+  //   if (logic.hasValue) {
+  //     if (logic.value.length > maxLength) {
+  //       logic.errorCode = "fieldMustBeFewerChars";
+  //       logic.errorArgs = { maxLength: maxLength };
+  //       return false;
+  //     }
+  //     logic.errorCode = "";
+  //     return true;
+  //   }
+  // }
 
   // the TableComponent expects textinput logic fields with the name "<propertyname>Logic" for fields you want inline editing for
   nameLogic: TextInputLogic = new TextInputLogic();

@@ -183,7 +183,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
-        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
+        // plus one maxlength so we can validate long names
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength+1),
         this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
         //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
       ];
@@ -196,17 +197,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       label: string,
       width: number,
       dataType: DataType,
-      format?: string,
-      valueToTextMap?: any,
-      displayAsIcon?: boolean
+      maxLength?: number
   ): SimpleColumnInfo {
       const align = dataType === DataType.Number ? "right" : "left";
-      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
+      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
 
       columnInfo.label = label;
-      columnInfo.valueToTextMap = valueToTextMap;
-      columnInfo.displayAsIcon = displayAsIcon;
-      columnInfo.maxLengthOrValue = KeyQuantityTypeDto.constraints.name.maxLength;
+      columnInfo.maxLengthOrValue = maxLength;
       return columnInfo;
   }
 
