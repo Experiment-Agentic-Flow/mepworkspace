@@ -41,4 +41,4 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     AssemblyItemFrequencyCellTemplateComponent,
   ],
 })
-export class HcuiTakeoffUiModule {}
+export class HcuiTakeoffSharedUiModule {}

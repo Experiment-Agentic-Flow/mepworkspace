@@ -17,7 +17,7 @@
         "tsConfig": "libs/hcui/takeoff/shared/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/shared/ui/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-ui"]
+      "outputs": ["testreports/hcui-takeoff-shared-ui"]
     }
   },
   "generators": {
