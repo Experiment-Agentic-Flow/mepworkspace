@@ -11,7 +11,7 @@ export class SelectableItem {
   displayValue: string;
   value: string;
   measureUnit: MeasureUnit;
-  sortingValue?: string;
+  sortingValue?: string | number;
   disabled: boolean;
   softSelected: boolean;
 }

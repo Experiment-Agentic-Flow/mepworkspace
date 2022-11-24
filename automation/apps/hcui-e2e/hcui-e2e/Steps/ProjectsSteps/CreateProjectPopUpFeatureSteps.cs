@@ -1,6 +1,9 @@
+using hcui_e2e.Helpers.Contacts;
+using hcui_e2e.Pages.Contacts;
 using MEP.automation.project.Pages;
 using Shouldly;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.ProjectsSteps
 {
@@ -26,14 +29,13 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"a pop up dialogue is displayed")]
     public void ThenAPopUpDialogueIsDisplayed()
     {
-      Equals(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed(), true);
+      Assert.True(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed());
     }
 
     [Then(@"Title of the pop up is ""(.*)""")]
     public void ThenTitleOfThePopUpIs(string p0)
     {
-      string title = _createProjectsPopUpPage.GetCreateProjectPopUpTitle();
-      title.ShouldBe("Create Project");
+      Assert.Equal("Create Project", _createProjectsPopUpPage.GetCreateProjectPopUpTitle());
     }
 
     [When(@"clicks on cancel button on the pop up")]
@@ -45,7 +47,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"a pop up dialogue is closed")]
     public void ThenAPopUpDialogueIsClosed()
     {
-      Equals(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed(), false);
+      Assert.True(_createProjectsPopUpPage.IsCreateProjectPopUpNotDisplayed());
     }
   }
 }

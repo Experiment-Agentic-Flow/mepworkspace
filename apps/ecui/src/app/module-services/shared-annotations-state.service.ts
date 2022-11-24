@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
@@ -33,6 +33,7 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
+  selectedEstimate$: Observable<MEPEstimateDto>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>;
@@ -105,6 +106,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
 

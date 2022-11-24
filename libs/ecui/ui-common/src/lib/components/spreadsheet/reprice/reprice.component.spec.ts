@@ -6,8 +6,6 @@ import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 
 import { RepriceComponent } from './reprice.component';
 import { RepriceMode } from './helpers/reprice-mode';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe('RepriceComponent', () => {
   let component: RepriceComponent;
@@ -27,19 +25,10 @@ describe('RepriceComponent', () => {
       },
     };
     await TestBed.configureTestingModule({
-      imports: [MatIconModule],
+      imports: [],
       declarations: [RepriceComponent],
       providers: [{ provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }],
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {

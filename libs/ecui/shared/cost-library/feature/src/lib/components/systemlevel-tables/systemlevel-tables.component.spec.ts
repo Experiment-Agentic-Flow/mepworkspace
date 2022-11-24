@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/te
 
 import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 
 import { of, Observable, throwError } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
@@ -183,7 +182,6 @@ describe('SystemlevelTablesComponent', () => {
       ],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,

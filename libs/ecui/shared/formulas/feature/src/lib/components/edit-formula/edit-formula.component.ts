@@ -440,9 +440,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.onFormulaChanged(this.formulaDefinitionChanges);
   }
 
-  onVariableRowClick(event: Variable) {
+  onVariableRowClick(event: {row: Variable}) {
     this.selectedVariableIsNew = false;
-    this.selectedVariable = event;
+    this.selectedVariable = event.row;
     this.showEditVariablePanel = true;
   }
 
