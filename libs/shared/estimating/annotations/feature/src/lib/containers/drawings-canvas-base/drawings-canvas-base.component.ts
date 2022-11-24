@@ -227,7 +227,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   defaultUserSettings;
-  isMeasurementReportInProgress$: Observable<boolean>;
+  isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
