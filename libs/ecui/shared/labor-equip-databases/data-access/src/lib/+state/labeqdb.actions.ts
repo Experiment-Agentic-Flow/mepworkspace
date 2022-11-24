@@ -12,6 +12,8 @@ export enum LabEqDbsActionTypes {
   CreateLabEqDb = '[LabEqDbs] LabEqDbs Create',
   LabEqDbCreated = "[LabEqDbs] LabEqDbs Created",
 
+  SelectedDbIdChanged = '[LabEqDbs] Set Selected DB ID',
+
   LabEqDbUpdated = "[LabEqDbs] LabEqDbs Updated",
   LabEqDbUpdate = "[LabEqDbs] LabEqDbs Update",
   LabEqDbUpdateError = "[LabEqDbs] LabEqDbs Update Error",
@@ -42,47 +44,35 @@ export enum LabEqDbsActionTypes {
   LabEqDbHardDeleteError = "[LabEqDbs] LabEqDbs Hard Delete Error",
 }
 
+//Load LabEqDb
 export const LoadLabEqDbs = createAction(LabEqDbsActionTypes.LoadLabEqDbs);
 
 export const LabEqDbsLoadError = createAction(LabEqDbsActionTypes.LabEqDbsLoadError, props<{ error: any }>());
 
 export const LabEqDbsLoaded = createAction(LabEqDbsActionTypes.LabEqDbsLoaded, props<{ payload: LabEqDbDto[] }>());
 
+export const SelectedDbIdChanged  = createAction(LabEqDbsActionTypes.SelectedDbIdChanged , props<{ id: string }>());
+
+//Create LabEqDb
 export const CreateLabEqDb = createAction(LabEqDbsActionTypes.CreateLabEqDb, props<{ payload: LabEqDbDto }>());
 
 export const LabEqDbCreated = createAction(LabEqDbsActionTypes.LabEqDbCreated, props<{ payload: LabEqDbDto }>());
 
+
 //Update LabEqDb
-export class LabEqDbUpdate implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbUpdate;
-  constructor(public payload: LabEqDbDto, public patch: JsonPatch) { }
-}
+export const LabEqDbUpdate  = createAction(LabEqDbsActionTypes.LabEqDbUpdate , props<{ payload: LabEqDbDto, patch: JsonPatch }>());
 
-export class LabEqDbUpdated implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbUpdated;
-  constructor(public payload: LabEqDbDto) { }
-}
+export const LabEqDbUpdated  = createAction(LabEqDbsActionTypes.LabEqDbUpdated , props<{ payload: LabEqDbDto }>());
 
-export class LabEqDbUpdateError implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbUpdateError;
-  constructor(public payload: { id: string, error: HttpErrorResponse }) { }
-}
+export const LabEqDbUpdateError  = createAction(LabEqDbsActionTypes.LabEqDbUpdateError , props<{ payload: LabEqDbDto, error: any }>());
 
 //Delete LabEqDb
-export class LabEqDbDelete implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbDelete;
-  constructor(public id: string) { }
-}
+export const LabEqDbDelete  = createAction(LabEqDbsActionTypes.LabEqDbDelete , props<{ id: string }>());
 
-export class LabEqDbDeleted implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbDeleted;
-  constructor(public payload: string) { }
-}
+export const LabEqDbDeleted  = createAction(LabEqDbsActionTypes.LabEqDbDeleted , props<{ id: string }>());
 
-export class LabEqDbDeleteError implements Action {
-  readonly type = LabEqDbsActionTypes.LabEqDbDeleteError;
-  constructor(public payload: any) { }
-}
+export const LabEqDbDeleteError  = createAction(LabEqDbsActionTypes.LabEqDbDeleteError , props<{ error: any }>());
+
 
 //Duplicate LabEqDb
 export class DuplicateLabEqDb implements Action {
@@ -159,13 +149,13 @@ export class ClearUpdatedLabEqDb implements Action {
   readonly type = LabEqDbsActionTypes.ClearUpdatedLabEqDb;
 }
 
-export type LabEqDbsAction = LabEqDbUpdate | LabEqDbUpdated | LabEqDbUpdateError
-  | LabEqDbDelete | LabEqDbDeleted | LabEqDbDeleteError | DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
+export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
 
 export const fromLabEqDbsActions = {  
   CreateLabEqDb,
   LabEqDbCreated,
+  SelectedDbIdChanged,
   LabEqDbUpdate: LabEqDbUpdate,
   LabEqDbUpdated: LabEqDbUpdated,
   LabEqDbUpdateError: LabEqDbUpdateError,

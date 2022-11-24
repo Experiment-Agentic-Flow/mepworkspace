@@ -32,24 +32,10 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { RatesTableService } from '../services/rates-table.service';
 import * as LabEqActions from './labeqdb.actions';
 import { of } from 'rxjs';
+import { patch } from 'request';
 
 @Injectable()
 export class LabEqDbsEffects {
-  // loadLabEqDbs$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LoadLabEqDbs, {
-  //   run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
-  //     // Your custom REST 'load' logic goes here. For now just return an empty list...
-  //     return this.ratesTableService.getRateTableDbs().pipe(
-  //       map(data => {
-  //         return new LabEqDbsLoaded(data);
-  //       })
-  //     );
-  //   },
-
-  //   onError: (action: LoadLabEqDbs, error) => {
-  //     console.error('Error', error);
-  //     return new LabEqDbsLoadError(error);
-  //   }
-  // }));
 
   loadLabEqDbs$ = createEffect(() =>
     this.actions$.pipe(
@@ -83,35 +69,37 @@ export class LabEqDbsEffects {
     )
   );
 
-  updateLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbUpdate, {
-    run: (action: LabEqDbUpdate) => {
-      return this.labEqDbService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
-    },
-    onError: (action: LabEqDbUpdate, error: HttpErrorResponse) => {
-      console.error('Error', error);
-      return new LabEqDbUpdateError({ id: action.payload.id, error: error });
-    }
-  }));
+  updateLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbUpdate),
+      switchMap((_action) => {
+        return this.ratesTableService.updateRateTableDb<LabEqDbDto>(_action.payload.id, _action.patch).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbUpdated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbUpdateError(error));
+          })
+        );
+      })
+    )
+  );
 
-  deleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbDelete, {
-    run: (action: LabEqDbDelete) => {
-      return this.labEqDbService.delete(action.id).pipe(mapTo(new LabEqDbDeleted(action.id)));
-    },
-    onError: (action: LabEqDbDelete, error) => {
-      console.error('Error', error);
-      return new LabEqDbDeleteError(error);
-    }
-  }));
-
-  hardDeleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbHardDelete, {
-    run: (action: LabEqDbDelete) => {
-      return this.labEqDbService.hardDeleteLabEqDb(action.id).pipe(mapTo(new LabEqDbHardDeleted(action.id)));
-    },
-    onError: (action: LabEqDbDelete, error) => {
-      console.error('Error', error);
-      return new LabEqDbHardDeleteError(error);
-    }
-  }));
+  deleteLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbDelete),
+      switchMap((_action) => {
+        return this.ratesTableService.deleteRateTableDb(_action.id).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbDeleted({ id: _action.id });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbDeleteError(error));
+          })
+        );
+      })
+    )
+  );
 
   duplicateLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.DuplicateLabEqDb, {
     run: (action: DuplicateLabEqDb) => {

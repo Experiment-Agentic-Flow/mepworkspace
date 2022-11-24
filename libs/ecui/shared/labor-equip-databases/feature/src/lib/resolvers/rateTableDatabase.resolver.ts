@@ -18,12 +18,8 @@ export class RateTableDatabaseResolver implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.labEqDbFacade.loadAllLabEqDbs();
-
-    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
-      this.router.getCurrentNavigation();
-
-    if (!waitForResolver) return of(true);
-
+    
+    //need to wait for resolver in this instance if needed we can add additional logic to skip wait
     const success$ = 
       this.actions$.pipe(
           ofType(LabEqDbsActionTypes.LabEqDbsLoaded),
