@@ -1,7 +1,6 @@
 using MEP.automation.core.Configuration;
 using MEP.automation.core;
 using MEP.automation.project.Helper;
-using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
 using MEP.automation.core.Helpers;
@@ -40,7 +39,7 @@ namespace hcui_e2e.Steps.LoginSteps
       waitHelper.WaitUntilUrlContains("projects");
 
       string URL = _projectHelper.GetUrl();
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects",URL);
     }
 
     [Given(@"the projects list page has loaded")]
@@ -67,7 +66,7 @@ namespace hcui_e2e.Steps.LoginSteps
     public void ThenTheEstimatorRemainsInProjectsPage()
     {
       string URL = _projectHelper.GetUrl();
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects",URL);
     }
   }
 }
