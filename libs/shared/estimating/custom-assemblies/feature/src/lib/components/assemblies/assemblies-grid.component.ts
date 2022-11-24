@@ -14,6 +14,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
@@ -189,6 +190,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
     this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+    this.assembliesFacade.selectAssembly(assembly);
   };
 
   ngOnDestroy(): void {
