@@ -126,7 +126,7 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it('getIsEstimatingFilteringEnabled () should return isEstimationFilteringToggled value', () => {
+    it('getIsEstimatingFilteringEnabled() should return isEstimationFilteringToggled value', () => {
       const result = annotationsQuery.getIsEstimatingFilteringEnabled(storeState);
       expect(result).toBe(false);
     });
