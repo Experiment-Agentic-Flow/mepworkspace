@@ -2,12 +2,11 @@ import { SimpleChange } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ViewManagerComponent, ViewSection } from './view-manager.component';
 import { UiCommonModule, MoreKeys, BsBaseItem, KeyboardEventKey, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ViewItem } from './view-manager.component';
 import { of } from 'rxjs';
 // import { FeatureFacade/*, FormulaDto*/ } from '@hcworkspace/ecui/twine-persist';
@@ -47,7 +46,6 @@ describe(ViewManagerComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        MatIconModule,
         TranslocoLocaleModule.init(),
         TranslocoTestingModule,
         UiCommonModule,
@@ -61,16 +59,6 @@ describe(ViewManagerComponent.name, () => {
         // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
   }));
 

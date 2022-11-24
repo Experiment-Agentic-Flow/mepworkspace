@@ -136,7 +136,7 @@ export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure'
 
 export const moveFolder = createAction(
   '[Assemblies] Move Folder',
-  props<{ folderId: string; destinationFolderId: string }>()
+  props<{ folderId: string; folderName: string; destinationFolderId: string }>()
 );
 export const moveFolderSuccess = createAction(
   '[Assemblies] Move Folder Success',

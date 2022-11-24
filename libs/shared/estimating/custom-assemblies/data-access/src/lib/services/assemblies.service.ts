@@ -96,16 +96,18 @@ export class AssembliesService {
     });
   }
 
-  moveFolder(folderId: string, destinationFolderId: string) {
-    return this.httpClient.put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
-      id: folderId,
-      parentId:destinationFolderId,
-    })
-    .pipe(
-      map((item) => {
-        const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
-        return newItem;
+  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
+    return this.httpClient
+      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
+        folderName: folderName,
+        id: folderId,
+        parentId: destinationFolderId,
       })
-    );
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
+          return newItem;
+        })
+      );
   }
 }

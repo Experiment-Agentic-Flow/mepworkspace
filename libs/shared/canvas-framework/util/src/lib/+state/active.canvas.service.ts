@@ -80,6 +80,9 @@ export class ActiveCanvasService {
     return this.toggleAnnotationsSubject.getValue();
   }
 
+  private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
+  areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
+
   enableTakeoffEditing() {
     this.takeoffEditingEnabledSubject.next(true);
   }
@@ -154,6 +157,10 @@ export class ActiveCanvasService {
 
   resetInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(false);
+  }
+
+  setAnyAnnotationsLoaded(isLoaded: boolean) {
+    this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
 
   /**

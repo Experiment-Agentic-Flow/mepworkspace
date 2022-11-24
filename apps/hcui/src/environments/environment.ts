@@ -6,7 +6,6 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'mep',
-  assetURI: 'https://dev-services.trimbleplatform.ninja/asset', //'http://localhost:19832/asset',
   production: false,
   type: 'dev',
   showToasts: true,
@@ -247,6 +246,10 @@ export const environment: IEnvironment = {
   get luckinsURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
     //return "http://localhost:59792/luckinsservice/v2";
+  },
+  get measurementReportURI() {
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
+    // return "https://localhost:50020";
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';

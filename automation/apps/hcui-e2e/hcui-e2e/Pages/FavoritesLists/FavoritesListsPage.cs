@@ -200,5 +200,6 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byModalSubmit, 300);
     public void WaitCatalogNumberExists() => ActionsHelper.DoesElementExist(_byCatalogNumber);
     public void WaitNameVisible(int elementNo) => ActionsHelper.DoesElementExist((By)_allCatalogNumbers.ElementAt(1));
+    public void WaitUntilNoItemsMessageIsVisible() => ActionsHelper.IsElementVisible(_byNoItemsMessage);
   }
 }

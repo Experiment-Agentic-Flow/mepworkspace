@@ -3,16 +3,18 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand,
+  CanvasStyle,
   CANVAS_CALLBACK_NAME,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -20,14 +22,13 @@ import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -61,6 +62,7 @@ describe('DrawingViewerComponent', () => {
     spyOnAllFunctions(canvasCallbackHandler);
 
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = EMPTY;
     spyOnAllFunctions(annotationsFacade);
 
     toastService = MockService(ToastService);
@@ -213,7 +215,7 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should set active style from state.selectedOrDefaultStyle$', () => {
-      const style = { id: 'styleId', name: 'style-name' } as Style;
+      const style = { baseFill: 'pink' } as CanvasStyle;
       stateService.selectedOrDefaultStyle$ = of(style);
 
       createComponent();

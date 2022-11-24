@@ -9,7 +9,7 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -245,7 +245,9 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onDragStart(e) {
-    this.assembliesFacade.selectedFolderChanged(e.itemData);
+    if ((e.itemData as AssemblyFolder).id !== this.selectedFolderId) {
+      this.assembliesFacade.selectedFolderChanged(e.itemData);
+    }
   }
 
   onAdd(e) {
@@ -269,14 +271,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (!e.dropInsideItem) {
         if (destinationFolder.parentId === this.rootValue) {
-          this.assembliesFacade.moveFolder(e.itemData.id, this.rootValue);
+          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
           return;
         } else {
-          this.assembliesFacade.moveFolder(e.itemData.id, destinationFolder.parentId);
+          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolder.parentId);
           return;
         }
       }
-      this.assembliesFacade.moveFolder(e.itemData.id, destinationFolder.id);
+      this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolder.id);
       this.treeList.instance.expandRow(destinationFolder.id);
     }
   }

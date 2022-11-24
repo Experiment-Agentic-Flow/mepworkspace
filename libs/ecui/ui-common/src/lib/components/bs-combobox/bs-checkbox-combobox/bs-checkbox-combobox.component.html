@@ -16,7 +16,7 @@
 
             <!-- Right icon -->
             <div [style.color]="disabled? '#9d9ca7' : iconColor" [style.cursor]="!disabled? 'pointer' : ''">
-                <mat-icon *ngIf="isSvgIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
+                <img *ngIf="isSvgIcon" src="{{'../assets/images/' + icon}}" [style.width]="iconSize" [style.height]="iconSize"/>
                 <div *ngIf="!isSvgIcon" [style.font-size]="iconSize" class="centerVertical">
                     <i [ngClass]="'ticons ticons-' + icon"></i>
                 </div>

@@ -1,16 +1,21 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
+import {
+  FormatParse,
+  ModalUrlService,
+  TranslationUtils,
+  TranslationLanguageChanged,
+} from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
@@ -45,6 +50,7 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
+  estimateOpenedURL: string;
   estimateURL: string;
   projectURL: string;
   drawingsURL: string;
@@ -54,12 +60,16 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
+  twine_2DTO = 'Twine_2DTO';
+  twine_Estimate = 'Twine_Estimate';
 
   alive = true;
 
+  translationLanguageChanged: TranslationLanguageChanged;
+
   userName: string;
   userEmail: string;
-  closeTabs: string = "closeTabs";
+  closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -95,14 +105,21 @@ export class AppComponent implements OnInit {
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
     private stateService: StateService,
-    private multiWindowService: MultiWindowService
+    private multiWindowService: MultiWindowService,
+    private estimatesFacade: EstimatesFacade
   ) {
+    this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
     this.eulaURL = '/eula';
+    let drawingsMenu;
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) =>
+      this.languageChanged(event)
+    );
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -111,25 +128,36 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if((event.url === this.graphicalTakeoffURL) || (event.url === this.settingsURL) || (event.url === this.drawingsURL)) {
-        this.showRightNavMenu = false;        
+      if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL || event.url === this.drawingsURL) {
+        this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
       }
+      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.twine_2DTO);
+      if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
+        if (!this.featureMenuItems.includes(drawingsMenu)) {
+          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
+          if (estimateMenuIndex > -1) {
+            this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
+          }
+        }
+      } else {
+        this.featureMenuItems.remove(drawingsMenu);
+      }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
-      if(event.key == "closeTabs" && event.newValue == "true"){
+    window.addEventListener('storage', function (event: { key: string; newValue: string }): void {
+      if (event.key == 'closeTabs' && event.newValue == 'true') {
         window.close();
       }
     });
-    window.addEventListener('beforeunload', ()=>{
+    window.addEventListener('beforeunload', () => {
       /** Setting to close all opened tabs when closing the window */
-       localStorage.setItem(this.closeTabs,"true");
-      });
-    window.addEventListener('unload', ()=>{
+      localStorage.setItem(this.closeTabs, 'true');
+    });
+    window.addEventListener('unload', () => {
       localStorage.removeItem(this.closeTabs);
-      });
+    });
   }
 
   ngOnInit() {
@@ -152,7 +180,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-
         this.userName = x.name;
         this.userEmail = x.email;
         localStorage.setItem('userName', this.userName);
@@ -260,9 +287,9 @@ export class AppComponent implements OnInit {
       this.showEstimateHeader(estimate);
     });
 
-    this.stateService.selectedEstimateItem$.subscribe((estimateItem) => {
-      if(this.location.path().match(this.drawingsURL)){
-        this.multiWindowService.name = estimateItem.estimateId;
+    this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
+      if (this.location.path().match(this.drawingsURL)) {
+        this.multiWindowService.name = id;
       }
     });
 
@@ -326,6 +353,7 @@ export class AppComponent implements OnInit {
     this.alive = false;
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this.translationLanguageChanged.destroy();
   }
 
   loadMenuItems() {
@@ -345,7 +373,7 @@ export class AppComponent implements OnInit {
         link: '/estimates',
         icon: 'folder_project',
         selected: false,
-        featureName: 'Twine_Estimate',
+        featureName: this.twine_Estimate,
         id: 'left-nav-menu-item-estimate',
       },
       {
@@ -362,15 +390,16 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
-        icon: 'drawings',
+        icon: 'icon-drawings.svg',
+        isMatIcon: true,
         selected: false,
-        featureName: 'Twine_2DTO',
+        featureName: this.twine_2DTO,
         id: 'left-nav-menu-item-drawings',
       },
       {
         text: this.translation.translate('takeoff.title'),
         link: this.graphicalTakeoffURL,
-        icon: 'takeoff',
+        icon: 'icon-takeoff.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
@@ -378,7 +407,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('settings'),
         link: this.settingsURL,
-        icon: 'settings',
+        icon: 'icon-settings.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
@@ -393,14 +422,12 @@ export class AppComponent implements OnInit {
   //   }
   // }
 
-  clickMenu(menuText) {
+  clickMenu(menuText: string, menuLink: string) {
     let match = this.menuItems.firstOrDefault((mi) => mi.text == menuText);
 
     if (match) {
       //de-select all
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-
+      this.deSelectAll();
       //select this one
       match.selected = true;
     }
@@ -410,11 +437,24 @@ export class AppComponent implements OnInit {
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
-      this.featureMenuItems.forEach((mi) => (mi.selected = false));
-      this.menuItems.forEach((mi) => (mi.selected = false));
-      //select this one
-      match.selected = true;
+      this.deSelectAll();
+      if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
+        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
+        if (match) {
+          match.selected = true;
+        }
+      } else {
+        //select this one
+        match.selected = true;
+      }
     }
+
+    this.navigateTo(menuLink);
+  }
+
+  deSelectAll() {
+    this.featureMenuItems.forEach((mi) => (mi.selected = false));
+    this.menuItems.forEach((mi) => (mi.selected = false));
   }
 
   onKeyExpandCollapse(event: KeyboardEvent) {
@@ -425,7 +465,15 @@ export class AppComponent implements OnInit {
 
   onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenu(menuText);
+      this.clickMenu(menuText, menuLink);
+    }
+  }
+
+  navigateTo(menuLink: string) {
+    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      window.open(url, '_blank');
+    } else {
       this.router.navigate([menuLink]);
     }
   }
@@ -439,5 +487,34 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+
+  languageChanged(event: TranslocoEvents) {
+    if (event) {
+      let langNames = this.translation.getAvailableLangs();
+      let otherNameLang = event.payload.langName;
+      let baseLangName: string = '';
+      if (typeof langNames[0] == 'string') {
+        baseLangName = langNames[0];
+      } else {
+        baseLangName = langNames[0].id;
+      }
+
+      if (otherNameLang != baseLangName) {
+        try {
+          let translations = this.translation['translations'] as Map<string, object>;
+          let baseLang = translations.get(baseLangName);
+          let otherLang = translations.get(otherNameLang);
+          if (otherLang) {
+            TranslationUtils.compareLanguages(
+              { key: baseLangName, value: baseLang },
+              { key: otherNameLang, value: otherLang }
+            );
+          }
+        } catch {
+          // carry on, this is just code for QA
+        }
+      }
+    }
   }
 }

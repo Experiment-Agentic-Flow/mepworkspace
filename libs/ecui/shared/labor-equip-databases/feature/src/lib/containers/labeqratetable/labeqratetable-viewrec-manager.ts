@@ -18,7 +18,8 @@ import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate, MemberUserRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqUserRateColumnType } from "./labeqratetable.component";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",
@@ -31,6 +32,8 @@ export class LabEqRateTable {
   public labEqRateTableDto: LabEqRateTableDto;
   //public get type() { return this.labEqRateTableDto.type;};
 
+  public labEqType: LabEqType;
+
 
   public get id() { return this.labEqRateTableDto.id;};
   public set id(value : string) { this.labEqRateTableDto.id = value;};
@@ -40,7 +43,11 @@ export class LabEqRateTable {
   public get name() { return this.labEqRateTableDto.name;};
   public set name(value : string) { this.labEqRateTableDto.name = value;};
 
-  public labEqType: LabEqType;
+  public get baseRateColumns() { return this.labEqRateTableDto.baseRateColumns;};
+
+  public get userRateColumns() { return this.labEqRateTableDto.userRateColumns;};
+
+
 
   constructor(labEqRateTableDto: LabEqRateTableDto) {
     this.labEqRateTableDto = labEqRateTableDto;
@@ -319,6 +326,21 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     formatString: string
   ): string {
     let text: string;
+    const row = dataItem as LabEqRateTableMemberRow;
+    const labEqRateTable = this.viewRecParent as LabEqRateTable;
+
+    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("userRates"))) {
+      let indexOfOpenBracket = fieldName.indexOf("[");
+      let indexOfCloseBracket = fieldName.indexOf("]");
+      if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
+        let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
+        let indexValue = parseInt(indexTextValue);
+        let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
+        if (userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+            formatString = "P";
+        }
+      }
+    }
 
     // basic formatting
     text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
