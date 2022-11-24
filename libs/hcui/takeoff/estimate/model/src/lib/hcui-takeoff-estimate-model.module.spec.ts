@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HcuiTakeoffEstimateModelModule } from './hcui-estimate-takeoff-model.module';
+import { HcuiTakeoffEstimateModelModule } from './hcui-takeoff-estimate-model.module';
 
 describe('HcuiTakeoffEstimateModelModule', () => {
   beforeEach(waitForAsync(() => {

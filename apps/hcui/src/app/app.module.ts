@@ -43,7 +43,7 @@ import {
   StateService as EstimatesStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/feature';
 import {
-  HcuiGraphicalTakeoffDataAccessModule,
+  HcuiTakeoffGraphicalDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
@@ -540,7 +540,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    HcuiGraphicalTakeoffDataAccessModule,
+    HcuiTakeoffGraphicalDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

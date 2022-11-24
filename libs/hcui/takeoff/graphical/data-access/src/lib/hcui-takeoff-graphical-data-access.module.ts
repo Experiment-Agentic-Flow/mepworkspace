@@ -14,4 +14,4 @@ import { GraphicalTakeoffEffects } from './+state/graphical-takeoff.effects';
     EffectsModule.forFeature([GraphicalTakeoffEffects]),
   ],
 })
-export class HcuiGraphicalTakeoffDataAccessModule {}
+export class HcuiTakeoffGraphicalDataAccessModule {}
