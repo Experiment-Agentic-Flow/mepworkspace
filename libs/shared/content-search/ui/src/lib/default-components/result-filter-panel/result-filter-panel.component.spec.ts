@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { ResultFilterPanelComponent } from './result-filter-panel.component';
-import { ResultFilterItemComponent } from '../../custom-components/result-filter-item/result-filter-item.component';
+import { ResultFilterItemComponent } from './result-filter-item/result-filter-item.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -138,12 +138,12 @@ describe('ResultFilterPanelComponent', () => {
         .map((component) => component.injector.get(ResultFilterItemComponent));
       components[0].filterItemSelectionChanged.emit();
       fixture.detectChanges();
-      spyOn(component.applyResultFilters, 'emit');
+      spyOn(component.   resultFiltersApplied, 'emit');
 
       const applyFilterButton = fixture.debugElement.query(By.css('#apply-button')).nativeElement as HTMLButtonElement;
       applyFilterButton.click();
 
-      expect(component.applyResultFilters.emit).toHaveBeenCalledWith([
+      expect(component.   resultFiltersApplied.emit).toHaveBeenCalledWith([
         {
           filterKey: 'productClass',
           filterTitle: 'Item Type',

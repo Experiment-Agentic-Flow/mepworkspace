@@ -20,7 +20,7 @@ export const initialResultFilterState: ResultFilterState = {
 
 const reducer = createReducer<ResultFilterState>(
   initialResultFilterState,
-  on(ResultFilterActions.applyResultFilters, (state, { filterCategories }) => {
+  on(ResultFilterActions.resultFiltersApplied, (state, { filterCategories }) => {
     return {
       ...state,
       selectedFilterCategories: filterCategories,

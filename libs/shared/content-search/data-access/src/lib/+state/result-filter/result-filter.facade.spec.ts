@@ -39,7 +39,7 @@ describe('ResultFilterFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
-      subject.applyResultFilters([
+      subject.resultFiltersApplied([
         {
           filterKey: 'manufacturerName',
           filterTitle: 'Manufacturer',
@@ -48,7 +48,7 @@ describe('ResultFilterFacade', () => {
       ]);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        ResultFilterActions.applyResultFilters({
+        ResultFilterActions.resultFiltersApplied({
           filterCategories: [
             {
               filterKey: 'manufacturerName',
