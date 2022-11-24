@@ -57,10 +57,10 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     TakeoffItemBasicDetailComponent,
   ],
 })
-export class HcuiEstimateTakeoffUiModule {
-  public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {
+export class HcuiTakeoffEstimateUiModule {
+  public static forRoot(): ModuleWithProviders<HcuiTakeoffEstimateUiModule> {
     return {
-      ngModule: HcuiEstimateTakeoffUiModule,
+      ngModule: HcuiTakeoffEstimateUiModule,
       providers: [
         {
           provide: WindowToken,
