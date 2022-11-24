@@ -31,7 +31,7 @@ import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
   SharedMepAuthenticateDataAccessModule,
@@ -39,8 +39,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
@@ -93,7 +93,7 @@ import { SharedContentDistributorManagementStateService } from './module-service
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -192,11 +192,11 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedNavigationFeatureModule,
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationShellFeatureModule,
+    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),

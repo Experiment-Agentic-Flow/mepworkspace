@@ -6,7 +6,6 @@ import { Formula } from '@hcworkspace/ecui/twine-persist';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
@@ -57,7 +56,6 @@ describe(ItemFormItemRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
       imports: [
-        MatIconModule,
         FormsModule,
         UiCommonModule,
         HttpClientTestingModule,
@@ -715,6 +713,14 @@ describe(ItemFormItemRowComponent.name, () => {
     component.costItemRemove(new CostType());
     expect(snackBarSpy).not.toHaveBeenCalled();
 
-  })
+  });
+
+  it('should parseItemIdFromElementId and parseFieldNameFromElementId',()=> {
+    let id = ItemFormItemRowComponent.generateElementId({id: "hello"}, "name");
+
+    expect(ItemFormItemRowComponent.parseItemIdFromElementId(id)).toBe("hello");
+    expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe("name");
+  });
+
 });
 

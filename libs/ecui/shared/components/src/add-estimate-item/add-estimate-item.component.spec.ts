@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ElementRef, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -61,9 +60,6 @@ import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';
 
-@Component({ selector: 'mat-icon', template: '<span></span>' })
-export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
-
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
   let fixture: ComponentFixture<AddEstimateItemComponent>;
@@ -75,6 +71,9 @@ describe('AddEstimateItemComponent', () => {
     getCostLibraryItems(id: string) {
       return of([]);
     },
+    getCostLibraries(){
+      return of([]);
+    }
   };
 
   const costLibrariesFacadeStub = <any>{
@@ -202,7 +201,6 @@ describe('AddEstimateItemComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -240,15 +238,6 @@ describe('AddEstimateItemComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-        declarations: [MatIcon],
-        exports: [MatIcon]
-      },
-      add: {
-        declarations: [MockMatIconComponent],
-        exports: [MockMatIconComponent]
-      }
     }).compileComponents();
   }));
 
@@ -586,7 +575,7 @@ describe('AddEstimateItemComponent', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto,
     ];
 
-    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries) as any);
+    spyOn(costLibraryServiceStub, 'getCostLibraries').and.returnValue(of(costLibraries) as any);
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;

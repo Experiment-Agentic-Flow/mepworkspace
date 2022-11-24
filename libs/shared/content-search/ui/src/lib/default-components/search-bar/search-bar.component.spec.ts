@@ -206,7 +206,7 @@ describe('SearchBarComponent', () => {
       expect(filterButton).toBeNull();
     });
 
-    it('should highlisht the icon when results filter panel is open', () => {
+    it('should highlisht the icon when result filter panel is open', () => {
       component.isFilterIconVisible = true;
       component.isResultFilteringActive = true;
 
@@ -218,7 +218,7 @@ describe('SearchBarComponent', () => {
       expect(filterButton.classList).toContain('filter-panel-open');
     });
 
-    it('should emit an event to open results filter panel when filter icon is clicked', () => {
+    it('should emit an event to open result filter panel when filter icon is clicked', () => {
       component.isFilterIconVisible = true;
       fixture.detectChanges();
 

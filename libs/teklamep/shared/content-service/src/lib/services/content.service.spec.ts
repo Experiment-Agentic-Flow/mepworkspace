@@ -59,6 +59,7 @@ describe('ContentService', () => {
 
   [
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
         values: ['elbow'],
@@ -66,6 +67,7 @@ describe('ContentService', () => {
       fitting: 'elbow'
     },
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductType,
         values: ['saddle'],
@@ -73,6 +75,15 @@ describe('ContentService', () => {
       fitting: 'saddle'
     },
     {
+      discipline:"Sheet Metal",
+      fittingFilter: {
+        property: PropertyConstants.ProductClass,
+        values: ['tee'],
+      },
+      fitting: 'saddle'
+    },
+    {
+      discipline:"Sheet Metal",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
         values: ['duct'],
@@ -83,12 +94,13 @@ describe('ContentService', () => {
     it('getManufacturersAndProductLines', async () => {
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
-        values: [''],
+        values: [args.discipline],
       };
-      const shapeFilter: ViewBodyFilter = {
-        property: PropertyConstants.Shape,
-        values: [''],
-      };
+      //TO_DO_TOPAZ: till the shape property will be set correct in Topaz
+      // const shapeFilter: ViewBodyFilter = {
+      //   property: PropertyConstants.Shape,
+      //   values: [''],
+      // };
       const manufacturers = ['manufacturer1', 'manufacturer2'];
       const manufacturersClassifications = {
         classifications: {
@@ -98,7 +110,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getComponentClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting,'').toPromise();
+      const result = await service.getManufacturersAndProductLines(args.discipline, args.fitting,'').toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
@@ -107,7 +119,7 @@ describe('ContentService', () => {
       expect(service.getComponentClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
         disciplineFilter,
         args.fittingFilter,
-        shapeFilter
+       //shapeFilter
       ]);
     });
   });
@@ -155,11 +167,20 @@ describe('ContentService', () => {
         'Sheet Metal',
         "Rectangular",
         {
+          property: PropertyConstants.ProductClass,
+          values: ['tee'],
+        },
+        'saddle'
+      ], 
+      [
+        'Piping',
+        "Rectangular",
+        {
           property: PropertyConstants.ProductType,
           values: ['saddle'],
         },
         'saddle'
-      ], 
+      ],
       [
         'Sheet Metal',
         "Rectangular",
@@ -185,7 +206,7 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
-      const expectedBodyFilters = [ shapeFilter, fittingFilter, productLineFilter];
+      const expectedBodyFilters = [ disciplineFilter, fittingFilter, productLineFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
@@ -204,12 +225,12 @@ describe('ContentService', () => {
         name: 'Cap',
         tradeDisciplines:'Piping'
       },
-      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
+      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece', category:"ENDPIECE" } } }],
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'endpiece', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -223,8 +244,18 @@ describe('ContentService', () => {
       product: {
         name: 'TeeName',
         type: 'Tee',
-        tradeDisciplines:"Piping",
+        tradeDisciplines: 'Piping',
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
     const saddle = {
       id: 'someId2',
@@ -233,11 +264,22 @@ describe('ContentService', () => {
         type: 'Saddle',
         tradeDisciplines:"Piping",
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
+    spyOn(service, 'getComponentContributors').and.callThrough();
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine ).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'TEE', productLine ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);
@@ -656,4 +698,21 @@ describe('ContentService', () => {
     expect((service as any).helpers.getViewDeletionUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.httpDelete).toHaveBeenCalledTimes(1);
   });
+
+  [
+    { discipline:"piping", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues: ["elbow"] },
+    { discipline:"piping", fitting:"saddle", expectedProperty:PropertyConstants.ProductType , expectedPropertyValues: ["saddle"] },
+ 
+    { discipline:"sheet metal", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["elbow"] },
+ 
+    { discipline:"sheet metal", fitting:"saddle", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["tee"] },
+ 
+  ].forEach((args) => {
+  it('getFittingFilter', async () => {
+
+
+    let fittingFilter = (service as any).getFittingFilter(args.fitting, args.discipline);
+    expect(fittingFilter.property).toEqual(args.expectedProperty)
+    expect(fittingFilter.values).toEqual(args.expectedPropertyValues)
+  });});
 });

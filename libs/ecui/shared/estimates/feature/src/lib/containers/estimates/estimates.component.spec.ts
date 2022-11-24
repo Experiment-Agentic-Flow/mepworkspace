@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of, throwError } from 'rxjs';
@@ -112,7 +111,6 @@ describe('EstimatesComponent', () => {
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          MatIconModule,
           UiCommonModule,
           UtilsCommonModule,
           TranslocoTestingModule,
@@ -233,6 +231,17 @@ describe('EstimatesComponent', () => {
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should load estimate collection', () => {
+    const estimates = [createEstimate('1', 'Estimate 1'), createEstimate('2', 'Estimate 2')];
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const allEstimatesSpy = spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of(estimates) as any);
+    const spy = spyOn(component, 'init');
+    component.ngOnInit();
+
+    expect(allEstimatesSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(estimates);
   });
 
   it('can delete', () => {
