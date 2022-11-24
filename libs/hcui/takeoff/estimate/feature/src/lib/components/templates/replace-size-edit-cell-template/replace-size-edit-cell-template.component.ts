@@ -4,7 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-replace-size-edit-cell-template',

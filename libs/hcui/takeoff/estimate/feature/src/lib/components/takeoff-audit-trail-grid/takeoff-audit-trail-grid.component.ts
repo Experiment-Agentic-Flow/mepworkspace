@@ -25,7 +25,7 @@ import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
@@ -35,7 +35,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',

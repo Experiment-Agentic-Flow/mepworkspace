@@ -12,7 +12,7 @@ import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyCalculationService } from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyLengthCountDetailsComponent', () => {
   let component: AssemblyLengthCountDetailsComponent;

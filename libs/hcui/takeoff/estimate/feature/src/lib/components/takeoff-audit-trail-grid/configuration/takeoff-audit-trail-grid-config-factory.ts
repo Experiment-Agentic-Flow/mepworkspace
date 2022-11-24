@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';

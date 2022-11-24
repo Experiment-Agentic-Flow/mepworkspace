@@ -19,7 +19,7 @@ import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-slider-panel',

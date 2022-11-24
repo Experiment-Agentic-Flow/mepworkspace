@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffOrchestratorService', () => {

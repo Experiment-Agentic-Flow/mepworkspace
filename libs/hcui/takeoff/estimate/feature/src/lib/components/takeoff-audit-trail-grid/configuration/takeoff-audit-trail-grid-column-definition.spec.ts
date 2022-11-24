@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,

@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export interface TakeoffAddItemComponentReadyEventArgs {
   estimateLineItem: EstimateLineItem;

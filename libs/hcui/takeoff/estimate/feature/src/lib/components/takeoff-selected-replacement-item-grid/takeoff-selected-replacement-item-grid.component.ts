@@ -10,7 +10,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './configuration/takeoff-selected-replacement-item-grid-column-definition';
 import { Subject } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 

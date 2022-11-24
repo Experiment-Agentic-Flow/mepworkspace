@@ -16,7 +16,7 @@ import { map, switchMap, take, takeWhile, withLatestFrom } from 'rxjs/operators'
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',

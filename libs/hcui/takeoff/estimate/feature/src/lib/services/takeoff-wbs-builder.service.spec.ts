@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from './takeoff-wbs-builder.service';
 

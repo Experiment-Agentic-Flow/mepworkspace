@@ -19,7 +19,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffCreateCustomItemComponent } from '../../components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffCommittedEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 describe('CustomItemsOverviewComponent', () => {

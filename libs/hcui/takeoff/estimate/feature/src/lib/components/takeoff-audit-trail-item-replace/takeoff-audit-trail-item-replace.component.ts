@@ -16,7 +16,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
