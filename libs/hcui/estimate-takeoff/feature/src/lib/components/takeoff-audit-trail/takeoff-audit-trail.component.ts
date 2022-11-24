@@ -8,7 +8,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -49,7 +49,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
 
-    this.stateService.selectedEstimateId$.pipe(
+    this.stateService.selectedEstimateId$
+      .pipe(
         takeWhile(() => this.alive),
         filter((selectedEstimateId) => selectedEstimateId != null)
       )

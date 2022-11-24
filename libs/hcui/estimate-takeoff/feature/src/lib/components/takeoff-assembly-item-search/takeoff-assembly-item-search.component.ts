@@ -5,7 +5,7 @@ import {
   EstimateTakeoffFacade,
   FilterOptions,
   RequestOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -54,22 +54,16 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
     );
     this.configureSearchProviders();
 
-    this.stateService.selectedEstimateId$.pipe(
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe((selectedEstimateId) => {
-        const filter: FilterOptions = {
-          estimateId: selectedEstimateId,
-          catalog: Catalog.Custom,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: filter,
-        };
-        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
-          this.itemsDataSource,
-          requestOptions
-        );
-      });
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.isAlive)).subscribe((selectedEstimateId) => {
+      const filter: FilterOptions = {
+        estimateId: selectedEstimateId,
+        catalog: Catalog.Custom,
+      };
+      const requestOptions: RequestOptions = {
+        filterOptions: filter,
+      };
+      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+    });
 
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
@@ -134,34 +128,38 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
           this.stateService.splitPriceAndLaborUnitEnabled$
         )
       )
-      .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing, isSplitPriceAndLaborUnitEnabled]) => {
-        const addedItemCasted = addedItem as any;
-        const creationConfig: EstimateLineItemCreationConfig = {
-          itemId:
-            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
-          estimateId: selectedEstimateId,
-          contentProvider: this.getContentProvider(addedItem, contentProviders),
-          drawingId: selectedDrawing?.id ?? selectedEstimateId,
-          drawingName: selectedDrawing?.name,
-        };
-        this.isSpinnerVisible = true;
+      .subscribe(
+        ([addedItem, selectedEstimateId, contentProviders, selectedDrawing, isSplitPriceAndLaborUnitEnabled]) => {
+          const addedItemCasted = addedItem as any;
+          const creationConfig: EstimateLineItemCreationConfig = {
+            itemId:
+              addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+            estimateId: selectedEstimateId,
+            contentProvider: this.getContentProvider(addedItem, contentProviders),
+            drawingId: selectedDrawing?.id ?? selectedEstimateId,
+            drawingName: selectedDrawing?.name,
+          };
+          this.isSpinnerVisible = true;
 
-        this.estimateItemService.getContentItemDetails(creationConfig, isSplitPriceAndLaborUnitEnabled).subscribe(
-          (result) => {
-            this.addAssemblyItem.emit(result);
+          this.estimateItemService.getContentItemDetails(creationConfig, isSplitPriceAndLaborUnitEnabled).subscribe(
+            (result) => {
+              this.addAssemblyItem.emit(result);
 
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
-            );
-            this.contentSearchOptions.api?.clearSelectedResults();
-            this.isSpinnerVisible = false;
-          },
-          () => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure'));
-            this.isSpinnerVisible = false;
-          }
-        );
-      });
+              this.toastService.success(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
+              );
+              this.contentSearchOptions.api?.clearSelectedResults();
+              this.isSpinnerVisible = false;
+            },
+            () => {
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure')
+              );
+              this.isSpinnerVisible = false;
+            }
+          );
+        }
+      );
   }
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {

@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { By } from '@angular/platform-browser';
@@ -199,22 +199,22 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicateAssemblyPanel.isOpen).toBeTruthy();
     });
 
-      it('should open the duplicate takeoff item panel if it is not an assembly', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-        const auditTrailGrid = fixture.debugElement
-          .query(By.directive(TakeoffAuditTrailGridComponent))
-          .injector.get(TakeoffAuditTrailGridComponent);
+    it('should open the duplicate takeoff item panel if it is not an assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
 
-        // Act
-        auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: false });
-        fixture.detectChanges();
+      // Act
+      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ id: 'item-id', isAssembly: false });
+      fixture.detectChanges();
 
-        const duplicatePanel = fixture.debugElement
-          .query(By.directive(TakeoffDuplicateItemComponent))
-          .injector.get(TakeoffDuplicateItemComponent);
+      const duplicatePanel = fixture.debugElement
+        .query(By.directive(TakeoffDuplicateItemComponent))
+        .injector.get(TakeoffDuplicateItemComponent);
 
-        expect(duplicatePanel.isOpen).toBeTruthy();
-      });
+      expect(duplicatePanel.isOpen).toBeTruthy();
+    });
 
     it('should set the item for duplication on the duplicate takeoff item panel', () => {
       const auditTrailGrid = fixture.debugElement
@@ -319,7 +319,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-        const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
+      const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
       duplicatePanel.duplicationSuccess.emit();
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();

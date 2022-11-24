@@ -24,11 +24,7 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import {
-  AssemblyType,
-  CatalogTranslated,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -37,7 +33,7 @@ import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
@@ -165,8 +161,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         );
       } else {
         this.gridOptions.columns = this.gridOptions.columns.filter(
-          (column) => column.dataField !== this.auditTrailGridColumnDefinition.priceUnit.dataField 
-            && column.dataField !== this.auditTrailGridColumnDefinition.laborUnit.dataField
+          (column) =>
+            column.dataField !== this.auditTrailGridColumnDefinition.priceUnit.dataField &&
+            column.dataField !== this.auditTrailGridColumnDefinition.laborUnit.dataField
         );
       }
     });

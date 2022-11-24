@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCalculationService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyCalculationService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -188,7 +188,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
-    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((result) => (this.isPriceLaborSplitEnabled = result));
+    this.stateService.splitPriceAndLaborUnitEnabled$
+      .pipe(take(1))
+      .subscribe((result) => (this.isPriceLaborSplitEnabled = result));
   }
 
   ngAfterViewInit() {

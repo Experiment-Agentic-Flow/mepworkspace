@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';

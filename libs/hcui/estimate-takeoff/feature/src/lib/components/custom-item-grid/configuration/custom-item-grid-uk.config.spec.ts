@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

@@ -5,7 +5,7 @@ import {
   EstimateTakeoffFacade,
   FilterOptions,
   RequestOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
@@ -64,22 +64,16 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
 
-    this.stateService.selectedEstimateId$.pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((selectedEstimateId) => {
-        this.filter = {
-          estimateId: selectedEstimateId,
-          catalog: Catalog.Custom,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: this.filter,
-        };
-        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
-          this.itemsDataSource,
-          requestOptions
-        );
-      });
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+      this.filter = {
+        estimateId: selectedEstimateId,
+        catalog: Catalog.Custom,
+      };
+      const requestOptions: RequestOptions = {
+        filterOptions: this.filter,
+      };
+      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+    });
   }
 
   ngOnInit() {

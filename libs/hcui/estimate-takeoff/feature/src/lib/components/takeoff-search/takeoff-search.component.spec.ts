@@ -4,7 +4,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -33,25 +33,23 @@ describe('TakeoffSearchComponent', () => {
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
-        declarations: [
-          TakeoffSearchComponent,
-          MockComponent(ContentSearchComponent),
-          MockComponent(TakeoffAddItemComponent),
-          MockComponent(TakeoffAddAssemblyComponent),
-        ],
-        providers: [
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
+      declarations: [
+        TakeoffSearchComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffAddItemComponent),
+        MockComponent(TakeoffAddAssemblyComponent),
+      ],
+      providers: [
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -132,7 +130,7 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {      
+    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
@@ -288,7 +286,7 @@ describe('TakeoffSearchComponent', () => {
       expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
-    it('should emit an event when the takeoff item measure type is changed', () => {      
+    it('should emit an event when the takeoff item measure type is changed', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -327,7 +325,7 @@ describe('TakeoffSearchComponent', () => {
 
     it('should emit an event when the takeoff item is commited', () => {
       let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
-        shouldSaveAnnotation: false
+        shouldSaveAnnotation: false,
       };
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import {
   PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
@@ -143,12 +143,14 @@ export class CustomItemGridColumnDefinition {
       caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
       customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
       visible: !this.isSplitPriceAndLaborUnitEnabled,
-      validationRules: !this.isSplitPriceAndLaborUnitEnabled ? [
-        createRangeRule({
-          min: 1,
-          message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
-        }),
-      ] : [],
+      validationRules: !this.isSplitPriceAndLaborUnitEnabled
+        ? [
+            createRangeRule({
+              min: 1,
+              message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
+            }),
+          ]
+        : [],
     });
   }
   get priceUnit(): MEPColumnOptions {

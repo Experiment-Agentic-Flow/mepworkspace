@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
   ItemCatalogDescriptionComponent,
@@ -30,62 +30,60 @@ describe('TakeoffCreateCustomItemComponent', () => {
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
   let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
-  beforeEach(
-    waitForAsync(() => {
-      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
-      const stateServiceStub = MockProvider(StateService, {
-        selectedDrawing$: of(<any>{}),
-        selectedEstimateId$: of(''),
-        featureServerSideCalculations$: EMPTY,
-        contentViewType$: of(undefined),
-        currencySymbol$: of(undefined),
-        userId$: of(undefined),
-        userName$: of(undefined),
-        get isAutomaticFittingsEnabled$() {
-          return of(false);
-        },
-        isDevAddTakeoffSagaEnabled$: of(false),
-        currentAnnotation$: of(),
-        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
-        saveTakeoff() {},
-      });
-      const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
-        isLineItemDescriptionUniqueError$: EMPTY,
-        isLineItemCreated$: of(false),
-        isLineItemError$: of(false),
-        selectedLineItem$: EMPTY,
-        get isAutoFittingsToggled$() {
-          return of(false);
-        },
-        retryStateForSagaTakeoff() {},
-      });
-      const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
+    const stateServiceStub = MockProvider(StateService, {
+      selectedDrawing$: of(<any>{}),
+      selectedEstimateId$: of(''),
+      featureServerSideCalculations$: EMPTY,
+      contentViewType$: of(undefined),
+      currencySymbol$: of(undefined),
+      userId$: of(undefined),
+      userName$: of(undefined),
+      get isAutomaticFittingsEnabled$() {
+        return of(false);
+      },
+      isDevAddTakeoffSagaEnabled$: of(false),
+      currentAnnotation$: of(),
+      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
+      saveTakeoff() {},
+    });
+    const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
+      isLineItemDescriptionUniqueError$: EMPTY,
+      isLineItemCreated$: of(false),
+      isLineItemError$: of(false),
+      selectedLineItem$: EMPTY,
+      get isAutoFittingsToggled$() {
+        return of(false);
+      },
+      retryStateForSagaTakeoff() {},
+    });
+    const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
-        declarations: [
-          TakeoffCreateCustomItemComponent,
-          SliderPanelTestDoubleComponent,
-          MockComponent(ItemQuantityComponent),
-          MockComponent(ItemCatalogDescriptionComponent),
-          MockComponent(ItemDetailsComponent),
-          MockComponent(PriceAndLaborComponent),
-          MockComponent(PricingLaborComponent),
-          MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(ToggleButtonComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          stateServiceStub,
-          estimateTakeoffFacadeStub,
-          takeoffWbsBuilderServiceStub,
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [
+        TakeoffCreateCustomItemComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(ItemQuantityComponent),
+        MockComponent(ItemCatalogDescriptionComponent),
+        MockComponent(ItemDetailsComponent),
+        MockComponent(PriceAndLaborComponent),
+        MockComponent(PricingLaborComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(ToggleButtonComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        stateServiceStub,
+        estimateTakeoffFacadeStub,
+        takeoffWbsBuilderServiceStub,
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);

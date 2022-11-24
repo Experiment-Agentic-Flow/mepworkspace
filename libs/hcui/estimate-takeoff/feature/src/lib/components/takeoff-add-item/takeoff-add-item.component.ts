@@ -4,7 +4,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { StateService } from '../../application-services/state.service';
 import { filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import {

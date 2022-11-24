@@ -6,7 +6,7 @@ import {
   EstimateLineItemService,
   FilterOptions,
   EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+} from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -60,23 +60,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.stateService.selectedEstimateId$.pipe(
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe((selectedEstimateId) => {
-        const filter: FilterOptions = {
-          estimateId: selectedEstimateId,
-          catalog: Catalog.Custom,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: filter,
-        };
-        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
-          this.itemsDataSource,
-          requestOptions
-        );
-        this.selectedEstimateId = selectedEstimateId;
-      });
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.isAlive)).subscribe((selectedEstimateId) => {
+      const filter: FilterOptions = {
+        estimateId: selectedEstimateId,
+        catalog: Catalog.Custom,
+      };
+      const requestOptions: RequestOptions = {
+        filterOptions: filter,
+      };
+      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+      this.selectedEstimateId = selectedEstimateId;
+    });
 
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))

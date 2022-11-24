@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -93,13 +93,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const estimateTakeoffFacadeStub = <any>{
       isAuditTrailLoaded$: EMPTY,
       isLineItemDeleted$: EMPTY,
-      deleteLineItem() {}
+      deleteLineItem() {},
     };
 
     const columnDefinitionsStub = {
       laborUnit: {},
-      pricePerUnit: { },
-      priceUnit: { },
+      pricePerUnit: {},
+      priceUnit: {},
       workBreakdownExtendedColumns: [],
     };
 
@@ -386,10 +386,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mockGridOptions = getMockGridOptions();
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' }
+      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' };
 
       mockGridOptions.columns.push({ dataField: 'priceLaborUnit' });
-      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+      spyOn(configFactory, 'getGridOptions').and.returnValue(mockGridOptions as any);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -406,10 +406,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mockGridOptions = getMockGridOptions();
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' }
+      columnDefinitions.pricePerUnit = { dataField: 'priceLaborUnit' };
 
       mockGridOptions.columns.push({ dataField: 'priceLaborUnit' });
-      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+      spyOn(configFactory, 'getGridOptions').and.returnValue(mockGridOptions as any);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -423,13 +423,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.splitPriceAndLaborUnitEnabled$ = of(false);
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      columnDefinitions.priceUnit = { dataField: 'priceQuantity' }
-      columnDefinitions.laborUnit = { dataField: 'laborQuantity' }
+      columnDefinitions.priceUnit = { dataField: 'priceQuantity' };
+      columnDefinitions.laborUnit = { dataField: 'laborQuantity' };
 
       const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
       const mockGridOptions = getMockGridOptions();
       mockGridOptions.columns.push(...[{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }]);
-      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+      spyOn(configFactory, 'getGridOptions').and.returnValue(mockGridOptions as any);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -444,13 +444,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.splitPriceAndLaborUnitEnabled$ = of(true);
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      columnDefinitions.priceUnit = { dataField: 'priceQuantity' }
-      columnDefinitions.laborUnit = { dataField: 'laborQuantity' }
+      columnDefinitions.priceUnit = { dataField: 'priceQuantity' };
+      columnDefinitions.laborUnit = { dataField: 'laborQuantity' };
 
       const configFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
       const mockGridOptions = getMockGridOptions();
       mockGridOptions.columns.push(...[{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }]);
-      spyOn(configFactory , 'getGridOptions').and.returnValue(mockGridOptions as any);
+      spyOn(configFactory, 'getGridOptions').and.returnValue(mockGridOptions as any);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -776,7 +776,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
 
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual(['attachments', 'visible', false]);
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      'attachments',
+      'visible',
+      false,
+    ]);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the audit trail grid', () => {
@@ -1243,7 +1247,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: (param) => { },
+          deselectRows: (param) => {},
         },
       };
       spyOn(optionChangeArgs.component, 'deselectRows');
@@ -1593,7 +1597,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should emit selected line item id when a row is selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const mockData = [{ annotationGroupId: '1234', id: '1', quantity: 10 }, <any>{ annotationGroupId: '1234', id: '2', quantity: 10 }];
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
+      ];
       component.dataSource = new DataSource({
         store: {
           type: 'array',
@@ -1604,7 +1611,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ annotationGroupId: '1235', id: '3', quantity: 10 }] });
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ annotationGroupId: '1235', id: '3', quantity: 10 }],
+      });
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).toHaveBeenCalledWith('3');
@@ -1613,7 +1622,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not emit selected line item id when a row is not selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const mockData = [{ annotationGroupId: '1234', id: '1', quantity: 10 }, <any>{ annotationGroupId: '1234', id: '2', quantity: 10 }];
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
+      ];
       component.dataSource = new DataSource({
         store: {
           type: 'array',

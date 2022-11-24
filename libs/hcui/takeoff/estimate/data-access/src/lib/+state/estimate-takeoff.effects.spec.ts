@@ -99,10 +99,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
-      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
-      actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
-      );
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      actions$.next(EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: '500 Server error', status: 500 };
       const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
@@ -120,10 +118,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
-      const estimateLineItem: EstimateLineItem = <any> { id: '12313', isAssembly: true };
-      actions$.next(
-        EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
-      );
+      const estimateLineItem: EstimateLineItem = <any>{ id: '12313', isAssembly: true };
+      actions$.next(EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem }));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -202,7 +198,9 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', () => {
       actions$.next(
-        EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' } })
+        EstimateTakeoffActions.duplicateEstimateLineItem({
+          lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' },
+        })
       );
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 

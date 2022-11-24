@@ -5,11 +5,7 @@ import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import {
-  Catalog,
-  ContentItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
@@ -28,7 +24,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/mod
 import { StateService } from '../application-services/state.service';
 
 describe('EstimateLineItemService', () => {
-  const accessTokenValue = "accessToken";
+  const accessTokenValue = 'accessToken';
 
   beforeEach(() => {
     const configStub = {};
@@ -154,7 +150,7 @@ describe('EstimateLineItemService', () => {
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
-    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${ accessTokenValue }`);
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
 
   it('createAssembly() should post the AssemblyLineItem', () => {
@@ -953,7 +949,9 @@ describe('EstimateLineItemService', () => {
 
       subject.replaceEstimateLineItem(requestData).subscribe();
 
-      const request = httpTestingController.expectOne(`${config.estimateLineItemURIV2}/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(
+        `${config.estimateLineItemURIV2}/estimatelineitem/records/replace`
+      );
       expect(selectedLineItem.id).toEqual(null);
       expect(request.request.method).toEqual('PUT');
       expect(request.request.body.estimateId).toEqual(requestData.estimateId);

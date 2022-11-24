@@ -161,9 +161,9 @@ export class EstimateLineItemService {
     let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/custom-items`
+      loadUrl = `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/custom-items`;
     } else {
-      loadUrl =  `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
+      loadUrl = `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
     }
 
     let errorHandler: (error) => void;
@@ -171,10 +171,12 @@ export class EstimateLineItemService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
-        return this.stateService.accessToken$.pipe(
-            tap(token => options.headers = { Authorization: `Bearer ${token}` }),
-            take(1),
-          ).toPromise();
+        return this.stateService.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          )
+          .toPromise();
       },
       loadUrl: loadUrl,
       updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
@@ -256,7 +258,10 @@ export class EstimateLineItemService {
     );
   }
 
-  getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig, isSplitPriceAndLaborUnitEnabled: boolean) {
+  getContentItemDetails(
+    estimateLineItemCreationConfig: EstimateLineItemCreationConfig,
+    isSplitPriceAndLaborUnitEnabled: boolean
+  ) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
         const estimateLineItem = this.mapToEstimateLine(
@@ -291,7 +296,13 @@ export class EstimateLineItemService {
     );
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null, isPriceLaborSplitEnabled: boolean) {
+  private mapToEstimateLine(
+    estimateId,
+    contentItem: ContentItem,
+    drawingId = null,
+    drawingName = null,
+    isPriceLaborSplitEnabled: boolean
+  ) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,

@@ -4,7 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCalculationService, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import {
+  AssemblyCalculationService,
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
@@ -840,7 +844,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(createAssemblySpy).toHaveBeenCalledTimes(1);
       expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-      component.estimateLineItem.children.forEach(child => {
+      component.estimateLineItem.children.forEach((child) => {
         expect(child.priceLaborUnit).toEqual(0);
       });
     });
@@ -1288,7 +1292,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0
+            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;
@@ -1340,7 +1344,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0
+            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;

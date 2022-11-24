@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';

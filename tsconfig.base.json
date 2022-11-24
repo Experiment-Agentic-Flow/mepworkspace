@@ -75,7 +75,6 @@
         "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/data-access": ["libs/hcui/estimate-takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/feature": ["libs/hcui/estimate-takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/model": ["libs/hcui/estimate-takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/ui": ["libs/hcui/estimate-takeoff/ui/src/index.ts"],
@@ -326,6 +325,7 @@
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/orchestrator/data-access": ["libs/hcui/takeoff/orchestrator/data-access/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/shell": ["libs/teklamep/contentbrowser/shell/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/util": ["libs/teklamep/contentbrowser/util/src/index.ts"],
