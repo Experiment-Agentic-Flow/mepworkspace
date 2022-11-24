@@ -11,7 +11,7 @@ import {
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
   PageChangeParams,
-  ResultFilterPanelComponent,
+  ResultFilterComponent,
   ResultsComponentConfig,
   ResultsGridComponent,
   SearchBarComponent,
@@ -449,7 +449,7 @@ describe('ContentSearchService', () => {
         expect(registerSpy.calls.all()[4].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.resultFilter,
-          ResultFilterPanelComponent,
+          ResultFilterComponent,
         ]);
       });
     });

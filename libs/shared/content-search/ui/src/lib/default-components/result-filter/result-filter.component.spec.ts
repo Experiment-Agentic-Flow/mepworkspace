@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { ResultFilterPanelComponent } from './result-filter-panel.component';
+import { ResultFilterComponent } from './result-filter.component';
 import { ResultFilterItemComponent } from './result-filter-item/result-filter-item.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ResultFilterPanelComponent', () => {
-  let component: ResultFilterPanelComponent;
-  let fixture: ComponentFixture<ResultFilterPanelComponent>;
+  let component: ResultFilterComponent;
+  let fixture: ComponentFixture<ResultFilterComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        ResultFilterPanelComponent,
+        ResultFilterComponent,
         MockComponent(ResultFilterItemComponent),
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
@@ -26,7 +26,7 @@ describe('ResultFilterPanelComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ResultFilterPanelComponent);
+    fixture = TestBed.createComponent(ResultFilterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
