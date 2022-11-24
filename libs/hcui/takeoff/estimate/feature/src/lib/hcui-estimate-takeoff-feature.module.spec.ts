@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { estimateTakeoffRoutes, HcuiEstimateTakeoffFeatureModule } from './hcui-estimate-takeoff-feature.module';
+import { estimateTakeoffRoutes, HcuiTakeoffEstimateFeatureModule } from './hcui-takeoff-estimate-feature.module';
 
-describe('HcuiEstimateTakeoffFeatureModule', () => {
+describe('HcuiTakeoffEstimateFeatureModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffFeatureModule],
+      imports: [HcuiTakeoffEstimateFeatureModule],
     }).compileComponents();
   });
 
   it('should create', () => {
-    expect(HcuiEstimateTakeoffFeatureModule).toBeDefined();
+    expect(HcuiTakeoffEstimateFeatureModule).toBeDefined();
   });
 
   ['favorites', 'search', 'audit-trail', 'assemblies', 'custom-item'].forEach((path) => {

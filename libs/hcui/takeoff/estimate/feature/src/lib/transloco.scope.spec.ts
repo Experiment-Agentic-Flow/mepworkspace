@@ -1,9 +1,9 @@
-import { HcuiEstimateTakeoffFeatureModule } from './hcui-estimate-takeoff-feature.module';
+import { HcuiTakeoffEstimateFeatureModule } from './hcui-takeoff-estimate-feature.module';
 import { scopeLoader } from './transloco.scope';
 
 describe('EstimateTakeoff Feature transloco scope', () => {
   beforeEach(() => {
-    HcuiEstimateTakeoffFeatureModule.overrideTranslations({});
+    HcuiTakeoffEstimateFeatureModule.overrideTranslations({});
   });
 
   describe('Each Language Translation strings', () => {
@@ -52,7 +52,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
 
   describe('Translation Override', () => {
     it('Should override value when US translation called', async () => {
-      HcuiEstimateTakeoffFeatureModule.overrideTranslations({
+      HcuiTakeoffEstimateFeatureModule.overrideTranslations({
         'en-US': {
           assemblyDetails: {
             count: 'Assembly count',
@@ -65,7 +65,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
     });
 
     it('Should not override value when UK translation called', async () => {
-      HcuiEstimateTakeoffFeatureModule.overrideTranslations({
+      HcuiTakeoffEstimateFeatureModule.overrideTranslations({
         'en-US': {
           assemblyDetails: {
             count: 'Assembly count',
