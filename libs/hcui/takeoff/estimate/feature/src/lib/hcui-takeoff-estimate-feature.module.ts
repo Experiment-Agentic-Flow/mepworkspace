@@ -273,10 +273,10 @@ export const estimateTakeoffRoutes = (menuType) => [
     HvacTakeoffComponent,
   ],
 })
-export class HcuiEstimateTakeoffFeatureModule {
-  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
+export class HcuiTakeoffEstimateFeatureModule {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiTakeoffEstimateFeatureModule> {
     return {
-      ngModule: HcuiEstimateTakeoffFeatureModule,
+      ngModule: HcuiTakeoffEstimateFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }],
     };
   }
