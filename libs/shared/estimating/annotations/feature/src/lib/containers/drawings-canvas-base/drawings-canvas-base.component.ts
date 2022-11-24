@@ -667,7 +667,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
-    this.isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
