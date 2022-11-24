@@ -131,7 +131,7 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(false);
     });
 
-    it('getIsMeasurementReportInProgress () should return isMeasurementReportInProgress value', () => {
+    it('getIsMeasurementReportInProgress() should return isMeasurementReportInProgress value', () => {
       const result = annotationsQuery.getIsMeasurementReportInProgress(storeState);
       expect(result).toBe(false);
     });
