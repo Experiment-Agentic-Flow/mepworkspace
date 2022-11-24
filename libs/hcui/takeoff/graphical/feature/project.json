@@ -24,7 +24,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-graphical-takeoff-feature"]
+      "outputs": ["testreports/hcui-takeoff-graphical-feature"]
     }
   },
   "generators": {

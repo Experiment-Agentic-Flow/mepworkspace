@@ -31,4 +31,4 @@ export const graphicalTakeoffRoutes: Route[] = [
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],
 })
-export class HcuiGraphicalTakeoffFeatureModule {}
+export class HcuiTakeoffGraphicalFeatureModule {}
