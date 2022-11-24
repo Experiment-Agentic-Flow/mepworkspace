@@ -49,7 +49,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()

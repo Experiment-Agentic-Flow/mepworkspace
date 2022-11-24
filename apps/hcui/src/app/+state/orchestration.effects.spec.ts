@@ -43,7 +43,7 @@ import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';

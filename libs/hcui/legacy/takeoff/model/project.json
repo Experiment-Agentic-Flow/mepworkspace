@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/legacy/takeoff/model",
   "sourceRoot": "libs/hcui/legacy/takeoff/model/src",
   "prefix": "hcworkspace",
   "targets": {

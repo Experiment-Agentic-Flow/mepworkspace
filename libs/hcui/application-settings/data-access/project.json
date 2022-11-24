@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/application-settings/data-access",
   "sourceRoot": "libs/hcui/application-settings/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,14 +19,9 @@
         "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/application-settings/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-application-settings-data-access"
-      ]
+      "outputs": ["testreports/hcui-application-settings-data-access"]
     }
   },
   "generators": {},
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

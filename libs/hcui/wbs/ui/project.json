@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/wbs/ui",
   "sourceRoot": "libs/hcui/wbs/ui/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/wbs/ui/**/*.ts",
-          "libs/hcui/wbs/ui/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/wbs/ui/**/*.ts", "libs/hcui/wbs/ui/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/hcui/wbs/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/ui/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-wbs-ui"
-      ]
+      "outputs": ["testreports/hcui-wbs-ui"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:ui"
-  ]
+  "tags": ["scope:hcui", "type:ui"]
 }

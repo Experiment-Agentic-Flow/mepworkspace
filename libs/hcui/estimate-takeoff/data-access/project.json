@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/estimate-takeoff/data-access",
   "sourceRoot": "libs/hcui/estimate-takeoff/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/hcui/estimate-takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimate-takeoff/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-estimate-takeoff-data-access"
-      ]
+      "outputs": ["testreports/hcui-estimate-takeoff-data-access"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

@@ -16,7 +16,7 @@ export const takeoffCreated = createAction(
 export const takeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
-    takeoffErrorInformation: { descriptionNotUniqueError?: boolean, errorMessage?: string };
+    takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   }>()
 );
 
@@ -30,7 +30,7 @@ const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
-  saveTakeoff
+  saveTakeoff,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

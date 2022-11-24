@@ -38,6 +38,8 @@ export class TakeoffOrchestratorFacade {
   }
 
   saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup }));
+    this.store.dispatch(
+      TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
+    );
   }
 }

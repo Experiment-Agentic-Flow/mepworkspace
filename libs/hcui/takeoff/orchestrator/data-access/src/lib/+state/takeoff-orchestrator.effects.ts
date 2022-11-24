@@ -84,21 +84,25 @@ export class TakeoffOrchestratorEffects {
 
   //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
   //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
-  saveTakeoff$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorActions.saveTakeoff),
-        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems,
-          action.annotationGroup).pipe(
-            switchMap(() => {
-              return EMPTY;
-            }),
-            catchError((error) => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-              return of(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: {descriptionNotUniqueError: false, errorMessage: error} }));
-            })
-          ))
+  saveTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.saveTakeoff),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return of(
+              TakeoffOrchestratorActions.takeoffError({
+                takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
+              })
+            );
+          })
+        )
       )
+    )
   );
 
   hubDisconnected$ = createEffect(() =>
