@@ -102,7 +102,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.moveFolder, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
-    //selectedFolder: null,
   })),
   on(AssembliesActions.moveFolderSuccess, (state, action) => {
     const updatedFolders = state.folders.map((folder) =>
@@ -112,7 +111,6 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: updatedFolders,
-     // selectedFolder: action.movedFolder,
       isSpinnerVisible: false,
     };
   }),
@@ -237,11 +235,13 @@ const assembliesReducer = createReducer(
     ...state,
     isAssemblyMoved: true,
     isSpinnerVisible: false,
+    selectedAssembly: null,
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
     isAssemblyMoved: false,
     isSpinnerVisible: false,
+    selectedAssembly: null,
   }))
 );
 
