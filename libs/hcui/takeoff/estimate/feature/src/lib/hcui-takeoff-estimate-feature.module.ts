@@ -1,7 +1,7 @@
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { RouterModule } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -198,7 +198,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    HcuiEstimateTakeoffUiModule.forRoot(),
+    HcuiTakeoffEstimateUiModule.forRoot(),
     SharedContentSearchFeatureModule,
     DxDataGridModule,
     NgSelectModule,

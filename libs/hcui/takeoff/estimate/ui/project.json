@@ -21,7 +21,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-estimate-takeoff-ui"]
+      "outputs": ["testreports/hcui-takeoff-estimate-ui"]
     }
   },
   "generators": {

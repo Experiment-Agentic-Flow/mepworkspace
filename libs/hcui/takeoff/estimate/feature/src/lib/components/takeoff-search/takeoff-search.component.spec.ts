@@ -6,7 +6,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { By } from '@angular/platform-browser';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
 import { ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -35,7 +35,7 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
+      imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
         TakeoffSearchComponent,
         MockComponent(ContentSearchComponent),
