@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyFolderResponse,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -96,17 +100,18 @@ export class AssembliesService {
     });
   }
 
-  moveFolder(folderId: string, destinationFolderId: string) {
-
-    return this.httpClient.put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
-      id: folderId,
-      parentId:destinationFolderId,
-    })
-    .pipe(
-      map((item) => {
-        const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
-        return newItem;
+  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
+    return this.httpClient
+      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
+        folderName: folderName,
+        id: folderId,
+        parentId: destinationFolderId,
       })
-    );
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
+          return newItem;
+        })
+      );
   }
 }
