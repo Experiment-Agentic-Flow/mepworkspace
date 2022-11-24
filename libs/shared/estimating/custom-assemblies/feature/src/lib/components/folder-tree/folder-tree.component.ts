@@ -17,7 +17,7 @@ import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -81,11 +81,19 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.setToolbarItems();
 
-    this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedFolder) => {
-      this.selectedFolderId = selectedFolder?.id;
-    });
+    this.assembliesFacade.selectedFolder$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedFolder) => Boolean(selectedFolder))
+      )
+      .subscribe((selectedFolder) => {
+        this.selectedFolderId = selectedFolder?.id;
+      });
     this.assembliesFacade.selectedAssembly$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedAssembly) => Boolean(selectedAssembly))
+      )
       .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly?.id));
   }
 

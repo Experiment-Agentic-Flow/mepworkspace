@@ -97,7 +97,6 @@ export class AssembliesService {
   }
 
   moveFolder(folderId: string, destinationFolderId: string) {
-
     return this.httpClient.put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
       id: folderId,
       parentId:destinationFolderId,
