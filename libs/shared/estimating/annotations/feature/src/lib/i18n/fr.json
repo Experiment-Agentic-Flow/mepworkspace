@@ -140,7 +140,7 @@
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
-    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations. L'échelle du dessin sélectionné sera définie pour correspondre à l'échelle du dessin original lorsque les annotations seront copiées dans le dessin sélectionné.",
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations.",
     "name": "Nom",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
@@ -161,7 +161,8 @@
     },
     "errorNotification": {
       "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-    }
+    },
+    "drawing": "Dessin"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
@@ -179,6 +180,12 @@
       "cancelButton": "Annuler",
       "noScale": "L'échelle n'a pas été définie pour ce dessin. Veuillez sélectionner une échelle",
       "deleteWarning": "Vous ne pouvez pas supprimer un point lié à une exécution sur un autre dessin"
+    }
+  },
+  "measurementSummary": {
+    "toast": {
+      "completeMsg": "L'aperçu des mesures a été téléchargé avec succès",
+      "errorNotification": "[Failed to download the measurement summary]"
     }
   }
 }

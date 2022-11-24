@@ -4,7 +4,6 @@ using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 
 namespace MEP.automation.settings.Helper
 {
@@ -22,9 +21,35 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage = new SettingsStylesPage(webDriverManager);
     }
 
+    public void DeleteCustomStyleIfOneExists()
+    {
+      var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+      if (customStyleVisible == true)
+      {
+        //custom style exists and is visible in grid
+        _settingsStylePage.ClickCustomLcnStyle();
+        _settingsStylePage.ClickDeleteStyleButton();
+        _settingsStylePage.ClickConfirmDeleteStyleButton();
+      }
+      if (customStyleVisible == false)
+      {
+        //custom style exists and is not visible in grid
+        _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
+        var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
+        if (filteredCustomStyleVisible == true)
+        {
+          _settingsStylePage.ClickCustomLcnStyle();
+          _settingsStylePage.ClickDeleteStyleButton();
+          _settingsStylePage.ClickConfirmDeleteStyleButton();
+        }
+        // when no custom style exists, then move on to to create new custom style
+      }
+    }
+
     public void CreateNewStyleWithParameters()
     {
       _settingsStylePage.ClickSettingsStyleTab();
+      DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _settingsStylePage.ClickPointStyleDropdown();
@@ -51,7 +76,8 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
-      _settingsStylePage.ClickFirstRowInStylesList();
+      _settingsStylePage.IsLcnCustomStyleVisible();
+      _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
     }

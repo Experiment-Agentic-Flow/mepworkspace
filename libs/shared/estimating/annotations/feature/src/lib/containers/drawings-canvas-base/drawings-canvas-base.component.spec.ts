@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterState,
@@ -60,6 +60,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -73,7 +74,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -120,6 +121,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
+  let annotationsService: AnnotationsService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -272,6 +274,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       updateCounts: jasmine.createSpy('updateCounts') as any,
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
+      selectedEstimate$: of(),
     } as StateService;
 
     canvasStateService = <any>{
@@ -357,6 +360,8 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
+    annotationsService = MockService(AnnotationsService);
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -409,6 +414,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationsService, useFactory: () => annotationsService }
       ],
     }).compileComponents();
 
@@ -1417,17 +1423,90 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should call console.log when the command is measurementSummary`, () => {
-        const consoleSpy = spyOn(console, 'log');
+      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+        component.filteredAnnotationGroups = [];
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+        const estimate: Estimate = <any>{
+          id: 'estId1',
+          name: 'Floor 1 estimate',
+        };
+
+        stateService.selectedEstimate$ = of(estimate);
+        stateService.selectedEstimateId$ = of(estimate.id);
+        stateService.allDrawings$ = of(<any>[
+          { name: 'drawing 1', id: 'drId1' },
+          { name: 'drawing 2', id: 'drId2' },
+        ]);
+
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
         };
 
+        component.ngOnInit();
+        fixture.detectChanges();
+
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(consoleSpy).toHaveBeenCalledTimes(1);
-        expect(consoleSpy).toHaveBeenCalledWith('Measurement summary launched');
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
+          estimate.id,
+          estimate.name,
+          ['drId1', 'drId2']
+        );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it('should set the selected estimate on ngOnInit', () => {
+        const estimate: Estimate = <any>{
+          id: 'id',
+          name: 'estimateName',
+        };
+        
+        stateService.selectedEstimate$ = of(estimate);
+        component.selectedEstimateName = null;
+        component.ngOnInit();
+        fixture.detectChanges();
+        expect(component.selectedEstimateName).toEqual('estimateName');
+      });
+      
+      it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
+        stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
+        
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.allDrawingsIds).toEqual(['draw1','draw2']);
       });
 
       describe('toggleAddersAndElevations command', () => {

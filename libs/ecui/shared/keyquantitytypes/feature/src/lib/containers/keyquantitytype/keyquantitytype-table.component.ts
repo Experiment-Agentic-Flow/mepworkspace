@@ -183,7 +183,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
-        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
+        // plus one maxlength so we can validate long names
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength+1),
         this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
         //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
       ];
@@ -196,17 +197,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       label: string,
       width: number,
       dataType: DataType,
-      format?: string,
-      valueToTextMap?: any,
-      displayAsIcon?: boolean
+      maxLength?: number
   ): SimpleColumnInfo {
       const align = dataType === DataType.Number ? "right" : "left";
-      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
+      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
 
       columnInfo.label = label;
-      columnInfo.valueToTextMap = valueToTextMap;
-      columnInfo.displayAsIcon = displayAsIcon;
-      columnInfo.maxLengthOrValue = KeyQuantityTypeDto.constraints.name.maxLength;
+      columnInfo.maxLengthOrValue = maxLength;
       return columnInfo;
   }
 
@@ -251,22 +248,22 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   onTextEditChanged(event: { row: KeyQuantityTypeRow, fieldName: string, newValue: string }) {
-      const editKeyQuantityType = event.row;
+      const keyQuantityTypeRow = event.row;
       const fieldName = event.fieldName;
-      const oldValue = editKeyQuantityType.keyQuantityType[fieldName];
+      const oldValue = keyQuantityTypeRow.keyQuantityType[fieldName];
       const newValue = event.newValue.trim();
 
-      editKeyQuantityType.keyQuantityType[fieldName] = newValue;
+      keyQuantityTypeRow.keyQuantityType[fieldName] = newValue;
       if (oldValue != newValue) {
-          if ( ! editKeyQuantityType.isNewItem) {
-              this.updateField(editKeyQuantityType.keyQuantityType, fieldName, newValue);
+          if ( ! keyQuantityTypeRow.isNewItem) {
+              this.updateFieldToService(keyQuantityTypeRow.keyQuantityType, fieldName, newValue);
           } else if (newValue) {
-              this.addRecord(editKeyQuantityType.keyQuantityType);
+              this.addRecordToService(keyQuantityTypeRow.keyQuantityType);
           }
       }
   }
 
-  updateField(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
+  updateFieldToService(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
     const patch = new JsonPatch();
     patch.replace(fieldName, newValue);
     this.keyQuantityTypeService.update(keyQuantityType.id, patch).subscribe(result => {
@@ -277,7 +274,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     });
   }
 
-  addRecord(keyQuantityType: KeyQuantityType) {
+  addRecordToService(keyQuantityType: KeyQuantityType) {
     this.keyQuantityTypeService.add(keyQuantityType).subscribe(result => {
       if (result) {
         this.selectedKeyQuantityType.isNewItem = false;

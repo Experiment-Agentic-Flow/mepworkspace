@@ -69,6 +69,8 @@ describe('OrderService', () => {
     },
   ] as OrderLineViewModel[];
 
+  const defaultVersion = "v1";
+
   beforeEach(() => {
     const config: OrdersDataAccessConfig = <any>{};
 
@@ -102,13 +104,13 @@ describe('OrderService', () => {
         } as CreateOrdersRequest)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/createorders');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/createorders`);
       request.flush(['1', '2']);
 
       expect(results[0]).toEqual(['1', '2']);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/createorders');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/createorders`);
       expect(request.request.body).toEqual({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
@@ -130,12 +132,12 @@ describe('OrderService', () => {
       const results = [];
       subject.deleteOrder('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/1');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/1`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/1');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
     });
   });
 
@@ -152,12 +154,12 @@ describe('OrderService', () => {
         .saveOrder({ id: '1' } as OrderViewModel, [{ id: '1' }] as OrderLineViewModel[])
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/saveorder');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/saveorder');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
     });
   });
 
@@ -185,12 +187,12 @@ describe('OrderService', () => {
         .sendOrder(order, orderLines, emailRequest)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/sendorder');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/sendorder`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/sendorder');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/sendorder`);
     });
   });
 
@@ -229,18 +231,21 @@ describe('OrderService', () => {
       const results = [];
       subject.getOrderById('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/1');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/1`);
       request.flush(mockOrder1);
 
       expect(results[0]).toEqual(mockOrder1);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/1');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
     });
   });
 
-  describe('getOrders', () => {
-    ['', '1'].forEach((projectId) => {
-      it('should get orders', () => {
+  describe('getOrderSummaries', () => {
+    [
+      { projectId: '', pageNumber: 2, pageSize: 20 },
+      { projectId: '1', pageNumber: 1, pageSize: 30 },
+    ].forEach((event) => {
+      it('should get orderSummaries with provided pageSize and pageNumber', () => {
         const config = TestBed.inject(OrdersDataAccessConfig);
         config.procurementOrderURI = 'http://procurementorderuri';
 
@@ -249,19 +254,38 @@ describe('OrderService', () => {
 
         const results = [];
 
-        if(projectId === ''){
-          subject.getOrders().subscribe((result) => results.push(result));
+        if(event.projectId === ''){
+          subject.getOrderSummaries(event.pageNumber, event.pageSize).subscribe((result) => results.push(result));
         } else {
-          subject.getOrders(projectId).subscribe((result) => results.push(result));
+          subject.getOrderSummaries(event.pageNumber, event.pageSize, event.projectId).subscribe((result) => results.push(result));
         }
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/order?projectId=${projectId}`);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
         request.flush(mockOrderViews);
 
         expect(results[0]).toEqual(mockOrderViews);
         expect(request.request.method).toEqual('GET');
-        expect(request.request.url).toEqual(`http://procurementorderuri/order?projectId=${projectId}`);
+        expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=${event.pageNumber}&pageSize=${event.pageSize}&projectId=${event.projectId}`);
       });
+    });
+
+    it('should get orderSummaries with default pageSize and pageNumber', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+
+      subject.getOrderSummaries().subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
+      request.flush(mockOrderViews);
+
+      expect(results[0]).toEqual(mockOrderViews);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?pageNumber=1&pageSize=100&projectId=`);
     });
   });
 
@@ -293,12 +317,12 @@ describe('OrderService', () => {
       const results = [];
       subject.getOrderLinesByOrderId('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/getorderlinesbyorderid/1');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/orderline/getorderlinesbyorderid/1`);
       request.flush(mockOrderLineViews);
 
       expect(results[0]).toEqual(mockOrderLineViews);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual('http://procurementorderuri/orderline/getorderlinesbyorderid/1');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/orderline/getorderlinesbyorderid/1`);
     });
   });
 
@@ -313,13 +337,13 @@ describe('OrderService', () => {
       const results = [];
       subject.calculateOrderLineTotalPrice(100, 1, 2).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/calculatetotalprice');
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/orderline/calculatetotalprice`);
       request.flush(123);
 
       expect(results[0]).toEqual(123);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/orderline/calculatetotalprice');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/orderline/calculatetotalprice`);
       expect(request.request.body).toEqual({ unitPrice: 100, uom: 1, quantity: 2 });
     });
   });

@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
-  extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
+  extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
   productId: "5691dc84-3ad8-488c-9dfb-f9c6f868252a",
   production: false,

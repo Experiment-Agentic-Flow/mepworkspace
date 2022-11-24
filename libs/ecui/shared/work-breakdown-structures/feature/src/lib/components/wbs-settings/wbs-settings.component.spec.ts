@@ -33,7 +33,6 @@ import {
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -84,7 +83,6 @@ describe('WbsSettingsComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientTestingModule,
-        MatIconTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),

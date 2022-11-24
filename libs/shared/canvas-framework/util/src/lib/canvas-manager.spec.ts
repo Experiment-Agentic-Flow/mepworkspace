@@ -1437,6 +1437,29 @@ describe('CanvasManager', () => {
 
       canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
+
+    it('should not call fitToViewport id the background was already set', (done) => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as fabric.Image;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).toHaveBeenCalled();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+
+      (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+        done();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+    });
   });
 
   describe('cancelRun()', () => {
@@ -4256,165 +4279,6 @@ describe('CanvasManager', () => {
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
     expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
-  });
-
-  describe('updateObjectColor()', () => {
-    it('should update color on selected annotations', () => {
-      const annotations = [
-        {
-          groupId: 'groupId1',
-          id: 'test-Id1',
-          type: 'circle',
-          baseFill: 'unknown',
-        },
-        {
-          groupId: 'groupId1',
-          id: 'test-Id2',
-          type: 'circle',
-          baseFill: 'unknown',
-        },
-      ];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id1', 'test-Id2'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      annotations.forEach((annotation) => {
-        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
-        expect(annotation.baseFill).toEqual('test-color');
-      });
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
-
-    it('should update color for line between selected circles', () => {
-      const firstCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id1',
-        type: 'circle',
-        baseFill: 'unknown',
-      };
-      const line = {
-        groupId: 'groupId1',
-        id: 'test-Id2',
-        type: 'line',
-        baseFill: 'unknown',
-      };
-      const secondCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id3',
-        type: 'circle',
-        baseFill: 'unknown',
-        connections: [
-          {
-            attach: 'end',
-            line: line,
-          },
-        ],
-      };
-
-      const annotations = [firstCircle, line, secondCircle];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id1', 'test-Id3'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(firstCircle);
-      expect(firstCircle.baseFill).toEqual('test-color');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
-      expect(line.baseFill).toEqual('test-color');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
-      expect(secondCircle.baseFill).toEqual('test-color');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
-
-    it('should not update color for line if is selected only a circle', () => {
-      const firstCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id1',
-        type: 'circle',
-        baseFill: 'unknown',
-      };
-      const line = {
-        groupId: 'groupId1',
-        id: 'test-Id2',
-        type: 'line',
-        baseFill: 'unknown',
-      };
-      const secondCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id3',
-        type: 'circle',
-        baseFill: 'unknown',
-        connections: [
-          {
-            attach: 'end',
-            line: line,
-          },
-        ],
-      };
-
-      const annotations = [firstCircle, line, secondCircle];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id3'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(firstCircle);
-      expect(firstCircle.baseFill).toEqual('unknown');
-
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(line);
-      expect(line.baseFill).toEqual('unknown');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
-      expect(secondCircle.baseFill).toEqual('test-color');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
   });
 
   describe('loadAnnotations', () => {
