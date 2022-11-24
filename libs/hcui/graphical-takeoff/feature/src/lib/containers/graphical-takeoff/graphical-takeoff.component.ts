@@ -15,7 +15,7 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import cloneDeep from 'lodash/cloneDeep';

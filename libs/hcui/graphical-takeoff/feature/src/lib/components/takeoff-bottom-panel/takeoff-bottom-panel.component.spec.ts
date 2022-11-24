@@ -12,8 +12,8 @@ import {
   TakeoffAuditTrailComponent,
   TakeoffSearchComponent,
   AssembliesTakeoffComponent,
-  TakeoffCommittedEventArgs
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/takeoff/estimate/feature';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
@@ -37,21 +37,19 @@ describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [
-          TakeoffBottomPanelComponent,
-          SliderPanelMockComponent,
-          MockComponent(TakeoffAuditTrailComponent),
-          MockComponent(AssembliesTakeoffComponent),
-          MockComponent(TakeoffSearchComponent),
-          MockComponent(FavoritesTakeoffComponent),
-          MockComponent(CustomItemsOverviewComponent),
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [
+        TakeoffBottomPanelComponent,
+        SliderPanelMockComponent,
+        MockComponent(TakeoffAuditTrailComponent),
+        MockComponent(AssembliesTakeoffComponent),
+        MockComponent(TakeoffSearchComponent),
+        MockComponent(FavoritesTakeoffComponent),
+        MockComponent(CustomItemsOverviewComponent),
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
@@ -166,7 +164,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
     it('should emit an event when the takeoff item is commited', () => {
       let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
-        shouldSaveAnnotation: true
+        shouldSaveAnnotation: true,
       };
       spyOn(component.takeoffCommitted, 'emit');
 
@@ -288,7 +286,6 @@ describe('GraphicalPanelBottomComponent', () => {
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
-
   });
 
   describe('Favorites Takeoff', () => {

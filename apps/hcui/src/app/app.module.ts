@@ -36,7 +36,7 @@ import {
 import {
   HcuiEstimateTakeoffFeatureModule,
   StateService as EstimateTakeoffStateServiceInterface,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,

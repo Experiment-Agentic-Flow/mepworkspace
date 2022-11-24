@@ -4,7 +4,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffCommittedEventArgs,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
