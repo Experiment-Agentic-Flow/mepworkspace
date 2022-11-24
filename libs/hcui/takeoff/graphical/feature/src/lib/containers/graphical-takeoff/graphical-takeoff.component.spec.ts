@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';

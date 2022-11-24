@@ -362,7 +362,7 @@ const appRoutes: Routes = [
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
+      import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
