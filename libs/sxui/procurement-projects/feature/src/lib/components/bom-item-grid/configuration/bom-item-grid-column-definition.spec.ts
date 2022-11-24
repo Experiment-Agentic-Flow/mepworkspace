@@ -185,6 +185,24 @@ describe('BomGridColumnDefinition', () => {
     });
   });
 
+  describe('Calculate Display Value', () => {
+    [
+      { supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name' },
+      { supplierName: '', expectedDisplayValue: null },
+      { supplierName: ' ', expectedDisplayValue: null },
+      { supplierName: null, expectedDisplayValue: null },
+      { supplierName: undefined, expectedDisplayValue: null },
+    ].forEach((testData) => {
+      it('should calculate supplier column display value', () => {
+        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierName: testData.supplierName })).toEqual(
+          testData.expectedDisplayValue
+        );
+      });
+    });
+  });
+
   describe('Ordered Quantity', () => {
     it('should sum of each order line quantity in each bom line', () => {
       const bomLine = {

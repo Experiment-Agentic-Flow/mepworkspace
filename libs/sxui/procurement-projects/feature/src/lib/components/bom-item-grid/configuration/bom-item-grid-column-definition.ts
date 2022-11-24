@@ -73,6 +73,7 @@ export class BomGridColumnDefinition {
     name: 'supplierName',
     allowEditing: true,
     allowGrouping: true,
+    calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
     customGroupCellTemplate: {
       templateName: 'customBomGroupCellTemplate',
       component: BomSupplierGroupingTemplateComponent,
@@ -148,4 +149,8 @@ export class BomGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  calculateSupplierNameValue(bomLineModel: any) {
+    return bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+  }
 }
