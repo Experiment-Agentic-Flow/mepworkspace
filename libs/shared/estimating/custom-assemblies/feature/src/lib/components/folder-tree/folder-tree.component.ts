@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
@@ -246,13 +246,15 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onDragChange(e) {
     const sourceComponent = e.fromComponent;
-    if (!e.dropInsideItem && sourceComponent.NAME==='dxDataGrid') {
+    if (!e.dropInsideItem && sourceComponent.NAME === 'dxDataGrid') {
       e.cancel = true;
     }
   }
 
   onDragStart(e) {
-    this.assembliesFacade.selectedFolderChanged(e.itemData);
+    if ((e.itemData as AssemblyFolder).id !== this.selectedFolderId) {
+      this.assembliesFacade.selectedFolderChanged(e.itemData);
+    }
   }
 
   onAdd(e) {
@@ -276,10 +278,10 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
         if (!e.dropInsideItem) {
-          this.assembliesFacade.moveFolder(e.itemData.id, this.rootValue);
+          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
           return;
         }
-        this.assembliesFacade.moveFolder(e.itemData.id, destinationFolder.id);
+        this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolder.id);
         break;
     }
   }
