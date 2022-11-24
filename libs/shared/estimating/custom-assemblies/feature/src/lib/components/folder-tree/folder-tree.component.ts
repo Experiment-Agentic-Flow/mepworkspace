@@ -82,7 +82,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.setToolbarItems();
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedFolder) => {
-      this.selectedFolderId = selectedFolder.id;
+      this.selectedFolderId = selectedFolder?.id;
     });
     this.assembliesFacade.selectedAssembly$
       .pipe(takeUntil(this.unsubscribe$))
@@ -152,8 +152,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     while (!found) {
       if (parentId) {
         const parentNode = this.treeList.instance.getNodeByKey(parentId);
-        parentId = parentNode.data.parentId;
-        if (parentNode.data.id === collapsedId) {
+        parentId = parentNode.data?.parentId;
+        if (parentNode.data?.id === collapsedId) {
           found = true;
           break;
         }
@@ -269,7 +269,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
       this.assembliesFacade.moveFolder(e.itemData.id, destinationFolder.id);
-      this.treeList.instance.isRowExpanded(destinationFolder.id);
+      this.treeList.instance.expandRow(destinationFolder.id);
     }
   }
 
