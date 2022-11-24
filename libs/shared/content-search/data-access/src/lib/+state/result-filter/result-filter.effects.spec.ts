@@ -67,7 +67,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false }));
+      actions$.next(ResultFilterActions.loadResultFilters());
 
       expect(emits[0]).toEqual({
         scopeKey,
@@ -91,7 +91,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false }));
+      actions$.next(ResultFilterActions.loadResultFilters());
 
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
@@ -115,7 +115,7 @@ describe('Result Filter Effects', () => {
       const subject = TestBed.inject(ResultFilterEffects);
       subject.loadResultFilters$.subscribe((result) => emits.push(result));
 
-      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: true }));
+      actions$.next(ResultFilterActions.loadResultFilters());
       actions$.next(ResultFilterActions.closeResultFilterPanel());
       tick(100);
 

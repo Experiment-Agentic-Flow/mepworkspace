@@ -90,21 +90,10 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
       };
-      const action = ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false });
+      const action = ResultFilterActions.loadResultFilters();
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.filterCategories).toEqual([]);
-    });
-
-    it('should clear selected filter categories when loading result filters', () => {
-      const initialState: ResultFilterState = {
-        ...initialResultFilterState,
-        selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
-      };
-      const action = ResultFilterActions.loadResultFilters({ isResultFiltersApplied: false });
-      const newState = resultFilterReducer(initialState, action);
-
-      expect(newState.selectedFilterCategories).toEqual([]);
     });
 
     it('should change result filter loading is true when loading result filters', () => {
@@ -112,7 +101,7 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         isResultFiltersLoading: false,
       };
-      const action = ResultFilterActions.loadResultFilters({ isResultFiltersApplied: true });
+      const action = ResultFilterActions.loadResultFilters();
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.isResultFiltersLoading).toBeTruthy();

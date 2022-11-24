@@ -38,7 +38,6 @@ const reducer = createReducer<ResultFilterState>(
       ...state,
       filterCategories: [],
       isResultFiltersLoading: true,
-      selectedFilterCategories: [],
     };
   }),
   on(ResultFilterActions.loadResultFiltersSuccess, (state, { filterCategories }) => {

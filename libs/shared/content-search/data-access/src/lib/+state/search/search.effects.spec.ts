@@ -241,31 +241,6 @@ describe('Search Effects:', () => {
       );
     });
 
-    it('should perform searches when loading result filters only if result filters are applied', () => {
-      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
-      const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
-
-      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-      filterFacade.selectedFilterCategories$ = of([]);
-      resultFilterFacade.selectedFilterCategories$ = of([]);
-      searchFacade.searchTerm$ = of('search-term');
-      searchFacade.pageNumber$ = of(1);
-      searchFacade.pageSize$ = of(25);
-
-      const subject = <SearchEffects>TestBed.inject(SearchEffects);
-      subject.search$.subscribe();
-
-      // Act
-      actions$.next(
-        ResultFilterActions.loadResultFilters({
-          isResultFiltersApplied: true,
-        })
-      );
-
-      expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalled();
-    });
-
     describe('Running Search:', () => {
       [
         SearchProviderActions.searchProviderSelected(<any>{}),
@@ -559,27 +534,6 @@ describe('Search Effects:', () => {
           resultFilters: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         })
       );
-    });
-
-    it('should perform searches when loading result filters only if result filters are applied', () => {
-      const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
-      const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
-
-      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-      filterFacade.selectedFilterCategories$ = of([]);
-      resultFilterFacade.selectedFilterCategories$ = of([]);
-      searchFacade.searchTerm$ = of('search-term');
-      searchFacade.pageNumber$ = of(1);
-      searchFacade.pageSize$ = of(25);
-
-      const subject = <SearchEffects>TestBed.inject(SearchEffects);
-      subject.pagedSearch$.subscribe();
-
-      // Act
-      actions$.next(ResultFilterActions.loadResultFilters({ isResultFiltersApplied: true }));
-
-      expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalled();
     });
 
     describe('Running Paged Search', () => {

@@ -40,11 +40,9 @@ export class SearchEffects extends ScopedEffects {
           SearchActions.searchTermUpdated,
           SearchActions.searchResultsPageChanged,
           SearchFilterActions.filterSearch,
-          ResultFilterActions.loadResultFilters,
           ResultFilterActions.resultFiltersApplied
         ),
         filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
-        filter((action) => action.type !== ResultFilterActions.loadResultFilters.type || action.isResultFiltersApplied)
       )
       .pipe(
         withLatestFrom(
@@ -93,11 +91,9 @@ export class SearchEffects extends ScopedEffects {
       ofType(
         SearchActions.searchTermUpdated,
         SearchFilterActions.filterSearch,
-        ResultFilterActions.resultFiltersApplied,
-        ResultFilterActions.loadResultFilters
+        ResultFilterActions.resultFiltersApplied
       ),
       filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
-      filter((action) => action.type !== ResultFilterActions.loadResultFilters.type || action.isResultFiltersApplied),
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
