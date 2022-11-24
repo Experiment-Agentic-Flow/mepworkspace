@@ -58,9 +58,9 @@ libs/hcui/closeout/	                                                @@Estimation
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                                @@EstimationGroup
 libs/hcui/estimate-export/	                                        @@Quantum
-libs/hcui/estimate-takeoff/	                                        @@Quantum @@Beethoven
+libs/hcui/takeoff/estimate/	                                        @@Quantum @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
-libs/hcui/graphical-takeoff/	                                    @@Phoenix
+libs/hcui/takeoff/graphical/	                                    @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix
 libs/hcui/legacy/	                                                @@EstimationGroup
 libs/hcui/mcaa/	                                                    @@EstimationGroup
@@ -83,7 +83,7 @@ libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/    @@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	            @@Beethoven
 libs/hcui/summary/	                                                @@Willow
 libs/hcui/takeoff/	                                                @@EstimationGroup
-libs/hcui/takeoff-orchestrator                                      @@Quantum
+libs/hcui/takeoff/orchestrator                                      @@Quantum
 libs/hcui/wbs/	                                                    @@Quantum
 
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
