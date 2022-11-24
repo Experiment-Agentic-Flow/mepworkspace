@@ -33,7 +33,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     NgbTooltipModule,
     FormsModule,
     HcuiSharedLegacyUiModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
     TakeoffToolbarComponent,
@@ -45,7 +45,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
-    ReplaceSizeHeaderCellTemplateComponent
+    ReplaceSizeHeaderCellTemplateComponent,
   ],
   exports: [
     TakeoffToolbarComponent,
@@ -54,7 +54,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
-    TakeoffItemBasicDetailComponent
+    TakeoffItemBasicDetailComponent,
   ],
 })
 export class HcuiEstimateTakeoffUiModule {

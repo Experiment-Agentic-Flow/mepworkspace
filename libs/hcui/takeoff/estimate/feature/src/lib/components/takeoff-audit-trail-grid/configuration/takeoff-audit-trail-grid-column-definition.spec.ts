@@ -7,7 +7,7 @@ import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
   SourceCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+} from '@hcworkspace/takeoff/estimate/ui';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,

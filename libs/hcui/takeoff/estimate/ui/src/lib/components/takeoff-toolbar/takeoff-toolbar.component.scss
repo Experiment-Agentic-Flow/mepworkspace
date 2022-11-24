@@ -52,7 +52,7 @@
     background: $col_gray_half;
   }
 
-  .takeoff-dx-toolbar{
+  .takeoff-dx-toolbar {
     padding-left: 10px;
   }
 
@@ -82,7 +82,7 @@
       border-bottom-color: $col_blue;
 
       ::ng-deep path {
-          fill: $col_blue !important;
+        fill: $col_blue !important;
       }
     }
 
@@ -120,7 +120,8 @@
   }
 }
 
-::ng-deep #takeoffBottom:not(.bottom-open) .toolbar-button, ::ng-deep #estimateTakeoff .toolbar-button {
+::ng-deep #takeoffBottom:not(.bottom-open) .toolbar-button,
+::ng-deep #estimateTakeoff .toolbar-button {
   padding: 8px 4px;
   cursor: pointer;
   height: 46px;
@@ -134,7 +135,7 @@
     border-bottom-color: $col_blue;
 
     ::ng-deep path {
-        fill: $col_blue !important;
+      fill: $col_blue !important;
     }
   }
 

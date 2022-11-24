@@ -5,7 +5,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';

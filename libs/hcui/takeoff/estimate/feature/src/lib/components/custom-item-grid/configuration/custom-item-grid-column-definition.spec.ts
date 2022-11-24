@@ -4,7 +4,7 @@ import {
   PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+} from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

@@ -49,6 +49,5 @@ describe('PriceLaborUnitTemplateComponent', () => {
 
       expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(100, 'decimal');
     });
-
   });
 });

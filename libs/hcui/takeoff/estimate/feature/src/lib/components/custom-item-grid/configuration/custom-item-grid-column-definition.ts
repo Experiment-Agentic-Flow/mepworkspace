@@ -5,7 +5,7 @@ import {
   PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+} from '@hcworkspace/takeoff/estimate/ui';
 import {
   createColumnOptions,
   MEPColumnOptions,

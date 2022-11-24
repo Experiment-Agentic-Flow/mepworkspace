@@ -3,7 +3,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import {
   MeasureTypeCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+} from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()

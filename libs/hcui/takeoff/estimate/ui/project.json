@@ -1,20 +1,21 @@
 {
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/hcui/estimate-takeoff/ui/src",
+  "sourceRoot": "libs/hcui/takeoff/estimate/ui/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/hcui/estimate-takeoff/ui/**/*.ts", "libs/hcui/estimate-takeoff/ui/**/*.html"]
+        "lintFilePatterns": ["libs/hcui/takeoff/estimate/ui/**/*.ts", "libs/hcui/takeoff/estimate/ui/**/*.html"]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
-        "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js",
+        "main": "libs/hcui/takeoff/estimate/ui/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/estimate/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/estimate/ui/karma.conf.js",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]

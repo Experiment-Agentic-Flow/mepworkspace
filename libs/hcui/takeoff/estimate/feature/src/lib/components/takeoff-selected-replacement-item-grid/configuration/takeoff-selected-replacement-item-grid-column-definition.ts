@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from '../../takeoff-item-to-replace-grid/configuration/takeoff-item-to-replace-grid-column-definition';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
-import { ReplaceSizeHeaderCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { ReplaceSizeHeaderCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { ReplaceSizeCellTemplateComponent } from '../../templates/replace-size-cell-template/replace-size-cell-template.component';
 
 @Injectable()

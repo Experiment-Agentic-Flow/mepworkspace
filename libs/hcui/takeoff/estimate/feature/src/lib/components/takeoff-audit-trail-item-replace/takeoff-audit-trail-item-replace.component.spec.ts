@@ -11,7 +11,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';

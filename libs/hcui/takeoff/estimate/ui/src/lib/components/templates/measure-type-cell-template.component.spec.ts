@@ -4,13 +4,11 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
 
 describe('MeasureTypeCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [MeasureTypeCellTemplateComponent],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [MeasureTypeCellTemplateComponent],
+    }).compileComponents();
+  }));
 
   describe('getMeasureType', () => {
     it("should return translations for countBased key if line item's are countBased measure type", () => {

@@ -4,13 +4,11 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
 
 describe('SourceCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SourceCellTemplateComponent],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [SourceCellTemplateComponent],
+    }).compileComponents();
+  }));
 
   describe('getCatalog', () => {
     it("should return catalog as custom assembly if line item's catalog is custom and line item is assembly", () => {
