@@ -7,19 +7,18 @@ describe('GraphicalTakeoff Selectors', () => {
   beforeEach(() => {
     state = {
       graphicalTakeoff: {
-        ...initialState
-      }
+        ...initialState,
+      },
     };
   });
 
   describe('GraphicalTakeoff Selectors', () => {
-
-    it("getGraphicalTakeoffState() should return the full state", () => {
+    it('getGraphicalTakeoffState() should return the full state', () => {
       const result = GraphicalTakeoffSelectors.getGraphicalTakeoffState(state);
 
       const expected = {
-        ...initialState
-      }
+        ...initialState,
+      };
 
       expect(result).toEqual(expected);
     });
@@ -32,8 +31,8 @@ describe('GraphicalTakeoff Selectors', () => {
       const state2 = {
         graphicalTakeoff: {
           ...initialState,
-          saveAnnotationsSuccess: true
-        }
+          saveAnnotationsSuccess: true,
+        },
       };
 
       state2.graphicalTakeoff.saveAnnotationsSuccess = true;
@@ -49,10 +48,10 @@ describe('GraphicalTakeoff Selectors', () => {
       const state2 = {
         graphicalTakeoff: {
           ...initialState,
-          saveAnnotationsFailure: true
-        }
+          saveAnnotationsFailure: true,
+        },
       };
-      
+
       state2.graphicalTakeoff.saveAnnotationsFailure = true;
       const result2 = GraphicalTakeoffSelectors.getSaveAnnotationsFailure(state2);
       expect(result2).toEqual(true);
@@ -62,7 +61,7 @@ describe('GraphicalTakeoff Selectors', () => {
       const state = { graphicalTakeoff: { updateScaleSuccess: true } };
 
       const result = GraphicalTakeoffSelectors.getUpdateScaleSuccess(state);
-  
+
       expect(result).toBe(true);
     });
   });

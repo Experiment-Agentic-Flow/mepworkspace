@@ -4,7 +4,7 @@ import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';

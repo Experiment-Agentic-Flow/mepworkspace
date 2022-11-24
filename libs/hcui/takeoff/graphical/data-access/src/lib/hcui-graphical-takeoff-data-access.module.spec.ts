@@ -4,7 +4,7 @@ import { HcuiGraphicalTakeoffDataAccessModule } from './hcui-graphical-takeoff-d
 describe('HcuiGraphicalTakeoffDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiGraphicalTakeoffDataAccessModule]
+      imports: [HcuiGraphicalTakeoffDataAccessModule],
     }).compileComponents();
   }));
 

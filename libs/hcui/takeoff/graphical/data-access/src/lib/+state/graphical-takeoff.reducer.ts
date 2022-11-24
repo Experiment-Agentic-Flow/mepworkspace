@@ -18,7 +18,7 @@ export const initialState: GraphicalTakeoffState = {
   // set initial required properties
   saveAnnotationsSuccess: false,
   saveAnnotationsFailure: false,
-  updateScaleSuccess: false
+  updateScaleSuccess: false,
 };
 
 const graphicalTakeoffReducer = createReducer(
@@ -26,23 +26,23 @@ const graphicalTakeoffReducer = createReducer(
   on(GraphicalTakeoffActions.saveAnnotations, GraphicalTakeoffActions.initializeStateForSagaTakeoff, (state) => ({
     ...state,
     saveAnnotationsSuccess: false,
-    saveAnnotationsFailure: false
+    saveAnnotationsFailure: false,
   })),
   on(GraphicalTakeoffActions.saveAnnotationsSuccess, GraphicalTakeoffActions.saveTakeoffBySagaCompleted, (state) => ({
     ...state,
-    saveAnnotationsSuccess: true
+    saveAnnotationsSuccess: true,
   })),
   on(GraphicalTakeoffActions.saveAnnotationsFailure, (state) => ({
     ...state,
-    saveAnnotationsFailure: true
+    saveAnnotationsFailure: true,
   })),
   on(GraphicalTakeoffActions.updateScaleSuccess, (state) => ({
     ...state,
-    updateScaleSuccess: true
+    updateScaleSuccess: true,
   })),
   on(GraphicalTakeoffActions.auditTrailRefreshed, (state) => ({
     ...state,
-    updateScaleSuccess: false
+    updateScaleSuccess: false,
   }))
 );
 
