@@ -20,7 +20,7 @@ import {
   TakeoffCommittedEventArgs,
 } from '../../components/takeoff-add-item/takeoff-add-item-event-args.model';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-custom-items-overview',

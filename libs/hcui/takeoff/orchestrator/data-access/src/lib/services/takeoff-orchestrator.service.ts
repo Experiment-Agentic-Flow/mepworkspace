@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';

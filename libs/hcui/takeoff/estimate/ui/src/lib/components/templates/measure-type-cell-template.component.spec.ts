@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
 
 describe('MeasureTypeCellTemplateComponent', () => {

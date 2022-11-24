@@ -11,7 +11,7 @@ import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;

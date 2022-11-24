@@ -1,5 +1,5 @@
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoff Actions', () => {

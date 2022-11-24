@@ -4,7 +4,7 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule }
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';

@@ -4,7 +4,7 @@ import { HcuiEstimateTakeoffModelModule } from './hcui-estimate-takeoff-model.mo
 describe('HcuiEstimateTakeoffModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffModelModule]
+      imports: [HcuiEstimateTakeoffModelModule],
     }).compileComponents();
   }));
 

@@ -4,7 +4,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffItemToReplaceGridColumnDefinition } from './configuration/takeoff-item-to-replace-grid-column-definition';
 import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
 import ArrayStore from 'devextreme/data/array_store';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 

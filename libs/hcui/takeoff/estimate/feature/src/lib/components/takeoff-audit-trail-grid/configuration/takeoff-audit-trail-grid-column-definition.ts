@@ -23,7 +23,7 @@ import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
-import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {

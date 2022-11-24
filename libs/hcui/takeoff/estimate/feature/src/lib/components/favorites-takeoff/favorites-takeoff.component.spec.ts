@@ -21,7 +21,7 @@ import {
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {

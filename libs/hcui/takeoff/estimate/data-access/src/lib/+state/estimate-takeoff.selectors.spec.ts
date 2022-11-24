@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoff Selectors', () => {

@@ -15,7 +15,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';

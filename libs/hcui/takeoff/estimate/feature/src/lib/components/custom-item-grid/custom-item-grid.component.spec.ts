@@ -10,7 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {

@@ -30,7 +30,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import cloneDeep from 'lodash/cloneDeep';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-assembly-length-count-details',

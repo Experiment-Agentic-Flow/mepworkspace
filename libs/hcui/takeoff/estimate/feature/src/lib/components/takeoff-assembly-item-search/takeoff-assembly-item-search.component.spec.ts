@@ -16,7 +16,7 @@ import {
   FilterOptions,
   RequestOptions,
 } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';

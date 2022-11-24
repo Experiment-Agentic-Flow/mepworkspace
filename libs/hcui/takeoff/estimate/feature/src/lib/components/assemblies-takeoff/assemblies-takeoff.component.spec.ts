@@ -15,7 +15,7 @@ import {
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { AssembliesTakeoffComponent } from './assemblies-takeoff.component';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssembliesTakeoffComponent', () => {
   const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {

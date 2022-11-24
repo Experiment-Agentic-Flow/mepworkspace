@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
