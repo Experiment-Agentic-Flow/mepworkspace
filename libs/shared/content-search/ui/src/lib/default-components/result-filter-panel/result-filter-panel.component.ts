@@ -11,7 +11,7 @@ export class ResultFilterPanelComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];
   @Input() isLoading = false;
 
-  @Output() applyResultFilters = new EventEmitter<Array<ResultFilterCategory>>();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
   @Output() close = new EventEmitter<void>();
 
   isFilterItemsSelected = false;
@@ -29,7 +29,7 @@ export class ResultFilterPanelComponent implements IResultFilterPanelComponent {
         });
       }
     });
-    this.applyResultFilters.emit(filterCategories);
+    this.   resultFiltersApplied.emit(filterCategories);
   }
 
   onFilterItemSelectionChanged() {

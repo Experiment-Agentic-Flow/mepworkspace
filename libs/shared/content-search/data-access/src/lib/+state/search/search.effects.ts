@@ -41,7 +41,7 @@ export class SearchEffects extends ScopedEffects {
           SearchActions.searchResultsPageChanged,
           SearchFilterActions.filterSearch,
           ResultFilterActions.loadResultFilters,
-          ResultFilterActions.applyResultFilters
+          ResultFilterActions.resultFiltersApplied
         ),
         filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
         filter((action) => action.type !== ResultFilterActions.loadResultFilters.type || action.isResultFiltersApplied)
@@ -93,7 +93,7 @@ export class SearchEffects extends ScopedEffects {
       ofType(
         SearchActions.searchTermUpdated,
         SearchFilterActions.filterSearch,
-        ResultFilterActions.applyResultFilters,
+        ResultFilterActions.resultFiltersApplied,
         ResultFilterActions.loadResultFilters
       ),
       filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),

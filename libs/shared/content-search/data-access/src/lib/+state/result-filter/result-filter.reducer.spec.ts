@@ -17,7 +17,7 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         selectedFilterCategories: [],
       };
-      const action = ResultFilterActions.applyResultFilters({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
+      const action = ResultFilterActions.resultFiltersApplied({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.selectedFilterCategories).toEqual([{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]);
@@ -28,7 +28,7 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         isPanelOpen: true,
       };
-      const action = ResultFilterActions.applyResultFilters({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
+      const action = ResultFilterActions.resultFiltersApplied({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.isPanelOpen).toBeFalsy();

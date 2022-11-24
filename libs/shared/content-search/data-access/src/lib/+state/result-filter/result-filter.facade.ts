@@ -14,8 +14,8 @@ export class ResultFilterFacade {
 
   constructor(private store: ScopedStore) {}
 
-  applyResultFilters(filterCategories: Array<ResultFilterCategory>) {
-    this.store.dispatch(ResultFilterActions.applyResultFilters({ filterCategories }));
+  resultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.store.dispatch(ResultFilterActions.resultFiltersApplied({ filterCategories }));
   }
 
   closeResultFilterPanel() {

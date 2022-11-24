@@ -229,7 +229,7 @@ describe('Search Effects:', () => {
 
       // Act
       actions$.next(
-        ResultFilterActions.applyResultFilters({
+        ResultFilterActions.resultFiltersApplied({
           filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         })
       );
@@ -549,7 +549,7 @@ describe('Search Effects:', () => {
 
       // Act
       actions$.next(
-        ResultFilterActions.applyResultFilters({
+        ResultFilterActions.resultFiltersApplied({
           filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         })
       );

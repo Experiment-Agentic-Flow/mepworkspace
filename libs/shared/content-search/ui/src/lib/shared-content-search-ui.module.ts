@@ -17,7 +17,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
 import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ResultFilterPanelComponent } from './default-components/result-filter-panel/result-filter-panel.component';
-import { ResultFilterItemComponent } from './custom-components/result-filter-item/result-filter-item.component';
+import { ResultFilterItemComponent } from './default-components/result-filter-panel/result-filter-item/result-filter-item.component';
 
 @NgModule({
   imports: [
@@ -43,7 +43,7 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     BeginYourSearchComponent,
     ContentHostDirective,
     ResultFilterPanelComponent,
-    ResultFilterItemComponent
+    ResultFilterItemComponent,
   ],
   declarations: [
     SearchBarComponent,
@@ -54,7 +54,7 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     BeginYourSearchComponent,
     ContentHostDirective,
     ResultFilterPanelComponent,
-    ResultFilterItemComponent
+    ResultFilterItemComponent,
   ],
 })
 export class SharedContentSearchUiModule {}

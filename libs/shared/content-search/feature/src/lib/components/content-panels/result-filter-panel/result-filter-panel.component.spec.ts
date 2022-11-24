@@ -15,7 +15,7 @@ describe('ResultFilterPanelComponent', () => {
     resultFilterComponentMock = {
       filterCategories: [],
       isLoading: false,
-      applyResultFilters: new EventEmitter<Array<ResultFilterCategory>>(),
+      resultFiltersApplied: new EventEmitter<Array<ResultFilterCategory>>(),
       close: new EventEmitter<void>(),
     };
 
@@ -166,7 +166,7 @@ describe('ResultFilterPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultFilterFacade, 'applyResultFilters');
+      spyOn(resultFilterFacade, 'resultFiltersApplied');
       resultFilterFacade.filterCategories$ = of([]);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -176,7 +176,7 @@ describe('ResultFilterPanelComponent', () => {
       fixture.detectChanges();
 
       // Act
-      resultFilterComponentMock.applyResultFilters.emit([
+      resultFilterComponentMock.resultFiltersApplied.emit([
         {
           filterKey: 'productClass',
           filterTitle: 'Item Type',
@@ -185,7 +185,7 @@ describe('ResultFilterPanelComponent', () => {
       ]);
 
       // Assert
-      expect(resultFilterFacade.applyResultFilters).toHaveBeenCalledWith([
+      expect(resultFilterFacade.resultFiltersApplied).toHaveBeenCalledWith([
         {
           filterKey: 'productClass',
           filterTitle: 'Item Type',

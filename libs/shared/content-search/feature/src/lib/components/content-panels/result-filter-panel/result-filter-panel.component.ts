@@ -64,8 +64,8 @@ export class ResultFilterPanelComponent
   };
 
   bindComponentOutputs = (component: IResultFilterPanelComponent) => {
-    component.applyResultFilters.subscribe((filterCategories) => {
-      this.resultFilterFacade.applyResultFilters(
+    component.resultFiltersApplied.subscribe((filterCategories) => {
+      this.resultFilterFacade.resultFiltersApplied(
         filterCategories.map((filterCategory) => ({
           filterKey: filterCategory.filterKey,
           filterTitle: filterCategory.filterTitle,

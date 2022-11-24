@@ -1,5 +1,5 @@
-<div class="result-filter-panel" *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
-  <div class="result-filter-panel-header">
+<div class="result-filter" *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
+  <div class="result-filter-header">
     <span class="title" id="headerTitle">{{ t('applyFilters') }}</span>
     <button type="button" #closeIcon class="btn close-icon-holder" (click)="onPanelClose()">
       <i class="ticons ticons-content_close"></i>
@@ -17,7 +17,7 @@
     </dx-tooltip>
   </div>
 
-  <div class="result-filter-panel-content" [mepSpinner]="isLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+  <div class="result-filter-content" [mepSpinner]="isLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre">
     <div class="result-filter-item" *ngFor="let filterCategory of filterCategories; let i = index">
       <mep-result-filter-item
         [filterCategory]="filterCategory"
@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <div class="result-filter-panel-footer">
+  <div class="result-filter-footer">
     <button type="button" id="close-button" class="theme-button-secondary action-item" (click)="onPanelClose()">
       {{ t('cancel') }}
     </button>
