@@ -2241,4 +2241,23 @@ describe('Annotations Reducer', () => {
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isEstimatingFilteringEnabled).toBe(false);
   });
+
+  it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
+    const drawingsIds = ['1', '2'];
+    const action = annotationsActions.getMeasurementReportData('estimateId', 'estimateName', drawingsIds);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(true);
+  });
+
+  it('getMeasurementReportDataError should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataError();
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
+  });
+
+  it('getMeasurementReportDataSuccess should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
+  });
 });
