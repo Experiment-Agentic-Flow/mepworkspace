@@ -19,10 +19,9 @@
   & .left-division {
     display: flex;
     flex-direction: column;
-    width: 33%;
     padding: 20px 4px 20px 4px;
 
-    .drawing-name-row {
+    & .drawing-name-row {
       display: grid;
       justify-content: left;
       grid-auto-flow: column;
@@ -39,7 +38,6 @@
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
-    border-right: 1px solid $col_gray_1;
     height: 50px;
     position: relative;
     top: 8px;
@@ -52,7 +50,21 @@
     & .cancel-button {
       color: $col_blue_dark;
       background-color: #ffffff;
+      border: 1px solid $col_trimble_blue_light;
+      border-radius: 2px;
+
+      &:hover:enabled {
+        background-color: $col_gray_2;
+        color: $col_trimble_gray;
+      }
     }
+  }
+
+  & .normal-mode {
+    width: 33%;
+  }
+  & .man-align-mode {
+    width: 40%;
   }
 
   & .right-division {
@@ -66,5 +78,9 @@
       margin-bottom: 0;
       margin-left: 20px;
     }
+  }
+
+  & .rightBorder {
+    border-right: 1px solid $col_gray_1;
   }
 }
