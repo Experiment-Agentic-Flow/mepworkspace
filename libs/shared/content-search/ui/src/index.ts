@@ -4,7 +4,7 @@ export * from './lib/default-components/search-filter/search-filter.component';
 export * from './lib/default-components/search-breadcrumb/search-breadcrumb.component';
 export * from './lib/default-components/search-results/results-grid.component';
 export * from './lib/default-components/begin-your-search/begin-your-search.component';
-export * from './lib/default-components/result-filter-panel/result-filter-panel.component';
+export * from './lib/default-components/result-filter/result-filter.component';
 export * from './lib/custom-components/category-selector/category-selector.component';
 export * from './lib/interfaces/grid-column';
 export * from './lib/interfaces/results-component-config';

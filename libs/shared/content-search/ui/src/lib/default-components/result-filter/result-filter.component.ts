@@ -3,11 +3,11 @@ import { ResultFilterCategory } from '../../interfaces/result-filter-category';
 import { IResultFilterPanelComponent } from '../../interfaces/result-filter-panel-component';
 
 @Component({
-  selector: 'mep-result-filter-panel',
-  templateUrl: './result-filter-panel.component.html',
-  styleUrls: ['./result-filter-panel.component.scss'],
+  selector: 'mep-result-filter',
+  templateUrl: './result-filter.component.html',
+  styleUrls: ['./result-filter.component.scss'],
 })
-export class ResultFilterPanelComponent implements IResultFilterPanelComponent {
+export class ResultFilterComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];
   @Input() isLoading = false;
 
