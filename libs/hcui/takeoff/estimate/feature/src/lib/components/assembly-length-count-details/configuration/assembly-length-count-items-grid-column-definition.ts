@@ -3,7 +3,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssemblyItemFrequencyCellTemplateComponent,
   AssemblyQuantityCellTemplateComponent,
-} from '@hcworkspace/hcui/takeoff/ui';
+} from '@hcworkspace/takeoff/shared/ui';
 import { createColumnOptions, createRangeRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';

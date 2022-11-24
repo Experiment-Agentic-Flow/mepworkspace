@@ -1,37 +1,35 @@
-import { AssemblyItemFrequencyCellTemplateComponent } from './assembly-item-frequency-template.component';
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-
+import { AssemblyQuantityCellTemplateComponent } from './assembly-quantity-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="assemblyItemFrequency" caption="AssemblyItemFrequency" cellTemplate="assemblyitemfrequencycelltemplate"></dxi-column>
-    <mep-assembly-item-frequency-cell-template
+    <dxi-column dataField="quantity" caption="Quantity" cellTemplate="assemblyquantitycelltemplate"></dxi-column>
+    <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
-    ></mep-assembly-item-frequency-cell-template>
+    ></mep-assembly-quantity-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
   dataSource = [
     {
-      assemblyItemFrequency: 1.12,
-      assemblyItemFrequencyManuallyChanged: false,
+      quantity: 1.12,
+      quantityManuallyChanged: false,
     },
   ];
 }
-describe('AssemblyItemFrequencyCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [WrapperComponent, AssemblyItemFrequencyCellTemplateComponent],
-      }).compileComponents();
-    })
-  );
+describe('Assemblyquantitycelltemplate', () => {
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [WrapperComponent, AssemblyQuantityCellTemplateComponent],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -39,10 +37,10 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should bold cell text if assemblyItemFrequency value is manually changed', fakeAsync(() => {
+  it('should bold cell text if quantity value is manually changed', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.componentInstance.dataSource[0].assemblyItemFrequency = 1;
-    fixture.componentInstance.dataSource[0].assemblyItemFrequencyManuallyChanged = true;
+    fixture.componentInstance.dataSource[0].quantity = 1;
+    fixture.componentInstance.dataSource[0].quantityManuallyChanged = true;
     fixture.detectChanges();
     tick(100);
 
@@ -51,7 +49,7 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(quantityCell.classList).toContain('cell-value-manually-changed');
   }));
 
-  it('should show assemblyItemFrequency in assemblyItemFrequency cell', fakeAsync(() => {
+  it('should show quantity in quantity cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);
@@ -61,7 +59,7 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(quantityCell.innerText).toEqual('1.12');
   }));
 
-  it('should show tooltip for assemblyItemFrequency cell', fakeAsync(() => {
+  it('should show tooltip for quantity cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);
@@ -70,5 +68,4 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
 
     expect(quantityCell.title).toEqual('1.12');
   }));
-
 });

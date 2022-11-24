@@ -28,7 +28,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
     HcuiWbsFeatureModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
     TakeoffAuditTrailAttachmentsComponent,
