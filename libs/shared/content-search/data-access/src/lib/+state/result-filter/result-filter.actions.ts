@@ -3,10 +3,7 @@ import { ResultFilterCategory } from '../../models/result-filter-category';
 
 export const closeResultFilterPanel = createAction('[Content Search] CLOSE_RESULT_FILTER_PANEL');
 
-export const loadResultFilters = createAction(
-  '[Content Search] LOAD_RESULT_FILTERS',
-  props<{ isResultFiltersApplied: boolean }>()
-);
+export const loadResultFilters = createAction('[Content Search] LOAD_RESULT_FILTERS');
 
 export const loadResultFiltersSuccess = createAction(
   '[Content Search] LOAD_RESULT_FILTERS_SUCCESS',

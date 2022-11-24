@@ -23,11 +23,7 @@ export class ResultFilterFacade {
   }
 
   loadResultFilters() {
-    this.selectedFilterCategories$.pipe(take(1)).subscribe((selectedFilterCategories) => {
-      this.store.dispatch(
-        ResultFilterActions.loadResultFilters({ isResultFiltersApplied: selectedFilterCategories?.length > 0 })
-      );
-    });
+    this.store.dispatch(ResultFilterActions.loadResultFilters());
   }
 
   openResultFilterPanel() {
