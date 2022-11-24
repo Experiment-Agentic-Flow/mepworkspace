@@ -319,12 +319,10 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.deactivateDrawingCompareMode(true);
 
-      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(
-        {
-          success: true,
-          message: 'en.sharedAnnotations.drawingCompare.completeMsg'
-        }
-      );
+      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
+        success: true,
+        message: 'en.sharedAnnotations.drawingCompare.completeMsg',
+      });
     });
 
     it('should emit deactivate drawing compare event with failure message if drawing compare fails', () => {
@@ -332,12 +330,10 @@ describe('CompareDrawingsBaseComponent', () => {
 
       component.deactivateDrawingCompareMode(false);
 
-      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith(
-        {
-          success: false,
-          message: 'en.sharedAnnotations.drawingCompare.failedMsg'
-        }
-      );
+      expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
+        success: false,
+        message: 'en.sharedAnnotations.drawingCompare.failedMsg',
+      });
     });
   });
 
@@ -375,6 +371,26 @@ describe('CompareDrawingsBaseComponent', () => {
       component.onActivateManualAlignMode();
 
       expect(component.isInManualAlignMode).toBe(true);
+    });
+  });
+
+  describe('onManualAlignNextClick()', () => {
+    it('should call onActivateStep2ManualAlignMode() if on step 1 of manual align mode', () => {
+      const onActivateStep2ManualAlignModeSpy = spyOn(component, 'onActivateStep2ManualAlignMode');
+
+      component.manualAlignStep = ManualAlignStep.step1;
+      component.onManualAlignNextClick();
+
+      expect(onActivateStep2ManualAlignModeSpy).toHaveBeenCalled();
+    });
+
+    it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
+      const onManualAlignmentCompleteSpy = spyOn(component, 'onManualAlignmentComplete');
+
+      component.manualAlignStep = ManualAlignStep.step2;
+      component.onManualAlignNextClick();
+
+      expect(onManualAlignmentCompleteSpy).toHaveBeenCalled();
     });
   });
 
@@ -737,7 +753,6 @@ describe('CompareDrawingsBaseComponent', () => {
         stateService.isDrawingsLoaded$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
-
 
         component.drawingCompareConfig = <any>{
           originalDrawing: { id: originalDrawingId, name: originalDrawingNewName },
