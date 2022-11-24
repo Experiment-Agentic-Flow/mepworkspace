@@ -3,7 +3,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { By } from '@angular/platform-browser';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';

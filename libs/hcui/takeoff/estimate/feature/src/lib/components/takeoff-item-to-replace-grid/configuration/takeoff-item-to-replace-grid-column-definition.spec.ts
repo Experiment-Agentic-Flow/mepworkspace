@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   MeasureTypeCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+} from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
 

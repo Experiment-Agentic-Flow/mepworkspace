@@ -25,6 +25,8 @@ export class PriceLaborUnitCellTemplateComponent extends BaseCellTemplateCompone
 
   public formatPriceLaborUnit = (value) => {
     const converted = Number(value);
-    return Number.isNaN(converted) || converted === 0  ? 1 : this.translocoLocaleService.localizeNumber(converted, 'decimal');
+    return Number.isNaN(converted) || converted === 0
+      ? 1
+      : this.translocoLocaleService.localizeNumber(converted, 'decimal');
   };
 }

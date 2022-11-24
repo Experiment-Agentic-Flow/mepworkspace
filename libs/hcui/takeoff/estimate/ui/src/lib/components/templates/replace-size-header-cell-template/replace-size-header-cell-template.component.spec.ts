@@ -60,5 +60,5 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
       expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledWith(cell);
       expect(result).toEqual(testCase.expectedResult);
     });
-  })
+  });
 });

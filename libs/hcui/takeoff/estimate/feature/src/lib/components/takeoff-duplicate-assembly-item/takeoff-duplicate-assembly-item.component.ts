@@ -15,7 +15,7 @@ import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';

@@ -7,7 +7,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';

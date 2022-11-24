@@ -6,7 +6,7 @@ import {
   FilterOptions,
   RequestOptions,
 } from '@hcworkspace/takeoff/estimate/data-access';
-import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
