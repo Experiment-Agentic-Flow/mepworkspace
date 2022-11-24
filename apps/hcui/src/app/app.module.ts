@@ -45,7 +45,7 @@ import {
 import {
   HcuiGraphicalTakeoffDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/graphical-takeoff/data-access';
+} from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   HcuiItemManagerDataAccessModule,

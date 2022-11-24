@@ -10,7 +10,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
   providedIn: 'root',
 })
 export class GraphicalTakeoffFacade {
-
   constructor(private store: Store<GraphicalTakeoffPartialState>) {}
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
@@ -18,30 +17,49 @@ export class GraphicalTakeoffFacade {
   updateScaleSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getUpdateScaleSuccess);
 
   saveAnnotations() {
-      this.store.dispatch(GraphicalTakeoffActions.saveAnnotations());
+    this.store.dispatch(GraphicalTakeoffActions.saveAnnotations());
   }
 
   updateScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(GraphicalTakeoffActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio }));
+    this.store.dispatch(
+      GraphicalTakeoffActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
+    );
   }
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
-      this.store.dispatch(GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity }));
+    this.store.dispatch(
+      GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity })
+    );
   }
 
   updateLineItemAnnotationGroup(annotationGroup: AnnotationGroup, count: number, length: number) {
-    this.store.dispatch(GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: annotationGroup, count: count, length: length }));
-}
+    this.store.dispatch(
+      GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+        annotationGroup: annotationGroup,
+        count: count,
+        length: length,
+      })
+    );
+  }
 
   deleteTakeoff(estimateLineItemId: string, itemDescription: string) {
-      this.store.dispatch(GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: estimateLineItemId, itemDescription: itemDescription }));
+    this.store.dispatch(
+      GraphicalTakeoffActions.deleteTakeoff({
+        estimateLineItemId: estimateLineItemId,
+        itemDescription: itemDescription,
+      })
+    );
   }
 
   deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {
-    this.store.dispatch(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: itemIds, fittingId: fittingId }));
+    this.store.dispatch(
+      GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: itemIds, fittingId: fittingId })
+    );
   }
 
   deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
-    this.store.dispatch(GraphicalTakeoffActions.deleteLineItemsByAnnotations({itemIds: itemIds, annotationDetails: annotationDetails }));
+    this.store.dispatch(
+      GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: itemIds, annotationDetails: annotationDetails })
+    );
   }
 }

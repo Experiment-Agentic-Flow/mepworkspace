@@ -1,23 +1,24 @@
 {
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/hcui/graphical-takeoff/data-access/src",
+  "sourceRoot": "libs/hcui/takeoff/graphical/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/hcui/graphical-takeoff/data-access/**/*.ts",
-          "libs/hcui/graphical-takeoff/data-access/**/*.html"
+          "libs/hcui/takeoff/graphical/data-access/**/*.ts",
+          "libs/hcui/takeoff/graphical/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/hcui/graphical-takeoff/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/graphical-takeoff/data-access/karma.conf.js"
+        "main": "libs/hcui/takeoff/graphical/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/graphical/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/graphical/data-access/karma.conf.js"
       },
       "outputs": ["testreports/hcui-graphical-takeoff-data-access"]
     }

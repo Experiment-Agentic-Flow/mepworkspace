@@ -10,19 +10,12 @@ import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
 let actions$: ReplaySubject<any>;
 
 describe('ItemManagerFacade', () => {
-
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-      ],
-      providers: [
-        GraphicalTakeoffFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$),
-      ]
+      imports: [StoreModule.forRoot({})],
+      providers: [GraphicalTakeoffFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
   });
 
@@ -41,8 +34,10 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.updateScale('drawing-id', .75);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.updateScale({drawingId: 'drawing-id', scaleMultiplierRatio:.75}));
+      subject.updateScale('drawing-id', 0.75);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.updateScale({ drawingId: 'drawing-id', scaleMultiplierRatio: 0.75 })
+      );
     });
   });
 
@@ -54,7 +49,9 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.updateAnnotationGroup(annotations, 12.34);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.updateAnnotationGroup({annotationGroup: annotations, quantity: 12.34}));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotations, quantity: 12.34 })
+      );
     });
   });
 
@@ -66,7 +63,13 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.updateLineItemAnnotationGroup(annotations, 12.34, 56.78);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.updateLineItemAnnotationGroup({annotationGroup: annotations, count: 12.34, length: 56.78}));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: annotations,
+          count: 12.34,
+          length: 56.78,
+        })
+      );
     });
   });
 
@@ -76,7 +79,9 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
       subject.deleteTakeoff('line-item-id', 'description');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteTakeoff({estimateLineItemId: 'line-item-id', itemDescription: 'description' }));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: 'line-item-id', itemDescription: 'description' })
+      );
     });
   });
 
@@ -86,9 +91,11 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-      subject.deleteLineItemsByAnnotationGroup(["id1", "id2"], "id1");
-      
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({itemIds: ["id1", "id2"], fittingId: "id1" }));
+      subject.deleteLineItemsByAnnotationGroup(['id1', 'id2'], 'id1');
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds: ['id1', 'id2'], fittingId: 'id1' })
+      );
     });
   });
 
@@ -101,12 +108,17 @@ describe('ItemManagerFacade', () => {
       const annotationDetails = {
         annotationGroup: <any>{},
         countedCount: 5,
-        countedLength: 2
+        countedLength: 2,
       };
 
-      subject.deleteLineItemsByAnnotations(["id1", "id2"], annotationDetails);
+      subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ["id1", "id2"], annotationDetails: annotationDetails }));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+          itemIds: ['id1', 'id2'],
+          annotationDetails: annotationDetails,
+        })
+      );
     });
   });
 });
