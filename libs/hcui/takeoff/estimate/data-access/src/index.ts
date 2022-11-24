@@ -1,4 +1,4 @@
-export * from './lib/hcui-estimate-takeoff-data-access.module';
+export * from './lib/hcui-takeoff-estimate-data-access.module';
 
 export * from './lib/config/estimate-takeoff.config';
 
