@@ -40,8 +40,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.editFolder({ selectedFolder, newFolderName }));
   }
 
-  moveFolder(folderId: string, destinationFolderId: string) {
-    this.store.dispatch(AssembliesActions.moveFolder({ folderId, destinationFolderId }));
+  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
+    this.store.dispatch(AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId }));
   }
 
   unloadFolders(parentFolderId: string) {
