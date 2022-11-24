@@ -7,9 +7,10 @@ import { Action, createReducer, on } from '@ngrx/store';
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
 export interface LabEqDbsState {
-  list: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
-  loaded: boolean; // has the LabEqDbs list been loaded
-  error?: any; // last known error (if any)
+  laborDatabases: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
+  loadedLaborDatabases: boolean; // has the LabEqDbs list been loaded
+  errorOnLaborDatabases?: any; // last known error (if any)
+  selectedDbId: string;
   created?: LabEqDbDto;
   createdId?: string | number;
   updated?: LabEqDbDto;
@@ -30,9 +31,10 @@ export interface LabEqDbsPartialState {
 }
 
 export const initialLabEqDbState: LabEqDbsState = {
-  list: [],
-  loaded: false,
-  error: undefined,
+  laborDatabases: [],
+  loadedLaborDatabases: false,
+  errorOnLaborDatabases: undefined,
+  selectedDbId: undefined,
   restoredLabEqDb: undefined,
   restoredLabEqDbId: undefined,
   deletedLabEqDbId: undefined,
@@ -225,25 +227,41 @@ const labEqDbReducer = createReducer(
   initialLabEqDbState,
   on(LabEqActions.LoadLabEqDbs, (state: LabEqDbsState, action) => ({
     ...state,
-    loaded: false,
+    loadedLaborDatabases: false,
   })),
 
   on(LabEqActions.LabEqDbsLoaded, (state: LabEqDbsState, action) => ({
     ...state,
-    list: action.payload,
-    loaded: true,
+    laborDatabases: action.payload,
+    loadedLaborDatabases: true,
   })),
 
   on(LabEqActions.LabEqDbsLoadError, (state: LabEqDbsState, action) => ({
     ...state,
-    list: [],
-    error: action.error,
-    loaded: true,
+    laborDatabases: [],
+    errorOnLaborDatabases: action.error,
+    loadedLaborDatabases: true,
   })),
 
   on(LabEqActions.LabEqDbCreated, (state: LabEqDbsState, action) => ({
     ...state,
-    list: [...state.list, action.payload],
+    laborDatabases: [...state.laborDatabases, action.payload],
+    created: action.payload,
+    createdId: action.payload.id    
+  })),
+
+  on(LabEqActions.LabEqDbDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.laborDatabases.filter((d) => d.id !== action.id);
+
+    return {
+      ...state,
+      laborDatabases: updatedList
+    };
+  }),
+
+  on(LabEqActions.SelectedDbIdChanged, (state: LabEqDbsState, action) => ({
+    ...state,
+    selectedDbId: action.id,
   })),
 );
 

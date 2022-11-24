@@ -13,6 +13,8 @@ export class LabEqDbsFacade {
   loaded$ = this.store.pipe(select(LabEqDbsQuery.getLoaded));
   allLabEqDbs$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
   error$ = this.store.pipe(select(LabEqDbsQuery.getError));
+  selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
+
   getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreated));
   createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedId));
   getUpdated$ = this.store.pipe(select(LabEqDbsQuery.getUpdated));
@@ -33,13 +35,17 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.CreateLabEqDb({ payload: LabEqDb }));
   }
 
+  setSelectedDbId(id: string) {
+    this.store.dispatch(LabEqActions.SelectedDbIdChanged({ id }));
+  }
+
   // Reducer needs dto to merge updated w/ existing ones
   updateLabEqDb(dto: LabEqDbDto, patch: JsonPatch) {
-    this.store.dispatch(new LabEqDbUpdate(dto, patch));
+    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto, patch }));
   }
 
   deleteLabEqDb(id: string) {
-    this.store.dispatch(new LabEqDbDelete(id))
+    this.store.dispatch(LabEqActions.LabEqDbDelete({ id }))
   }
 
   duplicateLabEqDb(id: string) {

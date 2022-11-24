@@ -4,17 +4,18 @@ import { LABEQDBS_FEATURE_KEY, LabEqDbsState } from './labeqdb.reducer';
 // Lookup the 'labeqdb' feature state managed by NgRx
 const getLabEqDbsState = createFeatureSelector<LabEqDbsState>(LABEQDBS_FEATURE_KEY);
 
-const getLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loaded);
-const getError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.error);
+const getLaborDatabasesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedLaborDatabases);
+const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnLaborDatabases);
 const getUpdated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updated);
 const getUpdatedError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
 const getCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdId);
 const getDuplicatedLabEqDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicatedId);
 const getDuplicatedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicated);
 
-const getAllLabEqDbs = createSelector(getLabEqDbsState, getLoaded, (state: LabEqDbsState, isLoaded) => {
-  return isLoaded ? state.list : [];
+const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.laborDatabases : [];
 });
+const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
 
 const getCreated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.created);
 
@@ -40,9 +41,10 @@ const getDeletedLabEqDb = createSelector(
 );
 
 export const LabEqDbsQuery = {
-  getLoaded,
-  getError,
+  getLoaded: getLaborDatabasesLoaded,
+  getError: getLaborDatabasesError,
   getAllLabEqDbs,
+  getSelectedDbId,
   getCreated,
   getCreatedId,
   getUpdated,

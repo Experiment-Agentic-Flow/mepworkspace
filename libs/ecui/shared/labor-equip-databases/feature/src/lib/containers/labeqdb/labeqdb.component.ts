@@ -64,9 +64,6 @@
 //         });
 //       });
 //     }
-  initialize() {
-    this.allLabEqDbs$ = this.labEqDbFacade.allLabEqDbs$;
-  }
 
 //     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
