@@ -25,7 +25,7 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyCalculationService } from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import cloneDeep from 'lodash/cloneDeep';

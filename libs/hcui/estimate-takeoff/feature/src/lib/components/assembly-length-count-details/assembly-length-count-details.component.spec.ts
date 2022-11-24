@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { AssemblyCalculationService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyCalculationService } from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';

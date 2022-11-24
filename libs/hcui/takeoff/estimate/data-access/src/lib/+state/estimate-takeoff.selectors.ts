@@ -75,5 +75,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemDescriptionUniqueError,
   getEstimateItemToCreate,
   getIsAuditTrailLoaded,
-  getIsAutoFittingsToggled
+  getIsAutoFittingsToggled,
 };

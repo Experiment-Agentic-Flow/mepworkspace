@@ -20,43 +20,41 @@ import {
   TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('FavoritesTakeoffComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const takeoffContentServiceStub = MockService(TakeoffContentService);
+  beforeEach(waitForAsync(() => {
+    const takeoffContentServiceStub = MockService(TakeoffContentService);
 
-      const stateServiceStub = MockService(StateService, {
-        selectedEstimateId$: EMPTY,
-        selectedDrawing$: EMPTY,
-        contentProviders$: EMPTY,
-        favoritesContentProviders$: EMPTY,
-      });
-      const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
-        selectedLineItem$: of(<any>{}),
-      });
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimateId$: EMPTY,
+      selectedDrawing$: EMPTY,
+      contentProviders$: EMPTY,
+      favoritesContentProviders$: EMPTY,
+    });
+    const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+      selectedLineItem$: of(<any>{}),
+    });
 
-      TestBed.configureTestingModule({
-        imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
-        declarations: [
-          FavoritesTakeoffComponent,
-          MockComponent(ContentSearchComponent),
-          MockComponent(TakeoffAddItemComponent),
-          MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(TakeoffAddAssemblyComponent),
-        ],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [HcuiEstimateTakeoffUiModule.forRoot(), TranslocoTestingModule],
+      declarations: [
+        FavoritesTakeoffComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffAddItemComponent),
+        MockComponent(TakeoffAssemblyItemSearchComponent),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(TakeoffAddAssemblyComponent),
+      ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
@@ -367,7 +365,7 @@ describe('FavoritesTakeoffComponent', () => {
 
       const takeoffContentService = TestBed.inject(TakeoffContentService);
       takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-      
+
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       const component = fixture.componentInstance;
       const addItemSubject = new Subject();
@@ -379,7 +377,7 @@ describe('FavoritesTakeoffComponent', () => {
         },
       };
       fixture.detectChanges();
-      
+
       const contentSearchComponent = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
@@ -570,7 +568,7 @@ describe('FavoritesTakeoffComponent', () => {
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
 
       let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
-        shouldSaveAnnotation: false
+        shouldSaveAnnotation: false,
       };
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       const component = fixture.componentInstance;
@@ -634,11 +632,9 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
 
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent));
+      const takeoffAddItemComponent = fixture.debugElement.query(By.directive(TakeoffAddItemComponent));
 
-      const takeoffAddAssemblyComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddAssemblyComponent));
+      const takeoffAddAssemblyComponent = fixture.debugElement.query(By.directive(TakeoffAddAssemblyComponent));
 
       expect(takeoffAddItemComponent).toBeNull();
       expect(takeoffAddAssemblyComponent).toBeNull();
@@ -770,7 +766,7 @@ describe('FavoritesTakeoffComponent', () => {
       const takeoffAddAssemblyComponentComponent = fixture.debugElement
         .query(By.directive(TakeoffAddAssemblyComponent))
         .injector.get(TakeoffAddAssemblyComponent);
-        takeoffAddAssemblyComponentComponent.isOpenChange.emit(false);
+      takeoffAddAssemblyComponentComponent.isOpenChange.emit(false);
 
       expect(options.api.clearSelectedResults).toHaveBeenCalled();
     });

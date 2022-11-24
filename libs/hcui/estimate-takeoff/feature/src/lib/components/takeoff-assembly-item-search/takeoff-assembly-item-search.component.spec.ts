@@ -15,7 +15,7 @@ import {
   EstimateTakeoffFacade,
   FilterOptions,
   RequestOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
@@ -344,16 +344,34 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
+        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(
+          expectedCreationConfig,
+          testcase.splitPriceAndLaborUnitEnabled
+        );
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
       });
     });
 
     [
-      { selectedDrawing: null, expectedId: 'estimate42', expectedName: undefined, splitPriceAndLaborUnitEnabled: false },
-      { selectedDrawing: { id: null, name: 'asdf' }, expectedId: 'estimate42', expectedName: 'asdf', splitPriceAndLaborUnitEnabled: true },
-      { selectedDrawing: { name: 'qwerty' }, expectedId: 'estimate42', expectedName: 'qwerty', splitPriceAndLaborUnitEnabled: true },
+      {
+        selectedDrawing: null,
+        expectedId: 'estimate42',
+        expectedName: undefined,
+        splitPriceAndLaborUnitEnabled: false,
+      },
+      {
+        selectedDrawing: { id: null, name: 'asdf' },
+        expectedId: 'estimate42',
+        expectedName: 'asdf',
+        splitPriceAndLaborUnitEnabled: true,
+      },
+      {
+        selectedDrawing: { name: 'qwerty' },
+        expectedId: 'estimate42',
+        expectedName: 'qwerty',
+        splitPriceAndLaborUnitEnabled: true,
+      },
     ].forEach(({ selectedDrawing, expectedId, expectedName, splitPriceAndLaborUnitEnabled }) => {
       it('should set drawingId to the estimateId when adding item to assembly and drawing info is missing', () => {
         const stateService: StateService = TestBed.inject(StateService);
@@ -831,8 +849,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemFrequency: 1,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnit: 0
-        }
+          priceLaborUnit: 0,
+        },
       },
       {
         splitPriceAndLaborUnitEnabled: false,
@@ -847,9 +865,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemFrequency: 1,
           priceQuantity: 0,
           laborQuantity: 0,
-          priceLaborUnit: 1
-        }
-      }
+          priceLaborUnit: 1,
+        },
+      },
     ].forEach((testcase) => {
       it('should emit addAssemblyItem with assemblyItemQuantity and assemblyItemFrequency to 1 and drawing information', () => {
         const toastService: ToastService = TestBed.inject(ToastService);
@@ -907,7 +925,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingName: undefined,
         },
       },
-      { activeDrawing: undefined,
+      {
+        activeDrawing: undefined,
         splitPriceAndLaborUnitEnabled: false,
         expectedAssembly: <any>{
           quantity: 1,

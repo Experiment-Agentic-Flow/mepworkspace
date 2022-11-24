@@ -49,14 +49,14 @@ describe('EstimateTakeoff Actions', () => {
 
   it('should return duplicateEstimateLineItem action', () => {
     expect(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Duplicate Estimate Line Item',
-      );
+      '[EstimateTakeoff] Duplicate Estimate Line Item'
+    );
   });
 
   it('should return duplicateEstimateLineItemSuccess action', () => {
     expect(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Duplicate Estimate Line Item Success',
-      );
+      '[EstimateTakeoff] Duplicate Estimate Line Item Success'
+    );
   });
 
   it('should return setLineItemDescriptionUniqueError action', () => {

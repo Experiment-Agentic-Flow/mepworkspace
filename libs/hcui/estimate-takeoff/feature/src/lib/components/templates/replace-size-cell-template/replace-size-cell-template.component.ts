@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -29,9 +29,7 @@ export class ReplaceSizeCellTemplateComponent extends BaseCellTemplateComponent 
       )
       .subscribe((selectedLineItem) => {
         this.showMultipleSizes =
-          selectedLineItem.sizes?.length > 1 && selectedLineItem.catalog !== Catalog.Custom
-            ? true
-            : false;
+          selectedLineItem.sizes?.length > 1 && selectedLineItem.catalog !== Catalog.Custom ? true : false;
       });
   }
 

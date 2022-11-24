@@ -4,7 +4,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -59,9 +59,7 @@ describe('HvacTakeoffComponent', () => {
   describe('HVAC search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.hvacContentProviders$ = of(<any>[
-        { id: '1', contentSearchConfig: { providerKey: 'hvac' } },
-      ]);
+      stateService.hvacContentProviders$ = of(<any>[{ id: '1', contentSearchConfig: { providerKey: 'hvac' } }]);
 
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.detectChanges();

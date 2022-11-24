@@ -96,7 +96,9 @@ describe('EstimateTakeoffFacade', () => {
     const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '1234' };
     subject.duplicateEstimateLineItem(lineItem);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem })
+    );
   });
 
   it('updateLineItemDescription() should dispatch an updateLineItemDescription() action to update the EstimateLineItem', () => {

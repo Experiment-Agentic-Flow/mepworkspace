@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeCellTemplateComponent } from './replace-size-cell-template.component';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EMPTY, of } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 

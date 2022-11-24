@@ -5,7 +5,7 @@ import { NxModule } from '@nrwl/angular';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -505,7 +505,6 @@ describe('GraphicalTakeoffEffects', () => {
           a: GraphicalTakeoffActions.auditTrailRefreshed(),
         })
       );
-
     });
   });
   //end describe updateScaleSuccess$
