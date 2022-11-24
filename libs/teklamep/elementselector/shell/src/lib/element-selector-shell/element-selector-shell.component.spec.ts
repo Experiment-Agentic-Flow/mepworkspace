@@ -450,7 +450,7 @@ describe('ElementSelectorShellComponent', () => {
     expect(component.parsedValue).toEqual(
       JSON.stringify({
         trimble_id: returnedTrimbleId,
-        dimensions: {
+        additional_properties: {
           ...getUnspecifiedConnectionTypesReturnValue,
           isGenericElement: isElementGenericValue,
           discipline: 'test_discipline',
@@ -519,7 +519,7 @@ describe('ElementSelectorShellComponent', () => {
     expect(component.parsedValue).toEqual(
       JSON.stringify({
         trimble_id: returnedTrimbleId,
-        dimensions: {
+        additional_properties: {
           ...getUnspecifiedConnectionTypesReturnValue,
           ...expectedTypeReturnValue,
           isGenericElement: isElementGenericValue,
@@ -592,7 +592,7 @@ describe('ElementSelectorShellComponent', () => {
     expect(component.parsedValue).toEqual(
       JSON.stringify({
         trimble_id: returnedTrimbleId,
-        dimensions: {
+        additional_properties: {
           ...getUnspecifiedConnectionTypesReturnValue,
           ...expectedTypeReturnValue,
           isGenericElement: isElementGenericValue,
