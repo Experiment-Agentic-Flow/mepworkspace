@@ -13,7 +13,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       }"
       [title]="cell.text"
     >
-    {{ cell.text }}
+      {{ cell.text }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

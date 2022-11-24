@@ -87,7 +87,7 @@
     "hcui-takeoff-graphical-feature": "libs/hcui/takeoff/graphical/feature",
     "hcui-takeoff-graphical-model": "libs/hcui/takeoff/graphical/model",
     "hcui-takeoff-orchestrator-data-access": "libs/hcui/takeoff/orchestrator/data-access",
-    "hcui-takeoff-ui": "libs/hcui/takeoff/ui",
+    "hcui-takeoff-shared-ui": "libs/hcui/takeoff/shared/ui",
     "hcui-wbs-data-access": "libs/hcui/wbs/data-access",
     "hcui-wbs-feature": "libs/hcui/wbs/feature",
     "hcui-wbs-model": "libs/hcui/wbs/model",

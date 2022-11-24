@@ -1,7 +1,7 @@
 import {
   AssemblyItemFrequencyCellTemplateComponent,
   AssemblyQuantityCellTemplateComponent,
-} from '@hcworkspace/hcui/takeoff/ui';
+} from '@hcworkspace/takeoff/shared/ui';
 import { AssemblyLengthCountItemsGridDefinition } from './assembly-length-count-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
