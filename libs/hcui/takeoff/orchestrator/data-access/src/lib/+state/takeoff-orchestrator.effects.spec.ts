@@ -22,7 +22,7 @@ describe('TakeoffOrchestratorEffects', () => {
       createLineItemsAnotations() {
         return EMPTY;
       },
-    }) 
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -158,10 +158,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffErrorInformation: {
         descriptionNotUniqueError?: boolean;
-        errorMessage?: string
+        errorMessage?: string;
       } = {
         descriptionNotUniqueError: false,
-        errorMessage: "Null property"
+        errorMessage: 'Null property',
       };
 
       const hub = {
@@ -230,7 +230,7 @@ describe('TakeoffOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.saveTakeoff({
           lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
-        })
+        }),
       });
 
       const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -254,7 +254,7 @@ describe('TakeoffOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.saveTakeoff({
           lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
-        })
+        }),
       });
 
       const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -267,11 +267,11 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.saveTakeoff$).toBeObservable(
-        hot('a',
-          {
-            a: TakeoffOrchestratorActions.takeoffError(
-              { takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage } })
-          })
+        hot('a', {
+          a: TakeoffOrchestratorActions.takeoffError({
+            takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
+          }),
+        })
       );
       expect(createToastSpy).toHaveBeenCalled();
     });

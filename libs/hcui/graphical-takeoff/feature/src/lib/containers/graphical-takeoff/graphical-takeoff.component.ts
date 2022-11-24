@@ -20,7 +20,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',

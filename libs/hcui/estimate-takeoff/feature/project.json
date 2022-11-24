@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/estimate-takeoff/feature",
   "sourceRoot": "libs/hcui/estimate-takeoff/feature/src",
   "prefix": "mep",
   "targets": {
@@ -19,18 +18,12 @@
         "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
         "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js",
-        "styles": [
-          "apps/hcui/src/styles.scss"
-        ],
+        "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/hcui/src/styles"
-          ]
+          "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": [
-        "testreports/hcui-estimate-takeoff-feature"
-      ]
+      "outputs": ["testreports/hcui-estimate-takeoff-feature"]
     }
   },
   "generators": {
@@ -38,8 +31,5 @@
       "styleext": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:feature"
-  ]
+  "tags": ["scope:hcui", "type:feature"]
 }
