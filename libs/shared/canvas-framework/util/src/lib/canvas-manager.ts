@@ -1255,19 +1255,6 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  updateObjectColor(properties: {
-    groupId: string;
-    color: string;
-    annotationProperty: string;
-    selectedAnnotationIds: string[];
-  }) {
-    this.updateAnnotationProperties({
-      groupId: properties.groupId,
-      selectedAnnotationIds: properties.selectedAnnotationIds,
-      [properties.annotationProperty]: properties.color,
-    });
-  }
-
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];

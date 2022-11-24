@@ -13,6 +13,7 @@ using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
 using hcui_e2e.Helper.CustomItemHelper;
+using hcui_e2e.Pages.Takeoff;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
@@ -25,11 +26,12 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private ScenarioContext _scenarioContext;
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
+    private TakeoffPage _takeoffPage;
     public string ScenarioRegionIndustry;
     CustomItem _customLengthItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
     CustomItem _customCountItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
 
-    public CustomItemSteps(ScenarioContext scenarioContext, TakeoffOptionsPage takeoffOptionsPage, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage)
+    public CustomItemSteps(ScenarioContext scenarioContext, TakeoffOptionsPage takeoffOptionsPage, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage, TakeoffPage takeoffPage)
     {
       _scenarioContext = scenarioContext;
       _takeoffOptionsPage = takeoffOptionsPage;
@@ -37,11 +39,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _auditTrailPage = auditTrailPage;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _customItemPage = customItemPage;
+      _takeoffPage = takeoffPage;
     }
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {
+      _takeoffOptionsPage.WaitForPageLoad();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _takeoffPage.WaitForSpinnerLoad();
     }
 
     [When(@"the estimator creates and commits a count custom item")]
