@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';

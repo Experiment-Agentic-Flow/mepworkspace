@@ -61,7 +61,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-summary-grid',

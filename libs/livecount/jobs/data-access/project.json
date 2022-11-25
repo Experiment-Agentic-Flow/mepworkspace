@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/livecount/jobs/data-access",
   "sourceRoot": "libs/livecount/jobs/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/livecount/jobs/data-access/**/*.ts",
-          "libs/livecount/jobs/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/livecount/jobs/data-access/**/*.ts", "libs/livecount/jobs/data-access/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/livecount/jobs/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/jobs/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/livecount-jobs-data-access"
-      ]
+      "outputs": ["testreports/livecount-jobs-data-access"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:livecount",
-    "type:data-access"
-  ]
+  "tags": ["scope:livecount", "type:data-access"]
 }

@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/error",
   "sourceRoot": "libs/teklamep/shared/error/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/teklamep/shared/error/**/*.ts",
-          "libs/teklamep/shared/error/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/teklamep/shared/error/**/*.ts", "libs/teklamep/shared/error/**/*.html"]
       }
     },
     "test": {
@@ -19,14 +15,9 @@
         "main": "libs/teklamep/shared/error/src/test.ts",
         "tsConfig": "libs/teklamep/shared/error/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/error/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-shared-error"
-      ]
+      "outputs": ["testreports/teklamep-shared-error"]
     }
   },
   "generators": {

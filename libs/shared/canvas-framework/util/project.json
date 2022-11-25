@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/shared/canvas-framework/util",
   "sourceRoot": "libs/shared/canvas-framework/util/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/canvas-framework/util/**/*.ts",
-          "libs/shared/canvas-framework/util/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/canvas-framework/util/**/*.ts", "libs/shared/canvas-framework/util/**/*.html"]
       }
     },
     "test": {
@@ -19,13 +15,9 @@
         "main": "libs/shared/canvas-framework/util/src/test.ts",
         "tsConfig": "libs/shared/canvas-framework/util/tsconfig.spec.json",
         "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js",
-        "scripts": [
-          "node_modules/jquery/dist/jquery.js"
-        ]
+        "scripts": ["node_modules/jquery/dist/jquery.js"]
       },
-      "outputs": [
-        "testreports/shared-canvas-framework-util"
-      ]
+      "outputs": ["testreports/shared-canvas-framework-util"]
     }
   },
   "generators": {
@@ -33,8 +25,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:util"
-  ]
+  "tags": ["scope:shared", "type:util"]
 }
