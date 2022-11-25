@@ -1,5 +1,15 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -19,6 +29,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
+  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let pointGroupTool: PointGroupTool;
@@ -27,6 +38,9 @@ describe('PointGroupTool', () => {
   let spyResults: any;
 
   beforeEach(() => {
+    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantityProcessor);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -36,7 +50,7 @@ describe('PointGroupTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    pointGroupTool = new PointGroupTool(dataSerializer, utilities, decoration);
+    pointGroupTool = new PointGroupTool(annotationQuantityProcessor, dataSerializer, utilities, decoration);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupTool.initialize(ActiveCanvas.canvas);
@@ -48,7 +62,7 @@ describe('PointGroupTool', () => {
 
     spyResults = {
       Selector: {
-        getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
+        getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1, { multiPageId: 'multiPageId' })[0]],
       },
     };
 
@@ -59,15 +73,26 @@ describe('PointGroupTool', () => {
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
+    (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({});
 
+    let i = 0;
     spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
       Object.assign(
         {
           type: 'circle',
+          id: 'circle-id-' + i++,
           left,
           top,
           showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
           updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+          layerId: 'defaultLayerId',
+          styleId: 'defaultStyleId',
+          baseFill: 'defaultBaseFill',
+          baseStroke: 'defaultBaseStroke',
+          baseVertexStroke: 'defaultBaseVertexStroke',
+          strokeWidth: 1,
+          opacity: 1,
+          description: 'defaultDescription',
         },
         options
       )
@@ -104,7 +129,7 @@ describe('PointGroupTool', () => {
       expect(result).toBe(true);
     });
 
-    it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
+    it('should return true if active tool is point group and AnnotationTool active method is `cancelRun`', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
       const result = pointGroupTool.isActive('cancelRun');
       expect(result).toBe(true);
@@ -408,6 +433,8 @@ describe('PointGroupTool', () => {
             height: 25,
             pointText: null,
             description: 'description',
+            customDescription: 'customDescription',
+            multiPageId: 'multiPageId',
           })
         );
 
@@ -442,6 +469,7 @@ describe('PointGroupTool', () => {
             selectable: false,
             pointText: null,
             description: 'description',
+            customDescription: 'customDescription',
           })
         );
       });
@@ -484,6 +512,76 @@ describe('PointGroupTool', () => {
 
         expect(decoration.attach).not.toHaveBeenCalled();
         expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should build multipage circle on continuedRun', () => {
+        const mockDrawingCounts: DrawingCount[] = [];
+
+        const mockRunInfo: MultiPageRunInfo = {
+          isNew: false,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 3,
+          opacity: 1,
+          multiPageId: 'multipagerunId',
+          groupId: 'mockGroupId',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          drawingCounts: mockDrawingCounts,
+          description: 'description',
+          takeoffId: 'takeoffId',
+        };
+
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveCanvas.drawingId = undefined;
+        ActiveCanvas.drawingName = undefined;
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const circleOptions = getBuildCircleOptions();
+
+        expect(circleOptions).toEqual({
+          groupId: 'newTestGuid',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          layer: mockRunInfo.layerId,
+          layerId: mockRunInfo.layerId,
+          styleId: mockRunInfo.styleId,
+          baseFill: mockRunInfo.baseFill,
+          baseStroke: mockRunInfo.baseStroke,
+          baseVertexStroke: mockRunInfo.baseVertexStroke,
+          strokeWidth: mockRunInfo.strokeWidth,
+          ordinal: 1,
+          counted: true,
+          detailScaleMultiplier: null,
+          workspaceId: '',
+          elevation: 0,
+          opacity: mockRunInfo.opacity,
+          multiPageId: mockRunInfo.multiPageId,
+          description: mockRunInfo.description,
+          takeoffId: mockRunInfo.takeoffId,
+          width: 25,
+          height: 25,
+        });
+
+        const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.multiDrawingLink).toEqual({
+          linkRevisionId: mockRunInfo.revisionId,
+          linkDrawingName: mockRunInfo.drawingName,
+          linkPointId: mockRunInfo.linkPointId,
+          linkGroupId: mockRunInfo.groupId,
+          thisRevisionId: undefined,
+          thisDrawingName: undefined,
+          allCounts: mockRunInfo.drawingCounts,
+        });
+
+        expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
       });
     });
     it('should do nothing when panMode is active', () => {
@@ -545,6 +643,383 @@ describe('PointGroupTool', () => {
         notify: true,
         context: null,
         runEnded: true,
+      });
+    });
+
+    describe('if continuing run', () => {
+      it('if run is not continued, it should save annotations with the "multiDrawingLink" property', () => {
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.isAddition = false;
+        ActiveCanvas.drawingId = undefined;
+        ActiveCanvas.drawingName = undefined;
+        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+          countedLength: 0,
+          countedCount: 2,
+          countedSegments: 0,
+        });
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+        pointGroupTool.endRun({ continueRun: true });
+
+        const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0]);
+
+        const allCounts = [
+          {
+            count: 2,
+            drawingName: undefined,
+            groupId: 'newTestGuid',
+            length: 0,
+            linkPointId: 'circle-id-1',
+            revisionId: undefined,
+            segment: 0,
+          },
+        ];
+
+        const expectedRunInfo: MultiPageRunInfo = {
+          isNew: true,
+          baseFill: 'defaultBaseFill',
+          baseStroke: 'defaultBaseStroke',
+          baseVertexStroke: 'defaultBaseVertexStroke',
+          drawingCounts: allCounts,
+          drawingName: undefined,
+          groupId: 'newTestGuid',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          layerId: 'defaultLayerId',
+          linkPointId: 'circle-id-1',
+          revisionId: undefined,
+          styleId: 'defaultStyleId',
+          takeoffId: null,
+          opacity: 1,
+          multiPageId: 'newTestGuid',
+          description: 'defaultDescription',
+          strokeWidth: 1,
+        };
+        expect(callbackHandlerInvokeArgs[2]).toEqual({
+          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
+          type: 'notify',
+          data: {
+            runInfo: expectedRunInfo,
+          },
+        });
+
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+        const saveObjects = saveObjectsArgs[0];
+        const lastCircle = saveObjects[1];
+
+        expect(lastCircle.multiDrawingLink).toEqual({
+          linkRevisionId: 'PENDING',
+          linkDrawingName: 'PENDING',
+          linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
+          thisRevisionId: ActiveCanvas.drawingId,
+          thisDrawingName: ActiveCanvas.drawingName,
+          allCounts: allCounts,
+        });
+
+        expect(lastCircle.baseFill).toEqual('defaultBaseFill');
+        expect(lastCircle.baseStroke).toEqual('defaultBaseStroke');
+        expect(lastCircle.baseVertexStroke).toEqual('defaultBaseVertexStroke');
+        expect(lastCircle.opacity).toEqual(1);
+        expect(lastCircle.strokeWidth).toEqual(1);
+        expect(lastCircle.counted).toBeTrue();
+        expect(lastCircle.description).toEqual('defaultDescription');
+        expect(lastCircle.layerId).toEqual('defaultLayerId');
+        expect(lastCircle.styleId).toEqual('defaultStyleId');
+        expect(lastCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+
+        const options = saveObjectsArgs[1];
+        expect(options).toEqual({
+          isNew: true,
+          unCount: false,
+          notify: true,
+          context: null,
+          runEnded: true,
+        });
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('if run is continued, it should add all counts to previous drawing counts', () => {
+        const previousDrawingCounts = [
+          {
+            count: 5,
+            drawingName: 'previous-drawingName',
+            groupId: 'previousTestGuid',
+            length: 0,
+            linkPointId: 'previous-circle-id-0',
+            revisionId: 'previous-revisionId',
+            segment: 0,
+          },
+        ];
+
+        const mockRunInfo: MultiPageRunInfo = {
+          isNew: false,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 1,
+          opacity: 1,
+          drawingCounts: previousDrawingCounts,
+          description: 'description',
+          groupId: 'test-group-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          multiPageId: 'test-multi-page-id',
+          takeoffId: '',
+        };
+
+        ActiveTool.tool.runInfo = mockRunInfo;
+        ActiveTool.tool.continuedRun = true;
+        const expectedQuantities = {
+          countedLength: 0,
+          countedCount: 2,
+          countedSegments: 0,
+        } as any;
+        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(expectedQuantities);
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+        pointGroupTool.endRun({ continueRun: true });
+
+        const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0]);
+
+        const runInfo = callbackHandlerInvokeArgs[2].data.runInfo as MultiPageRunInfo;
+        expect(runInfo).not.toBeNull();
+        expect(runInfo.drawingCounts.length).toEqual(3);
+
+        expect(runInfo.drawingCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(runInfo.drawingCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(runInfo.drawingCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(runInfo.drawingCounts[1].length).toEqual(expectedQuantities.countedLength);
+        expect(runInfo.drawingCounts[1].count).toEqual(expectedQuantities.countedCount);
+        expect(runInfo.drawingCounts[1].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(runInfo.drawingCounts[2].length).toEqual(expectedQuantities.countedLength);
+        expect(runInfo.drawingCounts[2].count).toEqual(expectedQuantities.countedCount);
+        expect(runInfo.drawingCounts[2].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(runInfo.baseFill).toEqual('baseFill');
+        expect(runInfo.baseStroke).toEqual('baseStroke');
+        expect(runInfo.baseVertexStroke).toEqual('baseVertexStroke');
+        expect(runInfo.strokeWidth).toEqual(1);
+        expect(runInfo.opacity).toEqual(1);
+        expect(runInfo.layerId).toEqual('layerId');
+        expect(runInfo.styleId).toEqual('styleId');
+        expect(runInfo.linkPointId).toEqual('circle-id-1');
+        expect(runInfo.isNew).toEqual(false);
+        expect(runInfo.description).toEqual('description');
+        expect(runInfo.multiPageId).toEqual('test-multi-page-id');
+        expect(runInfo.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+        expect(runInfo.drawingCounts).toEqual(previousDrawingCounts);
+
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+        const saveObjects = saveObjectsArgs[0];
+
+        const firstCircle = saveObjects[0];
+        const lastCircle = saveObjects[1];
+
+        expect(firstCircle.multiDrawingLink.allCounts.length).toEqual(3);
+
+        expect(firstCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(firstCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(firstCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(firstCircle.multiDrawingLink.allCounts[1].length).toEqual(expectedQuantities.countedLength);
+        expect(firstCircle.multiDrawingLink.allCounts[1].count).toEqual(expectedQuantities.countedCount);
+        expect(firstCircle.multiDrawingLink.allCounts[1].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(firstCircle.multiDrawingLink.allCounts[2].length).toEqual(expectedQuantities.countedLength);
+        expect(firstCircle.multiDrawingLink.allCounts[2].count).toEqual(expectedQuantities.countedCount);
+        expect(firstCircle.multiDrawingLink.allCounts[2].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(firstCircle.baseFill).toEqual('baseFill');
+        expect(firstCircle.baseStroke).toEqual('baseStroke');
+        expect(firstCircle.baseVertexStroke).toEqual('baseVertexStroke');
+        expect(firstCircle.opacity).toEqual(1);
+        expect(firstCircle.strokeWidth).toEqual(1);
+        expect(firstCircle.counted).toBeTrue();
+        expect(firstCircle.description).toEqual('description');
+        expect(firstCircle.layerId).toEqual('layerId');
+        expect(firstCircle.styleId).toEqual('styleId');
+        expect(firstCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+
+        expect(lastCircle.multiDrawingLink.allCounts.length).toEqual(3);
+
+        expect(lastCircle.multiDrawingLink.allCounts[0].length).toEqual(previousDrawingCounts[0].length);
+        expect(lastCircle.multiDrawingLink.allCounts[0].count).toEqual(previousDrawingCounts[0].count);
+        expect(lastCircle.multiDrawingLink.allCounts[0].segment).toEqual(previousDrawingCounts[0].segment);
+
+        expect(lastCircle.multiDrawingLink.allCounts[1].length).toEqual(expectedQuantities.countedLength);
+        expect(lastCircle.multiDrawingLink.allCounts[1].count).toEqual(expectedQuantities.countedCount);
+        expect(lastCircle.multiDrawingLink.allCounts[1].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(lastCircle.multiDrawingLink.allCounts[2].length).toEqual(expectedQuantities.countedLength);
+        expect(lastCircle.multiDrawingLink.allCounts[2].count).toEqual(expectedQuantities.countedCount);
+        expect(lastCircle.multiDrawingLink.allCounts[2].segment).toEqual(expectedQuantities.countedSegments);
+
+        expect(lastCircle.baseFill).toEqual('baseFill');
+        expect(lastCircle.baseStroke).toEqual('baseStroke');
+        expect(lastCircle.baseVertexStroke).toEqual('baseVertexStroke');
+        expect(lastCircle.opacity).toEqual(1);
+        expect(lastCircle.strokeWidth).toEqual(1);
+        expect(lastCircle.counted).toBeTrue();
+        expect(lastCircle.description).toEqual('description');
+        expect(lastCircle.layerId).toEqual('layerId');
+        expect(lastCircle.styleId).toEqual('styleId');
+        expect(lastCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+      });
+
+      it('should remember multi page is new if it is not addition or continued', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(true);
+      });
+
+      it('should remember multi page is not new if it is addition', () => {
+        ActiveTool.tool.isAddition = true;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(false);
+      });
+
+      it('should remember multi page is new if it is continued and was new', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = { isNew: true } as MultiPageRunInfo;
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(true);
+      });
+
+      it('should remember multi page is not new if it is continued and was not new', () => {
+        ActiveTool.tool.isAddition = false;
+        ActiveTool.tool.continuedRun = true;
+        ActiveTool.tool.runInfo = { isNew: false } as MultiPageRunInfo;
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.endRun({ continueRun: true });
+
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
+        expect(continueRunInvokeArgs).toBeDefined();
+        expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(false);
+      });
+
+      it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
+        ActiveTool.tool.isAddition = true;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        const existFirstCircle = spyResults.Selector.getObjectGroup[0];
+        const existingFirstCircleAllCounts = [
+          {
+            revisionId: 'drawing_A-Id',
+            linkPointId: 'drawing_B-link-point-Id',
+            groupId: 'drawing_A-group-Id',
+            drawingName: 'Drawing_A',
+            length: 0,
+            count: 2,
+            segment: 0,
+          },
+          {
+            revisionId: 'drawing_B-Id',
+            linkPointId: 'drawing_A-link-point-Id',
+            groupId: 'drawing_B-group-Id',
+            drawingName: 'Drawing_B',
+            length: 0,
+            count: 3,
+            segment: 0,
+          },
+        ];
+
+        existFirstCircle.multiDrawingLink = {
+          LinkRevisionId: 'drawing_A-Id',
+          linkDrawingName: 'Drawing_A',
+          linkPointId: 'drawing_A-link-point-Id',
+          linkGroupId: 'drawing_A-group-Id',
+          thisRevisionId: 'drawing_B-Id',
+          thisDrawingName: 'drawing_B-Id',
+          allCounts: existingFirstCircleAllCounts,
+        };
+
+        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+        pointGroupTool.endRun({ continueRun: true });
+
+        const continueRunCallBack = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0])
+          .find((c) => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
+
+        const runInfo = continueRunCallBack.data.runInfo as MultiPageRunInfo;
+        expect(runInfo).not.toBeNull();
+        expect(runInfo.drawingCounts.length).toEqual(3);
+        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
+        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
+      });
+    });
+
+    it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
+      const mockRunInfo = {
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',
+      } as MultiPageRunInfo;
+      ActiveTool.tool.runInfo = mockRunInfo;
+      ActiveTool.tool.continuedRun = true;
+
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+
+      pointGroupTool.endRun({ continueRun: false });
+
+      const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      expect(callbackHandlerInvokeArgs[2]).toEqual({
+        name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
+        type: 'notify',
+        data: {},
       });
     });
   });

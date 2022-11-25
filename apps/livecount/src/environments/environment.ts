@@ -42,6 +42,10 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
+  get measurementReportURI() {
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
+    // return "https://localhost:50020";
+  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
@@ -104,6 +108,7 @@ export const environment: IEnvironment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

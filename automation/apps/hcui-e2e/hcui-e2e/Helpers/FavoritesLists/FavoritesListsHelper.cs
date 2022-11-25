@@ -83,8 +83,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
       try
       {
-        favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
-        favoritesListsPage.IndustryDisplayed().ShouldBe(industry);
+        Assert.Equal(favoritesListsPage.NameDisplayedValue(), favoritesListName);
+        Assert.Equal(favoritesListsPage.IndustryDisplayed(), industry);
         return true;
       }
       catch (System.Exception)
@@ -93,7 +93,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       }      
     }
 
-    public void DeleteAFavoritesList(string favoritesLstName)
+    public void DeleteAFavoritesList(string favoritesListName)
     {
       NavigateToFavoritesHelper();
       var count = favoritesListsPage.CountNameDisplayed();
@@ -102,7 +102,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesLstName);
+          Assert.Equal(favoritesListsPage.NameDisplayedValue(), favoritesListName);
           favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickModalSubmit();
           break;
@@ -123,7 +123,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
+          Assert.Equal(favoritesListsPage.NameDisplayedValue(), favoritesListName);
           break;
         }
         catch (System.Exception)
@@ -221,7 +221,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
       try
       {
-        favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListNameEdited);
+        Assert.Equal(favoritesListsPage.NameDisplayedValue(), favoritesListNameEdited);
         listEdited = true;
       }
       catch (System.Exception)
@@ -233,8 +233,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void CheckNoItemsMessage()
     {
-      waitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"));
-      favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
+      favoritesListsPage.WaitUntilNoItemsMessageIsVisible();
+      Assert.Equal("There are no items here! Click \"Add Item\" to add your first item to this list.", favoritesListsPage.NoItemsMessageValue());
     }
 
     public void AddItemsToAFavoritesList(string regionIndustry)

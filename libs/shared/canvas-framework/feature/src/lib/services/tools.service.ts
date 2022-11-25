@@ -1,10 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Guid } from 'guid-typescript';
-import { of, Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
-import { ToolsProvider } from './tools.provider';
 import {
   CanvasCommand,
   CanvasCommandRequest,
@@ -14,6 +8,12 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { Observable, of } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { ToolsProvider } from './tools.provider';
 
 @Injectable({
   providedIn: 'root',
@@ -36,6 +36,7 @@ export class ToolsService implements OnDestroy {
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
+  private isMeasurementSummary = false;
   alive = true;
 
   constructor(
@@ -101,6 +102,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
+    });
+    stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
+      this.isMeasurementSummary = featureMeasurementSummary;
     });
   }
 
@@ -469,7 +473,10 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  getNonTakeoffTools(detachedWindow = false) {
+  /**
+   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
+   */
+  getNonTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
     tools.push(this.toolsProvider.polygon);
@@ -484,13 +491,11 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.highlighter);
     }
 
-    if (!detachedWindow) {
-      if (this.enableDimensionTool) {
-        tools.push(this.toolsProvider.dimensionLine);
-      }
-      if (this.enableLinkedViewTool) {
-        tools.push(this.toolsProvider.linkedView);
-      }
+    if (this.enableDimensionTool) {
+      !detached && tools.push(this.toolsProvider.dimensionLine);
+    }
+    if (this.enableLinkedViewTool) {
+      !detached && tools.push(this.toolsProvider.linkedView);
     }
 
     return tools;
@@ -509,7 +514,10 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  getTakeoffTools() {
+  /**
+   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
+   */
+   getTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
     if (this.enableAreaTool) {
@@ -522,7 +530,7 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.connectedLine);
     }
     if (this.enableAutoCountTool) {
-      tools.push(this.toolsProvider.autoCount);
+      !detached && tools.push(this.toolsProvider.autoCount);
     }
 
     return tools;
@@ -549,8 +557,8 @@ export class ToolsService implements OnDestroy {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
       tool.tool.style = {
-        fill: obj.fill,
-        stroke: obj.stroke,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
         strokeWidth: obj.strokeWidth,
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,
@@ -565,33 +573,52 @@ export class ToolsService implements OnDestroy {
     return tool;
   }
 
-  getModeTools(): CanvasCommand[] {
+  /**
+   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
+   */
+  getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableLegend) {
-      tools.push(this.toolsProvider.legend);
+      !detached && tools.push(this.toolsProvider.legend);
     }
+    tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
+    if (this.enablePolarMode) {
+      tools.push(this.toolsProvider.polar);
+    }
+
+    return tools;
+  }
+
+  /**
+   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
+   */
+  getShortcutTools(detached = false): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+
+    tools.push(this.toolsProvider.cancelRun);
     tools.push(this.toolsProvider.copy);
     tools.push(this.toolsProvider.paste);
     tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
-    tools.push(this.toolsProvider.autoCountSearchTool);
+    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
     tools.push(this.toolsProvider.addToRun);
     if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.polar);
       tools.push(this.toolsProvider.togglePolarOverride);
     }
-    tools.push(this.toolsProvider.nextDrawing);
-    tools.push(this.toolsProvider.previousDrawing);
-    tools.push(this.toolsProvider.previouslySelectedDrawing);
-    tools.push(this.toolsProvider.nextSelectedDrawing);
-    tools.push(this.toolsProvider.openLayerSelector);
-    tools.push(this.toolsProvider.openStyleSelector);
+    !detached && tools.push(this.toolsProvider.nextDrawing);
+    !detached && tools.push(this.toolsProvider.previousDrawing);
+    !detached && tools.push(this.toolsProvider.previouslySelectedDrawing);
+    !detached && tools.push(this.toolsProvider.nextSelectedDrawing);
+    !detached && tools.push(this.toolsProvider.openLayerSelector);
+    !detached && tools.push(this.toolsProvider.openStyleSelector);
     if (this.enableAddersAndElevations) {
-      tools.push(this.toolsProvider.toggleAddersAndElevations);
+      !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);
     }
+
     return tools;
   }
 
@@ -601,6 +628,10 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.drawingCompare);
     }
     tools.push(this.toolsProvider.renameCurrentDrawing);
+    if (this.isMeasurementSummary) {
+      tools.push(this.toolsProvider.measurementSummary);
+    }
+    tools.push(this.toolsProvider.downloadActiveDrawing);
     return tools;
   }
 

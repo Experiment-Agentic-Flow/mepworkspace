@@ -10,6 +10,7 @@ import {
   TraserData,
   DiscoveryItemViewModel,
   DiscoverySearchFilter,
+  DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
@@ -27,6 +28,14 @@ export class DiscoverySearchService {
     pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.config.topazDiscoveryURI}/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
+  }
+
+  getResultFilters(
+    fields: Array<string>,
+    searchOptions: DiscoverySearchFilter
+  ): Observable<DiscoveryResultFilterResponse> {
+    const url = `${this.config.topazDiscoveryURI}/componentFilters?fields=${fields}`;
+    return this.httpClient.post<DiscoveryResultFilterResponse>(url, searchOptions);
   }
 
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {

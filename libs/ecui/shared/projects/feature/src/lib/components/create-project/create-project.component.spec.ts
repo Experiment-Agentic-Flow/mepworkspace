@@ -5,7 +5,6 @@ import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -41,7 +40,6 @@ import {
   TextInputLogic,
   SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { ProjectArchitectServiceStub, ProjectClientServiceStub } from '../../shared-projects-feature.module.spec';
 
@@ -115,7 +113,6 @@ describe('CreateProjectComponent', () => {
           HttpClientTestingModule,
           WjInputModule,
           FormsModule,
-          MatIconModule,
           TranslocoTestingModule,
           TranslocoLocaleModule.init(),
         ],
@@ -145,16 +142,6 @@ describe('CreateProjectComponent', () => {
           { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         ],
       })
-        .overrideModule(MatIconModule, {
-          remove: {
-            declarations: [MatIcon],
-            exports: [MatIcon],
-          },
-          add: {
-            declarations: [MockMatIconComponent],
-            exports: [MockMatIconComponent],
-          },
-        })
         .compileComponents()
         .then(() => console.log('Compiled create-project'));
     })

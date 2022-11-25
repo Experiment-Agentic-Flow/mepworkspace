@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
 import { EventEmitter } from '@angular/core';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
@@ -15,19 +14,9 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
+      imports: [RouterTestingModule],
       declarations: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
   }));
 
@@ -213,6 +202,13 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     component.cssBorderBottom = '10px';
     component.setBorderBottom();
     expect(component.cssBorderBottom).toEqual('1px solid #EAEAEF');
+  });
+
+  it('should close dropdown while pressing esc',()=>{
+    const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    const spy = spyOn(event, 'stopPropagation');
+    component.onInputKeyDown(event);
+    expect(spy).toHaveBeenCalled();
   });
   
   afterAll(() => {

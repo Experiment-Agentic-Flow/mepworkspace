@@ -1,0 +1,308 @@
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+
+import { StateService } from '../application-services/state.service';
+import { AssembliesService } from '../services/assemblies.service';
+import { AssetManagerService } from '../services/assetmanager.service';
+import * as AssembliesActions from './assemblies.actions';
+import { AssembliesFacade } from './assemblies.facade';
+
+@Injectable()
+export class AssembliesEffects {
+  constructor(
+    private readonly actions$: Actions,
+    private assetManagerService: AssetManagerService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private assembliesService: AssembliesService,
+    private assembliesFacade: AssembliesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router,
+    private stateService: StateService
+  ) {}
+
+  loadFolders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadFolders),
+      switchMap((action) =>
+        this.assembliesService.getFoldersByParentId(action.parentFolderId).pipe(
+          map((folders) => {
+            return AssembliesActions.loadFoldersSuccess({ folders });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadFoldersFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  createFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createFolder),
+      exhaustMap((action) => {
+        return this.assembliesService.addNewFolder(action.newFolderName, action.parentFolderId).pipe(
+          map((newFolder) => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.manageFolder.createNewFolderSuccess')
+            );
+            return AssembliesActions.createFolderSuccess({ newFolder: newFolder, addToState: action.addToState });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.manageFolder.createNewFolderFailure'));
+            return of(AssembliesActions.createFolderFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  editFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.editFolder),
+      exhaustMap((action) => {
+        return this.assembliesService
+          .editFolder(action.selectedFolder.id, action.newFolderName, action.selectedFolder.parentId)
+          .pipe(
+            map((editedFolder) => {
+              this.toastService.success(this.translocoService.translate('assemblies.manageFolder.editFolderSuccess'));
+              return AssembliesActions.editFolderSuccess({ editedFolder });
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('assemblies.manageFolder.editFolderFailure'));
+              return of(AssembliesActions.editFolderFailure({ error }));
+            })
+          );
+      })
+    )
+  );
+
+  createFolderStructure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createFolderStructure),
+      switchMap((_) => {
+        return this.assembliesService
+          .createFolderStructure()
+          .pipe(map((folders) => AssembliesActions.createFolderStructureSuccess({ folders })));
+      })
+    )
+  );
+
+  loadAssemblyItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblyItems),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) =>
+        this.assetManagerService.openAssembly(action.selectedAssemblyId, sessionToken.accessToken).pipe(
+          map(() => {
+            return AssembliesActions.loadAssemblyItemsSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadAssemblyItemsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  moveAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveAssembly),
+      concatMap((action) =>
+        this.assembliesService.moveAssembly(action.assemblyId, action.destinationFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+            );
+            return AssembliesActions.moveAssemblySuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
+            return of(AssembliesActions.moveAssemblyFailure());
+          })
+        )
+      )
+    )
+  );
+
+  searchForTopazItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.searchForTopazItems),
+      //can be change with switchMap when search for all topazIds in assembly
+      concatMap((action) => {
+        return this.stateService.getItemsDetails(action.topazIds).pipe(
+          map((items) => {
+            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
+            return AssembliesActions.addTopazItem({ topazItems: topazItems });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.searchForTopazItemsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  getAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.getAssembly),
+      switchMap((action) =>
+        this.assetManagerService.getAssembly(action.name).pipe(
+          map(() => {
+            return AssembliesActions.getAssemblySuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.getAssemblyFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  createAssembly$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createAssembly),
+        switchMap(() => {
+          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
+        })
+      ),
+    { dispatch: false }
+  );
+
+  saveAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.saveAssembly),
+      withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, selectedFolder, sessionToken]) =>
+        this.assetManagerService
+          .saveAssembly(action.name, selectedFolder.id, sessionToken.name, sessionToken.accessToken)
+          .pipe(
+            map((assembly) => {
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+              );
+              return AssembliesActions.saveAssemblySuccess({ assembly });
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
+              return of(AssembliesActions.saveAssemblyFailure({ error }));
+            })
+          )
+      )
+    )
+  );
+
+  updateAssemblyItemIn3D$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.updateAssemblyItemIn3D),
+      concatMap((action) => {
+        return this.assetManagerService.updateItem(action.id, action.measureType, action.quantity).pipe(
+          map(() => {
+            return AssembliesActions.updateAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(error);
+            return of(AssembliesActions.updateAssemblyItem3DFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  addAssemblyItemIn3D$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addAssemblyItemIn3D),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) => {
+        return this.assetManagerService.addItem(action.item, sessionToken.accessToken).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+            );
+            return AssembliesActions.addAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
+            );
+            return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblyItem),
+      concatMap((action) => {
+        return this.assetManagerService.deleteItem(action.id).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
+            );
+            return AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: action.id });
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
+            );
+            return of(AssembliesActions.deleteAssemblyItemFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteFolder),
+      switchMap((action) => {
+        const deletedFolderId = action.folderId;
+        return this.assembliesService.deleteAssembliesFolder(deletedFolderId).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesFoldersTree.successDelete')
+            );
+            return AssembliesActions.deleteFolderSuccess({ folderId: deletedFolderId });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesFoldersTree.failureDelete'));
+            return of(AssembliesActions.deleteFolderFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+}
+
+//TODO: after discovery refactors, check if can use a common model
+function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
+  const topazItem: TopazItem = {
+    id: item.id,
+    itemDescription: item.longDescription,
+    size: item.size,
+    price: item.usPrice ?? 0,
+    labor: item.trimbleLabor ?? 0,
+    priceLaborUnit: Number(item.pricePerUnit) || 1,
+    priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
+    laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
+    measureType: item.measureType as MeasureType,
+    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
+  };
+
+  return topazItem;
+}

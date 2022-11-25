@@ -107,10 +107,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(imperialScales.oneEighthToOne);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(metricScales.oneTo500);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(13);
           break;
         default:
           break;
@@ -189,7 +189,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(imperialCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(imperialLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(imperialLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -200,7 +200,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(metricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(metricDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(metricCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(metricLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(metricLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -228,7 +228,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(imperialCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(imperialLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(imperialLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -239,7 +239,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(metricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(metricDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(metricCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(metricLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(metricLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -265,7 +265,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(imperialCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(imperialLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(imperialLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -276,7 +276,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(metricCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(metricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(metricCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(metricLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(metricLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -304,7 +304,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(imperialCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(imperialLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(imperialLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -315,7 +315,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
           Assert.Equal(metricCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
           Assert.Equal(metricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
           Assert.Equal(metricCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLinkedState());
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(metricLinkedMultiPage.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(metricLinkedMultiPage.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());

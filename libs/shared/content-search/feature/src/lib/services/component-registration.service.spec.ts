@@ -8,17 +8,18 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   clearSearch = new EventEmitter<void>();
   searchText = '';
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
-  searchProviders = new Array<{ id: string, name: string }>();
+  searchProviders = new Array<{ id: string; name: string }>();
   selectedSearchProviderId = '';
-  isFilterIconVisible=false;
+  isFilterIconVisible = false;
+  isResultFilteringActive = false;
+  isResultFilterApplied = false;
+  resultFilterClicked = new EventEmitter<void>();
 }
 
 describe('ComponentRegistrationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ComponentRegistrationService
-      ]
+      providers: [ComponentRegistrationService],
     });
   });
 
@@ -61,7 +62,11 @@ describe('ComponentRegistrationService', () => {
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 
-    expect(() => subject.getComponentRegistration('3', 'search-component-key')).toThrowError('No component has been registered for the specified key.');
-    expect(() => subject.getComponentRegistration('1', 'unknown')).toThrowError('No component has been registered for the specified key.');
+    expect(() => subject.getComponentRegistration('3', 'search-component-key')).toThrowError(
+      'No component has been registered for the specified key.'
+    );
+    expect(() => subject.getComponentRegistration('1', 'unknown')).toThrowError(
+      'No component has been registered for the specified key.'
+    );
   });
 });

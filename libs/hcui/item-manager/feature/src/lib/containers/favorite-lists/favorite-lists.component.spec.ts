@@ -16,7 +16,7 @@ import { Router } from '@angular/router';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -104,7 +104,7 @@ describe('FavoriteListsComponent', () => {
       langChanges$: of(),
     };
 
-    const confirmationDialogStub: MepConfirmationDialogService = <any>{
+    const confirmationDialogStub: MepDialogService = <any>{
       deleteConfirmation() {},
     };
 
@@ -125,7 +125,7 @@ describe('FavoriteListsComponent', () => {
         { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
-        { provide: MepConfirmationDialogService, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: confirmationDialogStub },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -259,10 +259,12 @@ describe('FavoriteListsComponent', () => {
       expect(component.industryList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
     });
 
@@ -298,6 +300,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
       ]);
     });
 
@@ -510,7 +513,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -581,7 +586,7 @@ describe('FavoriteListsComponent', () => {
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
       component.allIndustriesList = [
         { industry: 'Electrical', localisedIndustry: 'Électricité' },
-        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+        { industry: 'Mechanical', localisedIndustry: 'CVS' },
       ];
 
       component.editItem();
@@ -601,7 +606,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -618,7 +625,7 @@ describe('FavoriteListsComponent', () => {
       component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
       component.allIndustriesList = [
         { industry: 'Electrical', localisedIndustry: 'Électricité' },
-        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+        { industry: 'Mechanical', localisedIndustry: 'CVS' },
       ];
 
       component.editItem();
@@ -638,7 +645,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual(
+        'itemManagerFeature.favorites.duplicateNameMessage'
+      );
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -771,7 +780,7 @@ describe('FavoriteListsComponent', () => {
     let itemManagerFacadeStub;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(MepConfirmationDialogService);
+      confirmationDialogStub = TestBed.inject(MepDialogService);
       itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
@@ -880,7 +889,7 @@ describe('FavoriteListsComponent', () => {
       component.populateNavItems();
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'itemManager.favoriteLists', path: '/mycontent/favorites' },
+        { name: 'itemManagerFeature.favorites.favoriteLists', path: '/mycontent/favorites' },
       ]);
     });
   });

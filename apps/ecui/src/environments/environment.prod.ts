@@ -24,8 +24,8 @@ export const environment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
-  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/laborequipdatabases',
-  laborEquipTradesURI: 'https://services.trimbleplatform.com/laborequiptrades',
+  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable',
+  laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
   unitURI: 'https://services.trimbleplatform.com/units',
   wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
@@ -61,6 +61,7 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
+  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },
@@ -87,7 +88,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CH: 'de' },
+  regionLocales: { US: 'en-US', CH: 'nl' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -124,6 +125,7 @@ export const environment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
 };
 

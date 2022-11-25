@@ -1,6 +1,6 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
     <div *ngIf="variablesList?.length; else noCalculator">
-      <div class="row">
+      <div *ngIf="!itemPickerVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
         </div>
@@ -30,7 +30,7 @@
             rightTextSize="12px"
             [isCssMedium]="true"
             [restoreFocusOnError]="false"
-            [isReadOnly]="item.isReadOnly"
+            [isReadOnly]="item.linked"
             (focus)="onFocus(item)"
             (editingComplete)="onChangeVariableValue(item)"
           >
@@ -135,7 +135,7 @@
               <span height="2.5em">{{statusText}}</span>
             </div> -->
             
-            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-auto" style="width: 100px">
+            <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)" class="col-auto" style="width: 100px">
               <secondary-button
                 id="takeoff-calculator-add-button"
                 text="{{tl('addButton')}}"
@@ -149,7 +149,7 @@
               >
               </secondary-button>
             </div>
-            <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col mr-4">
+            <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)" class="col mr-4">
               <tertiary-button
                 id="takeoff-calculator-subtract-button"
                 text="{{tl('subtractButton')}}"
@@ -163,17 +163,7 @@
               </tertiary-button>
             </div>
             <div *ngIf="enableTakeoff2D" class="col-auto">
-              <primary-button
-                id="takeoff-calculator-takeoff2D-button"
-                text="{{tl('takeoff2DButton')}}"
-                title="{{tl('takeoff2DButton')}}"              
-                [rightIcon]="false"
-                height="2.5em"
-                isButtonMedium="true"
-                [disabled]="disabledAddSubtract"
-                (onButton)="onTakeoff2DClicked()"
-              >
-              </primary-button>
+              <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
             </div>
           </div>
         </div>
@@ -188,20 +178,33 @@
           [isHorizontal]="false"
           maxTextWidth="320px"
           [title]="'No Estimate Item Selected'"
-          [innerText]="'Select anywhere within an estimate item row to show its formula.'"
+          [innerText]="tl('takeoffCalculator.emptyStateInnerText')"
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
       </div>
+
+      <div class="flex-row d-flex justify-content-center">
+        <div *ngIf="enableTakeoff2D" class="col-auto">
+          <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
+        </div>   
+      </div>
+
+    </ng-template>
+
+    <ng-template #takeoff2DButton>
+      <primary-button id="takeoff-calculator-takeoff2D-button" text="{{tl('takeoff2DButton')}}"
+        title="{{tl('takeoff2DButton')}}" [rightIcon]="false" height="2.5em" isButtonMedium="true"
+        (onButton)="onTakeoff2DClicked()">
+      </primary-button>
     </ng-template>
     <!-- In future, it may be required-->
     <!-- <div *ngIf="!variablesList" #noAssembliesSelected class="card h-100 mw-100">
       <div class="row h-100" style="margin: 75px; align-items: center; align-self: center;">
         <div class="col-auto" id="no-assemblies-icon">
-          <mat-icon
-            svgIcon="common:emptystateitem"
+          <img
+            src="assets/images/common-empty-state-item.svg"
             style="margin-right: 5px; width: 120px; height: 100px"
-            inline="true"
-          ></mat-icon>
+          />
         </div>
         <div id="no-assemblies-text" class="col m-2">
           <div class="row">

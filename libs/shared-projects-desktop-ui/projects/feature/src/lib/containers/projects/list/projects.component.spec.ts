@@ -4,7 +4,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-proje
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
-} from '@hcworkspace/shared/projects/feature';
+} from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
@@ -12,7 +12,7 @@ import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -130,11 +130,40 @@ describe('ProjectsComponent', () => {
       });
     });
 
+    [
+      [null, true],
+      [undefined, true],
+      ["", true],
+      ["test", false]
+    ].forEach((scenario) => {
+      it('isNoProjectSelected$ should be set with the boolean inverse of selectedProjectId', () => {
+        const projectsFacadeStub = <any>{
+          selectedProjectId$: of(scenario[0]),
+          allUserProjects$: <any>of([])
+        };
+        component.projectsFacade = projectsFacadeStub;
+        fixture.detectChanges();
+
+        expect(component.isNoProjectSelected$.value).toBe(scenario[1]);
+      });
+    });
+
     it('should call setProjectToolbarItems', () => {
       const setSpy = spyOn(component, 'setProjectToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call setTooltips', () => {
+      const projectsGridStub = <any>{
+        toolbarItemDisabled$: of(true),
+      };
+      component.projectsGrid = projectsGridStub;
+      const setSpy = spyOn(component, 'setTooltips');
+      fixture.detectChanges();
+
+      expect(setSpy).toHaveBeenCalled();
     });
 
     it('should overwrite projectsGrid.setToolbarOrder', () => {
@@ -233,6 +262,39 @@ describe('ProjectsComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
+
+    [
+      true,
+      false
+    ].forEach((scenario) => {
+      it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
+        fixture.detectChanges();
+        component.isNoProjectSelected$.next(scenario);
+
+        component.setProjectToolbarItems();
+        component.setToolbarOrder();
+
+        const item = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+        expect(item.disableItem$.value).toBe(scenario);
+      });
+    })
+
+    it('should set the tooltipText for editItem and selectItem', () => {
+      component.projectsGrid = projectsGridStub;
+
+      component.editTooltipText$.next('edit');
+      component.selectTooltipText$.next('select');
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const editAction = component.toolbarItems.find((x) => x.template === 'editAction');
+      const selectAction = component.toolbarItems.find((x) => x.template === 'selectAction');
+
+      expect(editAction.tooltipText$.value).toEqual('edit');
+      expect(selectAction.tooltipText$.value).toEqual('select');
+    });
   });
 
   describe('onChildGridRowDblClick', () => {
@@ -290,7 +352,6 @@ describe('ProjectsComponent', () => {
       expect(component.token).toEqual('test');
       expect(onEditSpy).toHaveBeenCalledWith('OnStartProjectEdit');
     });
-
   });
 
   describe('createProject', () => {
@@ -319,7 +380,6 @@ describe('ProjectsComponent', () => {
       expect(component.token).toEqual('test');
       expect(onCreateSpy).toHaveBeenCalledWith('OnStartProjectCreate');
     });
-
   });
 
   describe('selectProject', () => {
@@ -334,5 +394,91 @@ describe('ProjectsComponent', () => {
 
       expect(selectSpy).toHaveBeenCalledWith('OnProjectSelected', ['test']);
     });
-  })
+  });
+
+  describe('setTooltips', () => {
+    it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are true', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(true);
+      component.isNoProjectSelected$.next(true);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are false', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(false);
+      component.isNoProjectSelected$.next(false);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if toolbarItemDisabled is true and isNoProjectSelected is false', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(true);
+      component.isNoProjectSelected$.next(false);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+
+    it('should translate the strings as expected if toolbarItemDisabled is false and isNoProjectSelected is true', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const translateService = TestBed.inject(TranslocoService);
+      let counter = 0;
+      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+        return `call ${counter++}` as any;
+      });
+
+      component.toolbarItemDisabled$.next(false);
+      component.isNoProjectSelected$.next(true);
+
+      component.setTooltips();
+
+      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+
+      expect(component.editTooltipText$.value).toEqual('call 0');
+      expect(component.selectTooltipText$.value).toEqual('call 1');
+    });
+  });
 });

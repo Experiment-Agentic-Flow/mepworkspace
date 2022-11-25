@@ -13,59 +13,92 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     // By Elements
-    private By _annotationCanvas = By.ClassName("upper-canvas");
-    private By _rectangleAnnotationButton = By.Id("canvasToolRectangle");
-    private By _lengthAnnotationButton = By.Id("canvasToolLength");
-    private By _autoCountAnnotationButton = By.Id("canvasToolAutoCount");
-    private By _verticalLengthCommitButton = By.Id("commitButton");
-    private By _byVerticalLengthTextField = By.Id("adderElevationInput");
-    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input"); 
+    private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
+    private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
+    private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byPolarModeButton = By.Id("canvasToolPolar");
+    private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
+    private By _byVerticalLengthCommitButton = By.Id("commitButton");
+    private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
+    private By _byVerticalLengthTextField = By.Id("adderElevationInput");
+    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+
 
     // IWebElement elements
-    public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
-    private IWebElement rectangleAnnotationButton => WebDriver.FindElement(_rectangleAnnotationButton);
-    private IWebElement lengthAnnotationButton => WebDriver.FindElement(_lengthAnnotationButton);
-    private IWebElement autoCountAnnotationButton => WebDriver.FindElement(_autoCountAnnotationButton);
-    private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_verticalLengthCommitButton);
+    public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
+    public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
+    private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
+    private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
+    private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
+    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
+    private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
+    private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
+    private IWebElement RectangleAnnotationButton => WebDriver.FindElement(_byRectangleAnnotationButton);
+    private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
+    private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_byVerticalLengthCommitButton);
     private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
     private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
-    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
-    private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
-  
+
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
       switch (annotationType)
       {
+        case "Arrow":
+          ActionsHelper.Click(ArrowAnnotationButton);
+          break;
+
+        case "AutoCount":
+          ActionsHelper.Click(AutoCountAnnotationButton);
+          break;
+
+        case "Dimension":
+          ActionsHelper.Click(DimensionAnnotationButton);
+          break;
+
+        case "Polygon":
+          ActionsHelper.Click(PolygonAnnotationButton);
+          break;
+
         case "Rectangle":
-          ActionsHelper.Click(rectangleAnnotationButton);
-        break;
+          ActionsHelper.Click(RectangleAnnotationButton);
+          break;
+
+        case "RectangularWorkspace":
+          ActionsHelper.Click(RectangularWorkspaceButton);
+          break;
 
         case "UnlinkedLength":
-          ActionsHelper.Click(lengthAnnotationButton);
+          ActionsHelper.Click(LengthAnnotationButton);
         break;
 
         case "UnlinkedManualCount":
           ActionsHelper.Click(ManualCountButton);
           break;
 
-        case "AutoCount":
-          ActionsHelper.Click(autoCountAnnotationButton);
-        break;
-
-        case "RectangularWorkspace":
-          ActionsHelper.Click(RectangularWorkspaceButton);
-          break;
-
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
         break;
-
-
       }
     }
+
+    public void ClickAnnotationDrawTool(string annotationTool)
+    {
+      switch (annotationTool)
+      {
+        case "Polar":
+          ActionsHelper.Click(PolarModeButton);
+          break;
+        default:
+          Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
+          break;
+      }
+    }
+
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);

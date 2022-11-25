@@ -31,6 +31,7 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
+  measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
@@ -84,6 +85,7 @@ export const environment: IEnvironment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

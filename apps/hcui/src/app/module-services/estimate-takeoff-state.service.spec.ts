@@ -1,4 +1,4 @@
-import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -8,16 +8,18 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ContentProvider, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -100,9 +102,15 @@ describe('EstimateTakeoffStateService', () => {
     getTreeIdColors() {},
   };
 
-  const takeoffOrchestratorFacadeStub = <any> {
-    saveTakeoff() {}
-  }
+  const takeoffOrchestratorFacadeStub = <any>{
+    saveTakeoff() {},
+  };
+
+  const projectsFacadeStub = <any>{
+    get selectedProject$() {
+      return EMPTY;
+    },
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -142,8 +150,12 @@ describe('EstimateTakeoffStateService', () => {
         },
         {
           provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub
-        }
+          useFactory: () => takeoffOrchestratorFacadeStub,
+        },
+        {
+          provide: ProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
       ],
     })
   );
@@ -243,7 +255,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected = <any>[{id: "1234" }];
+    const expected = <any>[{ id: '1234' }];
     spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -275,7 +287,7 @@ describe('EstimateTakeoffStateService', () => {
     const result = [];
     service.currencySymbol$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual("$");
+    expect(result[0]).toEqual('$');
   });
 
   it('loadNodes() should call WbsFacade loadNodes', () => {
@@ -336,6 +348,18 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureHvacIndustry$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
@@ -526,18 +550,30 @@ describe('EstimateTakeoffStateService', () => {
   it('should call saveTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'saveTakeoff');
-    const lineItems: EstimateLineItem[] = [
-      <any>{ itemDescription: 'Bend 1' },
-      <any>{ itemDescription: 'Bend 2' },
-    ];
+    const lineItems: EstimateLineItem[] = [<any>{ itemDescription: 'Bend 1' }, <any>{ itemDescription: 'Bend 2' }];
     const annotationGroup = <AnnotationGroup>{
       id: '1',
       annotations: [<Annotation>{ id: '111', type: 'circle' }],
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.saveTakeoff(lineItems, annotationGroup)
+    service.saveTakeoff(lineItems, annotationGroup);
 
     expect(takeoffOrchestratorFacade.saveTakeoff).toHaveBeenCalledWith(lineItems, annotationGroup);
+  });
+
+  it('should set selectedProject$ with the selectedProject$ from ProjectsFacade', () => {
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    const selectedProject: ProjectResponse = <any>{
+      id: 'id',
+      name: 'project name',
+    };
+    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.selectedProject$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(selectedProject);
   });
 });

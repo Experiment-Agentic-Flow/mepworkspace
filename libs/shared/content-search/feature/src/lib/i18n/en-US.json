@@ -17,6 +17,12 @@
                 "title": "Begin Your Search",
                 "message": "Use a keyword to begin searching"
             }
+        },
+        "resultFilterPanel": {
+            "applyFilters": "Apply Filters",
+            "apply": "Apply",
+            "cancel": "Cancel",
+            "close": "Close"
         }
     }
 }

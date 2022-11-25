@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
-import { MockService } from 'ng-mocks';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { CanvasManager } from '../..';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -74,7 +72,7 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('reviewOnDrawingInProgress()', () => {
+  describe('setSecondarySearchAreaInProgress()', () => {
     [true, false].forEach((value) => {
       it(`should set secondary search area in progress to ${value}`, () => {
         activeCanvasService.setSecondarySearchAreaInProgress(value);
@@ -93,41 +91,57 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('canvas enabling', () => {
-    it('canvas should be enabled by default', (done) => {
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(true);
-          expect(disabled).toBe(false);
+  describe('toggleAnnotations()', () => {
+    [true, false].forEach((value) => {
+      it(`should set toggleAnnotations status to ${value}`, () => {
+        activeCanvasService.toggleAnnotations(value);
+        expect(activeCanvasService.hideAnnotations).toEqual(value);
+      });
+    });
+  });
+
+  describe('setAnyAnnotationsLoaded()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the setAnyAnnotationsLoaded state to ${value}`, (done) => {
+        activeCanvasService.setAnyAnnotationsLoaded(value);
+
+        activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(1)).subscribe((item) => {
+          expect(item).toBe(value);
           done();
         });
+      });
+    });
+  });
+
+  describe('takeoff editing', () => {
+    it('takeoff editing should be enabled by default', (done) => {
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
     });
 
-    it('disableCanvas() should disable canvas', (done) => {
-      activeCanvasService.disableCanvas();
+    it('disableTakeoffEditing() should disable takeoff editing', (done) => {
+      activeCanvasService.disableTakeoffEditing();
 
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(false);
-          expect(disabled).toBe(true);
-          done();
-        });
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(true);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(false);
     });
 
-    it('enableCanvas() should reenable canvas', (done) => {
-      activeCanvasService.disableCanvas();
+    it('enableCanvas() should reenable takeoff editing', (done) => {
+      activeCanvasService.disableTakeoffEditing();
 
-      activeCanvasService.enableCanvas();
+      activeCanvasService.enableTakeoffEditing();
 
-      combineLatest([activeCanvasService.isCanvasEnabled$, activeCanvasService.isCanvasDisabled$])
-        .pipe(take(1))
-        .subscribe(([enabled, disabled]) => {
-          expect(enabled).toBe(true);
-          expect(disabled).toBe(false);
-          done();
-        });
+      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+        done();
+      });
+      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
     });
   });
 
@@ -276,5 +290,5 @@ describe('ActiveCanvasService', () => {
 
       expect(callback).toHaveBeenCalled();
     });
-  })
+  });
 });

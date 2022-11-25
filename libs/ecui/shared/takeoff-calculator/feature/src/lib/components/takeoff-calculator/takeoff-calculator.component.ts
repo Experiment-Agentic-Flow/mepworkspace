@@ -15,6 +15,7 @@ import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@
 import { TakeoffVariable } from './takeoffVariable';
 import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {
+  CanvasLink,
   FocusHelper,
   RepositoryByKey,
   TranslationLanguageChanged,
@@ -26,7 +27,7 @@ import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { Unit, UnitDto, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
@@ -50,8 +51,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variable: Variable[];
   annotationLength: number;
   annotationCount: { counted: number; totalCount: number };
+  variableKey = 'variable';
 
   @Input() canLinkVariable: boolean;
+  @Input() showAddSubButtons: boolean = true;
+
   @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
@@ -93,18 +97,22 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
-      this.variablesList.push(new TakeoffVariable(variable));
-    });
+      let takeoffVariable = new TakeoffVariable(variable);
 
-    //For now, Unlink takeoffs for unlinked variables - Need to update it based on the DB persistence later
-    this.unlinkTakeoffs();
+      Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
+        if (variable.name == key) {
+          takeoffVariable.linked = this.takeoffCalculatorEstimateItem.canvasLinks[key].annotationId != null;
+        } 
+      });
+      this.variablesList.push(takeoffVariable);
+    });
   }
 
-  @Input("variableLinkStatus") set setVariableLinkStatus(variable: any) {
-    if (variable) {
-      this.variablesList.forEach((v) => {
-        if (v.id == variable.variable.variable.id) {
-          v.linked = variable.variable.linked;
+  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLink: CanvasLink) {
+    if (canvasLink) {
+      this.variablesList.forEach((variable) => {
+        if (variable.variable.name == canvasLink.variableName) {
+          variable.linked = canvasLink.annotationId != null;
         }
       });
 
@@ -150,6 +158,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
+  @Input() itemPickerVisible = false;
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onAdd = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
@@ -157,6 +166,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
+  @Output() onVariableLink = new EventEmitter();
+  @Output() isInvalidLink = new EventEmitter<boolean>();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -175,6 +186,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   public missingUnitPlaceholderText = "Unit";
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
+  allUnits: UnitDto[];
+  allUnitTypes: UnitTypeDto[];
 
   constructor(
     private translation: TranslocoService,
@@ -183,9 +196,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
     private annotationsFacade: AnnotationsFacade,
-    private takeoffCalculatorService: TakeoffCalculatorService
+    private takeoffCalculatorService: TakeoffCalculatorService,
+    public unitsFacade: UnitsFacade,
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
+      if(results) {
+        this.allUnits = results.uom;
+        this.allUnitTypes = results.unitType;
+      }
+    });
 
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
@@ -617,31 +638,69 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
-      variable.linked = !variable.linked;
-      let value = JSON.stringify({ variable });
-      this.takeoffCalculatorService.store('variable', { value });
+      if (!variable.linked) {
+        let variableUnitTypeName: string;
+        const variableUnit = this.allUnits.find(
+          (unit) =>
+            unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
+            unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
+            Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
+        );
 
-      if (variable.linked) {
-        variable.annotationGroupId = this.selectedAnnotationGroup.id;
-        this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-        this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-        variable.isReadOnly = true;
+        if (variableUnit) {
+          const variableUnitTypeId = variableUnit.unitTypeId;
+          variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
+        }
+
+        if (variable.variable.name == 'Number') {
+          variableUnitTypeName = 'Count';
+        }
+
+        let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+
+        if (annotationValue) {
+          variable.textInputLogic.setValueDirect(annotationValue);
+          variable.linked = true;
+          variable.annotationId = this.selectedAnnotationGroup.id;
+          variable.drawingId = this.selectedAnnotationGroup.drawingId;
+          this.annotationsFacade.linkAnnotationGroup(
+            this.selectedAnnotationGroup.id,
+            this.takeoffCalculatorEstimateItem.id
+          );
+          this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
+          this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+          if (this.itemPickerVisible) {
+            this.onVariableLink.emit();
+          }
+        } else {
+          this.isInvalidLink.emit(true);
+          return;
+        }
       } else {
+        variable.linked = false;
         variable.textInputLogic.setValueDirect('');
-        variable.isReadOnly = false;
+        variable.annotationId = null;
+        variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
         this.takeoffCalculatorValues.forEach((value) => {
           if (value.name == variable.variable.name) {
             value.value = 0;
           }
         });
+        this.doCheckUnlinkedVariables();
       }
 
-      this.unlinkTakeoffs();
+      this.takeoffCalculatorService.clear(this.variableKey);
+
+      let value = JSON.stringify({ variable });
+      this.takeoffCalculatorService.store(this.variableKey, { value });
     }
   }
 
-  private unlinkTakeoffs() {
+  /**
+   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
+   */
+  private doCheckUnlinkedVariables() {
     let linkedVariables = this.variablesList.filter((variable) => variable.linked);
 
     if (linkedVariables.length <= 0) {
@@ -652,28 +711,30 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   updateLinkedVariableValues(annotationGroupId: string) {
     this.variablesList.forEach((variable) => {
-      if (variable.annotationGroupId === annotationGroupId && variable.linked) {
-        variable.textInputLogic.setValueDirect(this.getAnnotationValue() ?? '');
-
+      if (variable.annotationId === annotationGroupId && variable.linked) {
         // to calculate quantity result
         this.onChangeVariableValue(variable);
       }
     });
   }
 
-  getAnnotationValue(): number {
-    if (this.annotationLength) {
-      return this.annotationLength;
+  getAnnotationValue(variableUnitTypeName: string): number {
+    if (variableUnitTypeName === 'Length') {
+      if (this.annotationLength) {
+        return this.annotationLength;
+      } else if (this.selectedAnnotationGroup?.annotations[0].length && !this.annotationCount) {
+        return Number(this.selectedAnnotationGroup.annotations[0].length.toFixed(2));
+      }
     }
 
-    if (this.annotationCount) {
+    if (this.annotationCount && variableUnitTypeName === 'Count') {
       return this.annotationCount.counted;
-    } else if (this.selectedAnnotationGroup?.annotations[0].groupType === "pointGroup"){
-      return this.selectedAnnotationGroup?.annotations.length;
     }
 
-    if (this.selectedAnnotationGroup?.annotations[0].area) {
-      return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+    if (variableUnitTypeName === 'Area') {
+      if (this.selectedAnnotationGroup?.annotations[0].area && !this.annotationCount) {
+        return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
+      }
     }
 
     return undefined;

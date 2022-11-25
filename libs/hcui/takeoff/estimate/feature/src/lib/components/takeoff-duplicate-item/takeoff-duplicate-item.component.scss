@@ -1,0 +1,58 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+/* mep-slider overrides */
+:host ::ng-deep #duplicateTakeoffItemPanel {
+  .side-panel {
+    margin-top: 48px;
+  }
+  .header {
+    background-color: $col_trimble_gray_light;
+    height: 44px;
+    width: 100%;
+  }
+  #closePanel {
+    background-color: $col_trimble_gray_light;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+  .panel-footer {
+    padding-right: 5px;
+    min-height: 48px;
+    height: 48px;
+    border-top: 1px solid $col_gray_2;
+  }
+  .panel-bottom-spacing {
+    margin-bottom: 7em;
+  }
+}
+/* /mep-slider overrides */
+
+#duplicateTakeoffItemPanel {
+  .panel-title {
+    height: 100%;
+    width: 100%;
+    font-size: 18px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0px 0px 0px;
+  }
+  button {
+    margin: 4px;
+  }
+  .form-group {
+    position: relative;
+    margin: 8px 16px 0px 16px;
+    &.theme-input-label {
+      margin-bottom: 4px;
+    }
+  }
+}
+:host ::ng-deep #duplicateTakeoffItemPanel {
+  .wbs-list {
+    margin-top: 15px;
+  }
+  .form-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}

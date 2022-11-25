@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { SimpleChange } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
+import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { By } from '@angular/platform-browser';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { SimpleChange } from '@angular/core';
+import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
 
 describe('AdderElevationPaneComponent', () => {
   let component: AdderElevationPaneComponent;
@@ -70,6 +70,29 @@ describe('AdderElevationPaneComponent', () => {
         expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: -1.11 });
         expect(component.adderElevationForm.setErrors).not.toHaveBeenCalled();
         expect(component.disableCommitButton).not.toHaveBeenCalled();
+      });
+
+      [true, false].forEach((openPane) => {
+        it(`should ${openPane ? '' : 'not'} focus the number input when ${
+          openPane ? 'open' : 'close'
+        } the pane`, fakeAsync(() => {
+          const changes = {
+            paneOpen: new SimpleChange(false, openPane, true),
+          };
+
+          spyOn(component.adderElevationNumberInput.instance, 'focus');
+
+          component.ngOnChanges(changes);
+          fixture.detectChanges();
+
+          tick(11);
+
+          if (openPane) {
+            expect(component.adderElevationNumberInput.instance.focus).toHaveBeenCalled();
+          } else {
+            expect(component.adderElevationNumberInput.instance.focus).not.toHaveBeenCalled();
+          }
+        }));
       });
     });
 

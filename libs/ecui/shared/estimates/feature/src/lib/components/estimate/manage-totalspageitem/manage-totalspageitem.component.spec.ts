@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, BreadcrumbAction } from './manage-totalspageitem.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -16,7 +15,6 @@ import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../../dat
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { Component, Input } from '@angular/core';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('ManageTotalsPageItemComponent', () => {
   let component: ManageTotalsPageItemComponent;
@@ -49,7 +47,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.init(), UiCommonModule, MatIconModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.init(), UiCommonModule],
       declarations: [ManageTotalsPageItemComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -77,16 +75,7 @@ describe('ManageTotalsPageItemComponent', () => {
         },
         { provide: ProjectService, useFactory: () => projectServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -171,19 +160,19 @@ describe('ManageTotalsPageItemComponent', () => {
   it('should select the row', () => {
     const item = new TotalsPageEditItem();
     item.totalsPageItem.type = TotalsPageItemType.Subtotal;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditSubtotalPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.Markup;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditMarkupPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.Spacer;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
     expect(component.showEditSpacerPanel).toBeTruthy();
 
     item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-    component.onRowClick(item);
+    component.onRowClick({row: item});
   });
 
   it('should rowOrderChange', () => {

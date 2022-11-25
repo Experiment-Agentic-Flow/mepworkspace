@@ -17,6 +17,7 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
+  "cancelOrder": "Bestellung stornieren",
   "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
@@ -26,13 +27,17 @@
     "sendOrderFailure": "Die Bestellung konnte nicht versendet werden",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}"
+    "emailFromName": "From {{name}}",
+    "confirmOrderBtnLabel": "Bestellung bestätigen",
+    "confirmOrderSuccess": "Bestellung erfolgreich bestätigt",
+    "disabledButtonTooltipConfirmOrder": "Alle Änderungen des Lieferanten müssen vor der Auftragsbestätigung geklärt werden"
   },
   "return": "Zurück",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Bestellung löschen",
   "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
   "deleteOrderFailure": "Bestellung konnte nicht gelöscht werden",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "deleteOrderConfirmation": {
     "title": "Bestellung löschen?",
     "message": "Dadurch wird diese Bestellung endgültig gelöscht",
@@ -47,12 +52,14 @@
     "ordered": "Bestellt",
     "declined": "Abgelehnt",
     "changesPending": "Anstehende Änderungen",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "resubmitted": "Erneut vorgelegt"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",
     "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
@@ -62,6 +69,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Angegebener Preis",
     "supplierPrice": "Lieferantenpreis",
+    "supplierPriceDifferentTooltip": "Der Lieferantenpreis für diesen Artikel weicht von dem angegebenen Preis ab",
     "quantity": "Menge",
     "submittedQuantity": "Angegebene Menge",
     "supplierQuantity": "Lieferant Menge",
@@ -69,14 +77,19 @@
     "totalCost": "Gesamtkosten der Bestellung",
     "totalQuantity": "Gesamtmenge der Bestellung",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
+    "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
+    "supplierQuantityDifferentTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
       "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
     },
+    "acceptIconTooltip":"Beantragte Änderung akzeptieren",
+    "declineIconTooltip":"Beantragte Änderung ablehnen",
     "deleteConfirmation": {
       "title": "Artikel entfernen?",
       "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
@@ -90,7 +103,9 @@
     "syncCompleted": "Sync to ERP Completed",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
-    "syncedOn": "Synced on"
+    "syncedOn": "Synced on",
+    "priceOfItemWarning": "The price of item is 0. Please remove this item.",
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
@@ -123,6 +138,7 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
   "search": "Suche",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",

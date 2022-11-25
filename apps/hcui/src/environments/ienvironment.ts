@@ -68,6 +68,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
+  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
@@ -131,6 +132,7 @@ interface IEnvironmentFeatures {
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
+  measurementSummary: boolean,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -195,6 +197,7 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   luckinsURI = null;
   luckinsURIv2 = null;
+  measurementReportURI = null;
   mcaaWebLemURI = null;
   nodesolverURI = null;
   organizerURI = null;

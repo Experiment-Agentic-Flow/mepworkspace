@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace hcui_e2e.Pages.Estimates
 {
@@ -22,7 +23,7 @@ namespace hcui_e2e.Pages.Estimates
     }
 
     private By _byEstimateName = By.Id("estimateName");
-    private By _byEstimatePopupContent = By.Id("estimatePopupContent"); 
+    private By _byEstimatePopupContent = By.CssSelector(".dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height");
 
     //Elements
     private IWebElement _estimateName => WebDriver.FindElement(_byEstimateName);
@@ -58,11 +59,11 @@ namespace hcui_e2e.Pages.Estimates
       WaitHelper.WaitUntilElementExists(_byEstimatePopupContent);
       WaitHelper.WaitUntilElementExists(_byEstimateName);
       WaitHelper.WaitUntilElementToBeClickable(_estimateName);
-      ActionsHelper.SendKeys(_estimateName, estimateName);
+      ActionsHelper.ClearAndSendKeys(_estimateName, estimateName);
     }
     public void EnterEstimateId(string estimateId)
     {
-      ActionsHelper.SendKeys(_estimateId, estimateId);
+      ActionsHelper.ClearAndSendKeys(_estimateId, estimateId);
     }
     public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate)
     {

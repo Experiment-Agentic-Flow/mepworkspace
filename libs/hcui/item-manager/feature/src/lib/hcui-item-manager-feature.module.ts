@@ -41,14 +41,14 @@ import { FavoriteItemsComponent } from './components/favorite-items/favorite-ite
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 
 export const itemManagerRoutes: Route[] = [
@@ -63,6 +63,7 @@ export const itemManagerRoutes: Route[] = [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -71,18 +72,19 @@ export const itemManagerRoutes: Route[] = [
         component: FavoriteListsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           itemSelected: 'false',
           menuType: 'Home',
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
-
       {
         path: ':folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
@@ -92,14 +94,17 @@ export const itemManagerRoutes: Route[] = [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
+          breadcrumb: { skip: true },
           menuType: 'Home',
         },
       },
-
       {
         path: '',
         component: ItemLibraryComponent,
-        data: { itemSelected: 'false' },
+        data: {
+          breadcrumb: { skip: true },
+          itemSelected: 'false',
+        },
       },
     ],
   },
@@ -139,10 +144,10 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
     AngularSvgIconModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   providers: [
-    DecimalPipe, 
+    DecimalPipe,
     FavouritesGridConfig,
     {
       provide: TRANSLOCO_SCOPE,

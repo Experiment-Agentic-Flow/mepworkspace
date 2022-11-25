@@ -5,14 +5,14 @@
   (click)="buttonClicked()" (keypress)="onKeyPress($event)" (keyup)="onKeyUp($event)">
   <div *ngIf="(svgIcon || charIcon) && !rightIcon" style="padding-right: 0.5em">
     <div *ngIf="svgIcon" class="svg-size">
-      <mat-icon [svgIcon]="svgIcon" inline="true"></mat-icon>
+      <img src="{{'../assets/images/' + svgIcon}}"/>
     </div>
     <span *ngIf="charIcon" class="char-icon" id="{{id}}Left">{{charIcon}}</span>
   </div>
   <span class="flex-Fill">{{text}}</span>
   <div *ngIf="(svgIcon || charIcon) && rightIcon" style="padding-left: 0.7em">
     <div *ngIf="svgIcon" class="svg-size">
-      <mat-icon [svgIcon]="svgIcon" inline="true"></mat-icon>
+      <img src="{{'../assets/images/' + svgIcon}}"/>
     </div>
     <span *ngIf="charIcon" class="char-icon" id="{{id}}Right">{{charIcon}}</span>
   </div>

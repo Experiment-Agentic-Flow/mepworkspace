@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-license/model",
   "sourceRoot": "libs/shared/platform/mep-license/model/src",
   "prefix": "hcworkspace",
   "targets": {

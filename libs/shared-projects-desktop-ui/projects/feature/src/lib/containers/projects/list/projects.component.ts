@@ -1,15 +1,16 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
-import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
+import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import {
   defaultCreateToolbarItem,
-  defaultSelectToolbarItem, MEPToolbarItem
+  defaultSelectToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
@@ -25,6 +26,7 @@ export class ProjectsComponent implements OnInit {
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
+  isNoProjectSelected$ = new BehaviorSubject(false);
   isNewProject: boolean;
   additionalToolbarItems: MEPToolbarItem[];
   hasProjects = false;
@@ -36,7 +38,7 @@ export class ProjectsComponent implements OnInit {
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
     private translocoService: TranslocoService,
     private messageHandler: DotNetRequestMessageService
-    ) {}
+  ) {}
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
@@ -45,6 +47,8 @@ export class ProjectsComponent implements OnInit {
       .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
         this.toolbarItemDisabled$.next(isDisabled);
         this.selectedProjectId = selectedProjectId;
+        this.isNoProjectSelected$.next(!selectedProjectId);
+        this.setTooltips();
 
         if (allUserProjects.length < 1) {
           this.setEmptyGridToolbarItems();
@@ -54,6 +58,21 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
     };
+  }
+
+  setTooltips() {
+    if (this.toolbarItemDisabled$.value) {
+      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectDisabledTooltip'));
+    } else {
+      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectTooltip'));
+    }
+
+    if (this.isNoProjectSelected$.value) {
+      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+    }
+    else {
+      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
+    }
   }
 
   setEmptyGridToolbarItems() {
@@ -87,6 +106,9 @@ export class ProjectsComponent implements OnInit {
     editItem.itemClicked = (e) => {
       this.editProject(e);
     };
+
+    editItem.tooltipText$ = this.editTooltipText$;
+    selectItem.tooltipText$ = this.selectTooltipText$;
 
     this.projectsGrid.gridOptions.toolbarOptions.items = [editItem, selectItem, createItem];
     this.toolbarItems = this.projectsGrid.gridOptions.toolbarOptions.items;
@@ -125,7 +147,7 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultSelectToolbarItem,
         id: 'selectToolbarButton',
-        disableItem$: this.toolbarItemDisabled$,
+        disableItem$: this.isNoProjectSelected$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
           this.selectProject();

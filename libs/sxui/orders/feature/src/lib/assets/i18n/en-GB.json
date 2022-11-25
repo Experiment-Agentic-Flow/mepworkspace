@@ -17,6 +17,7 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
+  "cancelOrder": "Cancel Order",
   "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
@@ -26,7 +27,10 @@
     "sendOrderFailure": "Failed to send the order",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}"
+    "emailFromName": "From {{name}}",
+    "confirmOrderBtnLabel": "Confirm Order",
+    "confirmOrderSuccess": "Order successfully confirmed",
+    "disabledButtonTooltipConfirmOrder": "All changes from supplier require a resolution before confirming the order"
   },
   "return": "Back",
   "ordering": "Ordering",
@@ -41,18 +45,21 @@
   },
   "saveOrderSuccess": "The order was successfully saved",
   "saveOrderFailure": "Failed to save the order",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",
     "ordered": "Ordered",
     "declined": "Declined",
     "changesPending": "Changes Pending",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "resubmitted": "Resubmitted"
   },
   "orderItems": {
     "title": "Items in Order",
     "subtitle": "The supplier has changes to your requested order.",
     "sendToERP": "Sync to ERP",
+    "acceptAllChanges":"Accept All Changes",
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",
@@ -62,6 +69,7 @@
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Submitted Price",
     "supplierPrice": "Supplier Price",
+    "supplierPriceDifferentTooltip": "The supplier price for this item is different than the submitted price",
     "quantity": "Qty",
     "submittedQuantity": "Submitted Quantity",
     "supplierQuantity": "Supplier Quantity",
@@ -69,14 +77,19 @@
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
+    "noSupplierQuantityTooltip": "The supplier cannot provide this item",
+    "supplierQuantityDifferentTooltip": "The supplier cannot provide the submitted quantity for this item",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"
     },
+    "acceptIconTooltip":"Accept the requested change",
+    "declineIconTooltip":"Decline the requested change",
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
@@ -90,7 +103,9 @@
     "syncCompleted": "Sync to ERP Completed",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
     "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
-    "syncedOn": "Synced on"
+    "syncedOn": "Synced on",
+    "priceOfItemWarning": "The price of item is 0. Please remove this item.",
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
@@ -123,6 +138,7 @@
   },
   "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered",
+  "billingAddressWarning": "Billing Address is required",
   "search": "Search",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",

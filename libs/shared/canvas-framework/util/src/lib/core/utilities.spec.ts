@@ -145,18 +145,6 @@ describe('Utilities', () => {
     });
   });
 
-  describe('convertHexToRGBA', () => {
-    [
-      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
-      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
-      ['#ffffff', 1, 'rgba(255,255,255,1)'],
-    ].forEach(([hex, opacity, rgba]) => {
-      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
-        const result = Utilities.convertHexToRGBA(hex as string, opacity as number);
-        expect(result).toBe(rgba as string);
-      });
-    });
-  });
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
@@ -839,47 +827,34 @@ describe('Utilities', () => {
     });
   });
 
-  describe('buildSubRegionPoints()', () => {
-    it('should return empty array for unknown workspace type', function () {
-      const result = utilities.buildSubRegionPoints({ type: 'notEvenAWorkspace' });
-      expect(result).toEqual([]);
-    });
+  describe('disableAll()', () => {
+    it('should disable all annotations on canvas', () => {
+      const annotations = [
+        {
+          groupType: 'groupType1',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+        {
+          groupType: 'groupType2',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('annotation.set'),
+        },
+      ];
 
-    it('should return 4 point array with coords for rectangleWorkspace', () => {
-      const rectangleWorkspace = {
-        type: 'rectangleWorkspace',
-        left: 200,
-        top: 250,
-        width: 5,
-        height: 10,
-      };
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
-      const result = utilities.buildSubRegionPoints(rectangleWorkspace);
+      Utilities.disableAll();
 
-      expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(4);
-      expect(result[0]).toEqual({ x: 197.5, y: 245 });
-      expect(result[1]).toEqual({ x: 197.5, y: 255 });
-      expect(result[2]).toEqual({ x: 202.5, y: 255 });
-      expect(result[3]).toEqual({ x: 202.5, y: 245 });
-    });
+      annotations.forEach((annotation) => {
+        expect(annotation.set).toHaveBeenCalledWith({ selectable: false, hasControls: false, hasBorders: false });
+      });
 
-    it('should return point array with coords for polygonWorkspace', () => {
-      const polygonWorkspace = {
-        type: 'polygonWorkspace',
-        points: [
-          { x: 10, y: 20 },
-          { x: 35, y: 45 },
-          { x: 80, y: 110 },
-        ],
-      };
-      const result = utilities.buildSubRegionPoints(polygonWorkspace);
-
-      expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(3);
-      expect(result[0]).toEqual({ x: 10, y: 20 });
-      expect(result[1]).toEqual({ x: 35, y: 45 });
-      expect(result[2]).toEqual({ x: 80, y: 110 });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 });
