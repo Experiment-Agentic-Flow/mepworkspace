@@ -1117,6 +1117,32 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBeTrue();
     });
 
+    it('should not allow to drag a folder into its current parent folder when parent folder is the 1rst folder in the tree', () => {
+      initializeComponent();
+      component.selectedFolderId = 'folderId';
+      const componentStub = {
+        getNodeByKey: () => {
+          return { data: { id: 'parentFolderId' } as AssemblyFolder };
+        },
+        getKeyByRowIndex: () => {},
+      };
+      spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      let eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'folderId',
+          parentId: 'parentFolderId',
+        },
+        toComponent: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(eventObject.cancel).toBeTrue();
+    });
+
     it('should allow to drag a folder on top of all folders in the tree, to index 0', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
