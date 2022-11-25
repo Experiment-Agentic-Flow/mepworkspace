@@ -7,9 +7,10 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
+
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -828,6 +829,32 @@ describe('AssembliesGridComponent', () => {
 
       expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
       expect(component.draggedRowIndex).toEqual(1);
+    });
+
+    it('should call selectAssembly from assembliesFacade', () => {
+      initializeComponent();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getDataSource: () => {},
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const assembly1 = {
+        id: '123',
+      } as Assembly;
+      const assembly2 = {
+        id: '12345',
+      } as Assembly;
+      const dataSource = { items: () => {} };
+      dataSource.items = jasmine.createSpy().and.returnValue([assembly1, assembly2]);
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+      component.draggedRowIndex = 0;
+
+      component.onDragStart({ fromIndex: 1 });
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2);
     });
   });
 });
