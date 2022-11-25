@@ -33,12 +33,11 @@ import {
   LabEqDbRestoreError,
 } from './labeqdb.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold } from 'jasmine-marbles';
 import * as LabEqActions from './labeqdb.actions';
-import { RatesTableService } from '../services/rates-table.service';
+import { DatabaseService } from '../services/databases.service';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe(LabEqDbsEffects.name, () => {
@@ -46,17 +45,8 @@ describe(LabEqDbsEffects.name, () => {
   let effects: LabEqDbsEffects;
 
   beforeEach(() => {
-    const serviceStub: LabEqDbService = <any>{
-      getAllLabEqDbs(labEqType: LabEqType) { return of([]); },
-      add() { return of(); },
-      update() { return of(); },
-      delete() { return of(); },
-      restore() { return of(); },
-      hardDeleteLabEqDb() { return of(); },
-      duplicateLabEqDb() { return of(); },
-    };
 
-    const ratesTableServiceStub: RatesTableService = <any>{
+    const databaseServiceStub: DatabaseService = <any>{
       getRateTableDbs() {},
       createRateTableDb() {},
       updateRateTableDb() {},
@@ -67,10 +57,8 @@ describe(LabEqDbsEffects.name, () => {
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqDbsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
-        { provide: LabEqDbService, useFactory: () => serviceStub },
-        { provide: RatesTableService, useFactory: () => ratesTableServiceStub },
+        { provide: DatabaseService, useFactory: () => databaseServiceStub },
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
@@ -78,17 +66,17 @@ describe(LabEqDbsEffects.name, () => {
 
   describe('loadLabEqDbs$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
-      spyOn(serviceStub, 'getAllLabEqDbs').and.returnValue(of([]) as any);
+      const serviceStub = TestBed.inject(DatabaseService);
+      spyOn(serviceStub, 'getRateTableDbs').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: LabEqActions.LoadLabEqDbs() });
       expect(effects.loadLabEqDbs$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbsLoaded({ payload: [] }) }));
     });
 
     it('should emit an error action when there has been error retrieving labeqdb', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
 
       const response = cold('#', null, 'Expected error');
-      spyOn(serviceStub, 'getAllLabEqDbs').and.returnValue(response as any);
+      spyOn(serviceStub, 'getRateTableDbs').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: LabEqActions.LoadLabEqDbs() });
       expect(effects.loadLabEqDbs$).toBeObservable(hot('-a', { a: LabEqActions.LabEqDbsLoadError({ error: 'Expected error' }) }));
@@ -97,19 +85,19 @@ describe(LabEqDbsEffects.name, () => {
 
   describe('createLabEqDb$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
-      spyOn(serviceStub, 'add').and.returnValue(of(LabEqDb) as any);
+      spyOn(serviceStub, 'createRateTableDb').and.returnValue(of(LabEqDb) as any);
 
       actions = hot('-a-|', { a: LabEqActions.CreateLabEqDb({ payload: LabEqDb }) });
       expect(effects.createLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbCreated({ payload: LabEqDb }) }));
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'add').and.returnValue(response as any);
+      spyOn(serviceStub, 'createRateTableDb').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: LabEqActions.CreateLabEqDb({ payload: LabEqDb }) });
       expect(effects.createLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbsLoadError({ error: 'Error' }) }));
@@ -118,21 +106,21 @@ describe(LabEqDbsEffects.name, () => {
 
   describe('updateLabEqDb$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
       const patch = new JsonPatch();
-      spyOn(serviceStub, 'update').and.returnValue(of(LabEqDb) as any);
+      spyOn(serviceStub, 'updateRateTableDb').and.returnValue(of(LabEqDb) as any);
 
       actions = hot('-a-|', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
       expect(effects.updateLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbUpdated({ payload: LabEqDb }) }));
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
       const patch = new JsonPatch();
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
-      spyOn(serviceStub, 'update').and.returnValue(response as any);
+      spyOn(serviceStub, 'updateRateTableDb').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
       expect(effects.updateLabEqDb$).toBeObservable(
@@ -143,65 +131,22 @@ describe(LabEqDbsEffects.name, () => {
 
   describe('deleteLabEqDb$', () => {
     it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const id = 'Product-AAA';
-      spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
+      spyOn(serviceStub, 'deleteRateTableDb').and.returnValue(of(true) as any);
 
       actions = hot('-a-|', { a: LabEqActions.LabEqDbDelete({ id }) });
       expect(effects.deleteLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbDeleted({ id }) }));
     });
 
     it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
+      const serviceStub = TestBed.inject(DatabaseService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'delete').and.returnValue(response as any);
+      spyOn(serviceStub, 'deleteRateTableDb').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: LabEqActions.LabEqDbDelete({ id }) });
       expect(effects.deleteLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbDeleteError({ error: 'Error' }) }));
-    });
-  });
-
-  describe('restoreLabEqDb$', () => {
-    it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
-      const id = 'Product-AAA';
-      const LabEqDb = new LabEqDbDto();
-      spyOn(serviceStub, 'restore').and.returnValue(of(LabEqDb) as any);
-
-      actions = hot('-a-|', { a: new RestoreLabEqDb(id) });
-      expect(effects.restoreLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbRestored(LabEqDb) }));
-    });
-
-    it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
-      const id = 'Product-AAA';
-      const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'restore').and.returnValue(response as any);
-
-      actions = hot('-a-|', { a: new RestoreLabEqDb(id) });
-      expect(effects.restoreLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbRestoreError('Error') }));
-    });
-  });
-
-  describe('duplicateLabEqDb$', () => {
-    it('should work', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
-      const LabEqDb = new LabEqDbDto();
-      spyOn(serviceStub, 'duplicateLabEqDb').and.returnValue(of(LabEqDb) as any);
-
-      actions = hot('-a-|', { a: new DuplicateLabEqDb('1') });
-      expect(effects.duplicateLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbDuplicated(LabEqDb) }));
-    });
-
-    it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(LabEqDbService);
-      const LabEqDb = new LabEqDbDto();
-      const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'duplicateLabEqDb').and.returnValue(response as any);
-
-      actions = hot('-a-|', { a: new DuplicateLabEqDb('1') });
-      expect(effects.duplicateLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbDuplicateError('Error') }));
     });
   });
 });

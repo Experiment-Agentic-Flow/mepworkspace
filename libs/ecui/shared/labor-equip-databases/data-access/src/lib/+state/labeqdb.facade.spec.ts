@@ -10,15 +10,12 @@ import { NxModule } from '@nrwl/angular';
 import { LabEqDbsEffects } from './labeqdb.effects';
 import { LabEqDbsFacade } from './labeqdb.facade';
 
-import { LabEqDbsQuery } from './labeqdb.selectors';
-import { LoadLabEqDbs, LabEqDbsLoaded, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
+import { RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LabEqDbService } from '../services/labeqdb.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 
@@ -56,7 +53,7 @@ describe('LabEqDbsFacade', () => {
           StoreModule.forFeature(LABEQDBS_FEATURE_KEY, reducer, { initialState: initialLabEqDbState }),
           EffectsModule.forFeature([LabEqDbsEffects])
         ],
-        providers: [LabEqDbsFacade, Store, LabEqDbService, { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } }]
+        providers: [LabEqDbsFacade, Store, { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } }]
       })
       class CustomFeatureModule { }
 

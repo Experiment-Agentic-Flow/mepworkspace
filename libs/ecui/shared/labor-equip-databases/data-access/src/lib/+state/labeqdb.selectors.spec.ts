@@ -27,7 +27,7 @@ describe('LabEqDbs Selectors', () => {
 
     storeState = {
       labeqdb: {
-        list: [
+        laborDatabases: [
           createLabEqDb(
             'PRODUCT-AAA',
             'PRODUCT-AAA1'
@@ -41,9 +41,9 @@ describe('LabEqDbs Selectors', () => {
             'PRODUCT-CCC1'
           )
         ],
-        selectedId: 'PRODUCT-BBB',
-        error: ERROR_MSG,
-        loaded: true,
+        selectedDbId: 'PRODUCT-BBB',        
+        errorOnLaborDatabases: ERROR_MSG,
+        loadedLaborDatabases: true,
         created: undefined,
         createdId: undefined,
         duplicatedId: undefined,
@@ -103,18 +103,6 @@ describe('LabEqDbs Selectors', () => {
     expect(result.id).toBe('PRODUCT-AAA');
   });
 
-  it('getDuplicateLabEqDbID() should return the current duplicate status', () => {
-    let result = LabEqDbsQuery.getDuplicatedLabEqDbId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        duplicatedId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getDuplicatedLabEqDbId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
 
   it("getCreatedId() should return the current 'createdId' storeState", () => {
     let result = LabEqDbsQuery.getCreatedId(storeState);
@@ -129,29 +117,4 @@ describe('LabEqDbs Selectors', () => {
     expect(result).toBe('PRODUCT-BBB');
   });
 
-  it("getDeletedLabEqDb() should return the current 'deletedLabEqDbId' storeState", () => {
-    let result = LabEqDbsQuery.getDeletedLabEqDb(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        deletedLabEqDbId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getDeletedLabEqDb(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
-
-  it("getRestoredLabEqDb() should return the current 'RestoredLabEqDbId' storeState", () => {
-    let result = LabEqDbsQuery.getRestoredLabEqDbId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        restoredLabEqDbId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getRestoredLabEqDbId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
 });
