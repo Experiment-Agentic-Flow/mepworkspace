@@ -1,4 +1,5 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
@@ -39,6 +40,7 @@ import {
   SelectNextSelectedDrawing,
   SwapDrawings,
   SortDrawings,
+  DownloadDrawingWithAnnotations,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -609,6 +611,16 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.downloadDrawings(['drawing-id'], 'test-estimate');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
+    });
+  });
+
+  describe('downloadActiveDrawing', () => {
+    it('should dispatch an action to download active drawing', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.downloadDrawingWithAnnotations('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawingWithAnnotations('drawing-id', [{id: 'annotation-group-id'} as AnnotationGroup]));
     });
   });
 

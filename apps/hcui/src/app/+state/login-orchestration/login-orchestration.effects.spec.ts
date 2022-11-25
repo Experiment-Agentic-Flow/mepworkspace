@@ -33,6 +33,7 @@ import {
   selectRegionForApplicationSettings,
   saveApplicationSettingsSuccess,
   loadApplicationSettings,
+  loadApplicationSettingsSuccess,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -62,6 +63,8 @@ import {
   saveApplicationWbsForest,
   saveApplicationWbsForestSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -319,20 +322,96 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
-  it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('fetchFlagsByRegion', () => {
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on saveApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
 
-    const payload = 'UK';
-    // actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ region: payload }) });
-    actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ applicationSettings: { region: payload } }) });
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
-    expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', {
-        a: OrchestrationActions.sendGainsightInfo(),
-        b: new LoadFeatureFlagsByGroup(payload),
-        c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-      })
-    );
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abcd)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+          d: AssembliesActions.createFolderStructure(),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on saveApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abc)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on loadApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abcd)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+          d: AssembliesActions.createFolderStructure(),
+        })
+      );
+    });
+
+    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on loadApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+
+      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+      const payload = 'UK';
+      actions$ = hot('a', {
+        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+      });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      expect(subject.fetchFlagsByRegion$).toBeObservable(
+        hot('(abc)', {
+          a: OrchestrationActions.sendGainsightInfo(),
+          b: new LoadFeatureFlagsByGroup(payload),
+          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        })
+      );
+    });
   });
 
   it('should navigate to the correct home path on navigateToHome action', () => {
@@ -477,7 +556,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sendGainSightInfo', () => {
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token 
+    and set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -485,7 +565,11 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Electrical', 'Mechanical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -507,7 +591,8 @@ describe('LoginOrchestrationEffects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
+            isElectricalUser: true,
+            isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({
@@ -520,7 +605,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token claims', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token claims
+      and set isElectricalUser to true and isMechanicalUser to false if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -528,7 +614,11 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Electrical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -552,8 +642,9 @@ describe('LoginOrchestrationEffects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
             BrowserLanguage: getBrowserCultureLang(),
+            isElectricalUser: true,
+            isMechanicalUser: false,
           }),
           jasmine.objectContaining({
             id: 'accountId',
@@ -565,7 +656,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
+    it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
+    and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -573,7 +665,11 @@ describe('LoginOrchestrationEffects', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      applicationSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'region',
+        industry: '',
+        selectedIndustries: ['Mechanical'],
+      });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -591,7 +687,8 @@ describe('LoginOrchestrationEffects', () => {
             email: 'email',
             subscriptionId: 'productSku',
             RegionNameCustom: 'region',
-            IndustrySettingCustom: 'industry',
+            isElectricalUser: false,
+            isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({

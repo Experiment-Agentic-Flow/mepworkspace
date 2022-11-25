@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-sites/ui",
   "sourceRoot": "libs/shared/platform/mep-sites/ui/src",
   "prefix": "mep",
   "targets": {

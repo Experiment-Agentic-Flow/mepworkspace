@@ -42,7 +42,8 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _noEstimatesTextDisplayed => WebDriver.FindElement(By.Id("noItemsMessage"));
     private IWebElement _clearSearchIcon => WebDriver.FindElement(By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon"));
     private IWebElement _estimatesMenu => WebDriver.FindElement(_byEstimatesMenu);
-
+    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     //Methods
     public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementVisible(By.Id("createEstimate"));
     public void ClickCreateEstimateButton()
@@ -87,7 +88,8 @@ namespace hcui_e2e.Pages.Estimates
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
       WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
       WaitHelper.WaitUntilElementExists(_byEstimatesMenu);
-      projectsPage.WaitUntilSpinnerIsNotVisible();
+      projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilTextToBePresentInElement(_estimatesMenu, "Estimates");
       WaitHelper.WaitUntilElementIsVisible(_byWithDrawingContainer);
       WaitHelper.WaitUntilElementIsVisible(_byWithoutDrawingContainer);
@@ -101,8 +103,10 @@ namespace hcui_e2e.Pages.Estimates
     public void IsEstimatesPageVisible()
     {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
-      projectsPage.WaitUntilSpinnerIsNotVisible();
+      projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
+      WaitHelper.WaitUntilElementIsVisibleAndClickable(_byCreateEstimateButton);
       WaitHelper.WaitUntilUrlContains("estimates");
     }
 
@@ -117,7 +121,7 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
       ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
-      ActionsHelper.SendKeys(_filterEstimatesTextbox, estimateName);
+      ActionsHelper.MoveToElement(_firstEstimate, _byDataTestFieldName);
       ActionsHelper.Click(_firstEstimate);
     }
     public void ClickOnEstimateName(string estimateName)
@@ -145,7 +149,8 @@ namespace hcui_e2e.Pages.Estimates
       bool isDisplayed;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_estimateName);
+        IWebElement EstimateName = WebDriver.FindElement(By.CssSelector("[title=\"" + estimateName + "\"]"));
+        isDisplayed = ActionsHelper.IsElementDisplayed(EstimateName);
       }
       catch
       {
@@ -155,5 +160,7 @@ namespace hcui_e2e.Pages.Estimates
     }
     public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]"));
     public void WaitUntilEstimatePopupIsNotVisible() => ActionsHelper.IsElementInvisible(_byEstimatePopupContent);
+    public void WaitForSmallBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+    public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
   }
 }

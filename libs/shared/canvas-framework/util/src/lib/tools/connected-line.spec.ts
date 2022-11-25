@@ -4,7 +4,7 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -105,20 +105,7 @@ describe('ConnectedLineTool', () => {
         getPolarCoords: { x: 10, y: 20 },
       },
       Selector: {
-        getObjectGroup: [
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 1,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_lines(1, {
-            ordinal: 2,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-          AnnotationsHelper.generateAnnotationObjects_circles(1, {
-            ordinal: 3,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-          })[0],
-        ],
+        getObjectGroup: AnnotationsHelper.generateAnnotationObjects_connectedLine(2),
       },
       UncountUtils: {
         isUncountActive: false,
@@ -744,6 +731,7 @@ describe('ConnectedLineTool', () => {
           opacity: 1,
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           drawingCounts: mockDrawingCounts,
           description: 'description',
           takeoffId: 'takeoffId',
@@ -1036,6 +1024,7 @@ describe('ConnectedLineTool', () => {
           description: 'description',
           drawingCounts: [],
           groupId: 'test-group-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
           takeoffId: 'test-takeoffId',
         };
@@ -1089,6 +1078,7 @@ describe('ConnectedLineTool', () => {
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           layerId: 'layerId',
           linkPointId: 'circle-id-0',
           revisionId: undefined,
@@ -1174,6 +1164,7 @@ describe('ConnectedLineTool', () => {
           drawingCounts: previousDrawingCounts,
           description: 'description',
           groupId: 'test-group-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
           multiPageId: 'test-multi-page-id',
           takeoffId: '',
         };
@@ -1519,6 +1510,28 @@ describe('ConnectedLineTool', () => {
       expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
       expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveToPointer', () => {
+    it('should have the same custom description after add to run', () => {
+      const customDescriptionValue = 'customDescription';
+      const lastPoint = {
+        customDescription: customDescriptionValue,
+      };
+      spyResults.Selector.getObjectGroup = [{}, lastPoint];
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+      connectedLineTool.onMouseUp({ e: new MouseEvent('test', { clientX: 300, clientY: 600 }) });
+
+      const circleOptions = getBuildCircleOptions();
+
+      expect(circleOptions).toEqual(
+        jasmine.objectContaining({
+          customDescription: 'customDescription',
+        })
+      );
     });
   });
 });

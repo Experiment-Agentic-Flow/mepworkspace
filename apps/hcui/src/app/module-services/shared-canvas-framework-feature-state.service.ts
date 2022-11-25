@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import {
   CanvasSettings,
   defaultData,
@@ -57,6 +56,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
+  featureMeasurementSummary$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -155,10 +155,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
           };
         }
         return {
-          stroke: '#084a91',
+          baseStroke: '#084a91',
           strokeWidth: 3,
-          vertexStroke: '#084a91',
-          fill: '#084a91',
+          baseVertexStroke: '#084a91',
+          baseFill: '#084a91',
           linePattern: linePatternMap[LinePatternType.Solid],
           styleId: 'default',
         };
@@ -171,6 +171,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
+    this.featureMeasurementSummary$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
     );
   }
 

@@ -8,7 +8,6 @@ import { WbsSettingsComponent } from './components/wbs-settings/wbs-settings.com
 import { WbsSettingsLevelComponent } from './components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsCreateComponent } from './containers/wbs-create/wbs-create.component';
@@ -21,7 +20,6 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     CommonModule,
     RouterModule,
     FormsModule,
-    MatIconModule,
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,

@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { ContentService, FilterItem, Property, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, FilterItem, Property, PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   RoundShape,
@@ -16,6 +16,7 @@ import {
   Discipline,
   ductRectangularCategories,
   ductRoundCategories,
+  pipeFittingsCategories,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { map } from 'rxjs/internal/operators/map';
 
@@ -24,8 +25,8 @@ import { map } from 'rxjs/internal/operators/map';
 })
 export class FiltersService {
   constructor(private readonly contentService: ContentService) {}
-  
- // TODO: get dinamic from topaz 
+
+  // TO_DO_TOPAZ: get dinamic from topaz
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesMap: Map<string, Property[]>;
 
@@ -33,17 +34,23 @@ export class FiltersService {
       if (discipline === Discipline.Piping) {
         categoriesMap = pipeCategories;
       } else {
-        categoriesMap = currentShape.name === RoundShape ? ductRoundCategories : ductRectangularCategories;
+        categoriesMap =
+          currentShape.name.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
+            ? ductRoundCategories
+            : ductRectangularCategories;
       }
     } else {
-      categoriesMap = util.shapesFittings.get(currentShape.id);
+      if (discipline === Discipline.Piping) {
+        categoriesMap = pipeFittingsCategories;
+      } else {
+        categoriesMap = util.shapesFittings.get(currentShape.id);
+      }
     }
-
     const defaultFitting = categoriesMap.keys().next().value;
     return of({ categoriesMap, defaultFitting });
   }
 
-  // TODO: get dinamic from topaz 
+  // TO_DO_TOPAZ: get dinamic from topaz
   getAvailableShapes(discipline: string): Observable<FilterItem[]> {
     let shapesList = [];
     if (discipline === Discipline.Piping) {
@@ -61,7 +68,7 @@ export class FiltersService {
       })
     );
   }
-
+  
   getAvailableDisciplines(): Observable<FilterItem[]> {
     return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
       map((result) =>

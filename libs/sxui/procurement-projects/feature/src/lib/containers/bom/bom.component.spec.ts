@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -18,34 +18,32 @@ import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
-  beforeEach(
-    waitForAsync(() => {
-      const projectsFacadeStub = {
-        selectedBom$: EMPTY,
-        selectedProject$: of({}),
-        bomUnloaded: () => {},
-      };
+  beforeEach(waitForAsync(() => {
+    const projectsFacadeStub = {
+      selectedBom$: EMPTY,
+      selectedProject$: of({}),
+      bomUnloaded: () => {},
+    };
 
-      const toastServiceStub = MockService(ToastService, {
-        error: () => {},
-      });
+    const toastServiceStub = MockService(ToastService, {
+      error: () => {},
+    });
 
-      const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
-        breadcrumbs$: EMPTY,
-      });
+    const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
+      breadcrumbs$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-        declarations: [BomComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomItemGridComponent)],
-        providers: [
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      declarations: [BomComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomItemGridComponent)],
+      providers: [
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BomComponent);

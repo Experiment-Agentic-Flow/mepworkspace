@@ -8,13 +8,16 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import {
   Discipline,
-  ductFittingsCategories,
+  ductRoundFittingsCategories,
   ductRectangularCategories,
   ductRoundCategories,
   pipeCategories,
   RectangularShape,
   RoundShape,
   shapesFittings,
+  ductRectFittingsCategories,
+  ductRectangularRoundFittingsCategories,
+  RectangularRoundShape,
 } from '@hcworkspace/teklamep/elementselector/util';
 
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
@@ -39,6 +42,10 @@ describe('FiltersService', () => {
         },
         {
           provide: 'topazV3ApiUrl',
+          useValue: '',
+        },
+        {
+          provide: 'predefinedServiceUrl',
           useValue: '',
         },
       ],
@@ -79,11 +86,25 @@ describe('FiltersService', () => {
     },
     {
       openMode: OpenMode.ForFittings,
-      discipline: Discipline.Piping,
+      discipline: Discipline.Ventilation,
+      shape: { id: RoundShape, name: RoundShape },
+      fitting: 'elbow',
+      expectedCategories: ductRoundFittingsCategories,
+    },
+    {
+      openMode: OpenMode.ForFittings,
+      discipline: Discipline.Ventilation,
       shape: { id: RectangularShape, name: RectangularShape },
       fitting: 'elbow',
-      expectedCategories: ductFittingsCategories,
+      expectedCategories: ductRectFittingsCategories,
     },
+    {
+      openMode: OpenMode.ForFittings,
+      discipline: Discipline.Ventilation,
+      shape: { id: RectangularRoundShape, name: RectangularRoundShape },
+      fitting: 'elbow',
+      expectedCategories: ductRectangularRoundFittingsCategories,
+    } 
   ].forEach((args) => {
     it('load categories', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
@@ -105,6 +126,8 @@ describe('FiltersService', () => {
   ].forEach((args) => {
     it('getAvailableShapes', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
+
+
       const result = await service.getAvailableShapes(args.discipline).toPromise();
       const expectedResult = args.expectedShapes.map((value) => {
         return {

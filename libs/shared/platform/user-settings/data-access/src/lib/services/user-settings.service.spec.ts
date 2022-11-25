@@ -8,14 +8,16 @@ import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { UserSettingsService } from './user-settings.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
-const config: UserSettingsConfig = <any>{
+const config: UserSettingsConfig = <UserSettingsConfig>{
   applicationSettingsURI: 'https://applicationsettingsTest',
   symbolPointsURI: 'https://symbolpointsTest',
   applicationId: 'mock-app-id',
+  hideSucessToast: false,
+  hideFailureToast: false,
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {},
+  saveLog() { },
 };
 
 describe('UserSettingsService', () => {
@@ -140,5 +142,64 @@ describe('UserSettingsService', () => {
         expect(testRequest.request.url).toEqual(applicationSettingsURI);
       });
     });
+
+    describe('updateUserAppAndCustomerData', () => {
+      it('should call updateUserAppAndCustomerData and httpClient POST with correct URL & application id', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const settings = <any>{
+          value: 'mock user app & customer data',
+        };
+
+        const results = [];
+
+        service.updateUserAppAndCustomerData('mock-property', settings).subscribe((result) => {
+          results.push(result);
+        });
+
+        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcustomerdata/update');
+        testRequest.flush(settings);
+
+        expect(results).toBeDefined();
+        expect(results[0]).toBeDefined();
+
+        expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
+
+        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata/update');
+      });
+
+      it('should catchError when the httpClient POST throws an error', () => {
+        const service: UserSettingsService = TestBed.inject(UserSettingsService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcustomerdata/update';
+
+        let errors = [];
+
+        service.updateUserAppAndCustomerData(<any>String, <any>UserData).subscribe({
+          error: (result) => {
+            errors.push(result);
+          },
+        });
+
+        const testRequest = httpTestingController.expectOne(applicationSettingsURI);
+
+        const message = 'Server Error';
+        const code: number = 500;
+        testRequest.flush(null, { status: code, statusText: `${message}` });
+
+        expect(errors.length).toEqual(1);
+        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.url).toEqual(applicationSettingsURI);
+      });
+    });
+
   });
+
+  it('should return default toast config', () =>{
+    expect(config.hideFailureToast).toBeFalse();
+    expect(config.hideSucessToast).toBeFalse();
+  })
 });

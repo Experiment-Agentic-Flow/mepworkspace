@@ -19,11 +19,14 @@ export class UserAppDataViewModel {
 }
 
 export interface UserDataModelValue {
+  labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
   addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
   settings: UserAppSettingsView;
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
   repriceEstimateItemsSelections: string[];
   gridSettings: UserAppSettingsGridSettings;
+  labEqDbTables: UserAppSettingsLabEqDb;
+  selectedNavMenu: string;
   //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
 }
 
@@ -35,6 +38,11 @@ interface UserAppSettingsView {
 // export interface UserAppSettingsApplicationState {
 //   dontAskClipboardFireFox: boolean;
 // }
+
+export interface UserAppSettingsLabEqRateTablePage {
+  sidePanelOpen: boolean;
+  sidePanelItemName: string;
+}
 
 export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostLibraryId: string;
@@ -49,4 +57,18 @@ export interface UserAppSettingsCostLibraryItemsOrAssemblies {
 
 export interface UserAppSettingsGridSettings {
   gridOptions: GridOptions;
+}
+
+export interface UserAppSettingsLabEqDb {
+  page: {
+    closedTables: { [tableId: string] : boolean; };  
+    tableHeights: { [tableId: string] : string; };
+  }  
+}
+
+export interface UserAppSettingsAssemblies {
+  page: {
+    closedTables: { [tableId: string] : boolean; };  
+    tableHeights: { [tableId: string] : string; };
+  }  
 }

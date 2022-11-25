@@ -61,4 +61,17 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       expect(result.isUserSettingsLoaded).toBeTruthy();
     });
   });
+
+  describe('UpdateUserSettingsSuccess', () => {
+    it('should call UpdateUserSettingsSuccess', () => {
+      const mockPayload = userData;
+      const action = UserSettingsActions.UpdateUserSettingsSuccess({
+        payload: mockPayload,
+      });
+      const result: SettingsState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.settings).toEqual({ ...mockPayload });
+      expect(result.isUserSettingsLoaded).toBeTruthy();
+    });
+  });
 });

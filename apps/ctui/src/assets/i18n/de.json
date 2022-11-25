@@ -23,10 +23,10 @@
   },
   "region": {
     "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro"
+    "electrical": "Elektro",
+    "hvac": "HLK"
   },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Löschen",
-  "cancelButton": "Abbrechen",
-  "noDataText": "Keine Artikel zum Anzeigen vorhanden."
+  "cancelButton": "Abbrechen"
 }

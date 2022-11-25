@@ -1,9 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -223,11 +223,11 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.searchResults, expected: true },
       { groupType: GROUP_TYPE.connectedLine, expected: true },
       { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
-      { groupType: GROUP_TYPE.rectangle, expected: false },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
+      { groupType: GROUP_TYPE.rectangle, expected: true },
       { groupType: GROUP_TYPE.calibrationLine, expected: false },
       { groupType: GROUP_TYPE.polygonCircle, expected: false },
       { groupType: GROUP_TYPE.highlighter, expected: false },
@@ -253,20 +253,20 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('canApplyLineColor$', () => {
     [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
-      { groupType: GROUP_TYPE.rectangle, expected: true },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
+      { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.connectedLine, expected: true },
       { groupType: GROUP_TYPE.arrow, expected: true },
       { groupType: GROUP_TYPE.dimensionLine, expected: true },
+      { groupType: GROUP_TYPE.highlighter, expected: true },
+      { groupType: GROUP_TYPE.highlighterLine, expected: true },
       { groupType: GROUP_TYPE.circle, expected: false },
       { groupType: GROUP_TYPE.pointGroup, expected: false },
       { groupType: GROUP_TYPE.calibrationLine, expected: false },
       { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
       { groupType: GROUP_TYPE.linkedView, expected: false },
       { groupType: GROUP_TYPE.searchBox, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
@@ -288,11 +288,11 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('getLineLabel$', () => {
     [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.outline-label' },
+      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.connectedLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.dimensionLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
@@ -300,8 +300,8 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
+      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
+      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.highlighter-label' },
       { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
       { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },

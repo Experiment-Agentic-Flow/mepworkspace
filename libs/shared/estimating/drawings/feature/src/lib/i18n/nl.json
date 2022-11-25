@@ -1,0 +1,106 @@
+{
+  "save": "Save",
+  "create": "Create",
+  "cancel": "Cancel",
+  "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "dragAndDrop": "Drag and drop your files here OR",
+    "browseFiles": "Browse files",
+    "searchByDrawingName": "Search by drawing name",
+    "uploaded": "Uploaded",
+    "takeOffWithDrawings": "Takeoff with drawings",
+    "takeOffWithoutDrawings": "Takeoff without drawings",
+    "continue": "Continue",
+    "selectSystems": "Next: Systems",
+    "nextTakeOff": "Next: Begin Takeoff",
+    "noScaleSet": "No Scale Set"
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "manageDrawingList": "Manage drawing list",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "footer": {
+      "unableToRotate": "Unable to rotate drawing because there are annotations, takeoffs or the drawing has been compared against another",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "noDrawing": "No Drawings",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "noScale": "No Scale",
+      "unitOfMeasurement": "Unit of Measurement",
+      "isometricScaleName": "Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
+    }
+  },
+  "newDrawingList": {
+    "download": "Download",
+    "name": "Name",
+    "status": "Status",
+    "scale": "Scale",
+    "uploaded": "Uploaded",
+    "uploadDrawing": "Upload Drawing",
+    "dateFormat": "MM/dd/yyyy",
+    "search": "Search",
+    "drawingNameRequired": "Drawing name is required",
+    "noScaleSelected": "No Scale Selected",
+    "uniqueNameValidation": "Please enter a unique drawing name",
+    "drawingStatus": {
+      "none": "None",
+      "inProgress": "In Progress",
+      "complete": "Complete"
+    },
+    "editDrawingStatusError": "Failed to update the drawing status to ",
+    "selectContextMenu": {
+      "all": "All",
+      "hasAnnotations": "Has Annotations"
+    },
+    "hasAnnotationsTitle": "This drawing contains takeoff annotations",
+    "deleteDrawing": {
+      "ok": "Ok",
+      "cannotDeleteDrawing": "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the drawing"
+    },
+    "setScale": "Set Scale",
+    "cannotSetScaleMultipleDrawings": {
+      "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
+      "OkButtonText": "Ok"
+    }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Filter list",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScale": "No Scale"
+    },
+    "upload": "Upload",
+    "uploadYourDrawingsModalTitle": "Upload your drawings",
+    "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
+    "detachedWindowTooltip": "Open in new tab"
+  }
+}

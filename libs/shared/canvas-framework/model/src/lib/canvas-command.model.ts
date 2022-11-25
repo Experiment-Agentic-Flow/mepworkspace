@@ -85,7 +85,6 @@ export enum COMMAND {
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
   updateObjectDetailScale = 'updateObjectDetailScale',
-  updateObjectColor = 'updateObjectColor',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
@@ -125,4 +124,6 @@ export enum COMMAND {
   openLayerSelector = 'openLayerSelector',
   updateAnnotationProperties = 'updateAnnotationProperties',
   renameCurrentDrawing = 'renameCurrentDrawing',
+  measurementSummary= 'measurementSummary',
+  downloadActiveDrawing = 'downloadActiveDrawing',
 }

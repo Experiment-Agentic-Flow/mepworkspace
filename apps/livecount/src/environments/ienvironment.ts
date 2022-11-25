@@ -50,6 +50,7 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
+  readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
   readonly viewsURI: string;
@@ -91,6 +92,7 @@ interface IEnvironmentFeatures {
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
+  measurementSummary: boolean,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -135,6 +137,7 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   termsURI = null;
   drawingCompareSettings = null;
+  measurementReportURI = null;
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;

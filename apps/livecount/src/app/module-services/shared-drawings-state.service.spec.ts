@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -13,7 +13,6 @@ describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
     token$: of(),
-    clearToken() {},
     clearSession() {},
   };
 
@@ -167,17 +166,6 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
-  it('should clearToken', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const clearTokenSpy = spyOn(mepAuthenticateFacade, 'clearToken');
-
-    const subject = TestBed.inject(SharedDrawingsStateService);
-
-    subject.clearToken();
-
-    expect(clearTokenSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should saveEstimate', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
@@ -238,7 +226,7 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
-  
+
   describe('drawingExportDisabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

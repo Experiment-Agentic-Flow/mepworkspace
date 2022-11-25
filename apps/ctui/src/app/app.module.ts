@@ -1,4 +1,3 @@
-
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -9,8 +8,8 @@ import {
   AssembliesConfigService,
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/assemblies/data-access';
-import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
@@ -23,7 +22,7 @@ import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -31,8 +30,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -68,13 +67,13 @@ import { TranslocoRootModule } from './transloco-root.module';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
-import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
-import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/assemblies/data-access';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
@@ -105,15 +104,15 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedLoginOrchestrationDataAccessModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     FlexLayoutModule,
     SharedLegacyUiModule,
-    SharedNavigationFeatureModule,
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationShellFeatureModule,
+    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),

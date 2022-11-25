@@ -28,6 +28,9 @@ describe('ContentService', () => {
         {
           provide: 'topazV3ApiUrl',
           useValue: 'https://test.test',
+        },{
+          provide: 'predefinedServiceUrl',
+          useValue: 'https://test.test',
         },
       ],
     });
@@ -56,35 +59,48 @@ describe('ContentService', () => {
 
   [
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
         values: ['elbow'],
       },
-      fitting: 'elbow',
-      isBatchChanges:false
+      fitting: 'elbow'
     },
     {
+      discipline:"Piping",
       fittingFilter: {
         property: PropertyConstants.ProductType,
         values: ['saddle'],
       },
-      fitting: 'saddle',
-      isBatchChanges:false
+      fitting: 'saddle'
     },
     {
+      discipline:"Sheet Metal",
       fittingFilter: {
-        property: PropertyConstants.ProductType,
-        values: ['Rectangular duct'],
+        property: PropertyConstants.ProductClass,
+        values: ['tee'],
       },
-      fitting: 'Rectangular duct',
-      isBatchChanges:true
+      fitting: 'saddle'
+    },
+    {
+      discipline:"Sheet Metal",
+      fittingFilter: {
+        property: PropertyConstants.ProductClass,
+        values: ['duct'],
+      },
+      fitting: 'duct'
     }
   ].forEach((args) => {
     it('getManufacturersAndProductLines', async () => {
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
-        values: [''],
+        values: [args.discipline],
       };
+      //TO_DO_TOPAZ: till the shape property will be set correct in Topaz
+      // const shapeFilter: ViewBodyFilter = {
+      //   property: PropertyConstants.Shape,
+      //   values: [''],
+      // };
       const manufacturers = ['manufacturer1', 'manufacturer2'];
       const manufacturersClassifications = {
         classifications: {
@@ -92,26 +108,27 @@ describe('ContentService', () => {
         },
       };
 
-      spyOn(service, 'getProductClassifications').and.returnValue(of(manufacturersClassifications));
+      spyOn(service, 'getComponentClassifications').and.returnValue(of(manufacturersClassifications));
 
-      const result = await service.getManufacturersAndProductLines('', args.fitting, args.isBatchChanges).toPromise();
+      const result = await service.getManufacturersAndProductLines(args.discipline, args.fitting,'').toPromise();
 
       expect(result.length).toEqual(2);
       expect(result[0].productLineList).toBeDefined();
       expect(result[1].productLineList).toBeDefined();
-      expect(service.getProductClassifications).toHaveBeenCalledTimes(3);
-      expect(service.getProductClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
+      expect(service.getComponentClassifications).toHaveBeenCalledTimes(3);
+      expect(service.getComponentClassifications).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, [
         disciplineFilter,
         args.fittingFilter,
+       //shapeFilter
       ]);
     });
   });
 
   it('getManufacturersAndProductLines - emptyResult', async () => {
-    spyOn(service, 'getProductClassifications').and.returnValue(of(null));
+    spyOn(service, 'getComponentClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', 'elbow',false).toPromise();
+      await service.getManufacturersAndProductLines('', 'elbow','').toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
@@ -121,66 +138,79 @@ describe('ContentService', () => {
     .cases(
       [
         'Piping',
+        "Round",
         {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
         },
-        'elbow',
-        false
+        'elbow'
       ],
       [
         'Piping',
+        "Round",
         {
           property: PropertyConstants.ProductClass,
           values: ['pipe'],
         },
-        'pipe',
-        false
+        'pipe'
       ],
       [
         'Sheet Metal',
+        "Rectangular",
         {
           property: PropertyConstants.ProductClass,
           values: ['elbow'],
         },
-        'elbow',
-        false
+        'elbow'
       ],
       [
         'Sheet Metal',
+        "Rectangular",
+        {
+          property: PropertyConstants.ProductClass,
+          values: ['tee'],
+        },
+        'saddle'
+      ], 
+      [
+        'Piping',
+        "Rectangular",
         {
           property: PropertyConstants.ProductType,
           values: ['saddle'],
         },
-        'saddle',
-        false
-      ], 
+        'saddle'
+      ],
       [
         'Sheet Metal',
+        "Rectangular",
         {
-          property: PropertyConstants.ProductType,
-          values: ['Rectangular duct'],
+          property: PropertyConstants.ProductClass,
+          values: ['duct'],
         },
-        'Rectangular duct',
-        true
+        'duct'
       ]
     )
-    .it('getCollectionList', (discipline, fittingFilter, fitting, isBatchChanges) => {
+    .it('getCollectionList', (discipline, shape, fittingFilter, fitting) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
         property: PropertyConstants.TradeDisciplines,
         values: [discipline],
       };
+      const shapeFilter: ViewBodyFilter = {
+        property: PropertyConstants.Shape,
+        values: [shape],
+      };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
-      const expectedBodyFilters = [disciplineFilter, fittingFilter, productLineFilter];
+      const expectedBodyFilters = [ disciplineFilter, fittingFilter, productLineFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, 'shape', productLine, isBatchChanges);
+      service.getCollectionList(fitting, discipline, shape, productLine);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
@@ -193,13 +223,14 @@ describe('ContentService', () => {
       id: 'someId',
       product: {
         name: 'Cap',
+        tradeDisciplines:'Piping'
       },
-      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece' } } }],
+      contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'endpiece', category:"ENDPIECE" } } }],
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine, false).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'endpiece', productLine).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -213,19 +244,42 @@ describe('ContentService', () => {
       product: {
         name: 'TeeName',
         type: 'Tee',
+        tradeDisciplines: 'Piping',
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
     const saddle = {
       id: 'someId2',
       product: {
         name: 'SaddleName',
         type: 'Saddle',
+        tradeDisciplines:"Piping",
       },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              category: 'TEE',
+            },
+          },
+        },
+      ]
     };
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
+    spyOn(service, 'getComponentContributors').and.callThrough();
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine, false ).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'TEE', productLine ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);
@@ -404,6 +458,59 @@ describe('ContentService', () => {
     expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
   });
+  
+  it('getComponentClassifications', async () => {
+    const classifyBy = 'testClassification';
+    const resultData = 'someData';
+    const viewId="viewIdTest"
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn(service as any, 'getView').and.returnValue(of({ viewId:viewId }));
+    spyOn((service as any).helpers, 'createViewBodyParameters').and.callFake(() => {});
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of(resultData));
+    spyOn((service as any).helpers, 'getComponentClassificationUrl').and.callFake(() => {});
+
+    const result = await service.getComponentClassifications(classifyBy, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([
+      ...viewBodyFilters,
+      providerBodyFilter,
+    ]);
+    expect((service as any).helpers.getComponentClassificationUrl).toHaveBeenCalledWith(viewId, classifyBy);
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
+  });
+
+  it('getComponentClassificationsWithDefaultBodyFilters', async () => {
+    const classifyBy = 'testClassification';
+    const resultData = 'someData';
+    const viewId="viewIdTest"
+    const providerBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+
+    spyOn(service as any, 'getView').and.returnValue(of({ viewId:viewId }));
+    spyOn((service as any).helpers, 'createViewBodyParameters').and.callFake(() => {});
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of(resultData));
+    spyOn((service as any).helpers, 'getComponentClassificationUrl').and.callFake(() => {});
+
+    const result = await service.getComponentClassifications(classifyBy).toPromise();
+
+    expect((service as any).helpers.createViewBodyParameters).toHaveBeenCalledWith([providerBodyFilter]);
+    expect((service as any).helpers.getComponentClassificationUrl).toHaveBeenCalledWith(viewId, classifyBy);
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
+  });
 
   it('getPaginatedDataByFilters', async () => {
     const viewData = {
@@ -512,7 +619,9 @@ describe('ContentService', () => {
   });
 
   it('getDimensionsForUnspecifiedPLs', () => {
+    spyOn((service as any).helpers, 'httpGet').and.returnValue(of('something'));
     const result = service.getDimensionsForUnspecifiedPLs('category');
+    expect((service as any).helpers.httpGet).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -589,4 +698,21 @@ describe('ContentService', () => {
     expect((service as any).helpers.getViewDeletionUrl).toHaveBeenCalledTimes(1);
     expect((service as any).helpers.httpDelete).toHaveBeenCalledTimes(1);
   });
+
+  [
+    { discipline:"piping", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues: ["elbow"] },
+    { discipline:"piping", fitting:"saddle", expectedProperty:PropertyConstants.ProductType , expectedPropertyValues: ["saddle"] },
+ 
+    { discipline:"sheet metal", fitting:"elbow", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["elbow"] },
+ 
+    { discipline:"sheet metal", fitting:"saddle", expectedProperty:PropertyConstants.ProductClass , expectedPropertyValues:["tee"] },
+ 
+  ].forEach((args) => {
+  it('getFittingFilter', async () => {
+
+
+    let fittingFilter = (service as any).getFittingFilter(args.fitting, args.discipline);
+    expect(fittingFilter.property).toEqual(args.expectedProperty)
+    expect(fittingFilter.values).toEqual(args.expectedPropertyValues)
+  });});
 });

@@ -1,14 +1,17 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   AnnotationGroup,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
@@ -148,7 +151,7 @@ describe('AnnotationsService', () => {
   });
 
   describe('updateLinkedViewAnnotation', () => {
-    it(`should call the annotations service with the linked view to update 
+    it(`should call the annotations service with the linked view to update
       and the transform matrix with its viewpoint and return both the linked view annotation group and its partner group`, () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
@@ -198,25 +201,6 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(uri + '/annotations/annotationgroups');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
-    });
-  });
-
-  describe('getMultiPageRunProperties', () => {
-    it('should call the annotations service with the estimateId and multiPageId to get its properties', () => {
-      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
-      const uri = 'http://annotations.service/annotationservice';
-      config.annotationsURI = uri;
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const estimateId = 'estimate-id';
-      const multiPageId = 'multiPageId-id';
-      subject.getMultiPageRunProperties(estimateId, multiPageId).subscribe();
-
-      const req = httpTestingController.expectOne(
-        uri + `/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`
-      );
-      expect(req.request.method).toEqual('GET');
     });
   });
 
@@ -339,6 +323,49 @@ describe('AnnotationsService', () => {
       expect(req.request.body).toEqual({
         descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
       });
+    });
+  });
+
+  describe('getWorkspacesByEstimateId', () => {
+    it('should call the annotations service to get annotations by estimate id and specific workspaces: polygon, rectangle', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const estimateId = 'estimateId';
+
+      subject.getWorkspacesByEstimateId(estimateId).subscribe();
+
+      const req = httpTestingController.expectOne(
+        uri +
+          `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.polygonWorkspace}&GroupTypes=${GROUP_TYPE.rectangleWorkspace}`
+      );
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
+    it('should call the annotations service to get annotations by estimate id and group types', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const estimateId = 'estimateId';
+      const groupTypes = [GROUP_TYPE.circle, GROUP_TYPE.connectedLine];
+
+      subject.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes).subscribe();
+
+      const req = httpTestingController.expectOne(
+        uri +
+          `/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
+      );
+      expect(req.request.method).toEqual('GET');
     });
   });
 });

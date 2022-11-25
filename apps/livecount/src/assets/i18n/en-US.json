@@ -39,7 +39,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
-    "drawingExportError": "The drawing could not be downloaded. Please try again."
+    "drawingExportError": "The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -104,6 +105,8 @@
       "searchResults": "Search Results",
       "activateCrosshair": "Show Crosshairs",
       "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
       "keyboardShortcuts": "Keyboard Shortcuts:",
       "showOrHideHelpMenu": "Show / hide this help menu",
       "autoCountSearch": "New Auto Count Search",
@@ -137,6 +140,8 @@
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
     "renameDrawing":"Rename Drawing",
+    "measurementSummary":"Measurement Summary",
+    "downloadActiveDrawing":"Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -153,7 +158,7 @@
     },
     "legend": {
       "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",  
+      "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
         "quantity":"Quantity",
@@ -161,9 +166,9 @@
         "type":"Type",
         "estimator":"Estimator"
       },
-      "itemCount" :"Count",  
-      "itemLength":"Length" 
-    }    
+      "itemCount" :"Count",
+      "itemLength":"Length"
+    }
   },
   "leftNavigation": {
     "jobs": "Jobs",
@@ -193,6 +198,7 @@
     "CH": "Switzerland",
     "mechanical": "Mechanical",
     "electrical": "Electrical",
+    "hvac": "HVAC",
     "regionSelectBoxTitle": "Select Region",
     "regionSelectBoxText": "Choose your country",
     "industrySelectBoxTitle": "Select Industry",

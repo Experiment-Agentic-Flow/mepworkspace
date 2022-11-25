@@ -3,7 +3,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -17,7 +16,7 @@ describe(SidePanelComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [SidePanelComponent, IconButtonComponent],
-      imports: [FormsModule, HttpClientModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));

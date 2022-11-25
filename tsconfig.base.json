@@ -60,22 +60,24 @@
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
+      "@hcworkspace/hcui/content-providers/building-data/data-access": [
+        "libs/hcui/content-providers/building-data/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/luckins/data-access": [
+        "libs/hcui/content-providers/luckins/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/my-content/data-access": [
         "libs/hcui/content-providers/my-content/data-access/src/index.ts"
       ],
+      "@hcworkspace/hcui/content-providers/topaz-component/data-access": [
+        "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/data-access": ["libs/hcui/estimate-takeoff/data-access/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/feature": ["libs/hcui/estimate-takeoff/feature/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/model": ["libs/hcui/estimate-takeoff/model/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/ui": ["libs/hcui/estimate-takeoff/ui/src/index.ts"],
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/model": ["libs/hcui/estimates/model/src/index.ts"],
-      "@hcworkspace/hcui/graphical-takeoff/data-access": ["libs/hcui/graphical-takeoff/data-access/src/index.ts"],
-      "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
-      "@hcworkspace/hcui/graphical-takeoff/model": ["libs/hcui/graphical-takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/hcui-license/data-access": ["libs/hcui/hcui-license/data-access/src/index.ts"],
       "@hcworkspace/hcui/hcui-license/feature": ["libs/hcui/hcui-license/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
@@ -97,8 +99,6 @@
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/summary/data-access": ["libs/hcui/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff-orchestrator/data-access": ["libs/hcui/takeoff-orchestrator/data-access/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/ui": ["libs/hcui/takeoff/ui/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
@@ -140,22 +140,16 @@
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
-      "@hcworkspace/shared/assemblies/data-access": ["libs/shared/assemblies/data-access/src/index.ts"],
-      "@hcworkspace/shared/assemblies/feature": ["libs/shared/assemblies/feature/src/index.ts"],
-      "@hcworkspace/shared/assemblies/model": ["libs/shared/assemblies/model/src/index.ts"],
+      "@hcworkspace/shared/application/login-orchestration/data-access": [
+        "libs/shared/application/login-orchestration/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/application/shell/data-access": ["libs/shared/application/shell/data-access/src/index.ts"],
+      "@hcworkspace/shared/application/shell/feature": ["libs/shared/application/shell/feature/src/index.ts"],
+      "@hcworkspace/shared/application/shell/model": ["libs/shared/application/shell/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
-      "@hcworkspace/shared/content-providers/building-data/data-access": [
-        "libs/shared/content-providers/building-data/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/luckins/data-access": [
-        "libs/shared/content-providers/luckins/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/topaz/data-access": [
-        "libs/shared/content-providers/topaz/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/content-search/data-access": ["libs/shared/content-search/data-access/src/index.ts"],
       "@hcworkspace/shared/content-search/feature": ["libs/shared/content-search/feature/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
@@ -221,6 +215,15 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
+        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
+        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/model": [
+        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -268,12 +271,6 @@
       "@hcworkspace/shared/legacy/ui-common": ["libs/shared/legacy/ui-common/src/index.ts"],
       "@hcworkspace/shared/legacy/util": ["libs/shared/legacy/util/src/index.ts"],
       "@hcworkspace/shared/legacy/utils-common": ["libs/shared/legacy/utils-common/src/index.ts"],
-      "@hcworkspace/shared/login-orchestration/data-access": [
-        "libs/shared/login-orchestration/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
-      "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
-      "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],
       "@hcworkspace/shared/platform/logrocket/data-access": ["libs/shared/platform/logrocket/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/data-access": [
@@ -282,6 +279,9 @@
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
@@ -293,15 +293,11 @@
         "libs/shared/platform/user-settings/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
-      "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
-      "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"],
-      "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
-      "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-dialog/ui": ["libs/shared/user-interface/mep-dialog/ui/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
@@ -313,13 +309,24 @@
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
+      "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
+      "@hcworkspace/takeoff/estimate/ui": ["libs/hcui/takeoff/estimate/ui/src/index.ts"],
+      "@hcworkspace/takeoff/graphical/data-access": ["libs/hcui/takeoff/graphical/data-access/src/index.ts"],
+      "@hcworkspace/takeoff/graphical/feature": ["libs/hcui/takeoff/graphical/feature/src/index.ts"],
+      "@hcworkspace/takeoff/graphical/model": ["libs/hcui/takeoff/graphical/model/src/index.ts"],
+      "@hcworkspace/takeoff/orchestrator/data-access": ["libs/hcui/takeoff/orchestrator/data-access/src/index.ts"],
+      "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/shell": ["libs/teklamep/contentbrowser/shell/src/index.ts"],
       "@hcworkspace/teklamep/contentbrowser/util": ["libs/teklamep/contentbrowser/util/src/index.ts"],
       "@hcworkspace/teklamep/elementselector/gainsight": ["libs/teklamep/elementselector/gainsight/src/index.ts"],

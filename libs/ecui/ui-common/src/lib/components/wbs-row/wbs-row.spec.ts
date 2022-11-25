@@ -1,7 +1,6 @@
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { WbsRowComponent } from './wbs-row';
 import {
@@ -45,7 +44,7 @@ describe(WbsRowComponent.name, () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [WbsRowComponent],
-      imports: [FormsModule, HttpClientModule, MatIconModule, UiCommonModule],
+      imports: [FormsModule, HttpClientModule, UiCommonModule],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: TwinePersistConfigService, useValue: {} },
@@ -56,14 +55,6 @@ describe(WbsRowComponent.name, () => {
   }));
 
   beforeEach(() => {
-    // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
-    // loader to get the SVG, but that doesn't run in karma so the icons are empty.
-    // This results in some logged errors getting an icon by name.  Not sure how
-    // to fix, but it doesn't break the test so ignoring it for now.
-    //WizardSvgIconCollection.register(
-    //    TestBed.get(MatIconRegistry) as MatIconRegistry,
-    //    TestBed.get(DomSanitizer) as DomSanitizer);
-
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
@@ -500,6 +491,10 @@ describe(WbsRowComponent.name, () => {
     expect(comp.unassignText).toBeTruthy();
     expect(comp.droplists[1]).toEqual(null);
     expect(comp.isTypeSelected).toBeTruthy();
+
+    const spy = spyOn(comp,'initDropDown');
+    comp.onkeydown({ key: KeyboardEventKey.Enter, target:document.getElementById(`wbs2`) as EventTarget } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
 
     const wt0 = new WbsTypeVM();
     wt0.id = '1';

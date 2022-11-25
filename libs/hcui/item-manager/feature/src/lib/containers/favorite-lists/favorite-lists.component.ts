@@ -21,7 +21,7 @@ import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -62,7 +62,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
-    private confirmationDialogService: MepConfirmationDialogService,
+    private dialogService: MepDialogService,
     private stateService: StateService,
     private router: Router
   ) {
@@ -163,11 +163,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.contentLanguages = [
       {
         language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageFrenchSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageFrenchSwitzerland'
+        ),
       },
       {
         language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageGermanSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageGermanSwitzerland'
+        ),
       },
     ];
 
@@ -281,7 +285,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
-    const industryLookup = this.allIndustriesList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
+    const industryLookup = this.allIndustriesList.find(
+      (i) => i.localisedIndustry === this.selectedFavoriteList.industry
+    );
 
     this.modalParameters = {
       action: 'edit',
@@ -335,7 +341,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   deleteItem() {
     if (this.selectedFavoriteList) {
-      const deleteDialog = this.confirmationDialogService.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
 
       deleteDialog.afterClosed$.subscribe((dialogResult) => {
         if (dialogResult) {
@@ -376,7 +382,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     let crumbs = [];
     this.itemManagerFacade.setHeader('');
     crumbs.push({
-      name: this.translocoService.translate('itemManager.favoriteLists'),
+      name: this.translocoService.translate('itemManagerFeature.favorites.favoriteLists'),
       path: '/mycontent/favorites',
     });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
@@ -385,7 +391,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   get favoriteListsTitle() {
     // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
     // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
-    return this.translocoService.translate('itemManager.favoriteLists');
+    return this.translocoService.translate('itemManagerFeature.favorites.favoriteLists');
   }
 
   editFavorite(data): FavoriteViewModel {

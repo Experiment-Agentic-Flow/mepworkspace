@@ -1,5 +1,10 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  OrderLineViewModel,
+  OrderStatusEnum,
+  OrderViewModel,
+  OrderSummary,
+  Paginated} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -10,7 +15,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
-  orders: OrderViewModel[];
+  orderSummaries: Paginated<OrderSummary>;
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
 }
@@ -22,7 +27,7 @@ export interface OrdersPartialState {
 export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
-  orders: [],
+  orderSummaries: undefined,
   orderLines: [],
   ordersBreadcrumbs: [],
 };
@@ -57,15 +62,15 @@ const ordersReducer = createReducer(
     order: orderView,
     orderLines: orderLineViews,
   })),
-  on(OrdersActions.loadOrders, (state) => ({ ...state, orders: [] })),
-  on(OrdersActions.loadOrdersSuccess, (state, action) => ({
+  on(OrdersActions.loadOrderSummaries, (state) => ({ ...state, orderSummaries: undefined })),
+  on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews,
+    orderSummaries: action.orderSummaries,
   })),
-  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders: [] })),
-  on(OrdersActions.loadOrdersByProjectIdSuccess, (state, action) => ({
+  on(OrdersActions.loadOrderSummariesByProjectId, (state) => ({ ...state, orderSummaries: undefined })),
+  on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
     ...state,
-    orders: action.orderViews,
+    orderSummaries: action.orderSummaries,
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
     const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
@@ -82,6 +87,16 @@ const ordersReducer = createReducer(
     const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = oldQuantity;
+    return {
+      ...state,
+      orderLines,
+    };
+  }),
+  on(OrdersActions.setOrderLinesResolution, (state, { linesIds, resolution }) => {
+    const orderLines: OrderLineViewModel[] = cloneDeep(state.orderLines);
+    orderLines
+      .filter((orderLine) => linesIds.includes(orderLine.id))
+      .forEach((selectedOrderLine) => (selectedOrderLine.resolution = resolution));
     return {
       ...state,
       orderLines,
@@ -120,7 +135,16 @@ const ordersReducer = createReducer(
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
-  }))
+  })),
+  on(OrdersActions.confirmOrderSuccess, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.Resubmitted,
+      },
+    };
+  })
 );
 
 export function reducer(state: OrdersState | undefined, action: Action) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu } from '@hcworkspace/shared/application/shell/model';
 import { MenuDefinition } from '../menu/menu-definition';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -23,9 +23,10 @@ export class MyDistributorsMenuService {
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
       this.customerFacade.sku$,
+      this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
-      map(([companySettings, featureDistributorManagement, selectedCustomerSku]) => {
-        const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
+      map(([companySettings, featureDistributorManagement, selectedCustomerSku, featureImproveIndustrySelection]) => {
+        const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);
         switch (viewTypeIndustry) {
           case ContentViewType.NAElectrical:
             return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
@@ -41,13 +42,19 @@ export class MyDistributorsMenuService {
     );
   }
 
-  private getViewTypeIndustry(companySettings: CompanySettings): ContentViewType {
+  private getViewTypeIndustry(companySettings: CompanySettings, featureImproveIndustrySelection): ContentViewType {
     switch (companySettings.region) {
       case 'UK':
         return ContentViewType.UK;
 
       case 'US':
       case 'CA':
+        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0) {
+          return companySettings.selectedIndustries.includes(DiscriminatorIndustry.Electrical)
+            ? ContentViewType.NAElectrical
+            : ContentViewType.NAMechanical;
+        }
+
         return companySettings.industry === DiscriminatorIndustry.Electrical
           ? ContentViewType.NAElectrical
           : ContentViewType.NAMechanical;

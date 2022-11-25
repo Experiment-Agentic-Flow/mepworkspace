@@ -9,7 +9,7 @@ import { WbsType } from "./WbsType";
 import { WbsItem } from "./WbsItem";
 import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
-import { DataType, FieldChange, nameof  } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldChange, nameof, CanvasLink} from "@hcworkspace/ecui/utils-common";
 import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewGroupRow, ViewGroupEndRow, ViewRow } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row";
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec";
@@ -21,7 +21,7 @@ import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
-import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
@@ -85,6 +85,8 @@ export class EstimateItemBase extends EstimatingEntity {
 
     // this is for the DTOs only!!!
     workBreakDownIds: { [wbsTypeCode: string]: string };
+    
+    canvasLinks: { [variableName: string]: CanvasLink };
 
     // TODO: This is experimental
     // if has a value this is an assembly member
@@ -480,6 +482,7 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("createdOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
+        defaultObject[EstimateItem.nameof("canvasLinks")] = { };
 
         Object.assign(defaultRec, defaultObject);
         EstimateItem.defaultEstimateItem = defaultRec;
@@ -919,11 +922,11 @@ export class EstimateItem extends EstimateItemBase {
     // }
 
     static composeCostItemFieldName(
-        costItemOrType: CostItem | CostType,
+        costItemOrType: CostItem | CostType | {code: string, costCategory: string | CostCategory },
         fieldName: string,
         costCenter?: {id: string, name: string}
     ): string {
-        let costType: CostType;
+        let costType: CostType | {code: string, costCategory: string | CostCategory };
         if (costItemOrType instanceof CostItem)
             costType = costItemOrType.costType;
         else
@@ -2427,6 +2430,8 @@ export class EstimateItem extends EstimateItemBase {
 
         if (this.costItemsByCode || newItem.costItemsByCode) {
             const costItemCodes = {};
+            const defaultCostItem = CostItem.defaultRecord();
+
             Object.assign(costItemCodes, this.costItemsByCode ?? {});
             Object.assign(costItemCodes, newItem.costItemsByCode ?? {});
             
@@ -2440,8 +2445,8 @@ export class EstimateItem extends EstimateItemBase {
                   propNames.forEach(propName => {
                       if (propName != CostItem.nameof("id") && propName != CostItem.nameof("grossTotal") && propName != CostItem.nameof("grossUnitCost")) {
                         const fieldNameCostItem = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), costTypeCode, propName);
-                        const oldValue = oldCostItem ? oldCostItem.getFieldValue(propName) : undefined;
-                        const newValue = newCostItem ? newCostItem.getFieldValue(propName) : undefined;
+                        const oldValue = oldCostItem ? oldCostItem.getFieldValue(propName) : defaultCostItem[propName];
+                        const newValue = newCostItem ? newCostItem.getFieldValue(propName) : defaultCostItem[propName];
                         if (this.valuesDifferDefaultUndefined(oldValue, newValue)) {
                             trackableChangeUpdate.addFieldChange(fieldNameCostItem, oldValue, newValue);
                         }
@@ -2919,6 +2924,9 @@ export class EstimateItem extends EstimateItemBase {
         
         if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
           members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
+
+        if ( ! (estimate && estimate.enableRateTables))
+          members = members.filter(f => ! EstimateItem.isCostItemFieldName(f.fieldName, CostItem.nameof("code")));
 
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it

@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void RightClickXyCoordClickContextMenuOption(int xCoord, int yCoord, string menuOption)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
+      _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
 
       switch (menuOption)
       {
@@ -33,6 +34,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
           break;
         case "copy":
           _canvasContextMenuPage.ClickCopyContextMenu();
+          break;
+        case "delete":
+          _canvasContextMenuPage.ClickDeleteContextMenu();
           break;
         case "elevation":
           _canvasContextMenuPage.ClickElevationContextMenu();
@@ -56,6 +60,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
           break;
       }
     }
-
   }
 }

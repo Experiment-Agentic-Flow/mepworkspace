@@ -1,5 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuHomeConfig } from './menu-home-config';
@@ -13,10 +13,7 @@ describe('MenuConfigFactory', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MenuConfigFactory,
-        { provide: MenuHomeConfig, useFactory: () => menuConfigStub }
-      ],
+      providers: [MenuConfigFactory, { provide: MenuHomeConfig, useFactory: () => menuConfigStub }],
     });
   });
 

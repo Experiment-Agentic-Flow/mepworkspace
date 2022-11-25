@@ -82,6 +82,7 @@ export const environment: IEnvironment = {
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
+    measurementSummary: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -245,6 +246,10 @@ export const environment: IEnvironment = {
   get luckinsURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
     //return "http://localhost:59792/luckinsservice/v2";
+  },
+  get measurementReportURI() {
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
+    // return "https://localhost:50020";
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';

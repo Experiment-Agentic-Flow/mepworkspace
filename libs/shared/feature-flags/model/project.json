@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/shared/feature-flags/model",
   "sourceRoot": "libs/shared/feature-flags/model/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/feature-flags/model/**/*.ts",
-          "libs/shared/feature-flags/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/feature-flags/model/**/*.ts", "libs/shared/feature-flags/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/shared/feature-flags/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/feature-flags/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-feature-flags-model"
-      ]
+      "outputs": ["testreports/shared-feature-flags-model"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }
