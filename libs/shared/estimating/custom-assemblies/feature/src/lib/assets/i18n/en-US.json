@@ -25,7 +25,8 @@
     "saveButton": "Save",
     "closeButton": "Close",
     "folderMovedSuccess": "Folder was successfully moved",
-    "folderMovedFailure": "Folder was not moved. Two top level folders and sibling folders under the same parent folder are not allowed to have the same name."
+    "folderMovedFailure": "Folder was not moved. Two top level folders and sibling folders under the same parent folder are not allowed to have the same name.",
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",

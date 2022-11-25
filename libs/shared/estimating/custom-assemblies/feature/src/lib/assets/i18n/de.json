@@ -25,7 +25,8 @@
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
     "folderMovedSuccess": "Ordner wurde erfolgreich verschoben",
-    "folderMovedFailure": "Ordner wurde nicht verschoben. Zwei übergeordnete Ordner und Geschwisterordner unter demselben übergeordneten Ordner dürfen nicht denselben Namen haben."
+    "folderMovedFailure": "Ordner wurde nicht verschoben. Zwei übergeordnete Ordner und Geschwisterordner unter demselben übergeordneten Ordner dürfen nicht denselben Namen haben.",
+    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\""
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",

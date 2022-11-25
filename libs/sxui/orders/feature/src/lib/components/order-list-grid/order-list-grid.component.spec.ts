@@ -2,7 +2,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent, MockDirective } from 'ng-mocks';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
@@ -137,11 +137,18 @@ describe('OrderListGridComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should set isBusy to false', () => {
-      component.isBusy = true;
+    it('should set isDataLoaded to false when initialLoadDone = true', () => {
+      component.initialLoadDone = true;
       component.ngOnChanges();
 
-      expect(component.isBusy).toBe(false);
+      expect(component.isDataLoaded).toBe(false);
+    });
+
+    it('should set isDataLoaded to true when initialLoadDone = false', () => {
+      component.initialLoadDone = false;
+      component.ngOnChanges();
+
+      expect(component.isDataLoaded).toBe(true);
     });
   });
 });

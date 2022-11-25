@@ -21,6 +21,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
@@ -53,6 +54,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationStyleInputsComponent),
         MockComponent(AnnotationAdderElevationComponent),
         MockComponent(TakeoffCalculatorComponent),
+        MockComponent(BsComponentModalComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -342,5 +344,18 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     component.addEstimateItem();
     expect(component.showItemPicker).toBeFalsy();
     expect(component.showLoader).toBeTruthy();
+  });
+
+  describe('setInvalidLink', () => {
+    [true, false].forEach((value) =>
+      it(`should set invalid link status (${value}) based on the value`, () => {
+        createComponent();
+
+        const emitSpy = spyOn(component.isInvalidLink, 'emit');
+        component.setInvalidLink(value);
+
+        expect(emitSpy).toHaveBeenCalledWith(value);
+      })
+    );
   });
 });
