@@ -8,7 +8,7 @@ const getLaborDatabasesLoaded = createSelector(getLabEqDbsState, (state: LabEqDb
 const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnLaborDatabases);
 const getUpdated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updated);
 const getUpdatedError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
-const getCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdId);
+const getCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDbId);
 const getDuplicatedLabEqDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicatedId);
 const getDuplicatedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicated);
 
@@ -17,7 +17,7 @@ const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded,
 });
 const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
 
-const getCreated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.created);
+const getCreated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
 
 const getRestoredLabEqDbId = createSelector(
   getLabEqDbsState,

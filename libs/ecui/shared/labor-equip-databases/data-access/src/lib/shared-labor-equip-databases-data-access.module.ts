@@ -6,7 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { LabEqDbsEffects } from './+state/labeqdb.effects';
 import { LabEqDbsFacade } from './+state/labeqdb.facade';
 import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config';
-import { LabEqDbService } from './services/labeqdb.service';
 
 @NgModule({
   imports: [
@@ -17,7 +16,7 @@ import { LabEqDbService } from './services/labeqdb.service';
     ),
     EffectsModule.forFeature([LabEqDbsEffects]),
   ],
-  providers: [LabEqDbsFacade, LabEqDbService],
+  providers: [LabEqDbsFacade],
   exports: [],
 })
 export class SharedLabEqDbDataAccessModule {
