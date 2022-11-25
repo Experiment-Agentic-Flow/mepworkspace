@@ -7,18 +7,14 @@ import { EffectsModule } from '@ngrx/effects';
 import { LabEqTradesEffects } from './+state/labeqtrades.effects';
 import { LabEqTradeService } from './services/labeqtrade.service';
 import { LaborEquipTradesConfig } from './config/labor-equip-trades.config';
-//import { LabEqDbDto } from './models/dto/labeqdbdto';
-
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(LABEQTRADES_FEATURE_KEY, LabEqTradesReducer, { initialState: initialLabEqTradesState }),
     EffectsModule.forFeature([LabEqTradesEffects]),
   ],
-  providers: [
-    LabEqTradesFacade, LabEqTradesService,
-  ],
-  exports: []
+  providers: [LabEqTradesFacade, LabEqTradeService],
+  exports: [],
 })
 export class SharedLabEqTradesDataAccessModule {
   static forRoot(config: LaborEquipTradesConfig): ModuleWithProviders<SharedLabEqTradesDataAccessModule> {
