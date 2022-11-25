@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { ResultFilterPanelComponent } from './result-filter-panel.component';
-import { ResultFilterItemComponent } from '../../custom-components/result-filter-item/result-filter-item.component';
+import { ResultFilterComponent } from './result-filter.component';
+import { ResultFilterItemComponent } from './result-filter-item/result-filter-item.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ResultFilterPanelComponent', () => {
-  let component: ResultFilterPanelComponent;
-  let fixture: ComponentFixture<ResultFilterPanelComponent>;
+  let component: ResultFilterComponent;
+  let fixture: ComponentFixture<ResultFilterComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        ResultFilterPanelComponent,
+        ResultFilterComponent,
         MockComponent(ResultFilterItemComponent),
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
@@ -26,7 +26,7 @@ describe('ResultFilterPanelComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ResultFilterPanelComponent);
+    fixture = TestBed.createComponent(ResultFilterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -59,7 +59,13 @@ describe('ResultFilterPanelComponent', () => {
 
   describe('Filter Categories', () => {
     it('should show filter categories', () => {
-      component.filterCategories = [{ filterTitle: 'Item Type', filterItems: ['cable'] }];
+      component.filterCategories = [
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: false }],
+        },
+      ];
       fixture.detectChanges();
 
       const resultFilterItemComponents = fixture.debugElement
@@ -70,8 +76,16 @@ describe('ResultFilterPanelComponent', () => {
 
     it('should show horizontal line between each category', () => {
       component.filterCategories = [
-        { filterTitle: 'Manufacturer', filterItems: ['manufacturer1'] },
-        { filterTitle: 'Item Type', filterItems: ['cable'] },
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: [{ description: 'manufacturer1', isSelected: false }],
+        },
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: false }],
+        },
       ];
       fixture.detectChanges();
 
@@ -79,6 +93,63 @@ describe('ResultFilterPanelComponent', () => {
         .queryAll(By.css('.result-filter-item hr'))
         .map((element) => element.nativeElement as HTMLHRElement);
       expect(horizontalLines.length).toEqual(component.filterCategories.length - 1);
+    });
+  });
+
+  describe('onFilterItemSelectionChanged', () => {
+    it('should enable the apply filter button when filter item selected', () => {
+      component.filterCategories = [
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: true }],
+        },
+      ];
+      fixture.detectChanges();
+
+      const components: Array<ResultFilterItemComponent> = fixture.debugElement
+        .queryAll(By.directive(ResultFilterItemComponent))
+        .map((component) => component.injector.get(ResultFilterItemComponent));
+      components[0].filterItemSelectionChanged.emit();
+      fixture.detectChanges();
+
+      const applyFilterButton = fixture.debugElement.query(By.css('#apply-button')).nativeElement as HTMLButtonElement;
+      expect(applyFilterButton.disabled).toBeFalsy();
+    });
+  });
+
+  describe('Apply Filters', () => {
+    it('should emit action when apply filter button is clicked', () => {
+      component.filterCategories = [
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: true }],
+        },
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: [{ description: 'manufacturer1', isSelected: false }],
+        },
+      ];
+      fixture.detectChanges();
+      const components: Array<ResultFilterItemComponent> = fixture.debugElement
+        .queryAll(By.directive(ResultFilterItemComponent))
+        .map((component) => component.injector.get(ResultFilterItemComponent));
+      components[0].filterItemSelectionChanged.emit();
+      fixture.detectChanges();
+      spyOn(component.   resultFiltersApplied, 'emit');
+
+      const applyFilterButton = fixture.debugElement.query(By.css('#apply-button')).nativeElement as HTMLButtonElement;
+      applyFilterButton.click();
+
+      expect(component.   resultFiltersApplied.emit).toHaveBeenCalledWith([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: true }],
+        },
+      ]);
     });
   });
 
