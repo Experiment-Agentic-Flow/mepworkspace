@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/hvac/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/hvac/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/hvac/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/hvac/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
