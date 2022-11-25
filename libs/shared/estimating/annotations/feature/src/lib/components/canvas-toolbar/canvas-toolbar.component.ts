@@ -78,6 +78,10 @@ export class CanvasToolbarComponent implements OnInit {
     });
   }
 
+  onScaleSelectorClosed() {
+    this.scaleSelector.blur();
+  }
+
   onCalibrateClicked($event) {
     this.scaleSelector.close();
     this.calibrateClickedEvent.emit($event);
