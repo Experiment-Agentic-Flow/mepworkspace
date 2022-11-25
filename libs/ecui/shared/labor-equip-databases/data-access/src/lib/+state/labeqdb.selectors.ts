@@ -6,9 +6,9 @@ const getLabEqDbsState = createFeatureSelector<LabEqDbsState>(LABEQDBS_FEATURE_K
 
 const getLaborDatabasesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedLaborDatabases);
 const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnLaborDatabases);
-const getUpdated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updated);
-const getUpdatedError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
-const getCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDbId);
+const getUpdatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedDb);
+const getUpdateDbError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
+const getCreatedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDbId);
 const getDuplicatedLabEqDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicatedId);
 const getDuplicatedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicated);
 
@@ -17,7 +17,7 @@ const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded,
 });
 const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
 
-const getCreated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
+const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
 
 const getRestoredLabEqDbId = createSelector(
   getLabEqDbsState,
@@ -41,14 +41,14 @@ const getDeletedLabEqDb = createSelector(
 );
 
 export const LabEqDbsQuery = {
-  getLoaded: getLaborDatabasesLoaded,
-  getError: getLaborDatabasesError,
+  getLaborDatabasesLoaded,
+  getLaborDatabasesError,
   getAllLabEqDbs,
   getSelectedDbId,
-  getCreated,
-  getCreatedId,
-  getUpdated,
-  getUpdatedError,
+  getCreatedDb,
+  getCreatedDbId,
+  getUpdatedDb,
+  getUpdateDbError,
   getDuplicatedLabEqDb,
   getDuplicatedLabEqDbId,
   getRestoredLabEqDb,

@@ -11,6 +11,7 @@ export enum LabEqDbsActionTypes {
 
   CreateLabEqDb = '[LabEqDbs] LabEqDbs Create',
   LabEqDbCreated = "[LabEqDbs] LabEqDbs Created",
+  LabEqDbCreateError = "[LabEqDbs] LabEqDbs Create Error",
 
   SelectedDbIdChanged = '[LabEqDbs] Set Selected DB ID',
 
@@ -58,6 +59,7 @@ export const CreateLabEqDb = createAction(LabEqDbsActionTypes.CreateLabEqDb, pro
 
 export const LabEqDbCreated = createAction(LabEqDbsActionTypes.LabEqDbCreated, props<{ payload: LabEqDbDto }>());
 
+export const LabEqDbCreateError  = createAction(LabEqDbsActionTypes.LabEqDbUpdateError , props<{ payload: LabEqDbDto, error: any }>());
 
 //Update LabEqDb
 export const LabEqDbUpdate  = createAction(LabEqDbsActionTypes.LabEqDbUpdate , props<{ payload: LabEqDbDto, patch: JsonPatch }>());

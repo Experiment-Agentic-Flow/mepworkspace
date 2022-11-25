@@ -9,7 +9,7 @@ import { LabEqDbsActionTypes } from 'libs/ecui/shared/labor-equip-databases/data
 @Injectable({
   providedIn: 'root',
 })
-export class RateTableDatabaseResolver implements Resolve<boolean> {
+export class DatabaseResolver implements Resolve<boolean> {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,
