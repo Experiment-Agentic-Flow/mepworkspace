@@ -1,5 +1,4 @@
 {
-  "root": "apps/livecount-e2e",
   "projectType": "application",
   "targets": {
     "e2e": {
@@ -16,10 +15,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/livecount-e2e/**/*.ts",
-          "apps/livecount-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/livecount-e2e/**/*.ts", "apps/livecount-e2e/**/*.html"]
       }
     }
   },

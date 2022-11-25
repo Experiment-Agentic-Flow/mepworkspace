@@ -28,6 +28,9 @@ describe('LabEqTableRowComponent', () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqTrades$() {
         return of(undefined);
       },

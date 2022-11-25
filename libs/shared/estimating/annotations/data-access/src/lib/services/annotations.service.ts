@@ -1,19 +1,18 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, Inject } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { Observable } from 'rxjs';
-import { AnnotationsConfig } from '../config/annotations.config';
+import { Inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  MultiPageRunProperties,
-  TakeOffIdsByDrawingId,
-  UnlinkTakeoffId,
-  TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
+  TakeOffIdsByDrawingId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Observable } from 'rxjs';
+import { AnnotationsConfig } from '../config/annotations.config';
 
 const { GROUP_TYPE } = AnnotationsConstants;
 @Injectable({
@@ -86,12 +85,6 @@ export class AnnotationsService {
     );
   }
 
-  getMultiPageRunProperties(estimateId: string, multiPageId: string): Observable<MultiPageRunProperties> {
-    return this.httpClient.get<MultiPageRunProperties>(
-      `${this.annotationsConfig.annotationsURI}/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`
-    );
-  }
-
   setAnnotationsVisibilityByTakeoffId(
     takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[],
     isVisible: boolean
@@ -161,15 +154,5 @@ export class AnnotationsService {
         params,
       }
     );
-  }
-
-  getMeasurementReportData(drawingId: string) {
-    const body = {
-      drawingId: drawingId,
-    };
-
-    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
-      responseType: 'blob',
-    });
   }
 }

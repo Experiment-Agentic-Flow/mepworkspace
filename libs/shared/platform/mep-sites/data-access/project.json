@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-sites/data-access",
   "sourceRoot": "libs/shared/platform/mep-sites/data-access/src",
   "prefix": "mep",
   "targets": {
