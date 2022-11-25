@@ -12,7 +12,7 @@ export interface LabEqDbsState {
   selectedDbId: string;
   createdDb?: LabEqDbDto;
   createdDbId?: string | number;
-  updated?: LabEqDbDto;
+  updatedDb?: LabEqDbDto;
   updatedError?: { LabEqDb: LabEqDbDto, error: string };
   duplicatedId?: string;
   duplicated?: LabEqDbDto;
@@ -42,7 +42,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   deletedLabEqDbId: undefined,
   duplicatedId: undefined,
   duplicated: undefined,
-  updated: undefined,
+  updatedDb: undefined,
   updatedError: undefined,
 };
 

@@ -10,15 +10,15 @@ import * as LabEqActions from './labeqdb.actions';
 
 @Injectable()
 export class LabEqDbsFacade {
-  loaded$ = this.store.pipe(select(LabEqDbsQuery.getLoaded));
+  loaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
   allLabEqDbs$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
-  error$ = this.store.pipe(select(LabEqDbsQuery.getError));
+  error$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
   selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
 
-  getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreated));
-  createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedId));
-  getUpdated$ = this.store.pipe(select(LabEqDbsQuery.getUpdated));
-  updateError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedError));
+  getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDb));
+  createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDbId));
+  getUpdated$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedDb));
+  updateError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateDbError));
   duplicatedLabEqDbId$ = this.store.pipe(select(LabEqDbsQuery.getDuplicatedLabEqDbId));
   getDuplicatedLabEqDb$ = this.store.pipe(select(LabEqDbsQuery.getDuplicatedLabEqDb));
   restoredLabEqDbId$ = this.store.pipe(select(LabEqDbsQuery.getRestoredLabEqDbId));

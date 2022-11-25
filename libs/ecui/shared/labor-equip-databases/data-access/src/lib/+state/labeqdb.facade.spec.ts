@@ -23,7 +23,6 @@ interface TestSchema {
   labeqdb: LabEqDbsState;
 }
 
-//TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbsFacade', () => {
   let facade: LabEqDbsFacade;
   let store: Store<TestSchema>;
@@ -68,27 +67,6 @@ describe('LabEqDbsFacade', () => {
     });
 
     /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allLabEqDbs$);
-      let isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      //facade.loadAllLabEqDbs();
-
-      store.dispatch(LabEqActions.LabEqDbsLoaded({ payload: [createLabEqDb('AAA'), createLabEqDb('BBB')] }));
-
-      list = await readFirst(facade.allLabEqDbs$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
-
-    /**
      * Use `LabEqDbsLoaded` to manually submit list for state management
      */
     it('allLabEqDbs$ should return the loaded list; and loaded flag == true', async () => {
@@ -117,11 +95,13 @@ describe('LabEqDbsFacade', () => {
 
     it('createLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      storeStub.dispatch = jasmine.createSpy('dispatch');
 
       const LabEqDb = createLabEqDb('Product-AAA');
       facade.createLabEqDb(LabEqDb);
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CreateLabEqDb(LabEqDb));
+      expect(storeStub.dispatch).toHaveBeenCalledWith(
+        LabEqActions.CreateLabEqDb({ payload: LabEqDb })
+      );
     });
 
     it('updateLabEqDb should dispatch appropriate action', () => {
@@ -213,6 +193,16 @@ describe('LabEqDbsFacade', () => {
 
       facade.clearRestoredLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredLabEqDb());
+    });
+
+    it('setSelectedDbId should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      storeStub.dispatch = jasmine.createSpy('dispatch');
+
+      facade.setSelectedDbId("db-id-1");
+      expect(storeStub.dispatch).toHaveBeenCalledWith(
+        LabEqActions.SelectedDbIdChanged({ id: "db-id-1" })
+      );
     });
 
   });

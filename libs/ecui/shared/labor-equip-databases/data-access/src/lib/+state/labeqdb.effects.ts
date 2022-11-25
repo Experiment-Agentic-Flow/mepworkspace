@@ -16,11 +16,11 @@ export class LabEqDbsEffects {
         return this.databaseService.getRateTableDbs().pipe(
           map((data) => {
             return LabEqActions.LabEqDbsLoaded({ payload: data });
-          }),
-          catchError((error) => {
-            return of(LabEqActions.LabEqDbsLoadError(error));
           })
         );
+      }),
+      catchError((error) => {
+        return of(LabEqActions.LabEqDbsLoadError(error));
       })
     )
   );
@@ -32,11 +32,11 @@ export class LabEqDbsEffects {
         return this.databaseService.createRateTableDb(_action.payload).pipe(
           map((data) => {
             return LabEqActions.LabEqDbCreated({ payload: data });
-          }),
-          catchError((error) => {
-            return of(LabEqActions.LabEqDbsLoadError(error));
           })
         );
+      }),
+      catchError((error) => {
+        return of(LabEqActions.LabEqDbCreateError(error));
       })
     )
   );
@@ -48,11 +48,11 @@ export class LabEqDbsEffects {
         return this.databaseService.updateRateTableDb<LabEqDbDto>(_action.payload.id, _action.patch).pipe(
           map((data) => {
             return LabEqActions.LabEqDbUpdated({ payload: data });
-          }),
-          catchError((error) => {
-            return of(LabEqActions.LabEqDbUpdateError(error));
           })
         );
+      }),
+      catchError((error) => {
+        return of(LabEqActions.LabEqDbUpdateError(error));
       })
     )
   );
@@ -65,10 +65,10 @@ export class LabEqDbsEffects {
           map((data) => {
             return LabEqActions.LabEqDbDeleted({ id: _action.id });
           }),
-          catchError((error) => {
-            return of(LabEqActions.LabEqDbDeleteError(error));
-          })
         );
+      }),
+      catchError((error) => {
+        return of(LabEqActions.LabEqDbDeleteError(error));
       })
     )
   );
