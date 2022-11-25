@@ -900,7 +900,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const returnedFolder = {
         id: '1',
-        parentId: 'parentId'
+        parentId: 'parentId',
       } as AssemblyFolder;
       const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
 
@@ -912,16 +912,17 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveFolder({
           folderId: 'id',
+          folderName: 'name',
           destinationFolderId: 'folderId',
         }),
       });
 
       expect(subject.moveFolder$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveFolderSuccess({movedFolder: returnedFolder}),
+          a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
     });
 
@@ -937,6 +938,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveFolder({
           folderId: 'id',
+          folderName: 'name',
           destinationFolderId: 'folderId',
         }),
       });

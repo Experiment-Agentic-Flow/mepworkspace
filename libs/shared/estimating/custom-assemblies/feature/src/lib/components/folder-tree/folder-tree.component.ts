@@ -9,7 +9,7 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -87,14 +87,14 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         filter((selectedFolder) => Boolean(selectedFolder))
       )
       .subscribe((selectedFolder) => {
-        this.selectedFolderId = selectedFolder?.id;
+        this.selectedFolderId = selectedFolder.id;
       });
     this.assembliesFacade.selectedAssembly$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((selectedAssembly) => Boolean(selectedAssembly))
       )
-      .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly?.id));
+      .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
   }
 
   ngAfterViewInit() {
@@ -257,7 +257,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       ?.data as AssemblyFolder;
 
     if (e.itemData.id === this.selectedAssemblyId) {
-      if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(e.itemData)) {
+      if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId) {
         e.cancel = true;
         return;
       }
@@ -265,11 +265,18 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (e.itemData.id === this.selectedFolderId) {
-      if ((Boolean(destinationFolder) && destinationFolder.id === e.itemData.id) || !Boolean(e.itemData)) {
+      if (
+        (Boolean(destinationFolder) && destinationFolder.id === e.itemData.id) ||
+        (Boolean(destinationFolder) && destinationFolder.id === e.itemData.parentId && e.toIndex !== 0)
+      ) {
         e.cancel = true;
         return;
       }
       if (!e.dropInsideItem) {
+        if (e.toIndex >= this.treeList.instance.getVisibleRows().length) {
+          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
+          return;
+        }
         if (destinationFolder.parentId === this.rootValue) {
           this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
           return;

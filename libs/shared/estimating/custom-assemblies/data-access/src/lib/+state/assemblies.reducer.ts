@@ -105,7 +105,9 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.moveFolderSuccess, (state, action) => {
     const updatedFolders = state.folders.map((folder) =>
-      folder.id === action.movedFolder.id ? { ...folder, parentId: action.movedFolder.parentId } : folder
+      folder.id === action.movedFolder.id
+        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
+        : folder
     );
     return {
       ...state,
