@@ -4527,7 +4527,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'changeDrawing');
 
       component.onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
         data,
       } as CanvasCallback);
 
