@@ -414,6 +414,43 @@ describe('ToolbarComponent', () => {
 
         expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith(mockActiveTool);
       });
+
+      it('should blur tool button', () => {
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          state: false, // gets toggled to true
+          name: 'name',
+          cssIcon: 'css',
+          id: 'aaa',
+        };
+        const toolButton = { blur() {} } as HTMLElement;
+        spyOn(document, 'getElementById').and.returnValue(toolButton);
+        spyOn(toolButton, 'blur');
+
+        component.activateTool(mockCommand);
+
+        expect(toolButton.blur).toHaveBeenCalled();
+      });
+
+      it('should not blur tool button because tool button does not exist', () => {
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          state: false, // gets toggled to true
+          name: 'name',
+          cssIcon: 'css',
+          id: 'aaa',
+        };
+
+        const toolButton = { blur() {} } as HTMLElement;
+        spyOn(document, 'getElementById').and.returnValue(undefined);
+        spyOn(toolButton, 'blur');
+
+        component.activateTool(mockCommand);
+
+        expect(toolButton.blur).not.toHaveBeenCalled();
+      });
     });
 
     describe('other tool', () => {
