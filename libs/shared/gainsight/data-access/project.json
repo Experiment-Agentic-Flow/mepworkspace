@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/shared/gainsight/data-access",
   "sourceRoot": "libs/shared/gainsight/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/gainsight/data-access/**/*.ts",
-          "libs/shared/gainsight/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/gainsight/data-access/**/*.ts", "libs/shared/gainsight/data-access/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/shared/gainsight/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/gainsight/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-gainsight-data-access"
-      ]
+      "outputs": ["testreports/shared-gainsight-data-access"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }
