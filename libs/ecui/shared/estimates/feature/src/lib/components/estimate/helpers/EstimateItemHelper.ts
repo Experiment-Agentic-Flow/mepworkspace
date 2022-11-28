@@ -92,6 +92,8 @@ export class EstimateItemHelper {
         estimateFooterItem.description = `(${EstimateItemHelper.endAssembly}: ${header.description})`;
         estimateFooterItem.parentItemId = header.id;
         estimateFooterItem.assemblyHeaderId = header.assemblyHeaderId;
+        estimateFooterItem.afterIdsLoaded();
+
         return estimateFooterItem;
     }
 }

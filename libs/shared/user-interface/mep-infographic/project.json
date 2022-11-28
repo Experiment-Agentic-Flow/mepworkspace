@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-infographic",
   "sourceRoot": "libs/shared/user-interface/mep-infographic/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-user-interface-mep-infographic"
-      ]
+      "outputs": ["testreports/shared-user-interface-mep-infographic"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }
