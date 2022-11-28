@@ -104,9 +104,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
           takeoffVariable.linked = canvasLink.annotationId != null;
 
-          let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
-          let annotationValue = this.getAnnotationValue(variableUnitTypeName);
-          takeoffVariable.textInputLogic.setValueDirect(annotationValue);
+          if (this.selectedAnnotationGroup.id === canvasLink.annotationId) {
+            let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
+            let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+            takeoffVariable.textInputLogic.setValueDirect(annotationValue);
+          }
         } 
       });
       this.variablesList.push(takeoffVariable);
