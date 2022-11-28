@@ -1,14 +1,18 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-//import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
+import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    SharedContentSearchFeatureModule
+  ],
   declarations: [
-    //HvacTakeoffComponent
+    HvacTakeoffComponent
   ],
   exports: [
-    //HvacTakeoffComponent
+    HvacTakeoffComponent
   ],
 })
 export class HcuiTakeoffHvacFeatureModule {}
