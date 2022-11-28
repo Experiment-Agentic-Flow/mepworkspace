@@ -101,7 +101,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
       Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
         if (variable.name == key) {
-          takeoffVariable.linked = this.takeoffCalculatorEstimateItem.canvasLinks[key].annotationId != null;
+          let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
+          takeoffVariable.linked = canvasLink.annotationId != null;
+
+          let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
+          let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+          takeoffVariable.textInputLogic.setValueDirect(annotationValue);
         } 
       });
       this.variablesList.push(takeoffVariable);
@@ -237,9 +242,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         );
       }
 
-      if (this.variablesList) {
-        this.updateLinkedVariableValues(annotationsSaved.annotationGroupIds[0]);
-      }
+      // if (this.variablesList) {
+      //   this.updateLinkedVariableValues(annotationsSaved.annotationGroupIds[0]);
+      // }
     });
 
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
@@ -639,27 +644,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
       if (!variable.linked) {
-        let variableUnitTypeName: string;
-        const variableUnit = this.allUnits.find(
-          (unit) =>
-            unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
-            unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
-            Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
-        );
-
-        if (variableUnit) {
-          const variableUnitTypeId = variableUnit.unitTypeId;
-          variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
-        }
-
-        if (variable.variable.name == 'Number') {
-          variableUnitTypeName = 'Count';
-        }
+        let variableUnitTypeName: string = this.getVariableUnitTypeName(variable);
 
         let annotationValue = this.getAnnotationValue(variableUnitTypeName);
 
         if (annotationValue) {
           variable.textInputLogic.setValueDirect(annotationValue);
+
+          if(variable.textInputLogic.hasError) {
+            return;
+          }
+
           variable.linked = true;
           variable.annotationId = this.selectedAnnotationGroup.id;
           variable.drawingId = this.selectedAnnotationGroup.drawingId;
@@ -667,8 +662,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
             this.selectedAnnotationGroup.id,
             this.takeoffCalculatorEstimateItem.id
           );
-          this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-          this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+          // this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
+          // this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
+
+          // to calculate quantity result
+          this.onChangeVariableValue(variable);
+
           if (this.itemPickerVisible) {
             this.onVariableLink.emit();
           }
@@ -697,6 +696,29 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
   }
 
+  private getVariableUnitTypeName(variable: TakeoffVariable): string {
+    let variableUnitTypeName: string;
+    const variableUnit = this.allUnits.find(
+      (unit) => unit.code.toLowerCase() === variable.variable.unit.toLowerCase() ||
+        unit.code.toLowerCase() === variable.variable.name.toLowerCase() ||
+        Unit.parseAliasCodes(unit.aliasCodes).includes(variable.variable.unit.toLowerCase())
+    );
+
+    if (variableUnit) {
+      const variableUnitTypeId = variableUnit.unitTypeId;
+      variableUnitTypeName = this.allUnitTypes.find((type) => type.id === variableUnitTypeId).typeName;
+    }
+
+    if (variable.variable.name == 'Number') {
+      variableUnitTypeName = 'Count';
+    }
+
+    if (!variable.variable.name) {
+      variable.variable.name = variableUnitTypeName;
+    }
+    return variableUnitTypeName;
+  }
+
   /**
    * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
    */
@@ -709,14 +731,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
   }
 
-  updateLinkedVariableValues(annotationGroupId: string) {
-    this.variablesList.forEach((variable) => {
-      if (variable.annotationId === annotationGroupId && variable.linked) {
-        // to calculate quantity result
-        this.onChangeVariableValue(variable);
-      }
-    });
-  }
+  // updateLinkedVariableValues(annotationGroupId: string) {
+  //   this.variablesList.forEach((variable) => {
+  //     if (variable.annotationId === annotationGroupId && variable.linked) {
+  //       variable.textInputLogic.value;
+  //     }
+  //   });
+  // }
 
   getAnnotationValue(variableUnitTypeName: string): number {
     if (variableUnitTypeName === 'Length') {
