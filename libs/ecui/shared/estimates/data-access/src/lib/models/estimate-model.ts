@@ -310,6 +310,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     // set remaining fields that did not come from costLibrary
     estimateItem.costLibraryId = this.costLibraryId;
     estimateItem.createdOn = createdDate;
+
+    estimateItem.afterIdsLoaded();
   }
 
 

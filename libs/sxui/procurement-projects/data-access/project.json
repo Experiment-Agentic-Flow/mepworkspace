@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/sxui/procurement-projects/data-access",
   "sourceRoot": "libs/sxui/procurement-projects/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/sxui/procurement-projects/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/procurement-projects/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/sxui-procurement-projects-data-access"
-      ]
+      "outputs": ["testreports/sxui-procurement-projects-data-access"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:sxui",
-    "type:data-access"
-  ]
+  "tags": ["scope:sxui", "type:data-access"]
 }

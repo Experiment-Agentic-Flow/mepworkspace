@@ -1157,7 +1157,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
         break;
       }
-      case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
+      case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
         break;
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
