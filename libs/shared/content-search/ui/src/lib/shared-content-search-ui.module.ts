@@ -18,6 +18,8 @@ import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
 import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
+import { AppliedResultFilterComponent } from './default-components/applied-result-filter/applied-result-filter.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 @NgModule({
   imports: [
@@ -33,6 +35,7 @@ import { ResultFilterItemComponent } from './default-components/result-filter/re
     NgSelectModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepChipsModule,
   ],
   exports: [
     SearchBarComponent,
@@ -44,6 +47,7 @@ import { ResultFilterItemComponent } from './default-components/result-filter/re
     ContentHostDirective,
     ResultFilterComponent,
     ResultFilterItemComponent,
+    AppliedResultFilterComponent,
   ],
   declarations: [
     SearchBarComponent,
@@ -55,6 +59,7 @@ import { ResultFilterItemComponent } from './default-components/result-filter/re
     ContentHostDirective,
     ResultFilterComponent,
     ResultFilterItemComponent,
+    AppliedResultFilterComponent,
   ],
 })
 export class SharedContentSearchUiModule {}

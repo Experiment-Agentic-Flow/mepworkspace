@@ -1,0 +1,77 @@
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { ComponentCreatorService } from '../../../services/component-creator.service';
+import { ContentPanelBase } from '../content-panel-base.component';
+import { ContentPanelComponentKey } from '../content-panel-component-keys';
+
+@Component({
+  selector: 'mep-content-search-applied-result-filter-panel',
+  templateUrl: './applied-result-filter-panel.component.html',
+  styleUrls: ['./applied-result-filter-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppliedResultFilterPanelComponent
+  extends ContentPanelBase<IAppliedResultFilterPanelComponent>
+  implements OnInit, OnDestroy
+{
+  private readonly unsubscribe = new Subject<void>();
+
+  constructor(
+    private searchProviderFacade: SearchProviderFacade,
+    private resultFilterFacade: ResultFilterFacade,
+    componentCreatorService: ComponentCreatorService
+  ) {
+    super(componentCreatorService);
+  }
+
+  get contentComponentKey(): ContentPanelComponentKey {
+    return ContentPanelComponentKey.appliedResultFilter;
+  }
+
+  ngOnInit() {
+    this.searchProviderFacade.selectedSearchProvider$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        map((provider) => provider.id)
+      )
+      .subscribe((providerId) => {
+        this.loadComponent(providerId);
+      });
+  }
+
+  bindComponentInputs = (component: IAppliedResultFilterPanelComponent) => {
+    this.resultFilterFacade.selectedFilterCategories$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedFilterCategories) => {
+        const appliedResultFilters: Array<AppliedResultFilter> = [];
+
+        let index = 0;
+        selectedFilterCategories.forEach((selectedFilterCategory) => {
+          const filters = selectedFilterCategory.filterItems.map(
+            (filterItem) =>
+              ({
+                filterId: `${++index}`,
+                filterCategory: selectedFilterCategory.filterKey,
+                filterValue: filterItem,
+              } as AppliedResultFilter)
+          );
+          appliedResultFilters.push(...filters);
+        });
+
+        component.appliedResultFilters = appliedResultFilters.sort((filter1, filter2) =>
+          filter1.filterValue.localeCompare(filter2.filterValue)
+        );
+      });
+  };
+
+  bindComponentOutputs = (component: IAppliedResultFilterPanelComponent) => {};
+
+  componentBeforeInit() {}
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+  }
+}
