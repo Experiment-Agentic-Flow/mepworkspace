@@ -89,30 +89,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   get formControls(): { [key: string]: AbstractControl } {
     return this.updateAnnotationStyleForm.controls;
   }
-  get pointSize() {
-    return this.updateAnnotationStyleForm.get('pointSize');
-  }
-  get pointLabel() {
-    return this.updateAnnotationStyleForm.get('pointLabel');
-  }
-  get linePattern(): AbstractControl {
-    return this.updateAnnotationStyleForm.get('linePattern');
-  }
-  get strokeWidth() {
-    return this.updateAnnotationStyleForm.get('strokeWidth');
-  }
-  get transparency() {
-    return this.updateAnnotationStyleForm.get('transparency');
-  }
-  get fontFamilyControl() {
-    return this.updateAnnotationStyleForm.get('fontFamily');
-  }
-  get fontSizeControl() {
-    return this.updateAnnotationStyleForm.get('fontSize');
-  }
-  get fontWeightControl() {
-    return this.updateAnnotationStyleForm.get('fontWeight');
-  }
 
   canApplyPointSize$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
     filter(([annotationGroupType, selectedAnnotations]) => {
@@ -290,12 +266,12 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   ngOnInit(): void {
     this.updateAnnotationStyleForm = new FormGroup({
-      pointSize: new FormControl({ value: 0, disabled: false }, [
+      radius: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
         Validators.min(1),
         Validators.max(200),
       ]),
-      pointLabel: new FormControl({ value: '', disabled: false }),
+      pointText: new FormControl({ value: '', disabled: false }),
       linePattern: new FormControl({ value: this.linePatterns[0].name, disabled: false }, [Validators.required]),
       strokeWidth: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
@@ -328,14 +304,14 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
           this.updateAnnotationStyleForm.setValue(
             {
-              pointSize: [selectedAnnotation.radius ? selectedAnnotation.radius : 0],
-              pointLabel: [selectedAnnotation.pointText],
+              radius: selectedAnnotation.radius ? selectedAnnotation.radius : null,
+              pointText: selectedAnnotation.pointText || null,
               linePattern: this.linePatterns[linePatternIndex].name,
-              strokeWidth: [selectedAnnotation.strokeWidth],
-              transparency: [this.opacityToTransparency(selectedAnnotation.opacity)],
-              fontFamily: selectedAnnotation.fontFamily,
-              fontSize: selectedAnnotation.fontSize,
-              fontWeight: selectedAnnotation.fontWeight,
+              strokeWidth: selectedAnnotation.strokeWidth,
+              transparency: this.opacityToTransparency(selectedAnnotation.opacity),
+              fontFamily: selectedAnnotation.fontFamily || null,
+              fontSize: selectedAnnotation.fontSize || null,
+              fontWeight: selectedAnnotation.fontWeight || null,
             },
             { emitEvent: false }
           );
@@ -345,181 +321,40 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
-    this.pointSize.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        map((radius: number) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            radius,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-
-        if (this.formControls.pointSize.errors) {
-          return;
-        }
-
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
-
-    this.linePattern.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        map((linePatternType: LinePatternType) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            linePattern: linePatternMap[linePatternType],
-            baseStrokeDashArray: linePatternMap[linePatternType].strokeDashArray,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-
-        if (this.formControls.linePattern.errors) {
-          return;
-        }
-
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
-
-    this.strokeWidth.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        map((strokeWidth: number) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            strokeWidth,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-
-        if (this.formControls.strokeWidth.errors) {
-          return;
-        }
-
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
-
-    this.transparency.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        map((transparency: number) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            opacity: transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-
-        if (this.formControls.transparency.errors) {
-          return;
-        }
-
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
-
-    this.pointLabel.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        map((pointLabel: string) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            pointText: pointLabel,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-
-        if (this.formControls.pointLabel.errors) {
-          return;
-        }
-
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
-
-    this.fontFamilyControl.valueChanges
+    this.updateAnnotationStyleForm.valueChanges
       .pipe(
         distinctUntilChanged(),
         filter(() => {
-          return !Boolean(this.fontFamilyControl.errors);
+          return !Boolean(this.updateAnnotationStyleForm.errors);
         }),
-        map((fontFamily: string) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            fontFamily: fontFamily,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
+        map((values) => {
+          const newValues = { ...values };
 
-    this.fontSizeControl.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        filter(() => {
-          return !Boolean(this.fontSizeControl.errors);
-        }),
-        map((fontSize: string) => {
-          const props: AnnotationPropertiesToUpdate = {
-            groupId: this.groupId,
-            selectedAnnotationIds: [...this.selectedAnnotationIds],
-            fontSize: fontSize,
-          };
-          return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
-      )
-      .subscribe((props) => {
-        this.submitted = true;
-        this.annotationsFacade.updateAnnotationProperties(props);
-      });
+          Object.keys(newValues).forEach((key: string) => {
+            if (newValues[key] === null || newValues[key] === undefined) {
+              delete newValues[key];
+            }
+          });
 
-    this.fontWeightControl.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        filter(() => {
-          return !Boolean(this.fontWeightControl.errors);
-        }),
-        map((fontWeight: string) => {
+          if (newValues.linePattern > -1) {
+            const linePatternType = newValues.linePattern;
+            newValues.linePattern = linePatternMap[linePatternType];
+            newValues.baseStrokeDashArray = linePatternMap[linePatternType].strokeDashArray;
+          } else {
+            delete newValues.linePattern;
+          }
+
+          if (newValues.transparency > -1) {
+            newValues.opacity =
+              newValues.transparency <= 100 && newValues.transparency >= 0 ? (100 - newValues.transparency) / 100 : 1;
+
+            delete newValues.transparency;
+          }
+
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
-            fontWeight: fontWeight,
+            ...newValues,
           };
           return props;
         }),
