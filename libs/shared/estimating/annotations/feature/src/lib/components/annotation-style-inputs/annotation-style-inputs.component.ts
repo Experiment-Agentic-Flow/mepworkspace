@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -68,6 +68,11 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     },
   ];
 
+  readonly fontWeightList: { value: string; label: string }[] = [
+    { value: 'normal', label: 'Regular' },
+    { value: 'bold', label: 'Bold' },
+  ];
+
   allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
   selectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = null;
 
@@ -98,6 +103,15 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   }
   get transparency() {
     return this.updateAnnotationStyleForm.get('transparency');
+  }
+  get fontFamilyControl() {
+    return this.updateAnnotationStyleForm.get('fontFamily');
+  }
+  get fontSizeControl() {
+    return this.updateAnnotationStyleForm.get('fontSize');
+  }
+  get fontWeightControl() {
+    return this.updateAnnotationStyleForm.get('fontWeight');
   }
 
   canApplyPointSize$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
@@ -138,6 +152,24 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         GROUP_TYPE.arrow,
         GROUP_TYPE.dimensionLine,
       ].includes(groupType);
+    })
+  );
+
+  canApplyFontFamily$ = this.annotationsFacade.annotationGroupType$.pipe(
+    map((groupType) => {
+      return [GROUP_TYPE.stickyNote].includes(groupType);
+    })
+  );
+
+  canApplyFontSize$ = this.annotationsFacade.annotationGroupType$.pipe(
+    map((groupType) => {
+      return [GROUP_TYPE.stickyNote].includes(groupType);
+    })
+  );
+
+  canApplyFontWeight$ = this.annotationsFacade.annotationGroupType$.pipe(
+    map((groupType) => {
+      return [GROUP_TYPE.stickyNote].includes(groupType);
     })
   );
 
@@ -235,7 +267,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    public formBuilder: FormBuilder,
     private transLoco: TranslocoService,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
@@ -272,6 +303,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         Validators.max(50),
       ]),
       transparency: new FormControl({ value: 0, disabled: false }),
+      fontFamily: new FormControl('', [Validators.required]),
+      fontSize: new FormControl('', [Validators.required]),
+      fontWeight: new FormControl('', [Validators.required]),
     });
 
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
@@ -299,6 +333,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
               linePattern: this.linePatterns[linePatternIndex].name,
               strokeWidth: [selectedAnnotation.strokeWidth],
               transparency: [this.opacityToTransparency(selectedAnnotation.opacity)],
+              fontFamily: selectedAnnotation.fontFamily,
+              fontSize: selectedAnnotation.fontSize,
+              fontWeight: selectedAnnotation.fontWeight,
             },
             { emitEvent: false }
           );
@@ -425,6 +462,72 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           return;
         }
 
+        this.annotationsFacade.updateAnnotationProperties(props);
+      });
+
+    this.fontFamilyControl.valueChanges
+      .pipe(
+        distinctUntilChanged(),
+        filter(() => {
+          return !Boolean(this.fontFamilyControl.errors);
+        }),
+        map((fontFamily: string) => {
+          const props: AnnotationPropertiesToUpdate = {
+            groupId: this.groupId,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
+            fontFamily: fontFamily,
+          };
+          return props;
+        }),
+        takeUntil(this.unsubscribe$),
+        debounceTime(1000)
+      )
+      .subscribe((props) => {
+        this.submitted = true;
+        this.annotationsFacade.updateAnnotationProperties(props);
+      });
+
+    this.fontSizeControl.valueChanges
+      .pipe(
+        distinctUntilChanged(),
+        filter(() => {
+          return !Boolean(this.fontSizeControl.errors);
+        }),
+        map((fontSize: string) => {
+          const props: AnnotationPropertiesToUpdate = {
+            groupId: this.groupId,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
+            fontSize: fontSize,
+          };
+          return props;
+        }),
+        takeUntil(this.unsubscribe$),
+        debounceTime(1000)
+      )
+      .subscribe((props) => {
+        this.submitted = true;
+        this.annotationsFacade.updateAnnotationProperties(props);
+      });
+
+    this.fontWeightControl.valueChanges
+      .pipe(
+        distinctUntilChanged(),
+        filter(() => {
+          return !Boolean(this.fontWeightControl.errors);
+        }),
+        map((fontWeight: string) => {
+          const props: AnnotationPropertiesToUpdate = {
+            groupId: this.groupId,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
+            fontWeight: fontWeight,
+          };
+          return props;
+        }),
+        takeUntil(this.unsubscribe$),
+        debounceTime(1000)
+      )
+      .subscribe((props) => {
+        this.submitted = true;
         this.annotationsFacade.updateAnnotationProperties(props);
       });
   }

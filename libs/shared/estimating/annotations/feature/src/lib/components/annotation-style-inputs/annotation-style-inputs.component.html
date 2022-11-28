@@ -58,27 +58,46 @@
 
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
-      <input
-        id="point-size-input"
-        type="number"
-        class="theme-input"
-        formControlName="pointSize"
-        placeholder=""
-        min="1"
-        max="200"
-        onkeydown="return event.keyCode !== 190"
-      />
+      <input id="point-size-input" type="number" class="theme-input" formControlName="pointSize" placeholder="" min="1"
+        max="200" onkeydown="return event.keyCode !== 190" />
       <label class="theme-input-error-message" *ngIf="this.formControls.pointSize.errors?.required">
         {{ t('pointSizeRequired') }}
       </label>
-      <label
-        class="theme-input-error-message"
-        *ngIf="this.formControls.pointSize.errors?.min || this.formControls.pointSize.errors?.max"
-      >
+      <label class="theme-input-error-message"
+        *ngIf="this.formControls.pointSize.errors?.min || this.formControls.pointSize.errors?.max">
         {{ t('pointSizeValidation') }}
       </label>
     </div>
   </div>
+
+  <div class="properties-container" *ngIf="canApplyFontFamily$ | async">
+    <div class="form-group">
+      <label class="theme-input-label">Font Style - Todo</label>
+      <dx-select-box 
+        [items]="['Arial','Comic Sans','Courier','Courier New','Georgia','Helvetica','Impact','Monaco',
+        'Myriad Pro','Optima','Times New Roman','Verdana','Wingdings']" 
+        formControlName="fontFamily">
+      </dx-select-box>
+    </div>
+  </div>
+  <div class="properties-container" *ngIf="(canApplyFontSize$ | async) || (canApplyFontWeight| async)">
+    <div class="form-group" *ngIf="canApplyFontSize$ | async">
+      <label class="theme-input-label">Font Size - Todo</label>
+      <dx-select-box 
+        [items]="['12', '14', '16', '18', '20', '24', '32']"  
+        formControlName="fontSize">
+      </dx-select-box>
+    </div>
+    <div class="form-group" *ngIf="canApplyFontWeight$ | async">
+      <label class="theme-input-label">Font Weight - Todo</label>
+      <dx-select-box 
+        [items]="fontWeightList"  
+        formControlName="fontWeight"
+        displayExpr="label" valueExpr="value">
+      </dx-select-box>
+    </div>
+  </div>
+
   <div class="properties-container" *ngIf="canApplyPointLabel$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('pointText') }}</label>
@@ -95,24 +114,14 @@
   <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ getWidthLabel$ | async }}</label>
-      <input
-        type="number"
-        class="theme-input"
-        placeholder=""
-        formControlName="strokeWidth"
-        min="1"
-        max="50"
-        onkeydown="return event.keyCode !== 190"
-      />
+      <input type="number" class="theme-input" placeholder="" formControlName="strokeWidth" min="1" max="50"
+        onkeydown="return event.keyCode !== 190" />
       <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required">
         {{ getStrokeWidthRequiredMessage$ | async }}
       </label>
-      <label
-        class="theme-input-error-message"
-        *ngIf="
+      <label class="theme-input-error-message" *ngIf="
           (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
-        "
-      >
+        ">
         {{ getStrokeWidthValidationMessage$ | async }}
       </label>
     </div>
