@@ -23,7 +23,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   selectedAnnotationIds: string[];
   groupId: string;
   currentLinePattern: any;
-  submitted = false;
 
   private defaultPointStyles = [
     {
@@ -362,7 +361,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         debounceTime(1000)
       )
       .subscribe((props) => {
-        this.submitted = true;
         this.annotationsFacade.updateAnnotationProperties(props);
       });
   }
