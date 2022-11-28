@@ -8,7 +8,7 @@ export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 export interface LabEqDbsState {
   laborDatabases: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
   loadedLaborDatabases: boolean; // has the LabEqDbs list been loaded
-  errorOnLaborDatabases?: any; // last known error (if any)
+  databaseError?: any; // last known error (if any)
   selectedDbId: string;
   createdDb?: LabEqDbDto;
   createdDbId?: string | number;
@@ -32,7 +32,7 @@ export interface LabEqDbsPartialState {
 export const initialLabEqDbState: LabEqDbsState = {
   laborDatabases: [],
   loadedLaborDatabases: false,
-  errorOnLaborDatabases: undefined,
+  databaseError: undefined,
   selectedDbId: undefined,
   createdDbId: undefined,
   createdDb: undefined,
@@ -51,6 +51,7 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LoadLabEqDbs, (state: LabEqDbsState, action) => ({
     ...state,
     loadedLaborDatabases: false,
+    databaseError: null,
   })),
 
   on(LabEqActions.LabEqDbsLoaded, (state: LabEqDbsState, action) => ({
@@ -62,8 +63,8 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LabEqDbsLoadError, (state: LabEqDbsState, action) => ({
     ...state,
     laborDatabases: [],
-    errorOnLaborDatabases: action.error,
-    loadedLaborDatabases: true,
+    databaseError: action.error,
+    loadedLaborDatabases: false,
   })),
 
   on(LabEqActions.LabEqDbCreated, (state: LabEqDbsState, action) => ({

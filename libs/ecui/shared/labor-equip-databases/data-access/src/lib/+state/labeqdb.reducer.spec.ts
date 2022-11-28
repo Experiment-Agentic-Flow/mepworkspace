@@ -36,15 +36,15 @@ describe('LabEqDbs Reducer', () => {
       const state = {
         laborDatabases: LabEqDbss,
         loadedLaborDatabases: true,
-        errorOnLaborDatabases: undefined
+        databaseError: undefined
       };
 
       const action = LabEqActions.LabEqDbsLoadError({ error: "load error" });
       const result: LabEqDbsState = reducer(<any>state, action);
 
-      expect(result.loadedLaborDatabases).toBe(true);
+      expect(result.loadedLaborDatabases).toBe(false);
       expect(result.laborDatabases.length).toBe(0);
-      expect(result.errorOnLaborDatabases).toEqual("load error");
+      expect(result.databaseError).toEqual("load error");
     });
 
 

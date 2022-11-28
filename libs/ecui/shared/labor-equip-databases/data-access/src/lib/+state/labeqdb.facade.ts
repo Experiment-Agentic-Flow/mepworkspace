@@ -10,9 +10,9 @@ import * as LabEqActions from './labeqdb.actions';
 
 @Injectable()
 export class LabEqDbsFacade {
-  loaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
-  allLabEqDbs$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
-  error$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
+  databasesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
+  databases$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
+  databaseError$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
   selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
 
   getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDb));

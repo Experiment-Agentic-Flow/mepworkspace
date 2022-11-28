@@ -42,7 +42,7 @@ describe('LabEqDbs Selectors', () => {
           )
         ],
         selectedDbId: 'PRODUCT-BBB',        
-        errorOnLaborDatabases: ERROR_MSG,
+        databaseError: ERROR_MSG,
         loadedLaborDatabases: true,
         createdDb: undefined,
         createdDbId: undefined,
