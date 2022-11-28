@@ -4,6 +4,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -359,7 +360,7 @@ export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Ali
 
 export const getMeasurementReportData = createAction(
   '[Annotations] Measurement Report Data',
-  (estimateId: string, estimateName: string, allDrawingsIds: string[]) => ({ estimateId, estimateName, allDrawingsIds })
+  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({ measurementReportRequestObject, estimateName })
 );
 
 export const getMeasurementReportDataSuccess = createAction(
