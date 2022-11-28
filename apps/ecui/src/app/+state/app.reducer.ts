@@ -15,6 +15,7 @@ import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { UNITS_FEATURE_KEY } from '@hcworkspace/ecui/shared/units/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LABEQDBS_FEATURE_KEY } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -74,7 +75,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       ESTIMATEITEMS_FEATURE_KEY,
       UNITS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY
+      ANNOTATIONS_FEATURE_KEY,
+      LABEQDBS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

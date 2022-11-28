@@ -5,7 +5,7 @@ import { LABEQDBS_FEATURE_KEY, LabEqDbsState } from './labeqdb.reducer';
 const getLabEqDbsState = createFeatureSelector<LabEqDbsState>(LABEQDBS_FEATURE_KEY);
 
 const getLaborDatabasesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedLaborDatabases);
-const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnLaborDatabases);
+const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.databaseError);
 const getUpdatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedDb);
 const getUpdateDbError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
 const getCreatedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDbId);

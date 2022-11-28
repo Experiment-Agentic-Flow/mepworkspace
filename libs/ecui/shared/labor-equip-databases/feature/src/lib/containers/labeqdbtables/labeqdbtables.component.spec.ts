@@ -101,17 +101,17 @@ describe(LabEqDbTablesComponent.name, () => {
       duplicateLabEqTrade: () => {},
       restoreLabEqTrade: () => {},
       clearDuplicatedLabEqTrade: () => {},
-      clearCreatedLabEqTrade: () => {}
+      clearCreatedLabEqTrade: () => {}      
     };
 
     const labEqDbsFacadeStub = <any>{
-      get allLabEqDbs$() {
+      get laborDatabases$() {
         return of([]);
       },
-      get loaded$() {
+      get loadedLaborDatabases$() {
         return of(true);
       },
-      get error$() {
+      get databaseError$() {
         return of({});
       },
       get restoredLabEqDb$() {
@@ -151,7 +151,8 @@ describe(LabEqDbTablesComponent.name, () => {
       duplicateLabEqDb: () => {},
       restoreLabEqDb: () => {},
       clearDuplicatedLabEqDb: () => {},
-      clearCreatedLabEqDb: () => {}
+      clearCreatedLabEqDb: () => {},
+      setSelectedDbId: () => {},
     };
 
     const snackBarServiceStub = <any>{

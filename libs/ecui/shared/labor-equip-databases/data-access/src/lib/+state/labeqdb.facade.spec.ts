@@ -70,16 +70,16 @@ describe('LabEqDbsFacade', () => {
      * Use `LabEqDbsLoaded` to manually submit list for state management
      */
     it('allLabEqDbs$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allLabEqDbs$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.databases$);
+      let isLoaded = await readFirst(facade.databasesLoaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       store.dispatch(LabEqActions.LabEqDbsLoaded({ payload: [createLabEqDb('AAA'), createLabEqDb('BBB')] }));
 
-      list = await readFirst(facade.allLabEqDbs$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.databases$);
+      isLoaded = await readFirst(facade.databasesLoaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);

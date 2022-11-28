@@ -149,7 +149,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     //   }
     // });
 
-    this.labEqDbsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+    this.labEqDbsFacade.databaseError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.labEqDbItemCreationFailure(TableId.databases, error);
       }
@@ -237,31 +237,32 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   init(databaseId: string) {
     const databaseTable = this.getTable(TableId.databases);
-    databaseTable.isLoading = true;
+    if (databaseTable) {
+      databaseTable.isLoading = true;
 
-    //load db detail based on the selected db key
+      //load db detail based on the selected db key
+      this.labEqDbsFacade.databases$.pipe(takeUntil(this.unsubscribe)).subscribe((allLabEqDbs) => {
+        databaseTable.items.clear();
+        allLabEqDbs.forEach(labEqDbDto => {
+          let newLabEqItem = new LabEqItemRow(TableId.databases, labEqDbDto);
+          databaseTable.items.push(newLabEqItem);
+        });
 
-    this.labEqDbsFacade.allLabEqDbs$.pipe(takeUntil(this.unsubscribe)).subscribe((allLabEqDbs) => {
-      databaseTable.items.clear();
-      allLabEqDbs.forEach(labEqDbDto => {
-        let newLabEqItem = new LabEqItemRow(TableId.databases, labEqDbDto);
-        databaseTable.items.push(newLabEqItem);
+        let labEqDbDto = allLabEqDbs.firstOrDefault(dto => dto.id == databaseId);
+        if (labEqDbDto) {
+          this.labEqDbDto = labEqDbDto;
+        } else {
+          this.isNewLabEqDb = true;
+          this.labEqDbDto.name = "";
+          this.labEqDbDto.type = this.labEqType;
+          this.labEqDbDto.id = databaseId;
+        }
+
+        this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
+        this.existingOtherLabEqDbNames = allLabEqDbs.filter(dto => dto.id !== databaseId).map(rec => rec.name ?? "");
+        databaseTable.isLoading = false;
       });
-
-      let labEqDbDto = allLabEqDbs.firstOrDefault(dto => dto.id == databaseId);
-      if (labEqDbDto) {
-        this.labEqDbDto = labEqDbDto;
-      } else {
-        this.isNewLabEqDb = true;
-        this.labEqDbDto.name = "";
-        this.labEqDbDto.type = this.labEqType;
-        this.labEqDbDto.id = databaseId;
-      }
-
-      this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
-      this.existingOtherLabEqDbNames = allLabEqDbs.filter(dto => dto.id !== databaseId).map(rec => rec.name ?? "");
-      databaseTable.isLoading = false;
-    });
+    }
 
     const tradesTable = this.getTable(TableId.trades);
     if (tradesTable) {
