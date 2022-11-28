@@ -39,11 +39,11 @@ describe('FeatureFlagGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('canActivate should activate if featureFlag is true', () => {
+  it('canActivate should activate if a featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: 'featureFlag' },
+        featureFlagGuard: { names: ['featureFlag'] },
       },
     };
     stateService.featureFlagData$ = of(<any>{
@@ -57,26 +57,27 @@ describe('FeatureFlagGuard', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('canActivate should not activate if featureFlag is false', () => {
+  it('canActivate should not activate if all featureFlags are false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: '' },
+        featureFlagGuard: { names: ['', 'featureFlag', 'featureFlag1'] },
       },
     };
     stateService.featureFlagData$ = of(<any>{
       featureFlag: false,
+      featureFlag1: false,
     });
     const expected$ = hot('d|', { d: 'TEST' });
     spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
     expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
-  it('canActivateChild should activate the route when featureFlag is true', () => {
+  it('canActivateChild should activate the route when a featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: 'TruEst_flagName', redirectTo: '', useDefaultRedirect: true },
+        featureFlagGuard: { names: ['TruEst_flagName'], redirectTo: '', useDefaultRedirect: true },
       },
     };
     stateService.featureFlagData$ = of(<any>{
@@ -90,15 +91,16 @@ describe('FeatureFlagGuard', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('canActivateChild should NOT activate the route when featureFlag is false', () => {
+  it('canActivateChild should NOT activate the route when all featureFlags are false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: '', redirectTo: 'estimates' },
+        featureFlagGuard: { names: ['', 'featureFlag', 'featureFlag1'] },
       },
     };
     stateService.featureFlagData$ = of(<any>{
       featureFlag: false,
+      featureFlag1: false,
     });
     const expected$ = hot('d|', { d: 'testData' });
 
@@ -107,14 +109,14 @@ describe('FeatureFlagGuard', () => {
   });
 
   describe('activateRoute()', () => {
-    it('should return true if feature flag value is true for provided flag name', () => {
+    it('should return true if a feature flag value is true for provided flag names', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureFlagData$ = of(<any>{ TruEst_Flag42: true });
 
       const nextData = <any>{
         data: {
           featureFlagGuard: {
-            name: 'TruEst_Flag42',
+            names: ['', 'TruEst_Flag42'],
             redirectTo: '',
             useDefaultRedirect: true,
           },
@@ -148,7 +150,7 @@ describe('FeatureFlagGuard', () => {
         const nextData = <any>{
           data: {
             featureFlagGuard: {
-              name: 'TruEst_Flag42',
+              names: ['TruEst_Flag42'],
               redirectTo: redirect,
               useDefaultRedirect: useDefaultRedirect,
             },
@@ -167,7 +169,7 @@ describe('FeatureFlagGuard', () => {
     [
       { projectsFlag: true, nextData: { data: undefined }, expected: 'projects' },
       { projectsFlag: true, nextData: { data: { featureFlagGuard: undefined } }, expected: 'projects' },
-      { projectsFlag: true, nextData: { data: { featureFlagGuard: { name: undefined } } }, expected: 'projects' },
+      { projectsFlag: true, nextData: { data: { featureFlagGuard: { names: undefined } } }, expected: 'projects' },
       {
         projectsFlag: true,
         nextData: { data: { featureFlagGuard: { useDefaultRedirect: undefined } } },

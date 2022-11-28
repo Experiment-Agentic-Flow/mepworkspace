@@ -235,7 +235,7 @@ const appRoutes: Routes = [
     resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { names: ['TruEst_Projects'], redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -258,7 +258,11 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: {
+        names: ['CX_Distributor_Management', 'CX_Distributor_Management_UK'],
+        redirectTo: '',
+        useDefaultRedirect: true,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
@@ -278,7 +282,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -290,7 +294,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -302,7 +306,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -430,7 +434,7 @@ const appRoutes: Routes = [
     data: {
       breadcrumb: { skip: true },
       context: 'TENANT',
-      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { names: ['TruEst_Hide_Systems'], redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSystems'],
