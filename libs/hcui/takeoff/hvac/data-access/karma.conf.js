@@ -5,12 +5,20 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('hcui/takeoff/hvac/data-access');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/hcui/takeoff/hvac/data-access'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 80,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };

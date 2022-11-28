@@ -1,7 +1,11 @@
 {
   "extends": "../../../../../tsconfig.base.json",
-  "files": [],
+  "compilerOptions": {
+    "types": ["jasmine"],
+    "target": "es2020"
+  },
   "include": [],
+  "files": [],
   "references": [
     {
       "path": "./tsconfig.lib.json"
@@ -9,20 +13,5 @@
     {
       "path": "./tsconfig.spec.json"
     }
-  ],
-  "compilerOptions": {
-    "target": "es2020",
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true
-  },
-  "angularCompilerOptions": {
-    "enableI18nLegacyMessageIdFormat": false,
-    "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true,
-    "strictTemplates": true
-  }
+  ]
 }
