@@ -116,12 +116,12 @@
       <label class="theme-input-label theme-input-required-asterisk">{{ getWidthLabel$ | async }}</label>
       <input type="number" class="theme-input" placeholder="" formControlName="strokeWidth" min="1" max="50"
         onkeydown="return event.keyCode !== 190" />
-      <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required">
+      <label class="theme-input-error-message" *ngIf="this.formControls.strokeWidth.errors?.required">
         {{ getStrokeWidthRequiredMessage$ | async }}
       </label>
-      <label class="theme-input-error-message" *ngIf="
-          (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
-        ">
+      <label class="theme-input-error-message"
+        *ngIf="(this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
+              ">
         {{ getStrokeWidthValidationMessage$ | async }}
       </label>
     </div>
