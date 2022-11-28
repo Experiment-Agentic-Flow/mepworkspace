@@ -1194,12 +1194,12 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
-    it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
+    it('should invoke the changeDrawing callback if drawingId does not match ActiveCanvas.drawingId', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
       const viewport = 'viewport';
       ActiveCanvas.drawingId = 'no match';
       const invocation = {
-        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
         type: 'notify' as const,
         data: 'drawingId',
       };
@@ -1208,14 +1208,13 @@ describe('CanvasManager', () => {
       canvasManager.setDrawingView('drawingId', viewport);
       canvasManager.loadedDrawingUrl$ = of('test2');
 
-      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(setViewSpy).not.toHaveBeenCalled();
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
-      expect(ActiveCanvas.relativePan).toHaveBeenCalled();
     });
   });
 
   describe('setView', () => {
-    it('should call setCanvasPanZoom and requestRenderAll for each canvas with viewport values', () => {
+    it('should call setPosition with viewport values', () => {
       const viewport = {
         tx: 1000,
         ty: 500,
@@ -1223,11 +1222,7 @@ describe('CanvasManager', () => {
       };
 
       canvasManager.setView(viewport);
-
-      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
-        expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(viewport.tx, viewport.ty, viewport.a);
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({scale: 80, x: 1000, y: 500});
     });
   });
 
@@ -1436,6 +1431,35 @@ describe('CanvasManager', () => {
       });
 
       canvasManager.setBackgroundImage('image-url', 0, undefined);
+    });
+
+    it('should call setView if nextView is not null', (done) => {
+      ActiveCanvas.drawingId = "firstDrawing";
+      const nextView = {a: 2.64, tx: 54, ty: 578};
+      canvasManager.setDrawingView("nextDrawing", nextView);
+      spyOn(canvasManager, 'setView');
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as fabric.Image;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+
+      (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+        expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
+        done();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
     });
 
     it('should not call fitToViewport id the background was already set', (done) => {
