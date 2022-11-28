@@ -85,10 +85,7 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   ngOnInit() {
     this.isAnnotationStarted$.next(this.isDrawingItems);
     this.setupGridOptions();
-    this.gridOptions.dataSource = new DataSource(<any>{
-      store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'id' }),
-      key: 'id',
-    });
+    this.loadAssemblyItemsGrid();
 
     if (this.userId) {
       this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
@@ -97,6 +94,14 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (
+      changes.assemblyItems?.currentValue &&
+      changes.assemblyItems?.previousValue &&
+      !this.areAssemblyItemsEqual(changes.assemblyItems.previousValue, changes.assemblyItems.currentValue)
+    ) {
+      this.loadAssemblyItemsGrid();
+    }
+
     if (changes.newAssemblyItem?.currentValue) {
       const store = this.mepGrid?.dxGrid?.instance.getDataSource().store();
       store?.push([{ type: 'insert', data: changes.newAssemblyItem.currentValue, index: 0 }]);
@@ -177,6 +182,23 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  areAssemblyItemsEqual(previousItems: EstimateLineItem[], currentItems: EstimateLineItem[]) {
+    const previousItemsIds = previousItems?.map((item) => item.id);
+    const currentItemsIds = currentItems?.map((item) => item.id);
+
+    return (
+      previousItemsIds.length === currentItemsIds.length &&
+      previousItemsIds.every((item, index) => item === currentItemsIds[index])
+    );
+  }
+
+  loadAssemblyItemsGrid() {
+    this.gridOptions.dataSource = new DataSource(<any>{
+      store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'id' }),
+      key: 'id',
+    });
   }
 
   private getGridColumns() {
