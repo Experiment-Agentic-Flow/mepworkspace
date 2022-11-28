@@ -1,15 +1,28 @@
 {
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/hvac/model/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/hvac/model/**/*.ts", "libs/hcui/takeoff/hvac/model/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/hcui/takeoff/hvac/model/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/hvac/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/hvac/model/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/hcui-takeoff-hvac-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
     }
   },
   "tags": ["scope:hcui", "type:model"]
