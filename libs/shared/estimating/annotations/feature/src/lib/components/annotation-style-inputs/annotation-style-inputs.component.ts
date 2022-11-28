@@ -325,7 +325,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       .pipe(
         distinctUntilChanged(),
         filter(() => {
-          return !Boolean(this.updateAnnotationStyleForm.errors);
+          return !Object.values(this.updateAnnotationStyleForm.controls).some((c) => c.dirty && c.invalid);
         }),
         map((values) => {
           const newValues = { ...values };
