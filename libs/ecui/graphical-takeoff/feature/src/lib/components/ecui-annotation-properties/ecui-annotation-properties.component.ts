@@ -63,7 +63,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   ) {}
 
   ngOnInit() {
-    this.annotationsFacade.selectedAnnotationGroup$.subscribe((annotationGroup) => {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
+      console.log('selectedAnnotationGroup$', annotationGroup);
       this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
@@ -174,6 +175,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   } 
 
   ngOnDestroy(): void {
+    this.annotationsFacade.clearSelectedAnnotationGroup();
     this.unsubscribe$.next();
   }
 
