@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/content/provider/topaz/discovery/model",
   "sourceRoot": "libs/shared/content/provider/topaz/discovery/model/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/content/provider/topaz/discovery/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/provider/topaz/discovery/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-provider-topaz-discovery-model"
-      ]
+      "outputs": ["testreports/shared-content-provider-topaz-discovery-model"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

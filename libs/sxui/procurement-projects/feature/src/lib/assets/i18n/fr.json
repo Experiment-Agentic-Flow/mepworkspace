@@ -67,6 +67,9 @@
           "noSupplierSet": "Tous les articles sélectionnés n'ont pas de fournisseur. Une commande ne peut pas être créée.",
           "someSupplierNotSet": "Vous avez sélectionné des articles qui n'ont pas de fournisseur. Ils ne feront pas partie d'une commande."
         }
+      },
+      "grouping": {
+        "noSupplier": "Aucun fournisseur"
       }
     }
   },

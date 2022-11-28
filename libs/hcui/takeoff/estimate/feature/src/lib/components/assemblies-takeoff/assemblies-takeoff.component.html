@@ -1,0 +1,25 @@
+<div class="px-0" id="assembliesTakeoffContainer" [style.height]="panelHeight">
+  <mep-content-search
+    id="assembliesSearch"
+    data-test="assemblies-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+
+  <mep-takeoff-add-assembly
+    *ngIf="(showAddTakeoffPanel$ | async) && (this.selectedLineItem$ | async)?.isAssembly"
+    id="takeoffAddAssembly"
+    [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
+    [annotationGroupId]="annotationGroupId"
+    [isOpen]="showAddTakeoffPanel$ | async"
+    [panelHeight]="'calc(100% - 86px)'"
+    [panelTopPosition]="'39px'"
+    [isQuantityReadOnly]="isQuantityReadOnly"
+    (componentReady)="onTakeoffItemComponentReady($event)"
+    (isOpenChange)="onTakeoffItemOpenChange($event)"
+    (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
+    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCancelled)="onTakeoffItemCancelled()"
+    (takeoffQuantitiesCleared)="onTakeoffItemQuantityCleared($event)"
+  ></mep-takeoff-add-assembly>
+</div>
