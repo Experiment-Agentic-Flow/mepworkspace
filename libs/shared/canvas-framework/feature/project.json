@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/canvas-framework/feature",
   "sourceRoot": "libs/shared/canvas-framework/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,18 +19,11 @@
         "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/canvas-framework/feature/karma.conf.js",
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "trimbleThemes/hcui"
-          ]
+          "includePaths": ["trimbleThemes/hcui"]
         }
       },
-      "outputs": [
-        "testreports/shared-canvas-framework-feature"
-      ]
+      "outputs": ["testreports/shared-canvas-framework-feature"]
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:feature"
-  ]
+  "tags": ["scope:shared", "type:feature"]
 }

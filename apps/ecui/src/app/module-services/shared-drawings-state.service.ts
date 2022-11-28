@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';

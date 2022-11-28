@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-slider-panel",
   "sourceRoot": "libs/shared/user-interface/mep-slider-panel/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/user-interface/mep-slider-panel/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-slider-panel/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-user-interface-mep-slider-panel"
-      ]
+      "outputs": ["testreports/shared-user-interface-mep-slider-panel"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:ui"
-  ]
+  "tags": ["scope:shared", "type:ui"]
 }

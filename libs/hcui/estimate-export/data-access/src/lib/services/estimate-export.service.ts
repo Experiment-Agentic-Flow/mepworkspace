@@ -20,7 +20,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../aplication-services/state.service';
 
 type fileSaverType = { saveAs: Function };
