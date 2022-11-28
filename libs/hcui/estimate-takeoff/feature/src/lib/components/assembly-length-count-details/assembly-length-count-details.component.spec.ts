@@ -544,6 +544,117 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).not.toHaveBeenCalled();
     });
+
+    it('should reload the grid store when assembly items have been changed', () => {
+      const oldAssemblyItems = [
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+        {
+          id: '2',
+          itemDescription: 'item-b',
+          assemblyItemQuantity: 20,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 3,
+        },
+      ];
+
+      const newAssemblyItems = [
+        {
+          id: '3',
+          itemDescription: 'item-c',
+          assemblyItemQuantity: 50,
+          measureType: ItemMeasureType.Count,
+          assemblyItemFrequency: 5,
+        },
+        {
+          id: '4',
+          itemDescription: 'item-d',
+          assemblyItemQuantity: 60,
+          measureType: ItemMeasureType.Count,
+          assemblyItemFrequency: 5,
+        },
+      ];
+
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.assemblyItems = newAssemblyItems as any;
+      fixture.detectChanges();
+
+      const newChanges: SimpleChanges = {
+        assemblyItems: {
+          currentValue: newAssemblyItems,
+          firstChange: null,
+          previousValue: oldAssemblyItems,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      expect(component.gridOptions.dataSource).toBeDefined();
+      expect((component.gridOptions.dataSource as DataSource).store()).toBeDefined();
+      expect((component.gridOptions.dataSource as DataSource).store().key()).toEqual('id');
+
+      const items = [];
+      (component.gridOptions.dataSource as DataSource)
+        .store()
+        .load()
+        .then((rows) => items.push(...rows));
+
+      expect(items).toEqual(newAssemblyItems);
+    });
+
+    it('should not reload grid store when assembly items have not been changed or they are not defined', () => {
+      const assemblyItems = [
+        {
+          id: '1',
+          itemDescription: 'item-a',
+          assemblyItemQuantity: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 2,
+        },
+        {
+          id: '2',
+          itemDescription: 'item-b',
+          assemblyItemQuantity: 20,
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 3,
+        },
+      ];
+
+      fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
+      component = fixture.componentInstance;
+      component.assemblyItems = assemblyItems as any;
+      fixture.detectChanges();
+
+      const newChanges: SimpleChanges = {
+        assemblyItems: {
+          currentValue: assemblyItems,
+          firstChange: null,
+          previousValue: assemblyItems,
+          isFirstChange: () => false,
+        },
+      };
+
+      component.ngOnChanges(newChanges);
+
+      expect(component.gridOptions.dataSource).toBeDefined();
+      expect((component.gridOptions.dataSource as DataSource).store()).toBeDefined();
+      expect((component.gridOptions.dataSource as DataSource).store().key()).toEqual('id');
+
+      const items = [];
+      (component.gridOptions.dataSource as DataSource)
+        .store()
+        .load()
+        .then((rows) => items.push(...rows));
+
+      expect(items).toEqual(assemblyItems);
+    });
   });
 
   it('onToolbarPreparing should set id and class for toolbar', () => {
