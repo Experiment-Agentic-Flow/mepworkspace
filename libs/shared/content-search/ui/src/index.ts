@@ -5,6 +5,7 @@ export * from './lib/default-components/search-breadcrumb/search-breadcrumb.comp
 export * from './lib/default-components/search-results/results-grid.component';
 export * from './lib/default-components/begin-your-search/begin-your-search.component';
 export * from './lib/default-components/result-filter/result-filter.component';
+export * from './lib/default-components/applied-result-filter/applied-result-filter.component';
 export * from './lib/custom-components/category-selector/category-selector.component';
 export * from './lib/interfaces/grid-column';
 export * from './lib/interfaces/results-component-config';
@@ -15,3 +16,6 @@ export * from './lib/interfaces/breadcrumb-panel-component';
 export * from './lib/interfaces/results-panel-component';
 export * from './lib/interfaces/search-component-config';
 export * from './lib/interfaces/result-filter-category';
+export * from './lib/interfaces/applied-result-filter-panel-component';
+export * from './lib/interfaces/applied-result-filter';
+export * from './lib/interfaces/applied-result-filter-component-config';

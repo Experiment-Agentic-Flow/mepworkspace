@@ -1,0 +1,18 @@
+.applied-result-filter {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+
+  .title {
+    font-size: 10px;
+    color: #171C1E;
+    font-weight: 600;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

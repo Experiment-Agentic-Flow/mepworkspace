@@ -32,7 +32,7 @@ import { ContentSearchEventKeys } from '../../models/events/content-search-event
     SearchFilterEffects,
     SearchEffects,
     ResultFilterFacade,
-    ResultFilterEffects
+    ResultFilterEffects,
   ],
 })
 export class ContentSearchComponent implements OnInit {
@@ -42,6 +42,7 @@ export class ContentSearchComponent implements OnInit {
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
+  showAppliedFilterPanel$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
 
@@ -70,6 +71,14 @@ export class ContentSearchComponent implements OnInit {
       map(
         ([selectedFilters, showFilterPanel]) =>
           selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
+      )
+    );
+
+    this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
+      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
+      map(
+        ([filterCategories, provider]) =>
+          filterCategories?.length > 0 && provider.searchAdapter.resultsFilteringSupported
       )
     );
 
