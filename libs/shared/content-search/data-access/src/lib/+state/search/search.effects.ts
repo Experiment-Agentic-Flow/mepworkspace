@@ -5,12 +5,14 @@ import { Actions, ofType } from '@ngrx/effects';
 import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
+import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import { SearchProviderFacade } from '../providers/search-provider.facade';
 import { SearchFacade } from './search.facade';
 import { PagedSearchParams } from '../../models/search-params';
 import { SearchFilterFacade } from '../filters/search-filter.facade';
 import { ScopedEffects } from '../scope/scoped.effects';
 import { ScopeService } from '../scope/scope.service';
+import { ResultFilterFacade } from '../result-filter/result-filter.facade';
 
 @Injectable()
 export class SearchEffects extends ScopedEffects {
@@ -19,9 +21,10 @@ export class SearchEffects extends ScopedEffects {
     private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
+    private resultFilterFacade: ResultFilterFacade,
     scopeService: ScopeService
   ) {
-    super(actions$, scopeService)
+    super(actions$, scopeService);
   }
 
   cancelSearch$ = this.scopeActions$.pipe(
@@ -36,61 +39,77 @@ export class SearchEffects extends ScopedEffects {
         ofType(
           SearchActions.searchTermUpdated,
           SearchActions.searchResultsPageChanged,
-          SearchFilterActions.filterSearch
+          SearchFilterActions.filterSearch,
+          ResultFilterActions.resultFiltersApplied
         ),
-        filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm)
+        filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
       )
       .pipe(
         withLatestFrom(
           this.searchProviderFacade.selectedSearchProvider$,
           this.searchFacade.searchTerm$,
           this.searchFacade.pageNumber$,
-          this.searchFacade.pageSize$,
-          this.searchFilterFacade.selectedFilterCategories$
+          this.searchFacade.pageSize$
         ),
-        filter(([, selectedProvider]) => selectedProvider.searchAdapter.paginationMode === 'server'),
-        switchMap(([, selectedProvider, searchTerm, pageNumber, pageSize, selectedFilters]) => {
-          return race(
-            this.cancelSearch$,
-            selectedProvider.searchAdapter
-              .runPagedSearchQuery(<PagedSearchParams>{
-                searchTerm: searchTerm,
-                pageNumber: pageNumber,
-                pageSize: pageSize,
-                filters: selectedFilters,
-              })
-              .pipe(
-                map((results) => {
-                  return SearchActions.loadPagedSearchResultsSuccess({
-                    pageNumber: pageNumber,
-                    results: [...results.data],
-                    totalCount: results.totalCount,
-                  });
-                }),
-                catchError(() => {
-                  return of(SearchActions.loadPagedSearchResultsFailed());
+        withLatestFrom(
+          this.searchFilterFacade.selectedFilterCategories$,
+          this.resultFilterFacade.selectedFilterCategories$
+        ),
+        filter(([[, selectedProvider]]) => selectedProvider.searchAdapter.paginationMode === 'server'),
+        switchMap(
+          ([[, selectedProvider, searchTerm, pageNumber, pageSize], selectedFilters, selectedResultFilters]) => {
+            return race(
+              this.cancelSearch$,
+              selectedProvider.searchAdapter
+                .runPagedSearchQuery(<PagedSearchParams>{
+                  searchTerm: searchTerm,
+                  pageNumber: pageNumber,
+                  pageSize: pageSize,
+                  filters: selectedFilters,
+                  resultFilters: selectedResultFilters,
                 })
-              )
-          );
-        })
+                .pipe(
+                  map((results) => {
+                    return SearchActions.loadPagedSearchResultsSuccess({
+                      pageNumber: pageNumber,
+                      results: [...results.data],
+                      totalCount: results.totalCount,
+                    });
+                  }),
+                  catchError(() => {
+                    return of(SearchActions.loadPagedSearchResultsFailed());
+                  })
+                )
+            );
+          }
+        )
       )
   );
 
   search$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(
-      ofType(SearchActions.searchTermUpdated, SearchFilterActions.filterSearch),
+      ofType(
+        SearchActions.searchTermUpdated,
+        SearchFilterActions.filterSearch,
+        ResultFilterActions.resultFiltersApplied
+      ),
       filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
-        this.searchFilterFacade.selectedFilterCategories$
+        this.searchFilterFacade.selectedFilterCategories$,
+        this.resultFilterFacade.selectedFilterCategories$
       ),
       filter(([, selectedProvider]) => selectedProvider.searchAdapter.paginationMode === 'client'),
-      switchMap(([, selectedProvider, searchTerm, selectedFilterCategories]) => {
+      switchMap(([, selectedProvider, searchTerm, selectedFilterCategories, selectedResultFilterCategories]) => {
         return race(
           this.cancelSearch$,
           selectedProvider.searchAdapter
-            .runSearchQuery({ searchTerm: searchTerm, filters: selectedFilterCategories })
+            .runSearchQuery({
+              searchTerm: searchTerm,
+              filters: selectedFilterCategories,
+              resultFilters: selectedResultFilterCategories,
+            })
             .pipe(
               map((results) => {
                 return SearchActions.loadSearchResultsSuccess({ results: results.data });

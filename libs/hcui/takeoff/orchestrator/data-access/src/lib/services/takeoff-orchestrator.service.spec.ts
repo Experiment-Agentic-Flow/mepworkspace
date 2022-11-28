@@ -1,0 +1,56 @@
+import { TestBed } from '@angular/core/testing';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+
+describe('TakeoffOrchestratorService', () => {
+  beforeEach(() => {
+    const configStub = {};
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [TakeoffOrchestratorService, { provide: TakeoffOrchestratorConfig, useFactory: () => configStub }],
+    });
+  });
+
+  it('should be created', () => {
+    const service: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+    expect(service).toBeTruthy();
+  });
+
+  it('should createLineItemsAnotations to save the EstimateLineItem with annotations', () => {
+    const lineItems: EstimateLineItem[] = [
+      <EstimateLineItem>{
+        id: '100',
+        estimateId: '1888',
+      },
+      <EstimateLineItem>{
+        id: '200',
+        estimateId: '1888',
+      },
+    ];
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const config = TestBed.inject(TakeoffOrchestratorConfig);
+    config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+    subject.createLineItemsAnotations(lineItems, annotation).subscribe();
+
+    const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI);
+    expect(requestResult.request.method).toEqual('POST');
+
+    expect(requestResult.request.body.correlationId).toBeDefined();
+    expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
+    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
+  });
+});

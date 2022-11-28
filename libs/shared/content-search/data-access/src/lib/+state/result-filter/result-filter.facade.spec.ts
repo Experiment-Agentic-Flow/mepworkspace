@@ -33,15 +33,31 @@ describe('ResultFilterFacade', () => {
     });
   });
 
-  describe('openResultFilterPanel', () => {
-    it('should dispatch an action to open result filter panel open', () => {
+  describe('applyResultFilters', () => {
+    it('should dispatch an action to apply result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
-      subject.openResultFilterPanel();
+      subject.resultFiltersApplied([
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: ['manufacturer1', 'manufacturer2'],
+        },
+      ]);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ResultFilterActions.resultFiltersApplied({
+          filterCategories: [
+            {
+              filterKey: 'manufacturerName',
+              filterTitle: 'Manufacturer',
+              filterItems: ['manufacturer1', 'manufacturer2'],
+            },
+          ],
+        })
+      );
     });
   });
 
@@ -61,11 +77,24 @@ describe('ResultFilterFacade', () => {
     it('should dispatch an action to load result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
+
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.loadResultFilters();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.loadResultFilters());
+    });
+  });
+
+  describe('openResultFilterPanel', () => {
+    it('should dispatch an action to open result filter panel open', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.openResultFilterPanel();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
     });
   });
 });
