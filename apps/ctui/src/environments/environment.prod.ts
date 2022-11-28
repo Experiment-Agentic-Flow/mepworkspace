@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/crafttableprod',
   productId: '10ec754b-3ef0-4922-a959-e300b9f87a65',
   production: true,
-  redirectUrl: 'https://crafttable-na.trimble.com/login',
+  redirectUrl: 'https://workbench-na.trimble.com/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
