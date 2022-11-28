@@ -68,8 +68,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   ];
 
   readonly fontWeightList: { value: string; label: string }[] = [
-    { value: 'normal', label: 'Regular' },
-    { value: 'bold', label: 'Bold' },
+    { value: 'normal', label: this.transLoco.translate('stylesFeature.style.fontWeightRegular') },
+    { value: 'bold', label: this.transLoco.translate('stylesFeature.style.fontWeightBold') },
   ];
 
   allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
