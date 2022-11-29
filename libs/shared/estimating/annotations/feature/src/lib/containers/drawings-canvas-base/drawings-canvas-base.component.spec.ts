@@ -1,3 +1,4 @@
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -72,7 +73,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -373,6 +374,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockDebugToolsPanelComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
+        MockDirective(SpinnerDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -1492,17 +1494,17 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'id',
           name: 'estimateName',
         };
-        
+
         stateService.selectedEstimate$ = of(estimate);
         component.selectedEstimateName = null;
         component.ngOnInit();
         fixture.detectChanges();
         expect(component.selectedEstimateName).toEqual('estimateName');
       });
-      
+
       it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
         stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
-        
+
         component.ngOnInit();
         fixture.detectChanges();
 
