@@ -6,7 +6,6 @@ import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -47,7 +46,6 @@ describe('EstimateWbsComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,

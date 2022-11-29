@@ -36,7 +36,7 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -95,11 +95,12 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
   providedIn: 'root',
 })
 export class CanvasManager {
-  private loadedDrawingUrl: Subject<string> = new Subject<string>();
+  private loadedDrawingUrl = new BehaviorSubject<string>(null);
   loadedDrawingUrl$ = this.loadedDrawingUrl.asObservable();
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private nextView;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -368,7 +369,7 @@ export class CanvasManager {
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
-      new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupTool(this.annotationQuantityProcessor, this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
@@ -414,6 +415,9 @@ export class CanvasManager {
 
   teardown() {
     this.activeCanvasService.resetInitializedCanvasManager();
+    this.loadedDrawingUrl.next(null);
+
+    this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
 
@@ -521,21 +525,16 @@ export class CanvasManager {
 
   setDrawingView(drawingId, viewport) {
     if (ActiveCanvas.drawingId !== drawingId) {
-      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
-        this.setView(viewport);
-        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
-      });
-      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      this.nextView = viewport; // When the drawing has finished loading, this view will be applied
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.changeDrawingCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
   }
 
   setView(viewport) {
-    this.forEachCanvas((canvas) => {
-      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
+
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -760,6 +759,8 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
   }
 
@@ -1248,19 +1249,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
     this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-  }
-
-  updateObjectColor(properties: {
-    groupId: string;
-    color: string;
-    annotationProperty: string;
-    selectedAnnotationIds: string[];
-  }) {
-    this.updateAnnotationProperties({
-      groupId: properties.groupId,
-      selectedAnnotationIds: properties.selectedAnnotationIds,
-      [properties.annotationProperty]: properties.color,
-    });
   }
 
   updateObjectTakeoff(properties: any) {
@@ -1940,7 +1928,17 @@ export class CanvasManager {
 
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-        this.fitToViewport();
+
+        if (this.nextView) {
+          this.setView(this.nextView);
+          this.nextView = null;
+        } else {
+          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+          if (shouldChangeZoom) {
+            this.fitToViewport();
+          }
+        }
+
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }

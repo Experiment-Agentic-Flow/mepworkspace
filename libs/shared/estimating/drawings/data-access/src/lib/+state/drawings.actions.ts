@@ -7,6 +7,7 @@ import {
   UploadRequest,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action } from '@ngrx/store';
 
 export enum DrawingsActionTypes {
@@ -118,6 +119,10 @@ export enum DrawingsActionTypes {
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
   SortDrawings = '[Drawings] Sort Drawings',
+
+  DownloadDrawingWithAnnotations = '[Drawings] Download Drawing With Annotations',
+  DownloadDrawingWithAnnotationsSuccess = '[Drawings] Download Drawing With Annotations Success',
+  DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -540,6 +545,19 @@ export class DownloadDrawingsError implements Action {
   readonly type = DrawingsActionTypes.DownloadDrawingsError;
 }
 
+export class DownloadDrawingWithAnnotations implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotations;
+  constructor(public drawingId: string, public annotationGroups: AnnotationGroup[]) {}
+}
+
+export class DownloadDrawingWithAnnotationsSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingWithAnnotationsSuccess;
+}
+
+export class DownloadDrawingWithAnnotationsError implements Action {
+  readonly type = DrawingsActionTypes.DownloadActiveDrawingError;
+}
+
 export class SortDrawings implements Action {
   readonly type = DrawingsActionTypes.SortDrawings;
   constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
@@ -630,7 +648,10 @@ export type DrawingsAction =
   | RestoreDrawingError
   | DownloadDrawings
   | DownloadDrawingsSuccess
-  | DownloadDrawingsError;
+  | DownloadDrawingsError
+  | DownloadDrawingWithAnnotations
+  | DownloadDrawingWithAnnotationsSuccess
+  | DownloadDrawingWithAnnotationsError;
 
 export const fromDrawingsActions = {
   LoadDrawings,

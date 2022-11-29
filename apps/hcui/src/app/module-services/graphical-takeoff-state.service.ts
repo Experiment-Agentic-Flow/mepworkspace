@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';

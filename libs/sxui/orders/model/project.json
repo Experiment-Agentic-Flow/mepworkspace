@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/sxui/orders/model",
   "sourceRoot": "libs/sxui/orders/model/src",
   "prefix": "mep",
   "targets": {

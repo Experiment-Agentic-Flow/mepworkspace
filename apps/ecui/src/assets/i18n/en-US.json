@@ -53,9 +53,9 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "chooseFile": "Browse...",
-  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "No rows to Display",
-  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",  
+  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -97,6 +97,12 @@
       "timeOverQuantity": "Time/Quantity",
       "quantityOverTime": "Quantity/Time"
     },
+  "costItems": {
+    "placeHolders": {
+      "labEqCrew": "Choose",
+      "labEqPiece": "Choose"
+    }
+  },
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
@@ -263,7 +269,7 @@
       "keyQuantityType": "Key Quantity Type",
       "dateModified": "Date Modified"
     }
-  },  
+  },
   "costTypes": {
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "System-Level Tables",
@@ -1029,8 +1035,8 @@
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
-        "changeTableTitle": "Change Alternate Table",
-        "changeWbs": "Choose a new WBS table you would like to use for alternates.",
+        "changeTableTitle": "Change Alternates Table",
+        "changeWbs": "Choose a new WBS table you would like to use for Alternates.",
         "changeButton": "Change",
         "cancelButton": "Cancel",
         "editTableButton": "Edit Table"
@@ -1171,6 +1177,11 @@
   },
 
   "fieldDisplayNames": {
+    "labEqRateTable": {
+      "totalRate": "Totals - [[baseRateColumnName]]",
+      "baseRate": "Base Rate [[index]]",
+      "userRate": "User Rate [[index]]"
+    },
     "displayCategory": {
       "wbsHeader": "Work Breakdown Structures"
     },
@@ -1245,6 +1256,9 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_labor_labeqDatabase": "[[costTypeName]] [[displayNameLabEqDatabase]]",
+      "costItem_labor_labeqRateTable": "[[costTypeName]] [[displayNameLabEqRateTable]]",
+      "costItem_labor_labeqRateTableColumn": "[[costTypeName]] [[displayNameLabEqRateTableColumn]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
@@ -1280,6 +1294,9 @@
     },
     "costType": {
       "laborCode": "Crew",
+      "laborLabEqDatabase": "Database",
+      "laborLabEqRateTable": "Rate Table",
+      "laborLabEqRateTableColumn": "Rate Table Column",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1313,7 +1330,7 @@
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
 
-      "equipmentCode": "Piece",
+      "equipmentCode": "Equipment",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
@@ -1458,7 +1475,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
-    "drawingExportError": "The drawing could not be downloaded. Please try again."
+    "drawingExportError": "The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
   "takeoff": {
     "title": "Takeoff",
@@ -1659,7 +1677,9 @@
       "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
-      "delete": "Delete View"
+      "delete": "Delete View",
+      "pin": "Pin this view",
+      "unPin": "Unpin this view"
     },
 
     "snackbar": {
@@ -1691,7 +1711,7 @@
     "getCostLibraryData": "Failed to get cost library data",
     "loadAllAssemblies": "Failed to load assemblies",
     "checkingWbsTypeInUse": "Failed on validation",
-    "checkingWbsTypeInUseAndOnline": " on validation",
+    "checkingWbsTypeInUseAndOnline": "Failed on validation",
     "importItems": "Failed to import items",
     "deletingLibrary": "Failed to delete library",
     "updatingLibrary": "Failed to update library",
@@ -1785,7 +1805,7 @@
     },
     "legend": {
       "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",  
+      "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
         "quantity":"Quantity",
@@ -1793,9 +1813,9 @@
         "type":"Type",
         "estimator":"Estimator"
       },
-      "itemCount" :"Count",  
-      "itemLength":"Length" 
-    }    
+      "itemCount" :"Count",
+      "itemLength":"Length"
+    }
   },
   "leftNavigation": {
     "drawings": "Drawings",
@@ -1840,6 +1860,11 @@
     }
   },
   "labeq": {
+    "databases": {
+      "title": "Databases",
+      "titleForCreate": "Create New Database",
+      "titleForEdit": "Edit Database"
+    },
     "rateTables": {
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
@@ -1870,23 +1895,23 @@
   "labeqdbtables": {
     "title": "Labor Database Tables",
     "nameLabel": "Name",
-    "enterNamePlaceholder": "Enter a Database name",      
-    "toggleCards": "Show Tables"    
+    "enterNamePlaceholder": "Enter a Database name",
+    "toggleCards": "Show Tables"
   },
   "labeqratetable": {
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
         "panelTitle": "Rate Table  Info"
-      }, 
+      },
       "tradeList": {
         "itemCaption": "Trades",
         "panelTitle": "Trades"
-      }, 
+      },
       "pieceList": {
         "itemCaption": "Equipment",
         "panelTitle": "Equipment"
-      }, 
+      },
       "baseRate": {
           "itemCaption": "Base Rate",
           "panelTitle": "Base Rate"
@@ -1901,7 +1926,9 @@
       "totalWeekly": "Total Weekly",
       "totalMonthly": "Total Monthly"
     },
-    "enterNamePlaceholder": "Enter a Rate Table name",       
+    "addBaseRateColumnButton": "Add Base Rate",
+    "addCustomRateColumnButton": "Add Custom Rate",
+    "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Rate Table Name",
     "baseRateNameLabel":  "Base Rate Name",
     "allTrades": "All Trades",
@@ -1918,6 +1945,8 @@
     "itemDetails": "Item Details",
     "item": "Item",
     "itemPlaceholder": "Choose",
-    "itemPickerMessage": "No Estimate Item chosen !"
+    "itemPickerMessage": "No Estimate Item chosen !",
+    "cantLinkAnnotationTitle": "Cannot link an annotation",
+    "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
   }
 }

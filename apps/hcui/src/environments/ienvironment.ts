@@ -5,7 +5,6 @@ import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
-  readonly assetURI: string;
   readonly production: boolean;
   readonly type: string;
   readonly showToasts: boolean;
@@ -69,6 +68,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
+  readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
@@ -140,7 +140,6 @@ interface IEnvironmentFeatures {
 export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
-  assetURI = null;
   production = null;
   type = null;
   showToasts = null;
@@ -198,6 +197,7 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   luckinsURI = null;
   luckinsURIv2 = null;
+  measurementReportURI = null;
   mcaaWebLemURI = null;
   nodesolverURI = null;
   organizerURI = null;

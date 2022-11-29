@@ -43,36 +43,37 @@ namespace MEP.automation.project.Pages
 
 
     // *********************************                   Methods                       *****************************************************
-    public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
+    public void ClickCancelButton() => ActionsHelper.Click(() => _cancelButton);
 
-    public void ClickCreateButton() => ActionsHelper.Click(_createButton);
+    public void ClickCreateButton() => ActionsHelper.Click(() => _createButton);
 
-    public void EnterAccountId(string AccountId) => ActionsHelper.SendKeys(_accountId, AccountId);
+    public void EnterAccountId(string AccountId) => ActionsHelper.SendKeys(() => _accountId, AccountId);
 
-    public void EnterAddress(string Address) => ActionsHelper.SendKeys(_address, Address);
+    public void EnterAddress(string Address) => ActionsHelper.SendKeys(() => _address, Address);
 
-    public void EnterEndDate(string EndDate) => ActionsHelper.SendKeys(_endDate, EndDate);
+    public void EnterEndDate(string EndDate) => ActionsHelper.SendKeys(() => _endDate, EndDate);
 
-    public void EnterEstimator(string Estimator) => ActionsHelper.SendKeys(_estimator, Estimator);
+    public void EnterEstimator(string Estimator) => ActionsHelper.SendKeys(() => _estimator, Estimator);
 
-    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(_inviteEmail, InviteEmail);
+    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(() => _inviteEmail, InviteEmail);
 
-    public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(_internalId, InternalId);
+    public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(() => _internalId, InternalId);
 
-    public void EnterManager(string Manager) => ActionsHelper.SendKeys(_manager, Manager);
+    public void EnterManager(string Manager) => ActionsHelper.SendKeys(() => _manager, Manager);
 
-    public void EnterProjectDescription(string ProjectDescription) => ActionsHelper.SendKeys(_description, ProjectDescription);
+    public void EnterProjectDescription(string ProjectDescription) => ActionsHelper.SendKeys(() => _description, ProjectDescription);
 
-    public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(_name, ProjectName);
+    public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(() => _name, ProjectName);
 
-    public void EnterStartDate(string StartDate) => ActionsHelper.SendKeys(_startDate, StartDate);
+    public void EnterStartDate(string StartDate) => ActionsHelper.SendKeys(() => _startDate, StartDate);
 
-    public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_createProjectPopUpTitle, _byPagePopUp);
+    public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(() => _createProjectPopUpTitle, _byPagePopUp);
 
     public bool IsCreateProjectPopUpDisplayed()
     {
-      ActionsHelper.MoveToElement(_createProjectPopUpTitle, _byPagePopUp);
-      return ActionsHelper.IsElementDisplayed(_createProjectPopUpTitle);
+      ActionsHelper.MoveToElement(() => _createProjectPopUpTitle, _byPagePopUp);
+      return ActionsHelper.IsElementDisplayed(() => _createProjectPopUpTitle);
     }
+    public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
   }
 }

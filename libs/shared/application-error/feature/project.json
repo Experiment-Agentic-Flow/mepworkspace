@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/application-error/feature",
   "sourceRoot": "libs/shared/application-error/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/application-error/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application-error/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-application-error-feature"
-      ]
+      "outputs": ["testreports/shared-application-error-feature"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:feature"
-  ]
+  "tags": ["scope:shared", "type:feature"]
 }

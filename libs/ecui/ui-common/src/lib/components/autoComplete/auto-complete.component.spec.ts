@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from '@angular/forms';
 
 import { AutoCompleteComponent } from "./auto-complete.component"
@@ -23,7 +22,7 @@ describe(AutoCompleteComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      imports: [MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     });
   }));
 

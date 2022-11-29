@@ -37,6 +37,7 @@
   "deleteOrderTooltip": "Delete Order",
   "deleteOrderSuccess": "The order was successfully deleted",
   "deleteOrderFailure": "Failed to delete the order",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "deleteOrderConfirmation": {
     "title": "Delete Order?",
     "message": "This will permanently delete this order",
@@ -88,6 +89,7 @@
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",
+      "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
@@ -136,7 +138,7 @@
   },
   "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered",
-  "billingAddressWarning": "A billing address must be entered",
+  "billingAddressWarning": "Billing Address is required",
   "search": "Search",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",

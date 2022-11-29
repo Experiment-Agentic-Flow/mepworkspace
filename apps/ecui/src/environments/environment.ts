@@ -28,8 +28,8 @@ export const environment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
-  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/laborequipdatabases',
-  laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/laborequiptrades',
+  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
+  laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units',
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
@@ -51,6 +51,10 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
+  get measurementReportURI() {
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
+    // return "https://localhost:50020";
+  },
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -70,6 +74,8 @@ export const environment = {
   //takeoffURI: "http://localhost:49792/takeoffs/v2/takeoff",
   //batchTakeoffURI: "http://localhost:49792/takeoffs/v2/batchtakeoff",
   //estimateItemURI: 'http://localhost:49791/constructestimateitem',
+  //laborEquipDatabasesURI: 'https://localhost:30402/ratestable',
+  //laborEquipTradesURI: 'https://localhost:30402/ratestable',
 
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',

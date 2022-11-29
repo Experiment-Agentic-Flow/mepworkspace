@@ -13,6 +13,7 @@ import {
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   LinkType,
   MultiPageRunInfo,
@@ -27,7 +28,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
   AnnotationFilterState,
@@ -59,6 +60,8 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -71,7 +74,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -118,6 +121,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
+  let annotationsService: AnnotationsService;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -171,15 +175,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     toolsService = MockService(ToolsService);
 
-    stateService = <any>{
-      featureFlagData$: of(),
+    stateService = {
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
       currentDrawingScale$: of(),
-      enableNewScales$: of(false),
       enableAddersElevation$: of(true),
       userId$: of(),
-      allViews$: of(),
       enableDetachedWindows$: of(true),
       allDrawings$: of([
         {
@@ -206,13 +207,12 @@ describe('DrawingsCanvasBaseComponent', () => {
           order: 3,
           isDigitalDrawing: true,
         },
-      ]),
+      ] as Drawing[]),
       allScales$: of([
         {
           id: 'scale1',
           name: "1' = 10 feet",
           screenLength: 1.0,
-          scaleType: 'Engineering',
           screenUoM: {
             id: '5786b056abcf3357ba547080',
             name: 'Inches',
@@ -226,20 +226,18 @@ describe('DrawingsCanvasBaseComponent', () => {
             abbreviation: 'ft',
             isMetric: false,
           },
-          order: 200,
         },
       ]),
       allLayers$: of([]),
       allNewScales$: of([]),
       allCalibratedScales$: of([]),
-      selectedDrawing$: of({
+      selectedDrawing$: new BehaviorSubject<Drawing>({
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
         scale: {
           id: 'scale1',
           name: "1' = 10 feet",
           screenLength: 1.0,
-          scaleType: 'Engineering',
           screenUoM: {
             id: '5786b056abcf3357ba547080',
             name: 'Inches',
@@ -253,37 +251,31 @@ describe('DrawingsCanvasBaseComponent', () => {
             abbreviation: 'ft',
             isMetric: false,
           },
-          order: 200,
         },
         imagePath: 'mock-image-path',
         pngPath: 'mock-png-path',
-      }),
-      editDrawingScale() {},
-      selectDrawing() {},
-      createAnnotationGroup(payload: any) {},
-      loadAnnotationsForDrawing(drawingId: string) {},
+      } as Drawing) as Observable<Drawing>,
+      selectDrawing(drawingId: string) {},
       loadAllScales() {},
       canDeleteLinkedAnnotations() {},
-      setSelectedStyle(style) {},
-      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
-      saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
+      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
+      saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
-      styles$: of(),
       selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
-      }),
+      } as CanvasSettings),
       selectedSearchId$: of(),
-      setSelectedSearchId: jasmine.createSpy('setSelectedSearchId'),
-      updateSelectedMatches: jasmine.createSpy('updateSelectedMatches'),
-      updateCounts: jasmine.createSpy('updateCounts'),
+      setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
+      updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
+      updateCounts: jasmine.createSpy('updateCounts') as any,
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
-      keyboardShortcuts$: of(),
-    };
+      selectedEstimate$: of(),
+    } as StateService;
 
     canvasStateService = <any>{
       selectNextDrawing() {},
@@ -332,7 +324,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    canvasManager.loadedDrawingUrl$ = of();
+    canvasManager.loadedDrawingUrl$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -367,6 +359,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
+
+    annotationsService = MockService(AnnotationsService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -420,6 +414,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationsService, useFactory: () => annotationsService }
       ],
     }).compileComponents();
 
@@ -589,6 +584,71 @@ describe('DrawingsCanvasBaseComponent', () => {
     fixture.detectChanges();
     component.showPointText$.subscribe((data) => {
       expect(data).toBeFalsy();
+    });
+  });
+
+  describe('navigationToolsDisabled$', () => {
+    it('should emit true if there is no selected drawing', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not digital', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: false,
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing url is not loaded', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('something-else');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit false if selected drawing svg url is loaded', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-svg-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(false);
+        done();
+      });
+    });
+
+    it('should emit false if selected drawing png url is loaded', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-png-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(false);
+        done();
+      });
     });
   });
 
@@ -1363,17 +1423,90 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should call console.log when the command is measurementSummary`, () => {
-        const consoleSpy = spyOn(console, 'log');
+      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+        component.filteredAnnotationGroups = [];
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+        const estimate: Estimate = <any>{
+          id: 'estId1',
+          name: 'Floor 1 estimate',
+        };
+
+        stateService.selectedEstimate$ = of(estimate);
+        stateService.selectedEstimateId$ = of(estimate.id);
+        stateService.allDrawings$ = of(<any>[
+          { name: 'drawing 1', id: 'drId1' },
+          { name: 'drawing 2', id: 'drId2' },
+        ]);
+
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
         };
 
+        component.ngOnInit();
+        fixture.detectChanges();
+
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(consoleSpy).toHaveBeenCalledTimes(1);
-        expect(consoleSpy).toHaveBeenCalledWith('Measurement summary launched');
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
+          estimate.id,
+          estimate.name,
+          ['drId1', 'drId2']
+        );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it('should set the selected estimate on ngOnInit', () => {
+        const estimate: Estimate = <any>{
+          id: 'id',
+          name: 'estimateName',
+        };
+        
+        stateService.selectedEstimate$ = of(estimate);
+        component.selectedEstimateName = null;
+        component.ngOnInit();
+        fixture.detectChanges();
+        expect(component.selectedEstimateName).toEqual('estimateName');
+      });
+      
+      it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
+        stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
+        
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.allDrawingsIds).toEqual(['draw1','draw2']);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -2444,12 +2577,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('drawingLoadedCallback', () => {
-      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set', () => {
-        component.activeDrawing = <any>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
+      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2460,13 +2594,45 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
       });
 
-      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
-        component.activeDrawing = <any>{ id: 'drawing-id' };
+      it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
         spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
-          revisionId: 'drawing-id',
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+          revisionId: 'drawing-id-1',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup
         });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+        } as CanvasCallback);
+
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+      });
+
+      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id' };
+
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+          revisionId: 'drawing-id',
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+        });
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+        } as CanvasCallback);
+
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
+        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
+
+        spyOn(component, 'processCommand');
+        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
@@ -4361,7 +4527,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'changeDrawing');
 
       component.onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
         data,
       } as CanvasCallback);
 

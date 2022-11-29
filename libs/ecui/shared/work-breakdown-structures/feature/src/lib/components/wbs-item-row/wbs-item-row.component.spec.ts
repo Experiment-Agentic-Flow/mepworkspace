@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
@@ -31,7 +30,6 @@ import { Estimate, EstimateDataAccess, EstimateDataSource, WbsHierarchy, WbsType
 import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent, MoreKeys, KeyboardEventKey, TextInputLogic, MoreMenuComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, SuggestionSelection, UnitSearchType, NameSearchType } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
@@ -83,10 +81,8 @@ describe('WbsItemsRowComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
-        MatIconTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
