@@ -691,7 +691,7 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('should set selectedEstimateMeasurementSystem$ with then selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
+  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
     estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 

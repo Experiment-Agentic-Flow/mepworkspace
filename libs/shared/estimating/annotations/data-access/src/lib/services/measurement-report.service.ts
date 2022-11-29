@@ -12,8 +12,8 @@ export class MeasurementReportService {
     private httpClient: HttpClient
   ) {}
 
-  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest) {
-    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, measurementReportRequestObject, {
+  getMeasurementReportData(reportRequest: MeasurementReportRequest) {
+    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, reportRequest, {
       responseType: 'blob',
     });
   }
