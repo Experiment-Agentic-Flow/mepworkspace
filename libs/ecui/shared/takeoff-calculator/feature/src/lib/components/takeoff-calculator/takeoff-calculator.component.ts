@@ -93,6 +93,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   /*@Input()*/ formulaUnit: string;
 
   @Input("variablesList") set setvariablesList(variables: Variable[]) {
+    console.log("in setting variablesList this.takeoffCalculatorEstimateItem.canvasLinks ", this.takeoffCalculatorEstimateItem.canvasLinks);
     this.quantityResult.value = "";
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
@@ -104,10 +105,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
           takeoffVariable.linked = canvasLink.annotationId != null;
 
-          if (this.selectedAnnotationGroup.id === canvasLink.annotationId) {
+          if (this.selectedAnnotationGroup?.id === canvasLink.annotationId) {
             let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
+            console.log('setvariablesList variableUnitTYpeName', variableUnitTypeName);
             let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+            console.log('setvariablesList annotationValue', annotationValue);
             takeoffVariable.textInputLogic.setValueDirect(annotationValue);
+            console.log('setvariablesList takeoffVariable.textInputLogic.value', takeoffVariable.textInputLogic.value);
           }
         } 
       });
@@ -145,6 +149,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   @Input("estimateItem") set setEstimateItem(estimateItem: EstimateItem) {
+    console.log('TC set estimateItem', estimateItem);
     this.takeoffCalculatorState.clear();
     this.takeoffCalculatorEstimateItem = estimateItem;
     this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
