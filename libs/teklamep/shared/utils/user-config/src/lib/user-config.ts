@@ -178,6 +178,11 @@ export class UserConfig {
 
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
+
+    //TODO: after Tekla will update the assign for window 
+    // will work only for TS 2023 
+    window[this.inputObjectName] = window.chrome.webview.hostObjects.sync[this.inputObjectName];
+ 
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
     } else {
@@ -279,6 +284,8 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
+    // to do - le zic 
+   
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
         ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
@@ -350,5 +357,10 @@ export class UserConfig {
     this.resultBoundObjectName = undefined;
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
+  }
+}
+declare global {
+  interface Window {
+    chrome: any;
   }
 }
