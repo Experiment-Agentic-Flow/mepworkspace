@@ -227,8 +227,6 @@ const labEqDbReducer = createReducer(
   // |   *                          CREW REDUCER END                                        *   |
   // *** ********************************************************************* *****************/
 
-);
-
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
   return labEqDbReducer(state, action);
 }
