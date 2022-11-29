@@ -101,7 +101,7 @@ This component is now built into LabEqDbTablesComponent
     </div>
     <div class="container" [style.height]="'calc(100vh - 200px)'" style="overflow:auto;" *ngIf="databasesLoaded">
       <div class="row align-items-center w-100 m-0"
-        *ngFor="let labEqDb of allLabEqDbs; let i = index">
+        *ngFor="let labEqDb of allLabEqDbs$ | async; let i = index">
         <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
           (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)"
           (doubleClicked)="onDoubleClickRow($event)">
