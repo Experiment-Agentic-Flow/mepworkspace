@@ -121,7 +121,7 @@ export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDelete
 |   *                          CREW ACTION BEGIN                                       *   |
 *** ********************************************************************* *****************/
 /** Load LabEqCrew */
-export const LoadLabEqCrew = createAction(LabEqDbsActionTypes.LoadLabEqCrew);
+export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrew);
 export const LabEqCrewLoadError = createAction(LabEqDbsActionTypes.LabEqCrewLoadError, props<{ error: any }>());
 export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded, props<{ payload: LabEqCrewDto[] }>());
 

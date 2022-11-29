@@ -144,7 +144,7 @@ export class LabEqDbsEffects {
 *** ********************************************************************* *****************/
   loadLabEqCrew$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(LabEqActions.LoadLabEqCrew),
+    ofType(LabEqActions.LoadLabEqCrews),
     switchMap((_action) => {
       return this.crewService.getAllLabEqCrew().pipe(
         map((data) => {
