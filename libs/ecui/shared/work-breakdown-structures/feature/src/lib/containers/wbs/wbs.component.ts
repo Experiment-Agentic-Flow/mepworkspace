@@ -33,6 +33,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -52,6 +53,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   title: string = 'Wbs System-Level Table';
   keyQuantityTypes: KeyQuantityType[] = [];
+  units: UnitWithCode[] = [];
   showKeyQuantityTypes: boolean = true;
   showUnits: boolean = true;
   featureKeyQtyTypes = false;
@@ -82,6 +84,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     private systemWbsesFacade: SystemwbsesFacade,
     private wbsTypeService: WbsTypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
+    private unitRepository: UnitRepository,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
     private route: ActivatedRoute,
@@ -185,6 +188,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.unitRepository.getUnits().subscribe(units => this.units = units);
+
     this.loadFeatureFlags();
     this.loadKeyQuantityTypes();
 

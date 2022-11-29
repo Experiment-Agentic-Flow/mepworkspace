@@ -16,20 +16,8 @@ namespace spud_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
-    private FeatureContext _featureContext;    
-    private ITestOutputHelper _outputHelper;
-    private ProjectsPage _projectsPage;
-    private ScenarioContext _scenarioContext;
-    private ISpecFlowOutputHelper _specFlowOutputHelper;
-    private static WebDriverManager _webDriverManager;
-
-    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
+    public RegionHooks()
     {
-      _featureContext = featureContext;
-      _outputHelper = outputHelper;
-      _scenarioContext = scenarioContext;
-      _specFlowOutputHelper = specFlowOutputHelper;
-      _webDriverManager = webDriverManager;
     }
 
     public enum RegionIndustry
@@ -38,9 +26,9 @@ namespace spud_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public void BeforeScenarioRun()
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
     {
-      var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
@@ -48,15 +36,15 @@ namespace spud_e2e.Hooks
       }
       else
       {
-        _outputHelper.WriteLine($"Starting webdriver for : {_featureContext.FeatureInfo.Title} ");
-        _webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        _projectsPage = new ProjectsPage(_webDriverManager);
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        var projectsPage = new ProjectsPage(webDriverManager);
 
-        if (!_webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
-          _outputHelper.WriteLine($"Logging in webdriver for : {_featureContext.FeatureInfo.Title} ");
+          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.First(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new LoginHelper(_webDriverManager).LoginToSite(login.UserName, login.Password);
+          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
 
           string url = ConfigurationHelper.EnvironmentConfiguration.BaseUrl;
           foreach (UrlQueryParam queryParam in login.AdditionalUrlQueryParams)
@@ -65,48 +53,48 @@ namespace spud_e2e.Hooks
             url += $"?{queryParam.Name}={queryParam.Value}";
           }
           // This call is required because the UI is expecting the licenseId to be passed in the url
-          _webDriverManager.WebDriver.Navigate().GoToUrl(url);
-          _projectsPage.WaitUntilCreateButtonVisible();
-          _webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+          webDriverManager.WebDriver.Navigate().GoToUrl(url);
+          projectsPage.WaitUntilCreateButtonVisible();
+          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
-          _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-          _projectsPage.WaitUntilCreateButtonVisible();
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+          projectsPage.WaitUntilCreateButtonVisible();
         }
       }
-      Console.WriteLine("Starting Scenario " + _scenarioContext.ScenarioInfo.Title);
+      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterStep()]
-    public void MakeScreenshotAfterStep()
+    public static void MakeScreenshotAfterStep(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
-      if (_scenarioContext.StepContext.Status.ToString() != "OK")
+      if (scenarioContext.StepContext.Status.ToString() != "OK")
       {
-        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        string scenarioTitle = scenarioContext.ScenarioInfo.Title;
         scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
         var fileName = Path.ChangeExtension(scenarioTitle, "png");
-        ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
-        _specFlowOutputHelper.AddAttachment(fileName);
+        ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+        specFlowOutputHelper.AddAttachment(fileName);
       }
-      _specFlowOutputHelper.WriteLine("Step Status: " + _scenarioContext.StepContext.Status);
-      _specFlowOutputHelper.WriteLine("Step Title: " + _scenarioContext.ScenarioInfo.Title);
+      specFlowOutputHelper.WriteLine("Step Status: " + scenarioContext.StepContext.Status);
+      specFlowOutputHelper.WriteLine("Step Title: " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterScenario]
-    public void OnError()
+    public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
-      if (_scenarioContext.TestError == null)
+      if (scenarioContext.TestError == null)
       {
         return;
       }
-      string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+      string scenarioTitle = scenarioContext.ScenarioInfo.Title;
       scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
       var fileName = Path.ChangeExtension(scenarioTitle, "png");
-      ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
-      _specFlowOutputHelper.AddAttachment(fileName);
-      _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
-      _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);      
+      ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+      specFlowOutputHelper.AddAttachment(fileName);
+      specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
+      specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);      
     }
 
     [AfterTestRun]

@@ -67,6 +67,9 @@
           "noSupplierSet": "All selected items have no supplier. An order can not be created.",
           "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
         }
+      },
+      "grouping": {
+        "noSupplier": "No supplier"
       }
     }
   },
@@ -77,5 +80,6 @@
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
   "editProjectTooltip": "Edit Project",
-  "orders":"Orders"
+  "orders":"Orders",
+  "order":"Order"
 }

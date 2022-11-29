@@ -1194,12 +1194,12 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
     });
 
-    it('should change the drawing before calling setView if drawingId does not match ActiveCanvas.drawingId', () => {
+    it('should invoke the changeDrawing callback if drawingId does not match ActiveCanvas.drawingId', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
       const viewport = 'viewport';
       ActiveCanvas.drawingId = 'no match';
       const invocation = {
-        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
         type: 'notify' as const,
         data: 'drawingId',
       };
@@ -1208,14 +1208,13 @@ describe('CanvasManager', () => {
       canvasManager.setDrawingView('drawingId', viewport);
       canvasManager.loadedDrawingUrl$ = of('test2');
 
-      expect(setViewSpy).toHaveBeenCalledWith(viewport);
+      expect(setViewSpy).not.toHaveBeenCalled();
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
-      expect(ActiveCanvas.relativePan).toHaveBeenCalled();
     });
   });
 
   describe('setView', () => {
-    it('should call setCanvasPanZoom and requestRenderAll for each canvas with viewport values', () => {
+    it('should call setPosition with viewport values', () => {
       const viewport = {
         tx: 1000,
         ty: 500,
@@ -1223,11 +1222,7 @@ describe('CanvasManager', () => {
       };
 
       canvasManager.setView(viewport);
-
-      [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas, ActiveCanvas.backgroundCanvas].forEach((canvas) => {
-        expect(canvas.setCanvasPanZoom).toHaveBeenCalledWith(viewport.tx, viewport.ty, viewport.a);
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({scale: 80, x: 1000, y: 500});
     });
   });
 
@@ -1436,6 +1431,58 @@ describe('CanvasManager', () => {
       });
 
       canvasManager.setBackgroundImage('image-url', 0, undefined);
+    });
+
+    it('should call setView if nextView is not null', (done) => {
+      ActiveCanvas.drawingId = "firstDrawing";
+      const nextView = {a: 2.64, tx: 54, ty: 578};
+      canvasManager.setDrawingView("nextDrawing", nextView);
+      spyOn(canvasManager, 'setView');
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as fabric.Image;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+
+      (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+        expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
+        done();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+    });
+
+    it('should not call fitToViewport id the background was already set', (done) => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        setOptions: () => {},
+      } as fabric.Image;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).toHaveBeenCalled();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
+
+      (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+        done();
+      });
+      canvasManager.setBackgroundImage('image-path', 0, undefined);
     });
   });
 
@@ -4256,165 +4303,6 @@ describe('CanvasManager', () => {
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
     expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
-  });
-
-  describe('updateObjectColor()', () => {
-    it('should update color on selected annotations', () => {
-      const annotations = [
-        {
-          groupId: 'groupId1',
-          id: 'test-Id1',
-          type: 'circle',
-          baseFill: 'unknown',
-        },
-        {
-          groupId: 'groupId1',
-          id: 'test-Id2',
-          type: 'circle',
-          baseFill: 'unknown',
-        },
-      ];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id1', 'test-Id2'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      annotations.forEach((annotation) => {
-        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
-        expect(annotation.baseFill).toEqual('test-color');
-      });
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
-
-    it('should update color for line between selected circles', () => {
-      const firstCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id1',
-        type: 'circle',
-        baseFill: 'unknown',
-      };
-      const line = {
-        groupId: 'groupId1',
-        id: 'test-Id2',
-        type: 'line',
-        baseFill: 'unknown',
-      };
-      const secondCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id3',
-        type: 'circle',
-        baseFill: 'unknown',
-        connections: [
-          {
-            attach: 'end',
-            line: line,
-          },
-        ],
-      };
-
-      const annotations = [firstCircle, line, secondCircle];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id1', 'test-Id3'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(firstCircle);
-      expect(firstCircle.baseFill).toEqual('test-color');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
-      expect(line.baseFill).toEqual('test-color');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
-      expect(secondCircle.baseFill).toEqual('test-color');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
-
-    it('should not update color for line if is selected only a circle', () => {
-      const firstCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id1',
-        type: 'circle',
-        baseFill: 'unknown',
-      };
-      const line = {
-        groupId: 'groupId1',
-        id: 'test-Id2',
-        type: 'line',
-        baseFill: 'unknown',
-      };
-      const secondCircle = {
-        groupId: 'groupId1',
-        id: 'test-Id3',
-        type: 'circle',
-        baseFill: 'unknown',
-        connections: [
-          {
-            attach: 'end',
-            line: line,
-          },
-        ],
-      };
-
-      const annotations = [firstCircle, line, secondCircle];
-      spyResults.Selector.getObjectGroup = annotations;
-
-      const properties = {
-        groupId: 'groupId',
-        color: 'test-color',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id3'],
-      };
-
-      canvasManager.updateObjectColor(properties);
-
-      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
-
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(firstCircle);
-      expect(firstCircle.baseFill).toEqual('unknown');
-
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalledWith(line);
-      expect(line.baseFill).toEqual('unknown');
-
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
-      expect(secondCircle.baseFill).toEqual('test-color');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(annotations, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-      });
-    });
   });
 
   describe('loadAnnotations', () => {

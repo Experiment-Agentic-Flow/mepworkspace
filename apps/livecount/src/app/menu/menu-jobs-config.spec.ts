@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';

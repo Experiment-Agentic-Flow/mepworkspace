@@ -5,7 +5,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
@@ -42,14 +41,14 @@ import {
   WbsTypeDto,
   WbsDto,
   WorkBreakdownStructuresConfig,
-  WbsHierarchy
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { StateService } from "../../application-services/state.service";
+import { StateService } from '../../application-services/state.service';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -68,7 +67,7 @@ import {
   FilterItem,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
@@ -79,7 +78,7 @@ import {
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
@@ -258,7 +257,7 @@ describe(CostLibraryComponent.name, () => {
 
       mergeCostLibrary(sourceId: string, destinationId: string) {
         return of([]);
-      }
+      },
     };
 
     const costCenterServiceStub = <any>{
@@ -324,16 +323,19 @@ describe(CostLibraryComponent.name, () => {
 
     const costLibrariesFacade = <any>{
       get allCostlibraries$() {
-        return of([{ id: 1, name: 'CL1', isOnline: true }, { id: 2, name: 'CL2', isOnline: true }]);
+        return of([
+          { id: 1, name: 'CL1', isOnline: true },
+          { id: 2, name: 'CL2', isOnline: true },
+        ]);
       },
       get loadError$() {
-        return of("error");
+        return of('error');
       },
-      updateCostLibrary: () => { },
-      deleteCostLibrary: () => { },
-      loadAll() { },
-      costLibrariesWithCostCenters: () => { },
-      clearCostLibraryError: () => { }
+      updateCostLibrary: () => {},
+      deleteCostLibrary: () => {},
+      loadAll() {},
+      costLibrariesWithCostCenters: () => {},
+      clearCostLibraryError: () => {},
     };
 
     const navigationFacadeStub = {
@@ -350,7 +352,6 @@ describe(CostLibraryComponent.name, () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
-        MatIconModule,
         ScrollingModule,
         HttpClientTestingModule,
         FormsModule,
@@ -398,18 +399,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
-    })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -519,11 +509,12 @@ describe(CostLibraryComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
     helper.mustHaveIds([
-      "add-item", 
+      'add-item',
       /* "filter", */
-      /* "gridonButton",*/ 
-      "import", 
-      "panelWbsTypes"]);
+      /* "gridonButton",*/
+      'import',
+      'panelWbsTypes',
+    ]);
 
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
@@ -1519,7 +1510,7 @@ describe(CostLibraryComponent.name, () => {
     component.library = new LibraryDataVM();
     component.library.items = [item];
     component.findLogic.value = '1';
-    component.findTextOnKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.findTextOnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.findResultsIndex.length).toBe(1);
     expect(component.currentSelectionIndex).toBe(0);
   });
@@ -1557,6 +1548,5 @@ describe(CostLibraryComponent.name, () => {
     const spy = spyOn(component, 'reloadItems');
     component.itemsImportOk();
     expect(spy).toHaveBeenCalled();
-  });  
-  
+  });
 });

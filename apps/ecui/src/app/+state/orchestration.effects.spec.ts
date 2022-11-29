@@ -14,6 +14,7 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
+import { StateService, UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -39,6 +40,19 @@ describe('OrchestrationEffects', () => {
       },
     };
 
+    const stateServiceStub = <any>{
+      userSettings$ : of({
+          id:'1',
+          value: {
+              addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+              settings: { dontAskClipboardFF: false, Views: {} },
+              itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+          }
+      }),
+      saveUserSettings: () => { },
+      updateUserSettings: () => { },
+  };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -46,6 +60,7 @@ describe('OrchestrationEffects', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: SharedLayerStateService, useFactory: () => sharedLayerStateServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -67,8 +82,25 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
-      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
+
     });
+    it('should redirect to last landing page', () => {
+      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const projectCreated: any = LicenseActions.loadInitialFeatureFlagsSuccess;
+      projectCreated.payload = { id: 'test' };
+      actions$ = hot('--a', { a: projectCreated });
+      const serviceSpyOn = spyOn(service, 'getSettings');
+      const userDataModelValue = {} as UserDataModelValue;
+      userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
+      serviceSpyOn.and.returnValue(of(userDataModelValue));
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToLandingPage$.subscribe();
+      getTestScheduler().flush();
+      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES]);
+    })
   });
 
   it('should dispatch checkNextActionWithFeatureFlag on doWorkBehindFeatureFlag action', () => {

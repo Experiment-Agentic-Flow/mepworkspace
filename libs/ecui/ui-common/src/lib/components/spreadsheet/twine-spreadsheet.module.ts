@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common'; // For ngClass
-import { MatIconModule } from '@angular/material/icon'; // For svgIcon
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -21,7 +20,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 @NgModule({
     imports: [
-        CommonModule, MatIconModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule.init(), UiCommonModule, UtilsCommonModule
+        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule.init(), UiCommonModule, UtilsCommonModule
     ],
     declarations: [
         InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent, ClipboardInstructionComponent

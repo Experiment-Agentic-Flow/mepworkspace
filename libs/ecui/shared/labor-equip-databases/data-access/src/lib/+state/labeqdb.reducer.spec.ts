@@ -1,27 +1,8 @@
-import {
-  LabEqDbsLoaded,
-  LabEqDbUpdated,
-  LabEqDbCreated,
-  LabEqDbDuplicated,
-  LabEqDbDeleted,
-  LabEqDbHardDeleted,
-  LabEqDbRestored,
-  ClearRestoredLabEqDb,
-  ClearDeletedLabEqDb,
-  ClearLabEqDbUpdateError,
-  ClearCreatedLabEqDb,
-  ClearDuplicatedLabEqDb,
-  ClearLabEqDb,
-  LabEqDbUpdateError
-} from './labeqdb.actions';
-import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer } from './labeqdb.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { HttpErrorResponse } from '@angular/common/http';
+import { LabEqDbsState, initialLabEqDbState, reducer } from './labeqdb.reducer';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import * as LabEqActions from './labeqdb.actions';
 
-//TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Reducer', () => {
-  const getLabEqDbsId = it => it['id'];
   let createLabEqDb;
 
   beforeEach(() => {
@@ -41,138 +22,77 @@ describe('LabEqDbs Reducer', () => {
   });
 
   describe('valid LabEqDbs actions ', () => {
+
+    it('should set loadedLaborDatabases as false on LoadLabEqDbs', () => {
+      const state = { loadedLaborDatabases: true };
+      const action = LabEqActions.LoadLabEqDbs();
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.loadedLaborDatabases).toBe(false);
+    });
+
+    it('should set error & clear existing(if any) on LabEqDbsLoadError', () => {
+      const LabEqDbss = [createLabEqDb('PRODUCT-AAA'), createLabEqDb('PRODUCT-zzz')];
+      const state = {
+        laborDatabases: LabEqDbss,
+        loadedLaborDatabases: true,
+        databaseError: undefined
+      };
+
+      const action = LabEqActions.LabEqDbsLoadError({ error: "load error" });
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.loadedLaborDatabases).toBe(false);
+      expect(result.laborDatabases.length).toBe(0);
+      expect(result.databaseError).toEqual("load error");
+    });
+
+
     it('should return set the list of known LabEqDbs', () => {
       const LabEqDbss = [createLabEqDb('PRODUCT-AAA'), createLabEqDb('PRODUCT-zzz')];
-      const action = new LabEqDbsLoaded(LabEqDbss);
-      const result: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, action);
+      const action = LabEqActions.LabEqDbsLoaded({ payload: LabEqDbss });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
-      expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
-
-      const loadActionn = new ClearLabEqDb();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(result, loadActionn);
-
-      expect(loadResultt).toEqual(initialLabEqDbState);
+      expect(result.loadedLaborDatabases).toBe(true);
+      expect(result.laborDatabases.length).toBe(2);
     });
 
     it('should create LabEqDb', () => {
       const LabEqDb = createLabEqDb('PRODUCT-AAA');
-      const action = new LabEqDbCreated(LabEqDb);
-      const result: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, action);
+      const action = LabEqActions.LabEqDbCreated({ payload: LabEqDb });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
-      expect(result.list.length).toBe(1);
-      expect(result.created.id).toBe(LabEqDb.id);
-      expect(result.createdId).toBe(LabEqDb.id);
-
-      const loadActionn = new ClearCreatedLabEqDb();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(result, loadActionn);
-
-      expect(loadResultt.created).toBeUndefined();
-      expect(loadResultt.createdId).toBeUndefined();
-    });
-
-    it('should duplicate LabEqDb', () => {
-      const LabEqDb = createLabEqDb('PRODUCT-AAA');
-      const action = new LabEqDbDuplicated(LabEqDb);
-      const result: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, action);
-
-      expect(result.list.length).toBe(1);
-      expect(result.duplicatedId).toBe(LabEqDb.id);
-
-      const loadActionn = new ClearDuplicatedLabEqDb();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(result, loadActionn);
-
-      expect(loadResultt.duplicatedId).toBe(undefined);
+      expect(result.laborDatabases.length).toBe(1);
+      expect(result.createdDb.id).toBe(LabEqDb.id);
+      expect(result.createdDbId).toBe(LabEqDb.id);
     });
 
     it('should delete LabEqDb', () => {
       const LabEqDbs = [createLabEqDb('PRODUCT-AAA')];
-      const loadAction = new LabEqDbsLoaded(LabEqDbs);
-      const loadResult: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, loadAction);
-      const deleteId: string = getLabEqDbsId(loadResult.list[0]);
-      expect(deleteId).toBe('PRODUCT-AAA');
-
-      const action = new LabEqDbDeleted(deleteId);
-      const result: LabEqDbsState = LabEqDbsReducer(loadResult, action);
-
-      expect(result.list.length).toBe(1);
-      expect(result.list[0].isDeleted).toBeTruthy();
-
-      const loadActionn = new ClearDeletedLabEqDb();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(result, loadActionn);
-
-      expect(loadResultt.deletedLabEqDbId).toBeUndefined();
+      const state = { laborDatabases: LabEqDbs };
+      const deleteId = LabEqDbs[0].id;
+      const result: LabEqDbsState = reducer(<any>state, LabEqActions.LabEqDbDeleted({ id: deleteId }));
+      expect(result.laborDatabases.length).toBe(0);
     });
 
     it('should update LabEqDb', () => {
-      const LabEqDbs: LabEqDbDto[] = [createLabEqDb('PRODUCT-AAA', 'PRODUCT-AAA'), createLabEqDb('PRODUCT-ZZZ')];
-      const loadAction = new LabEqDbsLoaded(LabEqDbs);
-      const loadResult: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, loadAction);
+      const LabEqDbs = [createLabEqDb('PRODUCT-AAA', 'PRODUCT-AAA')];
+      const state = { laborDatabases: LabEqDbs };
+
       const LabEqDb = LabEqDbs[0];
       LabEqDb.name = 'PRODUCT-AA';
-      const action = new LabEqDbUpdated(LabEqDb);
-      const result: LabEqDbsState = LabEqDbsReducer(loadResult, action);
-      expect(result.list[0].name).toBe('PRODUCT-AA')
 
-      const LabEqDbEditErrorAction = new LabEqDbUpdateError({ id: LabEqDb.id, error: { error: 'Updated Error' } as HttpErrorResponse });
-      const LabEqDbEditErrorResult: LabEqDbsState = LabEqDbsReducer(result, LabEqDbEditErrorAction);
-      expect(LabEqDbEditErrorResult.updatedError).toEqual({ LabEqDb: LabEqDb, error: 'Updated Error' })
-
-
-      const loadActionn = new ClearLabEqDbUpdateError();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(LabEqDbEditErrorResult, loadActionn);
-      expect(loadResultt.updatedError).toBeUndefined();
+      const action = LabEqActions.LabEqDbUpdated({ payload: LabEqDb });
+      const result: LabEqDbsState = reducer(<any>state, action);
+      expect(result.laborDatabases[0].name).toBe('PRODUCT-AA')
     });
 
-    it('should restore LabEqDb', () => {
-      const LabEqDbs = [createLabEqDb('PRODUCT-AAA')];
-      const loadAction = new LabEqDbsLoaded(LabEqDbs);
-      const loadResult: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, loadAction);
-
-      const deleteAction = new LabEqDbDeleted('PRODUCT-AAA');
-      const deleteResult: LabEqDbsState = LabEqDbsReducer(loadResult, deleteAction);
-      expect(deleteResult.list[0].isDeleted).toBeTruthy();
-
-      const restoreId: string = getLabEqDbsId(loadResult.list[0]);
-      expect(restoreId).toBe('PRODUCT-AAA');
-      const action = new LabEqDbRestored(loadResult.list[0]);
-      const result: LabEqDbsState = LabEqDbsReducer(deleteResult, action);
-
-      expect(result.list.length).toBe(1);
-      expect(result.list[0].isDeleted).toBeFalsy();
-
-      const loadActionn = new ClearRestoredLabEqDb();
-      const loadResultt: LabEqDbsState = LabEqDbsReducer(result, loadActionn);
-
-      expect(loadResultt.restoredLabEqDbId).toBe(undefined);
-    });
-
-    it('should do harddelete', () => {
-      const LabEqDbs = [createLabEqDb('PRODUCT-AAA'), createLabEqDb('PRODUCT-BBB')];
-      const loadAction = new LabEqDbsLoaded(LabEqDbs);
-      const loadResult: LabEqDbsState = LabEqDbsReducer(initialLabEqDbState, loadAction);
-      const deleteId: string = getLabEqDbsId(loadResult.list[0]);
-
-      expect(loadResult.loaded).toBe(true);
-      expect(loadResult.list.length).toBe(2);
-      expect(deleteId).toBe('PRODUCT-AAA');
-
-      const action = new LabEqDbHardDeleted(deleteId);
-      const result: LabEqDbsState = LabEqDbsReducer(loadResult, action);
-
-      expect(result.list.length).toBe(1);
-
-      const actionn = new LabEqDbHardDeleted(deleteId);
-      const resultt: LabEqDbsState = LabEqDbsReducer(result, actionn);
-
-      expect(resultt.list.length).toBe(1);
-    });
   });
 
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = LabEqDbsReducer(undefined, action);
+      const result = reducer(undefined, action);
 
       expect(result).toBe(initialLabEqDbState);
     });

@@ -1468,18 +1468,23 @@ describe('SummaryGridComponent', () => {
       expect(pricingStatus).toBeNull();
     });
 
-    it('should refresh the grid with changes only when the pricing request completes successfully', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+    [
+      { isSuccess: true, isPartialSuccess: false, isFinal: true },
+      { isSuccess: false, isPartialSuccess: true, isFinal: true },
+    ].forEach((status) => {
+      it('should refresh the grid with changes when pricing request completes with both success or partial success', () => {
+        const fixture = TestBed.createComponent(SummaryGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid.dxGrid = <any>{
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
+        component.onPricingStatusHidden(status);
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
+      });
     });
 
     it('should show a success message when the pricing request completes successfully', () => {
@@ -1501,7 +1506,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -1520,7 +1525,7 @@ describe('SummaryGridComponent', () => {
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
@@ -1534,7 +1539,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: false, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
     });
@@ -1560,9 +1565,33 @@ describe('SummaryGridComponent', () => {
         },
       } as any;
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: false, isFinal: true });
 
       expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
+    });
+
+    it('should show a partial success message when the pricing request contains some failures', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('summary.grid.priceUpdatePartialSuccessMessage')
+        .and.returnValue('translated-partial-success-message');
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+
+      component.onPricingStatusHidden({ isSuccess: false, isPartialSuccess: true, isFinal: true });
+
+      expect(toastService.error).toHaveBeenCalledWith('translated-partial-success-message');
     });
   });
 

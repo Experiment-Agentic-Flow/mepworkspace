@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu } from '@hcworkspace/shared/application/shell/model';
 import { MenuDefinition } from '../menu/menu-definition';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -23,7 +23,7 @@ export class MyDistributorsMenuService {
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
       this.customerFacade.sku$,
-      this.licenseFacade.featureImproveIndustrySelection$
+      this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
       map(([companySettings, featureDistributorManagement, selectedCustomerSku, featureImproveIndustrySelection]) => {
         const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);

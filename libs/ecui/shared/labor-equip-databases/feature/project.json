@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/labor-equip-databases/feature",
   "sourceRoot": "libs/ecui/shared/labor-equip-databases/feature/src",
   "prefix": "twineworkspace",
   "targets": {

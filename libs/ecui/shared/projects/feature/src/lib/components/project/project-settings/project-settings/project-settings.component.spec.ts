@@ -10,7 +10,6 @@ import { ProjectMemberComponent } from '../project-member/project-member.compone
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import {
   ProjectClientDto,
   ProjectArchitectDto,
@@ -77,8 +76,7 @@ xdescribe('ProjectSettingsComponent', () => {
         TranslocoLocaleModule.init(),
         WjInputModule,
         HttpClientTestingModule,
-        FormsModule,
-        MatIconModule
+        FormsModule
       ],
       declarations: [
         FormatDatePipe,
