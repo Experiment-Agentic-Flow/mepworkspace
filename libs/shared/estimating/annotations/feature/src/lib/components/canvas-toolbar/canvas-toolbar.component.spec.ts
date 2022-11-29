@@ -283,4 +283,14 @@ describe('CanvasToolbarComponent', () => {
       expect(setActiveStyleSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe('onScaleSelectorClosed', () => {
+    it('should not be focused on input anymore after select a scale from dropdown', () => {
+      const blurSpy = spyOn(component.scaleSelector, 'blur');
+
+      component.onScaleSelectorClosed();
+
+      expect(blurSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
