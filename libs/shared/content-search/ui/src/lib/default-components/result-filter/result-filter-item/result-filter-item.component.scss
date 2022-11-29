@@ -1,0 +1,25 @@
+.filter-title {
+  padding-bottom: 5px;
+
+  .filter-title-label {
+    font-weight: 700;
+    font-size: 12px;
+  }
+}
+
+.filter-item {
+  display: flex;
+  height: 25px;
+  gap: 10px;
+  padding-left: 3px;
+
+  .filter-item-checkbox {
+    flex: 1;
+  }
+
+  .filter-item-description {
+    flex: 2 100%;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+}

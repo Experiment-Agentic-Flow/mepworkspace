@@ -100,6 +100,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private nextView;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -368,7 +369,7 @@ export class CanvasManager {
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
-      new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupTool(this.annotationQuantityProcessor, this.dataSerializer, this.utilities, this.decoration),
       new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
@@ -524,21 +525,16 @@ export class CanvasManager {
 
   setDrawingView(drawingId, viewport) {
     if (ActiveCanvas.drawingId !== drawingId) {
-      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
-        this.setView(viewport);
-        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
-      });
-      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      this.nextView = viewport; // When the drawing has finished loading, this view will be applied
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.changeDrawingCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
   }
 
   setView(viewport) {
-    this.forEachCanvas((canvas) => {
-      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
+
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -1255,19 +1251,6 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  updateObjectColor(properties: {
-    groupId: string;
-    color: string;
-    annotationProperty: string;
-    selectedAnnotationIds: string[];
-  }) {
-    this.updateAnnotationProperties({
-      groupId: properties.groupId,
-      selectedAnnotationIds: properties.selectedAnnotationIds,
-      [properties.annotationProperty]: properties.color,
-    });
-  }
-
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
@@ -1945,7 +1928,17 @@ export class CanvasManager {
 
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-        this.fitToViewport();
+
+        if (this.nextView) {
+          this.setView(this.nextView);
+          this.nextView = null;
+        } else {
+          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+          if (shouldChangeZoom) {
+            this.fitToViewport();
+          }
+        }
+
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }

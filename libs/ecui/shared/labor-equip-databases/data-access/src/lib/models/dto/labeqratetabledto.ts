@@ -24,6 +24,8 @@ export class LabEqRateTableDto {
 }
 
 
+
+// this is handy for development and Unit Tests
 export class MockLabEqRateTableDto {
   static getMockRateTables(): LabEqRateTableDto[] {
     //TODO: replace these mock trades with real data when ready

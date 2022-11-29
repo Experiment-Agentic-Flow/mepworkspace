@@ -46,6 +46,7 @@ describe('AssemblyBuilderComponent', () => {
 
     const stateServiceStub = {
       selectedCustomerId$: of(''),
+      access3DViewer$: of(true),
     } as StateService;
 
     const assetManager: AssetManagerService = {
@@ -110,7 +111,7 @@ describe('AssemblyBuilderComponent', () => {
         MockComponent(MepBreadcrumbComponent),
         MockComponent(AssemblyDetailsComponent),
         MockComponent(AssemblyContentSearchComponent),
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -307,7 +308,35 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     [null, undefined].forEach((name) => {
-    it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
+      it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
+        const assembliesFacade = TestBed.inject(AssembliesFacade);
+        const expectedSelectedAssembly = {
+          assemblyDescription: 'name',
+          id: '123456',
+          path: 'assemblies/Sewerage_0/Pipe_0',
+          assetName: 'assetName',
+        } as Assembly;
+
+        const assemblyItems = [
+          {
+            base: 'Count',
+            quantity: 2,
+            id: '1',
+          } as AssemblyItem,
+        ];
+        assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+        assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+        fixture = TestBed.createComponent(AssemblyBuilderComponent);
+        component = fixture.componentInstance;
+        const assemblyName = name;
+        component.assemblyName = assemblyName;
+        fixture.detectChanges();
+        expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
+      });
+    });
+
+    it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
         assemblyDescription: 'name',
@@ -328,39 +357,11 @@ describe('AssemblyBuilderComponent', () => {
 
       fixture = TestBed.createComponent(AssemblyBuilderComponent);
       component = fixture.componentInstance;
-      const assemblyName = name;
+      const assemblyName = 'assemblyNameTest';
       component.assemblyName = assemblyName;
       fixture.detectChanges();
-      expect(component.assemblyName).toEqual (expectedSelectedAssembly.assetName);
-    })
-  });
-
-  it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const expectedSelectedAssembly = {
-      assemblyDescription: 'name',
-      id: '123456',
-      path: 'assemblies/Sewerage_0/Pipe_0',
-      assetName: 'assetName',
-    } as Assembly;
-
-    const assemblyItems = [
-      {
-        base: 'Count',
-        quantity: 2,
-        id: '1',
-      } as AssemblyItem,
-    ];
-    assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
-    assembliesFacade.assemblyItems$ = of(assemblyItems);
-
-    fixture = TestBed.createComponent(AssemblyBuilderComponent);
-    component = fixture.componentInstance;
-    const assemblyName = "assemblyNameTest";
-    component.assemblyName = assemblyName;
-    fixture.detectChanges();
-    expect(component.assemblyName).toEqual (assemblyName);
-  });
+      expect(component.assemblyName).toEqual(assemblyName);
+    });
 
     it('should not set assemblyName if no assembly is selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -399,6 +400,22 @@ describe('AssemblyBuilderComponent', () => {
       (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
 
       expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+    });
+
+    it('should have 3DViewer when have access to it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.access3DViewer$ = of(true);
+
+      initComponent();
+      expect(component.viewerParent).toBeTruthy();
+    });
+
+    it('should NOT have 3DViewer when NOT have access to it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.access3DViewer$ = of(false);
+
+      initComponent();
+      expect(component.viewerParent).toBeFalsy();
     });
   });
 

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/sxui/orders/data-access",
   "sourceRoot": "libs/sxui/orders/data-access/src",
   "prefix": "mep",
   "targets": {

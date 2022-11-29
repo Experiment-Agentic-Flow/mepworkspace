@@ -1,6 +1,5 @@
 // import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 // import { FormsModule } from '@angular/forms';
-// import { MatIconModule } from "@angular/material/icon";
 // import { TestHelper } from "../../../test/TestHelper"
 // import { TextInputComponent } from "./TextInputComponent"
 // import { TextInputErrorComponent } from "./TextInputErrorComponent"
@@ -21,7 +20,7 @@
 //   beforeEach(async(() => {
 //       TestBed.configureTestingModule({
 //           declarations: [TextInputErrorComponent,TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-//           imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+//           imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
 //       });
 //   }));
 

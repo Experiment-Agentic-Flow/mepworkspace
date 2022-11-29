@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LabEqTableRowComponent } from './labeqtable-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -10,18 +9,14 @@ import { LabEqDbTablesComponent } from '../../containers/labeqdbtables/labeqdbta
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig,  LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
-
 describe('LabEqTableRowComponent', () => {
   let component: LabEqTableRowComponent;
   let fixture: ComponentFixture<LabEqTableRowComponent>;
-  let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
 
@@ -32,6 +27,9 @@ describe('LabEqTableRowComponent', () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqTrades$() {
         return of(undefined);
       },
@@ -59,8 +57,9 @@ describe('LabEqTableRowComponent', () => {
       get restoredLabEqTradeId$() {
         return of(undefined);
       },
+      createLabEqTrade: (LabEqTrade: LabEqTradeDto) => {},      
       updateLabEqTrade: () => {},
-      loadAllLabEqTrades: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
       clearRestoredLabEqTrade: () => {},
       clearLabEqTrade: () => {},
@@ -87,7 +86,7 @@ describe('LabEqTableRowComponent', () => {
       get duplicatedLabEqDbId$() {
         return of([]);
       },
-      loadAllLabEqDbs() {},
+      loadAllLabEqDbs(labEqType: LabEqType) {},
       createLabEqDb: () => {},
       updateLabEqDb: () => {},
       clearLabEqDbUpdateError: () => {},
@@ -107,7 +106,6 @@ describe('LabEqTableRowComponent', () => {
       declarations: [LabEqTableRowComponent, LabEqDbTablesComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -121,19 +119,8 @@ describe('LabEqTableRowComponent', () => {
         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
         { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrade' } },
-        { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

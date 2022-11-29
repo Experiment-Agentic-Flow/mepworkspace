@@ -2,11 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@a
 import { ContentPanelBase } from '../content-panel-base.component';
 import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import {
-  SearchProviderFacade,
-  SearchFacade,
-  ResultsFilterFacade,
-} from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade, ResultFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Subject } from 'rxjs';
@@ -24,7 +20,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
-    private resultsFilterFacade: ResultsFilterFacade,
+    private resultFilterFacade: ResultFilterFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -68,9 +64,15 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       )
       .subscribe((showFilterIcon) => (component.isFilterIconVisible = showFilterIcon));
 
-    this.resultsFilterFacade.isPanelOpen$
+    this.resultFilterFacade.isPanelOpen$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((isPanelOpen) => (component.isResultFilteringActive = isPanelOpen));
+
+    this.resultFilterFacade.selectedFilterCategories$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(
+        (selectedFilterCategories) => (component.isResultFilterApplied = selectedFilterCategories?.length > 0)
+      );
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
@@ -86,8 +88,8 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
     });
 
-    component.resultsFilterClicked.subscribe(() => {
-      this.resultsFilterFacade.openResultsFilterPanel();
+    component.resultFilterClicked.subscribe(() => {
+      this.resultFilterFacade.openResultFilterPanel();
     });
   }
 

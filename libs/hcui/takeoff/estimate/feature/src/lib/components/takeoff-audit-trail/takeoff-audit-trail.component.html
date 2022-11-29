@@ -1,0 +1,49 @@
+<div class="takeoff-audit-trail-container">
+  <mep-takeoff-audit-trail-grid
+    [dataSource]="auditTrail"
+    [gridStoreKey]="gridStoreKey"
+    (removeRow)="onRemoveRow($event)"
+    (selectedItemId)="onSelectItemId($event)"
+    (showAttachments)="onShowAttachments($event)"
+    (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
+    (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
+  >
+  </mep-takeoff-audit-trail-grid>
+
+  <mep-takeoff-duplicate-item
+    *ngIf="isDuplicateTakeoffPanelOpen && showDuplicateItemPanel()"
+    [duplicateItem]="duplicateItem"
+    [(isOpen)]="isDuplicateTakeoffPanelOpen"
+    [topPosition]="duplicatePanelTopPosition"
+    (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
+    [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
+    (duplicationSuccess)="onDuplicationSuccess()"
+  >
+  </mep-takeoff-duplicate-item>
+
+  <mep-takeoff-duplicate-assembly-item
+    *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"
+    [duplicateItem]="duplicateItem"
+    [(isOpen)]="isDuplicateTakeoffPanelOpen"
+    [topPosition]="duplicatePanelTopPosition"
+    (isOpenChange)="onDuplicateItemPanelOpenChange($event)"
+    [isDrawingSelectionEnabled]="hasGraphicalTakeoff"
+    (duplicationSuccess)="onDuplicationSuccess()"
+  >
+  </mep-takeoff-duplicate-assembly-item>
+
+  <mep-takeoff-replace-item
+    *ngIf="isReplaceTakeoffPanelOpen"
+    [itemToReplace]="itemToReplace"
+    [(isOpen)]="isReplaceTakeoffPanelOpen"
+    (replacementSuccess)="onReplacementSuccess()"
+  ></mep-takeoff-replace-item>
+
+  <mep-takeoff-audit-trail-attachments
+    id="takeoffAuditTrailAttachments"
+    [isSliderOpened]="isAttachmentsSliderOpened$ | async"
+    [panelHeight]="'calc(100% - 39px)'"
+    [panelTopPosition]="'39px'"
+    (formCanceled)="onCancelForm()"
+  ></mep-takeoff-audit-trail-attachments>
+</div>

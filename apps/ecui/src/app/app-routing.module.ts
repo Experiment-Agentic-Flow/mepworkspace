@@ -17,7 +17,7 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   drawingRoutes,
@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { LabEqDbTableComponent, LabEqRateTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqRateTableComponent, DatabaseResolver } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqDbTablesComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
@@ -62,7 +62,7 @@ const appRoutes: Routes = [
     },
   },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
-  { path: '', redirectTo: ROUTE_PATHS.LIBRARIES, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
   { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
@@ -76,7 +76,7 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
-  { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases', component: LabEqDbTablesComponent, canActivate: [...authGuards], resolve: [DatabaseResolver], },
   { path: 'labor/tables/:databaseId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
   { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
   {
@@ -153,4 +153,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }), SandBoxModule],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

@@ -21,6 +21,26 @@
           >
           </bs-combo-box>
         </div>
+        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="+ {{ tl('labeqratetable.addBaseRateColumnButton') }}"
+            title="{{ tl('labeqratetable.addBaseRateColumnButton') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="addBaseRateColumn()"
+          ></primary-button>
+        </div>
+        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="+ {{ tl('labeqratetable.addCustomRateColumnButton') }}"
+            title="{{ tl('labeqratetable.addCustomRateColumnButton') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="addUserRateColumn()"
+            ></primary-button>
+        </div>        
         <icon-button *ngFor="let item of toolbarHelper.items" 
             [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
@@ -40,8 +60,8 @@
               [inheritBackground]="false"
               [isCssNoBorder]="false"
               [dontCompleteWhenLoseFocus]="true"
-              (onKey)="findTextOnKeyUp($event)"
-              (escape)="findTextInputEscaped()"
+              (onKey)="findState.findTextOnKeyDown($event)"
+              (escape)="findState.findTextInputEscaped()"
               (initialized)="findTextInput.autoFocus(false)"
               [isBubbleErrorToolTip]="true"
               [maxLength]="undefined"
@@ -64,26 +84,7 @@
               (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
           </icon-button>
         </div>
-        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="+ {{ tl('labeqratetable.addBaseRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addBaseRateColumnButton') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="addBaseRateColumn()"
-          ></primary-button>
-        </div>
-        <div id="add-baserate-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="+ {{ tl('labeqratetable.addCustomRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addCustomRateColumnButton') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="addUserRateColumn()"
-            ></primary-button>
-        </div>
+
   </div>
 
         <!-- calculateHeight sets grid height -->
@@ -253,14 +254,14 @@
 
 <twineworkspace-spinner [loading]="rateTableIsLoading"></twineworkspace-spinner>
 
-<bs-confirm-modal
+<!-- <bs-confirm-modal
   #confirmModal
   [id]="'bs-confirm'"
   [showInput]="false"
   (okClicked)="confirmModalOk()"
   (cancelClicked)="confirmModalCancel()"
   [isBubbleErrorToolTip]="true"
-></bs-confirm-modal>
+></bs-confirm-modal> -->
 
 
 <!-- <twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle" (onKeyUp)="onKeyUpGridOptions($event)">

@@ -1,5 +1,23 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/canvas-framework/model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  TOOLS,
+} from '@hcworkspace/shared/canvas-framework/util';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -25,33 +43,16 @@ import {
   SecondarySearchArea,
   SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -59,12 +60,11 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
+import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
-import { MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -82,6 +82,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   alive = true;
   activeStyle: any;
   drawings$: Observable<any>;
+  allDrawingsIds: string[];
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
@@ -93,8 +94,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing>;
   selectedEstimateId = null;
+  selectedEstimateName = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
+  filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
     {
       name: 'tab1',
@@ -167,7 +170,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
-
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
@@ -225,6 +227,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   defaultUserSettings;
+  isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -342,6 +345,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.unshift(sortedFiltered[ndIndex]);
             sortedFiltered.splice(ndIndex + 1, 1);
           }
+
+          this.allDrawingsIds = allDrawings.map(dr => dr.id);
         }
         return sortedFiltered;
       })
@@ -661,6 +666,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
+
+
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      this.selectedEstimateName = selectedEstimate.name;
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -815,8 +825,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.downloadActiveDrawing) {
+      var annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+        ? undefined
+        : this.filteredAnnotationGroups;
+      this.drawingsFacade.downloadDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing);
+      return;
+    }
+
     if (command.command === COMMAND.measurementSummary) {
-      console.log('Measurement summary launched');
+      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName, this.allDrawingsIds);
       return;
     }
 
@@ -1129,7 +1147,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
         break;
       }
-      case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
+      case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
         break;
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
@@ -1154,7 +1172,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.activeCanvasService.isMultiPageRunInprogress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
-      this.processCommand(this.toolsProvider.connectedLine);
+      switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
+        case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+          this.processCommand(this.toolsProvider.pointGroup);
+          break;
+        }
+        case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+          this.processCommand(this.toolsProvider.connectedLine);
+          break;
+        }
+      }
     }
   }
 
@@ -1429,12 +1456,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
     this.cancelSplit();
 
-    const filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+    this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
       this.annotationGroups,
       this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
     );
 
-    const objects = filteredAnnotationGroups
+    const objects = this.filteredAnnotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 

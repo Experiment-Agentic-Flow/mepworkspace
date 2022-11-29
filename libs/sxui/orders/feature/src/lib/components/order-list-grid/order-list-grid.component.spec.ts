@@ -2,7 +2,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent, MockDirective } from 'ng-mocks';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
@@ -65,7 +65,7 @@ describe('OrderListGridComponent', () => {
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
-      orders$: EMPTY,
+      orderSummaries$: EMPTY,
       orderLines$: EMPTY,
       isLoadOrder$: EMPTY,
       orderIds$: EMPTY,
@@ -122,14 +122,33 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
     });
+
+    it('should exclude projectName column from grid when it is configured not to show it', () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.isProjectNameVisible = false;
+      fixture.detectChanges();
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(8);
+    });
   });
 
   describe('ngOnChanges', () => {
-    it('should set isBusy to false', () => {
-      component.isBusy = true;
+    it('should set isDataLoaded to false when initialLoadDone = true', () => {
+      component.initialLoadDone = true;
       component.ngOnChanges();
 
-      expect(component.isBusy).toBe(false);
+      expect(component.isDataLoaded).toBe(false);
+    });
+
+    it('should set isDataLoaded to true when initialLoadDone = false', () => {
+      component.initialLoadDone = false;
+      component.ngOnChanges();
+
+      expect(component.isDataLoaded).toBe(true);
     });
   });
 });
