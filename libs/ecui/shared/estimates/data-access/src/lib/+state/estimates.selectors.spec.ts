@@ -69,7 +69,7 @@ describe('Estimates Selectors', () => {
   beforeEach(() => {
     storeState = {
       estimates: {
-        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
+        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), MeasurementSystem.MetricScale, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
         error: new EstimateError('add', 'error'),
         loaded: true,
         selectedEstimate: undefined,
@@ -173,5 +173,16 @@ describe('Estimates Selectors', () => {
     storeState.estimates.selectedId = 'PRODUCT-DDD';
     const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
     expect(result).toBeUndefined();
+  });
+
+  it('getSelectedEstimateMeasurementSystem() should return the MeasurementSystem if target is true', () => {
+    storeState = {
+      estimates: {
+        ...storeState.estimates,
+        selectedId: '1',
+      }
+    }
+    const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+    expect(result).toBe(MeasurementSystem.MetricScale);
   });
 });

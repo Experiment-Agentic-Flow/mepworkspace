@@ -359,12 +359,12 @@ export const manuallyAlignDrawingsSuccess = createAction(
 export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
 export const getMeasurementReportData = createAction(
-  '[Annotations] Measurement Report Data',
+  '[Annotations] Get Measurement Report Data',
   (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({ measurementReportRequestObject, estimateName })
 );
 
 export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Measurement Report Data Success',
+  '[Annotations] Get Measurement Report Data Success',
   (filename: string) => ({ filename })
 );
 
