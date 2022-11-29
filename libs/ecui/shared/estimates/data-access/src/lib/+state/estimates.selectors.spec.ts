@@ -169,4 +169,9 @@ describe('Estimates Selectors', () => {
     expect(result).toBe('1');
   });
 
+  it('getSelectedEstimateMeasurementSystem() should return undefined if target is false', () => {
+    storeState.estimates.selectedId = 'PRODUCT-DDD';
+    const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+    expect(result).toBeUndefined();
+  });
 });
