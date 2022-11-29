@@ -18,6 +18,7 @@ import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
+export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = 'Electrical';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -139,7 +140,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   filterOutNotVisibleFolders() {
-    let pathToFilterOut = this.currentCustomerId.concat('/', ASSEMBLIES_HIDDEN_ROOT_FOLDER);
+    let pathToFilterOut = this.currentCustomerId.concat('/', ASSEMBLIES_HIDDEN_ROOT_FOLDER,'/',ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER);
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
     return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
