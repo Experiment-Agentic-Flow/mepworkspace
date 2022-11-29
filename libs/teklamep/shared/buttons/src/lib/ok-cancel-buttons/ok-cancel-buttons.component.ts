@@ -33,12 +33,14 @@ export class OkCancelButtonsComponent implements OnInit {
 
     if (window[this.boundObjectName] !== undefined) {
       window[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
+    } else if (window.chrome.webview.hostObjects.sync[this.boundObjectName] != undefined) {
+      window.chrome.webview.hostObjects.sync[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
     } else {
       // iframe case
       //https://theunlikelydeveloper.com/jest-mock-window-test-iframes/
       window.parent.postMessage(
         {
-          message: this.parsedValue
+          message: this.parsedValue,
         },
         '*'
       );
@@ -52,6 +54,8 @@ export class OkCancelButtonsComponent implements OnInit {
     this.secondaryMethod.emit();
     if (window[this.boundObjectName] !== undefined) {
       window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+    } else if (window.chrome.webview.hostObjects.sync[this.boundObjectName] != undefined) {
+      window.chrome.webview.hostObjects.sync[this.boundObjectName][this.boundMethodNameSecondaryButton]();
     } else {
       window.parent.postMessage('Close', '*');
     }
