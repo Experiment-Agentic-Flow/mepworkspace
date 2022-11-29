@@ -67,6 +67,24 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     },
   ];
 
+  readonly fontFamilyList = [
+    'Arial',
+    'Comic Sans',
+    'Courier',
+    'Courier New',
+    'Georgia',
+    'Helvetica',
+    'Impact',
+    'Monaco',
+    'Myriad Pro',
+    'Optima',
+    'Times New Roman',
+    'Verdana',
+    'Wingdings',
+  ];
+
+  readonly fontSizeList = ['12', '14', '16', '18', '20', '24', '32'];
+
   readonly fontWeightList: { value: string; label: string }[] = [
     { value: 'normal', label: this.transLoco.translate('stylesFeature.style.fontWeightRegular') },
     { value: 'bold', label: this.transLoco.translate('stylesFeature.style.fontWeightBold') },
