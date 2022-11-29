@@ -251,7 +251,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
           tradesTable.items.push(newLabEqItem);
         });
 
-        tradesTable.setEmptyState();
         tradesTable.isLoading = false;
       });
     }
@@ -267,7 +266,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         crewsTable.items.push(newLabEqItem);
       });
 
-      crewsTable.setEmptyState();
       crewsTable.isLoading = false;
       //});    
     }
@@ -438,8 +436,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
 
     this.tables.forEach(table => {
-      table.columnInfos.forEach(ci => ci.fieldDisplayName = this.translation.translate(ci.fieldName));
       this.loadMemberMoreMenuItems(table);
+      this.tables.forEach(table => table.languageChanged());
     });
   }
 
@@ -576,8 +574,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       table.selectedId = undefined;
       if (index >= 0)
         table.selectedId = table.items[index].id;
-
-      table.setEmptyState();
     }
   }
 
@@ -690,8 +686,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     //   else if (tableId === TableId.blends)
     //     this.router.navigate(["labor/blendedratetable", item.id]);
     // }
-
-    table.setEmptyState();
 
     return newLabEqItemRow;
   }
@@ -922,9 +916,7 @@ export class LabEqDbTableDefinition {
     this.containerDivId = tableId + "-table-div-container";
     this.containerDivHeight = this.isResizable ? LabEqDbTableDefinition.resizableDivHeightDefault : "900px";
     this.items = [];
-    this.title = translation.translate("labeq." + tableId + ".title");
-    this.titleForCreate = translation.translate("labeq." + tableId + ".titleForCreate");
-    this.titleForEdit = translation.translate("labeq." + tableId + ".titleForEdit");
+    this.initializeTitles();
     this.findState = new FindState(translation, snackbarService);
     this.columnInfos = columnInfos;
     this.columns = columnInfos.map(ci => ci.fieldName);
@@ -932,18 +924,28 @@ export class LabEqDbTableDefinition {
     this.hasCodeField = this.columnInfos.any(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
     this.initialSortFieldName = columnInfos[0].fieldName;
     this.initializeFindState(this.findState);
-    this.setEmptyState();
+    this.initializeEmptyState();
   }
 
-  setEmptyState() {
-    const turnOn = this.items.length === 0;
-    if (turnOn) {
-      this.emptyStateData = new EmptyStateData();
-      this.emptyStateData.title = this.translation.translate("emptyStateNoRowsTitle"); // TODO: LOC - maybe have specific messages for the different data types?
-      this.emptyStateData.innerHtml = this.translation.translate("emptyStateNoRowsText");
-    } else {
-      this.emptyStateData = undefined;
-    }
+  initializeEmptyState() {
+    this.emptyStateData = new EmptyStateData();
+    this.emptyStateData.icon = "empty-variable-member.svg";
+    this.emptyStateData.title = this.translation.translate("labeq." + this.id + ".emptyStateNoRowsTitle"); 
+    this.emptyStateData.innerHtml = this.translation.translate("labeq." + this.id + ".emptyStateNoRowsText");
+  }
+
+  initializeTitles() {
+    this.title = this.translation.translate("labeq." + this.id + ".title");
+    this.titleForCreate = this.translation.translate("labeq." + this.id + ".titleForCreate");
+    this.titleForEdit = this.translation.translate("labeq." + this.id + ".titleForEdit");
+  }
+
+  languageChanged() {
+    this.columnInfos.forEach(ci => ci.fieldDisplayName = this.translation.translate(ci.fieldName));
+    this.columnInfos = [...this.columnInfos];
+    this.initializeEmptyState();
+    this.initializeTitles();
+    this.findState.languageChanged();
   }
 
   refreshMoreMenuItems() {
