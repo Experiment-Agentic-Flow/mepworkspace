@@ -198,6 +198,7 @@
     "shared-projects-desktop-ui-projects-feature": "libs/shared-projects-desktop-ui/projects/feature",
     "shared-projects-desktop-ui-projects-model": "libs/shared-projects-desktop-ui/projects/model",
     "shared-testing-devextreme-test-double-util": "libs/shared/testing/devextreme/test-double/util",
+    "shared-user-interface-mep-autofocus-directive": "libs/shared/user-interface/mep-autofocus-directive",
     "shared-user-interface-mep-chips": "libs/shared/user-interface/mep-chips",
     "shared-user-interface-mep-dialog": "libs/shared/user-interface/mep-dialog",
     "shared-user-interface-mep-grid": "libs/shared/user-interface/mep-grid",

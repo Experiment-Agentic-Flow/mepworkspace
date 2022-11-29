@@ -13,6 +13,7 @@
   (onHiding)="cancel()"
   [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
   (onContentReady)="onContentReady($event)"
+  (onShown)="onShown()"
 >
   <form id="createWorkspaceForm" [formGroup]="form">
     <div class="form-group">
@@ -21,6 +22,9 @@
         <span class="item-required-mark">&nbsp;*</span>
       </label>
       <input
+        #createWorkspaceNameInput
+        mepAutoFocus
+        [autoFocus]="isPopupShown"
         id="createWorkspaceNameInput"
         class="theme-input"
         name="workspaceLabel"
