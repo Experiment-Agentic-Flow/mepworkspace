@@ -166,15 +166,32 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       }
     });
 
+  /************************ CREWS STARTS**********************************************************/
+    this.labEqDbsFacade.crewsError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+      if (error) {
+        this.labEqDbItemCreationFailure(TableId.crews, error);
+      }
+    });
 
-    /* TODO
+    this.labEqDbsFacade.createdCrewId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
+      if (createdId) {
+        let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
+        this.labEqItemCreationSuccess(TableId.crews, id);
+      }
+    });
 
-    this.labeqCrewsFacade.deletedLabEqCrew$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
+    this.labEqDbsFacade.updateCrewError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+      if (error) {
+        this.labEqDbItemCreationFailure(TableId.crews, error);
+      }
+    });
+
+    this.labEqDbsFacade.deletedCrew$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
       const item = this.getTableItem(TableId.crews, deletedId);
       if (item)
-         this.deleteSucceeded(item); 
+          this.deleteSucceeded(item); 
     });
-    */
+/* **********************   CREW ENDS ********************************************************************************************/
 
     this.tableDivObserver = new ResizeObserver((entries) => this.resizeObserverCallback(entries));
 
@@ -254,16 +271,14 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     const crewsTable = this.getTable(TableId.crews);
     if (crewsTable) {
       crewsTable.isLoading = true;
-      const allLabEqCrews = MockLabEqCrewDto.getMockCrews();
-      //this.labeqCrewsFacade.loadAllLabEqCrewss(labeqdbId);
-      //this.labeqCrewsFacade.allLabEqCrews$.subscribe((allLabEqCrews) => {
+      this.labEqDbsFacade.allCrews$.subscribe((allLabEqCrews) => {
       allLabEqCrews.forEach(labEqCrewDto => {
         let newLabEqItem = new LabEqItemRow(TableId.crews, labEqCrewDto);
         crewsTable.items.push(newLabEqItem);
       });
 
       crewsTable.isLoading = false;
-      //});    
+      });    
     }
 
   }
@@ -545,7 +560,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       if (row.tableId == TableId.trades) {
         this.labEqDbsFacade.deleteTrade(row.labEqItem.id);
       } else if (row.tableId == TableId.crews) {
-        //this.labeqCrewsFacade.deleteLabEqCrew(row.labeqItem.id);
+        this.labEqDbsFacade.deleteLabEqCrewById(row.labEqItem.id);
       } else if (row.tableId == TableId.rateTables) {
         //this.labeqRateTablesFacade.deleteLabEqRateTable(row.labeqItem.id);
       } else if (row.tableId == TableId.blends) {
@@ -747,7 +762,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     if (tableId == TableId.trades) {
      this.labEqDbsFacade.updateTrade(labEqItem as LabEqTradeDto);
     } else if (tableId == TableId.crews) {
-      // TODO: this.labeqCrewsFacade.updateLabEqCrew(labEqItem as LabEqCrewDto, patch);
+      this.labEqDbsFacade.updateLabEqCrew(labEqItem as LabEqCrewDto, patch);
     } else if (tableId == TableId.rateTables) {
       // TODO: this.labeqRateTableFacade.updateLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {
@@ -774,7 +789,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       trade.databaseId = this.databaseId;
       this.labEqDbsFacade.createTrade(trade);
     } else if (tableId == TableId.crews) {
-      // TODO    this.labeqCrewsFacade.createLabEqCrew(labEqItem as LabEqCrewDto);
+      let lab = labEqItem as LabEqCrewDto;
+      lab.databaseId = "1234";
+      this.labEqDbsFacade.createLabEqCrew(lab as LabEqCrewDto);
     } else if (tableId == TableId.rateTables) {
       // TODO: this.labeqRateTableFacade.createLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {

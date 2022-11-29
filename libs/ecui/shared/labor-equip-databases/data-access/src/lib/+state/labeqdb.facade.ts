@@ -47,6 +47,7 @@ export class LabEqDbsFacade {
   createdCrewId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
   getUpdatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
   updateCrewError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
+  deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedLabEqCrew));
   /** ********************************************************************* ******************
   |   *          OBSERVABLES FOR STORE STATE IN CREW END                                 *   |
   *** ********************************************************************* *****************/ 
@@ -134,11 +135,11 @@ export class LabEqDbsFacade {
   |   *          MASKING ALL INTERNAL INTERACTIONS IN CREW BEGINS                        *   |
   *** ********************************************************************* *****************/
   loadAllLabEqCrew() {
-    this.store.dispatch(LabEqActions.LoadLabEqCrew());
+    this.store.dispatch(LabEqActions.LoadLabEqCrews());
   }
 
-  createLabEqCrew(LabEqDb: LabEqCrewDto) {
-    this.store.dispatch(LabEqActions.CreateLabEqCrew({ payload: LabEqDb }));
+  createLabEqCrew(LabEqCrew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }));
   }
 
   setSelectedCrewId(id: string) {
