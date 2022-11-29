@@ -922,14 +922,11 @@ describe(LabEqDbTablesComponent.name, () => {
     component.editLabEqItemRow(row0);
   });
 
-  it("should setEmptyState", () => {
+  it("should initializeEmptyState", () => {
     let table = component.getTable(TableId.trades);
 
-    table.setEmptyState();
-    expect(table.emptyStateData).toBeTruthy();
-    table.items = trades.map(item => new LabEqItemRow(TableId.trades, item, true));
-    table.setEmptyState();
-    expect(table.emptyStateData).toBeFalsy();
+    table.initializeEmptyState();
+    expect(table.emptyStateData.title).toBeTruthy();
   });
 
   it("should execute findState and validateInputField methods", () => {
