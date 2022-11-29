@@ -41,8 +41,8 @@ export class ElementSelectorShellComponent implements OnInit {
   private gainsightKey: string;
 
   readonly totalColumnsNumberRef = 4;
-  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
-  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly boundMethodNamePrimaryButton = 'GetSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'CloseWindow';
   readonly secondaryButtonTextName = 'cancel';
 
   constructor(
