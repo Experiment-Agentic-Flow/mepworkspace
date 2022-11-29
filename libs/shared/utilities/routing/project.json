@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/shared/utilities/routing",
   "sourceRoot": "libs/shared/utilities/routing/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/utilities/routing/**/*.ts",
-          "libs/shared/utilities/routing/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/utilities/routing/**/*.ts", "libs/shared/utilities/routing/**/*.html"]
       }
     },
     "test": {
