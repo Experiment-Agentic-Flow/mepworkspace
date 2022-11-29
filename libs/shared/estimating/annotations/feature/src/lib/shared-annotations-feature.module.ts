@@ -55,7 +55,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedUserInterMepAutofocusDirectiveModule } from '@hcworkspace/shared/user-interface/mep-autofocus-directive';
+import { AutoFocusDirective, SharedUserInterMepAutofocusDirectiveModule } from '@hcworkspace/shared/user-interface/mep-autofocus-directive';
 
 @NgModule({
   imports: [
@@ -116,6 +116,7 @@ import { SharedUserInterMepAutofocusDirectiveModule } from '@hcworkspace/shared/
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
+    AutoFocusDirective
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -129,6 +130,7 @@ import { SharedUserInterMepAutofocusDirectiveModule } from '@hcworkspace/shared/
     AnnotationStyleComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
+    AutoFocusDirective
   ],
   providers: [
     {
