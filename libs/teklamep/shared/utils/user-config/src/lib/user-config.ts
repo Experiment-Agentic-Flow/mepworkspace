@@ -179,8 +179,6 @@ export class UserConfig {
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
 
-    window[this.inputObjectName] = window.chrome.webview.hostObjects.sync[this.inputObjectName];
-
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
     } else if (window.chrome.webview.hostObjects.sync[this.inputObjectName]) {
