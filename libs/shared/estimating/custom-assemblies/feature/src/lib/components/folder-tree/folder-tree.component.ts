@@ -251,10 +251,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onAdd(e) {
-    const destinationComponent = e.toComponent;
-
-    const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
-      ?.data as AssemblyFolder;
+    const visibleRows = e.toComponent.getVisibleRows();
+    const destinationFolder = visibleRows[e.toIndex]?.data as AssemblyFolder;
 
     if (e.itemData.id === this.selectedAssemblyId) {
       if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId) {
@@ -262,32 +260,29 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
       this.assembliesFacade.moveAssembly(e.itemData.id, destinationFolder.id);
-    }
+    } else if (e.itemData.id === this.selectedFolderId) {
+      let destinationFolderId: string;
 
-    if (e.itemData.id === this.selectedFolderId) {
+      if (e.dropInsideItem) {
+        destinationFolderId = destinationFolder?.id;
+      } else {
+        destinationFolderId = e.toIndex >= visibleRows.length ? this.rootValue : destinationFolder?.parentId;
+      }
+
       if (
-        (Boolean(destinationFolder) && destinationFolder.id === e.itemData.id) ||
-        (Boolean(destinationFolder) && destinationFolder.id === e.itemData.parentId && e.toIndex !== 0) ||
-        (Boolean(destinationFolder) && destinationFolder.id === e.itemData.parentId && e.toIndex === 0 && e.dropInsideItem)
+        !Boolean(destinationFolderId) ||
+        //cancel drop when destination foder is itself or its parent
+        destinationFolderId === e.itemData.id ||
+        destinationFolderId === e.itemData.parentId
       ) {
         e.cancel = true;
         return;
       }
-      if (!e.dropInsideItem) {
-        if ((e.toIndex >= this.treeList.instance.getVisibleRows().length) || (destinationFolder.id === e.itemData.parentId && e.toIndex === 0)) {
-          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
-          return;
-        }
-        if (destinationFolder.parentId === this.rootValue) {
-          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, this.rootValue);
-          return;
-        } else {
-          this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolder.parentId);
-          return;
-        }
-      }
-      this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolder.id);
-      this.treeList.instance.expandRow(destinationFolder.id);
+
+      this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolderId);
+      this.treeList.instance.expandRow(destinationFolderId);
+    } else {
+      console.log('eror on drop, unknown item type');
     }
   }
 
