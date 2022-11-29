@@ -1842,6 +1842,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         //estimateItemParentHeader.formulaDefinition = ei.formulaDefinition;
         //estimateItemParentHeader.formulaVariables = ei.formulaVariables;
 
+        estimateItemParentHeader.afterIdsLoaded();
+
         assemblyItems.push(estimateItemParentHeader);
 
         // update the order field (this really should be the job of the service with the result coming back from signalR, but we don't have that yet.)
@@ -1861,7 +1863,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItemParentFooter.description = `(${this.translation.translate("estimates.estimate.endAssembly")}: ${
           ei.description
         })`;
+        
         estimateItemParentFooter.assemblyHeaderId = estimateItemAssemblyHeaderId;
+        estimateItemParentHeader.afterIdsLoaded();        
         estimateItemParentFooter.order = this.estimate.getNextEstimateItemOrder();
         assemblyItems.push(estimateItemParentFooter);
       } else {

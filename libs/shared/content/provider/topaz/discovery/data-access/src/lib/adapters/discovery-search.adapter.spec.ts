@@ -253,6 +253,103 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should search with some keyword and result filters return paged results', () => {
+        const resultFilters = [
+          { filterKey: 'manufacturerName', filterItems: ['manufacturer1', 'manufacturer2'] },
+        ] as Array<ResultFilterCategory>;
+        const searchReponse = <SearchResponse<DiscoveryItemResponse>>{
+          totalItems: 100,
+          items: [
+            {
+              componentId: 'component-id-1',
+              componentName: 'NULL',
+              references: {
+                catalogNumber: 'catalog-number-1',
+              },
+              product: {
+                class: 'class-1',
+                description: 'description-1',
+                manufacturerName: 'manufacturer-name-1',
+              },
+              attributes: {
+                measureType: 'measure-type-1',
+              },
+              contributors: [
+                {
+                  provider: 'traser',
+                  data: {
+                    column3Price: 1000,
+                    uomQuantity: 100,
+                  },
+                },
+                {
+                  provider: 'accubid',
+                  data: {
+                    accubidLabor: 100,
+                    uomQuantity: 10,
+                  },
+                },
+              ],
+            },
+          ],
+        };
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        searchOptions = {
+          ...searchOptions,
+          filters: [
+            ...searchOptions.filters,
+            { property: 'manufacturerName', values: ['manufacturer1', 'manufacturer2'] },
+          ],
+        };
+        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchReponse.items[0], true).and.returnValue({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 100,
+          laborQuantity: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'No Size',
+          priceLaborUnit: 0,
+          priceQuantity: 100,
+          unitPrice: 1000,
+          modelSources: [],
+        });
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.isSplitPriceLaborEnabled = true;
+        const emits = [];
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: 'steel',
+            resultFilters,
+          })
+          .subscribe((response) => emits.push(response));
+
+        expect(emits[0].totalCount).toEqual(100);
+        expect(emits[0].data).toEqual(<DiscoveryItem[]>[
+          {
+            catalogNumber: 'catalog-number-1',
+            id: 'component-id-1',
+            itemDescription: 'description-1',
+            itemType: 'class-1',
+            laborHours: 100,
+            laborQuantity: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: 'measure-type-1',
+            size: 'No Size',
+            priceLaborUnit: 0,
+            priceQuantity: 100,
+            unitPrice: 1000,
+            modelSources: [],
+          },
+        ]);
+      });
+
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
@@ -348,7 +445,11 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
 
         expect(emits[0]).toEqual([
-          { filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+          {
+            filterKey: 'manufacturerName',
+            filterTitle: 'Manufacturer',
+            filterItems: ['manufacturer1', 'manufacturer2'],
+          },
         ] as Array<ResultFilterCategory>);
       });
 
@@ -393,7 +494,7 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
 
         expect(emits[0]).toEqual([
-          { filterTitle: 'Size', filterItems: ['No Size', 'size-1'] },
+          { filterKey: 'componentName', filterTitle: 'Size', filterItems: ['No Size', 'size-1'] },
         ] as Array<ResultFilterCategory>);
       });
 
@@ -433,7 +534,11 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
 
         expect(emits[0]).toEqual([
-          { filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+          {
+            filterKey: 'manufacturerName',
+            filterTitle: 'Manufacturer',
+            filterItems: ['manufacturer1', 'manufacturer2'],
+          },
         ] as Array<ResultFilterCategory>);
       });
 

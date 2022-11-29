@@ -9,7 +9,7 @@ import { LabEqDbTablesComponent } from '../../containers/labeqdbtables/labeqdbta
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig, LabEqDbService, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqTradesFacade, LaborEquipTradesConfig,  LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -17,7 +17,6 @@ import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/
 describe('LabEqTableRowComponent', () => {
   let component: LabEqTableRowComponent;
   let fixture: ComponentFixture<LabEqTableRowComponent>;
-  let LabEqDbService: LabEqDbService;
 
   beforeEach(async(() => {
 
@@ -120,7 +119,6 @@ describe('LabEqTableRowComponent', () => {
         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
         { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
         { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrade' } },
-        { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
     }).compileComponents();
   }));
