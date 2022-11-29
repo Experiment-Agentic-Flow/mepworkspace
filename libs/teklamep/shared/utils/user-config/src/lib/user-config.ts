@@ -181,11 +181,6 @@ export class UserConfig {
 
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
-    } else if (window.chrome?.webview?.hostObjects?.sync[this.inputObjectName]) {
-      //TODO: after Tekla will update the assign for window
-      // will work only for TS 2023
-      window[this.inputObjectName] = window.chrome.webview.hostObjects.sync[this.inputObjectName];
-      this.getParametersFromBoundObject();
     } else {
       this.initializeParameters();
     }
