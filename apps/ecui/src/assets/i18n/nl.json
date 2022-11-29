@@ -1819,29 +1819,44 @@
   },
   "labeq": {
     "databases": {
+      "emptyStateNoRowsTitle": "nl - No Databases to display",
+      "emptyStateNoRowsText": "nl - Click&nbsp;<span style='color: #0063A3; font-weight: 700'>+Create</span>&nbsp;to create a new Database.",
+
       "title": "nl - Databases",
       "titleForCreate": "nl - Create New Database",
       "titleForEdit": "nl - Edit Database"
     },
     "rateTables": {
+      "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click&nbsp;<span style='color: #0063A3; font-weight: 700'>+Create</span>&nbsp;to create a new Rate Table.",
+
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
       "titleForEdit": "nl - Edit Rate Table"
     },
     "blends": {
-        "title": "nl - Blends",
-        "titleForCreate": "nl - Create New Blend",
-        "titleForEdit": "nl - Edit Blend"
+      "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click&nbsp;<span style='color: #0063A3; font-weight: 700'>+Create</span>&nbsp;to create a new Blended Rate Table.",
+
+      "title": "nl - Blends",
+      "titleForCreate": "nl - Create New Blend",
+      "titleForEdit": "nl - Edit Blend"
     },
     "crews": {
-        "title": "nl - Crews",
-        "titleForCreate": "nl - Create New Crew",
-        "titleForEdit": "nl - Edit Crew"
+      "emptyStateNoRowsTitle": "nl - No Crews to display",
+      "emptyStateNoRowsText": "nl - Click&nbsp;<span style='color: #0063A3; font-weight: 700'>+Create</span>&nbsp;to create a new Crew.",
+
+      "title": "nl - Crews",
+      "titleForCreate": "nl - Create New Crew",
+      "titleForEdit": "nl - Edit Crew"
     },
     "trades": {
-        "title": "nl - Trades",
-        "titleForCreate": "nl - Create New Trade",
-        "titleForEdit": "nl - Edit Trade"
+      "emptyStateNoRowsTitle": "nl - No Trades to display",
+      "emptyStateNoRowsText": "nl - Click&nbsp;<span style='color: #0063A3; font-weight: 700'>+Create</span>&nbsp;to create a new Trade.",
+
+      "title": "nl - Trades",
+      "titleForCreate": "nl - Create New Trade",
+      "titleForEdit": "nl - Edit Trade"
     }
   },
   "labeqdbs": {
