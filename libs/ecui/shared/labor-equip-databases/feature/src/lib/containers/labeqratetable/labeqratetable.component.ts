@@ -68,7 +68,7 @@ import { StateService } from "libs/ecui/shared/estimates/feature/src/lib/applica
 import { ChooseBoxComponent, ChooseBoxData, EstimateChangeHelper, IsChoosable, ToolbarHelper, TypeId } from "@hcworkspace/ecui/shared/estimates/feature";
 import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
-import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradesFacade, LabEqType, MemberBaseRate, MemberUserRate, MockLabEqRateTableDto, MockLabEqTradeDto, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqDbsFacade, LabEqType, MemberBaseRate, MemberUserRate, MockLabEqRateTableDto, MockLabEqTradeDto, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
 import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
@@ -226,7 +226,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private route: ActivatedRoute,
     //private navigationFacade: NavigationFacade,
     //public labeqRateTableFacade: LabEqRateTableFacade,
-    public labeqTradesFacade: LabEqTradesFacade,    
+    public labeqTradesFacade: LabEqDbsFacade,    
     public viewState: ViewState,
     public changeHelper: EstimateChangeHelper,
     public translation: TranslocoService,
@@ -981,7 +981,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.labEqRateTable.name = "Rates for 2022";
       this.labEqRateTable.id = labEqRateTableId;
       this.labEqRateTable.databaseId = "d1";
-      this.loadMockRateTableData();
+     // this.loadMockRateTableData();
 
       // //this.labeqRateTableFacade.loadAllLabEqRateTables();
       // //this.labeqRateTableFacade.allLabEqRateTables$.subscribe((allLabEqRateTables) => {
@@ -998,10 +998,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       //       //this.labEqDbDto.id = databaseId;
       //     }
 
-      //     this.labeqTradesFacade.loadAllLabEqTrades(labEqRateTableDto.databaseId);
-      //     this.labeqTradesFacade.allLabEqTrades$.subscribe((allLabEqTrades) => {
-      //       this.allLabEqTrades = allLabEqTrades;
-      //     });    
+          // this.labeqTradesFacade.loadAllTrades(this.labEqRateTable.databaseId);
+          // this.labeqTradesFacade.allTrades$.subscribe((allLabEqTrades) => {
+          //   this.allLabEqTrades = allLabEqTrades;
+          // });    
             
       //     // this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
       //     // this.existingOtherLabEqDbNames = allLabEqDbs.filter(dto => dto.id !== databaseId).map(rec => rec.name ?? "");
