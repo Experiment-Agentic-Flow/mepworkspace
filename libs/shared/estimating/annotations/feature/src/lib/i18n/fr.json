@@ -185,7 +185,7 @@
   "measurementSummary": {
     "toast": {
       "completeMsg": "L'aperçu des mesures a été téléchargé avec succès",
-      "errorNotification": "[Failed to download the measurement summary]"
+      "errorNotification": "Erreur lors du téléchargement du récapitulatif des mesures"
     }
   }
 }
