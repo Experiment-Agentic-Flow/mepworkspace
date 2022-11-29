@@ -9,14 +9,30 @@ using Xunit.Abstractions;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
+using TechTalk.SpecFlow.Infrastructure;
+using System.IO;
+using OpenQA.Selenium;
 
 namespace hcui_e2e.Hooks
 {
   [Binding]
   public class RegionHooks
   {
-    public RegionHooks()
+    private FeatureContext _featureContext;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private ITestOutputHelper _outputHelper;
+    private ProjectsPage _projectsPage;
+    private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
+    private static WebDriverManager _webDriverManager;
+    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
     {
+        _featureContext = featureContext;
+        _outputHelper = outputHelper;
+        _scenarioContext = scenarioContext;
+        _specFlowOutputHelper = specFlowOutputHelper;
+        _webDriverManager = webDriverManager;
+      
     }
     public enum RegionIndustry
     {
@@ -75,6 +91,22 @@ namespace hcui_e2e.Hooks
         _projectsPage.WaitUntilCreateButtonVisible();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterScenario]
+    public void OnError()
+    {
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }
     }
 
     [AfterTestRun]
