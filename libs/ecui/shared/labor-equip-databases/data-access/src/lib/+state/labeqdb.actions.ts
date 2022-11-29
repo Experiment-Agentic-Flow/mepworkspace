@@ -3,6 +3,7 @@ import { Action, createAction, props } from '@ngrx/store';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -43,6 +44,21 @@ export enum LabEqDbsActionTypes {
   LabEqDbHardDelete = "[LabEqDbs] LabEqDbs Hard Delete",
   LabEqDbHardDeleted = "[LabEqDbs] LabEqDbs Hard Deleted",
   LabEqDbHardDeleteError = "[LabEqDbs] LabEqDbs Hard Delete Error",
+    //Trades
+  LoadTrades = '[Trades] Load Trades',
+  TradesLoaded = '[Trades] Trades Loaded',
+  TradesLoadError = '[Trades] Trades Load Error',
+  
+  CreateTrade = '[Trades] Trade Create',
+  TradeCreated = "[Trades] Trade Created",
+  
+  TradeUpdated = "[Trade] Trade Updated",
+  TradeUpdate = "[Trade] Trade Update",
+  TradeUpdateError = "[Trade] Trade Update Error",
+
+  TradeDelete = '[Trade] Trade Delete',
+  TradeDeleted = '[Trade] Trade Deleted',
+  TradeDeleteError = '[Trade] Trade Delete Error'
 }
 
 //Load LabEqDb
@@ -150,6 +166,25 @@ export class LabEqDbHardDeleteError implements Action {
 export class ClearUpdatedLabEqDb implements Action {
   readonly type = LabEqDbsActionTypes.ClearUpdatedLabEqDb;
 }
+//Load Trades
+export const LoadTrades = createAction(LabEqDbsActionTypes.LoadTrades, props<{ payload:string}>());
+export const TradesLoadError = createAction(LabEqDbsActionTypes.TradesLoadError, props<{ error: any }>());
+export const TradesLoaded = createAction(LabEqDbsActionTypes.TradesLoaded, props<{ payload: LabEqTradeDto[] }>());
+
+//Create Trade
+export const CreateTrade = createAction(LabEqDbsActionTypes.CreateTrade, props<{ payload: LabEqTradeDto }>());
+export const TradeCreated = createAction(LabEqDbsActionTypes.TradeCreated, props<{ payload: LabEqTradeDto }>());
+
+//Update Trade
+export const TradeUpdate  = createAction(LabEqDbsActionTypes.TradeUpdate , props<{ payload: LabEqTradeDto, patch: JsonPatch }>());
+export const TradeUpdated  = createAction(LabEqDbsActionTypes.TradeUpdated , props<{ payload: LabEqTradeDto }>());
+export const TradeUpdateError  = createAction(LabEqDbsActionTypes.TradeUpdateError , props<{ payload: LabEqTradeDto, error: any }>());
+
+//Delete Trade
+export const TradeDelete  = createAction(LabEqDbsActionTypes.TradeDelete , props<{ id: string }>());
+export const TradeDeleted  = createAction(LabEqDbsActionTypes.TradeDeleted , props<{ id: string }>());
+export const TradeDeleteError  = createAction(LabEqDbsActionTypes.TradeDeleteError , props<{ error: any }>());
+
 
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
@@ -164,6 +199,14 @@ export const fromLabEqDbsActions = {
   LabEqDbDelete,
   LabEqDbDeleted,
   LabEqDbDeleteError,
+  CreateTrade,
+  TradeCreated,
+  TradeUpdate,
+  TradeUpdated,
+  TradeUpdateError,
+  TradeDelete,
+  TradeDeleted,
+  TradeDeleteError,
   DuplicateLabEqDb,
   LabEqDbDuplicated,
   LabEqDbDuplicateError,

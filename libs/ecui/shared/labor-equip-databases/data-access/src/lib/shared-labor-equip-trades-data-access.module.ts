@@ -1,19 +1,19 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LabEqTradesFacade } from './+state/labeqtrades.facade';
+import { LabEqDbsFacade } from './+state/labeqdb.facade';
 import { StoreModule } from '@ngrx/store';
-import { initialLabEqTradesState, LABEQTRADES_FEATURE_KEY, LabEqTradesReducer } from './+state/labeqtrades.reducer';
+import { initialLabEqDbState, LABEQDBS_FEATURE_KEY, reducer } from './+state/labeqdb.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { LabEqTradesEffects } from './+state/labeqtrades.effects';
+import { LabEqDbsEffects } from './+state/labeqdb.effects';
 import { LabEqTradeService } from './services/labeqtrade.service';
 import { LaborEquipTradesConfig } from './config/labor-equip-trades.config';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(LABEQTRADES_FEATURE_KEY, LabEqTradesReducer, { initialState: initialLabEqTradesState }),
-    EffectsModule.forFeature([LabEqTradesEffects]),
+    StoreModule.forFeature(LABEQDBS_FEATURE_KEY, reducer, { initialState: initialLabEqDbState }),
+    EffectsModule.forFeature([LabEqDbsEffects]),
   ],
-  providers: [LabEqTradesFacade, LabEqTradeService],
+  providers: [LabEqDbsFacade, LabEqTradeService],
   exports: [],
 })
 export class SharedLabEqTradesDataAccessModule {
