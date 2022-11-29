@@ -51,6 +51,34 @@ const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: L
   return isLoaded ? state.trades : [];
 });
 
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS START                                     *   |
+*** ********************************************************************* *****************/
+const getLabEqCrewLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.crewLoaded);
+const getLabEqCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnCrewLoad);
+const getUpdatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrew);
+const getUpdatedCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrewError);
+const getCrewCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrewId);
+
+const getAllLabEqCrew = createSelector(getLabEqDbsState, getLabEqCrewLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.crewList : [];
+});
+
+const getSelectedCrewId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedCrewId);
+
+const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
+
+const getDeletedLabEqCrew = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => {
+    return state.deletedCrewId;
+  }
+);
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS END                                       *   |
+*** ********************************************************************* *****************/
+
+
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
@@ -73,4 +101,15 @@ export const LabEqDbsQuery = {
   getUpdatedTrade,
   getUpdateTradeError,
   getDeletedTrade
+
+  /** CREW */
+  getCrewLoaded: getLabEqCrewLoaded,
+  getCrewError: getLabEqCrewError,
+  getAllLabEqCrew,
+  getSelectedCrewId,
+  getCreatedCrew,
+  getCrewCreatedId,
+  getUpdatedCrew,
+  getUpdatedCrewError,
+  getDeletedLabEqCrew
 };
