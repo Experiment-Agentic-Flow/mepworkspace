@@ -353,8 +353,3 @@ export class UserConfig {
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
   }
 }
-declare global {
-  interface Window {
-    chrome: any;
-  }
-}
