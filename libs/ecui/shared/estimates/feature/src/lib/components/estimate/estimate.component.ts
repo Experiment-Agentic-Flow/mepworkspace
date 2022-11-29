@@ -206,8 +206,11 @@ import {
   MockLabEqCrewDto,
   LabEqRateTableDto,
   MockLabEqRateTableDto,
+  MockLabEqDbDto,
+  LabEqDbDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -1192,7 +1195,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
         // TODO: pass this in from a service call in the forkjoin
-        const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+        const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+        const labEqDatabases: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
+        const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
 
         // this.estimateIsLoading = false;
         // es is null for deleted one
@@ -1200,7 +1205,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, crews, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, labEqDatabases, labEqCrews, labEqRateTables, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1242,7 +1247,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    crews: LabEqCrewDto[],
+    labEqDatabases: LabEqDbDto[],
+    labEqCrews: LabEqCrewDto[],
+    labEqRateTables: LabEqRateTableDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1252,9 +1259,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ) {
     this.customAutoCompleteEditor.setCostTypes(costTypes);
     
-    this.customAutoCompleteEditor.setCrews(crews);
-
-    this.customAutoCompleteEditor.setCrews(crews);
+    this.customAutoCompleteEditor.setCrews(labEqCrews);
 
     this.keyQuantityTypes = keyQuantityTypeDtos
       .filter((dto) => !dto.isDeleted)
@@ -1295,11 +1300,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.units = this.unitByCodeRepository;
 
-    this.estimate.labEqCrews.load(crews);
-    this.estimate.labEqPieces.load([]); // TODO: pass in the dtos here
-    this.estimate.labEqDatabases.load([]); // TODO: pass in the dtos here
-    this.estimate.labEqRateTables.load(MockLabEqRateTableDto.getMockRateTables()); // TODO: pass in the dtos here
-    this.estimate.labEqRateTableColumns.load([]); // TODO: pass in the dtos here
+    this.estimate.labEqCrews.load(labEqCrews);
+    this.estimate.labEqDatabases.load(labEqDatabases); 
+    this.estimate.labEqRateTables.load(labEqRateTables);
 
     this.transition.setCostTypes(costTypes);
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
