@@ -142,35 +142,12 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       }
     });
 
-    // this.labEqDbsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-    //   // just curious
-    //   if (result) {
-    //     let breakpoint = 0;
-    //   }
-    // });
 
     this.labEqDbsFacade.databaseError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.labEqDbItemCreationFailure(TableId.databases, error);
       }
     });
-
-    // this.labEqDbsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe((dto) => {
-    //   if (dto) {
-    //     const item = this.getTableItem(TableId.databases, dto.id);
-    //     if (item) {
-    //       //this.updateSucceeded(item); 
-    //     }
-    //   }
-    // });
-
-    // this.labEqDbsFacade.deletedLabEqDb$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
-    //   if (deletedId) {
-    //     const item = this.getTableItem(TableId.databases, deletedId);
-    //     if (item)
-    //       this.deleteSucceeded(item);
-    //   }
-    // });
 
 
     this.labEqTradesFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {

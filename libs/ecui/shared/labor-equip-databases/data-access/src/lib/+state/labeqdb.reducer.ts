@@ -49,9 +49,7 @@ export const initialLabEqDbState: LabEqDbsState = {
 const labEqDbReducer = createReducer(
   initialLabEqDbState,
   on(LabEqActions.LoadLabEqDbs, (state: LabEqDbsState, action) => ({
-    ...state,
-    loadedLaborDatabases: false,
-    databaseError: null,
+    ...initialLabEqDbState
   })),
 
   on(LabEqActions.LabEqDbsLoaded, (state: LabEqDbsState, action) => ({

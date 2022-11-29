@@ -86,7 +86,7 @@ describe(LabEqDbsEffects.name, () => {
       const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
       const patch = new JsonPatch();
-      spyOn(serviceStub, 'updateRateTableDb').and.returnValue(of(LabEqDb) as any);
+      spyOn(serviceStub, 'updateRateTableDb').and.returnValue(of(LabEqDb));
 
       actions = hot('-a-|', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
       expect(effects.updateLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbUpdated({ payload: LabEqDb }) }));
@@ -98,7 +98,7 @@ describe(LabEqDbsEffects.name, () => {
       actions = hot('a', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
 
       const serviceStub = TestBed.inject(DatabaseService);
-      spyOn(serviceStub, 'getRateTableDbs').and.returnValue(throwError('test-error'));
+      spyOn(serviceStub, 'updateRateTableDb').and.returnValue(throwError('test-error'));
 
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
 
