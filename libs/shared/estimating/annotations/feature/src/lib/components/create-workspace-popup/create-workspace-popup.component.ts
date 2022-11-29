@@ -36,6 +36,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
   get skip() {
     return this.form.get('skip');
   }
+  isPopupShown: boolean;
 
   constructor(
     formBuilder: FormBuilder,
@@ -102,6 +103,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   save() {
+    this.isPopupShown = false;
     if (!this.workspace) {
       return;
     }
@@ -124,6 +126,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   cancel() {
+    this.isPopupShown = false;
     if (!this.cancelCallback) {
       return;
     }
@@ -151,5 +154,9 @@ export class CreateWorkspacePopupComponent implements OnInit {
         })
       );
     }
+  }
+
+  onShown() {
+    this.isPopupShown = true;
   }
 }

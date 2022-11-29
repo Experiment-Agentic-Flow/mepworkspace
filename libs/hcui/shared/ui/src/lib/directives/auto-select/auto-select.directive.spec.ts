@@ -1,11 +1,11 @@
-import { AutoFocusDirective } from './auto-focus.directive';
+import { AutoSelectDirective } from './auto-select.directive';
 import { of } from 'rxjs';
 import { NgModel } from '@angular/forms';
 import { ElementRef } from '@angular/core';
 
 describe('AutoFocusDirective', () => {
   it('should create an instance', () => {
-    const directive = new AutoFocusDirective(
+    const directive = new AutoSelectDirective(
       { nativeElement: { select() {} } },
       <any>{ valueChanges: of({})  });
 
@@ -17,8 +17,8 @@ describe('AutoFocusDirective', () => {
     const ngModel: NgModel = <any>{ valueChanges: of({}) }
     const selectSpy = spyOn(elementRef.nativeElement, 'select');
 
-    const directive = new AutoFocusDirective(elementRef, ngModel);
-      
+    const directive = new AutoSelectDirective(elementRef, ngModel);
+
     expect(selectSpy).toHaveBeenCalled();
   });
 
@@ -27,8 +27,8 @@ describe('AutoFocusDirective', () => {
     const ngModel: NgModel = <any>{ valueChanges: of({}, {}, {}) }
     const selectSpy = spyOn(elementRef.nativeElement, 'select');
 
-    const directive = new AutoFocusDirective(elementRef, ngModel);
-      
+    const directive = new AutoSelectDirective(elementRef, ngModel);
+
     expect(selectSpy).toHaveBeenCalledTimes(1);
   });
 });

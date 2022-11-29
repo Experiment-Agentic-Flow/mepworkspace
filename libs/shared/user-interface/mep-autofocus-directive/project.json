@@ -1,0 +1,21 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-autofocus-directive",
+  "sourceRoot": "libs/shared/user-interface/mep-autofocus-directive/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-autofocus-directive/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-autofocus-directive/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-autofocus-directive/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-autofocus-directive"]
+    }
+  },
+  "tags": [
+    "scope:shared",
+    "type:ui"
+  ]
+}
