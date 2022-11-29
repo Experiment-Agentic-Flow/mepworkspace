@@ -74,8 +74,7 @@
     <div class="form-group">
       <label class="theme-input-label">{{ t('fontStyle') }}</label>
       <dx-select-box 
-        [items]="['Arial','Comic Sans','Courier','Courier New','Georgia','Helvetica','Impact','Monaco',
-        'Myriad Pro','Optima','Times New Roman','Verdana','Wingdings']" 
+        [items]="fontFamilyList" 
         formControlName="fontFamily">
       </dx-select-box>
     </div>
@@ -84,7 +83,7 @@
     <div class="form-group" *ngIf="canApplyFontSize$ | async">
       <label class="theme-input-label">{{ t('fontSize') }}</label>
       <dx-select-box 
-        [items]="['12', '14', '16', '18', '20', '24', '32']"  
+        [items]="fontSizeList"  
         formControlName="fontSize">
       </dx-select-box>
     </div>
