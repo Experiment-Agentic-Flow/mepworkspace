@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, AfterViewInit, AfterViewChecked } from '@angular/core';
 import {
   LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, /*, LabEqTradesFacade*/
-  LabEqTradesFacade,
+  //LabEqTradesFacade,
   LabEqType,
   MockLabEqCrewDto
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -87,7 +87,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   constructor(
     public labEqDbsFacade: LabEqDbsFacade,
-    public labEqTradesFacade: LabEqTradesFacade,
+   // public labEqTradesFacade: LabEqTradesFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
@@ -150,13 +150,13 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     });
 
 
-    this.labEqTradesFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
-      if (createdId) {
-        let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
+    this.labEqDbsFacade.createdTradeId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdTradeId) => {
+      if (createdTradeId) {
+        let id = createdTradeId ? createdTradeId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
       }
     });
 
-    this.labEqTradesFacade.deletedLabEqTrade$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
+     this.labEqDbsFacade.deletedTrade$.pipe(takeUntil(this.unsubscribe)).subscribe((deletedId) => {
       if (deletedId) {
         const item = this.getTableItem(TableId.trades, deletedId);
         if (item)
@@ -164,7 +164,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       }
     });
 
-    this.labEqTradesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+    this.labEqDbsFacade.tradesError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.labEqDbItemCreationFailure(TableId.trades, error);
       }
@@ -244,8 +244,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     const tradesTable = this.getTable(TableId.trades);
     if (tradesTable) {
       tradesTable.isLoading = true;
-      this.labEqTradesFacade.loadAllLabEqTrades(databaseId);
-      this.labEqTradesFacade.allLabEqTrades$.subscribe((allLabEqTrades) => {
+       //this.labEqDbsFacade.loadAllTrades(databaseId);
+       this.labEqDbsFacade.allTrades$.subscribe((allLabEqTrades) => {
         allLabEqTrades.forEach(labEqTradeDto => {
           let newLabEqItem = new LabEqItemRow(TableId.trades, labEqTradeDto);
           tradesTable.items.push(newLabEqItem);
@@ -548,7 +548,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       this.refreshMoreMenuItems(row.tableId);
 
       if (row.tableId == TableId.trades) {
-        this.labEqTradesFacade.deleteLabEqTrade(row.labEqItem.id);
+        this.labEqDbsFacade.deleteTrade(row.labEqItem.id);
       } else if (row.tableId == TableId.crews) {
         //this.labeqCrewsFacade.deleteLabEqCrew(row.labeqItem.id);
       } else if (row.tableId == TableId.rateTables) {
@@ -754,7 +754,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   patchToFacade(labEqItem: LabEqItem, tableId: TableId, patch: JsonPatch) {
     if (tableId == TableId.trades) {
-      this.labEqTradesFacade.updateLabEqTrade(labEqItem as LabEqTradeDto, patch);
+     this.labEqDbsFacade.updateTrade(labEqItem as LabEqTradeDto, patch);
     } else if (tableId == TableId.crews) {
       // TODO: this.labeqCrewsFacade.updateLabEqCrew(labEqItem as LabEqCrewDto, patch);
     } else if (tableId == TableId.rateTables) {
@@ -779,7 +779,10 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   createToFacade(labEqItem: LabEqItem, tableId: TableId) {
     if (tableId == TableId.trades) {
-      this.labEqTradesFacade.createLabEqTrade(labEqItem as LabEqTradeDto);
+      this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe((dbId)=>{
+        labEqItem["databaseId"] = dbId.toString();
+        this.labEqDbsFacade.createTrade(labEqItem as LabEqTradeDto);
+      });
     } else if (tableId == TableId.crews) {
       // TODO    this.labeqCrewsFacade.createLabEqCrew(labEqItem as LabEqCrewDto);
     } else if (tableId == TableId.rateTables) {
@@ -829,7 +832,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       message = this.translation.translate("labeqdbs.createSuccessMessage");
       this.labEqDbsFacade.clearCreatedLabEqDb();
     } else if (createId && tableId === TableId.trades) {
-      this.labEqTradesFacade.clearCreatedLabEqTrade();
+     // this.labEqTradesFacade.clearCreatedLabEqTrade();
     }
 
     if (message)

@@ -2,6 +2,7 @@
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { Action, createReducer, on } from '@ngrx/store';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
@@ -19,6 +20,15 @@ export interface LabEqDbsState {
   restoredLabEqDb?: LabEqDbDto;
   restoredLabEqDbId?: string;
   deletedLabEqDbId?: string;
+  trades:LabEqTradeDto[];
+  loadedTrades:boolean;
+  createdTrade:LabEqTradeDto;
+  createdTradeId?:string|number;
+  errorOnTrades?: any;
+  updatedTrade: LabEqTradeDto;
+  updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
+  deletedTradeId?: string;
+
 }
 
 export interface LabEqDbsStatePartialState {
@@ -44,6 +54,13 @@ export const initialLabEqDbState: LabEqDbsState = {
   duplicated: undefined,
   updatedDb: undefined,
   updatedError: undefined,
+  trades:[],
+  loadedTrades:false,
+  createdTrade:undefined,
+  createdTradeId:undefined,
+  errorOnTrades: undefined,
+  updatedTrade: undefined,
+  updatedTradeError: undefined,
 };
 
 const labEqDbReducer = createReducer(
@@ -92,6 +109,46 @@ const labEqDbReducer = createReducer(
     ...state,
     selectedDbId: action.id,
   })),
+   //Trades
+   on(LabEqActions.LoadTrades,(state: LabEqDbsState,action)=>({
+    ...state,
+    loadedTrades:false,
+  })),
+
+  on(LabEqActions.TradesLoaded, (state:LabEqDbsState,action)=>({
+    ...state,
+    trades:action.payload,
+    loadedTrades:true,
+  })),
+
+  on(LabEqActions.TradesLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    trades: [],
+    errorOnTrades: action.error,
+    loadedTrades: true,
+  })),
+
+  on(LabEqActions.TradeCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    trades: [...state.trades, action.payload],
+    createdTrade:action.payload,
+    createdTradeId:action.payload.id
+  })),
+  on(LabEqActions.TradeDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.trades.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      trades: updatedList
+    };
+  }),
+
+  on(LabEqActions.TradeUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.trades.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      trades: [...updatedList, action.payload]
+    };
+  }),
 );
 
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
