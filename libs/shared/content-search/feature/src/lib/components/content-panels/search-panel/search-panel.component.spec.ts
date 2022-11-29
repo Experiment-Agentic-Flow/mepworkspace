@@ -2,11 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { of, EMPTY } from 'rxjs';
-import {
-  SearchProviderFacade,
-  SearchFacade,
-  ResultsFilterFacade,
-} from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade, ResultFilterFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { EventEmitter } from '@angular/core';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -23,7 +19,7 @@ describe('SearchPanelComponent', () => {
       searchText: '',
       searchProviders: null,
       searchProviderChanged: new EventEmitter<string>(),
-      resultsFilterClicked: new EventEmitter<void>(),
+      resultFilterClicked: new EventEmitter<void>(),
     } as ISearchPanelComponent;
   };
   beforeEach(waitForAsync(() => {
@@ -46,9 +42,10 @@ describe('SearchPanelComponent', () => {
       searchResults$: EMPTY,
     });
 
-    const resultsFilterFacadeStub = MockService(ResultsFilterFacade, {
+    const resultsFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
-      openResultsFilterPanel: () => {},
+      selectedFilterCategories$: EMPTY,
+      openResultFilterPanel() {},
     });
 
     TestBed.configureTestingModule({
@@ -57,7 +54,7 @@ describe('SearchPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
-        { provide: ResultsFilterFacade, useFactory: () => resultsFilterFacadeStub },
+        { provide: ResultFilterFacade, useFactory: () => resultsFilterFacadeStub },
       ],
     }).compileComponents();
 
@@ -187,14 +184,14 @@ describe('SearchPanelComponent', () => {
       expect(mockComponent.isFilterIconVisible).toBeFalsy();
     });
 
-    it('should hightlight filter icon when results filter panel is open', () => {
+    it('should hightlight filter icon when result filter panel is open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { resultsFilteringSupported: false },
       });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
       resultsFilterFacade.isPanelOpen$ = of(true);
 
       const mockComponent = getMockSearchComponent();
@@ -203,6 +200,30 @@ describe('SearchPanelComponent', () => {
       component.ngOnInit();
 
       expect(mockComponent.isResultFilteringActive).toBeTruthy();
+    });
+
+    it('should set result filters applied when selected filter categories', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: false },
+      });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: ['cable'],
+        },
+      ]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isResultFilterApplied).toBeTruthy();
     });
   });
 
@@ -258,21 +279,21 @@ describe('SearchPanelComponent', () => {
       expect(searchFacade.updateSearchTerm).toHaveBeenCalledWith('');
     });
 
-    it('should open results filter panel when filter icon is clicked', () => {
+    it('should open result filter panel when filter icon is clicked', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
-      spyOn(resultsFilterFacade, 'openResultsFilterPanel');
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      spyOn(resultsFilterFacade, 'openResultFilterPanel');
 
       const mockComponent = getMockSearchComponent();
 
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      mockComponent.resultsFilterClicked.emit();
+      mockComponent.resultFilterClicked.emit();
 
-      expect(resultsFilterFacade.openResultsFilterPanel).toHaveBeenCalled();
+      expect(resultsFilterFacade.openResultFilterPanel).toHaveBeenCalled();
     });
   });
 

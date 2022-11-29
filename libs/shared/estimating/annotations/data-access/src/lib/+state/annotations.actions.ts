@@ -1,17 +1,16 @@
-import { createAction, union } from '@ngrx/store';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
-  MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { createAction, union } from '@ngrx/store';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,
@@ -153,10 +152,6 @@ export const annotationNoteTextChanged = createAction('[Annotations] Note text C
 export const annotationPointTextChanged = createAction('[Annotations] Point text Changed', (pointText: string) => ({
   pointText,
 }));
-export const annotationColorChanged = createAction(
-  '[Annotations] Color Changed',
-  (annotationProperty: string, color: string) => ({ annotationProperty, color })
-);
 
 export const saveAnnotationGroups = createAction(
   '[Annotations] Save Annotation Groups',
@@ -204,7 +199,7 @@ export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save L
 
 export const updateLinkedViewAnnotation = createAction(
   '[Annotations] Update Linked View Annotation',
-  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
+  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView, viewport })
 );
 
 export const updateLinkedViewAnnotationSuccess = createAction(
@@ -235,20 +230,6 @@ export const annotationAdderElevationValueChanged = createAction(
   (value: number, adderOrElevation: string) => ({ value, adderOrElevation })
 );
 
-export const loadMultiPageRunProperties = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties',
-  (estimateId: string, multiPageId: string) => ({ estimateId, multiPageId })
-);
-
-export const loadMultiPageRunPropertiesSuccess = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties Success',
-  (multiPageRunProperties: MultiPageRunProperties) => ({ multiPageRunProperties })
-);
-
-export const loadMultiPageRunPropertiesError = createAction(
-  '[Annotations] Load MultiPageRun Annotation Properties Error'
-);
-
 export const setAnnotationsVisibilityByTakeoffId = createAction(
   '[Annotations] Set Visibility By Takeoff Id ',
   (payload: { takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[]; isVisible: boolean }) => payload
@@ -274,18 +255,6 @@ export const setAnnotationsVisibilityByGroupIdsSuccess = createAction(
 );
 
 export const setAnnotationsVisibilityByGroupIdsError = createAction('[Annotations] Set Visibility By Group Ids Error');
-
-export const manuallyAlignDrawings = createAction(
-  '[Annotations] Manual Align Drawings',
-  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
-);
-
-export const manuallyAlignDrawingsSuccess = createAction(
-  '[Annotations] Manual Align Drawings Success',
-  (matrix: Array<number>) => ({ matrix })
-);
-
-export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
 export const automaticallyAlignDrawings = createAction(
   '[Annotations] Automatic Align Drawings',
@@ -376,6 +345,30 @@ export const toggleEstimatingFilters = createAction(
   (isEstimatingFilteringEnabled: boolean) => ({ isEstimatingFilteringEnabled })
 );
 
+export const manuallyAlignDrawings = createAction(
+  '[Annotations] Manual Align Drawings',
+  (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
+);
+
+export const manuallyAlignDrawingsSuccess = createAction(
+  '[Annotations] Manual Align Drawings Success',
+  (matrix: Array<number>) => ({ matrix })
+);
+
+export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
+
+export const getMeasurementReportData = createAction(
+  '[Annotations] Measurement Report Data',
+  (estimateId: string, estimateName: string, allDrawingsIds: string[]) => ({ estimateId, estimateName, allDrawingsIds })
+);
+
+export const getMeasurementReportDataSuccess = createAction(
+  '[Annotations] Measurement Report Data Success',
+  (filename: string) => ({ filename })
+);
+
+export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -424,9 +417,6 @@ const allAnnotationActions = union({
   mergeSaveAnnotationGroupsSuccess,
   annotationLayerChanged,
   annotationAdderElevationValueChanged,
-  loadMultiPageRunProperties,
-  loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError,
   setAnnotationsVisibilityByTakeoffId,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setAnnotationsVisibilityByTakeoffIdError,
@@ -463,7 +453,10 @@ const allAnnotationActions = union({
   updateLinkedViewAnnotationSuccess,
   updateLinkedViewAnnotation,
   updateLinkedViewAnnotationError,
-  toggleEstimatingFilters
+  toggleEstimatingFilters,
+  getMeasurementReportData,
+  getMeasurementReportDataSuccess,
+  getMeasurementReportDataError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

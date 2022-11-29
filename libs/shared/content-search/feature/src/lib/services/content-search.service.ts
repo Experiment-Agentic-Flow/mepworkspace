@@ -5,6 +5,7 @@ import {
   SearchFilterComponent,
   SearchBreadcrumbComponent,
   ResultsGridComponent,
+  ResultFilterComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
@@ -15,7 +16,6 @@ import { ItemAddedEvent } from '../models/events/item-added-event';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ItemSelectedEvent } from '../models/events/item-selected-event';
-import { ResultsFilterPanelComponent } from 'libs/shared/content-search/ui/src/lib/default-components/results-filter-panel/results-filter-panel.component';
 
 /**
  * Service that provides all interactions with Content Search
@@ -112,8 +112,8 @@ export class ContentSearchService {
     
     this.componentRegistrationService.registerComponent(
       providerId,
-      ContentPanelComponentKey.resultsFilter,
-      searchProviderConfig.components.resultsFilterComponent?.componentOverride || ResultsFilterPanelComponent,
+      ContentPanelComponentKey.resultFilter,
+      searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent,
     );
 
     return providerId;

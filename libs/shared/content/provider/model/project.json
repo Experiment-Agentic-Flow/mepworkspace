@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/content/provider/model",
   "sourceRoot": "libs/shared/content/provider/model/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/content/provider/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/provider/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-provider-model"
-      ]
+      "outputs": ["testreports/shared-content-provider-model"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

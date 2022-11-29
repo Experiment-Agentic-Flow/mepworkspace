@@ -15,7 +15,7 @@ import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRat
 LabEqTradesFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ChangeDetectorRef, ElementRef } from "@angular/core";
+import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {
   SnackbarService,
@@ -37,17 +37,19 @@ import {
   CommandInfo
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { NavigationFacade } from "@hcworkspace/shared/navigation/data-access";
-import { MockMatIconComponent } from "../../components/labeqdbrow/labeqdb-row.component.spec";
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
-import { WjContextMenu, WjMenu } from "@grapecity/wijmo.angular2.input";
-import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from "@grapecity/wijmo.angular2.grid";
-import { FormatDatePipe } from "libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe";
-import { StateService } from "libs/ecui/shared/components/src/application-services/state.service";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
-import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
-import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  TradePieceListCheckBoxChange,
+  TradePieceListSidePanelComponent,
+} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
+import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
@@ -69,6 +71,9 @@ describe(LabEqRateTableComponent.name, () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqRateTable$() {
         return of(undefined);
       },
@@ -115,6 +120,9 @@ describe(LabEqRateTableComponent.name, () => {
       get loaded$() {
         return of(true);
       },
+      get error$() {
+        return of({});
+      },           
       get restoredLabEqTrade$() {
         return of(undefined);
       },
@@ -143,7 +151,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of(undefined);
       },
       updateLabEqTrade: () => {},
-      loadAllLabEqTrades: () => {},
+      loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
       clearRestoredLabEqTrade: () => {},
       clearLabEqTrade: () => {},
@@ -189,7 +197,6 @@ describe(LabEqRateTableComponent.name, () => {
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TwineSpreadsheetModule,
@@ -206,18 +213,10 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
-      ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+      ],
+    })
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -286,8 +285,9 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should ngOnDestroy", () => {
     component.ngOnDestroy();
-    // do again!
-    component.ngOnDestroy();
+
+    // additional coverage (else coverage)
+    component.unsubscribeAndClearSubscriptions();
   });
 
   it("should spreadSheetSelectionChanged, spreadSheetClipboardChanged", () => {
@@ -388,20 +388,18 @@ describe(LabEqRateTableComponent.name, () => {
     component.gridRowHeaderClicked(false);
     const functors = component.printExportFunctors;
     expect(functors).toBeFalsy();
-
-
   });
 
-  it('should findTextOnKeyUp', () => {
+  it('should findTextOnKeyDown', () => {
     component.findState.findIsExpanded = true;
     fixture.detectChanges();
     //expect(component.findTextInput).toBeTruthy();
     let event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
     event = new KeyboardEvent("keyup", {key: KeyboardEventKey.F3, shiftKey: true});
-    component.findTextOnKeyUp(event);
+    component.findTextOnKeyDown(event);
 
     component.findTextInputEscaped();
 

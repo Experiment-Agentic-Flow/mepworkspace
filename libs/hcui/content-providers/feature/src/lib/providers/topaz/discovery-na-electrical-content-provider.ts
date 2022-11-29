@@ -54,6 +54,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       )
       .subscribe((translation) => {
         this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
+        this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.providerName,
           providerKey: this.providerKey,
@@ -130,6 +131,19 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       {
         dataField: this.isSplitPriceLaborEnabled ? 'priceQuantity' : 'priceLaborUnit',
         caption: this.isSplitPriceLaborEnabled ? translation.priceUnit : translation.priceLaborUnit,
+      },
+    ];
+  }
+
+  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
+    return [
+      {
+        fieldKey: 'manufacturerName',
+        fieldDescription: translation.manufacturer,
+      },
+      {
+        fieldKey: 'productClass',
+        fieldDescription: translation.itemType,
       },
     ];
   }

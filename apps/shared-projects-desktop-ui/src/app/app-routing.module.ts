@@ -3,22 +3,29 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import {
   MepAuthenticateGuard,
-  MepLoginAuthenticateGuard
+  MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ConnectLicenseIdGuard } from './guards/connect-license-id.guard'
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard'
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [ConnectLicenseIdGuard, MepLoginAuthenticateGuard, DesktopAccessTokenGuard] },
+  {
+    path: 'login',
+    component: MepLoginAuthenticateGuard,
+    canActivate: [ConnectLicenseIdGuard, MepLoginAuthenticateGuard, DesktopAccessTokenGuard],
+  },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'projects', redirectTo: '', pathMatch: 'full' },
   {
     path: '',
     loadChildren: () =>
-      import('@hcworkspace/shared-projects-desktop-ui/projects/feature').then((m) => m.SharedProjectsDesktopUiProjectsFeatureModule),
+      import('@hcworkspace/shared-projects-desktop-ui/projects/feature').then(
+        (m) => m.SharedProjectsDesktopUiProjectsFeatureModule
+      ),
     canActivate: [ConnectLicenseIdGuard, MepAuthenticateGuard],
     data: {
       topBarElements: {

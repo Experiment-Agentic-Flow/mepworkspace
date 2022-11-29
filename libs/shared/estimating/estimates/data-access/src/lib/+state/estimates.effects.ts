@@ -11,6 +11,8 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 import { StateService } from '../application-services/state.service';
+import { aptrinsicConstants } from '../constants/aptrinsic-constants';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 @Injectable()
 export class EstimatesEffects {
@@ -60,6 +62,10 @@ export class EstimatesEffects {
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
       switchMap((action) => {
+        this.aptrinsicService.aptrinsicTrack(aptrinsicConstants.createEstimateIndustry, {
+          [aptrinsicConstants.value]: action.estimate.industry,
+        });
+
         return this.estimateDataService.createEstimate(action.estimate).pipe(
           map((data) => {
             return EstimateActions.createEstimateSuccess({ estimate: data });
@@ -170,7 +176,8 @@ export class EstimatesEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected stateService: StateService
+    protected stateService: StateService,
+    protected aptrinsicService: AptrinsicService
   ) {}
 
   errorMessage = { customText: '', error: '' };

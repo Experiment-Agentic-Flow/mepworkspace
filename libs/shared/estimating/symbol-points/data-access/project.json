@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/symbol-points/data-access",
   "sourceRoot": "libs/shared/estimating/symbol-points/data-access/src",
   "prefix": "mep",
   "targets": {

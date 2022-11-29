@@ -1,10 +1,10 @@
+import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
@@ -356,8 +356,6 @@ export default class ConnectedLineTool extends AnnotationTool {
         //update the first point with the continued run calculated length and count if this is a continued run
         this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
         this.objectsToSave[0].supportHover = true;
-        //if more than one drawing in the continued run group we need the counts
-        //if not continuing the run further consume the continued run localstorage info.
         if (!args.continueRun) {
           CallbackInvoker.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
         }
@@ -392,6 +390,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           revisionId: ActiveCanvas.drawingId,
           drawingName: ActiveCanvas.drawingName,
           groupId: this.objectsToSave[this.objectsToSave.length - 1].groupId,
+          groupType: this.objectsToSave[this.objectsToSave.length - 1].groupType,
           drawingCounts,
           linkPointId: this.objectsToSave[this.objectsToSave.length - 1].id,
           layerId: this.objectsToSave[this.objectsToSave.length - 1].layerId,

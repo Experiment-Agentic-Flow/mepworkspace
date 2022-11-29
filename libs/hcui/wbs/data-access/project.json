@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/wbs/data-access",
   "sourceRoot": "libs/hcui/wbs/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/wbs/data-access/**/*.ts",
-          "libs/hcui/wbs/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/wbs/data-access/**/*.ts", "libs/hcui/wbs/data-access/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/hcui/wbs/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-wbs-data-access"
-      ]
+      "outputs": ["testreports/hcui-wbs-data-access"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }
