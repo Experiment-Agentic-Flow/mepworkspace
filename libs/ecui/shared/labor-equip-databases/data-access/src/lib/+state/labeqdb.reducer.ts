@@ -3,6 +3,7 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { Action, createReducer, on } from '@ngrx/store';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
@@ -29,6 +30,17 @@ export interface LabEqDbsState {
   updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
   deletedTradeId?: string;
 
+
+  /** CREW */
+  crewList: LabEqCrewDto[]; 
+  crewLoaded: boolean;
+  errorOnCrewLoad?: any;
+  selectedCrewId: string;
+  createdCrew?: LabEqCrewDto;
+  createdCrewId?: string | number;
+  updatedCrew?: LabEqCrewDto;
+  updatedCrewError?: { LabEqDb: LabEqCrewDto, error: string };
+  deletedCrewId?: string;
 }
 
 export interface LabEqDbsStatePartialState {
@@ -61,6 +73,17 @@ export const initialLabEqDbState: LabEqDbsState = {
   errorOnTrades: undefined,
   updatedTrade: undefined,
   updatedTradeError: undefined,
+
+  /** CREW */
+  crewList: [], 
+  crewLoaded: false,
+  errorOnCrewLoad: undefined,
+  selectedCrewId: undefined,
+  createdCrew: undefined,
+  createdCrewId: undefined,
+  updatedCrew: undefined,
+  updatedCrewError: undefined,
+  deletedCrewId: undefined,
 };
 
 const labEqDbReducer = createReducer(
@@ -149,6 +172,61 @@ const labEqDbReducer = createReducer(
       trades: [...updatedList, action.payload]
     };
   }),
+
+  // /** ********************************************************************* ******************
+  // |   *                          CREW REDUCER BEGIN                                      *   |
+  // *** ********************************************************************* *****************/
+  on(LabEqActions.LoadLabEqCrew, (state: LabEqDbsState, action) => ({
+    ...state,
+    loadedLaborDatabases: false,
+  })),
+
+  on(LabEqActions.LabEqCrewLoaded, (state: LabEqDbsState, action) => ({
+    ...state,
+    crewList: action.payload,
+    crewLoaded: true,
+  })),
+
+  on(LabEqActions.LabEqCrewLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    crewList: [],
+    errorOnCrewLoad: action.error,
+    crewLoaded: true,
+  })),
+
+  on(LabEqActions.LabEqCrewCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    crewList: [...state.crewList, action.payload],
+    createdCrew: action.payload,
+    createdCrewId: action.payload.id
+  })),
+
+  on(LabEqActions.LabEqCrewDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.crewList.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      crewList: updatedList
+    };
+  }),
+
+  on(LabEqActions.LabEqCrewUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.crewList.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      crewList: [...updatedList, action.payload]
+    };
+  }),
+
+  on(LabEqActions.SelectedCrewIdChanged, (state: LabEqDbsState, action) => ({
+    ...state,
+    selectedCrewId: action.id,
+  })),
+  );
+
+  // /** ********************************************************************* ******************
+  // |   *                          CREW REDUCER END                                        *   |
+  // *** ********************************************************************* *****************/
+
 );
 
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
