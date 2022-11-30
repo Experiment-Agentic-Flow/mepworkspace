@@ -779,10 +779,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
   createToFacade(labEqItem: LabEqItem, tableId: TableId) {
     if (tableId == TableId.trades) {
-      this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe((dbId)=>{
-        labEqItem["databaseId"] = dbId.toString();
-        this.labEqDbsFacade.createTrade(labEqItem as LabEqTradeDto);
-      });
+      let trade =labEqItem as LabEqTradeDto;
+      trade.databaseId = this.databaseId;
+      this.labEqDbsFacade.createTrade(trade);
     } else if (tableId == TableId.crews) {
       // TODO    this.labeqCrewsFacade.createLabEqCrew(labEqItem as LabEqCrewDto);
     } else if (tableId == TableId.rateTables) {
