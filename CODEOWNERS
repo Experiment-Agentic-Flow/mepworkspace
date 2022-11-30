@@ -60,6 +60,7 @@ libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                                @@EstimationGroup
 libs/hcui/estimate-export/	                                        @@Quantum
 libs/hcui/takeoff/estimate/	                                        @@Quantum @@Beethoven
+libs/hcui/takeoff/hvac                                            @@Phoenix
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/takeoff/graphical/	                                    @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix

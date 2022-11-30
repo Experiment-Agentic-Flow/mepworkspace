@@ -14,7 +14,6 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
-  abstract hvacContentProviders$: Observable<ContentProvider[]>;
   abstract assembliesContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
