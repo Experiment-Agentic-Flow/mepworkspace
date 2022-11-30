@@ -732,8 +732,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
   }
 
-  isDisabledCodeDesc() : boolean {
-   return this.wbsRow.isNewParentWbs ? this.wbsRow.isCreateSave : false;
+  isDisabledCodeName() : boolean {
+   return this.wbsRow.isNewWbsRow ? this.wbsRow.isCreateSaving : false;
   }
 
   showWbsItemsDeleteConfirmModal() {
@@ -784,9 +784,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     if (this.wbsTypeClient === WbsTypeClients.system) {
       this.wbsDelete.emit({ showLoader: true });
-      this.deleteWbsId = this.wbsRow.wbs.id;
+      this.deleteWbsId = this.wbsRow.wbs?.id;
 
-      this.costLibraryService.checkWbsIsInUse(this.deleteLevels.map((level) => level.wbs.id)).subscribe(
+      this.costLibraryService.checkWbsIsInUse(this.deleteLevels.map((level) => level.wbs?.id)).subscribe(
         (result) => {
           this.wbsDelete.emit({ showLoader: false });
           if (result) {
@@ -945,7 +945,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   childrenHasError(level: EditingWbsRow): boolean {
     if (level.children != null && level.children.length > 0) {
       for (const childLevel of level.children) {
-        if (childLevel.isNewWbsRow || childLevel.wbsHasError || this.childrenHasError(childLevel)) {
+        if (childLevel.wbsHasError || this.childrenHasError(childLevel)) {
           return true;
         }
       }
