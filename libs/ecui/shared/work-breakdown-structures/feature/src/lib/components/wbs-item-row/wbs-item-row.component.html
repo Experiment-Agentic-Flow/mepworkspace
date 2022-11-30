@@ -1,7 +1,7 @@
 <div
   *transloco="let tl; read: 'wbs.itemRowHeader'"
   id="wbs-row"
-  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewParentWbs ? '#f8f4f8' : backgroundColor) }"
+  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewWbsRow ? '#f8f4f8' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2"
   [attr.tabindex]="!isDisabled ? -1 : null"
   (focus)="wbsRowFocus($event, true)"
@@ -55,10 +55,10 @@
       </div>
       <div id="wbs-code" class="col-2 pl-2 text-left" style="cursor: text">
         <text-input
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowCode"
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowCode"
           #textCode
           [textInput]="wbsRow?.codeLogic"
-          [id]="'wbs-code-' + wbsRow?.wbs?.id"
+          [id]="generateCodeElementId(wbsRow)"
           bind-placeHolder="tl('codePlaceholder')"
           [disabled]="isDisabledCodeDesc()"
           [maxLength]="wbsCodeMaxLength + 1"
@@ -83,15 +83,15 @@
           </div>
         </ng-template>
       </div>
-      <div id="wbs-description" [ngClass]="nameCssColClass + ' pl-2 text-left'" style="cursor: text">
+      <div id="wbs-name" [ngClass]="nameCssColClass + ' pl-2 text-left'" style="cursor: text">
         <text-input
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowDescription"
-          #textDescription
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowName"
+          #textName
           [textInput]="wbsRow?.nameLogic"
-          [id]="'wbs-desc-' + wbsRow?.wbs?.id"
-          bind-placeHolder="tl('descriptionPlaceholder')"
-          [disabled]="isDisabledCodeDesc()"
-          [maxLength]="wbsDescriptionMaxLength + 1"
+          [id]="generateNameElementId(wbsRow)"
+          bind-placeHolder="tl('namePlaceholder')"
+          [disabled]="isDisabled"
+          [maxLength]="wbsNameMaxLength + 1"
           [isCssMedium]="true"
           [title]="wbsRow?.name"
           [escapeKeyReverts]="true"
@@ -104,9 +104,9 @@
           (focus)="onFocus($event)"
         >
         </text-input>
-        <ng-template #nonSelectedRowDescription>
+        <ng-template #nonSelectedRowName>
           <div class="row">
-            <div id="wbs-description" class="col text-truncate">
+            <div id="wbs-name" class="col text-truncate">
               <span [id]="'wbs-desc-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.name }} </span>
             </div>
           </div>
@@ -114,7 +114,7 @@
       </div>
       <div *ngIf="showUnit" id="wbs-unit" class="col-1 pl-2 text-left" style="cursor: text">
         <auto-complete
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowUnit"
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowUnit"
           #autoCompleteUnit        
           rightIconIsMaterial="true"
           [rightIcon]="'chevron_down'"
@@ -123,7 +123,7 @@
           inputDivHeight="38px"
           width="100%"
           menuWidth="100%"
-          [id]="'wbs-unit-' + wbsRow?.wbs?.id"
+          [id]="generateUnitElementId(wbsRow)"
           bind-placeHolder="tl('unitPlaceholder')"          
           [includeMagicLabel]="false"
           [alwaysShowLabel]="false"
@@ -147,7 +147,7 @@
       </div>
       <div *ngIf="showKeyQuantityType" id="wbs-keyqtytype" class="col-2 pl-2 text-left" style="cursor: text">
         <auto-complete
-        *ngIf="wbsRow?.isRowSelected; else nonSelectedRowKeyQuantityType"
+        *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowKeyQuantityType"
           #autoCompleteKeyQuantityType        
           rightIconIsMaterial="true"
           [rightIcon]="'chevron_down'"
@@ -185,10 +185,10 @@
       id="add-level-button"
       class="row align-items-center"
       style="flex-wrap: nowrap"
-      [ngClass]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
+      [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
       *ngIf="wbsRow?.levelNo < wbsTypes?.length"
       (keyup)="onTabAddChildLevel($event)"
-      [attr.disabled]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled"
+      [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled"
       (keypress)="onKeyPressWbsRowControl($event)"
       (focus)="wbsRowFocus($event)"
       (click)="addChildLevels()"

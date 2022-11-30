@@ -127,7 +127,7 @@ describe('WbsItemsRowComponent', () => {
   it('should call ngOnInit', () => {
     component.wbsRow = undefined;
     component.setTextCode = new TextInputComponent(null);
-    component.setTextDescription = new TextInputComponent(null);
+    component.setTextName = new TextInputComponent(null);
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
     const wbs = new WbsVM();
     wbs.name = 'wbs1';
@@ -135,7 +135,7 @@ describe('WbsItemsRowComponent', () => {
     wbs.code = '001';
 
     component.setTextCode = new TextInputComponent(null);
-    component.setTextDescription = new TextInputComponent(null);
+    component.setTextName = new TextInputComponent(null);
 
     component.wbsRow = new EditingWbsRow();
     component.wbsRow.wbs = new WbsVM();
@@ -180,10 +180,10 @@ describe('WbsItemsRowComponent', () => {
   it('should validate code key', () => {
     component.wbsRow.codeLogic.value = 'abcdefghijklmnopqrstuvwxyzabcde';
     component.wbsRow.nameLogic.value = 'name';
-    component.wbsRow.nameLogic.errorCode = 'wbsItemDescriptionAlreadyExists';
+    component.wbsRow.nameLogic.errorCode = "wbsItemNameAlreadyExists";
     component.validateCodeKey();
 
-    component.wbsRow.nameLogic.errorCode = 'wbsItemDescriptionAlreadyExists';
+    component.wbsRow.nameLogic.errorCode = "wbsItemNameAlreadyExists";
     expect(component.wbsRow.codeLogic.errorCode).toBeTruthy();
     component.setErrorId();
   });
@@ -207,7 +207,7 @@ describe('WbsItemsRowComponent', () => {
     component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     component.wbsRow.codeLogic.setInitialValue('new');
     component.wbsRow.codeLogic.errorCode = '';
-    component.wbsRow.isCreateSave = true;
+    component.wbsRow.isCreateSaving = true;
     component.wbsRow.wbs = undefined;
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
@@ -253,7 +253,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow.wbs.id = "notblank"
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbsRow.nameLogic.errorCode).toBeTruthy();
-    component.wbsRow.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
+    component.wbsRow.nameLogic.errorCode = 'eitherWbsItemCodeOrItemNameIsRequried';
   });
 
   it('on tab add child event', () => {
@@ -703,7 +703,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow.nameLogic.setInitialValue('name');
     //component.wbsRowPageX = 1;
     //component.wbsRowPageY = 1;
-    component.wbsRow.isCreateSave = true;
+    component.wbsRow.isCreateSaving = true;
 
     component.wbsRowFocus({ currentTarget: new EventTarget() } as FocusEvent, true);
     fixture.detectChanges();

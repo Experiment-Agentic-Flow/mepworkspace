@@ -25,10 +25,10 @@ export class EditingWbsRow {
   isRowSelected: boolean;
   dirty = false;
   children: EditingWbsRow[] = [];
-  isCreateSave: boolean = false;
-  isUpdateSave: boolean = false;
+  isCreateSaving: boolean = false;
+  isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
-
+  isNewWbsRow: boolean
   get code(): string {
     if (this.codeLogic.hasValue) {
       return this.codeLogic.value.trim();
@@ -61,10 +61,6 @@ export class EditingWbsRow {
     return '';
   }
 
-  get isNewParentWbs(): boolean {
-    return this.wbs == undefined || this.wbs.id == undefined;
-  }
-
   get wbsHasError(): boolean {
     return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
@@ -85,9 +81,7 @@ export class EditingWbsRow {
   }
 
   toWbsVM(): WbsVM {
-    let wbs = new WbsVM();
-
-    wbs = this.wbs;
+    let wbs = this.wbs;
     wbs.code = this.code;
     wbs.name = this.name;
     wbs.unit = this.unit ?? "";
