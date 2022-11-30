@@ -783,22 +783,20 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     this.createToFacade(row.labEqItem, row.tableId);
   }
 
-  createToFacade(labEqItem: LabEqItem, tableId: TableId) {
+  createToFacade(labEqItem: LabEqItem, tableId: TableId) {  
     if (tableId == TableId.trades) {
       let trade =labEqItem as LabEqTradeDto;
       trade.databaseId = this.databaseId;
       this.labEqDbsFacade.createTrade(trade);
     } else if (tableId == TableId.crews) {
-      let lab = labEqItem as LabEqCrewDto;
-      lab.databaseId = "1234";
-      this.labEqDbsFacade.createLabEqCrew(lab as LabEqCrewDto);
+      let crew = labEqItem as LabEqCrewDto;
+      crew.databaseId = this.databaseId;
+      this.labEqDbsFacade.createLabEqCrew(crew);
     } else if (tableId == TableId.rateTables) {
       // TODO: this.labeqRateTableFacade.createLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {
       // TODO: this.labeqBlendedRateTableFacade.createLabEqBlendedRateTable(labEqItem as LabEqBlendedRateTableDto, patch);
-    } else if (tableId == TableId.databases) {
-      this.labEqDbsFacade.createLabEqDb(labEqItem as LabEqDbDto);
-    }
+    } 
   }
 
   databaseNameEditingComplete() {

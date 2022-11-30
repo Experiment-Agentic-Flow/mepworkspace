@@ -60,7 +60,7 @@ export enum LabEqDbsActionTypes {
 
   TradeDelete = '[Trade] Trade Delete',
   TradeDeleted = '[Trade] Trade Deleted',
-  TradeDeleteError = '[Trade] Trade Delete Error'
+  TradeDeleteError = '[Trade] Trade Delete Error',
 
   /** ********************************************************************* ******************
   |   *                          CREW ACTION EVENT BEGIN                                 *   |
@@ -121,7 +121,7 @@ export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDelete
 |   *                          CREW ACTION BEGIN                                       *   |
 *** ********************************************************************* *****************/
 /** Load LabEqCrew */
-export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrew);
+export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrew, props<{ payload:string}>());
 export const LabEqCrewLoadError = createAction(LabEqDbsActionTypes.LabEqCrewLoadError, props<{ error: any }>());
 export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded, props<{ payload: LabEqCrewDto[] }>());
 

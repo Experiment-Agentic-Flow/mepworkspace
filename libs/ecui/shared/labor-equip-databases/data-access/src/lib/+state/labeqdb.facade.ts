@@ -134,8 +134,8 @@ export class LabEqDbsFacade {
   /** ********************************************************************* ******************
   |   *          MASKING ALL INTERNAL INTERACTIONS IN CREW BEGINS                        *   |
   *** ********************************************************************* *****************/
-  loadAllLabEqCrew() {
-    this.store.dispatch(LabEqActions.LoadLabEqCrews());
+  loadAllLabEqCrews(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadLabEqCrews({payload: databaseId}));
   }
 
   createLabEqCrew(LabEqCrew: LabEqCrewDto) {
