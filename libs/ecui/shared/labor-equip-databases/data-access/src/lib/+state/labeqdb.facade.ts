@@ -40,8 +40,8 @@ export class LabEqDbsFacade {
   }
 
   // Reducer needs dto to merge updated w/ existing ones
-  updateLabEqDb(dto: LabEqDbDto, patch: JsonPatch) {
-    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto, patch }));
+  updateLabEqDb(dto: LabEqDbDto) {
+    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto }));
   }
 
   deleteLabEqDb(id: string) {

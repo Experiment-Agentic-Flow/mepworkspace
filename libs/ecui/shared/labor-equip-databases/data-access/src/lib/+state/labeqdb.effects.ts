@@ -45,7 +45,7 @@ export class LabEqDbsEffects {
     this.actions$.pipe(
       ofType(LabEqActions.LabEqDbUpdate),
       switchMap((_action) => {
-        return this.databaseService.updateRateTableDb<LabEqDbDto>(_action.payload.id, _action.patch).pipe(
+        return this.databaseService.updateRateTableDb<LabEqDbDto>(_action.payload).pipe(
           map((data) => {
             return LabEqActions.LabEqDbUpdated({ payload: data });
           }),

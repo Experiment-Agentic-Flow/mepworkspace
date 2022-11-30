@@ -1,0 +1,29 @@
+<div *transloco="let tl;" style="padding-bottom:16px">
+
+  <div class="container-fluid w-100s m-0 p-0 table" (click)="onClickOutside(table.id)"
+    (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event, table)">
+    <div class="box-system" tabindex="-1">
+      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
+        (click)="$event.stopPropagation()">
+      </div>
+      <div *ngIf="! table.isLoading" [id]="table.containerDivId"
+        [ngClass]="['container', table.isResizable ? 'table-card' : 'table-card-fullscreen' ]"
+        [style.height]="table.containerDivHeight">
+
+        <twineworkspace-table [id]="'table-' + table.id"
+          [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue" [emptyStateData]="emptyStateData"
+          [tableTitle]="table.title" buttonText="+ {{ tl('createButton') }}" [columnInfos]="table.columnInfos"
+          [rowCollection]="table.items" [textInputFieldNames]="table.hasCodeField ? ['code', 'name'] : ['name']"
+          [moreMenuItems]="table.moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
+          [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="table.selectedRow"
+          dropdownWidth="154px" buttonType="Primary" (newEntryEvent)="createLabEqItemRow(table.id)"
+          (rowClick)="onRowClick($event)" (rowDoubleClick)="onRowDoubleClick($event)"
+          (nonRowClick)="onNonRowClick(table.id)" (textEditChanged)="onTextEditChanged($event)" iconSize="120px"
+          leftIcon="common:emptystatevariableandmember" [validateInputField]="validateInputField"
+          [initialSortFieldName]="table.initialSortFieldName" [findState]="table.findState"></twineworkspace-table>
+
+      </div>
+    </div>
+  </div>
+
+</div>

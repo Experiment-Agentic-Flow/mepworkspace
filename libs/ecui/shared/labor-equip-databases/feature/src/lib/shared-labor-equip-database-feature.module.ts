@@ -15,6 +15,8 @@ import { LabEqDbTablesComponent } from './containers/labeqdbtables/labeqdbtables
 import { LabEqTableRowComponent } from './components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from './containers/labeqratetable/labeqratetable.component';
 import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { LabEqDbTableComponent } from './components/labeqdb/labeqdb.component';
+import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 
 @NgModule({
   imports: [
@@ -32,9 +34,11 @@ import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-si
   ],
   declarations: [
     TradePieceListSidePanelComponent,
+    LabEqDbTableComponent,
     LabEqDbRowComponent, 
     LabEqDbTablesComponent, 
     LabEqTableRowComponent, 
-    LabEqRateTableComponent]
+    LabEqRateTableComponent,
+    LabEqDatabasesContainer]
 })
 export class SharedLabEqDbFeatureModule {}

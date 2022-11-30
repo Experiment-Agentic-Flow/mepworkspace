@@ -27,9 +27,9 @@ export class DatabaseService {
       .post<LabEqDbDto>(this.baseUrl, db, this.requestOptions);
   }
 
-  updateRateTableDb<LabEqDbDto>(id: string, patch: JsonPatch): Observable<LabEqDbDto> {
+  updateRateTableDb<LabEqDbDto>(db: LabEqDbDto): Observable<LabEqDbDto> {
     return this.httpClient
-      .patch<LabEqDbDto>(this.baseUrl, patch.items);
+      .put<LabEqDbDto>(this.baseUrl, db, this.requestOptions);
   }
 
   deleteRateTableDb(dbId: string): Observable<boolean> {

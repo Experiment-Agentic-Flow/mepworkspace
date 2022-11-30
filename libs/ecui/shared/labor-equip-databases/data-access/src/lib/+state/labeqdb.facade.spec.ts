@@ -109,9 +109,8 @@ describe('LabEqDbsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
       const unit = createLabEqDb('Product-AAA');
-      const patch = new JsonPatch();
-      facade.updateLabEqDb(unit, patch);
-      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqDbUpdate({ payload: unit, patch }));
+      facade.updateLabEqDb(unit);
+      expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqDbUpdate({ payload: unit }));
     });
 
     it('duplicateLabEqDb should dispatch appropriate action', () => {
