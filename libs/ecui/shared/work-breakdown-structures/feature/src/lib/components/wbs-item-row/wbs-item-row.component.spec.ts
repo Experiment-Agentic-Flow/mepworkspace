@@ -228,7 +228,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRowItem = { nativeElement: document.createElement('div') as EventTarget } as ElementRef;
     component.onExpandOrCollapseClick();
     expect(component.wbsRow.isExpanded).toBeFalsy();
-    expect(component.isDisabledCodeDesc).toBe(true);
+    expect(component.isDisabledCodeDesc()).toBe(true);
   });
 
   it('should validate onKeyPress Wbs Control', () => {
@@ -302,7 +302,7 @@ describe('WbsItemsRowComponent', () => {
 
     component.parentWbses = [component.wbsRow, wbsRow];
     expect(component.wbsRow.nameLogic.validateBlur()).toBeFalsy();
-    expect(component.isDisabledCodeDesc).toBe(false);
+    expect(component.isDisabledCodeDesc()).toBe(false);
   });
 
   it(' should validate code blur', () => {

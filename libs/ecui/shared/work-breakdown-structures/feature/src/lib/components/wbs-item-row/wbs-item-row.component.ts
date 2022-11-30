@@ -704,12 +704,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
   }
 
-  get isDisabledCodeDesc() : boolean {
-    if (this.wbsRow.isNewParentWbs) {
-      return this.wbsRow.isCreateSave;
-    }
-    return false;
-
+  isDisabledCodeDesc() : boolean {
+   return this.wbsRow?.isNewParentWbs ? this.wbsRow?.isCreateSave : false;
   }
 
   showWbsItemsDeleteConfirmModal() {
