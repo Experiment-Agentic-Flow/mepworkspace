@@ -796,7 +796,9 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
       // TODO: this.labeqRateTableFacade.createLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {
       // TODO: this.labeqBlendedRateTableFacade.createLabEqBlendedRateTable(labEqItem as LabEqBlendedRateTableDto, patch);
-    } 
+    } else if (tableId == TableId.databases) {
+      this.labEqDbsFacade.createLabEqDb(labEqItem as LabEqDbDto);
+    }
   }
 
   databaseNameEditingComplete() {
