@@ -55,7 +55,7 @@ import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-dupl
 import { CountLengthEditCellTemplateComponent } from './components/templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { AssembliesTakeoffComponent } from './components/assemblies-takeoff/assemblies-takeoff.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
+import { takeoffHvacFeatureRoutes } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { BreadcrumbTakeoffRoutingResolverService } from './services/breadcrumb-takeoff-resolver.service';
 
 export const estimateTakeoffRoutes = (menuType) => [
@@ -131,12 +131,7 @@ export const estimateTakeoffRoutes = (menuType) => [
       },
       {
         path: 'hvac',
-        children: [
-          {
-            path: '',
-            component: HvacTakeoffComponent,
-          },
-        ],
+        children: [...takeoffHvacFeatureRoutes],
         data: {
           breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
@@ -222,7 +217,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
-    DxSelectBoxModule,
+    DxSelectBoxModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -247,7 +242,6 @@ export const estimateTakeoffRoutes = (menuType) => [
     AssemblyLengthCountDetailsComponent,
     CountLengthEditCellTemplateComponent,
     AssembliesTakeoffComponent,
-    HvacTakeoffComponent,
   ],
   providers: [
     CustomItemGridConfigFactory,
@@ -269,8 +263,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
-    AssembliesTakeoffComponent,
-    HvacTakeoffComponent,
+    AssembliesTakeoffComponent,    
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {
