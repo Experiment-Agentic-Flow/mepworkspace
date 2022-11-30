@@ -19,7 +19,7 @@ import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqTableRowComponent } from '../../components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from '../labeqratetable/labeqratetable.component';
-import { LabEqItemRow } from "../labeqdb/labeqitemrow";
+import { LabEqItemRow } from "../../models/labeqitemrow";
 import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 import { Component, Input } from "@angular/core";

@@ -1,7 +1,7 @@
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TableId } from "../labeqdbtables/labeqdbtables.component";
+import { TableId } from "./tablels";
 
 // basic record interface to cover all labeq items this panel manages
 export interface LabEqItem {
