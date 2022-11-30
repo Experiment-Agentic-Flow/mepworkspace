@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@a
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Actions, ofType } from '@ngrx/effects';
-import { merge, Observable, throwError } from 'rxjs';
+import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 
@@ -29,18 +29,19 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
       //   this.router.navigate(['labor/databases']);
       // }
     });
-    const success$ = this.actions$.pipe(
-      ofType(LabEqActions.TradesLoaded),
-      switchMapTo(this.labEqDbFacade.tradesLoaded$),
-      filter((loaded) => loaded === true),
-      mapTo(true)
-    );
+   
+   const success$ = zip(
+    this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
+    this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoaded))
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
+    filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
+    mapTo(true)
+  );
 
-    const error$ = this.actions$.pipe(
-      ofType(LabEqActions.TradesLoadError),
-      tap((action) => this.toastService.error('Unable to load Labor Equipment Database Tables')),
-      switchMap((action) => throwError(action))
-    );
+  const error$ = merge(
+    this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
+    this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoadError))
+  ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
 
     return merge(success$, error$).pipe(take(1));
   }

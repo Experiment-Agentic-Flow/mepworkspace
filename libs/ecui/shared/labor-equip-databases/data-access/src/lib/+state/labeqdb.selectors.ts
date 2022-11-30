@@ -100,7 +100,7 @@ export const LabEqDbsQuery = {
   getCreatedTrade,
   getUpdatedTrade,
   getUpdateTradeError,
-  getDeletedTrade
+  getDeletedTrade,
 
   /** CREW */
   getCrewLoaded: getLabEqCrewLoaded,

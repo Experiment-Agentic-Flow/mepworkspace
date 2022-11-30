@@ -142,11 +142,12 @@ export class LabEqDbsEffects {
 /** ********************************************************************* ******************
 |   *                    CREW EFFECTS IMPLEMENTATION STARTS                            *   |
 *** ********************************************************************* *****************/
+
   loadLabEqCrew$ = createEffect(() =>
   this.actions$.pipe(
     ofType(LabEqActions.LoadLabEqCrews),
     switchMap((_action) => {
-      return this.crewService.getAllLabEqCrew().pipe(
+      return this.crewService.getLabEqDbCrews(_action.payload).pipe(
         map((data) => {
           return LabEqActions.LabEqCrewLoaded({ payload: data });
         }),
@@ -178,7 +179,7 @@ export class LabEqDbsEffects {
   this.actions$.pipe(
     ofType(LabEqActions.LabEqCrewUpdate),
     switchMap((_action) => {
-      return this.crewService.updateLabEqCrew<LabEqCrewDto>(_action.payload.id, _action.patch).pipe(
+      return this.crewService.updateLabEqCrew<LabEqCrewDto>(_action.payload).pipe(
         map((data) => {
           return LabEqActions.LabEqCrewUpdated({ payload: data });
         }),
@@ -212,7 +213,7 @@ export class LabEqDbsEffects {
   constructor(
     private actions$: Actions,
     private databaseService: DatabaseService,
-    private tradeService: LabEqTradeService
+    private tradeService: LabEqTradeService,
     private crewService: CrewService
   ) { }
 }
