@@ -16,6 +16,7 @@ import * as LabEqActions from './labeqdb.actions';
 import { DatabaseService } from '../services/databases.service';
 import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { CrewService } from '../services/crew.service';
 
 describe(LabEqDbsEffects.name, () => {
   let actions: Observable<any>;
@@ -35,6 +36,14 @@ describe(LabEqDbsEffects.name, () => {
       updateTrade() { },
       deleteTrade() { }
     };
+
+    const crewServiceStub: CrewService = <any>{
+      getLabEqDbCrews() { },
+      createLabEqCrew() { },
+      updateLabEqCrew() { },
+      deleteLabEqCrewByID() { },
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -42,6 +51,7 @@ describe(LabEqDbsEffects.name, () => {
         provideMockActions(() => actions),
         { provide: DatabaseService, useFactory: () => databaseServiceStub },
         { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
+        { provide: CrewService, useFactory: () => crewServiceStub },
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
