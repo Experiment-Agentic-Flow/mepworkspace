@@ -15,6 +15,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import * as LabEqActions from './labeqdb.actions';
 import { DatabaseService } from '../services/databases.service';
+import { LabEqTradeService } from '../services/labeqtrade.service';
 
 describe(LabEqDbsEffects.name, () => {
   let actions: Observable<any>;
@@ -28,13 +29,19 @@ describe(LabEqDbsEffects.name, () => {
       updateRateTableDb() { },
       deleteRateTableDb() { }
     };
-
+    const tradeServiceStub: LabEqTradeService = <any>{
+      getDbTrades() { },
+      createTrade() { },
+      updateTrade() { },
+      deleteTrade() { }
+    };
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqDbsEffects,
         provideMockActions(() => actions),
         { provide: DatabaseService, useFactory: () => databaseServiceStub },
+        { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);

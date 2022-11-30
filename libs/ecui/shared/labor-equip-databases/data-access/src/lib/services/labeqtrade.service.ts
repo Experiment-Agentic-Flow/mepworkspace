@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
+import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in this file, after this class)
@@ -15,9 +15,9 @@ import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService";
 export class LabEqTradeService {
   LabEqTradess: Array<LabEqTradeDto> = [];
   private requestOptions = { headers: {} };
-  private baseUrl = this.config.laborEquipTradesURI + '/trade';
+  private baseUrl = this.config.laborEquipDatabasesURI + '/trade';
 
-  constructor(private httpClient: HttpClient, private config: LaborEquipTradesConfig) {
+  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
   }
 
   getDbTrades(databaseId: string): Observable<LabEqTradeDto[]> {
@@ -38,23 +38,23 @@ export class LabEqTradeService {
   //Duplicate
   duplicateLabEqTrade(id: string): Observable<LabEqTradeDto> {
     const requestTarget = `${id}/duplicate`;
-    return this.httpClient.post<LabEqTradeDto>(requestTarget, undefined);
+    return this.httpClient.post<LabEqTradeDto>(this.baseUrl + '/' + requestTarget, undefined);
   }
 
   //Revert existing Trade when in use
   getExisitingLabEqTradeData(newLabEqTradeText: string, id?: string): Observable<LabEqTradeDto> {
     //checking not equal null default it will check undefined also
     if (id) {
-      return this.httpClient.get<LabEqTradeDto>(`ValidateLabEqTradeChange/${newLabEqTradeText}/${id}`);
+      return this.httpClient.get<LabEqTradeDto>(this.baseUrl + `/ValidateLabEqTradeChange/${newLabEqTradeText}/${id}`);
     } else {
-      return this.httpClient.get<LabEqTradeDto>(`ValidateLabEqTradeChange/${newLabEqTradeText}`);
+      return this.httpClient.get<LabEqTradeDto>(this.baseUrl + `/ValidateLabEqTradeChange/${newLabEqTradeText}`);
     }
   }
 
   //Hard delete current recode when reverting existing record
   hardDeleteLabEqTrade(id: string): Observable<LabEqTradeDto> {
     const requestTarget = `${id}/hard`;
-    return this.httpClient.delete<LabEqTradeDto>(requestTarget);
+    return this.httpClient.delete<LabEqTradeDto>(this.baseUrl + '/' + requestTarget);
   }
 }
 
