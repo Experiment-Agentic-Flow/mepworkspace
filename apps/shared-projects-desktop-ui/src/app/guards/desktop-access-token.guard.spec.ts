@@ -48,7 +48,7 @@ describe('DesktopAccessTokenGuard', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should activate the route if the accesstoken is not undefined', () => {
+    it('should activate the route if the accesstoken is undefined', () => {
       const accessToken = undefined;
       const setSpy = spyOn(mepAuthenticateFacade, 'setToken');
 
