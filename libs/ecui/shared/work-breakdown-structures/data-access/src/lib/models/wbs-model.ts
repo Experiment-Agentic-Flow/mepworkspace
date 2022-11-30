@@ -28,7 +28,8 @@ export class EditingWbsRow {
   isCreateSaving: boolean = false;
   isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
-  isNewWbsRow: boolean
+  isNewWbsRow: boolean = false;
+
   get code(): string {
     if (this.codeLogic.hasValue) {
       return this.codeLogic.value.trim();
@@ -67,7 +68,6 @@ export class EditingWbsRow {
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
     let editingWbsRow: EditingWbsRow;
-
     if (wbs) {
       editingWbsRow = new EditingWbsRow();
       editingWbsRow.wbs = wbs;
