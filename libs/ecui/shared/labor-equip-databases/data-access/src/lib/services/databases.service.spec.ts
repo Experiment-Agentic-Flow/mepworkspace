@@ -76,26 +76,15 @@ describe('DatabaseService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DatabaseService = TestBed.inject(DatabaseService);
 
-      const pathObj = <any>{
-        items: [{
-          op: 'replace',
-          path: '/name',
-          value: 'new value'
-        }]
-      }
-      subject.updateRateTableDb("test-id", pathObj).subscribe((db) => { });
+      const db = new LabEqDbDto();
+      db.id = "test-id";
+      db.name = "test-db-name";
+
+      subject.updateRateTableDb(db).subscribe((db) => { });
 
       const req = httpTestingController.expectOne('http://service/labor-rate-table/db');
-      expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual([
-        {
-          op: 'replace',
-          path: '/name',
-          value: 'new value'
-        }]
-      );
-
-      req.flush([]);
+      expect(req.request.method).toEqual('PUT');
+      req.flush([{ id: "test-id", name: "test-db-name" }]);
     });
   });
 

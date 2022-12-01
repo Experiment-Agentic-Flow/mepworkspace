@@ -49,7 +49,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       this.initReportsInternal();
     }
     else {
-      this.initReportsExternal();
+      if (!this.lockPremium){
+        this.initReportsExternal();
+      }
     }
   }
 

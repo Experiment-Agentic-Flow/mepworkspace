@@ -11,7 +11,6 @@ import { LabEqDbsEffects } from './labeqdb.effects';
 
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import * as LabEqActions from './labeqdb.actions';
 import { DatabaseService } from '../services/databases.service';
@@ -85,18 +84,15 @@ describe(LabEqDbsEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(DatabaseService);
       const LabEqDb = new LabEqDbDto();
-      const patch = new JsonPatch();
       spyOn(serviceStub, 'updateRateTableDb').and.returnValue(of(LabEqDb));
 
-      actions = hot('-a-|', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
+      actions = hot('-a-|', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb }) });
       expect(effects.updateLabEqDb$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqDbUpdated({ payload: LabEqDb }) }));
     });
 
     it('should emit an appropriate action error', () => {
       const LabEqDb = new LabEqDbDto();
-      const patch = new JsonPatch();
-      actions = hot('a', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb, patch }) });
-
+      actions = hot('a', { a: LabEqActions.LabEqDbUpdate({ payload: LabEqDb }) });
       const serviceStub = TestBed.inject(DatabaseService);
       spyOn(serviceStub, 'updateRateTableDb').and.returnValue(throwError('test-error'));
 
