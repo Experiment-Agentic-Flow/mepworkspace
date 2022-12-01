@@ -52,7 +52,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       ]),
       selectedEstimateId$: EMPTY,
       selectedDrawing$: of(<Drawing>{}),
-      splitPriceAndLaborUnitEnabled$: of(false),
     });
     const estimateTakeoffFacadeStub = <any>{
       addAssemblyItem() {},
@@ -307,7 +306,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         ];
         stateService.selectedEstimateId$ = of('estimate-1');
         stateService.contentProviders$ = of(contentProviders);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
+      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -344,7 +343,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
+      //  expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
       });
@@ -371,7 +370,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         stateService.selectedEstimateId$ = of(expectedId);
         stateService.contentProviders$ = of(contentProviders);
         stateService.selectedDrawing$ = of(<any>selectedDrawing);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(splitPriceAndLaborUnitEnabled);
+      //  stateService.splitPriceAndLaborUnitEnabled$ = of(splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -408,7 +407,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: expectedId,
           drawingName: expectedName,
         };
-        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig, splitPriceAndLaborUnitEnabled);
+        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
       });
     });
 
@@ -705,7 +704,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    [{ splitPriceAndLaborUnitEnabled: true }, { splitPriceAndLaborUnitEnabled: false }].forEach((testcase) => {
+   
       it('should call addAssemblyComponentItem and emit addAssemblyItem with the added assembly', () => {
         const stateService: StateService = TestBed.inject(StateService);
         const toastService: ToastService = TestBed.inject(ToastService);
@@ -721,7 +720,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         ];
         stateService.selectedEstimateId$ = of('estimate-1');
         stateService.contentProviders$ = of(contentProviders);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
+      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -760,12 +759,11 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-        expect(addSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
+      //  expect(addSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
         expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(response);
       });
-    });
 
     it('should NOT emit addAssemblyItem with the added assembly when error occurs', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -819,7 +817,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   describe('addCustomItemToAssembly', () => {
     [
       {
-        splitPriceAndLaborUnitEnabled: true,
         expectedAssembly: <any>{
           quantity: 1,
           laborTotal: 0,
@@ -831,25 +828,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemFrequency: 1,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnit: 0
         }
       },
-      {
-        splitPriceAndLaborUnitEnabled: false,
-        expectedAssembly: <any>{
-          quantity: 1,
-          laborTotal: 0,
-          netPrice: 0,
-          priceTotal: 0,
-          discountMultiplier: 1,
-          isAssembly: false,
-          assemblyItemQuantity: 1,
-          assemblyItemFrequency: 1,
-          priceQuantity: 0,
-          laborQuantity: 0,
-          priceLaborUnit: 1
-        }
-      }
     ].forEach((testcase) => {
       it('should emit addAssemblyItem with assemblyItemQuantity and assemblyItemFrequency to 1 and drawing information', () => {
         const toastService: ToastService = TestBed.inject(ToastService);
@@ -861,7 +841,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const stateService: StateService = TestBed.inject(StateService);
         const selectedDrawing = <any>{ id: '1', name: 'Level 1' };
         stateService.selectedDrawing$ = of(selectedDrawing);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
+      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
 
         const expectedId = '112';
         Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
@@ -891,7 +871,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
     [
       {
         activeDrawing: null,
-        splitPriceAndLaborUnitEnabled: true,
         expectedAssembly: <any>{
           quantity: 1,
           laborTotal: 0,
@@ -903,24 +882,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemFrequency: 1,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnit: 0,
-          drawingName: undefined,
-        },
-      },
-      { activeDrawing: undefined,
-        splitPriceAndLaborUnitEnabled: false,
-        expectedAssembly: <any>{
-          quantity: 1,
-          laborTotal: 0,
-          netPrice: 0,
-          priceTotal: 0,
-          discountMultiplier: 1,
-          isAssembly: false,
-          assemblyItemQuantity: 1,
-          assemblyItemFrequency: 1,
-          priceQuantity: 0,
-          laborQuantity: 0,
-          priceLaborUnit: 1,
           drawingName: undefined,
         },
       },
@@ -928,7 +889,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       it('should emit addAssemblyItem with drawingId set to estimateId and drawingName undefined when activeDrawing is undefined or null', () => {
         const stateService: StateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(testcase.activeDrawing);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
         const estimateId = '112346';
         stateService.selectedEstimateId$ = of(estimateId);
 

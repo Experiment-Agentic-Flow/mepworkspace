@@ -100,7 +100,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
-  isSplitPriceLabourUnitEnabled: boolean;
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
@@ -162,9 +161,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
-    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
-      this.isSplitPriceLabourUnitEnabled = enabled;
-    });
 
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
@@ -174,15 +170,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
 
-      if (this.isSplitPriceLabourUnitEnabled) {
-        this.gridOptions.columns = this.gridOptions.columns.filter(
-          (obj) => obj.dataField !== 'priceLaborUnitDisplayValue'
-        );
-      } else {
-        this.gridOptions.columns = this.gridOptions.columns.filter(
-          (obj) => obj.dataField !== 'priceQuantity' && obj.dataField !== 'laborQuantity'
-        );
-      }
       this.setupGridOptions();
       this.setupToolbarOptions();
     });
@@ -666,9 +653,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
-      uom: this.isSplitPriceLabourUnitEnabled
-        ? item.priceQuantity
-        : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      uom: item.priceQuantity,
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,
@@ -739,17 +724,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
     combineLatest([
-      this.stateService.isSplitPriceLabourUnitEnabled$,
       this.stateService.selectedCustomer$,
       this.stateService.selectedEstimate$,
     ])
       .pipe(
         take(1),
-        map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {
+        map(([customer, estimate]) => {
           const createQuoteModel: QuoteCreateRequestModel = {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
-            isSplitPriceLabourUnitEnabled: isSplitPriceLabourUnitEnabledFlag,
+            isSplitPriceLabourUnitEnabled: true,
             dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,

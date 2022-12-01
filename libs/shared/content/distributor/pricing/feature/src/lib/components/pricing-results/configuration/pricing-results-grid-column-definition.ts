@@ -21,14 +21,6 @@ export class PricingResultsGridColumnDefinition {
       allowFiltering: true,
     });
   }
-  get priceLaborUnit(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'uom',
-      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),
-      alignment: 'right',
-      allowFiltering: true,
-    });
-  }
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'quantity',

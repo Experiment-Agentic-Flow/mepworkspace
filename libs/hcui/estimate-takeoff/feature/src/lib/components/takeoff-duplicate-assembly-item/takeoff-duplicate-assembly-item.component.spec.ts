@@ -42,14 +42,11 @@ export class MockLengthCountComponent extends MockComponent(LengthCountAssemblyC
 describe('TakeoffDuplicateAssemblyItemComponent', () => {
   let component: TakeoffDuplicateAssemblyItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateAssemblyItemComponent>;
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(waitForAsync(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       customerWbsNodes$: of([]),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateLengthCountAssemblyPriceLabor() {
@@ -367,7 +364,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
@@ -401,7 +397,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
@@ -430,7 +425,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
@@ -458,7 +452,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
@@ -510,7 +503,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
         component = fixture.componentInstance;
         component.duplicateItem = <EstimateLineItem>{
-          priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
           priceTotal: 4,
           unitPrice: 4,
@@ -534,7 +526,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
         expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1',
             priceTotal: 1,
             unitPrice: 1,
@@ -544,7 +535,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
             children: [{}, {}],
           }),
           true,
-          false
         );
         expect(component.duplicateItem.assemblyLength).toEqual(testCase.expectedLengthValue);
         expect(component.duplicateItem.assemblyCount).toEqual(testCase.expectedCountValue);
@@ -781,7 +771,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         children: [{}, {}],
       };
@@ -1275,7 +1264,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       estimateLineItemService.calculateLengthCountAssemblyPriceLabor = jasmine
         .createSpy('calculateLengthCountAssemblyPriceLabor')
         .and.returnValue(of({}));
-      splitPriceAndLaborUnitEnabledSubject.next(true);
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
@@ -1290,7 +1278,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
           children: [{}],
         }),
         true,
-        true
       );
     });
   });

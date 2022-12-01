@@ -32,16 +32,4 @@ describe('AutomaticFittingsDataAccessStateService', () => {
     expect(result).toEqual(true);
   });
 
-  [true, false].forEach((testCase) => {
-    it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevPriceLabourUnit$ = of(testCase);
-
-      const service: AutomaticFittingsDataAccessStateService = TestBed.inject(AutomaticFittingsDataAccessStateService);
-      let result = undefined;
-      service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
-
-      expect(result).toEqual(testCase);
-    });
-  });
 });

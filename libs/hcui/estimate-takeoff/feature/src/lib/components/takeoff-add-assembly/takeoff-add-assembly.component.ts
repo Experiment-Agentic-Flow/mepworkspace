@@ -67,7 +67,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
-  isPriceLaborSplitEnabled: boolean;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -178,7 +177,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.assemblyTypeChanges.next(item.assemblyType);
       });
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
@@ -188,7 +186,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
-    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((result) => (this.isPriceLaborSplitEnabled = result));
   }
 
   ngAfterViewInit() {
@@ -272,7 +269,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
           <any>{
             ...child,
             quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-            priceLaborUnit: this.isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
           }
       );
 
@@ -356,7 +352,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       quantity: this.estimateLineItem.quantity,
       priceUnit: this.estimateLineItem.priceQuantity,
       laborUnit: this.estimateLineItem.laborQuantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
   }
@@ -368,7 +363,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       price: { price: 0, totalPrice: 0 },
       labor: { labor: 0, totalLabor: 0 },
       quantity: undefined,
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnitDisplayValue: '1',

@@ -25,14 +25,11 @@ import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.componen
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(waitForAsync(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       customerWbsNodes$: of([]),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -302,7 +299,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -332,7 +328,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -362,7 +357,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -393,7 +387,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -423,7 +416,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
         origin: Origin.Model3D,
       };
@@ -689,7 +681,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should set quantity to recalculate price and labor totals', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
@@ -713,7 +704,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit itemChange$ on quantity change', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,

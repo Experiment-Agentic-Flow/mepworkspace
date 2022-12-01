@@ -53,7 +53,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
-  isSplitPriceAndLaborUnitEnabled: boolean;
   countQuantity = 0;
   lengthQuantity = 0;
 
@@ -133,9 +132,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       }
     });
 
-    this.stateService.splitPriceAndLaborUnitEnabled$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -174,7 +170,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
 
   calculateAssemblyTotals(assembly: EstimateLineItem, isDuplicate: boolean) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate, this.isSplitPriceAndLaborUnitEnabled)
+      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;
@@ -257,7 +253,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       quantity: item.quantity,
       priceUnit: item.priceQuantity,
       laborUnit: item.laborQuantity,
-      priceLaborUnit: item.priceLaborUnit,
       priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };
   }

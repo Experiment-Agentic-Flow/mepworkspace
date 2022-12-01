@@ -7,10 +7,7 @@ import { map } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class CtuiContentProvidersStateService extends StateService {
 
-  isSplitPriceLaborEnabled$: Observable<boolean>;
-
   constructor(private licenseFacade: LicenseFacade) {
     super();
-    this.isSplitPriceLaborEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
   }
 }

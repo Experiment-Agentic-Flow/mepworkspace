@@ -15,8 +15,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { CustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-mycontent-custom-item',
@@ -81,16 +79,12 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe,
-    private stateService: StateService,
     private cdRef: ChangeDetectorRef
   ) {
     //needs to be created before inputs are set
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
-    this.stateService.priceAndLaborUnitFeatureEnabled$.pipe(takeWhile(() => this.alive)).subscribe((enabled) => {
-      this.isPriceAndLaborUnitFeatureEnabled = enabled;
       this.cdRef.markForCheck();
-    });
   }
 
   setFormData() {

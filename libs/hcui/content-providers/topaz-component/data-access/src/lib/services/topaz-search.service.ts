@@ -12,12 +12,8 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class TopazSearchService {
-  isFeatureSplitPriceLaborUnitEnabled: boolean;
 
   constructor(private config: TopazDataAccessConfig, private httpClient: HttpClient, stateService: StateService) {
-    stateService.isFeatureSplitPriceLaborUnitEnabled$.subscribe(
-      (enabled) => (this.isFeatureSplitPriceLaborUnitEnabled = enabled)
-    );
   }
 
   getItemDetails(itemId: string): Observable<TopazItemViewModel> {
@@ -135,7 +131,7 @@ export class TopazSearchService {
       // Topaz contains components that have a mismatch between the labor and material price uom quantity
       // Multiply up the smaller of the two in order to keep a single pricePerUnit divisor.
       // We will either need to support two different values here or have the data returned to be the same for both.
-      if (topazItem.traser?.uom && topazItem.accubid?.uom && !this.isFeatureSplitPriceLaborUnitEnabled) {
+      if (topazItem.traser?.uom && topazItem.accubid?.uom) {
         const priceUoMQuantity = uoms[topazItem.traser.uom.trim()];
         const laborUoMQuantity = uoms[topazItem.accubid.uom.trim()];
 
