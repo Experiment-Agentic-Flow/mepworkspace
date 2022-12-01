@@ -68,8 +68,8 @@ export class ContentBrowserShellComponent implements OnInit {
   boundObjectName: string;
   parsedValue: string;
   trimbleIdForEdit: string;
-  boundMethodNamePrimaryButton = 'getSelectionResult';
-  boundMethodNameSecondaryButton = 'closeWindow';
+  boundMethodNamePrimaryButton = 'GetSelectionResult';
+  boundMethodNameSecondaryButton = 'CloseWindow';
   isPrimaryButtonEnabled = false;
   navbarDisabled = false;
   selectedFilterIds: string[] = [];
