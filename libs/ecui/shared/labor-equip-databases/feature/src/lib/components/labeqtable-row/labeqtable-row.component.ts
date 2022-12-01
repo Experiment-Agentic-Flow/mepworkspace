@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
 import { formatDate } from '@angular/common';
-import { LabEqDbDto, LabEqDbsFacade, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -26,14 +26,14 @@ import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
   styleUrls: ['./labeqtable-row.component.scss']
 })
 export class LabEqTableRowComponent implements OnInit {
-  @Input() item: Object;
+  @Input() item: {id: string};
   @Input() id: string;
   @Input() selectedId: string;
   @Output() rowSelected = new EventEmitter<string>();
   @Output() doubleClicked = new EventEmitter<string>();
 
   get isSelected() : boolean {
-    return this.item["id"] == this.selectedId;
+    return this.item.id == this.selectedId;
   }
 
   constructor () {
@@ -43,16 +43,16 @@ export class LabEqTableRowComponent implements OnInit {
   }
 
   onFocus(event: Event) {
-    this.rowSelected.emit(this.item["id"]);
+    this.rowSelected.emit(this.item.id);
   }
 
   onClick(event: MouseEvent) {
-    this.rowSelected.emit(this.item["id"]);
+    this.rowSelected.emit(this.item.id);
     event.stopPropagation();
   }
 
   onDoubleClick(event: MouseEvent) {
-    this.doubleClicked.emit(this.item["id"]);
+    this.doubleClicked.emit(this.item.id);
     event.stopPropagation();
   }
 }

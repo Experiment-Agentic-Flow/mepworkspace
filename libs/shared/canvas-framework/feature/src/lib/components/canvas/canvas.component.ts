@@ -439,7 +439,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   };
 
   private addToRun() {
-    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObject();
+    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObjects()[0];
     if (!activeObject) {
       return;
     }

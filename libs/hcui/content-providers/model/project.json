@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/content-providers/model",
   "sourceRoot": "libs/hcui/content-providers/model/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/content-providers/model/**/*.ts",
-          "libs/hcui/content-providers/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/content-providers/model/**/*.ts", "libs/hcui/content-providers/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/hcui/content-providers/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-providers/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-content-providers-model"
-      ]
+      "outputs": ["testreports/hcui-content-providers-model"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:model"
-  ]
+  "tags": ["scope:hcui", "type:model"]
 }

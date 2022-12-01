@@ -1,5 +1,4 @@
 {
-  "root": "libs/ecui/ui-common",
   "sourceRoot": "libs/ecui/ui-common/src",
   "projectType": "library",
   "prefix": "twineworkspace",

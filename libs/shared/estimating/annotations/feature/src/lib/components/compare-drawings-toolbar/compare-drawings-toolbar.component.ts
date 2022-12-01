@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -11,10 +11,16 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
+  @Input() manualAlignStep: ManualAlignStep;
+  @Input() isNextBtnDisabled: boolean;
 
-  @Output() cancelDrawingCompareMode = new EventEmitter<any>();
-  @Output() activateManualAlignMode = new EventEmitter<any>();
-  @Output() copyAllAnnotations = new EventEmitter<any>();
+  @Output() cancelDrawingCompareMode = new EventEmitter<void>();
+
+  @Output() activateManualAlignMode = new EventEmitter<void>();
+  @Output() manualAlignCancel = new EventEmitter<void>();
+  @Output() manualAlignNext = new EventEmitter<void>();
+
+  @Output() copyAllAnnotations = new EventEmitter<void>();
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
@@ -25,8 +31,17 @@ export class CompareDrawingsToolbarComponent implements OnInit {
     }
   }
 
-  cancelDrawingCompare(): void {
-    this.cancelDrawingCompareMode.emit();
+  onCancel(): void {
+    if (this.isInManualAlignMode) {
+      this.manualAlignCancel.emit();
+    }
+    else {
+      this.cancelDrawingCompareMode.emit();
+    }
+  }
+
+  onManualAlignNext(): void {
+    this.manualAlignNext.emit();
   }
 
   beginManualAlignment(): void {

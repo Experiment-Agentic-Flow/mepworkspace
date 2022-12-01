@@ -37,6 +37,7 @@
   "deleteOrderTooltip": "Bestellung löschen",
   "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
   "deleteOrderFailure": "Bestellung konnte nicht gelöscht werden",
+  "orderNotSaved": "There are unsaved changes to the purchase order.",
   "deleteOrderConfirmation": {
     "title": "Bestellung löschen?",
     "message": "Dadurch wird diese Bestellung endgültig gelöscht",

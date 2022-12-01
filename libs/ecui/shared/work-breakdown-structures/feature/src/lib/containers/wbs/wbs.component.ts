@@ -33,6 +33,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -52,6 +53,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   title: string = 'Wbs System-Level Table';
   keyQuantityTypes: KeyQuantityType[] = [];
+  units: UnitWithCode[] = [];
   showKeyQuantityTypes: boolean = true;
   showUnits: boolean = true;
   featureKeyQtyTypes = false;
@@ -82,6 +84,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     private systemWbsesFacade: SystemwbsesFacade,
     private wbsTypeService: WbsTypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
+    private unitRepository: UnitRepository,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
     private route: ActivatedRoute,
@@ -185,6 +188,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.unitRepository.getUnits().subscribe(units => this.units = units);
+
     this.loadFeatureFlags();
     this.loadKeyQuantityTypes();
 
@@ -272,10 +277,6 @@ export class WbsComponent implements OnInit, OnDestroy {
           });
 
         this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
-
-        if (this.wbsRows.length === 0) {
-          this.addLevel();
-        }
 
         this.wbsImportOptions.availableFieldDisplayNames = [];
         this.wbsImportOptions.availableFieldNames = [];
@@ -504,18 +505,20 @@ export class WbsComponent implements OnInit, OnDestroy {
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
       .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
-        const wbsVM = new WbsVM();
-        wbsVM.loadFromDto(wbs);
-        wbsVM.parent = parentWbs.wbs;
-        wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
+        if ( ! wbs.isUnassigedWbsItem) {
+          const wbsVM = new WbsVM();
+          wbsVM.loadFromDto(wbs);
+          wbsVM.parent = parentWbs.wbs;
+          wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
 
-        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-        wbsRow.levelNo = parentWbs.levelNo + 1;
-        wbsRow.editingWbsRowParent = parentWbs;
-        parentWbs.children.push(wbsRow);
-        this.allWbsRows.push(wbsRow);
+          const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          wbsRow.levelNo = parentWbs.levelNo + 1;
+          wbsRow.editingWbsRowParent = parentWbs;
+          parentWbs.children.push(wbsRow);
+          this.allWbsRows.push(wbsRow);
 
-        this.formWbes(wbses, wbsRow);
+          this.formWbes(wbses, wbsRow);
+        }
       });
   }
 
