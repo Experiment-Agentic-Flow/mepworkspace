@@ -6,16 +6,19 @@ import { LoadLabEqDbs, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, DuplicateLab
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import * as LabEqActions from './labeqdb.actions';
 
 @Injectable()
 export class LabEqDbsFacade {
-  loaded$ = this.store.pipe(select(LabEqDbsQuery.getLoaded));
-  allLabEqDbs$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
-  error$ = this.store.pipe(select(LabEqDbsQuery.getError));
-  getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreated));
-  createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedId));
-  getUpdated$ = this.store.pipe(select(LabEqDbsQuery.getUpdated));
-  updateError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedError));
+  databasesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
+  databases$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
+  databaseError$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
+  selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
+
+  getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDb));
+  createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDbId));
+  getUpdated$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedDb));
+  updateError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateDbError));
   duplicatedLabEqDbId$ = this.store.pipe(select(LabEqDbsQuery.getDuplicatedLabEqDbId));
   getDuplicatedLabEqDb$ = this.store.pipe(select(LabEqDbsQuery.getDuplicatedLabEqDb));
   restoredLabEqDbId$ = this.store.pipe(select(LabEqDbsQuery.getRestoredLabEqDbId));
@@ -24,21 +27,25 @@ export class LabEqDbsFacade {
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
-  loadAllLabEqDbs(labEqType: LabEqType) {
-    this.store.dispatch(new LoadLabEqDbs(labEqType));
+  loadAllLabEqDbs() {
+    this.store.dispatch(LabEqActions.LoadLabEqDbs());
   }
 
   createLabEqDb(LabEqDb: LabEqDbDto) {
-    this.store.dispatch(new CreateLabEqDb(LabEqDb));
+    this.store.dispatch(LabEqActions.CreateLabEqDb({ payload: LabEqDb }));
+  }
+
+  setSelectedDbId(id: string) {
+    this.store.dispatch(LabEqActions.SelectedDbIdChanged({ id }));
   }
 
   // Reducer needs dto to merge updated w/ existing ones
-  updateLabEqDb(dto: LabEqDbDto, patch: JsonPatch) {
-    this.store.dispatch(new LabEqDbUpdate(dto, patch));
+  updateLabEqDb(dto: LabEqDbDto) {
+    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto}));
   }
 
   deleteLabEqDb(id: string) {
-    this.store.dispatch(new LabEqDbDelete(id))
+    this.store.dispatch(LabEqActions.LabEqDbDelete({ id }))
   }
 
   duplicateLabEqDb(id: string) {
@@ -73,11 +80,11 @@ export class LabEqDbsFacade {
     this.store.dispatch(new ClearDuplicatedLabEqDb());
   }
 
-  clearCreatedLabEqDb(){
+  clearCreatedLabEqDb() {
     this.store.dispatch(new ClearCreatedLabEqDb());
   }
 
-  clearUpdatedLabEqDb(){
+  clearUpdatedLabEqDb() {
     this.store.dispatch(new ClearUpdatedLabEqDb());
   }
 

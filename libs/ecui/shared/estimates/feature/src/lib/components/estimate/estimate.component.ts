@@ -1367,7 +1367,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private get estimateDataAccess(): EstimateDataAccess {
     let estimateDataAccess: EstimateDataAccess;
-    if (this.estimateViewRecManager) estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
+    if (this.estimateViewRecManager) 
+      estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
 
     return estimateDataAccess;
   }
@@ -1842,6 +1843,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         //estimateItemParentHeader.formulaDefinition = ei.formulaDefinition;
         //estimateItemParentHeader.formulaVariables = ei.formulaVariables;
 
+        estimateItemParentHeader.afterIdsLoaded();
+
         assemblyItems.push(estimateItemParentHeader);
 
         // update the order field (this really should be the job of the service with the result coming back from signalR, but we don't have that yet.)
@@ -1861,7 +1864,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItemParentFooter.description = `(${this.translation.translate("estimates.estimate.endAssembly")}: ${
           ei.description
         })`;
+
         estimateItemParentFooter.assemblyHeaderId = estimateItemAssemblyHeaderId;
+        estimateItemParentHeader.afterIdsLoaded();        
         estimateItemParentFooter.order = this.estimate.getNextEstimateItemOrder();
         assemblyItems.push(estimateItemParentFooter);
       } else {
@@ -1950,7 +1955,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
-    if (calculateTotalsPage) this.estimateViewRecManager.calculateTotalsPage();
+    if (calculateTotalsPage) 
+      this.estimateViewRecManager.calculateTotalsPage();
 
     if (estItems.length) {
       // Give it time to add (to server AND grid)
@@ -2036,7 +2042,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   canDeactivate() {
-    if (!this.viewHasBeenEdited) return true;
+    if (!this.viewHasBeenEdited) 
+      return true;
 
     this.deactivating = true;
     this.onPromptSaveView(undefined);
