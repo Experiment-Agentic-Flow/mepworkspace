@@ -95,7 +95,7 @@ Scenario: Check button operation : About Info
 @Ignore
 Scenario: Check button operation : Licensing Portal
 	Given the user '<UserRole>' has logged in
-	And User opens the Help page
+	And User opens the Home page
 	When Click button: Licensing - Go to Portal
 	Then Verify the Trimble Licensing site opens
 
@@ -108,7 +108,7 @@ Scenario: Check button operation : Licensing Portal
 @Ignore
 Scenario: Check button operation : Terms of Service
 	Given the user '<UserRole>' has logged in
-	And User opens the Help page
+	And User opens the Home page
   When Click button: Show Terms
   Then Verify the expected modal opens
 
