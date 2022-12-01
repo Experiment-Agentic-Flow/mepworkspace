@@ -85,14 +85,14 @@ describe('AppliedResultFilterPanelComponent', () => {
 
       expect(appliedResultFilterComponentMock.appliedResultFilters).toEqual([
         {
-          filterCategory: 'productClass',
-          filterId: '2',
-          filterValue: 'cable',
+          filterKey: 'productClass',
+          id: '2',
+          filterText: 'cable',
         },
         {
-          filterCategory: 'manufacturerName',
-          filterId: '1',
-          filterValue: 'manufacturer1',
+          filterKey: 'manufacturerName',
+          id: '1',
+          filterText: 'manufacturer1',
         },
       ]);
     });
