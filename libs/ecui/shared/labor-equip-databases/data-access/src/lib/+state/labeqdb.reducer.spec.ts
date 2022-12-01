@@ -1,9 +1,11 @@
 import { LabEqDbsState, initialLabEqDbState, reducer } from './labeqdb.reducer';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 describe('LabEqDbs Reducer', () => {
   let createLabEqDb;
+  let createLabEqTrade;
 
   beforeEach(() => {
     createLabEqDb = (
@@ -16,6 +18,21 @@ describe('LabEqDbs Reducer', () => {
       id,
       name,
       type,
+      isDeleted,
+      lastModified
+    });
+    createLabEqTrade = (
+      id: string, 
+      databaseId: string,
+      code: string = '',
+      name: string = '',
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqTradeDto => ({
+      id,
+      databaseId: databaseId,
+      code,
+      name,
       isDeleted,
       lastModified
     });
@@ -89,6 +106,74 @@ describe('LabEqDbs Reducer', () => {
 
   });
 
+  describe('valid Trades actions ', () => {
+
+    it('should set loadedTrades as false on LoadTrades', () => {
+      const state = { loadedTrades: true };
+      const action = LabEqActions.LoadTrades({payload:"DBID"});
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.loadedTrades).toBe(false);
+    });
+
+    it('should set error & clear existing(if any) on TradesLoadError', () => {
+      const LabEqTrades = [createLabEqTrade('TRADEID 1','DBID'), createLabEqDb('TRADEID 1','DBID')];
+      const state = {
+        trades: LabEqTrades,
+        loadedTrades: true,
+        errorOnTrades: undefined
+      };
+
+      const action = LabEqActions.TradesLoadError({ error: "load error" });
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.loadedTrades).toBe(false);
+      expect(result.trades.length).toBe(0);
+      expect(result.errorOnTrades).toEqual("load error");
+    });
+
+
+    it('should return set the list of known trades', () => {
+      const LabEqTrades = [createLabEqTrade('TRADEID 1','DBID'), createLabEqDb('TRADEID 1','DBID')];
+      const action = LabEqActions.TradesLoaded({ payload: LabEqTrades });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+
+      expect(result.loadedTrades).toBe(true);
+      expect(result.trades.length).toBe(2);
+    });
+
+    it('should create Trade', () => {
+      const LabEqTrade = createLabEqTrade('TRADEID 1','DBID');
+      const action = LabEqActions.TradeCreated({ payload: LabEqTrade });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+
+      expect(result.trades.length).toBe(1);
+      expect(result.createdTrade.id).toBe(LabEqTrade.id);
+      expect(result.createdTradeId).toBe(LabEqTrade.id);
+    });
+
+    it('should delete Trade', () => {
+      const LabEqTrades = [createLabEqTrade('TRADEID 1','DBID')];
+      const state = { trades: LabEqTrades };
+      const deleteId = LabEqTrades[0].id;
+      const result: LabEqDbsState = reducer(<any>state, LabEqActions.TradeDeleted({ id: deleteId }));
+      expect(result.trades.length).toBe(0);
+    });
+
+    it('should update Trade', () => {
+      const LabEqTrades = [createLabEqTrade('TRADEID 1','DBID')];
+      const state = { trades: LabEqTrades };
+
+      const LabEqTrade = LabEqTrades[0];
+      LabEqTrade.name = 'UPDATEd-TRADE-ID';
+
+      const action = LabEqActions.TradeUpdated({ payload: LabEqTrade });
+      const result: LabEqDbsState = reducer(<any>state, action);
+      expect(result.trades[0].name).toBe(LabEqTrade.name)
+    });
+
+  });
+
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
@@ -97,4 +182,5 @@ describe('LabEqDbs Reducer', () => {
       expect(result).toBe(initialLabEqDbState);
     });
   });
+
 });

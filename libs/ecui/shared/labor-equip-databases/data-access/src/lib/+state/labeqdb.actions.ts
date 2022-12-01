@@ -51,6 +51,7 @@ export enum LabEqDbsActionTypes {
   
   CreateTrade = '[Trades] Trade Create',
   TradeCreated = "[Trades] Trade Created",
+  TradeCreateError = "[Trade] Trade Create Error",
   
   TradeUpdated = "[Trade] Trade Updated",
   TradeUpdate = "[Trade] Trade Update",
@@ -174,9 +175,10 @@ export const TradesLoaded = createAction(LabEqDbsActionTypes.TradesLoaded, props
 //Create Trade
 export const CreateTrade = createAction(LabEqDbsActionTypes.CreateTrade, props<{ payload: LabEqTradeDto }>());
 export const TradeCreated = createAction(LabEqDbsActionTypes.TradeCreated, props<{ payload: LabEqTradeDto }>());
+export const TradeCreateError  = createAction(LabEqDbsActionTypes.TradeCreateError , props<{ payload: LabEqTradeDto, error: any }>());
 
 //Update Trade
-export const TradeUpdate  = createAction(LabEqDbsActionTypes.TradeUpdate , props<{ payload: LabEqTradeDto, patch: JsonPatch }>());
+export const TradeUpdate  = createAction(LabEqDbsActionTypes.TradeUpdate , props<{ payload: LabEqTradeDto }>());
 export const TradeUpdated  = createAction(LabEqDbsActionTypes.TradeUpdated , props<{ payload: LabEqTradeDto }>());
 export const TradeUpdateError  = createAction(LabEqDbsActionTypes.TradeUpdateError , props<{ payload: LabEqTradeDto, error: any }>());
 
