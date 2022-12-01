@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
 export class HvacTakeoffComponent implements OnInit {
+
   @Input() panelHeight = 'calc(100vh - 86px)';
 
   contentSearchOptions = new ContentSearchOptions();
@@ -24,6 +25,12 @@ export class HvacTakeoffComponent implements OnInit {
       this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+    });
+  }
+
+  private toggleVisibilityOnOpenChange() {
+    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$.pipe(distinctUntilChanged()).subscribe((isOpen) => {
+      this.isOpen = isOpen;
     });
   }
 }
