@@ -60,7 +60,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   featureKeyQtyTypes = false;
   featureWbsQtyAndUnit = false;
   focusHelper: FocusHelper;
-
+  addRowButtonTooltip: string;
+  addLevel1RowButtonTooltip: string;
+  addWbsItemRowButtonTooltip: string;
+  
   @Output() close = new EventEmitter<WbsType[]>();
 
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
@@ -102,6 +105,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   private translationLanguageChanged: TranslationLanguageChanged;
 
   loadTranslations() {
+    this.addWbsItemRowButtonTooltip = this.translation.translate("wbs.addWbsItemButtonToolTip");
+    this.addLevel1RowButtonTooltip = this.translation.translate("wbs.addLevel1WbsItemButtonToolTip");
     this.wbsImportOptions = new ImportOptions();
     this.wbsImportOptions.title = this.translation.translate("wbs.import.importWBS");
     this.wbsImportOptions.mapToListLabel = this.translation.translate("wbs.import.columnsFromYourData");
@@ -251,6 +256,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this.translationLanguageChanged.destroy();
     this._snackbarService.clearEntry();
   }
 
@@ -262,8 +268,13 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     //this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       EditingWbsRow.errorId = '';
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+        const multiLevel = selectedWbsTypes.length > 2;
+        const tooltip = (multiLevel ? this.addLevel1RowButtonTooltip : this.addWbsItemRowButtonTooltip);
+        const topLevelName = selectedWbsTypes[1].name;
+        this.addRowButtonTooltip = tooltip.replace("[[levelName]]", topLevelName);
         //this.wbsLoaded = true;
         this.busy = false;
+
         const selectedWbsTypeDtos = selectedWbsTypes.filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto));
 
         this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
@@ -340,7 +351,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
       const wbsRow = EditingWbsRow.fromWbsVM(wbs);
       wbsRow.isNewWbsRow = true;
-      wbsRow.levelNo = 1;
+      wbsRow.levelNumber = 1;
       wbsRow.isRowSelected = true;
       this.wbsRows.push(wbsRow);
       this.allWbsRows.push(wbsRow);
@@ -496,7 +507,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[0];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-          wbsRow.levelNo = 1;
+          wbsRow.levelNumber = 1;
           result.push(wbsRow);
           this.allWbsRows.push(wbsRow);
 
@@ -516,10 +527,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           const wbsVM = new WbsVM();
           wbsVM.loadFromDto(wbs);
           wbsVM.parent = parentWbs.wbs;
-          wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
+          wbsVM.wbsType = this.wbsTypes[parentWbs.levelNumber];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-          wbsRow.levelNo = parentWbs.levelNo + 1;
+          wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;
           parentWbs.children.push(wbsRow);
           this.allWbsRows.push(wbsRow);

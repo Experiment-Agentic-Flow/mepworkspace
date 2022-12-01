@@ -16,7 +16,7 @@
         <div class="row align-items-center">
           <div
             class="col-auto"
-            [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsRow?.levelNo) + 'px', 'padding-right': '6px' }"
+            [ngStyle]="{ 'padding-left': getRowPadding(wbsRow) + 'px', 'padding-right': '6px' }"
           >
             <div class="row align-items-end">
               <div
@@ -47,7 +47,7 @@
             [tabindex]="!wbsRow?.isRowSelected && !isDisabled ? 0 : -1"
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
-            [ngStyle]="{ width: 'calc(100% - ' + (getPaddingBasedOnLevels(wbsRow?.levelNo) + 38) + 'px', outline: 'none' }"
+            [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px', outline: 'none' }"
           >
             {{ wbsRow?.wbs?.wbsType?.name }}
           </div>
@@ -186,7 +186,7 @@
       class="row align-items-center"
       style="flex-wrap: nowrap"
       [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
-      *ngIf="wbsRow?.levelNo < wbsTypes?.length"
+      *ngIf="wbsRow?.levelNumber < wbsTypes?.length"
       (keyup)="onTabAddChildLevel($event)"
       [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled"
       (keypress)="onKeyPressWbsRowControl($event)"
@@ -195,11 +195,11 @@
       [tabindex]="wbsRow?.wbsHasError || isDisabled ? '-1' : '0'"
       id="wbs-child-level-add"
     >
-      <div class="col-auto" style="padding-top: 6px">
+      <div class="col-auto" style="padding-top: 6px" [title]="getAddRowButtonTooltip(wbsRow)">
         <i id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
       </div>
-      <div id="wbs-level-button" class="col-auto pl-2">
-        <span style="color: #176aaf"> {{ tl('level') }} {{ wbsRow?.levelNo + 1 }}</span>
+      <div id="wbs-level-button" class="col-auto pl-2" [title]="getAddRowButtonTooltip(wbsRow)">
+        <span style="color: #176aaf"> {{ tl('level') }} {{ wbsRow?.levelNumber + 1 }}</span>
       </div>
     </div>
   </div>

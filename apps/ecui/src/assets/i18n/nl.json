@@ -106,6 +106,9 @@
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
+    "addLevel1WbsItemButtonToolTip": "nl - Add a [[levelName]] WBS Item",
+    "addWbsItemButtonToolTip": "nl - Add a WBS Item",
+    "addChildWbsItemButtonToolTip": "nl - Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
       "deleteConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
