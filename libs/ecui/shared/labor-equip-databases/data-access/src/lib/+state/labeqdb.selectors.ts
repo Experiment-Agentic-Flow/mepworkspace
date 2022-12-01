@@ -64,8 +64,6 @@ const getAllLabEqCrew = createSelector(getLabEqDbsState, getLabEqCrewLoaded, (st
   return isLoaded ? state.crewList : [];
 });
 
-const getSelectedCrewId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedCrewId);
-
 const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
 
 const getDeletedLabEqCrew = createSelector(
@@ -106,7 +104,6 @@ export const LabEqDbsQuery = {
   getCrewLoaded: getLabEqCrewLoaded,
   getCrewError: getLabEqCrewError,
   getAllLabEqCrew,
-  getSelectedCrewId,
   getCreatedCrew,
   getCrewCreatedId,
   getUpdatedCrew,

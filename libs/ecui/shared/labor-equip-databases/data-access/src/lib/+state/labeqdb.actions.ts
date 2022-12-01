@@ -72,8 +72,6 @@ export enum LabEqDbsActionTypes {
   CreateLabEqCrew = '[LabEqCrew] LabEqCrew Create',
   LabEqCrewCreated = "[LabEqCrew] LabEqCrew Created",
 
-  SelectedCrewIdChanged = '[LabEqCrew] Set Selected Crew ID',
-
   LabEqCrewUpdated = "[LabEqCrew] LabEqCrew Updated",
   LabEqCrewUpdate = "[LabEqCrew] LabEqCrew Update",
   LabEqCrewUpdateError = "[LabEqCrew] LabEqCrew Update Error",
@@ -125,7 +123,6 @@ export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrew, pr
 export const LabEqCrewLoadError = createAction(LabEqDbsActionTypes.LabEqCrewLoadError, props<{ error: any }>());
 export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded, props<{ payload: LabEqCrewDto[] }>());
 
-export const SelectedCrewIdChanged  = createAction(LabEqDbsActionTypes.SelectedCrewIdChanged , props<{ id: string }>());
 /** Create LabEqCrew */
 export const CreateLabEqCrew = createAction(LabEqDbsActionTypes.CreateLabEqCrew, props<{ payload: LabEqCrewDto }>());
 export const LabEqCrewCreated = createAction(LabEqDbsActionTypes.LabEqCrewCreated, props<{ payload: LabEqCrewDto }>());
