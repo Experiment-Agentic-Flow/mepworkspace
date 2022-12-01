@@ -320,9 +320,6 @@ export class StateService {
 
   public getDefaultRouterPath(): string {
     const role = this.customerService.getCustomerRoleFromString(this.currentUser.customerRole);
-    console.log(this.currentUser.customerRole);
-    console.log(role);
-    console.log(this.currentUser.customerIsPremium);
     return role === CustomerRole.manufacturer && this.currentUser.customerIsPremium ? '/home' : environment.defaultRouterPath;
   }
 
