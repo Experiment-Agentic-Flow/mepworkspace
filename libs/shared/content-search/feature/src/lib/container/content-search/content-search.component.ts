@@ -75,11 +75,7 @@ export class ContentSearchComponent implements OnInit {
     );
 
     this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
-      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
-      map(
-        ([filterCategories, provider]) =>
-          filterCategories?.length > 0 && provider.searchAdapter.resultsFilteringSupported
-      )
+      map((filterCategories) => filterCategories?.length > 0)
     );
 
     this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;

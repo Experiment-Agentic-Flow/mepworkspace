@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .applied-result-filter {
   display: flex;
   gap: 8px;
@@ -5,7 +7,7 @@
 
   .title {
     font-size: 10px;
-    color: #171C1E;
+    color: $col_gray_dark_2;
     font-weight: 600;
   }
 

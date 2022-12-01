@@ -248,7 +248,7 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Applied Result Filter Panel', () => {
-    it('should display the applied result filter panel when result filter search is supported by the current provider and result filter categories are selected', () => {
+    it('should display the applied result filter panel when result filter categories are selected', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
       const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
@@ -275,28 +275,6 @@ describe('ContentSearchComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
       const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
       resultsFilterFacade.selectedFilterCategories$ = of();
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
-        By.directive(AppliedResultFilterPanelComponent)
-      );
-      expect(appliedResultsFilterPanelComponent).toBeNull();
-    });
-
-    it('should display the applied result filter panel when result filter search is not supported by the current provider', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: false } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.selectedFilterCategories$ = of([
-        {
-          filterKey: 'manufacturerName',
-          filterTitle: 'Manufacturer',
-          filterItems: ['manufacturer1', 'manufacturer2'],
-        },
-      ]);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;

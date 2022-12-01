@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AppliedResultFilterComponent } from './applied-result-filter.component';
 
@@ -13,6 +13,7 @@ describe('AppliedResultFilterComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AppliedResultFilterComponent, MockComponent(ChipComponent)],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -28,9 +29,7 @@ describe('AppliedResultFilterComponent', () => {
 
   describe('Chip Component', () => {
     it('should set filter id', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
@@ -38,9 +37,7 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show filter text', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
@@ -48,9 +45,7 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should not show clear button by default', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
@@ -58,9 +53,7 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show default background color if custom config not provided', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
@@ -68,9 +61,7 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show default text color if custom config not provided', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
@@ -78,9 +69,9 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show clear button when custom config showChipClearbutton set to true', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      fixture = TestBed.createComponent(AppliedResultFilterComponent);
+      component = fixture.componentInstance;
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       component.config = { showChipClearButton: true };
       fixture.detectChanges();
 
@@ -89,9 +80,10 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show custom background color if custom config chipBackgroundColor is set', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      fixture = TestBed.createComponent(AppliedResultFilterComponent);
+      component = fixture.componentInstance;
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
+      console.log('override chip backgroundcolor');
       component.config = { chipBackgroundColor: '#FFFFFF' };
       fixture.detectChanges();
 
@@ -100,9 +92,9 @@ describe('AppliedResultFilterComponent', () => {
     });
 
     it('should show default text color if custom config chipTextColor is set', () => {
-      component.appliedResultFilters = [
-        { filterCategory: 'manufacturerName', filterId: '1', filterValue: 'manufacturer1' },
-      ];
+      fixture = TestBed.createComponent(AppliedResultFilterComponent);
+      component = fixture.componentInstance;
+      component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       component.config = { chipTextColor: '#FFFFFF' };
       fixture.detectChanges();
 

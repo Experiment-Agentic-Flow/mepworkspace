@@ -53,16 +53,16 @@ export class AppliedResultFilterPanelComponent
           const filters = selectedFilterCategory.filterItems.map(
             (filterItem) =>
               ({
-                filterId: `${++index}`,
-                filterCategory: selectedFilterCategory.filterKey,
-                filterValue: filterItem,
+                id: `${++index}`,
+                filterKey: selectedFilterCategory.filterKey,
+                filterText: filterItem,
               } as AppliedResultFilter)
           );
           appliedResultFilters.push(...filters);
         });
 
         component.appliedResultFilters = appliedResultFilters.sort((filter1, filter2) =>
-          filter1.filterValue.localeCompare(filter2.filterValue)
+          filter1.filterText.localeCompare(filter2.filterText)
         );
       });
   };

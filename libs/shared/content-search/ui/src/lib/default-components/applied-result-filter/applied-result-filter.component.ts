@@ -1,7 +1,7 @@
-import { Component, Input } from '@angular/core';
-import { AppliedResultFilter } from '../../interfaces/applied-result-filter';
-import { IAppliedResultFilterPanelComponent } from '../../interfaces/applied-result-filter-panel-component';
-import { AppliedResultFilterComponentConfig } from '../../interfaces/applied-result-filter-component-config';
+import { Component, Input, OnInit } from '@angular/core';
+import { AppliedResultFilter } from '../../models/applied-result-filter';
+import { IAppliedResultFilterPanelComponent } from '../../models/applied-result-filter-panel-component';
+import { AppliedResultFilterComponentConfig, createAppliedResultFilterComponentConfig } from '../../models/applied-result-filter-component-config';
 
 @Component({
   selector: 'mep-applied-result-filter',
@@ -9,7 +9,12 @@ import { AppliedResultFilterComponentConfig } from '../../interfaces/applied-res
   styleUrls: ['./applied-result-filter.component.scss'],
 })
 
-export class AppliedResultFilterComponent implements IAppliedResultFilterPanelComponent {
+export class AppliedResultFilterComponent implements IAppliedResultFilterPanelComponent, OnInit {
   @Input() appliedResultFilters: Array<AppliedResultFilter> = [];
   @Input() config: AppliedResultFilterComponentConfig;
+  appliedResultFilterConfig: AppliedResultFilterComponentConfig;
+
+  ngOnInit() {
+    this.appliedResultFilterConfig = createAppliedResultFilterComponentConfig(this.config);
+  }
 }
