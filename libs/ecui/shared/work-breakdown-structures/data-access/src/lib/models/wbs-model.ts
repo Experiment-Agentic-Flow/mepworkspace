@@ -20,7 +20,7 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   keyQuantityTypeAutoComplete: AutoCompleteComponent;
   unitAutoComplete: AutoCompleteComponent;
-  levelNo: number;
+  levelNumber: number;
   isExpanded = false;
   isRowSelected: boolean;
   dirty = false;
@@ -117,10 +117,12 @@ export class EditingWbsRow {
 export class HierarchyLevel {
   nameLogic: TextInputLogic = new TextInputLogic();
   id: string;
-  levelNo: number;
-  get label(): string {
-    return 'Hierarchy Level ' + this.levelNo;
-  }
+  levelNumber: number;
+  
+  // this is not used (and if it was it would need localization)
+  // get label(): string {
+  //   return 'Hierarchy Level ' + this.levelNumber;
+  // }
 
   get name() {
     return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;

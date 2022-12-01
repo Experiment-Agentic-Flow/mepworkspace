@@ -281,7 +281,7 @@ describe('WbsItemsRowComponent', () => {
 
     component.wbsRow.wbs = new WbsVM();
     component.wbsRow.wbs.id = '1';
-    component.wbsRow.levelNo = 0;
+    component.wbsRow.levelNumber = 0;
     component.wbsRow.codeLogic.setInitialValue('001');
     const wbs = new EditingWbsRow();
     wbs.wbs = new WbsVM();

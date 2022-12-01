@@ -34,6 +34,7 @@
                     class="section-action"
                     [id]="'wbs-level-add'"
                     [disabled]="hasWbsError"
+                    [title]="addRowButtonTooltip"
                     [ngClass]="hasWbsError ? 'disableClickEvent' : 'enableClickEvent'"
                     charIcon="+"
                     [rightIcon]="false"

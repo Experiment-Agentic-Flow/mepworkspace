@@ -152,7 +152,7 @@ describe('WbsSettingsLevelComponent', () => {
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.levelNo=1213221424654351737157812354467425831;
+    component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
     component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
     let object: ChangeDetectorRef;
     component.textInput=new TextInputComponent(object);

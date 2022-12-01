@@ -71,7 +71,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.nameLogic.validateKey = () => this.validateNameKey();
       this.wbsRow.codeLogic.validateBlur = () => this.validateCodeBlur();
       this.wbsRow.nameLogic.validateBlur = () => this.validateNameBlur();
-      this.backgroundColor = this.getBackgroundColor(this.wbsRow.levelNo);
+      this.backgroundColor = this.getBackgroundColor(this.wbsRow.levelNumber);
     }
   }
   @Input() allWbses: EditingWbsRow[];
@@ -134,7 +134,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   public wbsCodeMinLength = WbsDto.constraints.code.minLength;
   public unitSearchProvider = new UnitSearchProvider();
   public keyQuantityTypeSearchProvider = new NameSearchProvider<KeyQuantityType>();
-
+  
+  addWbsItemButtonLabel: string;
   moreMenuItems: DropdownItem[] = [];
   backgroundColor: string;
   wbsHierarchyNameFocusByClick = false;
@@ -167,6 +168,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   languageChanged() {
     this.loadMoreMenu();
     this.changeHelper.languageChanged();
+    this.addWbsItemButtonLabel = this.translation.translate("wbs.addChildWbsItemButtonToolTip");
   }  
 
   static generateCodeElementId(wbsRow: EditingWbsRow) {
@@ -523,8 +525,19 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     return false;
   }
 
-  getBackgroundColor(levelNo: number): string {
-    switch (levelNo) {
+  getAddRowButtonTooltip(wbsRow: EditingWbsRow) {
+    let parentLevelName = "";
+    let childLevelName = "";
+    if (wbsRow && wbsRow.levelNumber < this.wbsTypes.length) {
+      parentLevelName = this.wbsTypes[wbsRow.levelNumber-1].name;
+      childLevelName = this.wbsTypes[wbsRow.levelNumber].name;
+    }
+
+    return this.addWbsItemButtonLabel.replace("[[parentLevelName]]", parentLevelName).replace("[[childLevelName]]", childLevelName);
+  }
+
+  getBackgroundColor(levelNumber: number): string {
+    switch (levelNumber) {
       case 1:
         return '#E0E0E0';
       case 2:
@@ -550,7 +563,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       wbs.isExpanded = false;
     });
 
-    const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNo];
+    const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNumber];
     const wbsVM = new WbsVM();
     wbsVM.wbsType = wbsTypeLevel;
     wbsVM.parentWorkBreakDownId = this.wbsRow.wbs.id;
@@ -560,7 +573,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
     wbsRow.editingWbsRowParent = this.wbsRow;
     wbsRow.isRowSelected = true;
-    wbsRow.levelNo = this.wbsRow.levelNo + 1;
+    wbsRow.levelNumber = this.wbsRow.levelNumber + 1;
     this.wbsRow.children.push(wbsRow);
     this.allWbses.push(wbsRow);
     EditingWbsRow.errorId = 'new';
@@ -588,9 +601,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
-  getPaddingBasedOnLevels(levelNo: number): number {
-    const indexLevelNo = levelNo + 1;
-    return indexLevelNo * 6;
+  getRowPadding(wbsRow: EditingWbsRow): number {
+    const rowLevel = wbsRow ? wbsRow.levelNumber : 1;
+    const indent = rowLevel + 1;  // why + 1 and not -1? The level number is one-based, would expect - 1
+    return indent * 6;
   }
 
   wbsRowFocusOut(event: FocusEvent) {
