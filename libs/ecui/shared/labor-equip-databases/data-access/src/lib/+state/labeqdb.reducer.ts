@@ -216,10 +216,6 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  on(LabEqActions.SelectedCrewIdChanged, (state: LabEqDbsState, action) => ({
-    ...state,
-    selectedCrewId: action.id,
-  })),
   );
 
   // /** ********************************************************************* ******************

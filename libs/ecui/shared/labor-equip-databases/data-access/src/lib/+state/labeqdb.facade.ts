@@ -42,7 +42,6 @@ export class LabEqDbsFacade {
   crewsLoaded$ = this.store.pipe(select(LabEqDbsQuery.getCrewLoaded));
   allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqCrew));
   crewsError$ = this.store.pipe(select(LabEqDbsQuery.getCrewError));
-  selectedCrewId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedCrewId));
   getCreatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getCreatedCrew));
   createdCrewId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
   getUpdatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
@@ -140,10 +139,6 @@ export class LabEqDbsFacade {
 
   createLabEqCrew(LabEqCrew: LabEqCrewDto) {
     this.store.dispatch(LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }));
-  }
-
-  setSelectedCrewId(id: string) {
-    this.store.dispatch(LabEqActions.SelectedCrewIdChanged({ id }));
   }
 
   updateLabEqCrew(dto: LabEqCrewDto, patch: JsonPatch) {
