@@ -1,4 +1,5 @@
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/takeoff/estimate/data-access';
+import { SHARED_TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
@@ -72,6 +73,7 @@ const keys = [
   PROJECTS_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
   ASSEMBLIES_FEATURE_KEY,
+  SHARED_TAKEOFF_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

@@ -1,9 +1,9 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { take } from 'rxjs/operators';
-
 import { TranslocoService } from '@ngneat/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
   selector: 'mep-hvac-takeoff',
@@ -16,10 +16,25 @@ export class HvacTakeoffComponent implements OnInit {
 
   contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private stateService: StateService, private translocoService: TranslocoService) {}
+  constructor(
+    private stateService: StateService, 
+    private translocoService: TranslocoService,
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+   
+    ) {}
 
-  onContentSearchReady(options: ContentSearchOptions) {}
-
+    onContentSearchReady(options: ContentSearchOptions) {
+      options?.api?.events.searchItemAdded$.subscribe((e) => {
+        const searchedItem = e.data as any;
+  
+        // ! Dispatch "startTakeoff" command containing basic content details. Details will be saved to the shared "activeTakeoff" state.
+        // This will result in a "takeoffStarted" event to be published that consumers such as this library or graphical can subscribe to
+        this.sharedTakeoffFacade.startTakeoff();  
+      });
+  
+    
+      
+    }
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
@@ -28,9 +43,5 @@ export class HvacTakeoffComponent implements OnInit {
     });
   }
 
-  private toggleVisibilityOnOpenChange() {
-    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$.pipe(distinctUntilChanged()).subscribe((isOpen) => {
-      this.isOpen = isOpen;
-    });
-  }
+  
 }

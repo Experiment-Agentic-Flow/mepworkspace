@@ -3,6 +3,8 @@ import {
   Input,
   OnInit,
 } from '@angular/core';
+import { SharedTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { distinctUntilChanged } from 'rxjs/operators';
 
 
 @Component({
@@ -12,17 +14,20 @@ import {
 })
 export class SharedTakeoffPanelComponent implements OnInit {
   
-  @Input() isOpen: boolean = true;
+
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
+
+  isOpen = false;
   
-  constructor( ) {
+  constructor(private sharedTakeoffPanelFacade: SharedTakeoffPanelFacade ) {
    
   }
 
   ngOnInit(): void {
-   
+    // Panel Open/Close
+    this.toggleVisibilityOnOpenChange();
   }
 
   onPanelCloseClicked() {
@@ -32,11 +37,12 @@ export class SharedTakeoffPanelComponent implements OnInit {
   private closePanel() {
     this.showBusy = false;
     this.isOpen = false;
+  }
 
-    // ! Dispatch action so that an event is published allowing consumers to subscribe to it via an action stream
-    // ! This approach avoids using a traditional event handler that would need to be bubbled through the component heirachy
-    //this.isOpenChange.emit(this.isOpen);
-    //this.sharedTakeoffPanelFacade.takeoffPanelClosed();
+  private toggleVisibilityOnOpenChange() {
+    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$.pipe(distinctUntilChanged()).subscribe((isOpen) => {
+      this.isOpen = isOpen;
+    });
   }
 
   onCommit() {}
