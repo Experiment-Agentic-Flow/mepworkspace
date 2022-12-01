@@ -11,16 +11,32 @@
         [style.height]="table.containerDivHeight">
 
         <twineworkspace-table [id]="'table-' + table.id"
-          [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue" [emptyStateData]="emptyStateData"
-          [tableTitle]="table.title" buttonText="+ {{ tl('createButton') }}" [columnInfos]="table.columnInfos"
-          [rowCollection]="table.items" [textInputFieldNames]="table.hasCodeField ? ['code', 'name'] : ['name']"
-          [moreMenuItems]="table.moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
-          [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="table.selectedRow"
-          dropdownWidth="154px" buttonType="Primary" (newEntryEvent)="createLabEqItemRow(table.id)"
-          (rowClick)="onRowClick($event)" (rowDoubleClick)="onRowDoubleClick($event)"
-          (nonRowClick)="onNonRowClick(table.id)" (textEditChanged)="onTextEditChanged($event)" iconSize="120px"
-          leftIcon="common:emptystatevariableandmember" [validateInputField]="validateInputField"
-          [initialSortFieldName]="table.initialSortFieldName" [findState]="table.findState"></twineworkspace-table>
+          [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue" 
+          [emptyStateData]="emptyStateData"
+          [tableTitle]="table.title" 
+          [columnInfos]="table.columnInfos"
+          [rowCollection]="table.items" 
+          [textInputFieldNames]="table.hasCodeField ? ['code', 'name'] : ['name']"
+          [moreMenuItems]="table.moreMenuItems" 
+          (onMoreMenuItem)="invokeCommandOnRow($event)"
+          [moreMenuAsToolbarButtons]="true" 
+          [border]="true" 
+          [notDraggable]="true" 
+          [selectedRow]="table.selectedRow"
+          [validateInputField]="validateInputField"
+          [initialSortFieldName]="table.initialSortFieldName" 
+          [findState]="table.findState"
+          (newEntryEvent)="createLabEqItemRow(table.id)"
+          (rowClick)="onRowClick($event)" 
+          (rowDoubleClick)="onRowDoubleClick($event)"
+          (nonRowClick)="onNonRowClick(table.id)" 
+          (textEditChanged)="onTextEditChanged($event)" 
+          buttonType="Primary" 
+          dropdownWidth="154px" 
+          iconSize="120px"
+          leftIcon="common:emptystatevariableandmember" 
+          buttonText="+ {{ tl('createButton') }}">
+        </twineworkspace-table>
 
       </div>
     </div>
