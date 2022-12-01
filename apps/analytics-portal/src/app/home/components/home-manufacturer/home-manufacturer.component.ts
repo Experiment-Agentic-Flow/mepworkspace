@@ -8,7 +8,7 @@ import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
-import { EmailService } from '../../../services/email.service';
+import { InternalNotificationService } from '../../../services/internal-notification.service';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -37,7 +37,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     public logService: LogService,
     public stateService: StateService,
     public customerService: CustomerService,
-    public emailService: EmailService) { }
+    public internalNotificationService: InternalNotificationService) { }
 
   public get isInternalRoleSelected(): boolean {
     return this.stateService.effectiveRole === CustomerRole.internal;

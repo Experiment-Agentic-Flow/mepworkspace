@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
-import { EmailService } from 'apps/analytics-portal/src/app/services/email.service';
+import { InternalNotificationService } from 'apps/analytics-portal/src/app/services/internal-notification.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
@@ -19,7 +19,7 @@ describe('EmailService', () => {
     delete() {}
   }
 
-  let service: EmailService;
+  let service: InternalNotificationService;
   let http: HttpClient;
 
   beforeEach(() => {
@@ -28,7 +28,7 @@ describe('EmailService', () => {
         { provide: HttpClient, useClass: MockHttpClient }
       ]
     });
-    service = TestBed.inject(EmailService);
+    service = TestBed.inject(InternalNotificationService);
     http = TestBed.inject(HttpClient);
   });
 
@@ -39,7 +39,7 @@ describe('EmailService', () => {
 
   it('should make send email notifications to marketing', fakeAsync(() => {
     const getSpy = spyOn(http, 'post');
-    service.sendInternalEmails('PAGE');
+    service.sendRequestPremium('PAGE');
 
     expect(getSpy).toHaveBeenCalled();
   }));
