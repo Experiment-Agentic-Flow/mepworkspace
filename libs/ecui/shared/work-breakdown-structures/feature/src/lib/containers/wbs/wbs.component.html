@@ -138,6 +138,14 @@
             [showUnits]="showUnits" 
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>
+          <ng-container *ngIf=" ! wbsRows || wbsRows.length === 0">
+            <twineworkspace-empty-state 
+              id="noitems"
+              [icon]="'empty-cl-item-asm.svg'"
+              [title]="'wbs.emptyStateNoRowsTitle' | transloco"
+              [innerHtml]="'wbs.emptyStateNoRowsText' | transloco">
+            </twineworkspace-empty-state>
+          </ng-container>          
         </div>
       </div>
       <div class="col-auto" style="margin-top: 22px">
