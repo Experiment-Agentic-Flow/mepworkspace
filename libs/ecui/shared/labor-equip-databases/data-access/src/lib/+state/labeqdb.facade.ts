@@ -66,8 +66,8 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.CreateTrade({payload:Trade}));
   }
 
-  updateTrade(dto: LabEqTradeDto, patch: JsonPatch) {
-    this.store.dispatch(LabEqActions.TradeUpdate({ payload: dto, patch }));
+  updateTrade(dto: LabEqTradeDto) {
+    this.store.dispatch(LabEqActions.TradeUpdate({ payload: dto }));
   }
 
   deleteTrade(id: string) {
