@@ -488,10 +488,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
         this.translation.translate('costLibrary.deleteVariableModalPopup.' + messageKey)
       ];
 
-      data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
-      });
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', { keywordToType: keywordToType });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
