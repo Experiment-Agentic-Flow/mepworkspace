@@ -23,6 +23,7 @@ import { ReportViewModel } from '../../../models/report-view-model';
 import { UserViewModel } from '../../../models/user-view-model';
 import { CustomerService } from '../../../services/customer.service';
 import { ErrorService } from '../../../services/error.service';
+import { InternalNotificationService } from '../../../services/internal-notification.service';
 import { LogService } from '../../../services/log.service';
 import { ModalService, ModalSize } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
@@ -83,6 +84,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     public userService: UserService,
     public modalService: ModalService,
     public errorService: ErrorService,
+    public internalNotificationService: InternalNotificationService,
     private router: Router,
     private route: ActivatedRoute
   ) { }
@@ -542,6 +544,15 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         this.setTokenExpirationListener(-1);
       }, timeout));
     }
+  }
+
+  public sendMarketingEmail(tabName: string){
+    this.internalNotificationService.showRequestPremiumSuccess();
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(tabName).subscribe(() => {
+    },
+    (error) => {
+      this.errorService.navigateToErrorPage('Error sending premium account request');
+    }));
   }
 
   public async routeChange(tabName: string): Promise<any> {
