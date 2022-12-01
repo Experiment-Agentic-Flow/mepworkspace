@@ -83,8 +83,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.hvacContentProviders$ = this.contentProviderFactory.hvacContentProviders$;
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
 
-    this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
-
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;

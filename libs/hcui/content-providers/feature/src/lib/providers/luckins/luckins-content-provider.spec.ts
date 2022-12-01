@@ -21,9 +21,6 @@ describe('LuckinsContentProvider', () => {
 
     const stateServiceStub = {
       isFlagsLoaded$: of(true),
-      featureFlagData$: of({
-        TruEst_DEV_PriceLabourUnit: true,
-      }),
     };
 
     TestBed.configureTestingModule({
@@ -132,42 +129,6 @@ describe('LuckinsContentProvider', () => {
         );
       });
 
-      it('should display the column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: false,
-        } as any);
-
-        const subject = TestBed.inject(LuckinsContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'per',
-              caption: 'contentProviders.luckins.pricePer',
-            },
-          ])
-        );
-      });
-
-      it('should display the column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: true,
-        } as any);
-
-        const subject = TestBed.inject(LuckinsContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'per',
-              caption: 'contentProviders.luckins.priceUnit',
-            },
-          ])
-        );
-      });
-
       it('should display Manufacturer column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
 
@@ -227,7 +188,6 @@ describe('LuckinsContentProvider', () => {
         measureType: ItemMeasureType.Length,
         laborQuantity: 100,
         priceQuantity: 100,
-        priceLaborUnit: 100,
         priceLaborUnitMeasure: 'M',
         size: 'size',
         unitPrice: 200,
@@ -274,7 +234,6 @@ describe('LuckinsContentProvider', () => {
         measureType: ItemMeasureType.Length,
         priceQuantity: 1,
         laborQuantity: 1,
-        priceLaborUnit: 1,
         priceLaborUnitMeasure: 'M',
         size: 'size',
         unitPrice: 0,

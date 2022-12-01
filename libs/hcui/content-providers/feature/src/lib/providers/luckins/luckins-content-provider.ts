@@ -40,7 +40,7 @@ export class LuckinsContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
+                columnDefinitions: this.getGridColumns(),
               },
             },
           },
@@ -58,7 +58,6 @@ export class LuckinsContentProvider implements ContentProvider {
           measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
           priceQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1,
           laborQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1, // Luckins does not provide a separate laborQuantity
-          priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 1,
           priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
           manufacturerName: luckinsFitting.manufacturerName,
           catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
@@ -73,7 +72,7 @@ export class LuckinsContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'catalogueNumber',
@@ -103,7 +102,7 @@ export class LuckinsContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(
-          `${scopeName}.luckins.${isPriceLabourUnitEnabled ? 'priceUnit' : 'pricePer'}`
+          `${scopeName}.luckins.${'priceUnit'}`
         ),
       },
     ];

@@ -25,7 +25,6 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupDatasource();
-    this.setupPriceLaborUnitEnabling();
   }
 
   setupDatasource() {
@@ -38,15 +37,4 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  setupPriceLaborUnitEnabling() {
-    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
-      if (enabled) {
-        this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'priceLaborUnit');
-      } else {
-        this.gridOptions.columns = this.gridOptions.columns.filter(
-          (column) => column.dataField !== 'priceQuantity' && column.dataField !== 'laborQuantity'
-        );
-      }
-    });
-  }
 }

@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
-  PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -14,21 +13,15 @@ import {
   createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  private isSplitPriceAndLaborUnitEnabled = false;
   constructor(
     private translocoService: TranslocoService,
     private estimateItemService: EstimateLineItemService,
-    private stateService: StateService
   ) {
-    this.stateService.splitPriceAndLaborUnitEnabled$
-      .pipe(take(1))
-      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   get catalogNumber(): MEPColumnOptions {
@@ -136,27 +129,11 @@ export class CustomItemGridColumnDefinition {
     });
   }
 
-  get priceLaborUnit(): MEPColumnOptions {
-    return createColumnOptions({
-      alignment: 'right',
-      dataField: 'priceLaborUnit',
-      caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
-      customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
-      visible: !this.isSplitPriceAndLaborUnitEnabled,
-      validationRules: !this.isSplitPriceAndLaborUnitEnabled ? [
-        createRangeRule({
-          min: 1,
-          message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
-        }),
-      ] : [],
-    });
-  }
   get priceUnit(): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'priceQuantity',
       caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
-      visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
   get laborUnit(): MEPColumnOptions {
@@ -164,7 +141,6 @@ export class CustomItemGridColumnDefinition {
       alignment: 'right',
       dataField: 'laborQuantity',
       caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
-      visible: this.isSplitPriceAndLaborUnitEnabled,
     });
   }
 

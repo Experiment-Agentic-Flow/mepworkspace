@@ -10,14 +10,12 @@ import {
   Component,
   ContentChildren,
   forwardRef,
-  Input,
   QueryList,
   TemplateRef,
 } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, Subject } from 'rxjs';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -46,10 +44,6 @@ describe('CreateCustomItemComponent', () => {
     },
   };
 
-  const stateServiceStub = MockService(StateService, {
-    priceAndLaborUnitFeatureEnabled$: EMPTY,
-  });
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, MockModule(NgSelectModule), FormsModule, ReactiveFormsModule],
@@ -62,7 +56,6 @@ describe('CreateCustomItemComponent', () => {
       providers: [
         DecimalPipe,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });

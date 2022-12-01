@@ -11,7 +11,6 @@ export interface SummaryGridColumns {
     Price
     DiscountMultiplier
     NetPrice
-    PriceLaborUnit
     Labor
     TotalPrice
     TotalLabor
@@ -28,7 +27,6 @@ export const SummaryGridCommonColumns: SummaryGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -44,7 +42,6 @@ export const SummaryGridSwissColumns: SummaryGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -62,7 +59,6 @@ export const SummaryGridUKColumns: SummaryGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -80,7 +76,6 @@ export const SummaryGridUSElectricalColumns: SummaryGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -116,7 +111,6 @@ export const SummaryGridUSMechanicalColumns: SummaryGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
-    PriceLaborUnit: "priceLaborUnitDisplayValue",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }

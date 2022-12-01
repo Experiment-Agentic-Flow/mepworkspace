@@ -26,7 +26,6 @@ export class PricingResultsGridConfig {
     return [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
-      this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.quantity,
       this.columnDefinitions.acceptedPrice,
       this.columnDefinitions.budget,

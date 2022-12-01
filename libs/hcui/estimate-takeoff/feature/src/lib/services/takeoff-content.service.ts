@@ -24,11 +24,10 @@ export class TakeoffContentService {
       this.stateService.selectedEstimateId$,
       this.stateService.selectedDrawing$,
       contentProvider$,
-      this.stateService.splitPriceAndLaborUnitEnabled$,
     ])
       .pipe(
         take(1),
-        switchMap(([selectedEstimateId, selectedDrawing, contentProvider, isPriceLaborSplitEnabled]) => {
+        switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
           return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
               const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
@@ -37,11 +36,10 @@ export class TakeoffContentService {
                 contentItem,
                 selectedEstimateId,
                 drawingId,
-                drawingName,
-                isPriceLaborSplitEnabled
+                drawingName
               );
               estimateLineItem.children = contentItem.children?.map((component) =>
-                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName, isPriceLaborSplitEnabled)
+                this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );
               estimateLineItem.assemblyType =
                 estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
@@ -60,8 +58,7 @@ export class TakeoffContentService {
     contentItem: ContentItem,
     estimateId,
     drawingId = null,
-    drawingName = null,
-    isPriceLaborSplitEnabled
+    drawingName = null
   ) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
@@ -80,10 +77,9 @@ export class TakeoffContentService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
-      priceQuantity: isPriceLaborSplitEnabled ? contentItem.priceQuantity || 1 : 0,
-      laborQuantity: isPriceLaborSplitEnabled ? contentItem.laborQuantity || 1 : 0,
-      priceLaborUnit: !isPriceLaborSplitEnabled ? contentItem.priceLaborUnit || 1 : 0,
-      priceLaborUnitDisplayValue: this.generatePriceLaborUnitDisplayValue(contentItem, isPriceLaborSplitEnabled),
+      priceQuantity:  contentItem.priceQuantity || 1,
+      laborQuantity: contentItem.laborQuantity || 1,
+      priceLaborUnitDisplayValue: '',
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes:
@@ -118,10 +114,4 @@ export class TakeoffContentService {
     return isCountOnly ? AssemblyType.Count : isLengthOnly ? AssemblyType.Length : AssemblyType.LengthAndCount;
   }
 
-  private generatePriceLaborUnitDisplayValue(contentItem: ContentItem, isPriceLaborSplitEnabled) {
-    if (!isPriceLaborSplitEnabled && contentItem.priceLaborUnit > 0) {
-      return `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`;
-    }
-    return '';
-  }
 }

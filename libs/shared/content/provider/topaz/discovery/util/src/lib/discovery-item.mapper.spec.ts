@@ -35,7 +35,7 @@ describe('Discovery Item Mapper', () => {
       ],
     };
 
-    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
@@ -46,7 +46,6 @@ describe('Discovery Item Mapper', () => {
         manufacturerName: 'manufacturer-name-1',
         measureType: 'measure-type-1',
         size: 'No Size',
-        priceLaborUnit: undefined,
         priceQuantity: 100,
         unitPrice: 1000,
       })
@@ -71,7 +70,7 @@ describe('Discovery Item Mapper', () => {
       contributors: undefined,
     };
 
-    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
@@ -82,7 +81,6 @@ describe('Discovery Item Mapper', () => {
         manufacturerName: 'manufacturer-name-1',
         measureType: 'measure-type-1',
         size: 'No Size',
-        priceLaborUnit: undefined,
         priceQuantity: undefined,
         unitPrice: undefined,
       })
@@ -123,7 +121,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -134,7 +132,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: undefined,
           priceQuantity: 100,
           unitPrice: 1000,
         })
@@ -187,7 +184,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
           priceQuantity: 100,
           unitPrice: 1000,
         })
@@ -238,7 +234,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
           priceQuantity: 10,
           unitPrice: 1000,
         })
@@ -282,7 +277,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
           priceQuantity: 100,
           unitPrice: 1000,
         })
@@ -326,7 +320,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 10,
           priceQuantity: undefined,
           unitPrice: undefined,
         })

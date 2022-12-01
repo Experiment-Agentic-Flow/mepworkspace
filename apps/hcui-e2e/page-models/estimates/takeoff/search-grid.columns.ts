@@ -5,7 +5,6 @@ export interface SearchGridColumns {
     Material
     Manufacturer
     Price
-    PriceLaborUnit
 }
 
 export const SearchGridCommonColumns: SearchGridColumns = {
@@ -15,7 +14,6 @@ export const SearchGridCommonColumns: SearchGridColumns = {
     Material: 'finish',
     Manufacturer: 'manufacturer',
     Price: 'price',
-    PriceLaborUnit: "per",
 }
 
 export const SearchGridSwissColumns: SearchGridColumns = {
@@ -24,7 +22,6 @@ export const SearchGridSwissColumns: SearchGridColumns = {
     Material: 'finish',
     Manufacturer: 'manufacturer',
     Price: 'price',
-    PriceLaborUnit: "per",
 }
 
 export const SearchGridUKColumns: SearchGridColumns = {
@@ -34,7 +31,6 @@ export const SearchGridUKColumns: SearchGridColumns = {
     Material: 'finish',
     Manufacturer: 'manufacturer',
     Price: 'price',
-    PriceLaborUnit: "per",
 }
 
 export const SearchGridUSElectricalColumns: SearchGridColumns = {
@@ -44,7 +40,6 @@ export const SearchGridUSElectricalColumns: SearchGridColumns = {
     Material: 'finish',
     Manufacturer: 'manufacturer',
     Price: 'price',
-    PriceLaborUnit: "per",
 }
 
 export const SearchGridUSMechanicalColumns = {
@@ -54,5 +49,4 @@ export const SearchGridUSMechanicalColumns = {
     Material: 'finish',
     Manufacturer: 'manufacturer',
     Price: 'price',
-    PriceLaborUnit: "per",
 }

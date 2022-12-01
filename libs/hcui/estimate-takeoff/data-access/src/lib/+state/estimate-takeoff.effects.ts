@@ -224,11 +224,11 @@ export class EstimateTakeoffEffects {
         EstimateTakeoffActions.deleteAssemblyComponentItem,
         EstimateTakeoffActions.addAssemblyComponentItem
       ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isPriceLaborSplitEnabled$),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([_, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
-      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
+      switchMap(([_, selectedEstimateLineItem]) => {
         return this.estimateItemService
-          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
+          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false)
           .pipe(
             map((response) => {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });

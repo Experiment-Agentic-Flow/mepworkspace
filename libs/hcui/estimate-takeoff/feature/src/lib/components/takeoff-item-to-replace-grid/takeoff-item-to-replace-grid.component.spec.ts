@@ -84,48 +84,4 @@ describe('TakeoffItemToReplaceGridComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toBeUndefined();
     });
   });
-
-  it('should display price unit and labor unit columns instead of combined one when splitting feature is enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.splitPriceAndLaborUnitEnabled$ = of(true);
-
-    const fixture = TestBed.createComponent(TakeoffItemToReplaceGridComponent);
-    const component = fixture.componentInstance;
-    component.gridOptions.columns = [
-      { dataField: 'priceQuantity' },
-      { dataField: 'laborQuantity' },
-      { dataField: 'priceLaborUnit' },
-    ];
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid).toBeTruthy();
-    expect(mepGrid.gridOptions).toBeDefined();
-    expect(mepGrid.gridOptions.columns).toEqual(
-      jasmine.arrayContaining([{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }])
-    );
-    expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'priceLaborUnit')).toBeUndefined();
-  });
-
-  it('should display price labor unit column insteaf of separated ones when splitting feature is disabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.splitPriceAndLaborUnitEnabled$ = of(false);
-
-    const fixture = TestBed.createComponent(TakeoffItemToReplaceGridComponent);
-    const component = fixture.componentInstance;
-    component.gridOptions.columns = [
-      { dataField: 'priceQuantity' },
-      { dataField: 'laborQuantity' },
-      { dataField: 'priceLaborUnit' },
-    ];
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid).toBeTruthy();
-    expect(mepGrid.gridOptions).toBeDefined();
-    expect(mepGrid.gridOptions.columns).not.toEqual(
-      jasmine.arrayContaining([{ dataField: 'priceQuantity' }, { dataField: 'laborQuantity' }])
-    );
-    expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'priceLaborUnit')).toBeDefined();
-  });
 });

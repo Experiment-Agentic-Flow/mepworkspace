@@ -6,8 +6,6 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { StateService } from '../application-services/state.service';
-import { MockService } from 'ng-mocks';
 
 describe('AutomaticFittingsSolverService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -21,9 +19,6 @@ describe('AutomaticFittingsSolverService', () => {
     },
     langChanges$: of(),
   };
-  const stateServiceStub = MockService(StateService, {
-    splitPriceAndLaborUnitEnabled$: of(undefined),
-  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -31,7 +26,6 @@ describe('AutomaticFittingsSolverService', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         AutomaticFittingsSolverService,
       ],
     });
@@ -323,7 +317,6 @@ describe('AutomaticFittingsSolverService', () => {
       },
       expectedItemDescription:
         'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined | sizeString',
-      isSplitPriceAndLaborUnitEnabled: false,
     },
     {
       lineItem: <any>{
@@ -338,7 +331,6 @@ describe('AutomaticFittingsSolverService', () => {
       },
       expectedItemDescription:
         'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined',
-      isSplitPriceAndLaborUnitEnabled: false,
     },
     {
       lineItem: <any>{
@@ -353,7 +345,6 @@ describe('AutomaticFittingsSolverService', () => {
       },
       expectedItemDescription:
         'graphicalTakeoff.automaticFittings.bend 45 graphicalTakeoff.automaticFittings.degree | undefined',
-      isSplitPriceAndLaborUnitEnabled: true,
     },
   ].forEach((testCase) => {
     it('should return the line item bend solution', () => {
@@ -365,7 +356,6 @@ describe('AutomaticFittingsSolverService', () => {
         'annotationGroupId',
         'annotationId',
         lineItem,
-        testCase.isSplitPriceAndLaborUnitEnabled
       );
 
       const expectedResult = {
@@ -388,9 +378,8 @@ describe('AutomaticFittingsSolverService', () => {
         measureType: ItemMeasureType.Count,
         netPrice: 0,
         origin: Origin.Automatic,
-        priceQuantity: testCase.isSplitPriceAndLaborUnitEnabled ? 1 : 0,
-        laborQuantity: testCase.isSplitPriceAndLaborUnitEnabled ? 1 : 0,
-        priceLaborUnit: testCase.isSplitPriceAndLaborUnitEnabled ? 0 : 1,
+        priceQuantity: 1,
+        laborQuantity: 1,
         priceLaborUnitDisplayValue: '1',
         priceTotal: 0,
         quantity: 1,

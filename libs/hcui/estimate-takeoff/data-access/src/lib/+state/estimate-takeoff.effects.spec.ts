@@ -50,9 +50,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      isPriceLaborSplitEnabled$: EMPTY,
     });
-
     const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
@@ -124,8 +122,6 @@ describe('EstimateTakeoffEffects', () => {
       actions$.next(
         EstimateTakeoffActions.createAssembly({ assembly: estimateLineItem })
       );
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 409 };
       const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
@@ -298,8 +294,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteEstimateLineItems$', () => {
     it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
 
@@ -314,8 +310,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -338,8 +334,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('updateEstimateLineItemQuantity$', () => {
     it('should call updateEstimateLineItemQuantity() method and dispatch updateLineItemQuantitySuccess() action when service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'updateEstimateLineItemQuantity').and.returnValue(of(true));
@@ -361,8 +357,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -388,8 +384,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor$ with updateSelectedAssemblyQuantities', () => {
     it('should call calculateLengthCountAssemblyPriceLabor when the length or count quantities are changed', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(false);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(false);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -413,13 +409,12 @@ describe('EstimateTakeoffEffects', () => {
           assemblyCount: 5,
         } as EstimateLineItem,
         false,
-        false
       );
     });
 
     it('should NOT call calculateLengthCountAssemblyPriceLabor when the length or count quantities are changed', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -438,8 +433,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch the calculated price/labor information when the calculation succeeded', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -464,8 +459,8 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should provide a notification when the calculation failed', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -502,8 +497,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor$ with updateAssemblyComponentItem', () => {
     it('should calculate assembly price/labor information for the selected assembly when the quantity of any assembly item changed', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -545,15 +540,14 @@ describe('EstimateTakeoffEffects', () => {
           ],
         } as EstimateLineItem,
         false,
-        true
       );
     });
   });
 
   describe('calculateLengthCountAssemblyPriceLabor$ with deleteAssemblyComponentItem', () => {
     it('should calculate assembly price/labor information for the selected assembly when the one assembly item deleted', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -585,15 +579,14 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
         selectedLineItem,
         false,
-        true
       );
     });
   });
 
   describe('calculateLengthCountAssemblyPriceLabor$ with addAssemblyComponentItem', () => {
     it('should calculate assembly price/labor information for the selected assembly when the assembly item is added', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
+      // const stateService: StateService = TestBed.inject(StateService);
+      // stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const lineItemfacade = TestBed.inject(EstimateTakeoffFacade);
 
@@ -626,7 +619,6 @@ describe('EstimateTakeoffEffects', () => {
       expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
         selectedLineItem,
         false,
-        true
       );
     });
   });
@@ -672,8 +664,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toastServiceStub = TestBed.inject(ToastService);
+       const stateService: StateService = TestBed.inject(StateService);
+       const toastServiceStub = TestBed.inject(ToastService);
       stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);

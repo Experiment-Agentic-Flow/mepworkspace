@@ -52,9 +52,6 @@ describe('Discovery NA Electrical Content Provider', () => {
           case `topaz.priceUnit`:
             translation = 'priceUnit';
             break;
-          case `topaz.priceLaborUnit`:
-            translation = 'priceLaborUnit';
-            break;
         }
 
         return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
@@ -119,25 +116,6 @@ describe('Discovery NA Electrical Content Provider', () => {
       const subject = TestBed.inject(DiscoveryElectricalContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
-    });
-
-    it('should configure the content search adapter with price labor unit enabled', () => {
-      isSplitPriceLaborEnabledSubject.next(true);
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
-
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeTruthy();
-    });
-
-    it('should configure the content search adapter without price labor unit enabled', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
-
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeFalsy();
     });
 
     describe('Results Component Configuration', () => {
@@ -211,35 +189,6 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price labor unit column when split price labor unit ff is not enabled', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceLaborUnit',
-              caption: 'priceLaborUnit',
-            },
-          ])
-        );
-      });
-
-      it('should display price unit column when split price labor unit ff is enabled', () => {
-        isSplitPriceLaborEnabledSubject.next(true);
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceQuantity',
-              caption: 'priceUnit',
-            },
-          ])
-        );
-      });
-
       it('should display the Price column', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryElectricalContentProvider);
@@ -284,7 +233,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{}, false)
+          .withArgs(<DiscoveryItemResponse>{})
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -294,7 +243,6 @@ describe('Discovery NA Electrical Content Provider', () => {
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
             measureType: measureType.measureType,
-            priceLaborUnit: 100,
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
@@ -315,7 +263,6 @@ describe('Discovery NA Electrical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
