@@ -278,10 +278,6 @@ export class WbsComponent implements OnInit, OnDestroy {
 
         this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
 
-        if (this.wbsRows.length === 0) {
-          this.addLevel();
-        }
-
         this.wbsImportOptions.availableFieldDisplayNames = [];
         this.wbsImportOptions.availableFieldNames = [];
         this.wbsImportOptions.mappedFieldNames = [];
@@ -509,18 +505,20 @@ export class WbsComponent implements OnInit, OnDestroy {
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
       .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
-        const wbsVM = new WbsVM();
-        wbsVM.loadFromDto(wbs);
-        wbsVM.parent = parentWbs.wbs;
-        wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
+        if ( ! wbs.isUnassigedWbsItem) {
+          const wbsVM = new WbsVM();
+          wbsVM.loadFromDto(wbs);
+          wbsVM.parent = parentWbs.wbs;
+          wbsVM.wbsType = this.wbsTypes[parentWbs.levelNo];
 
-        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-        wbsRow.levelNo = parentWbs.levelNo + 1;
-        wbsRow.editingWbsRowParent = parentWbs;
-        parentWbs.children.push(wbsRow);
-        this.allWbsRows.push(wbsRow);
+          const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          wbsRow.levelNo = parentWbs.levelNo + 1;
+          wbsRow.editingWbsRowParent = parentWbs;
+          parentWbs.children.push(wbsRow);
+          this.allWbsRows.push(wbsRow);
 
-        this.formWbes(wbses, wbsRow);
+          this.formWbes(wbses, wbsRow);
+        }
       });
   }
 

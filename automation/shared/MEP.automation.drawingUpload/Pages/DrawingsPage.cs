@@ -61,10 +61,10 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
     }
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnMatchingText(ScalesCombobox.Last(), drawingScale, ScalesCombobox);
-    public void WaitForAllDrawingToBeVisible(int index) => ActionsHelper.IsElementVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
+    public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));    
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName);
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName);
-    public void WaitForUploadedDateTextToBePresent(int pages, string text) => ActionsHelper.IsElementVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));
+    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));   
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), _byUploadedDate);
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);

@@ -52,28 +52,28 @@ export const LabEqDbsLoadError = createAction(LabEqDbsActionTypes.LabEqDbsLoadEr
 
 export const LabEqDbsLoaded = createAction(LabEqDbsActionTypes.LabEqDbsLoaded, props<{ payload: LabEqDbDto[] }>());
 
-export const SelectedDbIdChanged  = createAction(LabEqDbsActionTypes.SelectedDbIdChanged , props<{ id: string }>());
+export const SelectedDbIdChanged = createAction(LabEqDbsActionTypes.SelectedDbIdChanged, props<{ id: string }>());
 
 //Create LabEqDb
 export const CreateLabEqDb = createAction(LabEqDbsActionTypes.CreateLabEqDb, props<{ payload: LabEqDbDto }>());
 
 export const LabEqDbCreated = createAction(LabEqDbsActionTypes.LabEqDbCreated, props<{ payload: LabEqDbDto }>());
 
-export const LabEqDbCreateError  = createAction(LabEqDbsActionTypes.LabEqDbUpdateError , props<{ payload: LabEqDbDto, error: any }>());
+export const LabEqDbCreateError = createAction(LabEqDbsActionTypes.LabEqDbUpdateError, props<{ payload: LabEqDbDto, error: any }>());
 
 //Update LabEqDb
-export const LabEqDbUpdate  = createAction(LabEqDbsActionTypes.LabEqDbUpdate , props<{ payload: LabEqDbDto, patch: JsonPatch }>());
+export const LabEqDbUpdate = createAction(LabEqDbsActionTypes.LabEqDbUpdate, props<{ payload: LabEqDbDto }>());
 
-export const LabEqDbUpdated  = createAction(LabEqDbsActionTypes.LabEqDbUpdated , props<{ payload: LabEqDbDto }>());
+export const LabEqDbUpdated = createAction(LabEqDbsActionTypes.LabEqDbUpdated, props<{ payload: LabEqDbDto }>());
 
-export const LabEqDbUpdateError  = createAction(LabEqDbsActionTypes.LabEqDbUpdateError , props<{ payload: LabEqDbDto, error: any }>());
+export const LabEqDbUpdateError = createAction(LabEqDbsActionTypes.LabEqDbUpdateError, props<{ payload: LabEqDbDto, error: any }>());
 
 //Delete LabEqDb
-export const LabEqDbDelete  = createAction(LabEqDbsActionTypes.LabEqDbDelete , props<{ id: string }>());
+export const LabEqDbDelete = createAction(LabEqDbsActionTypes.LabEqDbDelete, props<{ id: string }>());
 
-export const LabEqDbDeleted  = createAction(LabEqDbsActionTypes.LabEqDbDeleted , props<{ id: string }>());
+export const LabEqDbDeleted = createAction(LabEqDbsActionTypes.LabEqDbDeleted, props<{ id: string }>());
 
-export const LabEqDbDeleteError  = createAction(LabEqDbsActionTypes.LabEqDbDeleteError , props<{ error: any }>());
+export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDeleteError, props<{ error: any }>());
 
 
 //Duplicate LabEqDb
@@ -154,7 +154,7 @@ export class ClearUpdatedLabEqDb implements Action {
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
 
-export const fromLabEqDbsActions = {  
+export const fromLabEqDbsActions = {
   CreateLabEqDb,
   LabEqDbCreated,
   SelectedDbIdChanged,
