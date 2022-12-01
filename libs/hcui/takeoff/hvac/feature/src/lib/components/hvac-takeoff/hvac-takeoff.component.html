@@ -5,4 +5,17 @@
     [options]="contentSearchOptions"
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
+
+  <mep-shared-takeoff-panel
+    id="hvacTakeoffPanel"
+    [title]="'HVAC Takeoff'"
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="'39px'"
+    [showBusy]="false"
+    (isOpenChange)="onTakeoffPanelOpenChange($event)"
+    (formReady)="onTakeoffPanelFormReady($event)"
+  >
+      <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
+   
+  </mep-shared-takeoff-panel>
 </div>

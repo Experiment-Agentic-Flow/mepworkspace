@@ -12,7 +12,7 @@
     [isHeaderHidden]="false"
     [showMepBusy]="showBusy"
     mepBusySize="medium"
-    (close)="onPanelClosed()"
+    (close)="onPanelCloseClicked()"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ title }}</h2>
@@ -30,16 +30,15 @@
         class="theme-button-secondary cancel-button"
         (click)="onCancelButtonClicked()"
       >
-        {{ t('cancel') }}
+        Cancel
       </button>
       <button
         id="submitButton"
         type="button"
         class="theme-button-primary submit-button"
-        (click)="onCommit()"
-        [disabled]="isFormInvalid$ | async"
+        (click)="onCommit()"       
       >
-        {{ t('commit') }}
+        Commit
       </button>
     </ng-template>
   </mep-slider-panel>
