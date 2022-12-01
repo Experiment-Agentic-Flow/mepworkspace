@@ -1,21 +1,18 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, AfterViewInit, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import {
   LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, /*, LabEqTradesFacade*/
   LabEqTradesFacade,
   LabEqType,
   MockLabEqCrewDto
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { Subject, Subscription } from 'rxjs';
-import { takeUntil, filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
-  SidePanelComponent,
-  BsSimpleModalComponent,
   SnackbarService,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BreadcrumbItem,
-  TrackableChangeUpdate,
   BsComponentModalComponent,
   TextInputLogic,
   MoreKeys,
@@ -31,7 +28,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-acc
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LabEqItemRow, LabEqItem } from "../labeqdb/labeqitemrow";
-import { BreadcrumbAction } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 @Component({
@@ -219,7 +215,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
       //load db detail based on the selected db key
       this.labEqDbsFacade.databases$.pipe(takeUntil(this.unsubscribe)).subscribe((allLabEqDbs) => {
-        databaseTable.items.clear();
+        databaseTable.items = [];
         allLabEqDbs.forEach(labEqDbDto => {
           let newLabEqItem = new LabEqItemRow(TableId.databases, labEqDbDto);
           databaseTable.items.push(newLabEqItem);
@@ -356,6 +352,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
 
     this.saveUserSettings();
     this.destroyTableSizeObserver();
+    this.unsubscribe.next();
   }
 
   ngAfterViewChecked() {
@@ -756,7 +753,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     } else if (tableId == TableId.blends) {
       // TODO: this.labeqBlendedRateTableFacade.updateLabEqBlendedRateTable(labEqItem as LabEqBlendedRateTableDto, patch);
     } else if (tableId == TableId.databases) {
-      this.labEqDbsFacade.updateLabEqDb(labEqItem as LabEqDbDto, patch);
+      this.labEqDbsFacade.updateLabEqDb(labEqItem as LabEqDbDto);
     }
   }
 
@@ -805,11 +802,8 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
           if (this.isNewLabEqDb) {
             this.isNewLabEqDb = false;
             this.labEqDbsFacade.createLabEqDb(this.labEqDbDto);
-          } else {
-            const patch = new JsonPatch();
-            patch.replace("/name", newName);
-            //patch.replace("/lastModified", this.labEqDbDto.lastModified);
-            this.labEqDbsFacade.updateLabEqDb(this.labEqDbDto, patch);
+          } else {            
+            this.labEqDbsFacade.updateLabEqDb(this.labEqDbDto);
             this.databaseNameLogic.value = newName;
           }
         }
