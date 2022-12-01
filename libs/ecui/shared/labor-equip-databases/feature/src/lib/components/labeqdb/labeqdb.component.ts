@@ -28,13 +28,16 @@ import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy {
   @Input() databases$: Observable<LabEqDbDto[]>;
+  @Input() table: LabEqDbTableDefinition;
+
   @ViewChild("newRecordModal") newRecordModal: BsComponentModalComponent;
 
   @Output() createItem = new EventEmitter<LabEqItem>();
   @Output() updateItem = new EventEmitter<LabEqItem>();
   @Output() deleteItem = new EventEmitter<string>();
+  @Output() selectedId = new EventEmitter<string>();
 
-  table: LabEqDbTableDefinition;
+
   codeLabel: string = "Code";
   nameLabel: string = "Name";
   lastModifiedLabel: string;
@@ -51,10 +54,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   constructor(
     public labEqDbsFacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
-    private translation: TranslocoService,
-    private readonly router: Router) {
-
-    this.initTables();
+    private translation: TranslocoService
+  ) {
 
     this.validateInputField = new TableValidateInputField();
     this.validateInputField.testChangedValue = (item: LabEqItemRow, fieldName: string, newValue: any) => { return this.validateFieldChange(item, fieldName, newValue); };
@@ -126,13 +127,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
             this.labEqDbDto.id = FieldUtils.createGuidString();
 
           if (this.isNewLabEqDb) {
-            this.isNewLabEqDb = false;
-            this.labEqDbsFacade.createLabEqDb(this.labEqDbDto);
+            this.isNewLabEqDb = false;);
+            this.createItem.emit(this.labEqDbDto);
           } else {
-            const patch = new JsonPatch();
-            patch.replace("/name", newName);
-            //patch.replace("/lastModified", this.labEqDbDto.lastModified);
-            this.labEqDbsFacade.updateLabEqDb(this.labEqDbDto);
+            this.updateItem.emit(this.labEqDbDto);
             this.databaseNameLogic.value = newName;
           }
         }
@@ -148,34 +146,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     this.unsubscribe.next()
   }
 
-  initTables() {
-    this.table = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
-    this.loadMemberMoreMenuItems(this.table);
-  }
-
-  loadMemberMoreMenuItems(table: LabEqDbTableDefinition) {
-    table.moreMenuItems.clear();
-
-    let moreMenuItem = new DropdownItem(this.translation.translate("delete"));
-    moreMenuItem.key = MoreKeys.Delete;
-    moreMenuItem.icon = "delete";
-    moreMenuItem.isSvgIcon = false;
-    table.moreMenuItems.push(moreMenuItem);
-
-    moreMenuItem = new DropdownItem(this.translation.translate("duplicate"));
-    moreMenuItem.key = MoreKeys.Duplicate;
-    moreMenuItem.icon = "content_copy";
-    moreMenuItem.isSvgIcon = false;
-    table.moreMenuItems.push(moreMenuItem);
-
-    if (table.id != TableId.trades) {
-      moreMenuItem = new DropdownItem(this.translation.translate("edit"));
-      moreMenuItem.key = MoreKeys.Edit;
-      moreMenuItem.icon = "edit";
-      moreMenuItem.isSvgIcon = false;
-      table.moreMenuItems.push(moreMenuItem);
-    }
-  }
 
 
   onTableKey(event: KeyboardEvent, table: LabEqDbTableDefinition) {
@@ -222,20 +192,19 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
-    if (row.tableId == TableId.trades) {
-      // we have no edit panel for trades, so set focus to code field
-      const codeElementId = TableComponent.getTextInputId(row.id, 0);
-      this.focusHelper.requestFocusOnId(codeElementId);
-    } else if (row.tableId == TableId.rateTables) {
-      this.router.navigate(["labor/ratetable/" + row.id]);
-    } else if (row.tableId == TableId.crews) {
-      this.router.navigate(["labor/crew/" + row.id]);
-    } else if (row.tableId == TableId.blends) {
-      this.router.navigate(["labor/blendedratetable/" + row.id]);
-    } else if (row.tableId == TableId.databases) {
-      this.labEqDbsFacade.setSelectedDbId(row.id);
-      this.router.navigate(["labor/tables/" + row.id]);
-    }
+    // if (row.tableId == TableId.trades) {
+    //   // we have no edit panel for trades, so set focus to code field
+    //   const codeElementId = TableComponent.getTextInputId(row.id, 0);
+    //   this.focusHelper.requestFocusOnId(codeElementId);
+    // } else if (row.tableId == TableId.rateTables) {
+    //   this.router.navigate(["labor/ratetable/" + row.id]);
+    // } else if (row.tableId == TableId.crews) {
+    //   this.router.navigate(["labor/crew/" + row.id]);
+    // } else if (row.tableId == TableId.blends) {
+    //   this.router.navigate(["labor/blendedratetable/" + row.id]);
+    // } else if (row.tableId == TableId.databases) {
+    this.selectedId.emit(row.id);
+    // }
   }
 
   onNonRowClick(tableId: TableId) {
