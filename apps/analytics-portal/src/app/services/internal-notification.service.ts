@@ -14,8 +14,7 @@ export class InternalNotificationService {
   constructor(public http: HttpClient, public modalService: ModalService) { }
 
   public sendRequestPremium(pageName: string) {
-    //return this.http.post(`${environment.notificationServiceUrl}Internal/RequestPremium/${pageName}`, null);
-    return this.http.post('https://mock.codes/200', null);
+    return this.http.post(`${environment.notificationServiceUrl}Internal/RequestPremium/${pageName}`, null);
   }
 
   public showRequestPremiumSuccess(){
