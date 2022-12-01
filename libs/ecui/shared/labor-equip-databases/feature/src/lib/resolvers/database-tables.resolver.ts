@@ -22,12 +22,12 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
 
    this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((dbId)=>{
     selectedDbId = dbId;
-    if(selectedDbId){
+    //if(selectedDbId){
       this.labEqDbFacade.loadAllTrades(selectedDbId);
-    }
-    else{
-      this.router.navigate(['labor/databases']);
-    }
+    // }
+    // else{
+    //   this.router.navigate(['labor/databases']);
+    // }
    });
    const success$ =
    this.actions$.pipe(
