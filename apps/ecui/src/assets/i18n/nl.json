@@ -55,7 +55,7 @@
   "browse": "nl - Browse",
   "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to Display",
-  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",
+  "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -101,7 +101,7 @@
     "title": "WBS-systeemniveautabel",
     "title-est": "nl - Estimate Wbs Table",
     "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
-    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",    
+    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",    
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
@@ -676,9 +676,9 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items To Display",
-    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
+    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "nl - No Assemblies To Display",
-    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -1827,29 +1827,44 @@
   },
   "labeq": {
     "databases": {
+      "emptyStateNoRowsTitle": "nl - No Databases to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Database.",
+
       "title": "nl - Databases",
       "titleForCreate": "nl - Create New Database",
       "titleForEdit": "nl - Edit Database"
     },
     "rateTables": {
+      "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
       "titleForEdit": "nl - Edit Rate Table"
     },
     "blends": {
-        "title": "nl - Blends",
-        "titleForCreate": "nl - Create New Blend",
-        "titleForEdit": "nl - Edit Blend"
+      "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+
+      "title": "nl - Blends",
+      "titleForCreate": "nl - Create New Blend",
+      "titleForEdit": "nl - Edit Blend"
     },
     "crews": {
-        "title": "nl - Crews",
-        "titleForCreate": "nl - Create New Crew",
-        "titleForEdit": "nl - Edit Crew"
+      "emptyStateNoRowsTitle": "nl - No Crews to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+
+      "title": "nl - Crews",
+      "titleForCreate": "nl - Create New Crew",
+      "titleForEdit": "nl - Edit Crew"
     },
     "trades": {
-        "title": "nl - Trades",
-        "titleForCreate": "nl - Create New Trade",
-        "titleForEdit": "nl - Edit Trade"
+      "emptyStateNoRowsTitle": "nl - No Trades to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+
+      "title": "nl - Trades",
+      "titleForCreate": "nl - Create New Trade",
+      "titleForEdit": "nl - Edit Trade"
     }
   },
   "labeqdbs": {

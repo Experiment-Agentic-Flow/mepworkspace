@@ -54,8 +54,8 @@
   "yesDelete": "Yes, Delete",
   "chooseFile": "Browse...",
   "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
-  "emptyStateNoRowsTitle": "No rows to Display",
-  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",
+  "emptyStateNoRowsTitle": "No rows to display",
+  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -109,6 +109,8 @@
     "emptyStateNoRowsTitle": "No Wbs Items to display",
     "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",    
     "addButton": "Add Level {{value}}",
+    "emptyStateNoRowsTitle": "No Wbs Items to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",    
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
@@ -270,8 +272,8 @@
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
-    "noRowsTitle": "No Key Quantity Types To Display",
-    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
+    "noRowsTitle": "No Key Quantity Types to display",
+    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
     "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",
@@ -685,10 +687,10 @@
       "itemDuplicated": "Item successfully duplicated",
       "imageUpoaded": "Image successfully added"
     },
-    "noItemsTitle": "No Items To Display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
-    "noAssembliesTitle": "No Assemblies To Display",
-    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsTitle": "No Items to display",
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
+    "noAssembliesTitle": "No Assemblies to display",
+    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -1869,26 +1871,41 @@
   },
   "labeq": {
     "databases": {
+      "emptyStateNoRowsTitle": "No Databases to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Database.",
+
       "title": "Databases",
       "titleForCreate": "Create New Database",
       "titleForEdit": "Edit Database"
     },
     "rateTables": {
+      "emptyStateNoRowsTitle": "No Rate Tables to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
       "titleForEdit": "Edit Rate Table"
     },
     "blends": {
+        "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span>to create a new Blended Rate Table.",
+
         "title": "Blends",
         "titleForCreate": "Create New Blend",
         "titleForEdit": "Edit Blend"
     },
     "crews": {
+        "emptyStateNoRowsTitle": "No Crews to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span>to create a new Crew.",
+
         "title": "Crews",
         "titleForCreate": "Create New Crew",
         "titleForEdit": "Edit Crew"
     },
     "trades": {
+        "emptyStateNoRowsTitle": "No Trades to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+
         "title": "Trades",
         "titleForCreate": "Create New Trade",
         "titleForEdit": "Edit Trade"

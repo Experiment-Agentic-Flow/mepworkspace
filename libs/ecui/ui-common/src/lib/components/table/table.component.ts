@@ -50,11 +50,6 @@ export class TableComponent implements OnInit {
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
   @Input() moreMenuAsToolbarButtons = false;
-  @Input() leftIcon: string; // svg file name
-  @Input() emptyTableTitle: string;
-  @Input() emptyTableMessage: string;
-  @Input() rightIconIsMaterial: boolean;
-  @Input() iconSize: string;
   @Input() showRowNumberColumn = false;
   @Input() showDragVertIcon = false;
   @Input() notSortable = false; // if true, this will prevent focusing or sorting of the header

@@ -285,10 +285,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
         this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
 
-        if (this.wbsRows.length === 0) {
-           this.addLevel();
-        }
-
         this.wbsImportOptions.availableFieldDisplayNames = [];
         this.wbsImportOptions.availableFieldNames = [];
         this.wbsImportOptions.mappedFieldNames = [];
@@ -516,7 +512,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
       .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
-        if ( ! wbs.isUnassigedWbsItem) {        
+        if ( ! wbs.isUnassigedWbsItem) {
           const wbsVM = new WbsVM();
           wbsVM.loadFromDto(wbs);
           wbsVM.parent = parentWbs.wbs;
