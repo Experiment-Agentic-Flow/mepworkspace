@@ -2,44 +2,33 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 import { EMPTY, of } from 'rxjs';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { By } from '@angular/platform-browser';
-import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { StateService } from '../../application-services/state.service';
+import { Component, Directive, Input } from '@angular/core';
 
 describe('HvacTakeoffComponent', () => {
-  const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
-    selectedLineItem$: of(<any>{}),
-  });
-
   const stateServiceStub = MockService(StateService, {
-    selectedEstimateId$: EMPTY,
-    selectedDrawing$: EMPTY,
-    contentProviders$: EMPTY,
     hvacContentProviders$: EMPTY,
   });
 
-  const takeoffContentServiceStub = MockService(TakeoffContentService);
-
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
-      declarations: [HvacTakeoffComponent, MockComponent(ContentSearchComponent)],
+      imports: [TranslocoTestingModule],
+      declarations: [
+        HvacTakeoffComponent, 
+        MockComponent(ContentSearchComponent)
+      ],
       providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: false });
   });
 
   it('should create', () => {

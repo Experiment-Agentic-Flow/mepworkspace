@@ -1002,7 +1002,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           if (selectedText) {
             this.clipboard.clipboardRawTextEntry = selectedText;
             this.clipboardChanged.emit();
-            console.log("copied external text: " + selectedText);
           }
         }
       }

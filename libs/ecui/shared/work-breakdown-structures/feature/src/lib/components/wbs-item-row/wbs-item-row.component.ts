@@ -294,7 +294,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   saveOrUpdate(wbs: EditingWbsRow) {
     if (!wbs.code && !wbs.name)
       return;
-    if (wbs.isNewParentWbs) {
+    if (wbs.isNewParentWbs && !wbs.wbsHasError) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
     } else {
@@ -305,11 +305,11 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   applyChanges(wbs: EditingWbsRow) {
     const patch = new JsonPatch();
 
-    if (wbs.codeLogic.dirty) {
+    if (wbs.codeLogic.dirty && !wbs.codeLogic.hasError) {
       patch.replace('code', wbs.code);
     }
 
-    if (wbs.nameLogic.dirty) {
+    if (wbs.nameLogic.dirty && !wbs.nameLogic.hasError) {
       patch.replace('name', wbs.name);
     }
 
@@ -702,6 +702,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     // }
 
     // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
+  }
+
+  isDisabledCodeDesc() : boolean {
+   return this.wbsRow.isNewParentWbs ? this.wbsRow.isCreateSave : false;
   }
 
   showWbsItemsDeleteConfirmModal() {
