@@ -266,8 +266,8 @@ describe('LabEqDbsFacade', () => {
   
         const LabEqTrade = createLabeqTrade('Trade1','DBID');
         const patch = new JsonPatch();
-        facade.updateTrade(LabEqTrade, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeUpdate({ payload: LabEqTrade, patch }));
+        facade.updateTrade(LabEqTrade);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeUpdate({ payload: LabEqTrade }));
       });
 
       it('deleteTrade should dispatch appropriate action', () => {

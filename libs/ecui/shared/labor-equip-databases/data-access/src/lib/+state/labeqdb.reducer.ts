@@ -125,7 +125,7 @@ const labEqDbReducer = createReducer(
     ...state,
     trades: [],
     errorOnTrades: action.error,
-    loadedTrades: true,
+    loadedTrades: false,
   })),
 
   on(LabEqActions.TradeCreated, (state: LabEqDbsState, action) => ({

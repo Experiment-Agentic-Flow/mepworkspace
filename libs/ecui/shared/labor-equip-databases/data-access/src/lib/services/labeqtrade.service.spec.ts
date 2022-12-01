@@ -108,13 +108,13 @@ describe(LabEqTradeService.name, () => {
       results = result;
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/trade`);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/trade/${trade.id}`);
     testRequest.flush(trade);
 
     expect(results).toBeDefined();
     expect(results).toBeTrue;
     expect(testRequest.request.method).toEqual('DELETE');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade/${trade.id}`);
   });
 
   it('should check duplicateLabEqTrade', () => {
