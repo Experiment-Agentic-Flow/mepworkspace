@@ -3,7 +3,6 @@ Feature: MyProfile Modal
   Verify the operation of controls for all User roles
 
 @Ignore
-@All
 Scenario: Display MyProfile information for each User role
  Given the user '<UserRole>' has logged in
  When User opens the MyProfile modal
@@ -17,7 +16,6 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile for each User role
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
@@ -32,7 +30,6 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
@@ -47,9 +44,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Display MyProfile : Choose A Company tab for Internal User
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button
   Then Default report settings are displayed on Choose A Company tab
@@ -60,9 +56,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Choose A Company > Select Contractor report
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Contractor report type
   And User selects a Contractor company and Affiliate
@@ -74,9 +69,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
   And User selects a Manufacturer company and Affiliate
@@ -88,9 +82,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Choose A Company > Select Internal report
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Contractor report type
   And User changes Report Type from Contractor to Internal
@@ -102,9 +95,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Choose A Company > Select Manufacturer report by text entry
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
   And User selects Company and Affiliate by text-entry
@@ -116,9 +108,8 @@ Scenario: Display MyProfile information for each User role
 
 
 @Ignore
-@All
  Scenario: Edit MyProfile : Choose A Company > Check cancel/no change operation
-  Given the user 'Internal' has logged in
+  Given the user '<UserRole>' has logged in
   When User opens the MyProfile modal
   And User clicks Choose Customer button and selects Manufacturer report type
   And User selects a Manufacturer company and Affiliate

@@ -1,9 +1,22 @@
 Feature: HelpPageTiles
+	Check the information displayed on each tile/card on HELP page for each User role
 	Click the button on each HELP page tile and verify the expected results for each User role
+
+@Ignore
+Scenario: Check text on Help page tiles for each User role
+	Given the user '<UserRole>' has logged in
+	And User opens the Help page
+	When Read the text from each Tile on Internal Help page
+	Then Text is correct on all Help-page tiles for this User role
+
+      Examples:
+		| UserRole         | 
+		| Internal         |
+    | Manufacturer     | 
+		| Contractor       |
 
 
 @Ignore
-@All
 Scenario: Check button operation : Manufacturer User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -11,11 +24,11 @@ Scenario: Check button operation : Manufacturer User Guide PDF
 	Then Verify the expected PDF file opens
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole       | 
+		| Internal       |
+    | Manufacturer   | 
 
 @Ignore
-@All
 Scenario: Check button operation : Contractor Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -25,9 +38,9 @@ Scenario: Check button operation : Contractor Overview PDF
     Examples:
 		| UserRole     | 
 		| Internal     |
+    | Contractor   |
 
 @Ignore
-@All
 Scenario: Check button operation : Distributor User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -39,19 +52,18 @@ Scenario: Check button operation : Distributor User Guide PDF
 		| Internal     |
 
 @Ignore
-@All
-Scenario: Check button operation : Overview PDF
+Scenario: Check button operation : Analytics Score Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Overview - Open Overview PDF
 	Then Verify the expected PDF file opens
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole       | 
+		| Internal       |
+    | Manufacturer   | 
 
 @Ignore
-@All
 Scenario: Check button operation : Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -59,12 +71,13 @@ Scenario: Check button operation : Licensing Portal
 	Then Verify the Trimble Licensing site opens 
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole       | 
+		| Internal       |
+    | Manufacturer   | 
+		| Contractor     |
 
 
 @Ignore
-@All
 Scenario: Check button operation : Manufacturer-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -73,12 +86,12 @@ Scenario: Check button operation : Manufacturer-Release Notes
 
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole       | 
+		| Internal       |
+    | Manufacturer   | 
 
 
 @Ignore
-@All
 Scenario: Check button operation : Contractor-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -91,7 +104,6 @@ Scenario: Check button operation : Contractor-Release Notes
 
 
 @Ignore
-@All
 Scenario: Check button operation : Distributor-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -104,7 +116,6 @@ Scenario: Check button operation : Distributor-Release Notes
 
 
 @Ignore
-@All
 Scenario: Check button operation : Contact Information
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -112,12 +123,13 @@ Scenario: Check button operation : Contact Information
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole       | 
+		| Internal       |
+    | Manufacturer   | 
+		| Contractor     |
 
 
 @Ignore
-@All
 Scenario: Check button operation : My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -130,7 +142,6 @@ Scenario: Check button operation : My Profile
 
 
 @Ignore
-@All
 Scenario: Check button operation : Subscriptions
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -143,7 +154,6 @@ Scenario: Check button operation : Subscriptions
 
 
 @Ignore
-@All
 Scenario: Check button operation : About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -156,7 +166,6 @@ Scenario: Check button operation : About Info
 
 
 @Ignore
-@All
 Scenario: Check button operation : Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page

@@ -1,5 +1,7 @@
 Feature: Visit Each CA Page
-	Navigation tests - visit each page in Construction Analytics for each User role (AKA RegionIndustryId)
+	  The first step in each test validates the Default landing page after login is correct for that User role (AKA RegionIndustryId)
+    The remaining steps are navigation tests - validating each page in the application for that User role
+
 
 Scenario: Visit each CA page : Manufacturer user
   Given the user '<UserRole>' has logged in
