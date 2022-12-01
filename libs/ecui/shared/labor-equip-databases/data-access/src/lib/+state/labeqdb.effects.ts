@@ -74,6 +74,7 @@ export class LabEqDbsEffects {
       })
     )
   );
+
   loadTrades$ = createEffect(() =>
   this.actions$.pipe(
     ofType(LabEqActions.LoadTrades),
@@ -99,7 +100,7 @@ export class LabEqDbsEffects {
             return LabEqActions.TradeCreated({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.TradesLoadError(error));
+            return of(LabEqActions.TradeCreateError(error));
           })
         );
       })
@@ -120,6 +121,7 @@ export class LabEqDbsEffects {
       )
     })
   ));
+  
   deleteTrade$ = createEffect(() =>
   this.actions$.pipe(
     ofType(LabEqActions.TradeDelete),
