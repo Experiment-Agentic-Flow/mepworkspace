@@ -3,7 +3,7 @@ import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -136,6 +136,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   activateTool(tool: CanvasCommand) {
     const activeTool = Object.assign({}, tool);
     this.toolSelectedEvent.emit(activeTool);
+    document.getElementById(tool.id)?.blur();
   }
 
   bindKeys(tools: Array<CanvasCommand>, keybindings: KeyboardShortcuts) {

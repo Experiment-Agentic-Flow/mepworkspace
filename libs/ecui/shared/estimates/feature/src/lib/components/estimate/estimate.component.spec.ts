@@ -127,6 +127,7 @@ import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/sr
 import { MultiWindowService } from 'ngx-multi-window';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+let messageSpy;
 
 function createUnitDto(code: string, name: string, unitTypeId?: string) {
   const dto = new UnitDto();
@@ -226,7 +227,7 @@ export function estCompBeforeEachAsync() {
     type: 0,
     data: { costLibraryItemId: '1', costCenterId: '1', costLibraryId: '1' },
   };
-  spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
+  messageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
@@ -1279,6 +1280,7 @@ describe('EstimateComponent', () => {
       estItem.assemblyMemberId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
       component.setTakeoffCalculatorEstimateItem(estItem);
+      expect(component.emptyRowSelected).toBeFalsy();
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     });
   });
@@ -1515,6 +1517,26 @@ describe('EstimateComponent', () => {
 
     component.panelToolbarHelper.deselectSelected();
     component.panelToolbarHelper.findAndEnableItem();
+  });
+
+  it("get Known Windows List",()=>{
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'tabClosed',
+      recipientId: '12',
+      type: 0,
+      data: 'test',
+    };
+    messageSpy.and.returnValue(of(message));
+    component.sendMessage('tabClosed','test');
+    component.ngOnInit();
+    expect(component.closedDrawingsTabId).toEqual('test');
+
+    component.getKnownWindowsList('new');
+    expect(component.closedDrawingsTabId).toBeUndefined();
+
   });
 
   afterEach(() => {

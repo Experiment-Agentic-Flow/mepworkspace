@@ -1,4 +1,7 @@
-<div *ngIf="featureRateTablesAndCrews">
+<!-- 
+This component is now built into LabEqDbTablesComponent  
+
+  <div *ngIf="featureRateTablesAndCrews">
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl;" (click)="onClick();">
   <div id="div-labeqdb-table" class="box-system">
     <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
@@ -6,12 +9,13 @@
         {{tl('labeqdbs.title')}}
       </div>
       <div id="labeqdb-buttons" class="button-container">
-        <ng-container *ngIf="showFind">
+        <ng-container *ngIf="findState.findIsExpanded">
           <div *ngIf="true" class="text-input-wrapper">
-            <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
+            <text-input #findTextInput [id]="'find-text-input'" [textInput]="findState.findLogic" [placeHolder]="findState.textInputPlaceHolder"
               [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-              [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true"
+              leftIcon="search" (onKey)="findState.findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
+              (initialized)="findTextInput.autoFocus(false)"              
               [backgroundColor]="'white'" [divWidth]="'300px'">
             </text-input>
           </div>
@@ -79,7 +83,7 @@
         </div>
         <div class="button-wrapper">
           <primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
-            (onButton)="onShowCreateModal()" [disabled]="snackBarIsOpen || hasLabEqDbError">
+            (onButton)="onCreateClicked()" [disabled]="snackBarIsOpen || hasLabEqDbError">
           </primary-button>
         </div>
       </div>
@@ -97,7 +101,7 @@
     </div>
     <div class="container" [style.height]="'calc(100vh - 200px)'" style="overflow:auto;" *ngIf="databasesLoaded">
       <div class="row align-items-center w-100 m-0"
-        *ngFor="let labEqDb of allLabEqDbs; let i = index">
+        *ngFor="let labEqDb of allLabEqDbs$ | async; let i = index">
         <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
           (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (nameChanged)="onRenameLabEq($event)"
           (doubleClicked)="onDoubleClickRow($event)">
@@ -133,4 +137,4 @@
     </div>
   </div>
 </twineworkspace-bs-component-modal>
-</div>
+</div> -->

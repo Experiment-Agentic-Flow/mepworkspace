@@ -11,7 +11,7 @@ import {
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
   PageChangeParams,
-  ResultFilterPanelComponent,
+  ResultFilterComponent,
   ResultsComponentConfig,
   ResultsGridComponent,
   SearchBarComponent,
@@ -44,7 +44,8 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   selectedSearchProviderId = '';
   isFilterIconVisible = false;
   isResultFilteringActive = false;
-  resultsFilterClicked = new EventEmitter<void>();
+  isResultFilterApplied = false;
+  resultFilterClicked = new EventEmitter<void>();
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -69,6 +70,7 @@ class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
   close: EventEmitter<any>;
   filterCategories: ResultFilterCategory[];
   isLoading: boolean;
+  resultFiltersApplied: EventEmitter<ResultFilterCategory[]>;
 }
 
 class MockProviderConfig implements ContentSearchProviderConfig {
@@ -447,7 +449,7 @@ describe('ContentSearchService', () => {
         expect(registerSpy.calls.all()[4].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.resultFilter,
-          ResultFilterPanelComponent,
+          ResultFilterComponent,
         ]);
       });
     });

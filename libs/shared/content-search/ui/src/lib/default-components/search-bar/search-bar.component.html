@@ -69,11 +69,12 @@
   <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
 
   <button
-    *ngIf="isFilterIconVisible"
+    *ngIf="isFilterIconVisible || isResultFilterApplied"
     id="filterSearch"
     type="button"
     class="btn btn-light"
     [class.filter-panel-open]="isResultFilteringActive"
+    [class.result-filter-applied]="isResultFilterApplied"
     (click)="onFilterIconClick()"
   >
     <i class="ticons ticons-filter"></i>

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/feature-flags/data-access",
   "sourceRoot": "libs/shared/feature-flags/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/feature-flags/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/feature-flags/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-feature-flags-data-access"
-      ]
+      "outputs": ["testreports/shared-feature-flags-data-access"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }
