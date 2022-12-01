@@ -392,40 +392,28 @@ export class TableComponent implements OnInit {
     }
   }
 
-  consoleOut(tag: string, row?: {id: string}) {
-    console.log(tag + ": " + (row ? row.id : "norow"));
-  }
-
-  onRowKeyUp(event: KeyboardEvent, row?: {id: string}) {
-    console.log("onRowKeyUp Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
+  onRowKeyUp(event: KeyboardEvent, row?: { id: string }) {
 
     if (event.ctrlKey && event.key === "f") {
       event.stopPropagation();
       event.preventDefault();
     }
 
-    this.consoleOut("onRowKeyUp 1: ", row);
-
     if (this.focusOnTextInput)
       return;
-
-      this.consoleOut("onRowKeyUp 2: ", row);
-    }
+  }
 
 
-  onRowKeyDown(event: KeyboardEvent, row?:  {id: string}) {
-    console.log("onRowKeyDown Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
-    
+  onRowKeyDown(event: KeyboardEvent, row?: { id: string }) {
+
     if (event.ctrlKey && event.key === "f") {
       this.findState.setFocusToTextInput(this.id + "-");
       event.stopPropagation();
       event.preventDefault();
     }
-    
+
     if (this.focusOnTextInput)
       return;
-    
-    this.consoleOut("onRowKeyDown 2: ", row);
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.onRowClick(event, row);
