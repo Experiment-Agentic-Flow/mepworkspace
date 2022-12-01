@@ -1,0 +1,46 @@
+<ng-container>
+  <mep-slider-panel
+    id="sharedTakeoffPanel"
+    [canTrapFocus]="true"
+    [panelWidth]="382"
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="panelTopPosition"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [showMepBusy]="showBusy"
+    mepBusySize="medium"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ title }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+    
+      <div class="panel-bottom-spacing"></div>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <button
+        id="cancelButton"
+        type="button"
+        class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()"
+      >
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="submitButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        (click)="onCommit()"
+        [disabled]="isFormInvalid$ | async"
+      >
+        {{ t('commit') }}
+      </button>
+    </ng-template>
+  </mep-slider-panel>
+</ng-container>

@@ -90,6 +90,7 @@
     "hcui-takeoff-hvac-feature": "libs/hcui/takeoff/hvac/feature",
     "hcui-takeoff-hvac-model": "libs/hcui/takeoff/hvac/model",
     "hcui-takeoff-orchestrator-data-access": "libs/hcui/takeoff/orchestrator/data-access",
+    "hcui-takeoff-shared-feature": "libs/hcui/takeoff/shared/feature",
     "hcui-takeoff-shared-ui": "libs/hcui/takeoff/shared/ui",
     "hcui-wbs-data-access": "libs/hcui/wbs/data-access",
     "hcui-wbs-feature": "libs/hcui/wbs/feature",

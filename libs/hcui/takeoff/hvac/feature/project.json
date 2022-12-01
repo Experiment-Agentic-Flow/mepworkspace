@@ -7,10 +7,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/takeoff/hvac/feature/**/*.ts",
-          "libs/hcui/takeoff/hvac/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/takeoff/hvac/feature/**/*.ts", "libs/hcui/takeoff/hvac/feature/**/*.html"]
       }
     },
     "test": {
