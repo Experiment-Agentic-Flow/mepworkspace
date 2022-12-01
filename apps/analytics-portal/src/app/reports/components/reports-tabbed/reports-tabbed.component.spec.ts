@@ -30,6 +30,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { InternalNotificationService } from '../../../services/internal-notification.service';
+import { MockInternalNotificationService } from '../../../../testing/mocks/mock-internal-notification.service';
 
 describe('ReportsTabbedComponent', () => {
   let component: ReportsTabbedComponent;
@@ -46,7 +48,7 @@ describe('ReportsTabbedComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
-        { provide: UserService, useClass: MockUserService }
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService}
       ],
       imports: [HttpClientModule,
         TabsModule.forRoot(),

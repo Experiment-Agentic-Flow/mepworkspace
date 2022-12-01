@@ -21,6 +21,8 @@ import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-aler
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { ResponseModel } from '../models/responses/response-model';
+import { InternalNotificationService } from '../services/internal-notification.service';
+import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -47,7 +49,8 @@ describe('AlertsComponent', () => {
         { provide: AlertsService, useClass: MockAlertsService },
         { provide: ToastService, useClass: MockToastService},
         { provide: CustomerService, useClass: MockCustomerService},
-        { provide: ErrorService, useClass: MockErrorService}
+        { provide: ErrorService, useClass: MockErrorService},
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService}
       ],
       imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })

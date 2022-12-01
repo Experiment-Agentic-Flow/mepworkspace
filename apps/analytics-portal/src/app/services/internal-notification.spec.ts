@@ -1,16 +1,14 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { InternalNotificationService } from 'apps/analytics-portal/src/app/services/internal-notification.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-
-import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { CreateAlertViewModel } from '../models/create-alert-view-model';
-import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { ResponseModel } from '../models/responses/response-model';
+import { HttpClient } from '@angular/common/http';
+import { MockModalService } from '../../testing/mocks/mock-modal.service';
+import { ModalService } from './modal.service';
+import { ModalModule } from 'ngx-bootstrap/modal';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-describe('EmailService', () => {
+
+describe('InternalNotificationService', () => {
   @Injectable()
   class MockHttpClient {
     get() { }
@@ -25,8 +23,10 @@ describe('EmailService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: HttpClient, useClass: MockHttpClient }
-      ]
+        { provide: HttpClient, useClass: MockHttpClient },
+        { provide: ModalService, asClass: MockModalService },
+      ],
+      imports: [ModalModule.forRoot(), HttpClientTestingModule]
     });
     service = TestBed.inject(InternalNotificationService);
     http = TestBed.inject(HttpClient);
