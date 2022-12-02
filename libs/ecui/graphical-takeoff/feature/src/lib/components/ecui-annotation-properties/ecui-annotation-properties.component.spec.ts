@@ -95,6 +95,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
         );
+        expect(component.selectedAnnotationGroup).toBe(annotationGroup);
       })
     );
   });
