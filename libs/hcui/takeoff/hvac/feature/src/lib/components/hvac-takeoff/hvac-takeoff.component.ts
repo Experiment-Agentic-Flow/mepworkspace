@@ -31,9 +31,6 @@ export class HvacTakeoffComponent implements OnInit {
         // This will result in a "takeoffStarted" event to be published that consumers such as this library or graphical can subscribe to
         this.sharedTakeoffFacade.startTakeoff();  
       });
-  
-    
-      
     }
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
