@@ -17,7 +17,8 @@ import { distinctUntilChanged } from 'rxjs/operators';
 export class SharedTakeoffPanelComponent implements OnInit {
   
 
-  @Input() panelHeight: string = null;
+  @Input() panelHeight: string = 'calc(100vh - 86px)';
+  @Input() panelWidth: string = "382";
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() title: string = '';
