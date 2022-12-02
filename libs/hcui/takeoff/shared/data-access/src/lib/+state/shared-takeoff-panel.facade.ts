@@ -14,8 +14,8 @@ export class SharedTakeoffPanelFacade {
   readonly isTakeoffPanelOpen$: Observable<boolean>;
  
 
-  constructor(private actions$: Actions, private store: Store<any>) {
-    this.isTakeoffPanelOpen$ = this.actions$.pipe(switchMap(() => this.store.select(TakeoffQuery.getIsTakeoffPanelOpen)));
+  constructor(private store: Store<any>) {
+    this.isTakeoffPanelOpen$ = this.store.select(TakeoffQuery.getIsTakeoffPanelOpen);
   }
 
   takeoffPanelClosed() {

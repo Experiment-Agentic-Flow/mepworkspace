@@ -5,6 +5,6 @@ import { SharedTakeoffState, SHARED_TAKEOFF_FEATURE_KEY } from './shared-takeoff
 export const getSharedTakeoffState = createFeatureSelector<SharedTakeoffState>(SHARED_TAKEOFF_FEATURE_KEY);
 export const getIsTakeoffPanelOpen = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => state.isTakeoffPanelOpen);
 
-export const estimateTakeoffQuery = {
+export const sharedTakeoffQuery = {
   getIsTakeoffPanelOpen
 };

@@ -8,11 +8,14 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { Component, Directive, Input } from '@angular/core';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('HvacTakeoffComponent', () => {
   const stateServiceStub = MockService(StateService, {
     hvacContentProviders$: EMPTY,
   });
+
+  const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -23,6 +26,7 @@ describe('HvacTakeoffComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -74,6 +78,26 @@ describe('HvacTakeoffComponent', () => {
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
         'translated-takeoff-button'
       );
+    });
+  });
+
+  describe('onContentSearchReady', () => {
+    it('should call startTakeoff when a search item is added', () => {
+      const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade, 'startTakeoff');
+      
+      const options = {
+        api:{
+          events:{
+            searchItemAdded$: of({})
+          }
+        }
+      };
+
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      fixture.componentInstance.onContentSearchReady(<any>options);
+
+      expect(sharedTakeoffFacade.startTakeoff).toHaveBeenCalled();
     });
   });
 });
