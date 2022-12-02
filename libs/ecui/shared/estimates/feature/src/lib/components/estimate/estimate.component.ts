@@ -208,6 +208,7 @@ import {
   MockLabEqRateTableDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -485,7 +486,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
-    private unitsFacade: UnitsFacade
+    private unitsFacade: UnitsFacade,
+    private annotationsFacade: AnnotationsFacade,
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1656,6 +1658,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    this.annotationsFacade.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
     this.destroying = true;
@@ -2918,7 +2921,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       localStorage.setItem("emptyItemSelected", "false");
       this.emptyRowSelected = false;
     }
-    else if(!this.emptyRowSelected){
+    else if(!this.emptyRowSelected && this.estimate){
       this.sendMessage('emptyItemSelected', this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
       localStorage.setItem("estimate", JSON.stringify(this.estimate));
@@ -3635,6 +3638,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
 
       estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+      this.sendMessage('estimateItemSelected', estimateItem);
 
       this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
