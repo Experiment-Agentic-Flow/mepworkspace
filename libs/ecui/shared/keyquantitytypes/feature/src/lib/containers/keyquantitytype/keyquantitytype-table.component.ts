@@ -105,8 +105,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   initializeEmptyState() {
       this.emptyStateData = new EmptyStateData();
-      this.emptyStateData.title = this.translate("noRowsTitle");
-      this.emptyStateData.innerHtml = this.translate("noRowsText");
+      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
+      this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
   }
 
   ngOnDestroy(): void {

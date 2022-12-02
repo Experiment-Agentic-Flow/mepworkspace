@@ -1,7 +1,7 @@
 <div
   *transloco="let tl; read: 'wbs.itemRowHeader'"
   id="wbs-row"
-  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewParentWbs ? '#f8f4f8' : backgroundColor) }"
+  [ngStyle]="{ backgroundColor: wbsRow?.isRowSelected ? 'white' : (wbsRow?.isNewWbsRow ? '#f8f4f8' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2"
   [attr.tabindex]="!isDisabled ? -1 : null"
   (focus)="wbsRowFocus($event, true)"
@@ -16,7 +16,7 @@
         <div class="row align-items-center">
           <div
             class="col-auto"
-            [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsRow?.levelNo) + 'px', 'padding-right': '6px' }"
+            [ngStyle]="{ 'padding-left': getRowPadding(wbsRow) + 'px', 'padding-right': '6px' }"
           >
             <div class="row align-items-end">
               <div
@@ -47,7 +47,7 @@
             [tabindex]="!wbsRow?.isRowSelected && !isDisabled ? 0 : -1"
             (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
-            [ngStyle]="{ width: 'calc(100% - ' + (getPaddingBasedOnLevels(wbsRow?.levelNo) + 38) + 'px', outline: 'none' }"
+            [ngStyle]="{ width: 'calc(100% - ' + (getRowPadding(wbsRow) + 38) + 'px', outline: 'none' }"
           >
             {{ wbsRow?.wbs?.wbsType?.name }}
           </div>
@@ -55,12 +55,12 @@
       </div>
       <div id="wbs-code" class="col-2 pl-2 text-left" style="cursor: text">
         <text-input
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowCode"
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowCode"
           #textCode
           [textInput]="wbsRow?.codeLogic"
-          [id]="'wbs-code-' + wbsRow?.wbs?.id"
+          [id]="generateCodeElementId(wbsRow)"
           bind-placeHolder="tl('codePlaceholder')"
-          [disabled]="isDisabledCodeDesc()"
+          [disabled]="isDisabledCodeName()"
           [maxLength]="wbsCodeMaxLength + 1"
           [isCssMedium]="true"
           [title]="wbsRow?.code"
@@ -83,15 +83,15 @@
           </div>
         </ng-template>
       </div>
-      <div id="wbs-description" [ngClass]="nameCssColClass + ' pl-2 text-left'" style="cursor: text">
+      <div id="wbs-name" [ngClass]="nameCssColClass + ' pl-2 text-left'" style="cursor: text">
         <text-input
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowDescription"
-          #textDescription
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowName"
+          #textName
           [textInput]="wbsRow?.nameLogic"
-          [id]="'wbs-desc-' + wbsRow?.wbs?.id"
-          bind-placeHolder="tl('descriptionPlaceholder')"
-          [disabled]="isDisabledCodeDesc()"
-          [maxLength]="wbsDescriptionMaxLength + 1"
+          [id]="generateNameElementId(wbsRow)"
+          bind-placeHolder="tl('namePlaceholder')"
+          [disabled]="isDisabled"
+          [maxLength]="wbsNameMaxLength + 1"
           [isCssMedium]="true"
           [title]="wbsRow?.name"
           [escapeKeyReverts]="true"
@@ -104,9 +104,9 @@
           (focus)="onFocus($event)"
         >
         </text-input>
-        <ng-template #nonSelectedRowDescription>
+        <ng-template #nonSelectedRowName>
           <div class="row">
-            <div id="wbs-description" class="col text-truncate">
+            <div id="wbs-name" class="col text-truncate">
               <span [id]="'wbs-desc-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.name }} </span>
             </div>
           </div>
@@ -114,7 +114,7 @@
       </div>
       <div *ngIf="showUnit" id="wbs-unit" class="col-1 pl-2 text-left" style="cursor: text">
         <auto-complete
-          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowUnit"
+          *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowUnit"
           #autoCompleteUnit        
           rightIconIsMaterial="true"
           [rightIcon]="'chevron_down'"
@@ -123,7 +123,7 @@
           inputDivHeight="38px"
           width="100%"
           menuWidth="100%"
-          [id]="'wbs-unit-' + wbsRow?.wbs?.id"
+          [id]="generateUnitElementId(wbsRow)"
           bind-placeHolder="tl('unitPlaceholder')"          
           [includeMagicLabel]="false"
           [alwaysShowLabel]="false"
@@ -147,7 +147,7 @@
       </div>
       <div *ngIf="showKeyQuantityType" id="wbs-keyqtytype" class="col-2 pl-2 text-left" style="cursor: text">
         <auto-complete
-        *ngIf="wbsRow?.isRowSelected; else nonSelectedRowKeyQuantityType"
+        *ngIf="wbsRow?.isRowSelected || wbsRow?.isNewWbsRow; else nonSelectedRowKeyQuantityType"
           #autoCompleteKeyQuantityType        
           rightIconIsMaterial="true"
           [rightIcon]="'chevron_down'"
@@ -185,21 +185,21 @@
       id="add-level-button"
       class="row align-items-center"
       style="flex-wrap: nowrap"
-      [ngClass]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
-      *ngIf="wbsRow?.levelNo < wbsTypes?.length"
+      [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
+      *ngIf="wbsRow?.levelNumber < wbsTypes?.length"
       (keyup)="onTabAddChildLevel($event)"
-      [attr.disabled]="wbsRow?.isNewParentWbs || wbsRow?.wbsHasError || isDisabled"
+      [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled"
       (keypress)="onKeyPressWbsRowControl($event)"
       (focus)="wbsRowFocus($event)"
       (click)="addChildLevels()"
       [tabindex]="wbsRow?.wbsHasError || isDisabled ? '-1' : '0'"
       id="wbs-child-level-add"
     >
-      <div class="col-auto" style="padding-top: 6px">
+      <div class="col-auto" style="padding-top: 6px" [title]="getAddRowButtonTooltip(wbsRow)">
         <i id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
       </div>
-      <div id="wbs-level-button" class="col-auto pl-2">
-        <span style="color: #176aaf"> {{ tl('level') }} {{ wbsRow?.levelNo + 1 }}</span>
+      <div id="wbs-level-button" class="col-auto pl-2" [title]="getAddRowButtonTooltip(wbsRow)">
+        <span style="color: #176aaf"> {{ tl('level') }} {{ wbsRow?.levelNumber + 1 }}</span>
       </div>
     </div>
   </div>

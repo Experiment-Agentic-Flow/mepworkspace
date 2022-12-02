@@ -89,7 +89,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
         const hierarchyLevel = new HierarchyLevel();
         hierarchyLevel.id = wt.id;
         hierarchyLevel.nameLogic.setInitialValue(wt.name);
-        hierarchyLevel.levelNo = index + 1;
+        hierarchyLevel.levelNumber = index + 1;
         return hierarchyLevel;
       });
     }
