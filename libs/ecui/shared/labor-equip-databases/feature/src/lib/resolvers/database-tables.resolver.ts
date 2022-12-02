@@ -18,15 +18,13 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
     private router: Router
   ) {}
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
-    let selectedDbId: string;
 
-    this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((dbId) => {
-      selectedDbId = dbId;
+    this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
       if(selectedDbId){
       this.labEqDbFacade.loadAllTrades(selectedDbId);
-      }
-      else{
-        this.router.navigate(['labor/databases']);
+      this.labEqDbFacade.loadAllLabEqCrews(selectedDbId);
+      } else {
+          this.router.navigate(['labor/databases']);
       }
     });
    
