@@ -1,0 +1,65 @@
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { EMPTY, Observable, of } from 'rxjs';
+import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
+
+import { DatabaseTablesResolver } from './database-tables.resolver';
+import { hot } from 'jasmine-marbles';
+
+describe('DatabaseTablesResolverService', () => {
+  let service: DatabaseTablesResolver;
+  let actions$: Observable<any> = <any>{};
+  beforeEach(() => {
+    const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
+      loadAllTrades() { },
+      get tradesLoaded$() {
+          return;
+      },
+      get tradesError$() {
+          return;
+      },
+      selectedDbId$:EMPTY,
+  };
+  const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+
+    TestBed.configureTestingModule({
+      providers: [
+        DatabaseTablesResolver,
+        { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+        { provide: Router, useFactory: () => routerStub },
+        provideMockActions(() => actions$),
+    ],
+    });
+    service = TestBed.inject(DatabaseTablesResolver);   
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should load all trades', fakeAsync(()=>{
+    const facade = TestBed.inject(LabEqDbsFacade);
+    const loadAllTradesSpy = spyOn(facade,'loadAllTrades');
+    const router = TestBed.inject(Router);
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
+    spyOnProperty(facade, 'tradesLoaded$').and.returnValue(of(true));
+    const route: ActivatedRouteSnapshot = <any>{};
+    flush();
+    service.resolve(route, <any>{});
+    //expect(loadAllTradesSpy).toHaveBeenCalled();
+  }));
+  it('should NOT perform any redirects when there is an error loading databaes ', () => {
+    const loadError = LabEqActions.TradesLoadError({ error: Error('error') });
+    actions$ = hot('a', { a: loadError });
+
+    const facadeStub = TestBed.inject(LabEqDbsFacade);
+    spyOn(facadeStub, 'loadAllTrades');
+    spyOnProperty(facadeStub, 'tradesError$').and.returnValue(hot('a', { a: 'error' }));
+
+    const route: ActivatedRouteSnapshot = <any>{};
+    const expected$ = hot('#', null, loadError);
+    expect(service.resolve(route, <any>{})).toBeObservable(expected$);
+});
+});

@@ -39,6 +39,17 @@ const getDeletedLabEqDb = createSelector(
     return state.deletedLabEqDbId;
   }
 );
+//Trades
+const getTradesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedTrades);
+const getTradesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnTrades);
+const getCreatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdTrade);
+const getCreatedTradeId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdTradeId);
+const getUpdatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTrade);
+const getUpdateTradeError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTradeError);
+const getDeletedTrade = createSelector(getLabEqDbsState,(state:LabEqDbsState)=>state.deletedTradeId);
+const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.trades : [];
+});
 
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
@@ -53,5 +64,13 @@ export const LabEqDbsQuery = {
   getDuplicatedLabEqDbId,
   getRestoredLabEqDb,
   getRestoredLabEqDbId,
-  getDeletedLabEqDb
+  getDeletedLabEqDb,
+  getTradesLoaded,
+  getTradesError,
+  getCreatedTradeId,
+  getAllTrades,
+  getCreatedTrade,
+  getUpdatedTrade,
+  getUpdateTradeError,
+  getDeletedTrade
 };

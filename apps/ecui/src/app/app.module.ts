@@ -47,7 +47,7 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
-import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
+//import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -66,7 +66,7 @@ import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import {
   SharedLabEqDbDataAccessModule,
-  SharedLabEqTradesDataAccessModule,
+ // SharedLabEqTradesDataAccessModule,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   UtilsCommonModule,
@@ -287,7 +287,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
-    SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
+   // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
