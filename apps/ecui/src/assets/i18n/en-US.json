@@ -106,12 +106,15 @@
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
-    "addButton": "Add Level {{value}}",
     "emptyStateNoRowsTitle": "No Wbs Items to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",    
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",    
+    "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
+    "addLevel1WbsItemButtonToolTip": "Add a [[levelName]] WBS Item",
+    "addWbsItemButtonToolTip": "Add a WBS Item",
+    "addChildWbsItemButtonToolTip": "Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
       "deleteConfirmationDescription": "This operation cannot be undone.",
@@ -135,16 +138,22 @@
     },
     "itemRowHeader": {
       "code": "Code",
-      "description": "Description",
+      "name": "Description",
       "unit": "Unit",
       "keyQuantityType": "Key Quantity Type",
       "codePlaceholder": "Enter a code",
-      "descriptionPlaceholder": "Enter a description",
+      "namePlaceholder": "Enter a description",
       "unitPlaceholder": "Optional Unit",
       "keyQuantityTypePlaceholder": "Optional Key Quantity Type",
       "addSuccess": "WBS Item successfully added.",
       "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
       "level": "LEVEL"
+    },
+    "importFieldDisplayNames": {
+      "code": "{{hierarchyAndLevelName}} Code",
+      "name": "{{hierarchyAndLevelName}} Description",
+      "unit": "{{hierarchyAndLevelName}} Unit",
+      "keyQuantityType": "{{hierarchyAndLevelName}} Key Quantity Type"
     },
     "setting": {
       "namePlaceholder": "Enter a name",
@@ -420,8 +429,8 @@
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
     "costTypeAlreadyExists": "Duplicate Cost Type names are not permitted",
     "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
-    "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
-    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
+    "wbsItemNameAlreadyExists": "Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemNameIsRequried": "Either code or description is required",
     "chipNameMaxLength": "Name cannot be more than {{maxLength}} characters long",
     "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
     "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",

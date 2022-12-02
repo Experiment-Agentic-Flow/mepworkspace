@@ -106,6 +106,9 @@
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
+    "addLevel1WbsItemButtonToolTip": "nl - Add a [[levelName]] WBS Item",
+    "addWbsItemButtonToolTip": "nl - Add a WBS Item",
+    "addChildWbsItemButtonToolTip": "nl - Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
       "deleteConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
@@ -127,17 +130,23 @@
     },
     "itemRowHeader": {
       "code": "Code",
-      "description": "Beschrijving",
+      "name": "Beschrijving",
       "unit": "nl - Unit",
       "keyQuantityType": "nl - Key Quantity Type",
       "codePlaceholder": "Code opgeven",
-      "descriptionPlaceholder": "Beschrijving toevoegen",
+      "namePlaceholder": "Beschrijving toevoegen",
       "unitPlaceholder": "nl - Optional Unit",
       "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",
       "addSuccess": "WBS-object is toegevoegd.",
       "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
       "level": "NIVEAU"
     },
+    "importFieldDisplayNames": {
+      "code": "nl - {{hierarchyAndLevelName}} Code",
+      "name": "nl - {{hierarchyAndLevelName}} Description",
+      "unit": "nl - {{hierarchyAndLevelName}} Unit",
+      "keyQuantityType": "nl - {{hierarchyAndLevelName}} Key Quantity Type"
+    },    
     "setting": {
       "namePlaceholder": "Voer een naam in",
       "title": "nl - WBS Table Status",
@@ -410,8 +419,8 @@
     "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
     "costTypeAlreadyExists": "Dubbele namen van kostentypen niet toegestaan",
     "wbsItemCodeAlreadyExists": "Dubbele codes niet toegestaan",
-    "wbsItemDescriptionAlreadyExists": "Dubbele beschrijvingen niet toegestaan",
-    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Ofwel code of beschrijving is vereist",
+    "wbsItemNameAlreadyExists": "Dubbele beschrijvingen niet toegestaan",
+    "eitherWbsItemCodeOrItemNameIsRequried": "Ofwel code of beschrijving is vereist",
     "chipNameMaxLength": "Naam mag niet meer dan {{maxLength}} tekens lang zijn",
     "costLibraryAlreadyExists": "Dubbele namen van kostenbibliotheken niet toegestaan",
     "itemCodeAlreadyExists": "Dubbele itemcodes niet toegestaan",
