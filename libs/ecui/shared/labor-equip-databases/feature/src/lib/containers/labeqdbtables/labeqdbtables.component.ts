@@ -762,7 +762,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     if (tableId == TableId.trades) {
      this.labEqDbsFacade.updateTrade(labEqItem as LabEqTradeDto);
     } else if (tableId == TableId.crews) {
-      this.labEqDbsFacade.updateLabEqCrew(labEqItem as LabEqCrewDto, patch);
+      this.labEqDbsFacade.updateLabEqCrew(labEqItem as LabEqCrewDto);
     } else if (tableId == TableId.rateTables) {
       // TODO: this.labeqRateTableFacade.updateLabEqRateTable(labEqItem as LabEqRateTableDto, patch);
     } else if (tableId == TableId.blends) {

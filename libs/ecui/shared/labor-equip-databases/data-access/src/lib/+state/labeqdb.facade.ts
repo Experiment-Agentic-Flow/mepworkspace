@@ -141,8 +141,8 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }));
   }
 
-  updateLabEqCrew(dto: LabEqCrewDto, patch: JsonPatch) {
-    this.store.dispatch(LabEqActions.LabEqCrewUpdate({ payload: dto, patch }));
+  updateLabEqCrew(crew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.LabEqCrewUpdate({ payload: crew }));
   }
 
   deleteLabEqCrewById(id: string) {

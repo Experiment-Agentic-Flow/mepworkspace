@@ -341,9 +341,8 @@ describe('LabEqDbsFacade', () => {
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const LabEqCrew = createLabeqCrew('Trade1', 'DBID');
-        const patch = new JsonPatch();
-        facade.updateLabEqCrew(LabEqCrew, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew, patch }));
+        facade.updateLabEqCrew(LabEqCrew);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew }));
       });
 
       it('deleteTrade should dispatch appropriate action', () => {
