@@ -732,14 +732,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
   }
 
-  // updateLinkedVariableValues(annotationGroupId: string) {
-  //   this.variablesList.forEach((variable) => {
-  //     if (variable.annotationId === annotationGroupId && variable.linked) {
-  //       variable.textInputLogic.value;
-  //     }
-  //   });
-  // }
-
   getAnnotationValue(variableUnitTypeName: string): number {
     if (variableUnitTypeName === 'Length') {
       if (this.annotationLength) {
