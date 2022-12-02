@@ -6,6 +6,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,6 +52,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
   showLoader = false;
+  selectedAnnotationGroup: AnnotationGroup;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
   showAnnotationDetails = false;
@@ -64,7 +66,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
 
   ngOnInit() {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
-      console.log('selectedAnnotationGroup$', annotationGroup);
+      this.selectedAnnotationGroup = annotationGroup;
       this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&

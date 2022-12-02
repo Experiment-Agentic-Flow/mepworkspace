@@ -46,22 +46,18 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem) => {
-      console.log('graphical component redux selectedEstimateItem', selectedEstimateItem);
       if (selectedEstimateItem) {
-        console.log('graphical component redux selectedEstimateItem canvasLinks ', selectedEstimateItem.canvasLinks);
         this.selectedEstimateItem = selectedEstimateItem;
       }
     });
 
     this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe(loaded => {
-      console.log('areAnyAnnotationsLoaded$', loaded);
       if(loaded && this.selectedEstimateItem) {
         this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.id], true);
       }
     });
 
     this.multiWindowService.onMessage().pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      console.log('graphical component multiWindowService value', value.data);
       if(value.event === "estimateItemSelected"){
         this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
         this.selectedEstimateItem.fromDto(value.data);
