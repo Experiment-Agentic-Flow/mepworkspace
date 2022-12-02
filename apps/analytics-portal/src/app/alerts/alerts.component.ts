@@ -15,6 +15,7 @@ import { ToastService } from '../services/toast.service';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 import { InternalNotificationService } from '../services/internal-notification.service';
+import { PortalPage } from '../models/portal-page';
 
 @Component({
   selector: 'app-alerts',
@@ -125,7 +126,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   public sendMarketingEmail(){
-    this.subscriptions.push(this.internalNotificationService.sendRequestPremium('alerts').subscribe(() => {
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPage.Alerts).subscribe(() => {
     },
     (error) => {
       this.errorService.navigateToErrorPage('Error sending premium account request');
