@@ -125,7 +125,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   public sendMarketingEmail(){
-    this.internalNotificationService.showRequestPremiumSuccess();
     this.subscriptions.push(this.internalNotificationService.sendRequestPremium('alerts').subscribe(() => {
     },
     (error) => {

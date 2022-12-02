@@ -23,7 +23,7 @@ import { UserService } from '../../../services/user.service';
 import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 import * as models from 'powerbi-models';
 import { ReportsTabbedComponent } from './reports-tabbed.component';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ReportViewModel } from '../../../models/report-view-model';
 import { ErrorComponent } from '../../../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -425,5 +425,18 @@ describe('ReportsTabbedComponent', () => {
     const spy = spyOn(component, 'displayReport');
     component.routeChange('quotes');
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call requestPremium in sendMarketingEmail', () => {
+    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    component.sendMarketingEmail('test');
+    expect(spy).toHaveBeenCalledWith('test');
+  });
+
+  it('should navigate to the error page if requestPremium fails', () => {
+    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    component.sendMarketingEmail('test');
+    expect(spy).toHaveBeenCalled();
   });
 });
