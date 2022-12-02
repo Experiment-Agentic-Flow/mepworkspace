@@ -108,7 +108,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
       if (variable.name == key) {
         let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
-
         takeoffVariable.linked = canvasLink.annotationId != null;
 
         if (this.selectedAnnotationGroup) {
@@ -667,7 +666,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         let annotationValue = this.getAnnotationValue(variableUnitTypeName);
 
         if (annotationValue) {
-          if(variable.textInputLogic.hasError) {
+          if (variable.textInputLogic.hasError) {
             return;
           }
           variable.annotationId = this.selectedAnnotationGroup.id;
