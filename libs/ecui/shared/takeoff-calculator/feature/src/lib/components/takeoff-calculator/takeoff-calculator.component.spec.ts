@@ -10,7 +10,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
