@@ -2,12 +2,14 @@ import { LabEqDbsState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getLabEqDbsId = it => it['id'];
   const getTradesId = it => it['id'];
+  const getCrewsId = it => it['id'];
   const UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
@@ -40,6 +42,23 @@ describe('LabEqDbs Selectors', () => {
       name,
       isDeleted,
       lastModified
+    });
+    const createLabeqCrew = (
+      id: string,
+      databaseId: string,
+      code: string = '',
+      name: string = '',
+      crewMembers: CrewMember[] = [],
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqCrewDto => ({
+        id,
+        databaseId,
+        code,
+        name,
+        crewMembers,
+        isDeleted,
+        lastModified
     });
     storeState = {
       labeqdb: {
@@ -77,7 +96,19 @@ describe('LabEqDbs Selectors', () => {
         createdTradeId:undefined,
         deletedTradeId:undefined,
         updatedTradeError:undefined,
-        updatedTrade:undefined
+        updatedTrade:undefined,
+        crewList: [
+          createLabeqCrew("CREWID1","DBID"),
+          createLabeqCrew("CREWID2","DBID"),
+          createLabeqCrew("CREWID3","DBID"),
+        ],
+        crewLoaded: true,
+        errorOnCrewLoad: ERROR_MSG,
+        createdCrew: undefined,
+        createdCrewId: undefined,
+        updatedCrew: undefined,
+        updatedCrewError: undefined,
+        deletedCrewId: undefined
       }
     };    
   });
@@ -233,6 +264,96 @@ describe('LabEqDbs Selectors', () => {
       };
       result = LabEqDbsQuery.getDeletedTrade(storeState);
       expect(result).toBe('TRADEID1');    
+    });
+  })
+
+  describe("Crews", () => {
+    it('getAllCrews should return the list of crews', () => {
+      const results = LabEqDbsQuery.getAllLabEqCrew(storeState);
+      const tradeId = getCrewsId(results[1]);
+
+      expect(results.length).toBe(3);
+      expect(tradeId).toBe('CREWID2');
+    });
+
+    it("getCrewsLoaded() should return the current ' LabEqCrew Loaded' status", () => {
+      const result = LabEqDbsQuery.getCrewLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getCrewsError() should return the current 'LabEqCrew Load Error' storeState", () => {
+      const result = LabEqDbsQuery.getCrewError(storeState);
+
+      expect(result).toBe(ERROR_MSG);
+    });
+
+    it("getUpdateCrewError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdatedCrewError(storeState);
+      expect(result).toBeUndefined();
+      const LabEqCrew = new LabEqCrewDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedCrewError: { LabEqCrew: LabEqCrew, error: 'error' }
+        }
+      };
+
+      result = LabEqDbsQuery.getUpdatedCrewError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqCrew).toBe(LabEqCrew);
+    });
+
+    it("getCreatedCrew() should return the current 'created' item", () => {
+      let result = LabEqDbsQuery.getCreatedCrew(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdCrew: storeState.labeqdb.crewList[0],
+          createdCrewId: storeState.labeqdb.crewList[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedCrew(storeState);
+      expect(result.id).toBe('CREWID1');
+    });
+
+    it("getCreatedCrewId() should return the current 'created' CREW id", () => {
+      let result = LabEqDbsQuery.getCrewCreatedId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdCrew: storeState.labeqdb.crewList[0],
+          createdCrewId: storeState.labeqdb.crewList[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCrewCreatedId(storeState);
+      expect(result).toBe('CREWID1');
+    });
+    it("getUpdatedCrew() should return the current 'updated' item", () => {
+      let result = LabEqDbsQuery.getUpdatedCrew(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedCrew: storeState.labeqdb.crewList[0]
+        }
+      };
+      result = LabEqDbsQuery.getUpdatedCrew(storeState);
+      expect(result.id).toBe('CREWID1');
+    });
+    it("getDeletedTrade() should return the current 'deleted' item", () => {
+      let result = LabEqDbsQuery.getDeletedLabEqCrew(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          deletedCrewId: storeState.labeqdb.crewList[0].id
+        }
+      };
+      result = LabEqDbsQuery.getDeletedLabEqCrew(storeState);
+      expect(result).toBe('CREWID1');
     });
   })
 });

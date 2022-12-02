@@ -29,17 +29,14 @@ export interface LabEqDbsState {
   updatedTrade: LabEqTradeDto;
   updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
   deletedTradeId?: string;
-
-
   /** CREW */
   crewList: LabEqCrewDto[]; 
   crewLoaded: boolean;
   errorOnCrewLoad?: any;
-  selectedCrewId: string;
   createdCrew?: LabEqCrewDto;
   createdCrewId?: string | number;
   updatedCrew?: LabEqCrewDto;
-  updatedCrewError?: { LabEqDb: LabEqCrewDto, error: string };
+  updatedCrewError?: { LabEqCrew: LabEqCrewDto, error: string };
   deletedCrewId?: string;
 }
 
@@ -78,7 +75,6 @@ export const initialLabEqDbState: LabEqDbsState = {
   crewList: [], 
   crewLoaded: false,
   errorOnCrewLoad: undefined,
-  selectedCrewId: undefined,
   createdCrew: undefined,
   createdCrewId: undefined,
   updatedCrew: undefined,
@@ -190,7 +186,7 @@ const labEqDbReducer = createReducer(
     ...state,
     crewList: [],
     errorOnCrewLoad: action.error,
-    crewLoaded: true,
+    crewLoaded: false,
   })),
 
   on(LabEqActions.LabEqCrewCreated, (state: LabEqDbsState, action) => ({

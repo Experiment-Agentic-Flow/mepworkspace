@@ -168,7 +168,7 @@ export class LabEqDbsEffects {
           return LabEqActions.LabEqCrewCreated({ payload: data });
         }),
         catchError((error) => {
-          return of(LabEqActions.LabEqCrewLoadError(error));
+          return of(LabEqActions.LabEqCrewCreateError(error));
         })
       );
     })

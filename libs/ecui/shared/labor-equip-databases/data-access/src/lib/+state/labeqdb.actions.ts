@@ -71,6 +71,7 @@ export enum LabEqDbsActionTypes {
 
   CreateLabEqCrew = '[LabEqCrew] LabEqCrew Create',
   LabEqCrewCreated = "[LabEqCrew] LabEqCrew Created",
+  LabEqCrewCreatError = "[LabEqCrew] LabEqCrew Create Error",
 
   LabEqCrewUpdated = "[LabEqCrew] LabEqCrew Updated",
   LabEqCrewUpdate = "[LabEqCrew] LabEqCrew Update",
@@ -126,9 +127,10 @@ export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded,
 /** Create LabEqCrew */
 export const CreateLabEqCrew = createAction(LabEqDbsActionTypes.CreateLabEqCrew, props<{ payload: LabEqCrewDto }>());
 export const LabEqCrewCreated = createAction(LabEqDbsActionTypes.LabEqCrewCreated, props<{ payload: LabEqCrewDto }>());
+export const LabEqCrewCreateError  = createAction(LabEqDbsActionTypes.LabEqCrewCreatError , props<{ payload: LabEqCrewDto, error: any }>());
 
 /** Update LabEqCrew */
-export const LabEqCrewUpdate  = createAction(LabEqDbsActionTypes.LabEqCrewUpdate , props<{ payload: LabEqCrewDto, patch: JsonPatch }>());
+export const LabEqCrewUpdate  = createAction(LabEqDbsActionTypes.LabEqCrewUpdate , props<{ payload: LabEqCrewDto }>());
 export const LabEqCrewUpdated  = createAction(LabEqDbsActionTypes.LabEqCrewUpdated , props<{ payload: LabEqCrewDto }>());
 export const LabEqCrewUpdateError  = createAction(LabEqDbsActionTypes.LabEqCrewUpdateError , props<{ payload: LabEqCrewDto, error: any }>());
 
