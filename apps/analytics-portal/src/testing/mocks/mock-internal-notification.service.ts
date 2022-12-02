@@ -8,8 +8,8 @@ import { Observable, of } from 'rxjs';
 export class MockInternalNotificationService {
   constructor() {}
 
-  public sendRequestPremium(pageName: string): Observable<any> {
-    return of({});
+  public sendRequestPremium(pageName: string): Observable<string> {
+    return of('');
   }
 
   public showRequestPremiumSuccess(){}

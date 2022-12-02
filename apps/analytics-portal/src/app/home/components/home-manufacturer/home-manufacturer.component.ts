@@ -143,7 +143,6 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public sendMarketingEmail(){
-    this.internalNotificationService.showRequestPremiumSuccess();
     this.subscriptions.push(this.internalNotificationService.sendRequestPremium('dashboard').subscribe(() => {
     },
     (error) => {

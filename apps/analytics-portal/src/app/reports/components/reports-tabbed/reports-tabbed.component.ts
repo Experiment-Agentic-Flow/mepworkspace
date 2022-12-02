@@ -547,7 +547,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public sendMarketingEmail(tabName: string){
-    this.internalNotificationService.showRequestPremiumSuccess();
     this.subscriptions.push(this.internalNotificationService.sendRequestPremium(tabName).subscribe(() => {
     },
     (error) => {
