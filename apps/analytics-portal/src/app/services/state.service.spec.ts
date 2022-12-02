@@ -20,6 +20,7 @@ import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-
 import { MockProvider } from 'ng-mocks';
 import { CustomerService } from './customer.service';
 import { MockModalService } from '../../testing/mocks/mock-modal.service';
+import { environment } from '../../environments/environment';
 
 describe('StateService', () => {
   class MockNotificationService { }
@@ -502,6 +503,26 @@ describe('StateService', () => {
     user.customerId = 999;
     service.setCurrentUser(user);
     expect(service.effectiveChildCustomerId).toEqual('999');
+  });
+
+  it('should return the reports route if a manufacturer user is non-premium', () => {
+    const user = new UserViewModel();
+    user.customerId = 999;
+    user.customerIsPremium = false;
+    spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
+    service.setCurrentUser(user);
+    const url = service.getDefaultRouterPath();
+    expect(url).toEqual(environment.defaultRouterPath);
+  });
+
+  it('should return the home route if a manufacturer user is premium', () => {
+    const user = new UserViewModel();
+    user.customerId = 999;
+    user.customerIsPremium = true;
+    spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
+    service.setCurrentUser(user);
+    const url = service.getDefaultRouterPath();
+    expect(url).toEqual('/home');
   });
 
 });

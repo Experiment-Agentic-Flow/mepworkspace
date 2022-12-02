@@ -609,9 +609,10 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
         this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription'),
       ];
 
-      data.confirmText = this.translation.translate('delete');
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText),
+        keywordToType: keywordToType
       });
 
       data.cancelText = this.translation.translate('cancel');

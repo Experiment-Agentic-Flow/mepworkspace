@@ -32,13 +32,13 @@
   "moreButtonTooltip": "nl - More Options",
   "somethingWentWrong": "nl - Something Went Wrong",
   "importButton": "nl - Import",
-  "add": "nl - ADD",
+  "add": "nl - Add",
   "addButton": "nl - Add",
   "subtractButton": "nl - Subtract",
   "takeoff2DButton": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
-  "apply": "nl - APPLY",
+  "apply": "nl - Apply",
   "selectAll":"nl - Select All",
   "clearAll":"nl - Clear All",
   "nextButton": "nl - Next",
@@ -52,9 +52,9 @@
   "deleteButton": "nl - Delete",
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
-  "browse": "nl - Browse",
-  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
-  "emptyStateNoRowsTitle": "nl - No rows to Display",
+  "chooseFile": "nl - Browse...",
+  "enterFieldDisplayNamePlaceholder": "nl - Enter {{fieldDisplayName}}",
+  "emptyStateNoRowsTitle": "nl - No rows to display",
   "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
   "app": {
     "signOutButton": "Afmelden",
@@ -78,7 +78,6 @@
     "moveDown": "nl - Move Down"
   },
   "importOptions": {
-    "chooseFile": "nl - Browse",
     "importFileName": "nl - Import File Name",
     "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
     "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
@@ -97,18 +96,29 @@
     "timeOverQuantity": "nl - Time/Quantity",
     "quantityOverTime": "nl - Quantity/Time"
   },
+  "costItems": {
+    "placeHolders": {
+      "labEqCrew": "nl - Choose",
+      "labEqPiece": "nl - Choose"
+    }
+  },
   "wbs": {
     "title": "WBS-systeemniveautabel",
-    "title-est": "nl - Estimate Wbs Table",
+    "title-est": "nl - Estimate WBS Table",
     "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
     "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",    
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
+    "addLevel1WbsItemButtonToolTip": "nl - Add a [[levelName]] WBS Item",
+    "addWbsItemButtonToolTip": "nl - Add a WBS Item",
+    "addChildWbsItemButtonToolTip": "nl - Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
       "deleteConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "deleteAndChildrenConfirmationTitle": "nl - Confirm delete of WBS Item and its children",
+      "deleteAndChildrenConfirmationDescription": "nl - Deleting the selected WBS Item will also result in the deletion of all its children (and their children and so on).  This operation cannot be undone.",
       "cantDeleteTitle": "WBS-hiërarchie kan niet worden verwijderd",
       "cantDeleteDescription": "Naar de geselecteerde WBS-hiërarchie (en/of onderliggende hiërarchieniveaus) wordt momenteel door een kostenbibliotheek verwezen en die kan niet worden verwijderd.",
       "deleteError": "Fout opgetreden bij verwijderen van WBS-item.",
@@ -127,17 +137,23 @@
     },
     "itemRowHeader": {
       "code": "Code",
-      "description": "Beschrijving",
+      "name": "Beschrijving",
       "unit": "nl - Unit",
       "keyQuantityType": "nl - Key Quantity Type",
       "codePlaceholder": "Code opgeven",
-      "descriptionPlaceholder": "Beschrijving toevoegen",
+      "namePlaceholder": "Beschrijving toevoegen",
       "unitPlaceholder": "nl - Optional Unit",
       "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",
       "addSuccess": "WBS-object is toegevoegd.",
-      "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
+      "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after WBS Item deletion.",
       "level": "NIVEAU"
     },
+    "importFieldDisplayNames": {
+      "code": "nl - {{hierarchyAndLevelName}} Code",
+      "name": "nl - {{hierarchyAndLevelName}} Description",
+      "unit": "nl - {{hierarchyAndLevelName}} Unit",
+      "keyQuantityType": "nl - {{hierarchyAndLevelName}} Key Quantity Type"
+    },    
     "setting": {
       "namePlaceholder": "Voer een naam in",
       "title": "nl - WBS Table Status",
@@ -201,7 +217,8 @@
         "modalPopup": {
           "deleteConfirmationTitle": "Kostenbibliotheek verwijderen bevestigen",
           "deleteConfirmationDescription": "Als u de geselecteerde kostenbibliotheek verwijdert, worden alle items en verzamelingen (en bijbehorende gegevens) permanent verwijderd. Deze bewerking kan niet ongedaan worden gemaakt.",
-          "deleteText": "Typ \"{{value}}\" om te bevestigen "
+          "deleteText": "Typ \"{{keywordToType}}\" om te bevestigen",
+          "keywordToType": "wis"
         },
         "snackBar": {
           "successfullyDeleted": "Kostenbibliotheek is verwijderd",
@@ -217,7 +234,7 @@
       "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
-        "keyQuantityTable": "nl - Key Quantity Type Table",
+        "keyQuantityTypeTable": "nl - Key Quantity Type Table",
         "wbsTable": "Werkverdelingsstructuren (WBS)",
         "unitsTable": "Eenhedentabel",
         "costTypes": "Kostentypen",
@@ -233,7 +250,8 @@
         "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
         "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
         "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
-        "deleteText": "Typ \"{{value}}\" om te bevestigen",
+        "deleteText": "Typ \"{{keywordToType}}\" om te bevestigen",
+        "keywordToType": "wis",
         "cantDeleteDefaultWbsTypeTitle": "Kan standaard WBS niet verwijderen",
         "cantDeleteDefaultWbsTypeDescription": "De geselecteerde Work Breakdown Structure (WBS) -tabel op systeemniveau is een standaard WBS en kan niet worden verwijderd."
       },
@@ -256,6 +274,8 @@
     "addButton": "nl - Add",
     "addSuccess": "nl - Key Quantity Type successfully added.",
     "deleteSuccess": "nl - Key Quantity Type successfully deleted",
+    "emptyStateNoRowsTitle": "nl - No Key Quantity Types to display",
+    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
     "keyQuantityTypeNamePlaceHolder": "nl - Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "nl - Key Quantity Type",
@@ -283,7 +303,8 @@
       "CostCategoryCantChangeWarningParagraph": "Het wijzigen van de geselecteerde kostencategorie wordt niet ondersteund, omdat items in een of meer van uw kostenbibliotheken er momenteel naar verwijzen.",
       "CostTypeCantChangeWarningTitle": "Kostentype kan niet worden gewijzigd",
       "CostTypeCantChangeWarningParagraph": "Het wijzigen van het geselecteerde kostentype wordt niet ondersteund, omdat items in een of meer van uw kostenbibliotheken er momenteel naar verwijzen.",
-      "deleteText": "Typ \"{{value}}\" om te bevestigen "
+      "deleteText": "Typ \"{{keywordToType}}\" om te bevestigen",
+      "keywordToType": "wis"
     },
     "costCategoryTemplate": {
       "labor": "Arbeid",
@@ -357,8 +378,8 @@
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
     "duplicateSuccess": "nl - Formula successfully duplicated",
-    "formulaPlaceHolder": "nl - Enter an expression or procedure",
-    "namePlaceHolder": "nl - Enter a formula name",
+    "formulaPlaceHolder": "nl - Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
+    "namePlaceHolder": "nl - Enter a Formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
     "formulasTableHeader": {
       "code": "nl - Code",
@@ -405,13 +426,14 @@
     "charNotAllowedUnit": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -./^*&apos;&quot;@#$%&amp;[] bevatten",
     "nameAlreadyExists": "Deze naam wordt al gebruikt door een andere {{assetType}}",
     "nameAlreadyExists2": "Deze naam wordt al gebruikt",
+    "codeAlreadyExists2": "nl - This code is already in use",
     "fieldIsRequired": "Dit veld is vereist",
     "chipNameCannotBeBlank": "Naam mag niet blanco zijn",
     "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
     "costTypeAlreadyExists": "Dubbele namen van kostentypen niet toegestaan",
     "wbsItemCodeAlreadyExists": "Dubbele codes niet toegestaan",
-    "wbsItemDescriptionAlreadyExists": "Dubbele beschrijvingen niet toegestaan",
-    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Ofwel code of beschrijving is vereist",
+    "wbsItemNameAlreadyExists": "Dubbele beschrijvingen niet toegestaan",
+    "eitherWbsItemCodeOrItemNameIsRequried": "Ofwel code of beschrijving is vereist",
     "chipNameMaxLength": "Naam mag niet meer dan {{maxLength}} tekens lang zijn",
     "costLibraryAlreadyExists": "Dubbele namen van kostenbibliotheken niet toegestaan",
     "itemCodeAlreadyExists": "Dubbele itemcodes niet toegestaan",
@@ -464,7 +486,7 @@
     "addButtonTitleWbs": "+ WBS toevoegen",
     "panelTitleCc": "KOSTENPLAATSEN",
     "addButtonTitleCc": "+ Kostenplaats toevoegen",
-    "filterItemCode": "nl - Item code",
+    "filterItemCode": "nl - Item Code",
     "filterCostType": "Kostentype",
     "memoPlaceholder": "nl - Optional",
     "find": "nl - Find",
@@ -541,7 +563,7 @@
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "addItemToAssembly": "nl - Add Item to Assembly",
+        "chooseItemForAssembly": "nl -Choose Item for Assembly",
         "normal": "nl - Normal",
         "pick": "nl - Pick",
         "item": "nl - Item",
@@ -553,18 +575,18 @@
         "countType": "nl - Count Type",
         "count": "nl - Count",
         "variableName": "nl - Variable Name",
-        "variableNamePlaceHolder": "nl - Enter a name",
+        "variableNamePlaceHolder": "nl - Enter a name (required)",
         "note": "nl - Note",
         "notePlaceHolder": "nl - Optional",
         "errorNotification": "nl - See below for error details "
       },
       "formulaHeader": {
-        "formula": "nl - Formula",
-        "formulaPlaceholder": "nl - Formula goes here...",
+        "definitionLabel": "nl - Formula Definition",
+        "definitionPlaceholder": "nl - Enter an expression or procedure. You can enter $ followed by a Variable row number to auto-fill variable names.",
         "unit": "nl - Unit",
         "unitSelect": "nl - Choose",
         "definitionErrorLabel": "nl - Error in Formula",
-        "definitionPlaceholder": "nl - Enter an expression or procedure. You can enter $ followed by a Variable row number to auto-fill variable names."
+        "formula" : "nl - Formula"
       },
       "assemblyEditVariable": "nl - Edit Formula Variable",
       "unitSettingsTab": "nl - Unit Settings",
@@ -669,9 +691,9 @@
       "itemDuplicated": "Item is gedupliceerd",
       "imageUpoaded": "nl - Image successfully added"
     },
-    "noItemsTitle": "nl - No Items To Display",
+    "noItemsTitle": "nl - No Items to display",
     "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
-    "noAssembliesTitle": "nl - No Assemblies To Display",
+    "noAssembliesTitle": "nl - No Assemblies to display",
     "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
@@ -701,7 +723,7 @@
     "filterByValues": "Filter op waarden",
     "selectAll": "Alles selecteren",
     "clear": "Wissen",
-    "okButton": "Ok",
+    "okButton": "OK",
     "cancelButton": "Annuleren",
     "filterByConditions": "Filter op voorwaarden"
   },
@@ -792,8 +814,8 @@
     "addItemFromBrowser": "nl - by adding from the Add Items browser",
     "addQuantity": "nl - by adding",
     "subtractQuantity": "nl - by subtracting",
-    "addQuantity2": "nl - by adding [[value]] from the Takeoff Calculator",
-    "subtractQuantity2": "nl - by subtracting [[value]] from the Takeoff Calculator",
+    "addQuantity2": "nl - by adding [[value]] with the Takeoff Calculator",
+    "subtractQuantity2": "nl - by subtracting [[value]] with the Takeoff Calculator",
     "undo": "nl - by undoing",
     "redo": "nl - by redoing",
     "editItem": "nl - by editing in the Item Explorer",
@@ -810,12 +832,12 @@
     "warningMessageLabel": "nl - Warning",
         "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item.  An auto-formula was loaded instead.",
+        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
         "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
-        "okButton": "nl - Ok",
+        "okButton": "OK",
         "Takeoff2D": "nl - 2D Takeoff",
         "pressToLink": "nl - Press to link",
         "linked": "nl - Linked",
@@ -890,7 +912,7 @@
         "create": "nl - Create",
         "emptyCard": {
           "noMembers1": "nl - Create Markup/Subtotal",
-          "noMembers2": "nl - Use the CREATE button at the top right of this card to start defining a new Markup/Sutotal.",
+          "noMembers2": "nl - Use the CREATE button at the top right of this card to start defining a new Markup/Subtotal.",
           "noDialogue": "nl - Details Panel",
           "placeholderForEmptyState": "nl - Detailed information and options related to your selection will be displayed here"
         },
@@ -1012,7 +1034,7 @@
       "printOption": {
         "title": "nl - Print Options",
         "showGridlines": "nl - Show gridlines on print:",
-        "okButton": "nl - Ok",
+        "okButton": "OK",
         "cancelButton": "nl - Cancel"
       },
       "alternate": {
@@ -1088,13 +1110,14 @@
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",
       "noProjects":"nl - No Projects to choose from",
-      "okButton": "nl - Ok",
+      "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
       "para1": "nl - Deleting {{estimateName}} will remove it permanently.",
-      "label": "nl - Type \"wis\" to confirm",
+      "label": "Typ \"{{keywordToType}}\" om te bevestigen",
+      "keywordToType": "wis",
       "success": "nl - Estimate successfully deleted"
     },
     "duplicateEstimate": {
@@ -1106,7 +1129,7 @@
       "includeTotalsPageItems": "nl - Duplicate Totals Page Items (Markups, etc.)",
       "nameLabel": "nl - Name this new Estimate",
       "namePlaceholder": "nl - Give your duplicated estimate a new name",
-      "okButton": "nl - OK",
+      "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
 
@@ -1136,10 +1159,10 @@
         "equipment": "nl - Equipment",
         "subcontractor": "nl - Subcontractor",
         "incompleteTakeoff": "nl - Incomplete Takeoff",
-        "unitPrices": "nl - Unit Costs"
+        "unitPrices": "nl - Unit Costs",
+        "other": "nl - Other"
       }
     },
-    "estimateGrid": {},
 
     "viewManager": {
       "twineViews": "nl - Default Views",
@@ -1161,6 +1184,11 @@
   },
 
   "fieldDisplayNames": {
+    "labEqRateTable": {
+      "totalRate": "nl - Totals - [[baseRateColumnName]]",
+      "baseRate": "nl - Base Rate [[index]]",
+      "userRate": "nl - User Rate [[index]]"
+    },    
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
     },
@@ -1191,6 +1219,7 @@
       "id": "nl - Id",
       "type": "nl - Type",
       "name": "nl - Name",
+      "value": "nl - Value",
       "tag": "nl - Tag",
       "active": "nl - Active",
       "calcType": "nl - Calculation Type",
@@ -1204,9 +1233,14 @@
       "order": "nl - Order",
       "isDeleted": "nl - Is Deleted"
     },
+    "estimate": {
+      "name": "nl - Name",
+      "info_projectSize": "nl - Project Size",
+      "info_projectUnit": "nl - Project Unit"
+    },    
     "estimateItem": {
       "id": "nl - Id",
-      "parentId": "nl - Parent Id",
+      "parentItemId": "nl - Parent Id",
       "formulaId": "nl - Formula Id",
       "formulaName": "nl - Formula Name",
       "assemblyHeaderId": "nl - Assembly Header Id",
@@ -1413,7 +1447,8 @@
     "deleteProject": {
       "title": "nl - Confirm Delete Project",
       "para1": "nl - Deleting {{projectName}} will remove it permanently.",
-      "label": "nl - Type \"wis\" to confirm",
+      "label": "Typ \"{{keywordToType}}\" om te bevestigen",
+      "keywordToType": "wis",
       "success": "nl - Project successfully deleted"
     },
     "projectMember": {
@@ -1429,8 +1464,8 @@
       "menuRemove": "nl - Remove From Project",
       "removeTitle": "nl - Remove User From Project",
       "removePara": "nl - Are you sure you want to remove the user from the project?",
-      "removeLabel": "nl - Type \"remove\" to confirm",
-      "removeText": "nl - Remove"
+      "removeLabel": "Typ \"{{keywordToType}}\" om te bevestigen",
+      "keywordToType": "nl - remove"
     },
     "admin": {
       "title": "nl - Project Administration",
@@ -1530,7 +1565,7 @@
       "spreadsheetRowCell.ClipboardCopy.Row": "nl - Copy Row",
       "spreadsheetRowCell.ClipboardCopy.Rows": "nl - Copy Rows",
       "spreadsheetRowCell.ClipboardCopy.Cell": "nl - Copy Cell",
-      "spreadsheetRowCell.ClipboardCopy.Cells": "nl - Copy Cell",
+      "spreadsheetRowCell.ClipboardCopy.Cells": "nl - Copy Cells",
       "spreadsheetRowCell.ClipboardPaste": "nl - Paste",
       "spreadsheetRowCell.ClipboardPaste.Row": "nl - Paste Row",
       "spreadsheetRowCell.ClipboardPaste.Rows": "nl - Paste Rows",
@@ -1549,21 +1584,27 @@
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
+      "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
-      "find.Find": "nl - Find",
+      "find.ToggleFind": "nl - Find",
       "find.FindPrevious": "nl - Find Previous",
       "find.FindNext": "nl - Find Next",
-      "find.FindMatchCase": "nl - Match Case",
-      "find.FindMatchWholeWord": "nl - Match Whole Word"
+      "find.MatchCase": "nl - Match Case",
+      "find.MatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
-      "estimate.addEstimateItems": "nl - Add Items or Assemblies to Estimate",
-      "estimate.manageTotalsPageItems": "nl - Manage Totals Page Items"
+      "estimate.AddEstimateItems": "nl - Add Items or Assemblies to Estimate",
+      "estimate.ManageTotalsPageItems": "nl - Manage Totals Page Items"
     },
     "placeholders": {
       "find.FindTextInput": "nl - Find"
+    },
+    "snackbars": {
+      "find.notFound": "nl - Nothing was found that matched the Find criteria",
+      "find.wrapAround": "nl - Wrapped around while Finding"
     }
+
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1572,7 +1613,7 @@
       "formatShortDate": "nl - Short Date",
       "formatMediumDate": "nl - Medium Date",
       "formatLongDate": "nl - Long Date",
-      "formatFulllDate": "nl - Full Date",
+      "formatFullDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
 
       "formatShortTime": "nl - Short Time",
@@ -1593,7 +1634,7 @@
       "numberVariable": "nl - Number with variable-width decimal places",
       "numberFixedCurrency": "nl - Currency with fixed-width decimal places",
       "numberAllDecimals": "nl - All",
-      "booleanFalseOrTrueText": "nl - \"True\" and \"False\"",
+      "booleanTrueAndFalse": "nl - \"True\" and \"False\"",
       "booleanYesAndNo": "nl - \"Yes\" and \"No\"",
       "booleanXAndBlank": "nl - \"X\" and \" \"",
       "boolean1And0": "nl - \"1\" and \"0\"",
@@ -1905,7 +1946,7 @@
     "addCustomRateColumnButton": "nl - Add Custom Rate",
     "enterNamePlaceholder": "nl - Enter a Rate Table name",       
     "rateTableNameLabel": "nl - Rate Table Name",
-    "baseRateNameLabel":  "Base Rate Name",
+    "baseRateNameLabel":  "nl - Base Rate Name",
     "allTrades": "nl - All Trades",
     "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
