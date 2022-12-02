@@ -7,6 +7,7 @@ import { LoadLabEqDbs, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, DuplicateLab
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import * as LabEqActions from './labeqdb.actions';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -24,6 +25,15 @@ export class LabEqDbsFacade {
   restoredLabEqDbId$ = this.store.pipe(select(LabEqDbsQuery.getRestoredLabEqDbId));
   restoredLabEqDb$ = this.store.pipe(select(LabEqDbsQuery.getRestoredLabEqDb));
   deletedLabEqDb$ = this.store.pipe(select(LabEqDbsQuery.getDeletedLabEqDb));
+  //Trades
+  tradesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getTradesLoaded));
+  allTrades$ = this.store.pipe(select(LabEqDbsQuery.getAllTrades));
+  tradesError$ = this.store.pipe(select(LabEqDbsQuery.getTradesError));
+  getCreatedTrade$ = this.store.pipe(select(LabEqDbsQuery.getCreatedTrade));
+  createdTradeId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedTradeId));
+  getUpdatedTrade$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedTrade));
+  updateTradeError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateTradeError));
+  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
@@ -46,6 +56,22 @@ export class LabEqDbsFacade {
 
   deleteLabEqDb(id: string) {
     this.store.dispatch(LabEqActions.LabEqDbDelete({ id }))
+  }
+
+  //Trades
+  loadAllTrades(databaseId: string){
+    this.store.dispatch(LabEqActions.LoadTrades({payload: databaseId}));
+  }
+  createTrade(Trade: LabEqTradeDto){
+    this.store.dispatch(LabEqActions.CreateTrade({payload:Trade}));
+  }
+
+  updateTrade(dto: LabEqTradeDto) {
+    this.store.dispatch(LabEqActions.TradeUpdate({ payload: dto }));
+  }
+
+  deleteTrade(id: string) {
+    this.store.dispatch(LabEqActions.TradeDelete({ id }))
   }
 
   duplicateLabEqDb(id: string) {

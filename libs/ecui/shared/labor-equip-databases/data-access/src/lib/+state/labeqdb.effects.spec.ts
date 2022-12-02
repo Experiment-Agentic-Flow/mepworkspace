@@ -14,6 +14,8 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import * as LabEqActions from './labeqdb.actions';
 import { DatabaseService } from '../services/databases.service';
+import { LabEqTradeService } from '../services/labeqtrade.service';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 describe(LabEqDbsEffects.name, () => {
   let actions: Observable<any>;
@@ -27,13 +29,19 @@ describe(LabEqDbsEffects.name, () => {
       updateRateTableDb() { },
       deleteRateTableDb() { }
     };
-
+    const tradeServiceStub: LabEqTradeService = <any>{
+      getDbTrades() { },
+      createTrade() { },
+      updateTrade() { },
+      deleteTrade() { }
+    };
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LabEqDbsEffects,
         provideMockActions(() => actions),
         { provide: DatabaseService, useFactory: () => databaseServiceStub },
+        { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
@@ -139,4 +147,107 @@ describe(LabEqDbsEffects.name, () => {
     });
 
   });
+
+  describe('loadTrades$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      spyOn(serviceStub, 'getDbTrades').and.returnValue(of([]) as any);
+      actions = hot('-a-|', { a: LabEqActions.LoadTrades({payload:'DBID'}) });
+      expect(effects.loadTrades$).toBeObservable(hot('-a-|', { a: LabEqActions.TradesLoaded({ payload: [] }) }));
+    });
+
+    it('should emit an error action when there has been error retrieving trade', () => {
+      actions = hot('a', { a: LabEqActions.LoadTrades({payload:'DBID'}) });
+
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      spyOn(serviceStub, 'getDbTrades').and.returnValue(throwError('test-error'));
+
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+
+      subject.loadTrades$.subscribe((result) => expect(result.type).toEqual(LabEqActions.TradesLoadError.type));
+    });
+  });
+
+  describe('createTrade$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      const LabEqTrade = new LabEqTradeDto();
+      spyOn(serviceStub, 'createTrade').and.returnValue(of(LabEqTrade));
+
+      actions = hot('-a-|', { a: LabEqActions.CreateTrade({ payload: LabEqTrade }) });
+      expect(effects.createTrade$).toBeObservable(hot('-a-|', { a: LabEqActions.TradeCreated({ payload: LabEqTrade }) }));
+    });
+
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      const LabEqTrade = new LabEqTradeDto();
+      spyOn(serviceStub, 'createTrade').and.returnValue(throwError('test-error'));
+
+      actions = hot('-a-|', { a: LabEqActions.CreateTrade({ payload: LabEqTrade }) });
+      effects.createTrade$.subscribe((result) => expect(result.type).toEqual(LabEqActions.TradeCreateError.type));;
+    });
+  });
+
+  describe('updateTrade$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      const LabEqTrade = new LabEqTradeDto();
+      spyOn(serviceStub, 'updateTrade').and.returnValue(of(LabEqTrade));
+
+      actions = hot('-a-|', { a: LabEqActions.TradeUpdate({ payload: LabEqTrade }) });
+      expect(effects.updateTrade$).toBeObservable(hot('-a-|', { a: LabEqActions.TradeUpdated({ payload: LabEqTrade }) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const LabEqTrade = new LabEqTradeDto();
+      actions = hot('a', { a: LabEqActions.TradeUpdate({ payload: LabEqTrade }) });
+
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      spyOn(serviceStub, 'updateTrade').and.returnValue(throwError('test-error'));
+
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+
+      subject.updateTrade$.subscribe((result) => expect(result.type).toEqual(LabEqActions.TradeUpdateError.type));
+    });
+  });
+
+  describe('deleteTrade$', () => {
+    it('should work', () => {
+      actions = hot('a', { a: LabEqActions.TradeDelete({ id: 'TradeId' }) });
+
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      const serviceStubSpy = spyOn(serviceStub, 'deleteTrade').and.returnValue(cold('a|', {}));
+
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteTrade$.subscribe();
+      getTestScheduler().flush();
+
+      expect(serviceStubSpy).toHaveBeenCalledWith('TradeId');
+
+    });
+
+    it('should emit a TradeDeleted action on success', () => {
+      actions = hot('a', { a: LabEqActions.TradeDelete({ id: 'TradeId' }) });
+
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      spyOn(serviceStub, 'deleteTrade').and.returnValue(cold('a|', {}));
+
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      expect(subject.deleteTrade$).toBeObservable(hot('a', { a: LabEqActions.TradeDeleted({ id: 'TradeId' }) }));
+    });
+
+    it('should emit a TradeDeleteError action on failure', () => {
+      actions = hot('a', { a: LabEqActions.TradeDelete({ id: 'trade-id' }) });
+
+      const serviceStub = TestBed.inject(LabEqTradeService);
+      spyOn(serviceStub, 'deleteTrade').and.returnValue(throwError('test-error'));
+
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+
+      subject.deleteTrade$.subscribe((result) => expect(result.type).toEqual(LabEqActions.TradeDeleteError.type));
+    });
+
+  });
+
 });
