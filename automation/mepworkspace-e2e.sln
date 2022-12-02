@@ -33,6 +33,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "spud-e2e", "apps\spud-e2e\s
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "sxui-e2e", "apps\sxui-e2e\sxui-e2e\sxui-e2e.csproj", "{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "analyticsPortal-e2e", "apps\analyticsPortal-e2e\analyticsPortal-e2e\analyticsPortal-e2e.csproj", "{098FE88A-F93E-4D6E-98F0-751CFA465C7E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -91,6 +93,10 @@ Global
 		{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{098FE88A-F93E-4D6E-98F0-751CFA465C7E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{098FE88A-F93E-4D6E-98F0-751CFA465C7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{098FE88A-F93E-4D6E-98F0-751CFA465C7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{098FE88A-F93E-4D6E-98F0-751CFA465C7E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -109,6 +115,7 @@ Global
 		{35E35D0F-A803-4EB9-A7B3-060A7AB9F548} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
 		{4CAABF2F-9170-4DE6-AA3A-4E6CE0F9D9B3} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
 		{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
+		{098FE88A-F93E-4D6E-98F0-751CFA465C7E} = {8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {587BD97A-1278-4A80-8C4E-71D126C7852D}
