@@ -330,6 +330,7 @@ import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
+import { HcuiTakeoffSharedDataAccessModule } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -547,6 +548,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiTakeoffGraphicalDataAccessModule,
+    HcuiTakeoffSharedDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

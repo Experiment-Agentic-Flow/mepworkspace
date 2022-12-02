@@ -6,6 +6,5 @@ export const getSharedTakeoffState = createFeatureSelector<SharedTakeoffState>(S
 export const getIsTakeoffPanelOpen = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => state.isTakeoffPanelOpen);
 
 export const estimateTakeoffQuery = {
-  getSharedTakeoffState,
   getIsTakeoffPanelOpen
 };
