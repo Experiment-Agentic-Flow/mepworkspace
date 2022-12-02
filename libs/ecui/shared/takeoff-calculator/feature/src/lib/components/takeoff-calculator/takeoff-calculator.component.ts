@@ -93,29 +93,44 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   /*@Input()*/ formulaUnit: string;
 
   @Input("variablesList") set setvariablesList(variables: Variable[]) {
-    console.log("in setting variablesList this.takeoffCalculatorEstimateItem.canvasLinks ", this.takeoffCalculatorEstimateItem.canvasLinks);
     this.quantityResult.value = "";
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
       let takeoffVariable = new TakeoffVariable(variable);
 
-      Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
-        if (variable.name == key) {
-          let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
-          takeoffVariable.linked = canvasLink.annotationId != null;
-
-          if (this.selectedAnnotationGroup?.id === canvasLink.annotationId) {
-            let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
-            console.log('setvariablesList variableUnitTYpeName', variableUnitTypeName);
-            let annotationValue = this.getAnnotationValue(variableUnitTypeName);
-            console.log('setvariablesList annotationValue', annotationValue);
-            takeoffVariable.textInputLogic.setValueDirect(annotationValue);
-            console.log('setvariablesList takeoffVariable.textInputLogic.value', takeoffVariable.textInputLogic.value);
-          }
-        } 
-      });
+      this.prepareVariableLinkValue(variable, takeoffVariable);
       this.variablesList.push(takeoffVariable);
+    });
+  }
+
+  private prepareVariableLinkValue(variable: Variable, takeoffVariable: TakeoffVariable) {
+    Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
+      if (variable.name == key) {
+        let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
+
+        takeoffVariable.linked = canvasLink.annotationId != null;
+
+        if (this.selectedAnnotationGroup) {
+          if (this.selectedAnnotationGroup.id === canvasLink.annotationId) {
+            let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
+            let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+            takeoffVariable.textInputLogic.setValueDirect(annotationValue);
+          } else {
+            takeoffVariable.linked = false;
+            takeoffVariable.textInputLogic.setValueDirect('');
+            this.takeoffCalculatorValues.forEach((value) => {
+              if (value.name == takeoffVariable.variable.name) {
+                value.value = 0;
+              }
+            });
+          }
+        }
+
+        if (!this.quantityResult.hasValue) {
+          this.onChangeVariableValue(takeoffVariable);
+        }
+      }
     });
   }
 
@@ -149,10 +164,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   @Input("estimateItem") set setEstimateItem(estimateItem: EstimateItem) {
-    console.log('TC set estimateItem', estimateItem);
     this.takeoffCalculatorState.clear();
     this.takeoffCalculatorEstimateItem = estimateItem;
     this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+  }
+
+  @Input("selectedAnnotationGroup") set setSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    this.selectedAnnotationGroup = selectedAnnotationGroup;
+    this.setvariablesList = this.takeoffCalculatorState.variablesList;
   }
 
   isTakeoffCalcValueChanged = false;
@@ -234,10 +253,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       this.annotationCount = count;
     });
 
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
-      this.selectedAnnotationGroup = annotationGroup;
-    });
-
     this.annotationsFacade.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
     });
@@ -248,10 +263,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           (annotationGroup) => annotationGroup.id === annotationsSaved.annotationGroupIds[0]
         );
       }
-
-      // if (this.variablesList) {
-      //   this.updateLinkedVariableValues(annotationsSaved.annotationGroupIds[0]);
-      // }
     });
 
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
@@ -656,25 +667,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         let annotationValue = this.getAnnotationValue(variableUnitTypeName);
 
         if (annotationValue) {
-          variable.textInputLogic.setValueDirect(annotationValue);
-
           if(variable.textInputLogic.hasError) {
             return;
           }
-
-          variable.linked = true;
           variable.annotationId = this.selectedAnnotationGroup.id;
           variable.drawingId = this.selectedAnnotationGroup.drawingId;
           this.annotationsFacade.linkAnnotationGroup(
             this.selectedAnnotationGroup.id,
             this.takeoffCalculatorEstimateItem.id
           );
-          // this.selectedAnnotationGroup.estimateLineItemId = this.takeoffCalculatorEstimateItem.id;
-          // this.annotationsFacade.updateAnnotationGroup(this.selectedAnnotationGroup);
-
-          // to calculate quantity result
-          this.onChangeVariableValue(variable);
-
           if (this.itemPickerVisible) {
             this.onVariableLink.emit();
           }
@@ -683,16 +684,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           return;
         }
       } else {
-        variable.linked = false;
-        variable.textInputLogic.setValueDirect('');
         variable.annotationId = null;
         variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
-        this.takeoffCalculatorValues.forEach((value) => {
-          if (value.name == variable.variable.name) {
-            value.value = 0;
-          }
-        });
         this.doCheckUnlinkedVariables();
       }
 
