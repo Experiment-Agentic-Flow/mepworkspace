@@ -124,7 +124,7 @@ describe('HomeManufacturerComponent', () => {
   it('should call requestPremium in sendMarketingEmail', () => {
     const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
     component.sendMarketingEmail();
-    expect(spy).toHaveBeenCalledWith('dashboard');
+    expect(spy).toHaveBeenCalledWith('Dashboard');
   });
 
   it('should navigate to the error page if requestPremium fails', () => {

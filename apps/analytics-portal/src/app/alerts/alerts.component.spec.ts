@@ -165,7 +165,7 @@ describe('AlertsComponent', () => {
   it('should call requestPremium in sendMarketingEmail', () => {
     const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
     component.sendMarketingEmail();
-    expect(spy).toHaveBeenCalledWith('alerts');
+    expect(spy).toHaveBeenCalledWith('Alerts');
   });
 
   it('should navigate to the error page if requestPremium fails', () => {

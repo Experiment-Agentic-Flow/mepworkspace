@@ -10,6 +10,7 @@ import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
 import { InternalNotificationService } from '../../../services/internal-notification.service';
 import { ErrorService } from '../../../services/error.service';
+import { PortalPage } from '../../../models/portal-page';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -143,7 +144,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public sendMarketingEmail(){
-    this.subscriptions.push(this.internalNotificationService.sendRequestPremium('dashboard').subscribe(() => {
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPage.Dashboard).subscribe(() => {
     },
     (error) => {
       this.errorService.navigateToErrorPage('Error sending premium account request');
