@@ -106,16 +106,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   private prepareVariableLinkValue(variable: Variable, takeoffVariable: TakeoffVariable) {
     Object.keys(this.takeoffCalculatorEstimateItem.canvasLinks).forEach((key) => {
+      let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
+
       if (variable.name == key) {
         let canvasLink = this.takeoffCalculatorEstimateItem.canvasLinks[key];
         takeoffVariable.linked = canvasLink.annotationId != null;
 
         if (this.selectedAnnotationGroup) {
           if (this.selectedAnnotationGroup.id === canvasLink.annotationId) {
-            let variableUnitTypeName = this.getVariableUnitTypeName(takeoffVariable);
             let annotationValue = this.getAnnotationValue(variableUnitTypeName);
             takeoffVariable.textInputLogic.setValueDirect(annotationValue);
-          } else {
+          } else if (this.canLinkVariable) {
             takeoffVariable.linked = false;
             takeoffVariable.textInputLogic.setValueDirect('');
             this.takeoffCalculatorValues.forEach((value) => {
@@ -683,6 +684,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           return;
         }
       } else {
+        variable.linked = false;
         variable.annotationId = null;
         variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
