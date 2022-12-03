@@ -5,6 +5,7 @@ import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { EstimateItemsFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('GraphicalTakeoffStateService', () => {
   beforeEach(() => {
@@ -16,6 +17,7 @@ describe('GraphicalTakeoffStateService', () => {
       get selectedEstimateItem$() {
         return EMPTY;
       },
+      selectEstimateItem(estimateItem: EstimateItem) {},
     }
 
     TestBed.configureTestingModule({
@@ -44,7 +46,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
-    const estimateItem = { id: '1' } as any;
+    const estimateItem = { id: '1' } as EstimateItem;
     const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
     spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
@@ -53,5 +55,16 @@ describe('GraphicalTakeoffStateService', () => {
     service.selectedEstimateItem$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual({ id: '1' });
+  });
+
+  it('should select estimate item', () => {
+    const estimateItem = { id: '1' } as EstimateItem;
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+    service.selectEstimateItem(estimateItem);
+
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
   });
 });
