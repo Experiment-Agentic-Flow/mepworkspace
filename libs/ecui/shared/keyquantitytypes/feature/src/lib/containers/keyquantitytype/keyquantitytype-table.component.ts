@@ -57,7 +57,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       // if we need custom behavior
       this.tableGetRowInfo = new TableGetRowInfo();
       this.findState = new FindState(translation);
-      this.initializeFindState(this.findState)
+      this.initializeFindState(this.findState);
+      this.initializeEmptyState();
   }
 
   initializeFindState(findState: FindState) {
@@ -100,17 +101,12 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       // for some reason, Tim wants no row selected when we first open the page
       this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
       this.keyQuantityTypesLoaded = true;
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  setEmptyState(turnOn: boolean) {
-      if (turnOn) {
-          this.emptyStateData = new EmptyStateData();
-          this.emptyStateData.title = this.translate("noRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("noRowsText");
-      } else {
-          this.emptyStateData = undefined;
-      }
+  initializeEmptyState() {
+      this.emptyStateData = new EmptyStateData();
+      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
+      this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
   }
 
   ngOnDestroy(): void {
@@ -129,7 +125,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   languageChanged() {
       this.setBreadcrumbs();
       this.createColumnInfos(); 
-      this.loadMemberMoreMenuItems();   
+      this.loadMemberMoreMenuItems();  
+      this.initializeEmptyState();
   }
 
   loadMemberMoreMenuItems() {
@@ -173,8 +170,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
           index = this.allKeyQuantityTypes.length - 1;
 
       this.selectedKeyQuantityType = index >= 0 ? this.allKeyQuantityTypes[index] : undefined;
-
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   deleteFailed(item: KeyQuantityTypeRow, error: any) {
@@ -183,7 +178,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
-        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String),
+        // plus one maxlength so we can validate long names
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength+1),
         this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
         //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
       ];
@@ -196,17 +192,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       label: string,
       width: number,
       dataType: DataType,
-      format?: string,
-      valueToTextMap?: any,
-      displayAsIcon?: boolean
+      maxLength?: number
   ): SimpleColumnInfo {
       const align = dataType === DataType.Number ? "right" : "left";
-      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
+      const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
 
       columnInfo.label = label;
-      columnInfo.valueToTextMap = valueToTextMap;
-      columnInfo.displayAsIcon = displayAsIcon;
-      columnInfo.maxLengthOrValue = KeyQuantityTypeDto.constraints.name.maxLength;
+      columnInfo.maxLengthOrValue = maxLength;
       return columnInfo;
   }
 
@@ -224,8 +216,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
       this.selectedKeyQuantityType = newKeyQuantityType;
       this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));   
-      
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   validateFieldChange(row: KeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
@@ -251,22 +241,22 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   onTextEditChanged(event: { row: KeyQuantityTypeRow, fieldName: string, newValue: string }) {
-      const editKeyQuantityType = event.row;
+      const keyQuantityTypeRow = event.row;
       const fieldName = event.fieldName;
-      const oldValue = editKeyQuantityType.keyQuantityType[fieldName];
+      const oldValue = keyQuantityTypeRow.keyQuantityType[fieldName];
       const newValue = event.newValue.trim();
 
-      editKeyQuantityType.keyQuantityType[fieldName] = newValue;
+      keyQuantityTypeRow.keyQuantityType[fieldName] = newValue;
       if (oldValue != newValue) {
-          if ( ! editKeyQuantityType.isNewItem) {
-              this.updateField(editKeyQuantityType.keyQuantityType, fieldName, newValue);
+          if ( ! keyQuantityTypeRow.isNewItem) {
+              this.updateFieldToService(keyQuantityTypeRow.keyQuantityType, fieldName, newValue);
           } else if (newValue) {
-              this.addRecord(editKeyQuantityType.keyQuantityType);
+              this.addRecordToService(keyQuantityTypeRow.keyQuantityType);
           }
       }
   }
 
-  updateField(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
+  updateFieldToService(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
     const patch = new JsonPatch();
     patch.replace(fieldName, newValue);
     this.keyQuantityTypeService.update(keyQuantityType.id, patch).subscribe(result => {
@@ -277,7 +267,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     });
   }
 
-  addRecord(keyQuantityType: KeyQuantityType) {
+  addRecordToService(keyQuantityType: KeyQuantityType) {
     this.keyQuantityTypeService.add(keyQuantityType).subscribe(result => {
       if (result) {
         this.selectedKeyQuantityType.isNewItem = false;

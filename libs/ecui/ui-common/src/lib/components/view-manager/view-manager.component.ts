@@ -24,6 +24,8 @@ import { SearchComponent } from 'libs/ecui/ui-common/src/lib/components/search/s
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { StateService } from '../../application-services/state.service';
+import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 
 export class ViewSection {
   viewType: ViewInfoType;
@@ -106,6 +108,8 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   takeoffItem: any;
   totalsPageItem: any;
+  pinnedViewsList: any;
+  pinnedViewData = [];
   viewSections: ViewSection[] = [];
   private showingSubMenu = false;
   // Search
@@ -115,6 +119,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   };
 
   isSearching = false;
+  userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
   private _selectedSourceItem: any;
   private _selectedItem: ViewItem;
@@ -135,7 +140,10 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   private unsubscribe = new Subject<void>();
 
-  constructor(private translation: TranslocoService/*, private featureFacade: FeatureFacade*/) {
+  constructor(
+    private translation: TranslocoService,
+    private stateService: StateService /*, private featureFacade: FeatureFacade*/
+  ) {
     super();
 
     // this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe(flag => {
@@ -159,7 +167,28 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   ngOnInit() {
+    this.stateService.userSettings$.subscribe((userAppDataDto) => {
+      this.userAppData.loadFromDto(userAppDataDto);
+      this.updateVisibleSubItems();
+      this.loadPinnedView();
+    });
     this.initSubMenuItems();
+  }
+
+  loadPinnedView() {
+    this.pinnedViewData = [];
+    let pinnedViews = this.userAppData?.value?.settings?.Views?.PinnedViews;
+    if (pinnedViews) {
+      this.pinnedViewsList = pinnedViews;
+      if (this.items.length > 0 && this.pinnedViewsList.length > 0) {
+        this.pinnedViewsList.forEach(p => {
+          let pinnedView = this.items.firstOrDefault((it: ViewItem) => (it.text === p.name) && (it.viewInfoType === p.type));
+          if (pinnedView) {
+            this.pinnedViewData.push(pinnedView);
+          }
+        });
+      }
+    }
   }
 
   ngOnDestroy() {
@@ -192,6 +221,14 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
     menuItem = new DropdownItem(this.translateViewMenu(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
+    this.subMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.translateViewMenu('pin'));
+    menuItem.key = MoreKeys.Pin;
+    this.subMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.translateViewMenu('unPin'));
+    menuItem.key = MoreKeys.UnPin;
     this.subMenuItems.push(menuItem);
 
     this.updateVisibleSubItems();
@@ -297,6 +334,8 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     } else if (this._selectedValue) {
       this.findSelectedValue(this._selectedValue);
     }
+
+    this.loadPinnedView();
   }
 
   private findCreateViewSection(viewType: ViewInfoType, titleKey: string): ViewSection {
@@ -415,6 +454,31 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       this.findsubMenu(MoreKeys.Delete).visible =
         this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
+
+      let pinnedViews = this.userAppData?.value?.settings?.Views?.PinnedViews;
+      let isPinnedView;
+      if (pinnedViews) {
+        isPinnedView = pinnedViews.find((p) => p.name === this._selectedItem.text);
+      }
+      if (isPinnedView) {
+        this.findsubMenu(MoreKeys.UnPin).visible = true;
+        this.findsubMenu(MoreKeys.Pin).visible = false;
+      } else {
+        this.findsubMenu(MoreKeys.Pin).visible = true;
+        this.findsubMenu(MoreKeys.UnPin).visible = false;
+      }
+
+      if (this.showPinUnpin(this._selectedItem)) {
+        this.findsubMenu(MoreKeys.Pin).visible = false;
+        this.findsubMenu(MoreKeys.UnPin).visible = false;
+      }
+
+      if (this._selectedItem && this._selectedItem.viewInfoKey === ViewInfoKeys.ItemTotalsByWbs) {
+        this.findsubMenu(ViewInfoOperations.Default).visible =  false;
+     }
+     else {
+        this.findsubMenu(ViewInfoOperations.Default).visible =  true;
+     }
     }
   }
 
@@ -430,6 +494,13 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   private doToggleSubMenu() {
     $('#subMenu').toggle();
+  }
+
+  showPinUnpin(item: ViewItem) {
+    if((item?.viewInfoKey === ViewInfoKeys.Takeoff || item?.viewInfoKey === ViewInfoKeys.TotalsPage) && item.viewInfoType === ViewInfoType.TrimbleSupplied) {
+      return true;
+    }
+    return  false;
   }
 
   /* Required to close sub-menu when clicking its button then main

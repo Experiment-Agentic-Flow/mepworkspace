@@ -230,4 +230,17 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.offCssIcon).toEqual('ticons ticons-eye_visibility');
     });
   });
+
+  describe('download active drawing', () => {
+    it('should define COMMAND.downloadActiveDrawing', () => {
+      const canvasCommand = toolsProvider.downloadActiveDrawing;
+      expect(canvasCommand.id).toEqual('canvasDownloadActiveDrawing');
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing);
+      expect(canvasCommand.command).toEqual(COMMAND.downloadActiveDrawing);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing);
+      expect(canvasCommand.enabled).toEqual(true);
+      expect(canvasCommand.active).toEqual(false);
+      expect(canvasCommand.state).toEqual(false);
+    });
+  });
 });

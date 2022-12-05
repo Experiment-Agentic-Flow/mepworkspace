@@ -57,7 +57,7 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
   loadTranslations() {
     this.importText = this.translation.translate("importButton");
     this.cancelText = this.translation.translate("cancel");
-    this.chooseFileText = this.translation.translate("importOptions.chooseFile");
+    this.chooseFileText = this.translation.translate("chooseFile");
     this.importFileNameText = this.translation.translate("importOptions.importFileName");
     this.hasColumnHeadingsText = this.translation.translate("importOptions.importFileHasAColumnHeaderRow");
     this.instructions = this.translation.translate("importOptions.instructions");

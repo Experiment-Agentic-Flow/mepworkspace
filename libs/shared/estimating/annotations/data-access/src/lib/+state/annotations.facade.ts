@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -14,15 +16,14 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import { map } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
@@ -60,53 +61,40 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
-  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
-    map((detail) => {
-      const group = detail.group;
-      if (this.annotationObjectInfo.isMultiPageRun(group)) {
-        return detail.properties?.totalLength;
-      } else {
-        const groupType = group?.annotations[0].groupType;
-        if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
-          const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(group);
-          return parseFloat(countedLength.toFixed(2));
-        }
+
+  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((annotationGroup) => {
+      const groupType = annotationGroup?.annotations[0].groupType;
+
+      if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
+        const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        return parseFloat(countedLength.toFixed(2));
       }
     })
   );
-  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
-    map((detail) => {
-      const group = detail.group;
-      if (this.annotationObjectInfo.isMultiPageRun(group)) {
-        return detail.properties?.countDetail;
-      } else {
-        if (this.annotationObjectInfo.isCountable(group?.annotations[0])) {
-          const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-          return {
-            counted: countedCount,
-            totalCount,
-          };
-        }
-      }
-    })
-  );
-  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
-    map((detail) => {
-      const group = detail.group;
-      if (this.annotationObjectInfo.isMultiPageRun(group)) {
+
+  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((annotationGroup) => {
+      if (this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0])) {
+        const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         return {
-          countedSegments: detail.properties?.segmentDetail.counted,
-          totalCount: detail.properties?.segmentDetail.totalCount,
+          counted: countedCount,
+          totalCount,
         };
-      } else {
-        if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-          const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
-          return { countedSegments, totalCount: totalSegments };
-        }
+      }
+    })
+  );
+
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+    map((annotationGroup) => {
+      if (annotationGroup?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+        const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        return { countedSegments, totalCount: totalSegments };
       }
       return { countedSegments: 0, totalCount: 0 };
     })
   );
+
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
@@ -118,15 +106,15 @@ export class AnnotationsFacade {
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
-  isMultiPageRunAnnotationSelected$ = this.store.select(annotationsQuery.getIsMultiPageRunAnnotationSelected);
   drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
-  selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
+  selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentDetails);
   isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
   isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
   showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
+  isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -257,10 +245,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  selectedAnnotationColorChanged(annotationProperty: string, color: string) {
-    this.store.dispatch(AnnotationActions.annotationColorChanged(annotationProperty, color));
-  }
-
   updateAnnotationProperties(annotationPropertiesToUpdate: AnnotationPropertiesToUpdate) {
     this.store.dispatch(AnnotationActions.updateAnnotationProperties(annotationPropertiesToUpdate));
   }
@@ -316,7 +300,7 @@ export class AnnotationsFacade {
   }
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix) {
-    this.store.dispatch(AnnotationActions.updateLinkedViewAnnotation(linkedViewAnnotationGroup,viewport));
+    this.store.dispatch(AnnotationActions.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport));
   }
 
   deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
@@ -352,5 +336,9 @@ export class AnnotationsFacade {
     } else {
       this.saveAnnotationGroups(annotationGroups);
     }
+  }
+
+  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
+    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
   }
 }

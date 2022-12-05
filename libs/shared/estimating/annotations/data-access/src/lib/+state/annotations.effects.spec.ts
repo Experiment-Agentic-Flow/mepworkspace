@@ -17,11 +17,13 @@ import {
   AnnotationPropertiesToUpdate,
   CrudOperation,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -35,6 +37,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
@@ -46,6 +49,7 @@ describe('AnnotationEffects', () => {
   let stateService: StateService;
   let toolsService: ToolsService;
   let logsFacade: LogsFacade;
+  let measurementReportService: MeasurementReportService;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -131,8 +135,13 @@ describe('AnnotationEffects', () => {
     }),
   };
 
+  const measurementReportServiceStub = {
+    getMeasurementReportData(estimateId: string, estimateName: string, drawingIds: string[]) {},
+  };
+
   beforeEach(() => {
     annotationsService = MockService(AnnotationsService);
+    measurementReportService = MockService(MeasurementReportService);
 
     logsFacade = MockService(LogsFacade);
     spyOnAllFunctions(logsFacade);
@@ -158,6 +167,7 @@ describe('AnnotationEffects', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingCompareService, useFactory: () => drawingCompareService },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: MeasurementReportService, useFactory: () => measurementReportServiceStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -2201,52 +2211,6 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('setSelectedAnnotation$', () => {
-    it('should dispatch loadMultiPageRunProperties action when an annotation is multipagerun', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{
-        id: 'group-id',
-        estimateId: 'estimate-id',
-        multiPageId: 'multi-page-id',
-      });
-      annotationFacade.isMultiPageRunAnnotationSelected$ = of(true);
-
-      actions$ = hot('a', { a: AnnotationsActions.setSelectedAnnotation('annotation-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.setSelectedAnnotation$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') })
-      );
-    });
-  });
-
-  describe('loadMultiPageRunAnnotationProperties$', () => {
-    it('should dispatch loadMultiPageRunPropertiesSuccess action on getMultiPageRunProperties success', () => {
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(of(<any>{}));
-
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesSuccess(<any>{}) })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch loadMultiPageRunPropertiesError action on getMultiPageRunProperties failure', () => {
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'getMultiPageRunProperties').and.returnValue(
-        throwError('Get MultiPageRunProperties error')
-      );
-
-      actions$ = hot('a', { a: AnnotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id') });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.loadMultiPageRunAnnotationProperties$).toBeObservable(
-        hot('a', { a: AnnotationsActions.loadMultiPageRunPropertiesError() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('setAnnotationsVisibilityByTakeoffId$', () => {
     it('should dispatch setAnnotationsVisibilityByTakeoffIdSuccess action on success', () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
@@ -2715,34 +2679,105 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationColorChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const annotationProperty = 'baseFill';
-      const color = 'test';
-      const selectedAnnotationIds = ['test-1', 'test-2'];
-      const mockCommand = {
-        command: 'updateObjectColor',
-        commandArgs: {
-          groupId: 'group-id',
-          color,
-          annotationProperty,
-          selectedAnnotationIds,
-        },
-        executeImmediately: true,
-      } as CanvasCommand;
+  describe('getMeasurementReportData$', () => {
+    it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
+      const estimateName = 'estimateName';
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
 
-      annotationFacade.selectedAnnotationGroup$ = of({ id: 'group-id' } as AnnotationGroup);
-      annotationFacade.selectedAnnotationIds$ = of(selectedAnnotationIds);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationColorChanged(annotationProperty, color) });
+      const fakeBlob = new Blob(['TestData'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+
+      jasmine.clock().mockDate(new Date('2022-01-01'));
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
+
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
+
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
+        of(<Blob>fakeBlob)
+      );
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.annotationColorChanged$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-        })
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
+      );
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(measurementReportRequestObject);
+    });
+
+    it('should display a successful toast message when service result is valid', () => {
+      const fakeBlob = new Blob(['TestData'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const estimateName = 'estimateName';
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+
+
+      jasmine.clock().mockDate(new Date('2022-01-01'));
+      const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
+
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'success');
+
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(of(<Blob>fakeBlob));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
+      );
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
+        'success'
+      );
+    });
+
+    it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName'),
+      });
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastService, 'error');
+
+      measurementReportService = TestBed.inject(MeasurementReportService);
+      const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
+        throwError('error')
+      );
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
+        hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
+      );
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(measurementReportRequestObject);
+      expect(toastSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(
+        translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
       );
     });
   });

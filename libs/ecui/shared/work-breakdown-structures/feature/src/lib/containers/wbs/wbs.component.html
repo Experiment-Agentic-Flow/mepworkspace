@@ -34,6 +34,7 @@
                     class="section-action"
                     [id]="'wbs-level-add'"
                     [disabled]="hasWbsError"
+                    [title]="addRowButtonTooltip"
                     [ngClass]="hasWbsError ? 'disableClickEvent' : 'enableClickEvent'"
                     charIcon="+"
                     [rightIcon]="false"
@@ -79,12 +80,12 @@
               </div>
               <div [ngClass]="nameCssColClass + ' pl-3'">
                 <div
-                  id="description"
+                  id="name"
                   class="column-header"
                   data-toggle="tooltip"
                   data-placement="top"
-                  title="{{ tl('itemRowHeader.description') }}"
-                  transloco="wbs.itemRowHeader.description"
+                  title="{{ tl('itemRowHeader.name') }}"
+                  transloco="wbs.itemRowHeader.name"
                 >
                 </div>
               </div>
@@ -134,9 +135,18 @@
             [showSettingsPanel]="showSettings"
             [keyQuantityTypes]="keyQuantityTypes"            
             [showKeyQuantityTypes]="showKeyQuantityTypes"
+            [units]="units"            
             [showUnits]="showUnits" 
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>
+          <ng-container *ngIf=" ! wbsRows || wbsRows.length === 0">
+            <twineworkspace-empty-state 
+              id="noitems"
+              [icon]="'empty-cl-item-asm.svg'"
+              [title]="'wbs.emptyStateNoRowsTitle' | transloco"
+              [innerHtml]="'wbs.emptyStateNoRowsText' | transloco">
+            </twineworkspace-empty-state>
+          </ng-container>          
         </div>
       </div>
       <div class="col-auto" style="margin-top: 22px">

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared-projects-desktop-ui/projects/model",
   "sourceRoot": "libs/shared-projects-desktop-ui/projects/model/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared-projects-desktop-ui/projects/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared-projects-desktop-ui/projects/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-projects-desktop-ui-projects-model"
-      ]
+      "outputs": ["testreports/shared-projects-desktop-ui-projects-model"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared-projects-desktop-ui",
-    "type:model"
-  ]
+  "tags": ["scope:shared-projects-desktop-ui", "type:model"]
 }

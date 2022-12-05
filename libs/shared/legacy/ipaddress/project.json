@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/legacy/ipaddress",
   "sourceRoot": "libs/shared/legacy/ipaddress/src",
   "prefix": "hcworkspace",
   "targets": {

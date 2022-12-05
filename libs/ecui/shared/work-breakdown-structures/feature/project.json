@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/work-breakdown-structures/feature",
   "sourceRoot": "libs/ecui/shared/work-breakdown-structures/feature/src",
   "prefix": "twineworkspace",
   "targets": {

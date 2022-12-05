@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
-  MultiPageRunProperties,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -13,7 +14,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -499,7 +500,7 @@ describe('AnnotationsFacade', () => {
   describe('annotationLength$', () => {
     it('should return undefined when no group is selected', (done) => {
       const group = undefined as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationLength$.subscribe((result) => {
@@ -508,71 +509,12 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    [].forEach((groupType) =>
-      it(`should return counted length with 2 decimals if group type is ${groupType}`, (done) => {
-        const group = {
-          annotations: [{ groupType }],
-        } as AnnotationGroup;
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.annotationLength$.subscribe((result) => {
-          expect(result).toBe(3);
-          done();
-        });
-      })
-    );
-
-    describe('multipage-run', () => {
-      [25, 5, null].forEach((length) =>
-        it(`should return counted length with ${length}`, (done) => {
-          (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-          const group = {
-            annotations: [{}],
-            multiPageId: 'some-id',
-          } as AnnotationGroup;
-
-          const mockProperties = {
-            totalLength: length,
-          } as MultiPageRunProperties;
-          fakeSelector(
-            annotationsQuery.getSelectedAnnotationGroupWithProperties,
-            of({ group: group, properties: mockProperties })
-          );
-
-          const subject = TestBed.inject(AnnotationsFacade);
-          subject.annotationLength$.subscribe((result) => {
-            expect(result).toBe(length);
-            done();
-          });
-        })
-      );
-
-      it(`should return counted length as null when no result is available`, (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-        const group = {
-          annotations: [{}],
-          multiPageId: 'some-id',
-        } as AnnotationGroup;
-
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.annotationLength$.subscribe((result) => {
-          expect(result).toBe(undefined);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('annotationLength$', () => {
     [GROUP_TYPE.dimensionLine, GROUP_TYPE.connectedLine].forEach((groupType) =>
       it(`if selected group is ${groupType}, should return counted length with 2 decimals`, (done) => {
         const group = {
           annotations: [{ groupType }],
         } as AnnotationGroup;
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+        fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
         const subject = TestBed.inject(AnnotationsFacade);
         subject.annotationLength$.subscribe((result) => {
@@ -582,13 +524,16 @@ describe('AnnotationsFacade', () => {
       })
     );
 
-    it('if selected group is null, should return undefined', (done) => {
-      const group = null as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+    it(`should return undefined if groupType is not dimensionLine or connectedLine`, (done) => {
+      const group = {
+        annotations: [{}],
+      } as AnnotationGroup;
+
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationLength$.subscribe((result) => {
-        expect(result).toEqual(undefined);
+        expect(result).toBeUndefined();
         done();
       });
     });
@@ -600,7 +545,7 @@ describe('AnnotationsFacade', () => {
       const group = {
         annotations: [],
       } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationCount$.subscribe((result) => {
@@ -614,60 +559,23 @@ describe('AnnotationsFacade', () => {
       const group = {
         annotations: [],
       } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationCount$.subscribe((result) => {
-        expect(result).toEqual(undefined);
+        expect(result).toBeUndefined();
         done();
       });
     });
 
     it('if selected group is null, should return undefined', (done) => {
       const group = null as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationCount$.subscribe((result) => {
         expect(result).toEqual(undefined);
         done();
-      });
-    });
-
-    describe('multipage-run', () => {
-      it('should return its counted count and total count', (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-        const group = {
-          annotations: [],
-        } as AnnotationGroup;
-        const mockProperties = {
-          countDetail: { counted: 10, totalCount: 20 },
-        } as MultiPageRunProperties;
-        fakeSelector(
-          annotationsQuery.getSelectedAnnotationGroupWithProperties,
-          of({ group: group, properties: mockProperties })
-        );
-
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.annotationCount$.subscribe((result) => {
-          expect(result).toEqual({ counted: 10, totalCount: 20 });
-          done();
-        });
-      });
-
-      it('should return its counted count and total count as undefined when no result available', (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-        const group = {
-          annotations: [],
-        } as AnnotationGroup;
-
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.annotationCount$.subscribe((result) => {
-          expect(result).toEqual(undefined);
-          done();
-        });
       });
     });
   });
@@ -677,7 +585,7 @@ describe('AnnotationsFacade', () => {
       const group = {
         annotations: [{ groupType: GROUP_TYPE.connectedLine }],
       } as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
@@ -686,9 +594,9 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    it('if selected group is null, should return 0', (done) => {
+    it(`if selected group is null or groupType is NOT ${GROUP_TYPE.connectedLine}, should return 0`, (done) => {
       const group = null as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
@@ -697,40 +605,16 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    describe('multipage-run', () => {
-      it('should return its segment count and total count', (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-        const group = {
-          annotations: [],
-        } as AnnotationGroup;
-        const mockProperties = {
-          segmentDetail: { counted: 15, totalCount: 20 },
-        } as MultiPageRunProperties;
-        fakeSelector(
-          annotationsQuery.getSelectedAnnotationGroupWithProperties,
-          of({ group: group, properties: mockProperties })
-        );
+    it(`if groupType is NOT ${GROUP_TYPE.connectedLine}, should return 0`, (done) => {
+      const group = {
+        annotations: [{ groupType: 'not_' + GROUP_TYPE.connectedLine }],
+      } as AnnotationGroup;
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
-          expect(result).toEqual({ countedSegments: 15, totalCount: 20 });
-          done();
-        });
-      });
-
-      it('should return its segment count and total count as undefined when no result available', (done) => {
-        (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
-        const group = {
-          annotations: [],
-        } as AnnotationGroup;
-
-        fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
-
-        const subject = TestBed.inject(AnnotationsFacade);
-        subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
-          expect(result).toEqual({ countedSegments: undefined, totalCount: undefined });
-          done();
-        });
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
+        expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
+        done();
       });
     });
   });
@@ -738,7 +622,7 @@ describe('AnnotationsFacade', () => {
   describe('annotationSegmentsCount$', () => {
     it('should return undefined when no group is selected', (done) => {
       const group = undefined as AnnotationGroup;
-      fakeSelector(annotationsQuery.getSelectedAnnotationGroupWithProperties, of({ group: group, properties: null }));
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
       subject.annotationLength$.subscribe((result) => {
@@ -1189,19 +1073,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('selectedAnnotationColorChanged', () => {
-    it('should dispatch action to update color on selected annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      const annotationProperty = 'baseFill';
-      const color = 'test-color';
-
-      subject.selectedAnnotationColorChanged(annotationProperty, color);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.annotationColorChanged(annotationProperty, color));
-    });
-  });
-
   describe('updateAnnotationProperties', () => {
     it('should dispatch updateAnnotationProperties', () => {
       const storeStub = TestBed.inject(Store);
@@ -1257,6 +1128,26 @@ describe('AnnotationsFacade', () => {
 
       subject.toggleEstimatingFilters(false);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
+    });
+  });
+
+  describe('getMeasurementReportData', () => {
+    it('should dispatch action to get measurement report data', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]: "Drawing1", ["drawingId2"]: "Drawing2" },
+        layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+      const estimateName = "estimateName";
+
+      subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
     });
   });
 });

@@ -174,17 +174,16 @@ describe('LicenseService', () => {
     expect(result).toEqual(expectedCustomer);
   });
 
-  it('mapLicenseToTrimbleLicenseV3 should map corectly to the model', () => {
+  it('mapLicenseToTrimbleLicenseV3 should map correctly to the model', () => {
     const service: LicenseService = TestBed.inject(LicenseService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+    const date = new Date();
     const responseLicense: any = {
       id: 'test',
       accountName: 'test',
       features: [],
       accountId: 'test',
       Uuid: 'test',
-      mepLicenseExpiry: new Date(),
+      mepLicenseExpiry: date,
       productSku: '',
     };
     const testLicense: TrimbleLicense = {
@@ -193,7 +192,7 @@ describe('LicenseService', () => {
       features: [],
       accountId: 'test',
       uuid: 'test',
-      expires: new Date(),
+      expires: date,
       productSku: '',
     };
 

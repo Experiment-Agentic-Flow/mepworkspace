@@ -15,16 +15,17 @@ import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-ac
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { CanvasLink, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { UnitDto, UnitOfMeasureAndMetadata, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
-  let annotationsFacade: AnnotationsFacade;
+  let stateService: StateService;
   let takeoffCalculatorService: TakeoffCalculatorService;
   let unitsFacade: UnitsFacade;
 
@@ -42,13 +43,13 @@ describe('TakeoffCalculatorComponent', () => {
       validateFormulas() { return of([]); }
     };
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.annotationLength$ = EMPTY;
-    annotationsFacade.annotationCount$ = EMPTY;
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
-    annotationsFacade.annotationsSaved$ = EMPTY;
-    annotationsFacade.annotationGroups$ = EMPTY;
+    stateService = MockService(StateService);
+    stateService.annotationLength$ = EMPTY;
+    stateService.annotationCount$ = EMPTY;
+    stateService.annotationsSaved$ = EMPTY;
+    stateService.annotationGroups$ = EMPTY;
+    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
+    stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
@@ -72,7 +73,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: StateService, useFactory: () => stateService },
         { provide: UnitsFacade, useFactory: () => unitsFacade },
         AssemblyFormulaRepositoryStub.provide(),
       ]
@@ -80,8 +81,7 @@ describe('TakeoffCalculatorComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffCalculatorComponent);
-    component = fixture.componentInstance;
+    createComponent();
     const variable = new Variable();
     variable.id = '123';
     variable.name = 'test var';
@@ -103,6 +103,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.setEstimateItem = estimateItem;
     fixture.detectChanges();
   });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(TakeoffCalculatorComponent);
+    component = fixture.componentInstance;
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -228,7 +233,10 @@ describe('TakeoffCalculatorComponent', () => {
     expect(values[1].value).toBe(10);
 
     spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
-    component.onTakeoffCalculatorValueChange({name: 'Wall height', value: 10, otherFieldsHasError: false});
+
+    component.onValueChange('Wall height', 10, false);
+
+    expect(component.isTakeoffCalcValueChanged).toBeTruthy();
   });
 
   it('calculateQuantityResult', () => {
@@ -309,5 +317,365 @@ describe('TakeoffCalculatorComponent', () => {
     const spy =  spyOn(component.takeoff2DButtonClicked, 'emit');
     component.onTakeoff2DClicked();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should link with selected annotation length value when variable unit type is Length using variable unit code', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'name';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.unit = 'sqft';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.linked = false;
+    component.canLinkVariable = true;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    const annotationLength = 10;
+    component.annotationLength = annotationLength;
+
+    let spy = spyOn(component.onLinkingVariable,'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(spy).toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should link with selected annotation length value when variable unit type is Length using variable unit name', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'sqft';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.linked = false;
+    component.canLinkVariable = true;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    const annotationLength = 10;
+    component.annotationLength = annotationLength;
+
+    let spy = spyOn(component.onLinkingVariable,'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(spy).toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should link with selected annotation perimeter value when annotation type is Area', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'sqft';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.linked = false;
+    component.canLinkVariable = true;
+
+    const annotationLength = 10.34;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    component.annotationLength = undefined;
+    component.annotationCount = undefined;
+
+    let spy = spyOn(component.onLinkingVariable,'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(spy).toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should link with selected annotation length value when variable unit type is Count using variable unit name', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'Number';
+    variable.unit = 'floor';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.linked = false;
+    component.canLinkVariable = true;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+
+    const unit = new UnitDto();
+    unit.code = 'f';
+    unit.aliasCodes = 'floor, FLR';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    const annotationCount = 10;
+    component.annotationLength = undefined;
+    component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
+
+    let spy = spyOn(component.onLinkingVariable,'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(spy).toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should link with selected annotation Area value when variable unit type is Area using variable unit name', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'acre';
+    variable.unit = 'acre';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.linked = false;
+    component.canLinkVariable = true;
+
+    const annotationArea = 10.34;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ area: annotationArea } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+
+    const unit = new UnitDto();
+    unit.code = 'acre';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Area');
+    component.allUnitTypes = [unitType];
+    component.annotationCount = undefined;
+    component.annotationLength = undefined;
+
+    let spy = spyOn(component.onLinkingVariable,'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(spy).toHaveBeenCalled();
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should not link when selected annotation and variable unit type is not valid', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'acre';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    variable.unit = 'acre';
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    component.canLinkVariable = true;
+
+    const unit = new UnitDto();
+    unit.code = 'acre';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Area');
+    component.allUnitTypes = [unitType];
+
+    component.selectedAnnotationGroup = undefined;
+    component.annotationCount = undefined;
+    component.annotationLength = undefined;
+
+    const emitSpy = spyOn(component.isInvalidLink, 'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(emitSpy).toHaveBeenCalledWith(true);
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should not link when selected annotation length is undefined', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'sqft';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    component.canLinkVariable = true;
+
+    const unit = new UnitDto();
+    unit.code = 'sqft';
+    unit.unitTypeId = '12';
+    component.allUnits = [unit];
+
+    const unitType = new UnitTypeDto('12', 'Length');
+    component.allUnitTypes = [unitType];
+
+    component.selectedAnnotationGroup = undefined;
+    component.annotationLength = undefined;
+    component.annotationCount = undefined;
+
+    const emitSpy = spyOn(component.isInvalidLink, 'emit');
+    component.onLinkButtonClick(takeoffVariable);
+
+    expect(emitSpy).toHaveBeenCalledWith(true);
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+  });
+
+  it('should set annotation length value from store', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationLength$ = of(10);
+    createComponent();
+
+    fixture.detectChanges();
+
+    expect(component.annotationLength).toBe(10);
+  })
+
+  it('should set annotation count value from store', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationCount$ = of({counted: 10, totalCount: 11});
+    createComponent();
+
+    fixture.detectChanges();
+
+    expect(component.annotationCount).toEqual({counted: 10, totalCount: 11});
+  })
+
+  it('should set annotation groups and assign selected annotation group if undefined', () => {
+    const mockAnnotationGroups = [
+      {
+        id: 'test-1-group-id',
+        estimateLineItemId: '1',
+        annotations: [
+          {
+            id: 'annotation-1',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
+            },
+            takeoffId: '1',
+          },
+          {
+            id: 'annotation-2',
+            multiDrawingLink: {
+              linkGroupId: 'PENDING',
+            },
+            takeoffId: '2',
+          },
+        ],
+      } as AnnotationGroup,
+    ];
+
+    const mockAnnotationsSaved = {
+      annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
+      correlationId: '1'
+    }
+
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationGroups$ = of(mockAnnotationGroups);
+    stateService.annotationsSaved$ = of(mockAnnotationsSaved);
+
+    component.selectedAnnotationGroup = undefined;
+
+    createComponent();
+
+    fixture.detectChanges();
+
+    expect(component.annotationGroups).toBe(mockAnnotationGroups);
+    expect(component.selectedAnnotationGroup).toBe(mockAnnotationGroups[0]);
+  })
+
+  it('should set all units and unit types from store', () => {
+    const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
+      uom: [{id: '1', code: 'sqft'} as UnitDto],
+      unitType: [ { id: '1', typeName: 'Area'} as UnitTypeDto],
+      unitSystem: []
+    };
+    
+    const unitsFacade = TestBed.inject(UnitsFacade);
+    unitsFacade.allUnitOfMeasureAndMetadata$ = of(unitOfMeasureAndMetadata);
+    createComponent();
+
+    fixture.detectChanges();
+
+    expect(component.allUnits.length).toBe(1);
+    expect(component.allUnitTypes.length).toBe(1);
+  })
+
+  it('should set variable link status', () => {
+    const variable = new Variable();
+    variable.id = '1';
+    variable.name = 'X';
+    variable.minimum = 0;
+    variable.maximum = 5;
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.textInputLogic = new TextInputLogic();
+    takeoffVariable.textInputLogic.setInitialValue(2);
+    takeoffVariable.linked = true;
+    takeoffVariable.variable = variable;
+    takeoffVariable.annotationId = 'a1';
+    component.variablesList = [takeoffVariable];
+
+    const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
+
+    component.setVariableLinkStatus = mockCanvasLink;
+
+    expect(component.variablesList[0].linked).toBeTruthy();
+    expect(component.linkedVariable).toEqual(component.variablesList[0]);
+  })
+
+  it('should return false if estimate item has variable with formula unit', () => {
+    component.takeoffCalculatorEstimateItem = new EstimateItem('ei1', 'e1');
+    component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.autoFormulaLoaded = false;
+
+    const itemUnitChangedSpy = spyOn(component.takeoffCalculatorState, 'itemUnitChanged');
+
+    expect(component.isAutoFormulaLoaded()).toBeFalsy();
+    expect(itemUnitChangedSpy).toHaveBeenCalledWith('sqft');
+  })
+  
+  it('should return true if estimate item has no variable with formula unit', () => {
+    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculatorState.autoFormulaLoaded = true;
+
+    expect(component.isAutoFormulaLoaded()).toBeTruthy();
   })
 });

@@ -61,7 +61,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -717,13 +717,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
+  onPricingStatusHidden(e: { isSuccess: boolean; isPartialSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess && !e.isFinal) return;
 
     this.isGridLoadPanelDisabled = false;
 
     if (e.isSuccess) {
       this.toastService.success(`${this.translocoService.translate('summary.grid.priceUpdateSuccessMessage')}`);
+      this.reloadGridData();
+    } else if (e.isPartialSuccess) {
+      this.toastService.error(`${this.translocoService.translate('summary.grid.priceUpdatePartialSuccessMessage')}`);
       this.reloadGridData();
     } else {
       this.toastService.error(`${this.translocoService.translate('summary.grid.priceUpdateFailedMessage')}`);

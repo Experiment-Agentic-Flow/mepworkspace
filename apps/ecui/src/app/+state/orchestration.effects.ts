@@ -6,11 +6,12 @@ import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
+import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
 
 @Injectable()
 export class OrchestrationEffects {
@@ -19,7 +20,8 @@ export class OrchestrationEffects {
     private router: Router,
     private orchestrationFacade: OrchestrationFacade,
     private layersStateService: SharedLayerStateService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private userAppSettingManager: UserAppSettingManager
   ) {}
 
   navigateToLandingPage$ = createEffect(
@@ -27,7 +29,16 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
         tap((action: any) => {
-          this.router.navigate([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
+            let selectedNavMenu: string;
+            this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
+              selectedNavMenu = userDataModelValue.selectedNavMenu;
+            });
+            if(selectedNavMenu && selectedNavMenu !== ROUTE_PATHS.DRAWINGS) {
+              this.router.navigate([selectedNavMenu]);
+            }
+            else {
+              this.router.navigate([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
+            }
         })
       ),
     { dispatch: false }
