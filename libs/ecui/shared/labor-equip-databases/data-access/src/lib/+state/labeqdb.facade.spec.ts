@@ -336,7 +336,7 @@ describe('LabEqDbsFacade', () => {
         );
       });
 
-      it('updateTrade should dispatch appropriate action', () => {
+      it('updateCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
@@ -345,7 +345,7 @@ describe('LabEqDbsFacade', () => {
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew }));
       });
 
-      it('deleteTrade should dispatch appropriate action', () => {
+      it('deleteCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
