@@ -155,14 +155,16 @@ export class AppComponent implements OnInit {
         window.close();
       }
     });
-    window.addEventListener('beforeunload', ()=>{
-        localStorage.setItem(this.closeTabs,"true");
-        if(this.location.path().match(this.drawingsURL)){
-          let parentTabId = localStorage.getItem("parentTabId");
-          this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
-        }
+    window.addEventListener('beforeunload', () => {
+      localStorage.setItem(this.closeTabs, "true");
+      if (this.location.path().match(this.drawingsURL)) {
+        this.sendMessageToParentTabOnClose();
+      }
     });
     window.addEventListener('unload', ()=>{
+      if(this.location.path().match(this.drawingsURL)){
+        this.sendMessageToParentTabOnClose();
+       }
       localStorage.removeItem(this.closeTabs);
       localStorage.removeItem(this.browserRefresh);
     });
@@ -515,6 +517,12 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+
+  sendMessageToParentTabOnClose(){
+    let estimateId = localStorage.getItem("estimateId");
+    let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
+    this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
   }
 
   languageChanged(event: TranslocoEvents) {
