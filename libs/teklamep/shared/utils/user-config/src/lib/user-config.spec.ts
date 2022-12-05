@@ -30,7 +30,7 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          openMode: '3',
+          openMode: '0',
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
@@ -45,7 +45,7 @@ describe('UserConfig', () => {
         'testToken',
         'testBoundObject',
         'testTrimbleID',
-        '3',
+        'forflowpaths',
         'testPreselectedComponentGroup',
         'testPreselectedProductType',
         'testdiscipline',
@@ -176,9 +176,9 @@ describe('UserConfig', () => {
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
-      ["1", OpenMode.ForFittings],
-      ["0", OpenMode.ForFlowpaths],
-      ["2", OpenMode.ForEquipment]
+      ['forfittings', OpenMode.ForFittings],
+      ['forflowpaths', OpenMode.ForFlowpaths],
+      ['forequipment', OpenMode.ForEquipment]
     )
     .it('Set open mode from URL', (openMode, expectedOpenMode) => {
       const params = new URL(`http://test.com/?openmode=${openMode}`);
