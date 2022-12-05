@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/application-guard/data-access",
   "sourceRoot": "libs/shared/application-guard/data-access/src",
   "prefix": "mep",
   "targets": {

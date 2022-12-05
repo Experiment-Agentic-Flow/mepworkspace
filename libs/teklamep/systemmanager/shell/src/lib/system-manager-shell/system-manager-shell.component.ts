@@ -26,11 +26,11 @@ export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
   readonly emptyItemPlaceholder = '-';
-  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
-  readonly boundMethodSetContent = 'setContent';
+  readonly boundMethodDataSharingConsent = 'SetDataSharingConsent';
+  readonly boundMethodSetContent = 'SetContent';
 
   boundObjectName: string;
-  boundMethodCloseButton = 'closeWindow';
+  boundMethodCloseButton = 'CloseWindow';
   itemToDelete: string;
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;

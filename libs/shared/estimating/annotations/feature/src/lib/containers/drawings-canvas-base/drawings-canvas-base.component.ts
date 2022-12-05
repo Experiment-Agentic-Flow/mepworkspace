@@ -8,13 +8,13 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   SaveWorkspaceCallbackData,
-  TOOLS
+  TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -25,30 +25,31 @@ import {
   AnnotationUser,
   defaultKnownLength,
   DetachedMessage,
-  DrawingCompareConfig
+  DrawingCompareConfig,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent
+  AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch
+  SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubJob, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -82,6 +83,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   alive = true;
   activeStyle: any;
   drawings$: Observable<any>;
+  allDrawingsIds: string[];
+  allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
@@ -96,6 +99,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   selectedEstimateName = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
+  filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
     {
       name: 'tab1',
@@ -225,6 +229,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
   defaultUserSettings;
+  isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  selectedEstimateMeasurementSystem: MeasurementSystem;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -328,6 +334,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     ]).pipe(
       map(([selectedDrawing, allDrawings, searchText]) => {
         let sortedFiltered = [];
+        this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
           if (searchText === '') {
             sortedFiltered = allDrawings;
@@ -342,6 +349,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.unshift(sortedFiltered[ndIndex]);
             sortedFiltered.splice(ndIndex + 1, 1);
           }
+
+          this.allDrawingsIds = allDrawings.map(dr => dr.id);
         }
         return sortedFiltered;
       })
@@ -662,8 +671,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
+
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
+    });
+
+    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
+      this.selectedEstimateMeasurementSystem = measurementSystem;
     });
   }
 
@@ -819,8 +833,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.downloadActiveDrawing) {
+      var annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+        ? undefined
+        : this.filteredAnnotationGroups;
+      this.drawingsFacade.downloadDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing);
+      return;
+    }
+
     if (command.command === COMMAND.measurementSummary) {
-      this.annotationsFacade.getMeasurementReportData(this.selectedEstimateId, this.selectedEstimateName);
+      const measurementReportRequestObject: MeasurementReportRequest = this.buildMeasurementReportRequestObject();
+
+      this.annotationsFacade.getMeasurementReportData(measurementReportRequestObject, this.selectedEstimateName);
       return;
     }
 
@@ -1133,7 +1157,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
         break;
       }
-      case CANVAS_CALLBACK_NAME.drawingChangedCallBack:
+      case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
         this.changeDrawing(event.data);
         break;
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
@@ -1442,12 +1466,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelMerge();
     this.cancelSplit();
 
-    const filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+    this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
       this.annotationGroups,
       this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
     );
 
-    const objects = filteredAnnotationGroups
+    const objects = this.filteredAnnotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
@@ -1707,5 +1731,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCancelCurrentTakeoff() {
     this.cancelCurrentTakeoff.emit();
+  }
+
+  private buildMeasurementReportRequestObject() {
+    let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
+    let drawingsIdsNames = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: x.name })));
+
+    const measurementReportRequestObject: MeasurementReportRequest = {
+      estimateId: this.selectedEstimateId,
+      drawings: drawingsIdsNames,
+      layers: layersIdsNames,
+      measurementSystem: this.selectedEstimateMeasurementSystem
+    };
+    return measurementReportRequestObject;
   }
 }

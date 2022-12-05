@@ -1,39 +1,38 @@
-import { LabEqDbsAction, LabEqDbsActionTypes } from './labeqdb.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import * as LabEqActions from './labeqdb.actions';
+import { Action, createReducer, on } from '@ngrx/store';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
-/**
- * Interface for the 'labeqdb' data used in
- *  - LabEqDbsState, and
- *  - LabEqDbsReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-/*
-export interface LabEqDb {
-  id: string;
-  name: string;
-  isDeleted: boolean;
-  lastModified: Date;
-}
-*/
 export interface LabEqDbsState {
-  list: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
-  loaded: boolean; // has the LabEqDbs list been loaded
-  error?: any; // last known error (if any)
-  created?: LabEqDbDto;
-  createdId?: string | number;
-  updated?: LabEqDbDto;
+  laborDatabases: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
+  loadedLaborDatabases: boolean; // has the LabEqDbs list been loaded
+  databaseError?: any; // last known error (if any)
+  selectedDbId: string;
+  createdDb?: LabEqDbDto;
+  createdDbId?: string | number;
+  updatedDb?: LabEqDbDto;
   updatedError?: { LabEqDb: LabEqDbDto, error: string };
   duplicatedId?: string;
-  duplicated? : LabEqDbDto;
-  restoredLabEqDb? : LabEqDbDto;
+  duplicated?: LabEqDbDto;
+  restoredLabEqDb?: LabEqDbDto;
   restoredLabEqDbId?: string;
   deletedLabEqDbId?: string;
+  trades:LabEqTradeDto[];
+  loadedTrades:boolean;
+  createdTrade:LabEqTradeDto;
+  createdTradeId?:string|number;
+  errorOnTrades?: any;
+  updatedTrade: LabEqTradeDto;
+  updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
+  deletedTradeId?: string;
+
+}
+
+export interface LabEqDbsStatePartialState {
+  readonly [LABEQDBS_FEATURE_KEY]: LabEqDbsState;
 }
 
 export interface LabEqDbsPartialState {
@@ -41,192 +40,117 @@ export interface LabEqDbsPartialState {
 }
 
 export const initialLabEqDbState: LabEqDbsState = {
-  list: [],
-  loaded: false,
+  laborDatabases: [],
+  loadedLaborDatabases: false,
+  databaseError: undefined,
+  selectedDbId: undefined,
+  createdDbId: undefined,
+  createdDb: undefined,
+
   restoredLabEqDb: undefined,
   restoredLabEqDbId: undefined,
   deletedLabEqDbId: undefined,
   duplicatedId: undefined,
   duplicated: undefined,
-  createdId: undefined,
-  created: undefined,
-  updated: undefined,
+  updatedDb: undefined,
   updatedError: undefined,
+  trades:[],
+  loadedTrades:false,
+  createdTrade:undefined,
+  createdTradeId:undefined,
+  errorOnTrades: undefined,
+  updatedTrade: undefined,
+  updatedTradeError: undefined,
 };
 
-export function LabEqDbsReducer(
-  state: LabEqDbsState = initialLabEqDbState,
-  action: LabEqDbsAction
-): LabEqDbsState {
-  switch (action.type) {
-    case LabEqDbsActionTypes.LabEqDbsLoaded: {
-      state = {
-        ...state,
-        list: action.payload,
-        loaded: true,
-        updated: null
-      };
-      break;
-    }
+const labEqDbReducer = createReducer(
+  initialLabEqDbState,
+  on(LabEqActions.LoadLabEqDbs, (state: LabEqDbsState, action) => ({
+    ...initialLabEqDbState
+  })),
 
-    case LabEqDbsActionTypes.LabEqDbUpdated: {
-      const targetLabEqDbIndex = state.list.findIndex(x => x.id === action.payload.id);
-      const LabEqDb = state.list[targetLabEqDbIndex];
-      // Merge updated w/ existing
-      const updatedLabEqDb = {
-        ...LabEqDb,
-        ...action.payload
-      };
+  on(LabEqActions.LabEqDbsLoaded, (state: LabEqDbsState, action) => ({
+    ...state,
+    laborDatabases: action.payload,
+    loadedLaborDatabases: true,
+  })),
 
-      const LabEqDbList = [...state.list];
-      LabEqDbList[targetLabEqDbIndex] = updatedLabEqDb;
+  on(LabEqActions.LabEqDbsLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    laborDatabases: [],
+    databaseError: action.error,
+    loadedLaborDatabases: false,
+  })),
 
-      state = {
-        ...state,
-        list: LabEqDbList,
-        loaded: true,
-        updated: action.payload
-      };
-      break;
-    }
+  on(LabEqActions.LabEqDbCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    laborDatabases: [...state.laborDatabases, action.payload],
+    createdDb: action.payload,
+    createdDbId: action.payload.id
+  })),
 
-    case LabEqDbsActionTypes.LabEqDbUpdateError: {
-      state = {
-        ...state,
-        updatedError: { LabEqDb: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
-      };
-      break;
-    }
+  on(LabEqActions.LabEqDbDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.laborDatabases.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      laborDatabases: updatedList
+    };
+  }),
 
-    case LabEqDbsActionTypes.LabEqDbCreated: {
-      state = {
-        ...state,
-        list: [...state.list, action.payload],
-        createdId: action.payload.id,
-        created: action.payload
-      };
-      break;
-    }
+  on(LabEqActions.LabEqDbUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.laborDatabases.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      laborDatabases: [...updatedList, action.payload]
+    };
+  }),
 
-    case LabEqDbsActionTypes.LabEqDbDeleted: {
-      const index = state.list.findIndex(ct => ct.id === action.payload);
-      const LabEqDb = state.list[index];
+  on(LabEqActions.SelectedDbIdChanged, (state: LabEqDbsState, action) => ({
+    ...state,
+    selectedDbId: action.id,
+  })),
+   //Trades
+   on(LabEqActions.LoadTrades,(state: LabEqDbsState,action)=>({
+    ...state,
+    loadedTrades:false,
+  })),
 
-      const updatedLabEqDb = {
-        ...LabEqDb,
-        isDeleted: true,
-      };
+  on(LabEqActions.TradesLoaded, (state:LabEqDbsState,action)=>({
+    ...state,
+    trades:action.payload,
+    loadedTrades:true,
+  })),
 
-      const LabEqDbsList = [...state.list];
-      LabEqDbsList[index] = updatedLabEqDb;
-      state = {
-        ...state,
-        list: LabEqDbsList,
-        deletedLabEqDbId: action.payload
-      };
-      break;
+  on(LabEqActions.TradesLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    trades: [],
+    errorOnTrades: action.error,
+    loadedTrades: false,
+  })),
 
-    }
-    case LabEqDbsActionTypes.LabEqDbHardDeleted: {
-      const index = state.list.findIndex(ct => ct.id === action.id);
-      const oldLabEqDbstate = [...state.list];
-      if (index >= 0) {
-        oldLabEqDbstate.splice(index, 1);
-      }
-      state = {
-        ...state,
-        list: oldLabEqDbstate
-      };
-      break;
-    }
-    case LabEqDbsActionTypes.LabEqDbRestored: {
-      const index = state.list.findIndex(ct => ct.id === action.payload.id);
-      const LabEqDb = state.list[index];
+  on(LabEqActions.TradeCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    trades: [...state.trades, action.payload],
+    createdTrade:action.payload,
+    createdTradeId:action.payload.id
+  })),
+  on(LabEqActions.TradeDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.trades.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      trades: updatedList
+    };
+  }),
 
-      const updatedLabEqDb = {
-        ...LabEqDb,
-        ...action.payload,
-        isDeleted: false
-      };
+  on(LabEqActions.TradeUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.trades.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      trades: [...updatedList, action.payload]
+    };
+  }),
+);
 
-      const LabEqDbsList = [...state.list];
-      LabEqDbsList[index] = updatedLabEqDb;
-
-      state = {
-        ...state,
-        list: LabEqDbsList,
-        restoredLabEqDbId: action.payload.id,
-        restoredLabEqDb: action.payload
-      };
-      break;
-    }
-    case LabEqDbsActionTypes.LabEqDbDuplicated: {
-      state = {
-        ...state,
-        list: [...state.list, action.payload],
-        duplicatedId: action.payload.id,
-        duplicated: action.payload
-      };
-      break;
-    }
-    case LabEqDbsActionTypes.ClearLabEqDbUpdateError: {
-      state = {
-        ...state,
-        updatedError: undefined
-      };
-      break;
-    }
-
-    case LabEqDbsActionTypes.ClearRestoredLabEqDb: {
-      state = {
-        ...state,
-        restoredLabEqDbId: undefined,
-        restoredLabEqDb: undefined
-      }
-      break;
-    }
-
-    case LabEqDbsActionTypes.ClearDeletedLabEqDb: {
-      state = {
-        ...state,
-        deletedLabEqDbId: undefined
-      }
-      break;
-    }
-
-    case LabEqDbsActionTypes.ClearCreatedLabEqDb: {
-      state = {
-        ...state,
-        created: undefined,
-        createdId: undefined
-
-      };
-      break;
-    }
-
-    case LabEqDbsActionTypes.ClearLabEqDb: {
-      state = {
-        ...initialLabEqDbState
-      }
-      break;
-    }
-
-    case LabEqDbsActionTypes.ClearDuplicatedLabEqDb: {
-      state = {
-        ...state,
-        duplicatedId: undefined,
-        duplicated: undefined
-      }
-      break;
-    }
-    
-    case LabEqDbsActionTypes.ClearUpdatedLabEqDb: {
-      state = {
-        ...state,
-        updated: undefined
-      };
-      break;
-    }
-  }
-  return state;
+export function reducer(state: LabEqDbsState | undefined, action: Action) {
+  return labEqDbReducer(state, action);
 }

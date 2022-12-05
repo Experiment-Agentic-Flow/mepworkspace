@@ -534,6 +534,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             member.assemblyHeaderId = undefined;
             member.assemblyMemberId = undefined;
           }
+
+          member.afterIdsLoaded();
+
           EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
             member,
             estimateItems,
@@ -548,12 +551,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             const header = headers.mustFind((hdr) => hdr.id === entity.id);
             const assemblyHeaderId = header.assemblyHeaderId;
             const newHeader = header.clone();
+            newHeader.id = estimate.getNewRecordId();
             if (!this.clipboard.isRowCut) {
               newHeader.createdOn = createdOn;
               newHeader.lastModifiedOn = createdOn;
             }
 
             newHeader.assemblyHeaderId = assemblyHeaderId;
+
+            newHeader.afterIdsLoaded();
+
             EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
               newHeader,
               estimateItems,
@@ -570,6 +577,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             // Add them
             marked.forEach((item) => {
               const newItem = item.clone();
+              newItem.id = estimate.getNewRecordId();
               if (!this.clipboard.isRowCut) {
                 newItem.createdOn = createdOn;
                 newItem.lastModifiedOn = createdOn;
@@ -578,6 +586,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
               newItem.assemblyMemberId = item.assemblyMemberId;
               newItem.assemblyHeaderId = assemblyHeaderId;
               newItem.parentItemId = newHeader.id;
+              newItem.afterIdsLoaded();
+
               EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(
                 newItem,
                 estimateItems,
@@ -598,6 +608,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
               newFooter.description = footer.description;
               newFooter.assemblyHeaderId = assemblyHeaderId;
               newFooter.parentItemId = newHeader.id;
+              newFooter.afterIdsLoaded();              
               EstimateItemsSpreadsheetRowCellCommandExecuter.addItemToList(newFooter, estimateItems, estimate);
             }
           }

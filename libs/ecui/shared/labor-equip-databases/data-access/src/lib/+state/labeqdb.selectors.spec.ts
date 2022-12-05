@@ -1,11 +1,13 @@
 import { LabEqDbsState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getLabEqDbsId = it => it['id'];
+  const getTradesId = it => it['id'];
   const UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
@@ -24,10 +26,24 @@ describe('LabEqDbs Selectors', () => {
       isDeleted,
       lastModified
     });
-
+    const createLabEqTrade = (
+      id: string, 
+      databaseId: string,
+      code: string = '',
+      name: string = '',
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqTradeDto => ({
+      id,
+      databaseId: databaseId,
+      code,
+      name,
+      isDeleted,
+      lastModified
+    });
     storeState = {
       labeqdb: {
-        list: [
+        laborDatabases: [
           createLabEqDb(
             'PRODUCT-AAA',
             'PRODUCT-AAA1'
@@ -41,15 +57,27 @@ describe('LabEqDbs Selectors', () => {
             'PRODUCT-CCC1'
           )
         ],
-        selectedId: 'PRODUCT-BBB',
-        error: ERROR_MSG,
-        loaded: true,
-        created: undefined,
-        createdId: undefined,
+        selectedDbId: 'PRODUCT-BBB',        
+        databaseError: ERROR_MSG,
+        loadedLaborDatabases: true,
+        createdDb: undefined,
+        createdDbId: undefined,
         duplicatedId: undefined,
         deletedLabEqDbId: undefined,
         restoredLabEqId: undefined,
-        updatedError: undefined
+        updatedError: undefined,
+        trades:[
+          createLabEqTrade("TRADEID1","DBID"),
+          createLabEqTrade("TRADEID2","DBID"),
+          createLabEqTrade("TRADEID3","DBID"),
+        ],
+        errorOnTrades:ERROR_MSG,
+        loadedTrades:true,
+        createdTrade:undefined,
+        createdTradeId:undefined,
+        deletedTradeId:undefined,
+        updatedTradeError:undefined,
+        updatedTrade:undefined
       }
     };    
   });
@@ -63,19 +91,19 @@ describe('LabEqDbs Selectors', () => {
   });
 
   it("getLoaded() should return the current 'loaded' status", () => {
-    const result = LabEqDbsQuery.getLoaded(storeState);
+    const result = LabEqDbsQuery.getLaborDatabasesLoaded(storeState);
 
     expect(result).toBe(true);
   });
 
   it("getError() should return the current 'error' storeState", () => {
-    const result = LabEqDbsQuery.getError(storeState);
+    const result = LabEqDbsQuery.getLaborDatabasesError(storeState);
 
     expect(result).toBe(ERROR_MSG);
   });
 
   it("getUpdatedError() should return the current 'updatederror' storeState", () => {
-    let result = LabEqDbsQuery.getUpdatedError(storeState);
+    let result = LabEqDbsQuery.getUpdateDbError(storeState);
     expect(result).toBeUndefined();
     const LabEqDb = new LabEqDbDto();
     storeState = {
@@ -85,73 +113,126 @@ describe('LabEqDbs Selectors', () => {
       }
     };
 
-    result = LabEqDbsQuery.getUpdatedError(storeState);
+    result = LabEqDbsQuery.getUpdateDbError(storeState);
     expect(result.error).toBe('error');
     expect(result.LabEqDb).toBe(LabEqDb);
   });
 
-  it("getCreated() should return the current 'created' status", () => {
-    let result = LabEqDbsQuery.getCreated(storeState);
+  it("getCreated() should return the current 'created' item", () => {
+    let result = LabEqDbsQuery.getCreatedDb(storeState);
     expect(result).toBeUndefined();
     storeState = {
       labeqdb: {
         ...storeState.labeqdb,
-        created: storeState.labeqdb.list[0]
+        createdDb: storeState.labeqdb.laborDatabases[0],
+        createdDbId: storeState.labeqdb.laborDatabases[0].id,
       }
     };
-    result = LabEqDbsQuery.getCreated(storeState);
-    expect(result.id).toBe('PRODUCT-AAA');
+    result = LabEqDbsQuery.getCreatedDb(storeState);
+    expect(result.id).toBe('PRODUCT-AAA');    
   });
 
-  it('getDuplicateLabEqDbID() should return the current duplicate status', () => {
-    let result = LabEqDbsQuery.getDuplicatedLabEqDbId(storeState);
+  it("getCreatedDbId() should return the current 'created' item id", () => {
+    let result = LabEqDbsQuery.getCreatedDbId(storeState);
     expect(result).toBeUndefined();
     storeState = {
       labeqdb: {
         ...storeState.labeqdb,
-        duplicatedId: storeState.labeqdb.list[1].id
+        createdDb: storeState.labeqdb.laborDatabases[0],
+        createdDbId: storeState.labeqdb.laborDatabases[0].id,
       }
     };
-    result = LabEqDbsQuery.getDuplicatedLabEqDbId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
+    result = LabEqDbsQuery.getCreatedDbId(storeState);
+    expect(result).toBe('PRODUCT-AAA');    
   });
 
-  it("getCreatedId() should return the current 'createdId' storeState", () => {
-    let result = LabEqDbsQuery.getCreatedId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        createdId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getCreatedId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
+  describe("Trades",()=>{
+    it('getAllTrades() should return the list of trades', () => {
+      const results = LabEqDbsQuery.getAllTrades(storeState);
+      const tradeId = getTradesId(results[1]);
+  
+      expect(results.length).toBe(3);
+      expect(tradeId).toBe('TRADEID2');
+    });
 
-  it("getDeletedLabEqDb() should return the current 'deletedLabEqDbId' storeState", () => {
-    let result = LabEqDbsQuery.getDeletedLabEqDb(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        deletedLabEqDbId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getDeletedLabEqDb(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
+    it("getTradesLoaded() should return the current ' trades loaded' status", () => {
+      const result = LabEqDbsQuery.getTradesLoaded(storeState);
+  
+      expect(result).toBe(true);
+    });
 
-  it("getRestoredLabEqDb() should return the current 'RestoredLabEqDbId' storeState", () => {
-    let result = LabEqDbsQuery.getRestoredLabEqDbId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        restoredLabEqDbId: storeState.labeqdb.list[1].id
-      }
-    };
-    result = LabEqDbsQuery.getRestoredLabEqDbId(storeState);
-    expect(result).toBe('PRODUCT-BBB');
-  });
+    it("getTradesError() should return the current 'error' storeState", () => {
+      const result = LabEqDbsQuery.getTradesError(storeState);
+  
+      expect(result).toBe(ERROR_MSG);
+    });
+  
+    it("getUpdateTradeError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdateTradeError(storeState);
+      expect(result).toBeUndefined();
+      const LabEqTrade = new LabEqTradeDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedTradeError: { LabEqTrade: LabEqTrade, error: 'error' }
+        }
+      };
+  
+      result = LabEqDbsQuery.getUpdateTradeError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqTrade).toBe(LabEqTrade);
+    });
+  
+    it("getCreatedTrade() should return the current 'created' item", () => {
+      let result = LabEqDbsQuery.getCreatedTrade(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdTrade: storeState.labeqdb.trades[0],
+          createdTradeId: storeState.labeqdb.trades[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedTrade(storeState);
+      expect(result.id).toBe('TRADEID1');    
+    });
+  
+    it("getCreatedTradeId() should return the current 'created' TRADE id", () => {
+      let result = LabEqDbsQuery.getCreatedTradeId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdTrade: storeState.labeqdb.trades[0],
+          createdTradeId: storeState.labeqdb.trades[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedTradeId(storeState);
+      expect(result).toBe('TRADEID1');    
+    });
+    it("getUpdatedTrade() should return the current 'updated' item", () => {
+      let result = LabEqDbsQuery.getUpdatedTrade(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedTrade: storeState.labeqdb.trades[0]
+        }
+      };
+      result = LabEqDbsQuery.getUpdatedTrade(storeState);
+      expect(result.id).toBe('TRADEID1');    
+    });
+    it("getDeletedTrade() should return the current 'deleted' item", () => {
+      let result = LabEqDbsQuery.getDeletedTrade(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          deletedTradeId: storeState.labeqdb.trades[0].id
+        }
+      };
+      result = LabEqDbsQuery.getDeletedTrade(storeState);
+      expect(result).toBe('TRADEID1');    
+    });
+  })
 });

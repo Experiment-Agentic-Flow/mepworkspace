@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/sxui/orders/feature",
   "sourceRoot": "libs/sxui/orders/feature/src",
   "prefix": "mep",
   "targets": {

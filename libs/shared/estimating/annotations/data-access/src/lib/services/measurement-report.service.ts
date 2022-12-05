@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
+import { MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 
 @Injectable({
@@ -11,12 +12,8 @@ export class MeasurementReportService {
     private httpClient: HttpClient
   ) {}
 
-  getMeasurementReportData(estimateId: string) {
-    const body = {
-      estimateId: estimateId,
-    };
-
-    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, body, {
+  getMeasurementReportData(reportRequest: MeasurementReportRequest) {
+    return this.httpClient.post(`${this.annotationsConfig.measurementReportURI}/measurementreport/xlsxexport`, reportRequest, {
       responseType: 'blob',
     });
   }

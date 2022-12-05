@@ -281,7 +281,8 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer."
+    "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
+    "drawingExportSuccess": "Le dessin a été téléchargé avec succès."
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -1017,6 +1018,7 @@
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
     "measurementSummary":"Aperçu des mesures",
+    "downloadActiveDrawing":"Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"

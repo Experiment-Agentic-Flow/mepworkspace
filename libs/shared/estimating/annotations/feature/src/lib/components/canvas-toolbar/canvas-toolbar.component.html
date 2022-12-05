@@ -1,111 +1,97 @@
 <div class="canvas-toolbar-controls" [class.toolbar-disabled]="disabled">
-  <div class="control-section">
-    <div class="inner-container scale-container right-separator">
-      <ng-select
-        #scaleSelector
-        id="scale-selector"
-        [clearable]="false"
-        [searchable]="false"
-        [items]="availableScales"
-        [(ngModel)]="_selectedScaleId"
-        (change)="onScaleChanged($event)"
-        bindLabel="name"
-        bindValue="id"
-        [loading]="true"
-        [placeholder]="scaleDropDownPlaceholderText"
-        [closeOnSelect]="true"
-        [class.no-scale-set]="!_selectedScaleId"
-        [disabled]="isScaleSelectorDisabled || disabled"
-      >
-        <ng-template ng-loadingspinner-tmp>
-          <span></span>
-        </ng-template>
-        <ng-template ng-footer-tmp *ngIf="!isMultiPageRunPanelOpen">
-          <button id="btnCalibrateDrawingButton" class="t-button ghost-button" (click)="onCalibrateClicked($event)">
-            <i class="ticons ticons-create small-icon"></i>
-            <span>{{ calibrateDrawingButtonText }}</span>
-          </button>
-        </ng-template>
-      </ng-select>
-    </div>
+  <div class="control-section scale-container right-separator">
+    <ng-select
+      #scaleSelector
+      id="scale-selector"
+      [clearable]="false"
+      [searchable]="false"
+      [items]="availableScales"
+      [(ngModel)]="_selectedScaleId"
+      (change)="onScaleChanged($event)"
+      bindLabel="name"
+      bindValue="id"
+      [loading]="true"
+      [placeholder]="scaleDropDownPlaceholderText"
+      [closeOnSelect]="true"
+      [class.no-scale-set]="!_selectedScaleId"
+      [disabled]="isScaleSelectorDisabled || disabled"
+      (close)="onScaleSelectorClosed()"
+    >
+      <ng-template ng-loadingspinner-tmp>
+        <span></span>
+      </ng-template>
+      <ng-template ng-footer-tmp *ngIf="!isMultiPageRunPanelOpen">
+        <button id="btnCalibrateDrawingButton" class="t-button ghost-button" (click)="onCalibrateClicked($event)">
+          <i class="ticons ticons-create small-icon"></i>
+          <span>{{ calibrateDrawingButtonText }}</span>
+        </button>
+      </ng-template>
+    </ng-select>
   </div>
-  <div class="control-section" *ngIf="enableLayersFeature$ | async">
-    <div class="inner-container right-separator">
-      <mep-layer-selector
-        #layerSelector
-        [selectedLayer]="this.stateService.activeLayerId$ | async"
-        (layerSelectionChanged)="setActiveLayerAndStyle($event)"
-      ></mep-layer-selector>
-    </div>
+  <div class="control-section right-separator" *ngIf="enableLayersFeature$ | async">
+    <mep-layer-selector
+      #layerSelector
+      [selectedLayer]="this.stateService.activeLayerId$ | async"
+      (layerSelectionChanged)="setActiveLayerAndStyle($event)"
+    ></mep-layer-selector>
   </div>
-  <div class="control-section" *ngIf="enableStylesFeature$ | async">
-    <div class="inner-container right-separator styles-container">
-      <mep-style-selector
-        #styleSelector
-        [selectedStyle]="this.stateService.activeStyleId$ | async"
-        (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
-      ></mep-style-selector>
-    </div>
+  <div class="control-section right-separator styles-container" *ngIf="enableStylesFeature$ | async">
+    <mep-style-selector
+      #styleSelector
+      [selectedStyle]="this.stateService.activeStyleId$ | async"
+      (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
+    ></mep-style-selector>
   </div>
-  <div class="control-section" *ngIf="workspaceTools.length > 0">
-    <div class="inner-container right-separator">
-      <canvas-toolbar
-        [readOnly]="!_selectedScaleId"
-        [tools]="workspaceTools"
-        (toolSelectedEvent)="onToolSelected($event)"
-      >
-      </canvas-toolbar>
-    </div>
+  <div class="control-section right-separator" *ngIf="workspaceTools.length > 0">
+    <canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="workspaceTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
+    </canvas-toolbar>
   </div>
-  <div class="control-section" *ngIf="takeoffTools.length > 0">
-    <div class="inner-container right-separator">
-      <canvas-toolbar
-        [readOnly]="!_selectedScaleId"
-        [tools]="takeoffTools"
-        [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
-        (toolSelectedEvent)="onToolSelected($event)"
-      >
-      </canvas-toolbar>
-    </div>
+  <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
+    <canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="takeoffTools"
+      [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
+    </canvas-toolbar>
   </div>
-  <div class="control-section" *ngIf="nonTakeoffTools.length > 0">
-    <div class="inner-container right-separator">
-      <canvas-toolbar
-        [readOnly]="!_selectedScaleId"
-        [tools]="nonTakeoffTools"
-        [isIsometric]="isIsometric"
-        (toolSelectedEvent)="onToolSelected($event)"
-      >
-      </canvas-toolbar>
-    </div>
+  <div class="control-section right-separator" *ngIf="nonTakeoffTools.length > 0">
+    <canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="nonTakeoffTools"
+      [isIsometric]="isIsometric"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
+    </canvas-toolbar>
   </div>
-  <div class="control-section" *ngIf="modeTools.length > 0">
-    <div class="inner-container right-separator">
-      <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="modeTools" (toolSelectedEvent)="onToolSelected($event)">
-      </canvas-toolbar>
-    </div>
+  <div class="control-section right-separator" *ngIf="modeTools.length > 0">
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="modeTools" (toolSelectedEvent)="onToolSelected($event)">
+    </canvas-toolbar>
   </div>
   <div class="control-section" *ngIf="drawingTools.length > 0">
-    <div class="inner-container">
-      <canvas-toolbar
-        [readOnly]="!_selectedScaleId"
-        [tools]="drawingTools"
-        [isRenameDrawingEnabled]="isRenameDrawingEnabled"
-        (toolSelectedEvent)="onToolSelected($event)"
-      >
-      </canvas-toolbar>
-    </div>
+    <canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="drawingTools"
+      [isRenameDrawingEnabled]="isRenameDrawingEnabled"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
+    </canvas-toolbar>
   </div>
   <div class="control-section" *ngIf="linkedTakeoffTools.length > 0">
-    <div class="inner-container">
-      <canvas-toolbar
-        [readOnly]="!_selectedScaleId"
-        [tools]="linkedTakeoffTools"
-        (toolSelectedEvent)="onToolSelected($event)"
-      >
-      </canvas-toolbar>
-    </div>
+    <canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="linkedTakeoffTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
+    </canvas-toolbar>
   </div>
+
+  <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)">
+  </canvas-toolbar>
 
   <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
     <canvas-toolbar

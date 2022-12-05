@@ -36,6 +36,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyName: string;
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
+  access3DViewer: boolean;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -49,6 +50,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
+    this.stateService.access3DViewer$
+      .pipe(take(1))
+      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
   }
@@ -103,8 +107,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-      //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
-        this.assemblyName = ((this.assemblyName !== undefined && this.assemblyName !== null) ? this.assemblyName : assembly?.assetName);
+        //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
+        this.assemblyName =
+          this.assemblyName !== undefined && this.assemblyName !== null ? this.assemblyName : assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
 

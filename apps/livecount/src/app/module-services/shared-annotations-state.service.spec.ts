@@ -707,4 +707,18 @@ describe('SharedAnnotationStateService', () => {
 
     expect(emit[0]).toEqual(estimate);
   });
+
+  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
+    const measurementSystem: MeasurementSystem = MeasurementSystem.MetricScale;
+
+    const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(measurementSystem);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(measurementSystem);
+  });
 });

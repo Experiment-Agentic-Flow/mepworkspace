@@ -21,6 +21,26 @@ export class KeyboardEventsProcessor {
     return true;
   }
 
+  onKeyUp(e, fireActiveCanvasEvents = true) {
+    this.turnOffKeyboardOverrides(e);
+
+    if (fireActiveCanvasEvents) {
+      ActiveCanvas.canvas.fire('key:up', e);
+      ActiveCanvas.foregroundCanvas.fire('key:up', e);
+    }
+
+    e.preventDefault();
+    return true;
+  }
+
+  turnOffKeyboardOverrides(e) {
+    this.turnOffHotkeys(e);
+
+    PolarUtils.override = false;
+    DisconnectUtils.isDisconnectIsActive = false;
+    UncountUtils.isUncountedIsActive = false;
+  }
+
   private monitorHotkeys(e) {
     ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
     ActiveKeys.keys.active = e.key;
@@ -31,20 +51,6 @@ export class KeyboardEventsProcessor {
     if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
       Utilities.resetCursorForActiveMode();
     }
-  }
-
-  onKeyUp(e) {
-    this.turnOffHotkeys(e);
-
-    PolarUtils.override = false;
-    DisconnectUtils.isDisconnectIsActive = false;
-    UncountUtils.isUncountedIsActive = false;
-
-    ActiveCanvas.canvas.fire('key:up', e);
-    ActiveCanvas.foregroundCanvas.fire('key:up', e);
-
-    e.preventDefault();
-    return true;
   }
 
   private turnOffHotkeys(e) {
