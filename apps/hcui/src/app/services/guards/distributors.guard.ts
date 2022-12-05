@@ -6,7 +6,7 @@ import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models
 import { environment } from '../../../environments/environment';
 import { ApplicationSettingsService } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { switchMap, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -47,6 +47,7 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
       this.customerFacade.sku$,
       this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
+      take(1),
       switchMap(
         ([
           companySettings,
