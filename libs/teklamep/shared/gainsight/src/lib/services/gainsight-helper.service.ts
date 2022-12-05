@@ -16,7 +16,7 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
   providedIn: 'root',
 })
 export class GainsightHelper {
-  boundMethodDataSharingConsent = 'SetDataSharingConsent';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   public consent: Subject<boolean> = new Subject<boolean>();
 
   constructor(
