@@ -37,6 +37,7 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -61,7 +62,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -276,6 +277,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
+      selectedEstimateMeasurementSystem$: of()
     } as StateService;
 
     canvasStateService = <any>{
@@ -1468,10 +1470,22 @@ describe('DrawingsCanvasBaseComponent', () => {
           { name: 'drawing 1', id: 'drId1' },
           { name: 'drawing 2', id: 'drId2' },
         ]);
+        stateService.allLayers$ = of(<any>[
+          { id: 'layerId1', nodeName: 'Layer1', },
+          { id: 'layerId2', nodeName: 'Layer2', },
+        ]);
+        stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
+        };
+
+        const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
+          estimateId: 'estId1',
+          drawings: { ["drId1"]:"drawing 1", ["drId2"]:"drawing 2"},
+          layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+          measurementSystem: MeasurementSystem.UsScale
         };
 
         component.ngOnInit();
@@ -1482,9 +1496,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
         expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
         expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
-          estimate.id,
-          estimate.name,
-          ['drId1', 'drId2']
+          expectedMeasurementReportRequestObject,
+          estimate.name
         );
         expect(component.processCommand).not.toHaveBeenCalled();
       });

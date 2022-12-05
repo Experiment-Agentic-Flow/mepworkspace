@@ -61,6 +61,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       if(value.event === "estimateItemSelected"){
         this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
         this.selectedEstimateItem.fromDto(value.data);
+
+        this.stateService.selectEstimateItem(this.selectedEstimateItem);
         this.canvasManager.selectAllObjectsByTakeoffIds([value.data.id], true);
       }
     });

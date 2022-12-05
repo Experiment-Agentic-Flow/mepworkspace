@@ -1,3 +1,4 @@
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -688,5 +689,17 @@ describe('SharedAnnotationStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
+  });
+
+  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
+    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+    estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(MeasurementSystem.UsScale);
   });
 });
