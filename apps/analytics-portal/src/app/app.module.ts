@@ -47,6 +47,7 @@ import { ReportsComponent } from './reports/reports.component';
 import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
+import { SuccessMessageComponent } from './shared/success-message/success-message.component';
 import { SubscriptionsComponent } from './home/components/subscriptions/subscriptions.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TermsComponent } from './home/components/terms/terms.component';
@@ -108,6 +109,7 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     ProfileComponent,
     ReportsComponent,
     SpinnerComponent,
+    SuccessMessageComponent,
     SubscriptionsComponent,
     TermsComponent,
     UnauthenticatedHeaderComponent,
