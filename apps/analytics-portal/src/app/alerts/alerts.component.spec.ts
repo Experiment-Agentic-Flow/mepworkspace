@@ -148,4 +148,14 @@ describe('AlertsComponent', () => {
 
     expect(setAlertsSpy).toHaveBeenCalledWith([]);
   });
+
+  it('should not display alerts objects when customer is not premium', () => {
+    component.stateService.currentUser.customerIsPremium = false;
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
+    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    component.ngOnInit();
+
+    expect(setAlertsSpy).not.toHaveBeenCalled();
+    expect(getAlertsSpy).not.toHaveBeenCalled();
+  });
 });

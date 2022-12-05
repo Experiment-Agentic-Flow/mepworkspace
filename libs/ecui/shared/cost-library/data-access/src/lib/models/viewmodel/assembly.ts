@@ -111,7 +111,8 @@ export class Assembly {
     if(this.wbses) {
       Object.keys(this.wbses).forEach(key => {
         const wbsItem = this.wbses[key];
-        dto.workBreakDownIds[key] = wbsItem.id;
+        if (wbsItem)
+          dto.workBreakDownIds[key] = wbsItem.id;
       });
       return dto;
     }

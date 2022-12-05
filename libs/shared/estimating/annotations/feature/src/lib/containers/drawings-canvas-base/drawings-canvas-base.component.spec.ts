@@ -1,3 +1,4 @@
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -36,6 +37,7 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -60,7 +62,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -72,7 +74,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -275,6 +277,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
+      selectedEstimateMeasurementSystem$: of()
     } as StateService;
 
     canvasStateService = <any>{
@@ -373,6 +376,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockDebugToolsPanelComponent,
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
+        MockDirective(SpinnerDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -1423,15 +1427,78 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
+      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+        component.filteredAnnotationGroups = [];
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.downloadActiveDrawing,
+        };
+        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+        const estimate: Estimate = <any>{
+          id: 'estId1',
+          name: 'Floor 1 estimate',
+        };
+
+        stateService.selectedEstimate$ = of(estimate);
+        stateService.selectedEstimateId$ = of(estimate.id);
+        stateService.allDrawings$ = of(<any>[
+          { name: 'drawing 1', id: 'drId1' },
+          { name: 'drawing 2', id: 'drId2' },
+        ]);
+        stateService.allLayers$ = of(<any>[
+          { id: 'layerId1', nodeName: 'Layer1', },
+          { id: 'layerId2', nodeName: 'Layer2', },
+        ]);
+        stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.measurementSummary,
         };
 
+        const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
+          estimateId: 'estId1',
+          drawings: { ["drId1"]:"drawing 1", ["drId2"]:"drawing 2"},
+          layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+          measurementSystem: MeasurementSystem.UsScale
+        };
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
+        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
+          expectedMeasurementReportRequestObject,
+          estimate.name
+        );
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1440,12 +1507,21 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'id',
           name: 'estimateName',
         };
-        
+
         stateService.selectedEstimate$ = of(estimate);
         component.selectedEstimateName = null;
         component.ngOnInit();
         fixture.detectChanges();
         expect(component.selectedEstimateName).toEqual('estimateName');
+      });
+
+      it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
+        stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.allDrawingsIds).toEqual(['draw1','draw2']);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -4466,7 +4542,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'changeDrawing');
 
       component.onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.drawingChangedCallBack,
+        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
         data,
       } as CanvasCallback);
 

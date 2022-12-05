@@ -1,116 +1,145 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
-
-import { LabEqDbsPartialState } from './labeqdb.reducer';
-import {
-  LoadLabEqDbs,
-  LabEqDbsLoaded,
-  LabEqDbsLoadError,
-  LabEqDbsActionTypes,
-  CreateLabEqDb,
-  LabEqDbCreated,
-  LabEqDbUpdate,
-  LabEqDbUpdated,
-  LabEqDbDelete,
-  LabEqDbDeleted,
-  LabEqDbDeleteError,
-  LabEqDbDuplicated,
-  DuplicateLabEqDb,
-  LabEqDbDuplicateError,
-  RestoreLabEqDb,
-  LabEqDbRestored,
-  LabEqDbRestoreError,
-  LabEqDbUpdateError,
-  LabEqDbHardDeleted,
-  LabEqDbHardDeleteError
-} from './labeqdb.actions';
-import { map, mapTo, mergeMap } from 'rxjs/operators';
-import { HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService } from '../services/labeqdb.service';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { DatabaseService } from '../services/databases.service';
+import * as LabEqActions from './labeqdb.actions';
+import { of } from 'rxjs';
+import { LabEqTradeService } from '../services/labeqtrade.service';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 
 @Injectable()
 export class LabEqDbsEffects {
-  loadLabEqDbs$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LoadLabEqDbs, {
-    run: (action: LoadLabEqDbs, state: LabEqDbsPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.labEqDbService.getAllLabEqDbs(action.labEqType).pipe(
-        map(data => {
-          return new LabEqDbsLoaded(data);
+
+  loadLabEqDbs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LoadLabEqDbs),
+      switchMap((_action) => {
+        return this.databaseService.getRateTableDbs().pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbsLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbsLoadError(error));
+          })
+        );
+      })
+    )
+  );
+
+  createLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateLabEqDb),
+      switchMap((_action) => {
+        return this.databaseService.createRateTableDb(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbCreateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbUpdate),
+      switchMap((_action) => {
+        return this.databaseService.updateRateTableDb<LabEqDbDto>(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbUpdated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbUpdateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  deleteLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbDelete),
+      switchMap((_action) => {
+        return this.databaseService.deleteRateTableDb(_action.id).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbDeleted({ id: _action.id });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbDeleteError(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadTrades$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadTrades),
+    switchMap((_action) => {
+      return this.tradeService.getDbTrades(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.TradesLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.TradesLoadError(error));
         })
       );
-    },
+    })
+  )
+  );
 
-    onError: (action: LoadLabEqDbs, error) => {
-      console.error('Error', error);
-      return new LabEqDbsLoadError(error);
-    }
-  }));
+  createTrade$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateTrade),
+      switchMap((_action) => {
+        return this.tradeService.createTrade(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.TradeCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.TradeCreateError(error));
+          })
+        );
+      })
+    )
+  );
 
-  createLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.CreateLabEqDb, {
-    run: (action: CreateLabEqDb) => {
-      return this.labEqDbService.add(action.payload).pipe(mergeMap(data => [new LabEqDbCreated(data)]));
-    },
-    onError: (action: CreateLabEqDb, error) => {
-      console.error('Error', error);
-      return new LabEqDbsLoadError(error);
-    }
-  }));
-
-  updateLabEqDb$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqDbsActionTypes.LabEqDbUpdate, {
-    run: (action: LabEqDbUpdate) => {
-      return this.labEqDbService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
-    },
-    onError: (action: LabEqDbUpdate, error: HttpErrorResponse) => {
-      console.error('Error', error);
-      return new LabEqDbUpdateError({ id: action.payload.id, error: error });
-    }
-  }));
-
-  deleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbDelete, {
-    run: (action: LabEqDbDelete) => {
-      return this.labEqDbService.delete(action.id).pipe(mapTo(new LabEqDbDeleted(action.id)));
-    },
-    onError: (action: LabEqDbDelete, error) => {
-      console.error('Error', error);
-      return new LabEqDbDeleteError(error);
-    }
-  }));
-
-  hardDeleteLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.LabEqDbHardDelete, {
-    run: (action: LabEqDbDelete) => {
-      return this.labEqDbService.hardDeleteLabEqDb(action.id).pipe(mapTo(new LabEqDbHardDeleted(action.id)));
-    },
-    onError: (action: LabEqDbDelete, error) => {
-      console.error('Error', error);
-      return new LabEqDbHardDeleteError(error);
-    }
-  }));
-
-  duplicateLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.DuplicateLabEqDb, {
-    run: (action: DuplicateLabEqDb) => {
-      return this.labEqDbService.duplicateLabEqDb(action.payload).pipe(mergeMap(data => [new LabEqDbDuplicated(data)]));
-    },
-    onError: (action: DuplicateLabEqDb, error) => {
-      console.error('Error', error);
-      return new LabEqDbDuplicateError(error);
-    }
-  }));
-
-  restoreLabEqDb$ = createEffect(() => this.dataPersistence.fetch(LabEqDbsActionTypes.RestoreLabEqDb, {
-    run: (action: RestoreLabEqDb) => {
-      return this.labEqDbService.restore<LabEqDbDto>(action.payload).pipe(mergeMap(data => [new LabEqDbRestored(data)]));
-    },
-    onError: (action: RestoreLabEqDb, error) => {
-      console.error('Error', error);
-      return new LabEqDbRestoreError(error);
-    }
-  }));
-
+  updateTrade$ = createEffect(()=>
+  this.actions$.pipe(
+    ofType(LabEqActions.TradeUpdate),
+    switchMap((_action)=>{
+      return this.tradeService.updateTrade<LabEqTradeDto>(_action.payload).pipe(
+        map((data)=>{
+          return LabEqActions.TradeUpdated({payload: data});
+        }),
+        catchError((error)=>{
+          return of(LabEqActions.TradeUpdateError(error));
+        })
+      )
+    })
+  ));
+  
+  deleteTrade$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.TradeDelete),
+    switchMap((_action) => {
+      return this.tradeService.deleteTrade(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.TradeDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.TradeDeleteError(error));
+        })
+      );
+    })
+  ));
+  
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<LabEqDbsPartialState>,
-    private labEqDbService: LabEqDbService
+    private databaseService: DatabaseService,
+    private tradeService: LabEqTradeService
   ) { }
 }
