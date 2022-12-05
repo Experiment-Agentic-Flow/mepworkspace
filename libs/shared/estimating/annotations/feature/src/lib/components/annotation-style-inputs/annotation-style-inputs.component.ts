@@ -208,6 +208,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         GROUP_TYPE.arrow,
         GROUP_TYPE.highlighter,
         GROUP_TYPE.highlighterLine,
+        GROUP_TYPE.stickyNote,
       ].includes(groupType);
     })
   );
