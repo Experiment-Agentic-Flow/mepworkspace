@@ -4,6 +4,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -59,7 +60,30 @@ export enum LabEqDbsActionTypes {
 
   TradeDelete = '[Trade] Trade Delete',
   TradeDeleted = '[Trade] Trade Deleted',
-  TradeDeleteError = '[Trade] Trade Delete Error'
+  TradeDeleteError = '[Trade] Trade Delete Error',
+
+  /** ********************************************************************* ******************
+  |   *                          CREW ACTION EVENT BEGIN                                 *   |
+  *** ********************************************************************* *****************/  
+  LoadLabEqCrews = '[LabEqCrew] Load LabEqCrew',
+  LabEqCrewLoaded = '[LabEqCrew] LabEqCrew Loaded',
+  LabEqCrewLoadError = '[LabEqCrew] LabEqCrew Load Error',
+
+  CreateLabEqCrew = '[LabEqCrew] LabEqCrew Create',
+  LabEqCrewCreated = "[LabEqCrew] LabEqCrew Created",
+  LabEqCrewCreatError = "[LabEqCrew] LabEqCrew Create Error",
+
+  LabEqCrewUpdated = "[LabEqCrew] LabEqCrew Updated",
+  LabEqCrewUpdate = "[LabEqCrew] LabEqCrew Update",
+  LabEqCrewUpdateError = "[LabEqCrew] LabEqCrew Update Error",
+
+  LabEqCrewDelete = '[LabEqCrew] LabEqCrew Delete',
+  LabEqCrewDeleted = '[LabEqCrew] LabEqCrew Deleted',
+  LabEqCrewDeleteError = '[LabEqCrew] LabEqCrew Delete Error',
+  /** ********************************************************************* ******************
+  |   *                          CREW ACTION EVENT END                                   *   |
+  *** ********************************************************************* *****************/
+
 }
 
 //Load LabEqDb
@@ -91,6 +115,32 @@ export const LabEqDbDelete = createAction(LabEqDbsActionTypes.LabEqDbDelete, pro
 export const LabEqDbDeleted = createAction(LabEqDbsActionTypes.LabEqDbDeleted, props<{ id: string }>());
 
 export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDeleteError, props<{ error: any }>());
+
+/** ********************************************************************* ******************
+|   *                          CREW ACTION BEGIN                                       *   |
+*** ********************************************************************* *****************/
+/** Load LabEqCrew */
+export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrews, props<{ payload:string}>());
+export const LabEqCrewLoadError = createAction(LabEqDbsActionTypes.LabEqCrewLoadError, props<{ error: any }>());
+export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded, props<{ payload: LabEqCrewDto[] }>());
+
+/** Create LabEqCrew */
+export const CreateLabEqCrew = createAction(LabEqDbsActionTypes.CreateLabEqCrew, props<{ payload: LabEqCrewDto }>());
+export const LabEqCrewCreated = createAction(LabEqDbsActionTypes.LabEqCrewCreated, props<{ payload: LabEqCrewDto }>());
+export const LabEqCrewCreateError  = createAction(LabEqDbsActionTypes.LabEqCrewCreatError , props<{ payload: LabEqCrewDto, error: any }>());
+
+/** Update LabEqCrew */
+export const LabEqCrewUpdate  = createAction(LabEqDbsActionTypes.LabEqCrewUpdate , props<{ payload: LabEqCrewDto }>());
+export const LabEqCrewUpdated  = createAction(LabEqDbsActionTypes.LabEqCrewUpdated , props<{ payload: LabEqCrewDto }>());
+export const LabEqCrewUpdateError  = createAction(LabEqDbsActionTypes.LabEqCrewUpdateError , props<{ payload: LabEqCrewDto, error: any }>());
+
+/** Delete LabEqCrew */
+export const LabEqCrewDelete  = createAction(LabEqDbsActionTypes.LabEqCrewDelete , props<{ id: string }>());
+export const LabEqCrewDeleted  = createAction(LabEqDbsActionTypes.LabEqCrewDeleted , props<{ id: string }>());
+export const LabEqCrewDeleteError  = createAction(LabEqDbsActionTypes.LabEqCrewDeleteError , props<{ error: any }>());
+/** ********************************************************************* ******************
+|   *                          CREW ACTION END                                         *   |
+*** ********************************************************************* *****************/
 
 
 //Duplicate LabEqDb

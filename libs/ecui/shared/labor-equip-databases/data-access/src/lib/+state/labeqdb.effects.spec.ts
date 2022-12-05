@@ -16,6 +16,8 @@ import * as LabEqActions from './labeqdb.actions';
 import { DatabaseService } from '../services/databases.service';
 import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { CrewService } from '../services/crew.service';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 describe(LabEqDbsEffects.name, () => {
   let actions: Observable<any>;
@@ -35,6 +37,14 @@ describe(LabEqDbsEffects.name, () => {
       updateTrade() { },
       deleteTrade() { }
     };
+
+    const crewServiceStub: CrewService = <any>{
+      getLabEqDbCrews() { },
+      createLabEqCrew() { },
+      updateLabEqCrew() { },
+      deleteLabEqCrewByID() { },
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -42,6 +52,7 @@ describe(LabEqDbsEffects.name, () => {
         provideMockActions(() => actions),
         { provide: DatabaseService, useFactory: () => databaseServiceStub },
         { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
+        { provide: CrewService, useFactory: () => crewServiceStub },
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
@@ -248,6 +259,89 @@ describe(LabEqDbsEffects.name, () => {
       subject.deleteTrade$.subscribe((result) => expect(result.type).toEqual(LabEqActions.TradeDeleteError.type));
     });
 
+  });
+
+  describe('loadCrews$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(CrewService);
+      spyOn(serviceStub, 'getLabEqDbCrews').and.returnValue(of([]) as any);
+      actions = hot('-a-|', { a: LabEqActions.LoadLabEqCrews({ payload: 'DBID' }) });
+      expect(effects.loadLabEqCrew$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqCrewLoaded({ payload: [] }) }));
+    });
+
+    it('should emit an error action when there has been error retrieving crew', () => {
+      actions = hot('a', { a: LabEqActions.LoadLabEqCrews({ payload: 'DBID' }) });
+      const serviceStub = TestBed.inject(CrewService);
+      spyOn(serviceStub, 'getLabEqDbCrews').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.loadLabEqCrew$.subscribe((result) => expect(result.type).toEqual(LabEqActions.LabEqCrewLoadError.type));
+    });
+  });
+
+  describe('createCrew$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(CrewService);
+      const LabEqCrew = new LabEqCrewDto();
+      spyOn(serviceStub, 'createLabEqCrew').and.returnValue(of(LabEqCrew));
+      actions = hot('-a-|', { a: LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }) });
+      expect(effects.createLabEqCrew$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqCrewCreated({ payload: LabEqCrew }) }));
+    });
+
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.inject(CrewService);
+      const LabEqCrew = new LabEqCrewDto();
+      spyOn(serviceStub, 'createLabEqCrew').and.returnValue(throwError('test-error'));
+      actions = hot('-a-|', { a: LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }) });
+      effects.createLabEqCrew$.subscribe((result) => expect(result.type).toEqual(LabEqActions.LabEqCrewCreateError.type));;
+    });
+  });
+
+  describe('updateCrew$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(CrewService);
+      const LabEqCrew = new LabEqCrewDto();
+      spyOn(serviceStub, 'updateLabEqCrew').and.returnValue(of(LabEqCrew));
+      actions = hot('-a-|', { a: LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew }) });
+      expect(effects.updateLabEqCrew$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqCrewUpdated({ payload: LabEqCrew }) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const LabEqCrew = new LabEqCrewDto();
+      actions = hot('a', { a: LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew }) });
+      const serviceStub = TestBed.inject(CrewService);
+      spyOn(serviceStub, 'updateLabEqCrew').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.updateLabEqCrew$.subscribe((result) => expect(result.type).toEqual(LabEqActions.LabEqCrewUpdateError.type));
+    });
+  });
+
+  describe('deleteCrew$', () => {
+    it('should work', () => {
+      actions = hot('a', { a: LabEqActions.LabEqCrewDelete({ id: 'CrewId' }) });
+      const serviceStub = TestBed.inject(CrewService);
+      const serviceStubSpy = spyOn(serviceStub, 'deleteLabEqCrewByID').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteLabEqCrew$.subscribe();
+      getTestScheduler().flush();
+      expect(serviceStubSpy).toHaveBeenCalledWith('CrewId');
+    });
+
+    it('should emit a CrewDeleted action on success', () => {
+      actions = hot('a', { a: LabEqActions.LabEqCrewDelete({ id: 'CrewId' }) });
+      const serviceStub = TestBed.inject(CrewService);
+      spyOn(serviceStub, 'deleteLabEqCrewByID').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      expect(subject.deleteLabEqCrew$).toBeObservable(hot('a', { a: LabEqActions.LabEqCrewDeleted({ id: 'CrewId' }) }));
+    });
+
+    it('should emit a CrewDeletedError action on failure', () => {
+      actions = hot('a', { a: LabEqActions.LabEqCrewDelete({ id: 'crew-id' }) });
+      const serviceStub = TestBed.inject(CrewService);
+      spyOn(serviceStub, 'deleteLabEqCrewByID').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteLabEqCrew$.subscribe((result) => expect(result.type).toEqual(LabEqActions.LabEqCrewDeleteError.type));
+    });
   });
 
 });

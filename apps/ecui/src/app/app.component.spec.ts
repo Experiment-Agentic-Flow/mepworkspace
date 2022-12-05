@@ -138,6 +138,7 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let store: Store<TestSchema>;
+  let locationSpy;
 
   beforeEach(waitForAsync(() => {
 
@@ -235,6 +236,9 @@ describe('AppComponent', () => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
+    const location = TestBed.inject(Location);
+    locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
+
     fixture.detectChanges();
   });
 
@@ -466,7 +470,6 @@ describe('AppComponent', () => {
     component.estimateOpenedURL = '/estimates';
     const location = TestBed.inject(Location);
     await fixture.ngZone.run(() => router.navigate(['estimates']));
-    const locationSpy = spyOn(location, 'path');
     fixture.detectChanges();
     expect(locationSpy).toHaveBeenCalled();
 
@@ -479,7 +482,6 @@ describe('AppComponent', () => {
     component.drawingsURL = '/drawings';
     component.estimateOpenedURL = '/estimates/';
     const location = TestBed.inject(Location);
-    let locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'serializeUrl');
     component.navigateTo(component.drawingsURL);
@@ -490,7 +492,7 @@ describe('AppComponent', () => {
   it('should check ngOnInit calls', async () => {
     component.projectURL = '/projects';
     const location = TestBed.inject(Location);
-    let locationSpy = spyOn(location, 'path').and.returnValue('projects');
+    locationSpy.and.returnValue('projects');
     component.featureMenuItems = featureMenuItems;
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
     const serviceSpyOn = spyOn(service, 'getSettings');
@@ -499,6 +501,8 @@ describe('AppComponent', () => {
     serviceSpyOn.and.returnValue(of(userDataModelValue));
     component.loadMenuItems();
     console.log("component.featureMenuItems--", component.featureMenuItems);
+
+    locationSpy.and.returnValue('/drawings');
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
