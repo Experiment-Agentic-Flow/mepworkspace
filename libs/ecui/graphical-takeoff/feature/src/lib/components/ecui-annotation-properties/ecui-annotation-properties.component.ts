@@ -164,7 +164,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
         this.showItemPicker = false;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
-        localStorage.setItem(value.data.estimateId+"-parentTabId",  this.parentTabId);
+        localStorage.setItem(value.data?.estimateId+"-parentTabId",  this.parentTabId);
       }
       if(value.event === "emptyItemSelected"){
         this.keepAnnotationSelected = false;
@@ -254,6 +254,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   }
 
   addEstimateItem(isLinked: boolean) {
+    console.log("add est item");
     this.keepAnnotationSelected = isLinked;
     if(this.showItemPicker && isLinked){
       this.showItemPicker = false;
@@ -274,7 +275,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     if(value){
       this.estimate = value.data;
       this.parentTabId = value.senderId;
-      localStorage.setItem(this.estimate.id+"-parentTabId",  this.parentTabId);
+      localStorage.setItem(this.estimate?.id+"-parentTabId",  this.parentTabId);
     }
     else{
       // TODO: Fix - you canot just pass around a whole estimate as JSON!
@@ -289,9 +290,12 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
 
   selectAnnotationAndValue() {
     this.canvasManager.selectObjectsByGroupId(this.selectedAnnotationGroup.id, true);
-    let linkedVariable = this.takeoffCalculator.variablesList.find(v => v.id === this.takeoffCalculator.linkedVariable.id);
-    if (this.takeoffCalculator && linkedVariable?.linked) {
-      linkedVariable?.textInputLogic.setValueDirect(this.takeoffCalculator.linkedVariableAnnotationValue);
+    if(this.takeoffCalculator){
+      let linkedVariable = this.takeoffCalculator.variablesList.find(v => v.id === this.takeoffCalculator.linkedVariable.id);
+      if (linkedVariable?.linked) {
+        linkedVariable?.textInputLogic.setValueDirect(this.takeoffCalculator.linkedVariableAnnotationValue);
+      }
     }
+    
   }
 }
