@@ -22,7 +22,7 @@ describe('TakeoffOrchestratorEffects', () => {
       createLineItemsAnotations() {
         return EMPTY;
       },
-    }) 
+    })
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -64,7 +64,7 @@ describe('TakeoffOrchestratorEffects', () => {
             }
           }),
         };
-        spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
           const result = callback({ hub });
           return () => result;
         }) as any);
@@ -122,7 +122,7 @@ describe('TakeoffOrchestratorEffects', () => {
             }
           }),
         };
-        spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
           const result = callback({ hub });
           return () => result;
         }) as any);
@@ -174,7 +174,7 @@ describe('TakeoffOrchestratorEffects', () => {
           }
         }),
       };
-      spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
