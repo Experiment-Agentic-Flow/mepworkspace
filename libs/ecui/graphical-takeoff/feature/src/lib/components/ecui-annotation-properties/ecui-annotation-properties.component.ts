@@ -5,14 +5,14 @@ import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calcu
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { StateService } from './../../application-services/state.service'
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -58,21 +58,21 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   showAnnotationDetails = false;
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
+    private stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit() {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
+    this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       this.selectedAnnotationGroup = annotationGroup;
       this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-        this.annotationsFacade.toggleAnnotationDetailsPanel(this.isOpen);
+        this.stateService.toggleAnnotationDetailsPanel(this.isOpen);
         if(this.ecuiAnnotationPropertiesTab){
           this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
         }
@@ -81,7 +81,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       });
     
 
-    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyFillColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -98,7 +98,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyOutlineColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.circle,
@@ -110,7 +110,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyLineColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -125,7 +125,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.getLineLabel$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
@@ -177,7 +177,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   } 
 
   ngOnDestroy(): void {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe$.next();
   }
 
@@ -197,8 +197,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
 
   onPanelClosed(){
     //clear the selected annotations on closing popup using close button
-    this.annotationsFacade.clearSelectedAnnotationGroup();
-    this.annotationsFacade.clearSelectedAnnotationIds();
+    this.stateService.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationIds();
     this.ecuiAnnotationPropertiesTab.isOpen = false;
     this.isOpen = false;
   }

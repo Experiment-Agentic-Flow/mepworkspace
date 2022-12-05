@@ -207,8 +207,6 @@ import {
   LabEqRateTableDto,
   MockLabEqRateTableDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -487,7 +485,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
     private unitsFacade: UnitsFacade,
-    private annotationsFacade: AnnotationsFacade,
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1658,7 +1655,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
     this.destroying = true;

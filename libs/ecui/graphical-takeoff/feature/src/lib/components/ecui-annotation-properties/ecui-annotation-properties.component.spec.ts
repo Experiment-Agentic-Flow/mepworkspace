@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService } from './../../application-services/state.service'
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -11,30 +11,33 @@ import { AnnotationPointTextComponent } from 'libs/shared/estimating/annotations
 import { AnnotationStyleInputsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { EMPTY, of } from 'rxjs';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
   let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
-  let annotationsFacade: AnnotationsFacade;
   let takeoffCalculatorService: TakeoffCalculatorService;
   let multiWindowService: MultiWindowService;
+  let stateService: StateService;
 
   const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
-    annotationsFacade = MockService(AnnotationsFacade, { annotationGroupType$: EMPTY, selectedAnnotationGroup$: EMPTY });
-    spyOnAllFunctions(annotationsFacade);
+    stateService = MockService(StateService);
+    stateService.annotationGroupType$ = EMPTY,
+    stateService.selectedAnnotationGroup$ = EMPTY,
+    stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel'),
+    stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
+    stateService.clearSelectedAnnotationIds = jasmine.createSpy('clearSelectedAnnotationIds'),
+    
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
     multiWindowService = MockService(MultiWindowService);
@@ -58,7 +61,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: StateService, useValue: stateService },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
         { provide: MultiWindowService, useValue: multiWindowService },
       ],
@@ -83,13 +86,11 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
       it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+        stateService.selectedAnnotationGroup$ = of(annotationGroup);
         createComponent();
         component.ngOnInit();
 
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
+        expect(stateService.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
         expect(component.isOpen).toBe(
           annotationGroup &&
             annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
@@ -126,7 +127,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+        stateService.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
         component.ngOnInit();
@@ -164,7 +165,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+        stateService.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
         component.ngOnInit();
@@ -202,7 +203,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: false },
     ].forEach((testCase) => {
       it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+        stateService.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
         component.ngOnInit();
@@ -240,7 +241,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+        stateService.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
         component.ngOnInit();

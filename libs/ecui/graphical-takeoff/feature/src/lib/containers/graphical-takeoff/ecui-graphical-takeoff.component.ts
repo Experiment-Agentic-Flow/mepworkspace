@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Subject } from 'rxjs';
@@ -30,7 +29,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateItem: EstimateItem;
   constructor(
     private stateService: StateService,
-    private annotationsFacade: AnnotationsFacade,
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
     private canvasManager: CanvasManager,
@@ -76,7 +74,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
-          this.annotationsFacade.saveAnnotationGroupsByAction(e.data);
+          this.stateService.saveAnnotationGroupsByAction(e.data);
         }
         break;
       }
@@ -88,7 +86,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+    this.stateService.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   onToggleSpinner(value: boolean) {
@@ -100,7 +98,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();
   }
 

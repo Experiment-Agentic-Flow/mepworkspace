@@ -17,7 +17,7 @@ import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CanvasLink, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitsFacade, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService } from '../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -25,7 +25,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/anno
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
-  let annotationsFacade: AnnotationsFacade;
+  let stateService: StateService;
   let takeoffCalculatorService: TakeoffCalculatorService;
   let unitsFacade: UnitsFacade;
 
@@ -43,13 +43,13 @@ describe('TakeoffCalculatorComponent', () => {
       validateFormulas() { return of([]); }
     };
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.annotationLength$ = EMPTY;
-    annotationsFacade.annotationCount$ = EMPTY;
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
-    annotationsFacade.annotationsSaved$ = EMPTY;
-    annotationsFacade.annotationGroups$ = EMPTY;
+    stateService = MockService(StateService);
+    stateService.annotationLength$ = EMPTY;
+    stateService.annotationCount$ = EMPTY;
+    stateService.annotationsSaved$ = EMPTY;
+    stateService.annotationGroups$ = EMPTY;
+    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
+    stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     spyOnAllFunctions(takeoffCalculatorService);
@@ -73,7 +73,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: StateService, useFactory: () => stateService },
         { provide: UnitsFacade, useFactory: () => unitsFacade },
         AssemblyFormulaRepositoryStub.provide(),
       ]
@@ -347,7 +347,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.onLinkButtonClick(takeoffVariable);
 
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should link with selected annotation length value when variable unit type is Length using variable unit name', () => {
@@ -378,7 +378,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.onLinkButtonClick(takeoffVariable);
 
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should link with selected annotation perimeter value when annotation type is Area', () => {
@@ -412,7 +412,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.onLinkButtonClick(takeoffVariable);
 
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should link with selected annotation length value when variable unit type is Count using variable unit name', () => {
@@ -446,7 +446,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.onLinkButtonClick(takeoffVariable);
 
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should link with selected annotation Area value when variable unit type is Area using variable unit name', () => {
@@ -480,7 +480,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.onLinkButtonClick(takeoffVariable);
 
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should not link when selected annotation and variable unit type is not valid', () => {
@@ -513,7 +513,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.onLinkButtonClick(takeoffVariable);
 
     expect(emitSpy).toHaveBeenCalledWith(true);
-    expect(annotationsFacade.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should not link when selected annotation length is undefined', () => {
@@ -545,12 +545,12 @@ describe('TakeoffCalculatorComponent', () => {
     component.onLinkButtonClick(takeoffVariable);
 
     expect(emitSpy).toHaveBeenCalledWith(true);
-    expect(annotationsFacade.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
   it('should set annotation length value from store', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationLength$ = of(10);
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationLength$ = of(10);
     createComponent();
 
     fixture.detectChanges();
@@ -559,8 +559,8 @@ describe('TakeoffCalculatorComponent', () => {
   })
 
   it('should set annotation count value from store', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationCount$ = of({counted: 10, totalCount: 11});
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationCount$ = of({counted: 10, totalCount: 11});
     createComponent();
 
     fixture.detectChanges();
@@ -597,9 +597,9 @@ describe('TakeoffCalculatorComponent', () => {
       correlationId: '1'
     }
 
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroups$ = of(mockAnnotationGroups);
-    annotationsFacade.annotationsSaved$ = of(mockAnnotationsSaved);
+    const stateService = TestBed.inject(StateService);
+    stateService.annotationGroups$ = of(mockAnnotationGroups);
+    stateService.annotationsSaved$ = of(mockAnnotationsSaved);
 
     component.selectedAnnotationGroup = undefined;
 
