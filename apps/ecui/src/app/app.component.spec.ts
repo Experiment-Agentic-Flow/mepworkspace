@@ -1,50 +1,37 @@
-/* TODO: Revisit Angular 11
 import { TestBed, ComponentFixture, waitForAsync } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
-import {
-  UiCommonModule,
-  SnackbarComponent,
-  HeaderComponent,
-  IconButtonComponent,
-  UserAvatarComponent,
-  PrimaryButtonComponent,
-  SpinnerComponent,
-  ComboTitleComponent,
-} from '@twineworkspace/ui-common';
 import { HttpClientModule } from '@angular/common/http';
-import {
-  AuthFacade,
-  FeatureFacade,
-  AppconfigFacade,
-  CustomerFacade,
-  TwinePersistConfigService,
-  featureReducer,
-  featureInitialState,
-} from '@twineworkspace/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Router } from '@angular/router';
-import { AppBusy } from './+state/app.actions';
+import { Router, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import * as LogRocket from 'logrocket';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
-import { Storage } from './+state/app.reducer';
-import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
-import { ApplicationSettingsFacade } from '@twineworkspace/application-settings';
-import { MepAuthApi } from '@twineworkspace/mepauthenticate';
-import { Estimate } from '@twineworkspace/twineui/estimates/feature';
-import { EstimatesFacade } from '@twineworkspace/twineui/estimates/data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Location } from '@angular/common';
-import { BnNgIdleService } from 'bn-ng-idle';
-import { AptrinsicService } from '@twineworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { ComboTitleComponent, HeaderComponent, IconButtonComponent, PrimaryButtonComponent, SnackbarComponent, SpinnerComponent, UiCommonModule, UserAvatarComponent } from '@hcworkspace/ecui/ui-common';
+import { MockService } from 'ng-mocks';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { MultiWindowService } from 'ngx-multi-window';
+import { UtilityService } from './services/Utility.Service';
+import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { ROUTE_PATHS } from './app.constants';
+
 interface TestSchema {
   app: AppState;
 }
@@ -80,28 +67,18 @@ const featureMenuItems: any = [
     featureName: 'Twine_Project',
     id: 'left-nav-menu-item-project',
   },
+  {
+    text: 'Twine_2DTO',
+    link: '/settings',
+    icon: 'icon-settings.svg',
+    selected: false,
+    featureName: 'Twine_2DTO',
+    id: 'left-nav-menu-item-settings',
+  },
 ];
-const featureFacadeStub = {
-  get featureFlagData$() {
-    return of(featureToggleData);
-  },
-  get featureFlagsAcquired$() {
-    return of();
-  },
-};
-
-const appConfigFacadeStub = {
-  get navMenuExpand$() {
-    return of();
-  },
-
-  setNavMenuExpand() {
-    return of();
-  },
-};
 
 const appSettingsFacade = <any>{
-  loadUserAppSettings: () => {},
+  loadUserAppSettings: () => { },
 };
 
 const customerFacadeStub = {
@@ -113,26 +90,41 @@ const customerFacadeStub = {
   },
 };
 
-const mepAuthApiStub = {
-  get validAuthentication$() {
-    return of();
-  },
-};
-
 const estimatesFacadeStub = <any>{
   get allEstimates$() {
     return of([]);
   },
-  loadAll() {},
+  selectedEstimateId$: of({}),
+  loadAll() { },
 };
 const aptrinsicServiceStub = {
-  initializeGainsight() {}
+  initializeGainsight() { }
 };
 
+const navigationFacadeStub = {
+  get isSidebarExpanded$() {
+    return of(true);
+  },
+};
+
+const utilityServiceStub = {
+  signOut$: of(true),
+  setSignOut() { }
+}
+
+const sharedEstimateServiceStub = {
+  setMepEstimates([]) { },
+  updateEstimateName(id: '1', name: 'Test Est') { },
+  selectEstimate() { },
+  setEstimate(undefined) { },
+  get sharedEstimate$() {
+    return of(new Estimate('1', 'Test Est'));
+  }
+}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-active-user', template: '' })
-class MepActiveUserStubComponent {}
+class MepActiveUserStubComponent { }
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-parentnav', template: '' })
@@ -141,38 +133,55 @@ class MepParentNavStubComponent {
 }
 
 describe('AppComponent', () => {
+  let routes: Routes;
+  let router: Router;
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
-  let startNewSessionSpy;
   let store: Store<TestSchema>;
 
-  beforeEach( waitForAsync (() => {
-    const authFacadeStub: AuthFacade = <any>{
-      get sessionToken$() {
-        const now = new Date();
-        const expiry = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        return of({ accessToken: 'token123', name: 'twine', email: 'twine', expires: expiry.toString() });
-      },
-      get isLogRocketEnabled$() {
+  beforeEach(waitForAsync(() => {
+
+    const mepAuthenticateFacadeStub = {
+      isTrimbleAdmin$: of(false),
+      sessionToken$: of({}),
+      isLogRocketEnabled$: of(false),
+      get sessionAcquired$() {
         return of(true);
       },
-      get sessionAcquired$() {
-        return of();
-      },
+      validAuthentication$: of(false)
     };
 
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {
+      },
+
+      getSettings() {
+        return of({})
+      }
+    }
+    const licenseFacadeStub = <LicenseFacade>{
+      get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false }) },
+      get flagsLoaded$() { return of(true) }
+    };
+    routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
+    { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
+
     TestBed.configureTestingModule({
+
       imports: [
-        RouterTestingModule,
+        RouterTestingModule.withRoutes(routes),
         UiCommonModule,
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         StoreModule.forRoot(reducers, { metaReducers }),
-        StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
         StoreRouterConnectingModule.forRoot(),
-        StoreDevtoolsModule.instrument(),
+        StoreDevtoolsModule.instrument()
       ],
       declarations: [
         AppComponent,
@@ -191,18 +200,35 @@ describe('AppComponent', () => {
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TwinePersistConfigService, useValue: { logRocketProjectId: '4ozw0m/twine-localhost' } },
-        { provide: MepAuthConfigService, useValue: {} },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
-        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: MepAuthApi, useFactory: () => mepAuthApiStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: StateService, useValue: {} },
+        { provide: MultiWindowService, useValue: { name: '' } },
+        { provide: UtilityService, useValue: () => utilityServiceStub },
+        { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () => mepAuthenticateFacadeStub,
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () => MockService(LicenseFacade, licenseFacadeStub),
+        },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void { },
+            }),
+        },
       ],
     }).compileComponents();
-    store = TestBed.get(Store);
+    store = TestBed.inject(Store);
+    router = TestBed.inject(Router);
   }));
 
   beforeEach(() => {
@@ -242,10 +268,16 @@ describe('AppComponent', () => {
     let menuText = 'en.estimates.title';
     let menuLink = 'estimates';
     fixture.detectChanges();
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
+
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const vm = {} as UserDataModelValue;
+    vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
+    const spy = spyOn(service, 'setSettingByKeys');
+
     component.onKeyMenu({ code: 'Enter', key: 'Enter', keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
-    component.clickMenu(menuText);
+    component.clickMenu(menuText, menuLink);
 
     expect(routerSpy).toHaveBeenCalledWith([menuLink]);
 
@@ -259,32 +291,12 @@ describe('AppComponent', () => {
         id: 'left-nav-menu-item-cost-library',
       },
     ];
+    const userAppSettingManager: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const dataModel = {} as UserDataModelValue;
+    dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
 
-    component.clickMenu('en.libraries.costLibraries.title');
+    component.clickMenu('en.libraries.costLibraries.title', menuLink);
     expect(routerSpy).toHaveBeenCalledWith([menuLink]);
-  }));
-
-  it('menu onKey press using space key', (() => {
-    let menuText = 'unknown text';
-    let menuLink = 'estimates';
-    fixture.detectChanges();
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    component.onKeyMenu({ key: ' ', code: 'Space', keyCode: Key.Space } as KeyboardEvent, menuText, menuLink);
-    component.clickMenu(menuText);
-
-    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
-  }));
-
-  it('signout application', (() => {
-    let externalRedirect = 'externalRedirect';
-    fixture.detectChanges();
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    localStorage.setItem('auth', JSON.stringify({ token: { idToken: '' } }));
-    component.signOut();
-
-    expect(routerSpy).toHaveBeenCalledWith([externalRedirect, { externalUrl: 'undefinedundefinedundefined' }]);
   }));
 
   it('menu onKeyExpandCollapse press using enter key', (() => {
@@ -304,119 +316,7 @@ describe('AppComponent', () => {
   it('menu items', () => {
     component.loadMenuItems();
     expect(component.menuItems).toEqual(menuItems);
-    expect(component.featureMenuItems).toEqual(featureMenuItems);
   });
-
-  it('should check ngOnInit calls', (() => {
-    // nav Menu Expand
-    let appConfigFacade = TestBed.get(AppconfigFacade);
-    let isMenuExpand = spyOnProperty(appConfigFacade, 'navMenuExpand$', 'get');
-    component.isMenuExpanded = false;
-    isMenuExpand.and.returnValue(of(true));
-
-    // window for gainsight
-    window['aptrinsic'] = () => {};
-
-    // router event
-    const routerStub = TestBed.get(Router);
-    routerStub.navigate(['']);
-
-    store.dispatch(new AppBusy(true));
-
-    //Added for UT coverage. Dont know what expect need for this. will do in future
-    store.dispatch(new Storage('auth'));
-    store.dispatch(new ClearToken());
-    const divElement = document.createElement('div');
-    const divElementRemoveSpyOn = spyOn(divElement, 'remove');
-    spyOn(document, 'getElementById').withArgs('apt-widget').and.returnValue(divElement);
-    const persisConfigSpy = TestBed.get(TwinePersistConfigService);
-    persisConfigSpy.showAptrinsic = true;
-
-    let featureFacade = TestBed.get(FeatureFacade);
-    let featureFlagsAcquired = spyOnProperty(featureFacade, 'featureFlagsAcquired$', 'get');
-    let featureFlagData = spyOnProperty(featureFacade, 'featureFlagData$', 'get');
-    let licenseApi = TestBed.get(MepAuthApi);
-    let validAuthentication = spyOnProperty(licenseApi, 'validAuthentication$', 'get');
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    validAuthentication.and.returnValue(of(true));
-    featureFlagsAcquired.and.returnValue(of(true));
-    featureFlagData.and.returnValue(of(featureToggleData));
-    component.estimateURL = '/estimates/1213';
-    component.projectURL = '/projects/1213';
-    const location = TestBed.inject(Location);
-    let locationSpy = spyOn(location, 'path').and.returnValue('/estimates/1213');
-
-    component.ngOnInit();
-
-    locationSpy.and.returnValue('/projects/1213');
-    component.ngOnInit();
-
-    locationSpy.and.returnValue('/libraries/1213');
-    component.ngOnInit();
-
-    expect(component.isMenuExpanded).toBe(true);
-    expect(divElementRemoveSpyOn).not.toHaveBeenCalled();
-
-    let featureToggleFlags = {
-      Twine_Estimate: false,
-      Twine_CostLib: true,
-    };
-
-    let path = spyOn(router.url, 'includes');
-    validAuthentication.and.returnValue(of(true));
-    featureFlagsAcquired.and.returnValue(of(true));
-    featureFlagData.and.returnValue(of(featureToggleFlags));
-    path.and.returnValue(of(true));
-    component.ngOnInit();
-    expect(routerSpy).toHaveBeenCalled();
-
-    featureToggleFlags = {
-      Twine_Estimate: true,
-      Twine_CostLib: false,
-    };
-
-    validAuthentication.and.returnValue(of(true));
-    featureFlagsAcquired.and.returnValue(of(true));
-    featureFlagData.and.returnValue(of(featureToggleFlags));
-    component.ngOnInit();
-    expect(routerSpy).toHaveBeenCalled();
-
-    featureToggleFlags = {
-      Twine_Estimate: false,
-      Twine_CostLib: false,
-    };
-
-    validAuthentication.and.returnValue(of(true));
-    featureFlagsAcquired.and.returnValue(of(true));
-    featureFlagData.and.returnValue(of(featureToggleFlags));
-    component.ngOnInit();
-    expect(routerSpy).toHaveBeenCalled();
-  }));
-
-  it('should check ngOnInit timeout calls', (() => {
-    const bnIdle = TestBed.inject(BnNgIdleService);
-    fixture.detectChanges();
-    const spy = spyOn(bnIdle, 'startWatching').and.returnValue(of(true));
-    component.idleTimeout = 5;
-    let externalRedirect = 'externalRedirect';
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    localStorage.setItem('auth', JSON.stringify({ token: { idToken: '' } }));
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-    expect(routerSpy).toHaveBeenCalledWith([externalRedirect, { externalUrl: 'undefinedundefinedundefined' }]);
-  }));
-
-  it('should check ngOnInit timeout calls else part', (() => {
-    const bnIdle = TestBed.inject(BnNgIdleService);
-    fixture.detectChanges();
-    const spy = spyOn(bnIdle, 'startWatching').and.returnValue(of(false));
-    component.idleTimeout = 5;
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  }));
 
   it('set active language', (() => {
     const translocoService = TestBed.get(TranslocoService);
@@ -434,6 +334,7 @@ describe('AppComponent', () => {
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
 
+    component.loadMenuItems();
     component.onKeyMenu({ keyCode: Key.Up } as KeyboardEvent, menuText, menuLink);
     component.onKeyExpandCollapse({ keyCode: Key.Down } as KeyboardEvent);
 
@@ -441,28 +342,30 @@ describe('AppComponent', () => {
     expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
   }));
 
-  it('should use LogRocket without logRocketProjectId', (() => {
-    let authFacade = TestBed.get(AuthFacade);
-    spyOnProperty(authFacade, 'isLogRocketEnabled$', 'get').and.returnValue(of(true));
-    const divElement = document.createElement('div');
-    const divElementRemoveSpyOn = spyOn(divElement, 'remove');
-    spyOn(document, 'getElementById').withArgs('apt-widget').and.returnValue(divElement);
+  it('should click menu items', () => {
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const vm = {} as UserDataModelValue;
+    vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
+    const spy = spyOn(service, 'setSettingByKeys');
 
-    const startNewSessionSpy = spyOn(LogRocket, 'startNewSession');
-    const initSpy = spyOn(LogRocket, 'init');
-    const identifySpy = spyOn(LogRocket, 'identify');
-    const persisConfigSpy = TestBed.get(TwinePersistConfigService);
+    let text = 'Twine_2DTO';
+    let link = 'estimates';
+    component.showRightNavMenu = true;
+    component.menuItems = featureMenuItems;
+    component.featureMenuItems = featureMenuItems;
+    component.clickMenu(text, link);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  })
 
-    component.ngOnInit();
-
-    expect(divElementRemoveSpyOn).toHaveBeenCalled();
-    expect(startNewSessionSpy).toHaveBeenCalled();
-    expect(initSpy).toHaveBeenCalledWith(persisConfigSpy.logRocketProjectId);
-    expect(identifySpy).toHaveBeenCalledWith('twine', {
-      name: 'twine',
-      email: 'twine',
-    });
-  }));
+  it('should call initLogRocket', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    app.ngOnInit();
+    expect(initLogRocketSpy).toHaveBeenCalled();
+  });
 
   it('show estimate header', () => {
     const router = TestBed.inject(Router);
@@ -471,38 +374,172 @@ describe('AppComponent', () => {
     component.showEstimateHeader(new Estimate('1213', 'est'));
     expect(routeSpy).toHaveBeenCalled();
 
-    // add this back if we ever do a routed ManageTotalPage
-    // routeSpy.and.returnValue('/projects/1213/addons');
-
-    // component.showEstimateHeader(new Estimate('1213','est'));
-    // expect(component.estimateName ).toEqual("en.estimates.estimate.manageTotalsPage  .estimateHeaderTitle");
-  });
-  it('should enable gainsight tracking when logging is enabled', () => {
-    let authFacade = TestBed.inject(AuthFacade);
-    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
-
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+    component.showEstimateHeader(undefined);
+    expect(component.estimate).toBeUndefined();
+    expect(component.estimateDtos).toBeUndefined();
   });
 
   it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(AuthFacade);
-    spyOnProperty(mepAuthenticateFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
+    const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
 
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(AppComponent);
+    const subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
+    expect(aptrinsicSpyOn).not.toHaveBeenCalled();
   });
 
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+      accessToken: 'Test-Token'
+    });
+
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+    const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    const subject = fixture.componentInstance;
+    subject.alive = true;
+    subject.ngOnInit();
+
+    expect(aptrinsicSpyOn).toHaveBeenCalled();
+  });
+
+  it('should check addEventListener', () => {
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'closeTabs',
+      newValue: 'true'
+    }))
+
+    let se = document.createEvent('StorageEvent');
+    se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
+    window.dispatchEvent(se);
+    localStorage.setItem = jasmine.createSpy('setItem');
+    localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
+    component.closeTabs = 'closeTabs';
+    spyOn(window, 'addEventListener').and.returnValue(se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null));
+    fixture.detectChanges();
+    expect(localStorage).toBeDefined();
+  })
+
+  it('should check constructor calls', async () => {
+    const router: Router = TestBed.inject(Router);
+
+    expect(component.showVerticalMenu).toBe(false);
+    expect(component.showRightNavMenu).toBe(true);
+
+    await fixture.ngZone.run(() => router.navigate(['drawings']));
+    fixture.detectChanges();
+    expect(component.showRightNavMenu).toBe(false);
+
+    component.graphicalTakeoffMenuItems = [
+      {
+        text: 'en.drawings.title',
+        link: '/settings',
+        icon: 'icon-settings.svg',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-settings',
+      }
+    ]
+    component.featureMenuItems = [
+      {
+        text: 'en.estimates.title',
+        link: '/estimates',
+        icon: 'folder_project',
+        selected: false,
+        featureName: 'Twine_Estimate',
+        id: 'left-nav-menu-item-estimate',
+      }
+    ]
+
+    component.twine_2DTO = 'Twine_2DTO';
+    component.twine_Estimate = 'Twine_Estimate';
+    component.estimateOpenedURL = '/estimates';
+    const location = TestBed.inject(Location);
+    await fixture.ngZone.run(() => router.navigate(['estimates']));
+    const locationSpy = spyOn(location, 'path');
+    fixture.detectChanges();
+    expect(locationSpy).toHaveBeenCalled();
+
+    window.dispatchEvent(new Event('unload'));
+    fixture.detectChanges();
+    expect(localStorage).toBeDefined();
+  })
+
+  it('should navigate', () => {
+    component.drawingsURL = '/drawings';
+    component.estimateOpenedURL = '/estimates/';
+    const location = TestBed.inject(Location);
+    let locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'serializeUrl');
+    component.navigateTo(component.drawingsURL);
+    expect(routerSpy).toHaveBeenCalled();
+  })
+
+
+  it('should check ngOnInit calls', async () => {
+    component.projectURL = '/projects';
+    const location = TestBed.inject(Location);
+    let locationSpy = spyOn(location, 'path').and.returnValue('projects');
+    component.featureMenuItems = featureMenuItems;
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.selectedNavMenu = ROUTE_PATHS.PROJECTS;
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
+    component.loadMenuItems();
+    console.log("component.featureMenuItems--", component.featureMenuItems);
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+
+    userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
+    component.ngOnInit();
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: true }));
+    const router = TestBed.inject(Router);
+    const ngZone = TestBed.inject(NgZone);
+    await ngZone.run(async () => await router.navigate([ROUTE_PATHS.ESTIMATES]));
+    const routerSpy = spyOn(router, 'navigate');
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
+  })
+
+  it('should check featureFlagData$ and SharedEstimateService calls', async () => {
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
+    featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
+    component.ngOnInit();
+    expect(featureFlagData).toHaveBeenCalled()
+
+    featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: true, Twine_CostLib: false }));
+    const router = TestBed.inject(Router);
+    const ngZone = TestBed.inject(NgZone);
+    await ngZone.run(async () => await router.navigate([ROUTE_PATHS.LIBRARIES]));
+    const routerSpy = spyOn(router, 'navigate');
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
+
+    const sharedEstimateService = TestBed.inject(SharedEstimateService);
+    const estDto = new MEPEstimateDto();
+    estDto.id = '1';
+    estDto.name = 'Test Est';
+    spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
+    component.ngOnInit();
+    component.estimateDtos = [estDto]
+    spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
+    component.ngOnInit();
+    expect(component.estimateDtos.length).toBe(1);
+  })
+
 });
-*/
+
