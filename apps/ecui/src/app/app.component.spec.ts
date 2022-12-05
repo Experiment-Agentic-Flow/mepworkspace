@@ -78,7 +78,7 @@ const featureMenuItems: any = [
 ];
 
 const appSettingsFacade = <any>{
-  loadUserAppSettings: () => {},
+  loadUserAppSettings: () => { },
 };
 
 const customerFacadeStub = {
@@ -95,10 +95,10 @@ const estimatesFacadeStub = <any>{
     return of([]);
   },
   selectedEstimateId$: of({}),
-  loadAll() {},
+  loadAll() { },
 };
 const aptrinsicServiceStub = {
-  initializeGainsight() {}
+  initializeGainsight() { }
 };
 
 const navigationFacadeStub = {
@@ -109,14 +109,14 @@ const navigationFacadeStub = {
 
 const utilityServiceStub = {
   signOut$: of(true),
-  setSignOut() {}
+  setSignOut() { }
 }
 
 const sharedEstimateServiceStub = {
-  setMepEstimates([]) {},
-  updateEstimateName(id: '1', name: 'Test Est') {},
-  selectEstimate() {},
-  setEstimate(undefined) {},
+  setMepEstimates([]) { },
+  updateEstimateName(id: '1', name: 'Test Est') { },
+  selectEstimate() { },
+  setEstimate(undefined) { },
   get sharedEstimate$() {
     return of(new Estimate('1', 'Test Est'));
   }
@@ -124,7 +124,7 @@ const sharedEstimateServiceStub = {
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-active-user', template: '' })
-class MepActiveUserStubComponent {}
+class MepActiveUserStubComponent { }
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-parentnav', template: '' })
@@ -139,7 +139,7 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let store: Store<TestSchema>;
 
-  beforeEach( waitForAsync (() => {
+  beforeEach(waitForAsync(() => {
 
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
@@ -150,8 +150,8 @@ describe('AppComponent', () => {
       },
       validAuthentication$: of(false)
     };
-    
-    const userAppSettingManagerStub = <any> {
+
+    const userAppSettingManagerStub = <any>{
       getSettingByKeys(key) {
         return of();
       },
@@ -162,13 +162,13 @@ describe('AppComponent', () => {
       getSettings() {
         return of({})
       }
-    } 
+    }
     const licenseFacadeStub = <LicenseFacade>{
-      get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false}) },
+      get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false }) },
       get flagsLoaded$() { return of(true) }
-       };
-    routes = [{ path: 'libraries' , component: AppComponent },{ path: 'estimates' , component: AppComponent },
-              { path: 'projects' , component: AppComponent }, { path: 'drawings' , component: AppComponent }, { path: 'eula' , component: AppComponent }, { path: 'graphical-takeoff' , component: AppComponent }];
+    };
+    routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
+    { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
     TestBed.configureTestingModule({
 
@@ -207,9 +207,9 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: StateService, useValue: {} },
-        { provide: MultiWindowService, useValue: {name: ''} },
+        { provide: MultiWindowService, useValue: { name: '' } },
         { provide: UtilityService, useValue: () => utilityServiceStub },
-        { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },        
+        { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
@@ -222,7 +222,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void {},
+              initLogRocket(): void { },
             }),
         },
       ],
@@ -333,7 +333,7 @@ describe('AppComponent', () => {
     let menuLink = 'estimates';
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
-    
+
     component.loadMenuItems();
     component.onKeyMenu({ keyCode: Key.Up } as KeyboardEvent, menuText, menuLink);
     component.onKeyExpandCollapse({ keyCode: Key.Down } as KeyboardEvent);
@@ -362,11 +362,11 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
-  
+
   it('show estimate header', () => {
     const router = TestBed.inject(Router);
     let routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213');
@@ -415,9 +415,9 @@ describe('AppComponent', () => {
 
   it('should check addEventListener', () => {
     window.dispatchEvent(new StorageEvent('storage', {
-      key: 'closeTabs', 
-      newValue: 'true' 
-  }))
+      key: 'closeTabs',
+      newValue: 'true'
+    }))
 
     let se = document.createEvent('StorageEvent');
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
@@ -425,12 +425,12 @@ describe('AppComponent', () => {
     localStorage.setItem = jasmine.createSpy('setItem');
     localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
-    spyOn(window, 'addEventListener').and.returnValue(se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)); 
+    spyOn(window, 'addEventListener').and.returnValue(se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null));
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
   })
 
-  it('constructor2', async () => {
+  it('should check constructor calls', async () => {
     const router: Router = TestBed.inject(Router);
 
     expect(component.showVerticalMenu).toBe(false);
@@ -466,10 +466,10 @@ describe('AppComponent', () => {
     component.estimateOpenedURL = '/estimates';
     const location = TestBed.inject(Location);
     await fixture.ngZone.run(() => router.navigate(['estimates']));
-    const locationSpy = spyOn(location, 'path');    
+    const locationSpy = spyOn(location, 'path');
     fixture.detectChanges();
     expect(locationSpy).toHaveBeenCalled();
-    
+
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
@@ -487,7 +487,7 @@ describe('AppComponent', () => {
   })
 
 
-it('ngOnInit', async () => {
+  it('should check ngOnInit calls', async () => {
     component.projectURL = '/projects';
     const location = TestBed.inject(Location);
     let locationSpy = spyOn(location, 'path').and.returnValue('projects');
@@ -505,42 +505,41 @@ it('ngOnInit', async () => {
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
     let licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{  Twine_Estimate: false, Twine_CostLib: true }));
+    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: true }));
     const router = TestBed.inject(Router);
     const ngZone = TestBed.inject(NgZone);
     await ngZone.run(async () => await router.navigate([ROUTE_PATHS.ESTIMATES]));
     const routerSpy = spyOn(router, 'navigate');
     component.ngOnInit();
     expect(routerSpy).toHaveBeenCalled();
-})
+  })
 
-it('should check featureFlagData$ calls', async () => {
-  let licenseFacade = TestBed.inject(LicenseFacade);
-  let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
-  featureFlagData.and.returnValue(of(<any>{  Twine_Estimate: false, Twine_CostLib: false }));
-  component.ngOnInit();
-  expect(featureFlagData).toHaveBeenCalled()
+  it('should check featureFlagData$ and SharedEstimateService calls', async () => {
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
+    featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
+    component.ngOnInit();
+    expect(featureFlagData).toHaveBeenCalled()
 
-  featureFlagData.and.returnValue(of(<any>{  Twine_Estimate: true, Twine_CostLib: false }));
-  const router = TestBed.inject(Router);
-  const ngZone = TestBed.inject(NgZone);
-  await ngZone.run(async () => await router.navigate([ROUTE_PATHS.LIBRARIES]));
-  const routerSpy = spyOn(router, 'navigate');
-  component.ngOnInit();
-  expect(routerSpy).toHaveBeenCalled();
+    featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: true, Twine_CostLib: false }));
+    const router = TestBed.inject(Router);
+    const ngZone = TestBed.inject(NgZone);
+    await ngZone.run(async () => await router.navigate([ROUTE_PATHS.LIBRARIES]));
+    const routerSpy = spyOn(router, 'navigate');
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
 
-  const sharedEstimateService = TestBed.inject(SharedEstimateService);
-  const estDto = new MEPEstimateDto();
-  estDto.id = '1';
-  estDto.name = 'Test Est';
-  spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
-  component.ngOnInit();
-  component.estimateDtos = [ estDto ]
-  spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
-  component.ngOnInit();
-  expect(component.estimateDtos.length).toBe(1);
-
-})
+    const sharedEstimateService = TestBed.inject(SharedEstimateService);
+    const estDto = new MEPEstimateDto();
+    estDto.id = '1';
+    estDto.name = 'Test Est';
+    spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
+    component.ngOnInit();
+    component.estimateDtos = [estDto]
+    spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
+    component.ngOnInit();
+    expect(component.estimateDtos.length).toBe(1);
+  })
 
 });
 
