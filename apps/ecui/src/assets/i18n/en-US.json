@@ -53,9 +53,9 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "chooseFile": "Browse...",
-  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",    
-  "emptyStateNoRowsTitle": "No rows to Display",
-  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Create</span> to create a new row.",  
+  "enterFieldDisplayNamePlaceholder": "Enter {{fieldDisplayName}}",
+  "emptyStateNoRowsTitle": "No rows to display",
+  "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -78,7 +78,6 @@
     "moveDown": "Move Down"
   },
   "importOptions": {
-    "chooseFile": "Browse",
     "importFileName": "Import File Name",
     "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
     "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
@@ -102,14 +101,19 @@
       "labEqCrew": "Choose",
       "labEqPiece": "Choose"
     }
-  },    
+  },
   "wbs": {
     "title": "WBS System-Level Table",
     "title-est": "Estimate WBS Table",
+    "emptyStateNoRowsTitle": "No Wbs Items to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",    
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
+    "addLevel1WbsItemButtonToolTip": "Add a [[levelName]] WBS Item",
+    "addWbsItemButtonToolTip": "Add a WBS Item",
+    "addChildWbsItemButtonToolTip": "Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
       "deleteConfirmationDescription": "This operation cannot be undone.",
@@ -133,16 +137,22 @@
     },
     "itemRowHeader": {
       "code": "Code",
-      "description": "Description",
+      "name": "Description",
       "unit": "Unit",
       "keyQuantityType": "Key Quantity Type",
       "codePlaceholder": "Enter a code",
-      "descriptionPlaceholder": "Enter a description",
+      "namePlaceholder": "Enter a description",
       "unitPlaceholder": "Optional Unit",
       "keyQuantityTypePlaceholder": "Optional Key Quantity Type",
       "addSuccess": "WBS Item successfully added.",
       "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
       "level": "LEVEL"
+    },
+    "importFieldDisplayNames": {
+      "code": "{{hierarchyAndLevelName}} Code",
+      "name": "{{hierarchyAndLevelName}} Description",
+      "unit": "{{hierarchyAndLevelName}} Unit",
+      "keyQuantityType": "{{hierarchyAndLevelName}} Key Quantity Type"
     },
     "setting": {
       "namePlaceholder": "Enter a name",
@@ -207,7 +217,8 @@
         "modalPopup": {
           "deleteConfirmationTitle": "Confirm Delete Cost Library",
           "deleteConfirmationDescription": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
-          "deleteText": "Type \"{{value}}\" to confirm "
+          "deleteText": "Type \"{{keywordToType}}\" to confirm",
+          "keywordToType": "delete"
         },
         "snackBar": {
           "successfullyDeleted": "Cost library successfully deleted",
@@ -239,7 +250,8 @@
         "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
         "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-        "deleteText": "Type \"{{value}}\" to confirm",
+        "deleteText": "Type \"{{keywordToType}}\" to confirm",
+        "keywordToType": "delete",
         "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
         "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
       },
@@ -262,14 +274,14 @@
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
-    "noRowsTitle": "No Key Quantity Types To Display",
-    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
+    "emptyStateNoRowsTitle": "No Key Quantity Types to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
     "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",
       "dateModified": "Date Modified"
     }
-  },  
+  },
   "costTypes": {
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "System-Level Tables",
@@ -291,7 +303,8 @@
       "CostCategoryCantChangeWarningParagraph": "Changing the selected Cost Category is not supported as item in one or more of your cost libraries are currently referencing it.",
       "CostTypeCantChangeWarningTitle": "Unable to change Cost Type",
       "CostTypeCantChangeWarningParagraph": "Changing the selected Cost Type is not supported as item in one or more of your cost libraries are currently referencing it.",
-      "deleteText": "Type \"{{value}}\" to confirm "
+      "deleteText": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "delete"
     },
     "costCategoryTemplate": {
       "labor": "Labor",
@@ -365,7 +378,7 @@
     "deleteSuccess": "Formula successfully deleted",
     "duplicateSuccess": "Formula successfully duplicated",
     "formulaPlaceHolder": "Enter an expression or procedure. You can enter $ followed by a row number to auto-fill variable names.",
-    "namePlaceHolder": "Enter a Formula Name",
+    "namePlaceHolder": "Enter a Formula name",
     "defaultNameFormat": "Formula [[index]]",
     "formulasTableHeader": {
       "code": "Code",
@@ -418,8 +431,8 @@
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
     "costTypeAlreadyExists": "Duplicate Cost Type names are not permitted",
     "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
-    "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
-    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
+    "wbsItemNameAlreadyExists": "Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemNameIsRequried": "Either code or description is required",
     "chipNameMaxLength": "Name cannot be more than {{maxLength}} characters long",
     "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
     "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",
@@ -677,10 +690,10 @@
       "itemDuplicated": "Item successfully duplicated",
       "imageUpoaded": "Image successfully added"
     },
-    "noItemsTitle": "No Items To Display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
-    "noAssembliesTitle": "No Assemblies To Display",
-    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsTitle": "No Items to display",
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
+    "noAssembliesTitle": "No Assemblies to display",
+    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -818,12 +831,12 @@
     "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]].  An auto-formula was loaded instead.",
+        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]]'.  An auto-formula was loaded instead.",
         "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
-        "okButton": "Ok",
+        "okButton": "OK",
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
         "linked": "Linked",
@@ -957,7 +970,7 @@
         "compounding":"Compounding",
         "blankRow":"Blank row after subtotal in 'Totals' view ",
         "restrictTo": "Restrict to Cost Types",
-        "applyTo": "Apply to",
+        "applyTo": "Apply this Markup to",
         "selectCostTypePlaceholder":"Select",
         "estimateItemFilter": "Estimate Item Filters",
         "useThisFeatureTo": "Use this feature to filter what estimate items this Markup is applied to",
@@ -1086,7 +1099,7 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "optionsLabel": "Options:",
+      "optionsLabel": "Options",
       "includeItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
       "includeEstWbs": "Import Estimate-Level Work Breakdown Structures",
@@ -1102,7 +1115,8 @@
     "deleteEstimate": {
       "title": "Confirm Delete Estimate",
       "para1": "Deleting {{estimateName}} will remove it permanently.",
-      "label": "Type \"delete\" to confirm",
+      "label": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "delete",
       "success": "Estimate successfully deleted"
     },
     "duplicateEstimate": {
@@ -1144,24 +1158,13 @@
         "incompleteTakeoff": "Incomplete Takeoff",
         "unitPrices": "Unit Costs",
         "other": "Other"
-      },
-
-      "allDetailsColumns": {},
-      "laborColumns": {},
-      "materialsColumns": {},
-      "equipmentColumns": {},
-      "subcontractorColumns": {},
-      "incompleteTakeoffColumns": {},
-      "unitPricesColumns": {}
+      }
     },
-
-    "estimateGrid": {},
 
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "itemTotalsByWbs": "Item Totals By WBS",
-      "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
       "returnToEstimate": "Return To Project Estimates Page",
       "changeEstimate": "Change Estimate",
@@ -1178,7 +1181,7 @@
 
   "fieldDisplayNames": {
     "labEqRateTable": {
-      "totalRate": "Total Rate [[index]]",
+      "totalRate": "Totals - [[baseRateColumnName]]",
       "baseRate": "Base Rate [[index]]",
       "userRate": "User Rate [[index]]"
     },
@@ -1439,7 +1442,8 @@
     "deleteProject": {
       "title": "Confirm Delete Project",
       "para1": "Deleting {{projectName}} will remove it permanently.",
-      "label": "Type \"delete\" to confirm",
+      "label": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "delete",
       "success": "Project successfully deleted"
     },
     "projectMember": {
@@ -1455,8 +1459,8 @@
       "menuRemove": "Remove From Project",
       "removeTitle": "Remove User From Project",
       "removePara": "Are you sure you want to remove the user from the project?",
-      "removeLabel": "Type \"remove\" to confirm",
-      "removeText": "Remove"
+      "removeLabel": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "remove"
     },
     "admin": {
       "title": "Project Administration",
@@ -1475,7 +1479,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
-    "drawingExportError": "The drawing could not be downloaded. Please try again."
+    "drawingExportError": "The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
   "takeoff": {
     "title": "Takeoff",
@@ -1598,10 +1603,6 @@
   },
 
   "spreadsheet": {
-    "find": {
-      "findMessageNothingFound": "Nothing was found that matched the Find criteria"
-    },
-
     "columnPopup": {
      "formatDateType": "Date Format",
      "formatTimeType": "Time Format",
@@ -1676,7 +1677,9 @@
       "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
-      "delete": "Delete View"
+      "delete": "Delete View",
+      "pin": "Pin this view",
+      "unPin": "Unpin this view"
     },
 
     "snackbar": {
@@ -1802,7 +1805,7 @@
     },
     "legend": {
       "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",  
+      "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
         "quantity":"Quantity",
@@ -1810,9 +1813,9 @@
         "type":"Type",
         "estimator":"Estimator"
       },
-      "itemCount" :"Count",  
-      "itemLength":"Length" 
-    }    
+      "itemCount" :"Count",
+      "itemLength":"Length"
+    }
   },
   "leftNavigation": {
     "drawings": "Drawings",
@@ -1857,22 +1860,42 @@
     }
   },
   "labeq": {
+    "databases": {
+      "emptyStateNoRowsTitle": "No Databases to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Database.",
+
+      "title": "Databases",
+      "titleForCreate": "Create New Database",
+      "titleForEdit": "Edit Database"
+    },
     "rateTables": {
+      "emptyStateNoRowsTitle": "No Rate Tables to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
       "titleForEdit": "Edit Rate Table"
     },
     "blends": {
+        "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+
         "title": "Blends",
         "titleForCreate": "Create New Blend",
         "titleForEdit": "Edit Blend"
     },
     "crews": {
+        "emptyStateNoRowsTitle": "No Crews to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+
         "title": "Crews",
         "titleForCreate": "Create New Crew",
         "titleForEdit": "Edit Crew"
     },
     "trades": {
+        "emptyStateNoRowsTitle": "No Trades to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+
         "title": "Trades",
         "titleForCreate": "Create New Trade",
         "titleForEdit": "Edit Trade"
@@ -1887,23 +1910,23 @@
   "labeqdbtables": {
     "title": "Labor Database Tables",
     "nameLabel": "Name",
-    "enterNamePlaceholder": "Enter a Database name",      
-    "toggleCards": "Show Tables"    
+    "enterNamePlaceholder": "Enter a Database name",
+    "toggleCards": "Show Tables"
   },
   "labeqratetable": {
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
         "panelTitle": "Rate Table  Info"
-      }, 
+      },
       "tradeList": {
         "itemCaption": "Trades",
         "panelTitle": "Trades"
-      }, 
+      },
       "pieceList": {
         "itemCaption": "Equipment",
         "panelTitle": "Equipment"
-      }, 
+      },
       "baseRate": {
           "itemCaption": "Base Rate",
           "panelTitle": "Base Rate"
@@ -1920,7 +1943,7 @@
     },
     "addBaseRateColumnButton": "Add Base Rate",
     "addCustomRateColumnButton": "Add Custom Rate",
-    "enterNamePlaceholder": "Enter a Rate Table name",       
+    "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Rate Table Name",
     "baseRateNameLabel":  "Base Rate Name",
     "allTrades": "All Trades",
@@ -1937,6 +1960,8 @@
     "itemDetails": "Item Details",
     "item": "Item",
     "itemPlaceholder": "Choose",
-    "itemPickerMessage": "No Estimate Item chosen !"
+    "itemPickerMessage": "No Estimate Item chosen !",
+    "cantLinkAnnotationTitle": "Cannot link an annotation",
+    "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
   }
 }

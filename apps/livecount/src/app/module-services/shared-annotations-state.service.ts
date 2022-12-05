@@ -9,7 +9,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -36,6 +36,7 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
+  selectedEstimate$: Observable<Estimate>;
   userId$: Observable<string>;
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
@@ -58,6 +59,7 @@ export class SharedAnnotationStateService extends StateService {
   enableDetachedWindows$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
+  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -112,8 +114,11 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+    this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+    
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)

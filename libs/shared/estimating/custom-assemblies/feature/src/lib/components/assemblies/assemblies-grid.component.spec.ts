@@ -389,6 +389,71 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
+  describe('folder name', () => {
+    it('should be displayed if a row is selected', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      spyOn(translateService, 'translate').and.returnValue('Viewing Assemblies in "Test Assembly" Folder');
+
+      const item = {
+      id: '2',
+      parentId: '1',
+      folderName: 'Test Assembly',
+      path: 'path',
+      hasItems: false,
+      };
+      assembliesFacade.selectedFolder$ = of(item);
+
+      initializeComponent();
+
+      let expected = component.gridOptions.toolbarOptions.items[2].text;
+
+      expect(expected).toBe('Viewing Assemblies in "Test Assembly" Folder');
+    });
+
+    it('should change when other row is selected', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      let item = {
+      id: '1',
+      parentId: '1',
+      folderName: 'Test Assembly Folder 1',
+      path: 'path',
+      hasItems: false,
+      };
+      assembliesFacade.selectedFolder$ = of(item);
+
+      translateSpy.and.returnValue(`Viewing Assemblies in "${item.folderName}" Folder`);
+
+      initializeComponent();
+
+      let expected = component.gridOptions.toolbarOptions.items[2].text;
+
+      expect(expected).toBe('Viewing Assemblies in "Test Assembly Folder 1" Folder');
+
+      item.id='2';
+      item.folderName='Test Assembly Folder 2';
+      assembliesFacade.selectedFolder$ = of(item);
+      translateSpy.and.returnValue(`Viewing Assemblies in "${item.folderName}" Folder`);
+
+      component.setupDataSource(item.id);
+      expected = component.gridOptions.toolbarOptions.items[2].text;
+
+      expect(expected).toBe('Viewing Assemblies in "Test Assembly Folder 2" Folder');
+    });
+
+    it('should call translate service', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      initializeComponent();
+
+      expect(translateSpy).toHaveBeenCalled();
+    })
+  });
+
   it('should remove loading spinner when data is loaded', () => {
     const assembly = {
       id: '123',
@@ -769,6 +834,13 @@ describe('AssembliesGridComponent', () => {
         jasmine.objectContaining({
           template: 'createAction',
           location: 'after',
+        })
+      );
+      expect(component.toolbarItems[1]).toEqual(
+        jasmine.objectContaining({
+            location: 'before', 
+            cssClass: 'displayFolderName', 
+            text: 'assemblies.assembliesGrid.viewAssemblyInFolder'
         })
       );
     });

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/work-breakdown-structures/data-access",
   "sourceRoot": "libs/ecui/shared/work-breakdown-structures/data-access/src",
   "prefix": "twineworkspace",
   "targets": {

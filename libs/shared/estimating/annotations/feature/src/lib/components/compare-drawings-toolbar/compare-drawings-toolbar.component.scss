@@ -3,12 +3,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 .compare-drawings-toolbar {
+  display: flex;
   position: relative;
   width: 100%;
   height: 64px;
   background: #ffffff;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  display: grid;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   grid-gap: 1px;
   grid-template-columns: auto auto;
   z-index: 1;
@@ -18,11 +18,26 @@
 
   & .left-division {
     display: flex;
+    flex-direction: column;
+    padding: 20px 4px 20px 4px;
+
+    & .drawing-name-row {
+      display: grid;
+      justify-content: left;
+      grid-auto-flow: column;
+
+      & .drawing-name-label {
+        font-weight: $font-weight-regular;
+      }
+    }
+  }
+
+  & .mid-division {
+    display: flex;
     padding: 20px;
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
-    border-right: 1px solid $col_gray_1;
     height: 50px;
     position: relative;
     top: 8px;
@@ -35,7 +50,21 @@
     & .cancel-button {
       color: $col_blue_dark;
       background-color: #ffffff;
+      border: 1px solid $col_trimble_blue_light;
+      border-radius: 2px;
+
+      &:hover:enabled {
+        background-color: $col_gray_2;
+        color: $col_trimble_gray;
+      }
     }
+  }
+
+  & .normal-mode {
+    width: 33%;
+  }
+  & .man-align-mode {
+    width: 45%;
   }
 
   & .right-division {
@@ -49,5 +78,9 @@
       margin-bottom: 0;
       margin-left: 20px;
     }
+  }
+
+  & .rightBorder {
+    border-right: 1px solid $col_gray_1;
   }
 }

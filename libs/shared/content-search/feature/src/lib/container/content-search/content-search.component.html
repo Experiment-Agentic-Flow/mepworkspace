@@ -19,29 +19,25 @@
     </div>
 
     <div id="main-container">
-      <as-split direction="horizontal">
-
-        <as-split-area [size]="25" maxSize="50" minSize="25" [visible]="showFilterPanel$ | async" [order]="0">
-          <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
-            <mep-content-search-filter-panel></mep-content-search-filter-panel>
-          </div>
-
-          <div id="results-filter-panel" *ngIf="isResultsFilterPanelOpen$ | async">
-            <mep-content-search-results-filter-panel></mep-content-search-results-filter-panel>
-          </div>
-        </as-split-area>
-
-        <as-split-area [size]="75" maxSize="100" [order]="1">
-          <div id="search-results-panel">
-            <mep-content-search-results-panel
-              [options]="options.searchResults"
-              (itemSelected)="onItemSelected($event)"
-              (itemRowDblClicked)="onRowDblClicked($event)">
-            </mep-content-search-results-panel>
-          </div>
-        </as-split-area>
-
-      </as-split>
+      <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
+        <mep-content-search-filter-panel></mep-content-search-filter-panel>
+      </div>
+      <div id="results-filter-panel" *ngIf="isResultFilterPanelOpen$ | async">
+        <mep-content-search-result-filter-panel></mep-content-search-result-filter-panel>
+      </div>
+      <div id="search-results-container">
+        <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
+          <mep-content-search-applied-result-filter-panel
+          ></mep-content-search-applied-result-filter-panel>
+        </div>
+        <div class="search-results-panel">
+          <mep-content-search-results-panel
+            [options]="options.searchResults"
+            (itemSelected)="onItemSelected($event)"
+            (itemRowDblClicked)="onRowDblClicked($event)"
+          ></mep-content-search-results-panel>
+        </div>
+      </div>
     </div>
   </div>
 </div>

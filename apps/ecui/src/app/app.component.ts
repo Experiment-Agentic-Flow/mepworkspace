@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -9,6 +9,7 @@ import {
   ModalUrlService,
   TranslationUtils,
   TranslationLanguageChanged,
+  FieldPath,
 } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -20,13 +21,14 @@ import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
-import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { MultiWindowService } from 'ngx-multi-window';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 @Component({
   selector: 'twine-root',
@@ -78,6 +80,7 @@ export class AppComponent implements OnInit {
   }
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
+  browserRefresh = "browserRefresh";
 
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
@@ -106,7 +109,8 @@ export class AppComponent implements OnInit {
     private navigationFacade: NavigationFacade,
     private stateService: StateService,
     private multiWindowService: MultiWindowService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private userAppSettingManager: UserAppSettingManager
   ) {
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
@@ -146,26 +150,39 @@ export class AppComponent implements OnInit {
       }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage', function (event: { key: string; newValue: string }): void {
-      if (event.key == 'closeTabs' && event.newValue == 'true') {
+    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
+      if(event.key == "closeTabs" && event.newValue == "true" && !this.localStorage.getItem("browserRefresh")){
         window.close();
       }
     });
     window.addEventListener('beforeunload', () => {
-      /** Setting to close all opened tabs when closing the window */
-      localStorage.setItem(this.closeTabs, 'true');
+      localStorage.setItem(this.closeTabs, "true");
+      if (this.location.path().match(this.drawingsURL)) {
+        this.sendMessageToParentTabOnClose();
+      }
     });
-    window.addEventListener('unload', () => {
+    window.addEventListener('unload', ()=>{
+      if(this.location.path().match(this.drawingsURL)){
+        this.sendMessageToParentTabOnClose();
+       }
       localStorage.removeItem(this.closeTabs);
+      localStorage.removeItem(this.browserRefresh);
+    });
+
+    router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        localStorage.setItem(this.browserRefresh,"true");
+      }
     });
   }
 
   ngOnInit() {
-    if (this.idleTimeout > 0) {
+    //condition not used hence commented
+    // if (this.idleTimeout > 0) {
       // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
       //  if (isTimedOut) this.signOut();
       // });
-    }
+    // }
     this.removeApstrinic();
 
     this.mepAuthenticateFacade.sessionAcquired$
@@ -229,18 +246,26 @@ export class AppComponent implements OnInit {
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (/*valid &&*/ flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
+            let selectedNavMenu: string;
+            this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
+              selectedNavMenu = userDataModelValue.selectedNavMenu;
+            });
+            
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
-              if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Estimate') data.selected = true;
-                });
-              } else if (this.location.path().match(this.projectURL)) {
+               if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_Project') data.selected = true;
                 });
-              } else {
+              } else if(selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_CostLib') data.selected = true;
+                });
+              }
+              else {
+                  this.featureMenuItems.find((data) => {
+                  if (data.featureName === 'Twine_Estimate') {
+                    data.selected = true;
+                  }
                 });
               }
             } else if (
@@ -293,11 +318,11 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
+    this.sharedEstimateService.mepEstimates$?.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
+    this.sharedEstimateService.mepEstimateName$?.subscribe((data) => {
       if (this.estimateDtos) {
         const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
         if (me) {
@@ -306,7 +331,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.utilityService.signOut$.subscribe((data) => {
+    this.utilityService.signOut$?.subscribe((data) => {
       if (data) {
         this.signOut();
       }
@@ -448,7 +473,12 @@ export class AppComponent implements OnInit {
         match.selected = true;
       }
     }
-
+    const userDataModelValue = {} as UserDataModelValue;
+    const selectedNavMenu = menuLink?.split("/")
+    if (selectedNavMenu) {
+        userDataModelValue.selectedNavMenu = selectedNavMenu[1];
+        this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
+    }
     this.navigateTo(menuLink);
   }
 
@@ -487,6 +517,12 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+
+  sendMessageToParentTabOnClose(){
+    let estimateId = localStorage.getItem("estimateId");
+    let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
+    this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
   }
 
   languageChanged(event: TranslocoEvents) {

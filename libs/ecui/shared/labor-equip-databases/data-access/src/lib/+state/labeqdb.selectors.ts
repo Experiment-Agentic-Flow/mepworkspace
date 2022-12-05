@@ -4,19 +4,20 @@ import { LABEQDBS_FEATURE_KEY, LabEqDbsState } from './labeqdb.reducer';
 // Lookup the 'labeqdb' feature state managed by NgRx
 const getLabEqDbsState = createFeatureSelector<LabEqDbsState>(LABEQDBS_FEATURE_KEY);
 
-const getLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loaded);
-const getError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.error);
-const getUpdated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updated);
-const getUpdatedError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
-const getCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdId);
+const getLaborDatabasesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedLaborDatabases);
+const getLaborDatabasesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.databaseError);
+const getUpdatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedDb);
+const getUpdateDbError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedError);
+const getCreatedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDbId);
 const getDuplicatedLabEqDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicatedId);
 const getDuplicatedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.duplicated);
 
-const getAllLabEqDbs = createSelector(getLabEqDbsState, getLoaded, (state: LabEqDbsState, isLoaded) => {
-  return isLoaded ? state.list : [];
+const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.laborDatabases : [];
 });
+const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
 
-const getCreated = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.created);
+const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
 
 const getRestoredLabEqDbId = createSelector(
   getLabEqDbsState,
@@ -38,18 +39,74 @@ const getDeletedLabEqDb = createSelector(
     return state.deletedLabEqDbId;
   }
 );
+//Trades
+const getTradesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedTrades);
+const getTradesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnTrades);
+const getCreatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdTrade);
+const getCreatedTradeId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdTradeId);
+const getUpdatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTrade);
+const getUpdateTradeError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTradeError);
+const getDeletedTrade = createSelector(getLabEqDbsState,(state:LabEqDbsState)=>state.deletedTradeId);
+const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.trades : [];
+});
+
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS START                                     *   |
+*** ********************************************************************* *****************/
+const getCrewLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.crewLoaded);
+const getCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnCrewLoad);
+const getUpdatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrew);
+const getUpdatedCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrewError);
+const getCrewCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrewId);
+
+const getAllCrews = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.crewList : [];
+});
+
+const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
+
+const getDeletedLabEqCrew = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => {
+    return state.deletedCrewId;
+  }
+);
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS END                                       *   |
+*** ********************************************************************* *****************/
+
 
 export const LabEqDbsQuery = {
-  getLoaded,
-  getError,
+  getLaborDatabasesLoaded,
+  getLaborDatabasesError,
   getAllLabEqDbs,
-  getCreated,
-  getCreatedId,
-  getUpdated,
-  getUpdatedError,
+  getSelectedDbId,
+  getCreatedDb,
+  getCreatedDbId,
+  getUpdatedDb,
+  getUpdateDbError,
   getDuplicatedLabEqDb,
   getDuplicatedLabEqDbId,
   getRestoredLabEqDb,
   getRestoredLabEqDbId,
-  getDeletedLabEqDb
+  getDeletedLabEqDb,
+  getTradesLoaded,
+  getTradesError,
+  getCreatedTradeId,
+  getAllTrades,
+  getCreatedTrade,
+  getUpdatedTrade,
+  getUpdateTradeError,
+  getDeletedTrade,
+
+  /** CREW */
+  getCrewLoaded,
+  getCrewError,
+  getAllCrews,
+  getCreatedCrew,
+  getCrewCreatedId,
+  getUpdatedCrew,
+  getUpdatedCrewError,
+  getDeletedLabEqCrew
 };

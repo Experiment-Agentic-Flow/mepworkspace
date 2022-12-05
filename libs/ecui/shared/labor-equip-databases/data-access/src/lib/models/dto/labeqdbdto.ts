@@ -13,24 +13,33 @@ export class LabEqDbDto {
 }
 
 
-export class MockLabEqDbDto {
-  static getMockDbs(): LabEqDbDto[] {
-    //TODO: replace these mock crews with real data when ready
-    const dbs: LabEqDbDto[] = [];
+// export class MockLabEqDbDto {
+//   static getMockDbs(): LabEqDbDto[] {
+//     //TODO: replace these mock crews with real data when ready
+//     const dbs: LabEqDbDto[] = [];
 
-    let db = new LabEqDbDto();
-    db.id = "db123";
-    db.name = "Db 123";
-    db.lastModified = new Date();
-    dbs.push(db);
+//     let db = new LabEqDbDto();
+//     db.id = "db1";
+//     db.name = "Labor Db 1";
+//     db.type = LabEqType.Labor;
+//     db.lastModified = new Date();
+//     dbs.push(db);
 
-    db = new LabEqDbDto();
-    db.id = "db456";
-    db.name = "Db 456";
-    db.lastModified = new Date();
-    dbs.push(db);
+//     db = new LabEqDbDto();
+//     db.id = "db2";
+//     db.name = "Labor Db 2";
+//     db.type = LabEqType.Labor;
+//     db.lastModified = new Date();
+//     dbs.push(db);
 
-    return dbs;
-  }
-}
+//     db = new LabEqDbDto();
+//     db.id = "db3";
+//     db.name = "Equip Db 1";
+//     db.type = LabEqType.Equipment;
+//     db.lastModified = new Date();
+//     dbs.push(db);
+
+//     return dbs;
+//   }
+// }
 
