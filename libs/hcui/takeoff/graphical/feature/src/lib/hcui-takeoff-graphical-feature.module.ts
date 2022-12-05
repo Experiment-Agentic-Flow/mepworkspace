@@ -29,7 +29,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
-    AngularSplitModule
+    AngularSplitModule,
     HcuiTakeoffHvacFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
