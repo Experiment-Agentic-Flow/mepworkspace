@@ -6,7 +6,7 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 
 import { AlertsComponent } from './alerts.component';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { BehaviorSubject, of, Subscription } from 'rxjs';
+import { BehaviorSubject, of, Subscription, throwError } from 'rxjs';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
@@ -21,6 +21,8 @@ import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-aler
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { ResponseModel } from '../models/responses/response-model';
+import { InternalNotificationService } from '../services/internal-notification.service';
+import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -47,7 +49,8 @@ describe('AlertsComponent', () => {
         { provide: AlertsService, useClass: MockAlertsService },
         { provide: ToastService, useClass: MockToastService},
         { provide: CustomerService, useClass: MockCustomerService},
-        { provide: ErrorService, useClass: MockErrorService}
+        { provide: ErrorService, useClass: MockErrorService},
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService}
       ],
       imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })
@@ -118,7 +121,7 @@ describe('AlertsComponent', () => {
     expect(component.selectedItem).toBe(null);
   });
 
-  it('should call deleteAlert and delete the alert when a delete event is recieved', fakeAsync(() => {
+  it('should call deleteAlert and delete the alert when a delete event is received', fakeAsync(() => {
     const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.returnValue(of(''));
     const stateSpy = spyOn(component.stateService, 'deleteAlert');
     component.selectedItem = fakeAlert;
@@ -140,7 +143,7 @@ describe('AlertsComponent', () => {
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
   });
 
-  it('should set alerts to an empty arry if the response to getalerts is null', () => {
+  it('should set alerts to an empty array if the response to getAlerts is null', () => {
     component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
@@ -157,5 +160,28 @@ describe('AlertsComponent', () => {
 
     expect(setAlertsSpy).not.toHaveBeenCalled();
     expect(getAlertsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call requestPremium in sendMarketingEmail', () => {
+    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    component.sendMarketingEmail();
+    expect(spy).toHaveBeenCalledWith('Alerts');
+  });
+
+  it('should navigate to the error page if requestPremium fails', () => {
+    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    component.sendMarketingEmail();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return false from showSelectedItem if selectedItem is null', () => {
+    component.selectedItem = null;
+    expect(component.showSelectedItem).toEqual(false);
+  });
+
+  it('should return false from showSelectedItem if selectedItem has a value', () => {
+    component.selectedItem = fakeAlert;
+    expect(component.showSelectedItem).toEqual(true);
   });
 });
