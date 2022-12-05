@@ -265,12 +265,12 @@ describe(LabEqDbsEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CrewService);
       spyOn(serviceStub, 'getLabEqDbCrews').and.returnValue(of([]) as any);
-      actions = hot('-a-|', { a: LabEqActions.LoadLabEqCrews() });
+      actions = hot('-a-|', { a: LabEqActions.LoadLabEqCrews({ payload: 'DBID' }) });
       expect(effects.loadLabEqCrew$).toBeObservable(hot('-a-|', { a: LabEqActions.LabEqCrewLoaded({ payload: [] }) }));
     });
 
     it('should emit an error action when there has been error retrieving crew', () => {
-      actions = hot('a', { a: LabEqActions.LoadLabEqCrews() });
+      actions = hot('a', { a: LabEqActions.LoadLabEqCrews({ payload: 'DBID' }) });
       const serviceStub = TestBed.inject(CrewService);
       spyOn(serviceStub, 'getLabEqDbCrews').and.returnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
