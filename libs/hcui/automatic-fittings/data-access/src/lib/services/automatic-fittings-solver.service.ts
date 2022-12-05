@@ -90,7 +90,6 @@ export class AutomaticFittingsSolverService {
       origin: Origin.Automatic,
       priceQuantity:  1,
       laborQuantity: 1,
-      priceLaborUnitDisplayValue: '1',
       priceTotal: 0,
       quantity: 1,
       sizeString: null,

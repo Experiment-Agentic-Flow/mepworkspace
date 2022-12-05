@@ -9,6 +9,7 @@ export interface TakeoffGridColumns {
     Supplier?
     Quantity?
     Price
+    PriceLaborUnit
     Labor
     Drawing?
     Quote?
@@ -21,6 +22,7 @@ export const TakeoffGridCommonColumns: TakeoffGridColumns = {
     Quantity: 'quantity',
     Price: 'unitPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit"
 }
 
 export const TakeoffGridSwissColumns: TakeoffGridColumns = {
@@ -29,6 +31,7 @@ export const TakeoffGridSwissColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
+    PriceLaborUnit: 'priceLaborUnit'
 }
 
 export const TakeoffGridUKColumns: TakeoffGridColumns = {
@@ -39,6 +42,7 @@ export const TakeoffGridUKColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
+    PriceLaborUnit: 'priceLaborUnit'
 }
 
 export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
@@ -49,6 +53,7 @@ export const TakeoffGridUSElectricalColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
+    PriceLaborUnit: 'priceLaborUnit'
 }
 
 export const TakeoffGridUSMechanicalColumns: TakeoffGridColumns = {
@@ -60,4 +65,5 @@ export const TakeoffGridUSMechanicalColumns: TakeoffGridColumns = {
     Manufacturer: 'manufacturer',
     Price: 'unitPrice',
     Labor: 'labor',
+    PriceLaborUnit: 'priceLaborUnit'
 }

@@ -253,7 +253,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       quantity: item.quantity,
       priceUnit: item.priceQuantity,
       laborUnit: item.laborQuantity,
-      priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };
   }
 

@@ -7,7 +7,6 @@ import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -19,20 +18,15 @@ export class LuckinsContentProvider implements ContentProvider {
     luckinsSearchAdapter: LuckinsSearchAdapter,
     private translocoService: TranslocoService,
     private luckinsSearchService: LuckinsSearchService,
-    private stateService: StateService
   ) {
     this.translocoService.events$;
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.stateService.isFlagsLoaded$.pipe(
-        filter(Boolean),
-        switchMap((_) => this.stateService.featureFlagData$)
-      ),
     ])
       .pipe(take(1))
-      .subscribe(([_, featureFlags]) => {
+      .subscribe(([_]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.luckins.providerName`),
           providerKey: this.providerKey,

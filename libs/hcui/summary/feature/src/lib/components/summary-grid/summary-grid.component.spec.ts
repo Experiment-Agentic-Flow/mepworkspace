@@ -1647,7 +1647,7 @@ describe('SummaryGridComponent', () => {
       contentViewTypeSubject.next(ContentViewType.NAMechanical);
       fixture.detectChanges();
 
-      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(9);
       expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
         <any>'priceUnit'
       );

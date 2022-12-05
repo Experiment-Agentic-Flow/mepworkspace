@@ -273,7 +273,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       unitPrice: 10,
       labor: 10,
       quantity: 10,
-      priceLaborUnitDisplayValue: '10 M',
     });
 
     const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -282,7 +281,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(10);
     expect(component.priceLaborQuantity.price.price).toEqual(10);
-    expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
@@ -993,7 +991,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
@@ -1080,7 +1077,6 @@ describe('TakeoffAddAssemblyComponent', () => {
           netPrice: 0,
           origin: Origin.Manual,
           priceTotal: 0,
-          priceLaborUnitDisplayValue: '100',
           priceQuantity: 1,
           laborQuantity: 1,
           sizeString: 'No Size',

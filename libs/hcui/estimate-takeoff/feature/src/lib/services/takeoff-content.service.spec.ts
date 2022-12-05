@@ -240,7 +240,6 @@ describe('TakeoffContentService', () => {
               material: 'item-material',
               measureType: ItemMeasureType.Count,
               origin: Origin.Manual,
-              priceLaborUnitDisplayValue: '',
               quantity: 1,
               unitPrice: 3,
               sizeString: 'item-size',
@@ -330,31 +329,6 @@ describe('TakeoffContentService', () => {
             })
           );
         });
-
-        it('should make the priceLaborUnitDisplayValue empty', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of(getMockContentItem());
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
-              priceLaborUnitDisplayValue: '',
-            })
-          );
-        });
       });
 
       xdescribe('Combined Price and Labor', () => {
@@ -389,7 +363,6 @@ describe('TakeoffContentService', () => {
               material: 'item-material',
               measureType: ItemMeasureType.Count,
               origin: Origin.Manual,
-              priceLaborUnitDisplayValue: '1 item-price-labor-unit-measure',
               quantity: 1,
               unitPrice: 3,
               sizeString: 'item-size',

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -19,10 +18,6 @@ describe('LuckinsContentProvider', () => {
       },
     };
 
-    const stateServiceStub = {
-      isFlagsLoaded$: of(true),
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -31,7 +26,6 @@ describe('LuckinsContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsSearchAdapter, useFactory: () => searchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -91,6 +85,7 @@ describe('LuckinsContentProvider', () => {
 
       it('should display the Size column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
+        console.log('ccc', subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions)
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([

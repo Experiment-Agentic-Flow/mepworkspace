@@ -5,7 +5,6 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PriceLaborUnitCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {

@@ -28,6 +28,13 @@ describe('PricingResultsGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'priceQuantity',
+        expected: {
+          dataField: 'uom',
+          alignment: 'right',
+        },
+      },
+      {
         propertyName: 'quantity',
         expected: {
           dataField: 'quantity',

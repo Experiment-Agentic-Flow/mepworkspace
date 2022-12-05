@@ -42,8 +42,8 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
       labor: new FormControl(this.getLocalizedValue(Number(this.priceLaborQuantity.labor.labor), 3), [
         Validators.min(0),
       ]),
-      priceUnit: new FormControl([Validators.min(0.0000000000001)]),
-      laborUnit: new FormControl([Validators.min(0.0000000000001)]),
+      priceUnit: new FormControl(this.priceLaborQuantity.priceLaborUnit, [Validators.min(0.0000000000001)]),
+      laborUnit: new FormControl(this.priceLaborQuantity.priceLaborUnit, [Validators.min(0.0000000000001)]),
     });
 
     if (!this.isEditable) {
@@ -63,6 +63,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
       this.priceLaborQuantity.price.price,
       this.priceLaborQuantity.labor.labor,
       this.priceLaborQuantity.quantity,
+      this.priceLaborQuantity.priceLaborUnit
     );
   }
 
@@ -85,7 +86,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     if (!this.priceAndLaborForm.valid) {
       formField === 'price' ? this.priceCell.nativeElement.focus() : this.laborCell.nativeElement.focus();
     } else {
-      this.calculateTotals(price, labor, this.priceLaborQuantity.quantity);
+      this.calculateTotals(price, labor, this.priceLaborQuantity.quantity, this.priceLaborQuantity.priceLaborUnit);
       if (event.type === 'keyup' && event.key === 'Enter') {
         const formatedValue =
           formField === 'price'
@@ -108,7 +109,10 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
         this.priceLaborQuantity.price.price,
         this.priceLaborQuantity.labor.labor,
         this.priceLaborQuantity.quantity,
+        event.target.value
       );
+      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
+      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
       if (event.type === 'keyup' && event.key === 'Enter') {
         formField === 'priceUnit' ? this.priceUnitCell.nativeElement.blur() : this.laborUnitCell.nativeElement.blur();
       }
@@ -153,10 +157,11 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     return valueNumber;
   }
 
-  calculateTotals(price: any, labor: any, quantity: number) {
+  calculateTotals(price: any, labor: any, quantity: number, priceLaborUnit: number) {
     this.priceLaborQuantity.price.price = this.convertFormattedRepresentationToNumber(price);
     this.priceLaborQuantity.labor.labor = this.convertFormattedRepresentationToNumber(labor);
     this.priceLaborQuantity.quantity = quantity;
+    this.priceLaborQuantity.priceLaborUnit = Number(priceLaborUnit);
     if (this.isTotalsCalculationsEnabled) {
       this.priceLaborService
         .calculateTotalPriceLabor(
@@ -164,6 +169,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
             this.priceLaborQuantity.price.price,
             this.priceLaborQuantity.labor.labor,
             this.priceLaborQuantity.quantity,
+            this.priceLaborQuantity.priceLaborUnit
           )
         )
         .pipe(takeWhile(() => this.isAlive))
@@ -180,6 +186,7 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
     this.priceLaborQuantity.price.totalPrice = this.priceLaborQuantity.price.totalPrice || 0;
     this.priceLaborQuantity.labor.labor = this.priceLaborQuantity.labor.labor || 0;
     this.priceLaborQuantity.labor.totalLabor = this.priceLaborQuantity.labor.totalLabor || 0;
+    this.priceLaborQuantity.priceLaborUnit = this.priceLaborQuantity.priceLaborUnit || 1;
   }
 
   updateForm() {
@@ -189,6 +196,9 @@ export class PriceAndLaborComponent implements OnInit, OnDestroy {
 
       const formatedLaborValue = this.getLocalizedValue(Number(this.priceLaborQuantity.labor.labor), 3);
       this.priceAndLaborForm.get('labor').setValue(formatedLaborValue);
+
+      this.priceAndLaborForm.get('priceUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
+      this.priceAndLaborForm.get('laborUnit').setValue(this.priceLaborQuantity.priceLaborUnit);
     }
   }
 

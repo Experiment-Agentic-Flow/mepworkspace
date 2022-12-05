@@ -519,7 +519,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         };
 
         // Button click
@@ -544,7 +543,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnitDisplayValue: '1',
           })
         );
       });
@@ -575,7 +573,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '',
         };
 
         // Button click
@@ -600,7 +597,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnitDisplayValue: '',
           })
         );
       });
@@ -1130,7 +1126,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.generateAutomaticFittings = false;
@@ -1160,7 +1155,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       annotation
@@ -1211,7 +1205,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = 'annotationGroupId';
@@ -1240,7 +1233,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1280,7 +1272,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = null;
@@ -1338,7 +1329,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = testCase.annotationGroupId;
@@ -1368,7 +1358,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1419,7 +1408,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1453,7 +1441,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation
@@ -1507,7 +1494,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1541,7 +1527,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation

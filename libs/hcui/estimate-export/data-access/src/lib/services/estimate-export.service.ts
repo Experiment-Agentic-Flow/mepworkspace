@@ -735,7 +735,6 @@ export class EstimateExportService {
         price: pricedItem.price,
         discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
         netPrice: pricedItem.netPrice,
-        pricePerUnit: pricedItem.pricePerUnit,
         priceQuantity: parseFloat(pricedItem.pricePerUnit),
         laborQuantity: parseFloat(pricedItem.pricePerUnit),
         labor: pricedItem.laborHours,
@@ -770,7 +769,6 @@ export class EstimateExportService {
         price: estimateLineItem.unitPrice,
         discountMultiplier: estimateLineItem.unitPrice !== 0 ? estimateLineItem.discountMultiplier : null,
         netPrice: estimateLineItem.netPrice,
-        pricePerUnit: estimateLineItem.priceLaborUnitDisplayValue,
         priceQuantity: estimateLineItem.priceQuantity,
         laborQuantity: estimateLineItem.laborQuantity,
         labor: estimateLineItem.labor,

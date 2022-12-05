@@ -5,7 +5,6 @@ import {
   TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
-//https://jira.trimble.tools/browse/HON-17571 - Should remove the isSplitPriceLaborEnabled and code changes
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;

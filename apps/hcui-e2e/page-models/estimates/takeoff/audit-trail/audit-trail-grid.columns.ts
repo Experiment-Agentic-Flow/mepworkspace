@@ -9,6 +9,7 @@ export interface AuditTrailGridColumns {
     DiscountMultiplier
     NetPrice
     Labor
+    PriceLaborUnit
     TotalPrice
     TotalLabor
 }
@@ -24,6 +25,7 @@ export const AuditTrailGridCommonColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -38,6 +40,7 @@ export const AuditTrailGridSwissColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -53,6 +56,7 @@ export const AuditTrailGridUKColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -68,6 +72,7 @@ export const AuditTrailGridUSElectricalColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }
@@ -83,6 +88,7 @@ export const AuditTrailGridUSMechanicalColumns: AuditTrailGridColumns = {
     DiscountMultiplier: 'discountMultiplier',
     NetPrice: 'netPrice',
     Labor: 'labor',
+    PriceLaborUnit: "priceLaborUnit",
     TotalPrice: 'priceTotal',
     TotalLabor: 'laborTotal',
 }

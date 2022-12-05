@@ -384,7 +384,6 @@ describe('EstimateLineItemService', () => {
       netPrice: 0,
       origin: Origin.Manual,
       priceTotal: 0,
-      priceLaborUnitDisplayValue: '100',
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -425,7 +424,6 @@ describe('EstimateLineItemService', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
@@ -473,7 +471,6 @@ describe('EstimateLineItemService', () => {
       netPrice: 0,
       origin: Origin.Manual,
       priceTotal: 0,
-      priceLaborUnitDisplayValue: '100',
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -569,7 +566,6 @@ describe('EstimateLineItemService', () => {
       netPrice: 0,
       origin: Origin.Manual,
       priceTotal: 0,
-      priceLaborUnitDisplayValue: '100',
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -661,56 +657,6 @@ describe('EstimateLineItemService', () => {
   });
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
-    it('should make an API request to calculate price/labor information with the specified assembly line item details', () => {
-      const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-      const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal');
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const estimateLineItem: EstimateLineItem = <any>{
-        assemblyCount: 12,
-        assemblyLength: 35,
-        children: [
-          {
-            discountMultiplier: 1,
-            quantity: 2,
-            unitPrice: 3,
-            laborTotal: 5,
-            measureType: ItemMeasureType.Count,
-            priceQuantity: 0,
-            laborQuantity: 0,
-          },
-          {
-            discountMultiplier: 6,
-            quantity: 7,
-            unitPrice: 8,
-            laborTotal: 10,
-            measureType: ItemMeasureType.Length,
-            priceQuantity: 0,
-            laborQuantity: 0,
-          },
-        ],
-      };
-      let resultResponse: any;
-      subject
-        .calculateLengthCountAssemblyPriceLabor(estimateLineItem, false)
-        .subscribe((result) => (resultResponse = result));
-
-      const request = httpTestingController.expectOne(
-        'http://estimatelineitem.service/assemblylineitem/calculate-pricelabor'
-      );
-      const expectedResult = <any>{};
-      request.flush(expectedResult);
-
-      expect(resultResponse).toBeDefined();
-
-      expect(request.request.method).toEqual('POST');
-      expect(calculateTotalSpy).toHaveBeenCalledTimes(estimateLineItem.children.length);
-    });
-
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal');
@@ -911,7 +857,6 @@ describe('EstimateLineItemService', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 100,
         laborQuantity: 100,
         sizeString: 'No Size',
@@ -1076,7 +1021,6 @@ describe('EstimateLineItemService', () => {
         itemType: 'itemType',
         measureType: ItemMeasureType.Count,
         origin: Origin.Manual,
-        priceLaborUnitDisplayValue: 'M',
         priceQuantity: 1,
         laborQuantity: 1,
         quantity: 1,
