@@ -33,7 +33,7 @@ export class QuickConnectorShellComponent implements OnInit {
   boundObjectName: string;
   boundMethodNamePrimaryButton = 'GetSelectionResult';
   boundMethodNameSecondaryButton = 'CloseWindow';
-  boundMethodDataSharingConsent = 'setDataSharingConsent';
+  boundMethodDataSharingConsent = 'SetDataSharingConsent';
   primaryButtonTextName = 'connect';
   secondaryButtonTextName = 'cancel';
   primaryButtonEnableState = true;
