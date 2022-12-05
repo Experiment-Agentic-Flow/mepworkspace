@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class EcuiGraphicalTakeoffStateService extends StateService {
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
+  selectEstimateItem = (estimateItem: EstimateItem) => this.estimateItemFacade.selectEstimateItem(estimateItem);
   selectedEstimateItem$: Observable<EstimateItem>;
 
   constructor(private annotationsFacade: AnnotationsFacade, private estimateItemFacade: EstimateItemsFacade) {
