@@ -65,7 +65,7 @@ export enum LabEqDbsActionTypes {
   /** ********************************************************************* ******************
   |   *                          CREW ACTION EVENT BEGIN                                 *   |
   *** ********************************************************************* *****************/  
-  LoadLabEqCrew = '[LabEqCrew] Load LabEqCrew',
+  LoadLabEqCrews = '[LabEqCrew] Load LabEqCrew',
   LabEqCrewLoaded = '[LabEqCrew] LabEqCrew Loaded',
   LabEqCrewLoadError = '[LabEqCrew] LabEqCrew Load Error',
 
@@ -120,7 +120,7 @@ export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDelete
 |   *                          CREW ACTION BEGIN                                       *   |
 *** ********************************************************************* *****************/
 /** Load LabEqCrew */
-export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrew, props<{ payload:string}>());
+export const LoadLabEqCrews = createAction(LabEqDbsActionTypes.LoadLabEqCrews, props<{ payload:string}>());
 export const LabEqCrewLoadError = createAction(LabEqDbsActionTypes.LabEqCrewLoadError, props<{ error: any }>());
 export const LabEqCrewLoaded = createAction(LabEqDbsActionTypes.LabEqCrewLoaded, props<{ payload: LabEqCrewDto[] }>());
 

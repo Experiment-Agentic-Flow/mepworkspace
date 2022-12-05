@@ -269,7 +269,7 @@ describe('LabEqDbs Selectors', () => {
 
   describe("Crews", () => {
     it('getAllCrews should return the list of crews', () => {
-      const results = LabEqDbsQuery.getAllLabEqCrew(storeState);
+      const results = LabEqDbsQuery.getAllCrews(storeState);
       const tradeId = getCrewsId(results[1]);
 
       expect(results.length).toBe(3);
@@ -343,7 +343,7 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getUpdatedCrew(storeState);
       expect(result.id).toBe('CREWID1');
     });
-    it("getDeletedTrade() should return the current 'deleted' item", () => {
+    it("getDeletedCrew() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedLabEqCrew(storeState);
       expect(result).toBeUndefined();
       storeState = {

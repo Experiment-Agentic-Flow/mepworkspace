@@ -40,7 +40,7 @@ export class LabEqDbsFacade {
   |   *          BEGIN OBSERVABLES FOR STORE STATE IN CREW                               *   |
   *** ********************************************************************* *****************/  
   crewsLoaded$ = this.store.pipe(select(LabEqDbsQuery.getCrewLoaded));
-  allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqCrew));
+  allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllCrews));
   crewsError$ = this.store.pipe(select(LabEqDbsQuery.getCrewError));
   getCreatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getCreatedCrew));
   createdCrewId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
