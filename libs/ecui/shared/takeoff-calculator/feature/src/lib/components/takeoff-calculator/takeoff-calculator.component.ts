@@ -52,6 +52,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   annotationLength: number;
   annotationCount: { counted: number; totalCount: number };
   variableKey = 'variable';
+  linkedVariable: TakeoffVariable;
+  linkedVariableAnnotationValue: number;
 
   @Input() canLinkVariable: boolean;
   @Input() showAddSubButtons: boolean = true;
@@ -139,6 +141,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       this.variablesList.forEach((variable) => {
         if (variable.variable.name == canvasLink.variableName) {
           variable.linked = canvasLink.annotationId != null;
+          this.linkedVariable = variable;
         }
       });
 
@@ -197,6 +200,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
+  @Output() onLinkingVariable = new EventEmitter();
   @Output() onVariableLink = new EventEmitter();
   @Output() isInvalidLink = new EventEmitter<boolean>();
   @ViewChild("variableField") variableField: ElementRef;
@@ -662,11 +666,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariable) {
       if (!variable.linked) {
+        this.linkedVariable = variable;
         let variableUnitTypeName: string = this.getVariableUnitTypeName(variable);
 
-        let annotationValue = this.getAnnotationValue(variableUnitTypeName);
+        this.linkedVariableAnnotationValue = this.getAnnotationValue(variableUnitTypeName);
 
-        if (annotationValue) {
+        if (this.linkedVariableAnnotationValue) {
           if (variable.textInputLogic.hasError) {
             return;
           }
@@ -676,9 +681,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
             this.selectedAnnotationGroup.id,
             this.takeoffCalculatorEstimateItem.id
           );
-          if (this.itemPickerVisible) {
-            this.onVariableLink.emit();
-          }
+          this.onLinkingVariable.emit(true);
         } else {
           this.isInvalidLink.emit(true);
           return;
@@ -689,6 +692,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.drawingId = null;
         this.quantityResult.setValueDirect(0);
         this.doCheckUnlinkedVariables();
+        this.onLinkingVariable.emit(true);
       }
 
       this.takeoffCalculatorService.clear(this.variableKey);
