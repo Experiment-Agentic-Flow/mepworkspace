@@ -51,7 +51,7 @@ export class SharedTakeoffPanelComponent implements OnInit {
     
     // ! Dispatch action so that an event is published allowing consumers to subscribe to it via an action stream
     // ! This approach avoids using a traditional event handler that would need to be bubbled through the component heirachy
-    //this.isOpenChange.emit(this.isOpen);
+    //eg this.isOpenChange.emit(this.isOpen);
     this.sharedTakeoffPanelFacade.takeoffPanelClosed();
   }
 
