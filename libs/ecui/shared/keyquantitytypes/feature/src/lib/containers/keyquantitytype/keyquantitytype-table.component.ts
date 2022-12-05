@@ -57,7 +57,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       // if we need custom behavior
       this.tableGetRowInfo = new TableGetRowInfo();
       this.findState = new FindState(translation);
-      this.initializeFindState(this.findState)
+      this.initializeFindState(this.findState);
+      this.initializeEmptyState();
   }
 
   initializeFindState(findState: FindState) {
@@ -100,17 +101,12 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       // for some reason, Tim wants no row selected when we first open the page
       this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
       this.keyQuantityTypesLoaded = true;
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  setEmptyState(turnOn: boolean) {
-      if (turnOn) {
-          this.emptyStateData = new EmptyStateData();
-          this.emptyStateData.title = this.translate("noRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("noRowsText");
-      } else {
-          this.emptyStateData = undefined;
-      }
+  initializeEmptyState() {
+      this.emptyStateData = new EmptyStateData();
+      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
+      this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
   }
 
   ngOnDestroy(): void {
@@ -129,7 +125,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   languageChanged() {
       this.setBreadcrumbs();
       this.createColumnInfos(); 
-      this.loadMemberMoreMenuItems();   
+      this.loadMemberMoreMenuItems();  
+      this.initializeEmptyState();
   }
 
   loadMemberMoreMenuItems() {
@@ -173,8 +170,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
           index = this.allKeyQuantityTypes.length - 1;
 
       this.selectedKeyQuantityType = index >= 0 ? this.allKeyQuantityTypes[index] : undefined;
-
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   deleteFailed(item: KeyQuantityTypeRow, error: any) {
@@ -221,8 +216,6 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
       this.selectedKeyQuantityType = newKeyQuantityType;
       this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));   
-      
-      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   validateFieldChange(row: KeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {

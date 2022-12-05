@@ -49,7 +49,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       this.initReportsInternal();
     }
     else {
-      this.initReportsExternal();
+      if (!this.lockPremium){
+        this.initReportsExternal();
+      }
     }
   }
 
@@ -86,11 +88,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       {title: 'Downloads', name: 'downloads',
         premium: false, report: null, element: null,
         buttonLink: '/reports/downloads'},
-      {title: 'Quote Wins', name: 'quoteWins',
-        premium: true, report: null, element: null,
-        buttonLink: '/reports/quotes'},
-      {title: 'Quote Losses', name: 'quoteLosses',
-        premium: true, report: null, element: null,
+      {title: 'Quotes', name: 'quotes',
+        premium: false, report: null, element: null,
         buttonLink: '/reports/quotes'},
       {title: 'Analytics Score', name: 'score',
         premium: true, report: null, element: null,

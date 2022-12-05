@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
-import { ResultFilterCategory } from '../../../interfaces/result-filter-category';
+import { ResultFilterCategory } from '../../../models/result-filter-category';
 import { FormsModule } from '@angular/forms';
+import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ResultFilterItemComponent', () => {
   let component: ResultFilterItemComponent;
@@ -12,6 +13,7 @@ describe('ResultFilterItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [FormsModule],
       declarations: [ResultFilterItemComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

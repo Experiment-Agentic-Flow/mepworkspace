@@ -833,7 +833,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.getMeasurementReportData),
       concatMap((action) => {
-        return this.measurementReportService.getMeasurementReportData(action.estimateId, action.allDrawingsIds).pipe(
+        return this.measurementReportService.getMeasurementReportData(action.measurementReportRequestObject).pipe(
           map((data: Blob) => {
             var filename = this.buildExcelFileName(action.estimateName);
             this.downloadExcelBlob(data, filename);

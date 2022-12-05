@@ -17,11 +17,13 @@ import {
   AnnotationPropertiesToUpdate,
   CrudOperation,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -2679,9 +2681,14 @@ describe('AnnotationEffects', () => {
 
   describe('getMeasurementReportData$', () => {
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataSuccess action when service result is valid', () => {
-      const estimateId = '1234';
       const estimateName = 'estimateName';
-      const drawingsIds = ['1', '2'];
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+
       const fakeBlob = new Blob(['TestData'], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
@@ -2689,7 +2696,7 @@ describe('AnnotationEffects', () => {
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(estimateId, estimateName, drawingsIds) });
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
 
       measurementReportService = TestBed.inject(MeasurementReportService);
       const getMeasurementReportDataSpy = spyOn(measurementReportService, 'getMeasurementReportData').and.returnValue(
@@ -2701,20 +2708,26 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataSuccess(expectedFilename) })
       );
-      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(estimateId, drawingsIds);
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(measurementReportRequestObject);
     });
 
     it('should display a successful toast message when service result is valid', () => {
       const fakeBlob = new Blob(['TestData'], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
-      const drawingsIds = ['1', '2'];
       const estimateName = 'estimateName';
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+
 
       jasmine.clock().mockDate(new Date('2022-01-01'));
       const expectedFilename = estimateName + '_' + '20220101' + '.xlsx';
 
-      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData('estimateId', estimateName, drawingsIds) });
+      actions$ = hot('a', { a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName) });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const translocoService = TestBed.inject(TranslocoService);
@@ -2736,10 +2749,17 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call getMeasurementReportData() and dispatch getMeasurementReportDataError and display an error toast message when the service errors', () => {
-      const drawingsIds = ['1', '2'];
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
+      };
+
       actions$ = hot('a', {
-        a: AnnotationsActions.getMeasurementReportData('estimateId', 'estimateName', drawingsIds),
+        a: AnnotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName'),
       });
+
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(ToastService);
@@ -2754,7 +2774,7 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.getMeasurementReportData$).toBeObservable(
         hot('a', { a: AnnotationsActions.getMeasurementReportDataError() })
       );
-      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith('estimateId', drawingsIds);
+      expect(getMeasurementReportDataSpy).toHaveBeenCalledWith(measurementReportRequestObject);
       expect(toastSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith(
         translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
