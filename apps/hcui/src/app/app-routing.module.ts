@@ -67,6 +67,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { DistributorsGuard } from './services/guards/distributors.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import {
   AssembliesComponent,
@@ -235,7 +236,7 @@ const appRoutes: Routes = [
     resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { names: ['TruEst_Projects'], redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -255,11 +256,10 @@ const appRoutes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: {
-        names: ['CX_Distributor_Management', 'CX_Distributor_Management_UK'],
+      distributorGuard: {
         redirectTo: '',
         useDefaultRedirect: true,
       },
@@ -282,7 +282,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -294,7 +294,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -306,7 +306,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { names: ['TruEst_AccessCraftTable'], redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -434,7 +434,7 @@ const appRoutes: Routes = [
     data: {
       breadcrumb: { skip: true },
       context: 'TENANT',
-      featureFlagGuard: { names: ['TruEst_Hide_Systems'], redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSystems'],
