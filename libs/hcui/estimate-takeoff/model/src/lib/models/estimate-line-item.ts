@@ -33,7 +33,6 @@ export interface EstimateLineItem {
   measureType?: ItemMeasureType;
   netPrice: number;
   origin: Origin;
-  priceLaborUnitDisplayValue: string;
   priceQuantity: number;
   laborQuantity: number;
   priceOrigin?: PriceOrigin;

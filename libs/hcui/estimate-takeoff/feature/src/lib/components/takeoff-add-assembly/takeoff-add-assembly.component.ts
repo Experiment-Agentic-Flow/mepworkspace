@@ -352,7 +352,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       quantity: this.estimateLineItem.quantity,
       priceUnit: this.estimateLineItem.priceQuantity,
       laborUnit: this.estimateLineItem.laborQuantity,
-      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
   }
 

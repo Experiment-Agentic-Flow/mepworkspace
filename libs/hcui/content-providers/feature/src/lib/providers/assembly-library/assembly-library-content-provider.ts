@@ -141,15 +141,6 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
     return mappedItems;
   }
 
-  /**
-   * The content being returned may or may not include price and labor information for the component.
-   * There may be values present for one, both or neither.
-   * Additionally if both pieces of information are present the unit quantity values may not match. This is
-   * not currently supported as we only maintain a single priceLabourUnit value.
-   *
-   * This function will try and resolve as best we can the various permutations of the data returned.
-   **/
-
   private determineSize(componentName: string): string {
     return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }

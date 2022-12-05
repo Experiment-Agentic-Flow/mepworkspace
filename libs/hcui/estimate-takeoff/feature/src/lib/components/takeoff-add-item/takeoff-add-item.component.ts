@@ -365,7 +365,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       quantity: this.estimateLineItem.quantity,
       priceUnit: this.estimateLineItem.priceQuantity,
       laborUnit: this.estimateLineItem.laborQuantity,
-      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
   }
 
@@ -378,7 +377,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       quantity: undefined,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
   }
 }

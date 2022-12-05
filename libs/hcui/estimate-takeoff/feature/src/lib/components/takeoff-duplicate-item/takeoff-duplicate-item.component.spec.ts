@@ -681,7 +681,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should set quantity to recalculate price and labor totals', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -704,7 +703,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit itemChange$ on quantity change', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,

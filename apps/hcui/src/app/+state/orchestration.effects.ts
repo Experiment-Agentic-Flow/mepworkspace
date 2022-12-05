@@ -185,6 +185,7 @@ export class OrchestrationEffects {
               selectedEstimateLineItem.unitPrice,
               selectedEstimateLineItem.labor,
               selectedEstimateLineItem.quantity,
+              selectedEstimateLineItem.priceQuantity
             )
           )
           .pipe(

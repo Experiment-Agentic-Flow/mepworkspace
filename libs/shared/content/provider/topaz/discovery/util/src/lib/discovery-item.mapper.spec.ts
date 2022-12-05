@@ -179,7 +179,7 @@ describe('Discovery Item Mapper', () => {
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
-          laborHours: 1000,
+          laborHours: 100,
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -235,7 +235,7 @@ describe('Discovery Item Mapper', () => {
           measureType: 'measure-type-1',
           size: 'component-name-1',
           priceQuantity: 10,
-          unitPrice: 1000,
+          unitPrice: 100,
         })
       );
     });

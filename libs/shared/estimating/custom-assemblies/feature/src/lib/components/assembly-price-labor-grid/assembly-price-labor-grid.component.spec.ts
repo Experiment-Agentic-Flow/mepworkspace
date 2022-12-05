@@ -180,8 +180,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
       initComponent();
       const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
-      expect(result[0].price).toEqual(455);
-      expect(result[0].labor).toEqual(55.5);
+      expect(result[0].price.toFixed()).toEqual('11417');
+      expect(result[0].labor).toEqual(1252.5);
     });
 
     it('should calculate total price and labor per assembly unit', () => {
@@ -263,8 +263,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
       const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
-      expect(result[0].price).toEqual(125);
-      expect(result[0].labor).toEqual(6);
+      expect(result[0].price.toFixed()).toEqual('417');
+      expect(result[0].labor).toEqual(15);
       expect(result.length).toEqual(1);
     });
   });

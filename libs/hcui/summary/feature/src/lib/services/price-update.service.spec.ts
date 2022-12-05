@@ -150,6 +150,7 @@ describe('Notification Service', () => {
           itemId: '1',
           unitPrice: 30,
           labor: 20,
+          priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
           catalog: Catalog.Luckins.toString(),
           sizeString: '1',

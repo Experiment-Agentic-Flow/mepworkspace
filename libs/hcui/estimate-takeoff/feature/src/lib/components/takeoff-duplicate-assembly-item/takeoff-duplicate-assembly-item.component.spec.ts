@@ -364,7 +364,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -397,7 +396,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -425,7 +423,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -452,7 +449,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -503,7 +499,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
         component = fixture.componentInstance;
         component.duplicateItem = <EstimateLineItem>{
-          priceLaborUnitDisplayValue: '1',
           priceTotal: 4,
           unitPrice: 4,
           labor: 2,
@@ -526,7 +521,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
         expect(estimateItemService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            priceLaborUnitDisplayValue: '1',
             priceTotal: 1,
             unitPrice: 1,
             labor: 1,
@@ -555,7 +549,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         laborTotal: 4,
         assemblyCount: 1,
         assemblyLength: 2,
-        priceLaborUnitDisplayValue: 3,
       };
       fixture.detectChanges();
       estimateItemService.calculateLengthCountAssemblyPriceLabor = jasmine
@@ -771,7 +764,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnitDisplayValue: '1',
         children: [{}, {}],
       };
       component.isFormDisabled = false;

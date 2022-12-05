@@ -81,7 +81,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private decimalPipe: DecimalPipe,
     private cdRef: ChangeDetectorRef
   ) {
-    //needs to be created before inputs are set
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
       this.cdRef.markForCheck();

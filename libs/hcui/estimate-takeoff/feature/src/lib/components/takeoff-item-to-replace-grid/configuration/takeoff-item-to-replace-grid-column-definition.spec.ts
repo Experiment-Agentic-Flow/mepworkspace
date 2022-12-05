@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
   MeasureTypeCellTemplateComponent,
-  PriceLaborUnitCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
@@ -92,18 +91,6 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
           alignment: 'right',
           headerCellTemplate: 'defaultHeaderCell',
           cellTemplate: 'precisionThreeCell',
-        },
-      },
-      {
-        propertyName: 'pricePerUnit',
-        expected: {
-          dataField: 'priceLaborUnit',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'priceLaborUnitTemplate',
-            component: PriceLaborUnitCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
         },
       },
       {

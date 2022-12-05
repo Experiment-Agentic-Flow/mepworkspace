@@ -42,6 +42,7 @@ export class PriceUpdateService {
                       ...lineItem,
                       unitPrice: priceUpdatedItem.price,
                       labor: priceUpdatedItem.labor,
+                      priceLaborUnit: priceUpdatedItem.priceQuantity,
                       priceLaborUnitDisplayValue: priceUpdatedItem.priceQuantity.toString(),
                     };
                   })

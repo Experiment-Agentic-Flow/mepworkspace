@@ -306,8 +306,6 @@ export class EstimateLineItemService {
       origin: Origin.Manual,
       priceQuantity: contentItem.priceQuantity,
       laborQuantity: contentItem.laborQuantity,
-      priceLaborUnitDisplayValue:  
-       `${contentItem.priceLaborUnitMeasure}`,
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes: [],
