@@ -17,8 +17,12 @@ import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { ModalService } from '../../../services/modal.service';
 
+import { InternalNotificationService } from '../../../services/internal-notification.service';
+import { MockInternalNotificationService } from '../../../../testing/mocks/mock-internal-notification.service';
+
 
 import { HomeManufacturerComponent } from './home-manufacturer.component';
+import { of, throwError } from 'rxjs';
 
 describe('HomeManufacturerComponent', () => {
   let component: HomeManufacturerComponent;
@@ -33,6 +37,7 @@ describe('HomeManufacturerComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: UserService, useClass: MockUserService },
         { provide: ModalService, useClass: MockModalService},
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
         ComponentLoaderFactory,
         PositioningService,
         TooltipConfig
@@ -113,6 +118,19 @@ describe('HomeManufacturerComponent', () => {
       expiration: (new Date()).toString()
     };
     component.setTokenExpirationListener(token, 'id', null, 10);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call requestPremium in sendMarketingEmail', () => {
+    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    component.sendMarketingEmail();
+    expect(spy).toHaveBeenCalledWith('Dashboard');
+  });
+
+  it('should navigate to the error page if requestPremium fails', () => {
+    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    component.sendMarketingEmail();
     expect(spy).toHaveBeenCalled();
   });
 });
