@@ -345,8 +345,10 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationLength = 10;
     component.annotationLength = annotationLength;
 
+    let spy = spyOn(component.onLinkingVariable,'emit');
     component.onLinkButtonClick(takeoffVariable);
 
+    expect(spy).toHaveBeenCalled();
     expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
@@ -376,8 +378,10 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationLength = 10;
     component.annotationLength = annotationLength;
 
+    let spy = spyOn(component.onLinkingVariable,'emit');
     component.onLinkButtonClick(takeoffVariable);
 
+    expect(spy).toHaveBeenCalled();
     expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
@@ -410,8 +414,10 @@ describe('TakeoffCalculatorComponent', () => {
     component.annotationLength = undefined;
     component.annotationCount = undefined;
 
+    let spy = spyOn(component.onLinkingVariable,'emit');
     component.onLinkButtonClick(takeoffVariable);
 
+    expect(spy).toHaveBeenCalled();
     expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
@@ -444,8 +450,10 @@ describe('TakeoffCalculatorComponent', () => {
     component.annotationLength = undefined;
     component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
 
+    let spy = spyOn(component.onLinkingVariable,'emit');
     component.onLinkButtonClick(takeoffVariable);
 
+    expect(spy).toHaveBeenCalled();
     expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
@@ -478,8 +486,10 @@ describe('TakeoffCalculatorComponent', () => {
     component.annotationCount = undefined;
     component.annotationLength = undefined;
 
+    let spy = spyOn(component.onLinkingVariable,'emit');
     component.onLinkButtonClick(takeoffVariable);
 
+    expect(spy).toHaveBeenCalled();
     expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
@@ -647,6 +657,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.setVariableLinkStatus = mockCanvasLink;
 
     expect(component.variablesList[0].linked).toBeTruthy();
+    expect(component.linkedVariable).toEqual(component.variablesList[0]);
   })
 
   it('should return false if estimate item has variable with formula unit', () => {

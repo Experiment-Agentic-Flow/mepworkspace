@@ -104,6 +104,10 @@ describe(LabEqDbTablesComponent.name, () => {
       <LabEqTradeDto>{ id: 'test-1', name: 'sample-trade-1',databaseId:"DBID" },
       <LabEqTradeDto>{ id: 'test-2', name: 'sample-trade-2',databaseId:"DBID" },
     ];
+    const crews = <LabEqCrewDto[]>[
+      <LabEqCrewDto>{ id: 'test-1', name: 'sample-crew-1',databaseId:"DBID" },
+      <LabEqCrewDto>{ id: 'test-2', name: 'sample-crew-2',databaseId:"DBID" },
+    ];
     const labEqDbsFacadeStub = <any>{
       get databases$() {
         return of(dbs);
@@ -165,6 +169,32 @@ describe(LabEqDbTablesComponent.name, () => {
       get deletedTrade$() {
         return of(undefined);
       },
+
+      
+      get allCrews$() {
+        return of(crews);
+      },
+      get crewsLoaded$() {
+        return of(true);
+      },
+      get crewsError$() {
+        return of({});
+      },
+      get getCreatedCrew$() {
+        return of(undefined);
+      },
+      get createdCrewId$() {
+        return of(undefined);
+      },
+      get getUpdatedCrew$() {
+        return of(undefined);
+      },
+      get updateCrewError$() {
+        return of(undefined);
+      },
+      get deletedCrew$() {
+        return of(undefined);
+      },
       createLabEqDb: (LabEqDb: LabEqDbDto) => { },
       updateLabEqDb: () => { },
       loadAllLabEqDbs: (labEqType: LabEqType) => { },
@@ -180,8 +210,11 @@ describe(LabEqDbTablesComponent.name, () => {
       createTrade:(LabEqTrade: LabEqTradeDto)=>{ },
       updateTrade:()=>{ },
       loadAllTrades:(dbId:string)=>{},
-      deleteTrade:()=>{}
-
+      deleteTrade:()=>{},
+      loadAllLabEqCrews:(databaseId: string)=>{},    
+      createLabEqCrew:(LabEqCrew: LabEqCrewDto)=> {},    
+      updateLabEqCrew:(crew: LabEqCrewDto)=> {},    
+      deleteLabEqCrewById:(id: string)=> {}
     };
 
     const snackBarServiceStub = <any>{
