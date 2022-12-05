@@ -281,9 +281,10 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       }),
     ];
 
-    data.inputLabel = this.translation.translate('projects.deleteProject.label');
+    const keywordToType = this.translation.translate("projects.deleteProject.keywordToType");
+    data.inputLabel = this.translation.translate("projects.deleteProject.label", { keywordToType: keywordToType });
     data.okText = this.translation.translate('delete');
-    data.confirmText = FieldUtils.toLocaleLowerCase(data.okText);
+    data.confirmText = keywordToType;
 
     data.cancelText = this.translation.translate('cancel');
 

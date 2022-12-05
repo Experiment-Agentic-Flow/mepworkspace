@@ -125,6 +125,7 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -233,6 +234,10 @@ export function estCompBeforeEachAsync() {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
 
+  let annotationsFacade: AnnotationsFacade;
+  annotationsFacade = MockService(AnnotationsFacade);
+  spyOnAllFunctions(annotationsFacade);
+
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -281,6 +286,7 @@ export function estCompBeforeEachAsync() {
       { provide: MultiWindowService, useValue: multiWindowService },
       { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+      { provide: AnnotationsFacade, useFactory: () => annotationsFacade }, 
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),

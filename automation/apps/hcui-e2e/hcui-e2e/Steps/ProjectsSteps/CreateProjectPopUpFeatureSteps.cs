@@ -47,7 +47,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"a pop up dialogue is closed")]
     public void ThenAPopUpDialogueIsClosed()
     {
-      Assert.True(_createProjectsPopUpPage.IsCreateProjectPopUpNotDisplayed());
+      Assert.False(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed());
     }
   }
 }

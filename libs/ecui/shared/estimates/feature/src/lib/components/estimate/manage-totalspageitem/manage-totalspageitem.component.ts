@@ -247,7 +247,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       this.totalsPageItem = this.totalsPageItemList[1]; // pick the first item past the net costs
     }
   }
- 
+
 /*
   setFocusToFieldByFieldName(rowId: string, fieldName: string) {
     const totalsPageItem = this.totalsPageItemList.firstOrDefault(tpi => tpi.totalsPageItem.id == rowId);

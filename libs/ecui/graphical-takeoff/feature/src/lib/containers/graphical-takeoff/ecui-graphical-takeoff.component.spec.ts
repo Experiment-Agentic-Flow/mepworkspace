@@ -71,6 +71,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
       cancelCurrentTakeoff: () => {},
+      selectEstimateItem: (estimateItem: EstimateItem) => {},
       selectedEstimateItem$: of(new EstimateItem('1', '')),
     });
 

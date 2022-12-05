@@ -20,17 +20,12 @@ export const initialResultFilterState: ResultFilterState = {
 
 const reducer = createReducer<ResultFilterState>(
   initialResultFilterState,
-  on(ResultFilterActions.resultFiltersApplied, (state, { filterCategories }) => {
+  on(ResultFilterActions.closeResultFilterPanel, (state) => {
     return {
       ...state,
-      selectedFilterCategories: filterCategories,
       isPanelOpen: false,
-    };
-  }),
-  on(ResultFilterActions.openResultFilterPanel, (state) => {
-    return {
-      ...state,
-      isPanelOpen: true,
+      isResultFiltersLoading: false,
+      filterCategories: [],
     };
   }),
   on(ResultFilterActions.loadResultFilters, (state) => {
@@ -54,6 +49,19 @@ const reducer = createReducer<ResultFilterState>(
       isResultFiltersLoading: false,
     };
   }),
+  on(ResultFilterActions.openResultFilterPanel, (state) => {
+    return {
+      ...state,
+      isPanelOpen: true,
+    };
+  }),
+  on(ResultFilterActions.resultFiltersApplied, (state, { filterCategories }) => {
+    return {
+      ...state,
+      selectedFilterCategories: filterCategories,
+      isPanelOpen: false,
+    };
+  }),
 
   //Non result filter actions
   on(SearchActions.searchTermUpdated, (state, { searchTerm }) => {
@@ -70,17 +78,11 @@ const reducer = createReducer<ResultFilterState>(
       };
     }
   }),
-  on(
-    SearchProviderActions.searchProviderSelected,
-    SearchActions.cancelSearch,
-    SearchActions.clearState,
-    ResultFilterActions.closeResultFilterPanel,
-    () => {
-      return {
-        ...initialResultFilterState,
-      };
-    }
-  )
+  on(SearchProviderActions.searchProviderSelected, SearchActions.cancelSearch, SearchActions.clearState, () => {
+    return {
+      ...initialResultFilterState,
+    };
+  })
 );
 
 export function resultFilterReducer(state: ResultFilterState | undefined, action: Action) {
