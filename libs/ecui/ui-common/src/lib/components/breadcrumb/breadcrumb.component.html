@@ -3,7 +3,7 @@
     <div class="row">
       <div class="col-auto crumb-title crumb-width pl-1 useEllipses"
         [ngClass]="(items.length > 1 && i === items.length - 1)? 'col' : 'col-auto'"
-        [style.font-weight]="(items.length > 1 && i === items.length - 1)? 500 : 300">
+        [style.font-weight]="(items.length > 1 && i === items.length - 1)? 400 : 300">
         <ng-container *ngIf="i !== items.length - 1; else last">
           <a id="bcrumb{{i}}" tabindex="0" title="{{item.label}}" class="crumb-color" (click)="navigateTo(item)" click-on-enter-or-space>
             {{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}
