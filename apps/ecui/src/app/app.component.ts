@@ -175,11 +175,12 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.idleTimeout > 0) {
+    //condition not used hence commented
+    // if (this.idleTimeout > 0) {
       // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
       //  if (isTimedOut) this.signOut();
       // });
-    }
+    // }
     this.removeApstrinic();
 
     this.mepAuthenticateFacade.sessionAcquired$
@@ -315,11 +316,11 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
+    this.sharedEstimateService.mepEstimates$?.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
+    this.sharedEstimateService.mepEstimateName$?.subscribe((data) => {
       if (this.estimateDtos) {
         const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
         if (me) {
@@ -328,7 +329,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.utilityService.signOut$.subscribe((data) => {
+    this.utilityService.signOut$?.subscribe((data) => {
       if (data) {
         this.signOut();
       }
