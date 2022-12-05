@@ -24,7 +24,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
     canDeactivate: [CanDeactivateGuard],
-    data: { featureFlagGuard: { names: ['TruEst_ContractManagement'], redirectTo: '', useDefaultRedirect: true } },
+    data: { featureFlagGuard: { name: 'TruEst_ContractManagement', redirectTo: '', useDefaultRedirect: true } },
   },
 ];
 
